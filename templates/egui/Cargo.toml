@@ -1,0 +1,40 @@
+[package]
+name = "bodyshell"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.95"
+description = "egui application template: shell, theme and appearance settings"
+
+[[bin]]
+name = "bodyshell"
+path = "src/main.rs"
+
+[dependencies]
+# egui and its framework eframe (window, events, rendering with wgpu), pinned: egui's API changes with every minor
+# release. Upgrade eframe and egui_kittest together. The default features bring the wgpu renderer, AccessKit, the
+# clipboard, links, egui's own fonts, the system's fonts for the characters those lack, X11 and Wayland.
+eframe = "=0.38.0"
+# egui's companion crate, from the same project and pinned to the same version: its TableBuilder draws the table
+# (src/widgets.rs). No default feature: the table needs none.
+egui_extras = { version = "=0.38.0", default-features = false }
+# The `settings.toml` file and the French catalogue.
+toml = "1.2"
+# The user's configuration folder.
+dirs = "7"
+log = "0.4"
+env_logger = "0.11"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+# egui's own test harness: the tests drive the interface with it, without a window (src/app.rs).
+egui_kittest = { version = "=0.38.0", features = ["eframe"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = true

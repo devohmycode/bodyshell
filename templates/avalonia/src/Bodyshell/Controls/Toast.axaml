@@ -1,0 +1,37 @@
+<!-- Toast: a notification that goes away by itself, shown by Avalonia's WindowNotificationManager in the window's
+     corner (Toast.Show). Its card is styled in Soft.axaml (NotificationCard); this is what the card holds: the kind's
+     icon, a title, a text and an optional action. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Bodyshell.Controls"
+             x:Class="Bodyshell.Controls.Toast"
+             x:Name="Root">
+  <UserControl.Styles>
+    <Style Selector="c|Toast PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Info}" />
+    </Style>
+    <Style Selector="c|Toast:success PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Success}" />
+    </Style>
+    <Style Selector="c|Toast:warning PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Warning}" />
+    </Style>
+    <Style Selector="c|Toast:error PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Error}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,12">
+    <PathIcon x:Name="KindIcon" Width="18" Height="18" Margin="0,1,12,0" VerticalAlignment="Top" />
+    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+      <TextBlock x:Name="TitleText" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock x:Name="BodyText" Classes="muted" TextWrapping="Wrap" />
+    </StackPanel>
+    <Button x:Name="ActionButton" Grid.Column="2" Classes="ghost" Margin="12,0,0,0" VerticalAlignment="Center"
+            IsVisible="False" Click="OnAction" />
+  </Grid>
+</UserControl>

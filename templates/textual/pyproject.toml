@@ -1,0 +1,43 @@
+[project]
+name = "bodyshell"
+version = "0.1.0"
+description = "A terminal app on Textual: header, navigation pane, status bar, light and dark themes, English and French."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12"
+dependencies = [
+    "textual>=8.2.8,<8.3",
+]
+
+[project.scripts]
+bodyshell = "bodyshell.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "bodyshell"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+markers = [
+    # @bodyshell:if agents
+    "agents: tests of the Agent page (module agents); -m 'not agents' leaves them out",
+    # @bodyshell:end
+    # @bodyshell:if gallery
+    "gallery: tests of the Components page (module gallery); -m 'not gallery' leaves them out",
+    # @bodyshell:end
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# A warning fails the run, so that a change cannot bring one in unnoticed.
+filterwarnings = ["error"]

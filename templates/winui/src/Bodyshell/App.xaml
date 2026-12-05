@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="Bodyshell.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- The colours of DangerButtonStyle, from WinUI's critical colour: one set per theme. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="DangerButtonBackground" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPointerOver" Opacity="0.9" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPressed" Opacity="0.8" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonForeground" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPointerOver" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPressed" Color="{ThemeResource TextOnAccentFillColorSecondary}" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="DangerButtonBackground" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPointerOver" Opacity="0.9" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPressed" Opacity="0.8" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="DangerButtonForeground" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPointerOver" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPressed" Color="{ThemeResource TextOnAccentFillColorSecondary}" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="DangerButtonBackground" Color="{ThemeResource SystemColorButtonFaceColor}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="DangerButtonBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="DangerButtonForeground" Color="{ThemeResource SystemColorButtonTextColor}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
+                    <SolidColorBrush x:Key="DangerButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- A page's column: centred, at most 1000 px wide. -->
+            <Style x:Key="PageColumnStyle" TargetType="StackPanel">
+                <Setter Property="MaxWidth" Value="1000" />
+                <Setter Property="Margin" Value="36,20,36,36" />
+                <Setter Property="Spacing" Value="12" />
+            </Style>
+
+            <!-- A card: the raised surface that groups a setting or a sample. -->
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- The title of a group of cards. -->
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="Margin" Value="0,16,0,0" />
+            </Style>
+
+            <!-- Secondary text: hints under a setting, card texts. -->
+            <Style x:Key="HintTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- Button looks. Primary is WinUI's AccentButtonStyle, secondary its default button, quiet its
+                 SubtleButtonStyle; danger, for an action that destroys, is the accent button in the critical colour. -->
+            <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource DangerButtonForeground}" />
+                <Setter Property="Background" Value="{ThemeResource DangerButtonBackground}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource AccentControlElevationBorderBrush}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Background="{TemplateBinding Background}"
+                                BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTransitions="{TemplateBinding ContentTransitions}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                Foreground="{TemplateBinding Foreground}">
+                                <ContentPresenter.BackgroundTransition>
+                                    <BrushTransition Duration="0:0:0.083" />
+                                </ContentPresenter.BackgroundTransition>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Background" Value="{ThemeResource DangerButtonBackgroundPointerOver}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource DangerButtonForegroundPointerOver}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Background" Value="{ThemeResource DangerButtonBackgroundPressed}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource DangerButtonForegroundPressed}" />
+                                                <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="ContentPresenter.Background" Value="{ThemeResource AccentFillColorDisabledBrush}" />
+                                                <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextOnAccentFillColorDisabledBrush}" />
+                                                <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource ControlFillColorTransparentBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </ContentPresenter>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- A line between groups: across (in a column) or upright (in a row). -->
+            <Style x:Key="HorizontalSeparatorStyle" TargetType="Rectangle">
+                <Setter Property="Height" Value="1" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            </Style>
+            <Style x:Key="VerticalSeparatorStyle" TargetType="Rectangle">
+                <Setter Property="Width" Value="1" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+                <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

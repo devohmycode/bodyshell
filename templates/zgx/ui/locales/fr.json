@@ -1,0 +1,979 @@
+{
+  "language": {
+    "system": "Système",
+    "en": "English",
+    "fr": "Français"
+  },
+  "time": {
+    "now": "maintenant",
+    "just_now": "à l’instant",
+    "yesterday": "hier",
+    "short": {
+      "seconds": "{n} s",
+      "minutes": "{n} min",
+      "hours": "{n} h",
+      "days": "{n} j",
+      "weeks": "{n} sem.",
+      "hours_minutes": "{h} h {m} min",
+      "minutes_seconds": "{m} min {s} s",
+      "hours_minutes_seconds": "{h} h {m} min {s} s"
+    },
+    "ago": {
+      "minutes": "{n, plural, one {il y a # minute} other {il y a # minutes}}",
+      "hours": "{n, plural, one {il y a # heure} other {il y a # heures}}",
+      "days": "{n, plural, one {il y a # jour} other {il y a # jours}}",
+      "weeks": "{n, plural, one {il y a # semaine} other {il y a # semaines}}",
+      "months": "{n, plural, one {il y a # mois} other {il y a # mois}}",
+      "years": "{n, plural, one {il y a # an} other {il y a # ans}}"
+    },
+    "month_short": "{m, select, 1 {janv.} 2 {févr.} 3 {mars} 4 {avr.} 5 {mai} 6 {juin} 7 {juil.} 8 {août} 9 {sept.} 10 {oct.} 11 {nov.} 12 {déc.} other {}}",
+    "weekday_short": "{d, select, 1 {dim.} 2 {lun.} 3 {mar.} 4 {mer.} 5 {jeu.} 6 {ven.} 7 {sam.} other {}}",
+    "date": "{day} {m, select, 1 {janv.} 2 {févr.} 3 {mars} 4 {avr.} 5 {mai} 6 {juin} 7 {juil.} 8 {août} 9 {sept.} 10 {oct.} 11 {nov.} 12 {déc.} other {}} {year}",
+    "month_day": "{day} {m, select, 1 {janv.} 2 {févr.} 3 {mars} 4 {avr.} 5 {mai} 6 {juin} 7 {juil.} 8 {août} 9 {sept.} 10 {oct.} 11 {nov.} 12 {déc.} other {}}",
+    "date_time": "{date} à {time}",
+    "clock_12": "{h}:{mm} {half, select, am {AM} other {PM}}"
+  },
+  "ds": {
+    "status": {
+      "working": "En cours",
+      "connecting": "Connexion",
+      "waiting": "En attente",
+      "input": "Saisie",
+      "input_long": "En attente de saisie",
+      "approval": "Approbation",
+      "approval_long": "En attente d’approbation",
+      "plan": "Plan prêt",
+      "plan_long": "Plan prêt",
+      "done": "Terminé",
+      "done_long": "Terminé",
+      "failed": "Échec",
+      "limited": "Limité",
+      "woke": "Réveillé",
+      "woke_long": "Sorti de veille"
+    },
+    "file_tree": {
+      "empty": "Ce dossier est vide"
+    },
+    "badge": {
+      "remove": "Retirer {name}",
+      "pr": {
+        "open": "Ouverte",
+        "merged": "Fusionnée",
+        "closed": "Fermée",
+        "draft": "Brouillon",
+        "tooltip": "{state} · {title}",
+        "label": "Pull request {n}, {state, select, open {ouverte} merged {fusionnée} closed {fermée} other {brouillon}}"
+      },
+      "review": {
+        "approved": "Approuvée",
+        "changes": "Modifications demandées",
+        "commented": "Commentée",
+        "pending": "En attente de relecture"
+      },
+      "checks": {
+        "passing": "Vérifications réussies",
+        "failing": "Vérifications en échec",
+        "running": "Vérifications en cours"
+      },
+      "file": {
+        "added": "Ajouté",
+        "modified": "Modifié",
+        "deleted": "Supprimé",
+        "renamed": "Renommé",
+        "untracked": "Non suivi",
+        "conflict": "Conflit"
+      },
+      "diff": "{added} ajoutées, {removed} supprimées"
+    },
+    "kbd": {
+      "space": "Espace",
+      "spoken": {
+        "command": "Commande",
+        "shift": "Majuscule",
+        "option": "Option",
+        "control": "Contrôle",
+        "return": "Retour",
+        "delete": "Supprimer",
+        "forward_delete": "Suppression avant",
+        "escape": "Échap",
+        "tab": "Tabulation",
+        "up": "Flèche haut",
+        "down": "Flèche bas",
+        "left": "Flèche gauche",
+        "right": "Flèche droite"
+      }
+    },
+    "dropdown": {
+      "placeholder": "Choisir…",
+      "search_placeholder": "Rechercher…",
+      "no_matches": "Aucun résultat",
+      "nothing_matches": "Aucun résultat pour « {query} »"
+    },
+    "select": {
+      "placeholder": "Choisir…"
+    },
+    "context_menu": {
+      "label": "Menu contextuel"
+    },
+    "dialog": {
+      "type_confirm": {
+        "before": "Saisissez ",
+        "after": " pour confirmer.",
+        "name": "Saisissez {word} pour confirmer"
+      }
+    },
+    "settings": {
+      "nav": {
+        "pages": "Pages des réglages",
+        "resize": "Redimensionner la barre latérale"
+      },
+      "catalog": {
+        "nothing_matches": "Aucun résultat pour « {query} »",
+        "try_another": "Essayez un autre mot, ou regardez dans l’autre onglet.",
+        "clear_search": "Effacer la recherche"
+      }
+    },
+    "appearance_picker": {
+      "color_scheme": "Jeu de couleurs",
+      "scheme": {
+        "system": "Système",
+        "light": "Clair",
+        "dark": "Sombre"
+      },
+      "window": "Fenêtre",
+      "frosted": "Dépolie",
+      "opaque": "Opaque",
+      "frosted_hint": "Le bureau transparaît, en douceur.",
+      "opaque_hint": "Des surfaces pleines partout.",
+      "accent": "Accent"
+    },
+    "look": {
+      "accent": {
+        "default": "Couleur du thème",
+        "orange": "Orange",
+        "amber": "Ambre",
+        "green": "Vert",
+        "cyan": "Cyan",
+        "blue": "Bleu",
+        "pink": "Rose"
+      }
+    },
+    "stepper": {
+      "decrease": "Diminuer",
+      "increase": "Augmenter"
+    },
+    "split_button": {
+      "more": "Plus d’options"
+    },
+    "text_field": {
+      "show_password": "Afficher le mot de passe"
+    },
+    "text_area": {
+      "line_over": "Ligne {line} : {length}/{limit}"
+    },
+    "search_field": {
+      "results": "{n, plural, one {{count} résultat} other {{count} résultats}}"
+    },
+    "progress": {
+      "name": "Progression",
+      "value": "{name}, {percent} %",
+      "working": "{name}, en cours"
+    },
+    "slider": {
+      "name_value": "{name}, {value}"
+    },
+    "private_text": {
+      "show_email": "Afficher l’adresse e-mail"
+    },
+    "layout": {
+      "breadcrumbs": "Fil d’Ariane"
+    },
+    "title_bar": {
+      "toggle_sidebar": "Afficher ou masquer la barre latérale",
+      "forward": "Suivant"
+    },
+    "selection_menu": {
+      "look_up": "Rechercher « {text} »",
+      "select_all": "Tout sélectionner",
+      "selection": "Sélection"
+    },
+    "provider_card": {
+      "account": "Compte"
+    },
+    "links": {
+      "open": "Ouvrir",
+      "open_in_panel": "Ouvrir dans le panneau du navigateur",
+      "open_outside": "Ouvrir dans le navigateur par défaut",
+      "copy_link": "Copier le lien",
+      "copy_address": "Copier l’adresse",
+      "copy_path": "Copier le chemin",
+      "reveal": "Afficher dans le dossier"
+    },
+    "editor_menu": {
+      "cut": "Couper",
+      "paste": "Coller"
+    }
+  },
+  "common": {
+    "loading": "Chargement…",
+    "something_went_wrong": "Une erreur s’est produite.",
+    "open": "Ouvrir",
+    "close": "Fermer",
+    "clear": "Effacer",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "copy": "Copier",
+    "archive": "Archiver",
+    "dismiss": "Ignorer",
+    "save": "Enregistrer",
+    "discard": "Abandonner",
+    "reload": "Recharger",
+    "more": "Plus",
+    "try_again": "Réessayer",
+    "continue": "Continuer",
+    "cancel": "Annuler",
+    "search": "Rechercher",
+    "back": "Précédent",
+    "retry": "Réessayer",
+    "edit": "Modifier"
+  },
+  "app": {
+    "shell": {
+      "page_failed": "Cette page ne s’est pas chargée.",
+      "toggle_scheme": "Basculer entre clair et sombre"
+    },
+    "groups": {
+      "start": "Application"
+    },
+    "pages": {
+      "home": "Accueil",
+      "appearance": "Apparence",
+      "about": "À propos"
+    },
+    "home": {
+      "title": "Bienvenue dans Bodyshell",
+      "lead": "Un point de départ pour une application de bureau en zgx et Luau, avec le design system de Zeron : une fenêtre avec barre latérale et barre de titre, les jetons du thème, des réglages d’apparence mémorisés et les composants de base.",
+      "cards": {
+        "appearance": {
+          "title": "Apparence",
+          "body": "Clair ou sombre, accent, verre dépoli, polices et taille du texte."
+        }
+      },
+      "steps": {
+        "title": "Pour commencer",
+        "page": "Ajoutez une page : écrivez un fichier dans ui/pages, puis déclarez-le dans ui/shell/pages.luau.",
+        "theme": "Changez les couleurs : renvoyez votre palette depuis ui/theme.luau, ou modifiez les jetons dans ui/ds/themes.",
+        "rename": "Renommez l’application : le README liste chaque endroit où son nom est écrit."
+      },
+      "reload": {
+        "title": "L’interface se recharge à chaque enregistrement",
+        "body": "Modifiez un fichier de ui/ pendant que l’application tourne : la fenêtre prend le changement aussitôt, sans recompiler."
+      }
+    },
+    "appearance": {
+      "title": "Apparence",
+      "description": "L’aspect de l’application sur cet ordinateur. Chaque réglage est mémorisé et s’applique aussitôt.",
+      "scheme": {
+        "label": "Mode",
+        "description": "Clair, sombre, ou comme le système.",
+        "system": "Système",
+        "light": "Clair",
+        "dark": "Sombre"
+      },
+      "accent": {
+        "label": "Couleur d’accent"
+      },
+      "glass": {
+        "label": "Verre dépoli",
+        "description": "Le bureau transparaît à travers la fenêtre. Désactivé, elle est opaque."
+      },
+      "accented": {
+        "label": "Accent partout",
+        "description": "L’état « En cours » et sa pastille prennent votre couleur d’accent."
+      },
+      "motion": "Animations",
+      "reduce_motion": {
+        "label": "Réduire les animations",
+        "description": "Les déplacements se font d’un coup et les fondus restent courts. Activé d’office quand le réglage du système l’est.",
+        "system_on": "Activé tant que le réglage du système l’est : les déplacements se font d’un coup et les fondus restent courts."
+      },
+      "fonts": "Polices",
+      "interface_font": {
+        "label": "Police de l’interface",
+        "description": "Menus, pages et réglages."
+      },
+      "text_size": {
+        "label": "Taille du texte",
+        "description": "Toutes les tailles de texte et hauteurs de ligne suivent."
+      },
+      "code_font": {
+        "label": "Police du code",
+        "description": "Code et valeurs · polices à chasse fixe uniquement."
+      },
+      "font_search": "Rechercher une police",
+      "font_default": "Par défaut ({name})",
+      "font_none": "Aucune police ne correspond.",
+      "pt": "{n} pt",
+      "pt_default": "{n} pt (par défaut)",
+      "language": {
+        "title": "Langue",
+        "label": "Langue",
+        "system": "Suit la langue préférée de votre ordinateur.",
+        "chosen": "Quelques libellés (infobulles, commandes) changent au prochain lancement."
+      }
+    },
+    "about": {
+      "lead": "Un template d’application de bureau : un hôte Rust, une interface écrite en Luau sur zgx, et le design system de Zeron.",
+      "details": "Détails",
+      "version": "Version",
+      "interface": "Interface",
+      "host": "Hôte",
+      "platform": "Plateforme",
+      "credits": "Crédits",
+      "zeron": "Le design system et la structure de la fenêtre · MIT, © 2026 Wing",
+      "zgx": "Le moteur d’interface",
+      "geist": "Les polices Geist et Geist Mono · SIL OFL 1.1",
+      "solar": "Icônes de 480 Design · CC BY 4.0"
+    }
+  },
+  "gallery": {
+    "groups": {
+      "foundations": "Fondations",
+      "actions": "Actions",
+      "input": "Saisie",
+      "display": "Affichage"
+    },
+    "home": {
+      "components": {
+        "title": "Composants",
+        "body": "Boutons, champs, menus, dialogues : une page par composant."
+      },
+      "type": {
+        "title": "Typographie et couleurs",
+        "body": "Les styles de texte et la palette du thème."
+      }
+    },
+    "pages": {
+      "type": {
+        "title": "Typographie",
+        "about": "Chaque texte est l'un de ces styles, dans l'un de ces cinq tons.",
+        "styles": {
+          "block": "STYLES",
+          "display": "Bienvenue dans Bodyshell",
+          "title": "Choisissez une apparence",
+          "heading": "Intertitre",
+          "body": "Le texte courant fait treize points, en Geist.",
+          "caption": "Une légende.",
+          "label": "LIBELLÉ"
+        },
+        "tones": {
+          "block": "TONS",
+          "primary": "Principal",
+          "secondary": "Secondaire",
+          "tertiary": "Tertiaire",
+          "accent": "Accent",
+          "danger": "Danger"
+        }
+      },
+      "palette": {
+        "title": "Palette",
+        "about": "Chaque teinte par palier, comme celles de Tailwind : la même clarté à un palier donné, quelle que soit la teinte. Les thèmes y puisent leurs couleurs."
+      },
+      "buttons": {
+        "title": "Boutons",
+        "about": "Un bouton principal par écran ; le secondaire à côté ; le fantôme pour revenir en arrière.",
+        "blocks": {
+          "tones": "TONS",
+          "sizes": "TAILLES",
+          "shapes": "FORMES",
+          "with_icon": "AVEC UNE ICÔNE",
+          "icon_only": "ICÔNE SEULE",
+          "states": "ÉTATS"
+        },
+        "continue": "Continuer",
+        "secondary": "Secondaire",
+        "back": "Retour",
+        "accent": "Accent",
+        "small": "Petit",
+        "medium": "Moyen",
+        "large": "Grand",
+        "new": "Nouveau",
+        "copy": "Copier",
+        "retry": "Réessayer",
+        "open": "Ouvrir",
+        "settings": "Réglages",
+        "more": "Plus",
+        "done": "Terminé",
+        "delete": "Supprimer",
+        "edit": "Modifier",
+        "close": "Fermer",
+        "send": "Envoyer",
+        "disabled": "Désactivé",
+        "add": "Ajouter"
+      },
+      "icon_button": {
+        "title": "Bouton icône",
+        "about": "Une icône seule sur un carré, transparent jusqu'au survol : contrôles de la barre de titre, coin d'une ligne, un « … » qui ouvre un menu, flèches et fermeture d'une barre. Son libellé est son infobulle.",
+        "sizes": {
+          "block": "TAILLES",
+          "small": "Petit ({size})",
+          "medium": "Moyen ({size})",
+          "large": "Grand ({size})"
+        },
+        "tones": {
+          "block": "TONS",
+          "normal": "Normal",
+          "quiet": "Discret",
+          "quiet_small": "Discret, petit"
+        },
+        "states": {
+          "block": "ÉTATS",
+          "lit": "Allumé tant que son menu est ouvert (cliquez)",
+          "disabled": "Désactivé",
+          "tooltip_below": "Infobulle en dessous"
+        },
+        "bar": {
+          "block": "DANS UNE BARRE",
+          "position": "{current} sur {total}",
+          "previous": "Résultat précédent",
+          "next": "Résultat suivant",
+          "close": "Fermer"
+        }
+      },
+      "menu": {
+        "title": "Menu",
+        "about": "Une ligne, un titre, un filet et un groupe pour tous les menus : ceux du volet latéral, des listes déroulantes, le menu contextuel. Avec ou sans icône, les noms s'alignent.",
+        "in_place": "EN PLACE",
+        "with_description": "AVEC UNE DESCRIPTION",
+        "open": "OUVERT",
+        "organize": "Organiser",
+        "by_project": "Par projet",
+        "by_device": "Par appareil",
+        "none": "Aucun",
+        "show": "Afficher",
+        "branch": "Branche",
+        "pull_request": "Pull request",
+        "copy_link": "Copier le lien",
+        "open_side": "Ouvrir sur le côté",
+        "no_icon": "Sans icône : son nom reste aligné",
+        "archive": "Archiver",
+        "delete": "Supprimer",
+        "open_menu": "Ouvrir le menu",
+        "local": {
+          "label": "Local",
+          "description": "Travaille dans le dossier lui-même."
+        },
+        "worktree": {
+          "label": "Arbre de travail",
+          "description": "Une copie isolée, sur sa propre branche."
+        },
+        "rename": "Renommer",
+        "archive_all": "Tout archiver"
+      },
+      "dropdown": {
+        "title": "Liste déroulante",
+        "about": "Un déclencheur compact qui ouvre un panneau : une recherche, les éléments qu'elle filtre, des actions en dessous.",
+        "block": "PROJET",
+        "label": "Projet",
+        "placeholder": "Aucun projet",
+        "search": "Rechercher des projets…",
+        "new": "Nouveau projet",
+        "none": "Ne choisir aucun projet"
+      },
+      "text_field": {
+        "title": "Champ de texte",
+        "about": "Une ligne de texte dans le cadre du champ : libellé, aide, erreur, compteur, icône, effacement et affichage du mot de passe. Le survol renforce le filet ; le focus prend l'accent et l'anneau.",
+        "labelled": {
+          "block": "AVEC UN LIBELLÉ ET UNE AIDE",
+          "name": "Nom",
+          "name_hint": "Tel que votre équipe le voit.",
+          "email": "E-mail",
+          "email_error": "L'adresse n'est pas encore complète.",
+          "password": "Mot de passe",
+          "password_hint": "Au moins 12 caractères.",
+          "branch": "Branche"
+        },
+        "sizes": {
+          "block": "TAILLES",
+          "small": "Petit",
+          "medium": "Moyen",
+          "large": "Grand"
+        },
+        "parts": {
+          "block": "ÉLÉMENTS",
+          "token": "Jeton",
+          "go_to": "Aller à…",
+          "disabled": "Désactivé",
+          "read_only": "Lecture seule"
+        }
+      },
+      "text_area": {
+        "title": "Zone de texte",
+        "about": "Grandit avec le texte, de son minimum de lignes à un plafond, puis défile. Un message de commit suit les règles de git : sa première ligne vise 50 caractères et s'arrête à 72, les autres passent à la ligne à 72, et ce qui dépasse prend la couleur d'avertissement.",
+        "grows": {
+          "block": "GRANDIT JUSQU'À UN PLAFOND",
+          "notes": "Notes",
+          "notes_placeholder": "Tout ce qui mérite d'être su…",
+          "notes_hint": "Grandit de 3 à 8 lignes.",
+          "description": "Description",
+          "description_error": "Une description est requise."
+        },
+        "commit": {
+          "block": "UN MESSAGE DE COMMIT",
+          "label": "Message",
+          "placeholder": "Résumé de la modification",
+          "hint": "{keys} pour commiter.",
+          "sample": "Généraliser le badge en un composant Badge\n\nLa barre latérale dessinait le sien ; d'autres pages ont besoin du même aspect, il rejoint donc le design system."
+        },
+        "review": {
+          "block": "PETITE, DANS UNE RELECTURE",
+          "reply": "Réponse",
+          "sample": "Ça me semble bien. Une question sur le voile du thème clair :"
+        }
+      },
+      "search_field": {
+        "title": "Champ de recherche",
+        "about": "Un champ de texte précédé de la loupe : Échap ou × l'efface. Vide, il peut montrer le raccourci qui y mène ; rempli, le nombre de résultats trouvés.",
+        "empty": "VIDE, AVEC SON RACCOURCI",
+        "filter": "FILTRE, AVEC UN DÉCOMPTE",
+        "shapes": "FORMES ET TAILLES",
+        "search_settings": "Rechercher dans les réglages",
+        "filter_branches": "Filtrer les branches",
+        "search_files": "Rechercher des fichiers",
+        "search_pull_requests": "Rechercher des pull requests"
+      },
+      "checkbox": {
+        "title": "Cases à cocher et boutons radio",
+        "about": "Une case qui se remplit de l'accent quand sa coche apparaît, ou d'un tiret quand ce qu'elle représente n'est coché qu'en partie. Boutons radio : un choix parmi quelques-uns, que les flèches déplacent.",
+        "states": {
+          "block": "ÉTATS",
+          "checked": "Cochée",
+          "unchecked": "Non cochée",
+          "mixed": "Mixte",
+          "disabled": "Désactivée",
+          "alone": "Seule"
+        },
+        "described": {
+          "block": "AVEC UNE DESCRIPTION",
+          "sign": "Signer les commits",
+          "sign_line": "Avec la clé SSH créée pour cet appareil.",
+          "push": "Pousser après chaque commit",
+          "push_line": "Vers la branche distante, créée si elle n'existe pas."
+        },
+        "folder": {
+          "block": "UN DOSSIER, COCHÉ EN PARTIE"
+        },
+        "radio": {
+          "block": "GROUPE DE BOUTONS RADIO",
+          "strategy": "Stratégie de fusion",
+          "merge": "Commit de fusion",
+          "merge_line": "Tous les commits, réunis par une fusion.",
+          "squash": "Combiner et fusionner",
+          "squash_line": "Un seul commit sur la branche de base.",
+          "rebase": "Rebaser et fusionner",
+          "rebase_line": "Chaque commit rejoué par-dessus.",
+          "ff": "Avance rapide uniquement",
+          "ff_line": "Non autorisé dans ce dépôt.",
+          "density": "Densité",
+          "compact": "Compacte",
+          "regular": "Normale",
+          "roomy": "Aérée"
+        }
+      },
+      "choices": {
+        "title": "Sélecteur, curseur, pas à pas",
+        "about": "Un sélecteur ouvre ses options par-dessus lui-même, l'option choisie sous le pointeur. Le curseur reprend la rainure et le bouton de l'interrupteur. Le pas à pas se saisit, s'incrémente ou suit les flèches.",
+        "blocks": {
+          "select": "SÉLECTEUR",
+          "slider": "CURSEUR",
+          "stepper": "PAS À PAS"
+        },
+        "appearance": {
+          "label": "Apparence",
+          "system": "Comme le système",
+          "light": "Clair",
+          "dark": "Sombre"
+        },
+        "editor": {
+          "label": "Ouvrir les fichiers dans",
+          "placeholder": "Choisir un éditeur",
+          "hint": "Utilisé par « Ouvrir dans l'éditeur »."
+        },
+        "merge": {
+          "label": "Mode de fusion",
+          "commit": {
+            "label": "Commit de fusion",
+            "description": "Tous les commits, réunis par une fusion."
+          },
+          "squash": {
+            "label": "Écraser et fusionner",
+            "description": "Un seul commit sur la base."
+          },
+          "rebase": {
+            "label": "Rebaser et fusionner",
+            "description": "Chaque commit rejoué par-dessus."
+          }
+        },
+        "zone": {
+          "name": "Fuseau horaire",
+          "hon": "Honolulu",
+          "anc": "Anchorage",
+          "van": "Vancouver",
+          "den": "Denver",
+          "chi": "Chicago",
+          "nyc": "New York",
+          "sao": "São Paulo",
+          "lon": "Londres",
+          "par": "Paris",
+          "cai": "Le Caire",
+          "dub": "Dubaï",
+          "del": "Delhi",
+          "sgp": "Singapour",
+          "tok": "Tokyo",
+          "syd": "Sydney",
+          "akl": "Auckland"
+        },
+        "long": {
+          "name": "Long",
+          "long": "Un nom bien plus long que son bouton",
+          "short": "Court"
+        },
+        "large": "Grand",
+        "small": "Petit",
+        "disabled": "Désactivé",
+        "error": {
+          "name": "Erreur",
+          "placeholder": "Obligatoire",
+          "message": "Choisissez une option."
+        },
+        "volume": "Volume",
+        "scale": "Échelle de l'interface",
+        "opacity": "Opacité de la fenêtre",
+        "percent": "{n, number} %",
+        "tasks": "Tâches en parallèle",
+        "timeout": "Délai d'expiration",
+        "context": "Contexte",
+        "locked": "Verrouillé"
+      },
+      "toggles": {
+        "title": "Interrupteur et segments",
+        "about": "Une rainure et un bouton qui la traverse d'un ressort ; activée, la rainure se remplit de l'accent. Les segments : une option parmi quelques-unes, la pastille glissant vers celle choisie.",
+        "blocks": {
+          "switch": "INTERRUPTEUR",
+          "segments": "SEGMENTS"
+        },
+        "example": "Exemple",
+        "on": "Activé",
+        "off": "Désactivé",
+        "density": {
+          "compact": "Compact",
+          "regular": "Normal",
+          "roomy": "Aéré"
+        }
+      },
+      "surfaces": {
+        "title": "Surfaces et cartes",
+        "about": "Ce qui porte le contenu quand il ne repose pas directement sur la fenêtre. Un voile au survol ; sélectionnée, une carte a son propre fond et son anneau.",
+        "card": {
+          "block": "CARTE",
+          "title": "Rapport hebdomadaire",
+          "body": "Douze tâches faites, trois en relecture. Le prochain rapport part lundi.",
+          "open": "Ouvrir",
+          "later": "Plus tard"
+        },
+        "types": {
+          "block": "TYPES",
+          "raised": "Surélevée",
+          "sunken": "Enfoncée",
+          "overlay": "Superposée"
+        },
+        "selection": {
+          "block": "SÉLECTION",
+          "option": "Option {n}",
+          "selected": "Sélectionnée",
+          "hover": "Survolez-moi"
+        }
+      },
+      "tabs": {
+        "title": "Onglets",
+        "about": "Les vues d'une même chose, l'indicateur glissant d'onglet en onglet. Souligné pour les sections d'une page ; pastille pour une suite discrète de vues dans un en-tête. Un onglet peut porter une icône et un compteur.",
+        "sections": {
+          "block": "SOULIGNÉ, LES SECTIONS D'UNE PULL REQUEST",
+          "label": "Pull request",
+          "conversation": "Conversation",
+          "commits": "Commits",
+          "checks": "Vérifications",
+          "files": "Fichiers"
+        },
+        "plain": {
+          "block": "SOULIGNÉ, SIMPLE",
+          "general": "Général",
+          "agents": "Agents",
+          "beta": "Bêta"
+        },
+        "pill": {
+          "block": "PASTILLE",
+          "label": "Pull requests",
+          "open": "Ouvertes",
+          "review": "À relire",
+          "mine": "Les miennes",
+          "closed": "Fermées",
+          "unified": "Unifiée",
+          "split": "Côte à côte"
+        }
+      },
+      "badges": {
+        "title": "Badges et étiquettes",
+        "about": "De petits libellés d'un même aspect : l'encre d'une couleur sur un voile léger de celle-ci, pour un ton ou un état. Les étiquettes sont des pastilles que l'on peut choisir ou retirer.",
+        "tones": {
+          "block": "TONS",
+          "neutral": "Neutre",
+          "accent": "Accent",
+          "info": "Info",
+          "success": "Succès",
+          "warning": "Avertissement",
+          "danger": "Danger"
+        },
+        "looks": {
+          "block": "ASPECTS ET FORMES",
+          "soft": "Doux",
+          "solid": "Plein",
+          "outline": "Contour",
+          "pill": "Pilule",
+          "new": "Nouveau",
+          "favourite": "Favori"
+        },
+        "counts": {
+          "block": "COMPTEURS ET POINTS",
+          "online": "En ligne",
+          "running": "En cours",
+          "failed": "Échec",
+          "offline": "Hors ligne"
+        },
+        "tags": {
+          "block": "ÉTIQUETTES",
+          "mine": "À moi",
+          "to_review": "À relire",
+          "in_conflict": "En conflit"
+        },
+        "people": {
+          "block": "PERSONNES ET DATES",
+          "author": "auteur"
+        }
+      },
+      "notices": {
+        "title": "Encarts, bandeaux, notifications",
+        "about": "Un ton dit à quel point c'est important. Les encarts se placent dans le fil de la page, les bandeaux en travers, les notifications dans son coin.",
+        "show_output": "Afficher la sortie",
+        "banners": {
+          "block": "BANDEAUX",
+          "unreachable": "Serveur injoignable.",
+          "stale": "Les données affichées datent d'il y a 4 minutes.",
+          "retry": "Réessayer",
+          "behind": "Cette branche a 12 commits de retard.",
+          "update": "Mettre à jour",
+          "ready": "La version {version} est prête.",
+          "restart_to_update": "Redémarrez pour mettre à jour.",
+          "restart": "Redémarrer",
+          "later": "Plus tard",
+          "tests_failed": "Échec des tests",
+          "tests_body": "2 sur 318. Corrigez-les et la vérification se relance.",
+          "see_failures": "Voir les échecs"
+        },
+        "callouts": {
+          "block": "ENCARTS",
+          "worktree": "Les tâches s'exécutent dans un arbre de travail.",
+          "worktree_body": "Votre dossier reste tel que vous l'avez laissé ; les modifications reviennent sous forme de branche à relire.",
+          "conflicts": "Conflits dans 2 fichiers",
+          "conflicts_body": "{a} et {b} ont aussi changé sur la branche principale.",
+          "resolve": "Résoudre",
+          "open_in_editor": "Ouvrir dans l'éditeur",
+          "signed_in": "Connecté en tant que {email}",
+          "switch": "Changer",
+          "check_failed": "La vérification a échoué.",
+          "type_errors": "3 erreurs de type dans {file}.",
+          "sync": "Les réglages se synchronisent entre vos appareils.",
+          "sync_body": "Sauf les clés et les chemins, propres à cet ordinateur."
+        },
+        "toasts": {
+          "block": "NOTIFICATIONS",
+          "success": "Succès",
+          "with_action": "Avec une action",
+          "warning": "Avertissement",
+          "danger": "Danger (reste affichée)",
+          "plain": "Simple",
+          "pushed": "Push effectué",
+          "pushed_body": "{branch}, 3 commits.",
+          "deleted": "Branche supprimée",
+          "undo": "Annuler",
+          "slow": "Les vérifications sont lentes aujourd'hui",
+          "queued": "Les tâches sont en file d'attente.",
+          "save_failed": "Échec de l'enregistrement",
+          "exit_code": "La vérification s'est terminée avec le code 1.",
+          "copied": "Copié dans le presse-papiers"
+        }
+      },
+      "feedback": {
+        "title": "État vide et progression",
+        "about": "Ce que dit une liste vide, et comment la remplir. La progression se remplit jusqu'à une valeur, ou, sans valeur, indique qu'un travail de durée inconnue est en cours.",
+        "empty": {
+          "block": "ÉTATS VIDES",
+          "prs": "Aucune pull request",
+          "prs_body": "Les pull requests de votre équipe apparaissent ici, avec leurs vérifications et leurs relectures.",
+          "new_pr": "Nouvelle pull request",
+          "learn_more": "En savoir plus",
+          "clean": "Rien à commiter",
+          "clean_body": "L'arbre de travail est propre.",
+          "no_results": "Aucun résultat pour « {query} »",
+          "no_results_body": "Essayez un autre mot, ou effacez le filtre.",
+          "clear_filter": "Effacer le filtre"
+        },
+        "bar": {
+          "block": "BARRE",
+          "uploading": "Envoi",
+          "indexing": "Indexation",
+          "less": "Moins",
+          "more": "Plus"
+        },
+        "ring": {
+          "block": "ANNEAU"
+        }
+      },
+      "overlays": {
+        "title": "Dialogue et panneau",
+        "about": "Des panneaux qui retiennent la fenêtre jusqu'à la réponse : le focus y reste, Échap ou un clic à l'extérieur les ferme, et le focus revient où il était. Une confirmation destructrice est rouge et démarre sur Annuler ; elle peut demander de saisir un mot d'abord.",
+        "tooltips": {
+          "block": "INFOBULLES",
+          "button": "Survolez-moi",
+          "tip": "Affichée quand le pointeur s'y pose, après un court délai, ou quand le focus clavier l'atteint ; Échap la masque.",
+          "icon": "Réglages"
+        },
+        "components": "Composants du design system",
+        "dialogs": "DIALOGUES",
+        "sheets": "PANNEAUX",
+        "rename": {
+          "action": "Renommer",
+          "title": "Renommer le document",
+          "name": "Nom"
+        },
+        "discard": {
+          "button": "Abandonner les modifications",
+          "title": "{n, plural, one {Abandonner # modification ?} other {Abandonner # modifications ?}}",
+          "body": "Les modifications de {first}, {second} et {third} seront perdues. Le travail validé est conservé.",
+          "confirm": "Abandonner"
+        },
+        "delete": {
+          "action": "Supprimer la branche",
+          "title": "Supprimer {branch} ?",
+          "body": "La branche est supprimée de cet ordinateur et du dépôt distant. Sa pull request est fermée."
+        },
+        "pull_request": {
+          "title": "Nouvelle pull request",
+          "description": "De {branch} vers la base de votre choix.",
+          "cancel": "Annuler",
+          "create": "Créer la pull request",
+          "title_field": "Titre",
+          "body_field": "Description",
+          "body_placeholder": "Ce qui a changé, et pourquoi",
+          "base": "Base",
+          "draft": "Ouvrir en brouillon",
+          "draft_hint": "Les relecteurs ne sont sollicités qu'une fois qu'elle est prête."
+        },
+        "bottom": {
+          "button": "Depuis le bas",
+          "title": "Sortie de l'exécution"
+        }
+      },
+      "glass": {
+        "title": "Verre",
+        "about": "Ce qui flotte au-dessus de la page : le panneau d'un menu (menus, listes déroulantes, volets, carte déplacée) et la barre d'un îlot (une barre de recherche sur du texte). En mode opaque, le menu devient plein.",
+        "menu": {
+          "block": "MENU",
+          "title": "Le panneau d'un menu",
+          "hint": "Teinte, flou, filet, ombre profonde."
+        },
+        "island": {
+          "block": "ÎLOT",
+          "previous": "Précédent",
+          "next": "Suivant",
+          "close": "Fermer"
+        }
+      },
+      "list": {
+        "title": "Liste",
+        "about": "Des éléments l'un sous l'autre, un seul choisi ou plusieurs, le choix dans la couleur d'accent. Les flèches, Début et Fin déplacent ; taper les premières lettres d'un élément y mène ; Entrée ou un double clic l'ouvre.",
+        "one": "UN SEUL CHOIX",
+        "several": "PLUSIEURS CHOIX",
+        "long": "LONGUE, ELLE DÉFILE",
+        "mailboxes": "Boîtes aux lettres",
+        "inbox": "Boîte de réception",
+        "drafts": "Brouillons",
+        "sent": "Envoyés",
+        "archive": "Archives",
+        "trash": "Corbeille",
+        "opened": "Ouvert : {name}",
+        "open_hint": "Entrée ou un double clic ouvre un élément.",
+        "languages": "Langues",
+        "lang": {
+          "en": "Anglais",
+          "fr": "Français",
+          "de": "Allemand",
+          "es": "Espagnol",
+          "it": "Italien",
+          "ja": "Japonais"
+        },
+        "chosen": "{n, plural, =0 {Aucune choisie} one {# choisie} other {# choisies}}",
+        "branches": "Branches"
+      },
+      "table": {
+        "title": "Tableau",
+        "about": "Des lignes sous un en-tête qui reste visible quand elles défilent. Un clic sur un en-tête trie par sa colonne ; un clic ou les flèches sélectionnent une ligne, Maj et Ctrl en ajoutent ; Entrée ou un double clic en ouvre une.",
+        "files": "LES FICHIERS DU DESIGN SYSTEM",
+        "label": "Fichiers",
+        "name": "Nom",
+        "kind": "Type",
+        "size": "Taille",
+        "kinds": {
+          "script": "Script Luau",
+          "data": "Données JSON",
+          "font": "Police",
+          "document": "Document"
+        },
+        "kb": "{n, number} Ko",
+        "selected": "{n, plural, =0 {Aucune ligne sélectionnée} one {# ligne sélectionnée} other {# lignes sélectionnées}}",
+        "opened": "ouvert : {name}"
+      },
+      "separator": {
+        "title": "Séparateur",
+        "about": "Un filet entre des groupes : en travers, plus marqué pour la règle qui partage une page, avec un mot au milieu ; en hauteur, entre les groupes d'une barre ou sur toute une rangée.",
+        "across": "EN TRAVERS",
+        "down": "EN HAUTEUR",
+        "above": "Au-dessus du filet : un groupe.",
+        "below": "En dessous : le suivant.",
+        "sign_in": "Se connecter",
+        "or": "ou",
+        "new_account": "Créer un compte",
+        "copy": "Copier",
+        "cut": "Couper",
+        "delete": "Supprimer",
+        "left_title": "Local",
+        "left_body": "Dans le dossier lui-même.",
+        "right_title": "Arbre de travail",
+        "right_body": "Une copie isolée, sur sa propre branche."
+      },
+      "collapsible": {
+        "title": "Repliable",
+        "about": "Un en-tête qui montre ou cache ce qu'il y a dessous : un clic, Entrée ou Espace l'ouvre et le ferme, et les technologies d'assistance savent s'il est ouvert.",
+        "closed": "FERMÉ",
+        "open": "OUVERT",
+        "advanced": "Avancé",
+        "advanced_line": "Proxy et journaux.",
+        "proxy": "Utiliser le proxy du système",
+        "logs": "Garder les journaux",
+        "details": "Ce que contient un projet",
+        "details_body": "La fenêtre, le design system et les réglages d'apparence ; la galerie quand son module est choisi."
+      }
+    }
+  }
+}

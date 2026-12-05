@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales dashboard</title>
+<style>
+  /* The figures live in the JSON block below; runtime/charts.js draws them into the elements that name them:
+     data-kpis="key" (tiles), data-chart="line" or "bar" with data-source="key" (SVG charts with their tooltips). */
+  :root { color-scheme: light dark; --bg: #f5f5f8; --panel: #ffffff; --ink: #1c1b22; --muted: #6c6a78; --line: #e6e5ec; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #131317; --panel: #1c1c22; --ink: #ecebf2; --muted: #9d9aab; --line: #2b2a33; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 32px 28px 56px; display: grid; gap: 18px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; flex: 1; }
+  header span { color: var(--muted); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .panel h2 { margin: 0 0 10px; font-size: 15px; }
+  .two { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header><h1>Sales dashboard</h1><span>January – November 2026</span></header>
+
+  <div data-kpis="kpis"></div>
+
+  <div class="two">
+    <section class="panel"><h2>Monthly sales, in thousands of dollars</h2><div data-chart="line" data-source="sales"></div></section>
+    <section class="panel"><h2>Sales by region, in thousands of dollars</h2><div data-chart="bar" data-source="regions"></div></section>
+  </div>
+
+  <footer>Demonstration data, made up. Edit the page's JSON block: the charts follow in the preview.</footer>
+</div>
+
+<script type="application/json" id="data">
+{
+  "kpis": [
+    { "name": "Revenue", "value": 1284000, "unit": "$", "change": 12.4 },
+    { "name": "Orders", "value": 8412, "change": 6.1 },
+    { "name": "Average basket", "value": 152.6, "unit": "$", "change": 5.9 },
+    { "name": "Return rate", "value": 3.2, "unit": "%", "change": -0.8, "lower_is_better": true }
+  ],
+  "sales": {
+    "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+    "series": [
+      { "name": "2026", "values": [96, 92, 104, 110, 118, 112, 121, 108, 126, 139, 148] },
+      { "name": "2025", "values": [88, 85, 91, 97, 103, 101, 106, 99, 112, 118, 124] }
+    ]
+  },
+  "regions": {
+    "series": [
+      { "name": "Northeast", "value": 412 },
+      { "name": "West Coast", "value": 238 },
+      { "name": "Midwest", "value": 171 },
+      { "name": "South", "value": 154 },
+      { "name": "Mountain", "value": 129 },
+      { "name": "Others", "value": 180 }
+    ]
+  }
+}
+</script>
+<script src="runtime/charts.js"></script>
+</body>
+</html>

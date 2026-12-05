@@ -1,0 +1,2493 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "bodyshell-react",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A list of headings that each fold open onto their content, one at a time or several at once (`multiple`), by pointer or keyboard. After the AppAccordion of the Bodyshell Vue template, on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-activity",
+      "type": "registry:ui",
+      "title": "Agent activity",
+      "description": "What an agent did on the way to its answer, as one quiet log: thoughts, searches, files read, tools called.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/agent-activity.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A notice set apart in the page that informs or reports a success, a warning or an error, each in its colour: an icon, a title, a description and room for an action in its corner.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachments",
+      "type": "registry:ui",
+      "title": "Attachments",
+      "description": "The files joined to a message: as tiles with a preview, as chips in a line of text, or as rows with their details.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/attachments.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label in a pill for a status, a count or a tag: filled, quiet, outlined, bare until hovered, in the success, warning or danger colour, or as a link.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Where the page sits in the site: the path from the root as links separated by arrows, the last one being the page on screen. With `max`, the middle levels fold into a menu behind an ellipsis.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/breadcrumb.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button in six looks (filled, outlined, quiet, bare, danger, link) and four sizes, each with a square version for an icon alone. It sinks by a pixel when pressed, unless it opens a popup.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month of days to pick one from, or a range with two picks. The names, the first day of the week and the heading follow the language.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "The card a screen is built from: a header with a title, a quiet line and an action, the content and a footer. After the Card of affectUI (MIT) and of shadcn/ui.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox whose check draws itself, with a state for \"some of them\". After the Checkbox of affectUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkpoint",
+      "type": "registry:ui",
+      "title": "Checkpoint",
+      "description": "A point of the conversation that can be gone back to: a line across the thread with a bookmark, what the point holds, and a button that restores the work as it stood there.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/checkpoint.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citations",
+      "type": "registry:ui",
+      "title": "Citations",
+      "description": "An answer tied to its sources: small numbered marks in the text, and under it a list that folds. A press on a mark opens the list and picks out its source.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/citations.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Code to read and to copy: a header with the file's name or the language and a copy button, line numbers, lines picked out, long lines that scroll inside, and a small built-in colorizer.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/code-block.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/highlight.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A block that folds: a trigger and a panel whose height opens and shuts. The conversation components fold their details with it. After the Collapsible of beUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color picker",
+      "description": "A colour chosen from a swatch button that opens a card: an area for saturation and brightness, sliders for the hue and (with `alpha`) the opacity, a field for hex or `rgb()`, and named presets.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/color-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/color.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A field that picks one option from a list: a labelled box where typing filters the choices, a button that shows them all, a check on the option chosen, and a line when nothing matches.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/combobox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A command palette in a dialog: a search box over commands in groups, each with an icon and its shortcut keys.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/command-palette.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action that changes things for good, and closes once the action succeeds.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/confirm-dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A menu opened by a right click or a long press on an area: entries with icons and shortcuts, groups under a label, separators, a red tone for those that destroy, and entries that can be disabled.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:ui",
+      "title": "Context meter",
+      "description": "How full the model's context is: a small ring and a percentage, which open onto what fills it, part by part, and a button to compact it. The ring warns as the limit nears.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/context-meter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A table of rows and columns under a header row: columns aligned to the start, centre or end, an optional caption, and a line saying so when there are no rows.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/data-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A button that shows a date, or a range of dates, and opens a calendar to pick it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/date-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the dimmed and blurred page: a title, a description, the content and a footer for the actions, with a close button in the corner. The close buttons take their words from `labels`.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu that drops from a button: items, check boxes and radio choices, groups under a label, separators and shortcuts. The highlight glides from item to item as the pointer or the arrow keys move.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropzone",
+      "type": "registry:ui",
+      "title": "Dropzone",
+      "description": "An area to drop files on, which also opens the file picker with a click, Enter or Space.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/dropzone.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-diff",
+      "type": "registry:ui",
+      "title": "File diff",
+      "description": "A change to a file: its name, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/file-diff.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File tree",
+      "description": "The files a run touched, as a folder tree: folders open and shut, each file says how many lines it gained and lost, and a folder sums up its files. The arrow keys walk the tree as in a file explorer.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/file-tree.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "Form field",
+      "description": "A field of a form: its label or legend, \"(optional)\" when it may stay empty, a description, and what is wrong with its answer.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/form-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay, on the side chosen.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kanban",
+      "type": "registry:ui",
+      "title": "Kanban",
+      "description": "A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/kanban.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/sortable.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of.",
+      "categories": [
+        "core"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "The name of a field, on one line with an icon or a control when it holds one, dimmed when its field or group is disabled.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of items to choose from, one at a time or several (`multiple`): the arrows, Home, End and first letters move, Enter or a double click opens. The selection shows in the accent colour.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "media-shortcuts",
+      "type": "registry:ui",
+      "title": "Media shortcuts",
+      "description": "The keyboard shortcuts of a player, and the sheet that lists them.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/media-shortcuts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/kbd.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media-shortcuts.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "A turn of a conversation: who it is from sets its side, a bubble or plain text holds what was said, with an avatar, a header and a footer around it.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/message.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "Message actions",
+      "description": "What can be done with an answer, in a quiet row under it: copy, try again, say whether it helped. After the Message Actions of affectUI and the Streaming Response of beUI (MIT).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/message-actions.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-branches",
+      "type": "registry:ui",
+      "title": "Message branches",
+      "description": "A reply that was asked again has several versions: two arrows step through them, around the place of the one in view (\"2 / 3\"). Nothing is drawn while there is a single version.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/message-branches.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-queue",
+      "type": "registry:ui",
+      "title": "Message queue",
+      "description": "The messages typed while a reply was still being written: they wait in a stack over the input, in the order they will be sent, and each can be sent at once, taken back into the input or dropped.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/message-queue.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message scroller",
+      "description": "The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/message-scroller.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini calendar",
+      "description": "A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/mini-calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "title": "Model selector",
+      "description": "Two controls side by side: one picks the model, in a list that a field filters and that groups the models by provider under their marks; the other picks how hard the model thinks.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/model-selector.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/providers.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/provider-icon.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native select",
+      "description": "The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered. Its options can be grouped.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/native-select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:ui",
+      "title": "Notification center",
+      "description": "A bell that counts the unread notifications and opens their list beside it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/notification-center.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/notifications.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/notification-list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-list",
+      "type": "registry:ui",
+      "title": "Notification list",
+      "description": "The notifications received, grouped by day with the newest first: each with its icon, its time, its text and its actions.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/notification-list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/notifications.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "description": "A number field with its label: minus and plus buttons around the figure, bounds and a step, a number format (percent, currency…) and a hint under it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/number-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page buttons for a long list: previous and next, the first and last page, the numbers around the current one, and an ellipsis for each gap. After the AppPagination of the Bodyshell Vue template.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/pagination.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pin-input",
+      "type": "registry:ui",
+      "title": "Pin input",
+      "description": "A code typed one character per cell: six cells by default, digits only by default, the focus moving on as each is filled; pasting fills them all. With `mask`, what is typed is hidden.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/pin-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A floating card that opens beside its trigger, for more than a hint: a short form, details or a list. Where it is shown as a sheet, a backdrop dims the page behind it.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "How far something is: a bar, which runs from side to side while the end is unknown (`value` null), and a ring for a small place.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt input",
+      "description": "Where a prompt is written: a field that grows with its text, a menu to add something, a choice of model, and a send button that becomes a stop button while an answer is on its way.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/prompt-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "provider-icon",
+      "type": "registry:ui",
+      "title": "Provider icon",
+      "description": "The mark of a model provider or of a coding tool: OpenAI, Claude, Gemini, Cursor… beside a model's name, a usage bar or a menu entry.",
+      "categories": [
+        "agents"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/provider-icon.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/providers.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "The agent stops to ask: a question, a few answers to pick from, and room for another answer in the reader's words. Once answered, the card folds to a receipt of the question and the choice.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/questionnaire.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "quota-banner",
+      "type": "registry:ui",
+      "title": "Quota banner",
+      "description": "What is left of an allowance, when it comes back and the way to get more. The count and the bar turn amber near the limit and red once nothing is left.",
+      "categories": [
+        "usage"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/quota-banner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the RadioGroup of the Bodyshell Vue template, on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A row of stars to rate with, five by default, by pointer or arrow keys; the stars up to the one pointed at light up. Choosing the current rating again clears it (with `clearable`).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/rating.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reasoning",
+      "type": "registry:ui",
+      "title": "Reasoning",
+      "description": "The model's reasoning, folded under one line.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/reasoning.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away.",
+      "categories": [
+        "core"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/resizable.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "response-stream",
+      "type": "registry:ui",
+      "title": "Response stream",
+      "description": "An answer as it arrives: the text so far, in paragraphs, with the newest words fading in and a caret at the end while it streams. A screen reader hears it once, when it is complete.",
+      "categories": [
+        "agents"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/response-stream.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "description": "A rich text editor on Tiptap (MIT), which takes and gives Markdown.",
+      "categories": [
+        "editor"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/extensions@^3.35.1",
+        "@tiptap/markdown@^3.35.1",
+        "@tiptap/react@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/rich-text-editor.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/rich-text.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A region that scrolls under thin bars of the theme, which show while the pointer is over it or it moves. After the Scroll Area of affectUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place; unlike tabs, it holds no panels. The arrow keys move the choice.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin line between two parts of a screen, across or down (`orientation`).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A panel that slides over the page from the right, the left, the top or the bottom: a title, a close button, a line of description, the content and a footer. It shuts on Escape or a click outside.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/sheet.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A grey shape where content will stand, pulsing while it loads. After the Skeleton of affectUI (MIT) and of shadcn/ui.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A slider to pick a number between two bounds, by steps: a track filled up to the thumb, moved by pointer or arrow keys. After the SliderControl of the Bodyshell Vue template, on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sliding-marker",
+      "type": "registry:ui",
+      "title": "Sliding marker",
+      "description": "A marker under the chosen option of a row of tabs or of a switch, an underline or a fill behind the label, which slides to the new option when the choice changes.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/sliding-marker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/marker.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable list",
+      "description": "A list whose items the user puts in order, by dragging a handle or from the keyboard: Space lifts an item, the arrows move it, Space drops it and Escape puts it back where it was.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/sortable-list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/sortable.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning circle that says something is loading; a screen reader hears the word given in `labels`.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/spinner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stack-trace",
+      "type": "registry:ui",
+      "title": "Stack trace",
+      "description": "A failure and where it happened: the kind of error and its message, then the calls that led to it, read from the raw trace.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/stack-trace.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "The steps of a task in order: numbered markers joined by lines, each with a title and a line of detail, and a check on the steps done.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/stepper.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "suggestions",
+      "type": "registry:ui",
+      "title": "Suggestions",
+      "description": "What to ask next, as a row of chips under an answer or over an empty conversation.",
+      "categories": [
+        "agents"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A switch for a setting that applies at once. After the Switch of affectUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs over panels, with a marker that slides to the chosen one: a line under it, or a fill behind it. After the Tabs of beUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags input",
+      "description": "A field that turns what is typed into tags, each with a button to remove it. Enter or a comma adds a tag, leaving the field or pasting does too, and Backspace in the empty field removes the last one.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/tags-input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal",
+      "type": "registry:ui",
+      "title": "Terminal",
+      "description": "A command the agent runs and what it prints: the output arrives line by line with its colours, the view follows it while the reader stays at the bottom, and the heading ends on the exit code.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/terminal.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/ansi.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "test-results",
+      "type": "registry:ui",
+      "title": "Test results",
+      "description": "A test run by the agent: how many tests passed, failed and were skipped, a bar in the same shares, then each suite with its tests.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/test-results.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "thinking-loader",
+      "type": "registry:ui",
+      "title": "Thinking loader",
+      "description": "\"The model is working\", in one line: a spinner and a label under a sweeping light, which walks through phases (Thinking, Searching, …) and settles on a check and the time it took.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "The short notices that appear over the page to say something happened: information, success or an error, each with an icon and a close button. They stack, slide in and vanish after a few seconds.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "todo-list",
+      "type": "registry:ui",
+      "title": "Todo list",
+      "description": "An agent's plan as a list of tasks: waiting, under way, done or dropped. A ring in the header fills as tasks are done, and the list folds once they all are.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/todo-list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-button",
+      "type": "registry:ui",
+      "title": "Toggle button",
+      "description": "A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off, by a ring as well as a tint. After the ToggleButton of the Bodyshell Vue template, on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/toggle-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-approval",
+      "type": "registry:ui",
+      "title": "Tool approval",
+      "description": "An agent asks before it acts: what it wants to do, with which tool and which values, and three answers: once, always, no. Answered, the card folds to one line that stays in the conversation.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/tool-approval.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool call",
+      "description": "A tool call in one line: the tool's name, what it does, how it went and how long it took. The line folds open to the arguments and the result, with a copy button, and to the error with a retry.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/tool-call.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short hint beside what the pointer or the focus is on. One provider around the application lets a second hint open at once after a first. After the Tooltip of affectUI and of beUI (MIT), on Base UI.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "transport-bar",
+      "type": "registry:ui",
+      "title": "Transport bar",
+      "description": "The bar that drives a player, video or sound.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/transport-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media-clock.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/use-media-clock.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "upload-list",
+      "type": "registry:ui",
+      "title": "Upload list",
+      "description": "The list of files being uploaded, each with its size, where it stands and its actions.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/upload-list.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/use-uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:ui",
+      "title": "Usage meter",
+      "description": "How much of an allowance is spent: a wide bar whose spent part is solid and whose remainder is hatched, with a mark for the expected pace and a tag for the time left before the allowance comes back.",
+      "categories": [
+        "usage"
+      ],
+      "dependencies": [
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/usage-meter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

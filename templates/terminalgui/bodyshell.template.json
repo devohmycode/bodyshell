@@ -1,0 +1,209 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "terminalgui",
+  "title": "Terminal.Gui (.NET, terminal)",
+  "description": "A terminal app in C# on Terminal.Gui and .NET 10: header, foldable navigation pane, status bar with the keys, light and dark themes with 16-colour and NO_COLOR fallbacks, ASCII symbols, settings kept in settings.toml, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["C#"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "A terminal app in C# on Terminal.Gui 2 and .NET 10, with the library's own views (list, table, text field, tabs, dialog, progress bar) in the template's theme.",
+      "The interface is tested on a simulated terminal: dotnet test draws it, reads the screen back and presses its keys."
+    ],
+    "cons": [
+      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested on Windows 11 only, and not built in CI yet.",
+      "No 256-colour palette: Terminal.Gui writes 24-bit colours or the terminal's 16, so a 256-colour terminal gets the 16.",
+      "Components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "The .NET 10 SDK"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Header, foldable navigation pane, status bar, help, Home, Appearance and About pages, the base components, the palette with its colour fallbacks, ASCII symbols, settings.toml, English and French, and their tests.",
+      "required": true
+    },
+    "agents": {
+      "title": "Agent page",
+      "description": "An Agent page, second in the pane: a conversation that follows the latest line, a composer pinned to the bottom with a status line, and eleven components (message, streaming text, reasoning, tool call, approval, plan, diff, code block...). A demo plays a sample exchange from a script; replace it with your own agent.",
+      "files": [
+        "src/Bodyshell/Agents/**",
+        "src/Bodyshell/Pages/AgentPage.cs",
+        "src/Bodyshell/Locales/agents.en.json",
+        "src/Bodyshell/Locales/agents.fr.json",
+        "tests/Bodyshell.Tests/Agent*.cs"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the nine base components live (list, table, text field, checkbox, tabs, dialog, progress bar, spinner, notification), with its texts and its tests. Handy while building; remove it before shipping.",
+      "files": [
+        "src/Bodyshell/Pages/ComponentsPage.cs",
+        "src/Bodyshell/Locales/gallery.en.json",
+        "src/Bodyshell/Locales/gallery.fr.json",
+        "tests/Bodyshell.Tests/GalleryTests.cs"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and an Agent page: a conversation with an AI agent, its reasoning, plan, tool calls and approvals, played by a demo until you plug your own agent in.",
+      "modules": [
+        "core",
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module: the Agent page and the gallery.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "AppName = \"Bodyshell\"",
+        "replace": "AppName = \"{name}\""
+      },
+      {
+        "find": "# Bodyshell",
+        "replace": "# {name}"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{pascal}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "src/**",
+      "tests/**",
+      "docs/**",
+      "Bodyshell.slnx",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "Bodyshell.slnx",
+        "to": "{pascal}.slnx"
+      },
+      {
+        "from": "src/Bodyshell/Bodyshell.csproj",
+        "to": "src/Bodyshell/{pascal}.csproj"
+      },
+      {
+        "from": "src/Bodyshell",
+        "to": "src/{pascal}"
+      },
+      {
+        "from": "tests/Bodyshell.Tests/Bodyshell.Tests.csproj",
+        "to": "tests/Bodyshell.Tests/{pascal}.Tests.csproj"
+      },
+      {
+        "from": "tests/Bodyshell.Tests",
+        "to": "tests/{pascal}.Tests"
+      }
+    ]
+  },
+  "install": {
+    "command": "dotnet restore"
+  },
+  "next": [
+    "dotnet run --project src/{pascal}"
+  ],
+  "verify": [
+    "dotnet build",
+    "dotnet test --no-build"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "src/Bodyshell/Theming/light.json",
+      "dark": "src/Bodyshell/Theming/dark.json"
+    },
+    "root": "colors",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, notifications, the selected row of a list without the focus",
+      "text": "Text",
+      "text-muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "surface"],
+      ["text-muted", "background"],
+      ["text-muted", "surface"],
+      ["accent", "background"],
+      ["accent", "surface"],
+      ["success", "background"],
+      ["warning", "background"],
+      ["danger", "background"],
+      ["background", "accent"]
+    ]
+  }
+}

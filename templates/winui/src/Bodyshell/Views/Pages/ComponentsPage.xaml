@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Components page: the 24 base components of a windowed app (docs/gui-components.md in create-bodyshell), on
+     WinUI's own controls in the template's theme, then more WinUI controls. The table, the toast and the empty state,
+     which WinUI lacks, are in src/Bodyshell/Controls. Handy while building; remove it before shipping (it is the
+     gallery module). -->
+<views:LocalizedPage
+    x:Class="Bodyshell.Views.Pages.ComponentsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bodyshell.Controls"
+    xmlns:views="using:Bodyshell.Views">
+    <Page.Resources>
+        <!-- A group of components, as docs/gui-components.md sorts them. -->
+        <Style x:Key="GroupTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleTextBlockStyle}">
+            <Setter Property="Margin" Value="0,24,0,0" />
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+        </Style>
+        <!-- The name of a component, above its card. -->
+        <Style x:Key="ComponentTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+            <Setter Property="Margin" Value="0,8,0,0" />
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level3" />
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <ScrollViewer>
+            <StackPanel Style="{StaticResource PageColumnStyle}">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="{x:Bind Loc.Get('nav.components')}" />
+                <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.lead')}" />
+
+                <!-- Acting and typing -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.acting')}" />
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.button')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example button -->
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="{x:Bind Loc.Get('gallery.button.primary')}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="{x:Bind Loc.Get('gallery.button.secondary')}" />
+                            <Button Content="{x:Bind Loc.Get('gallery.button.quiet')}" Style="{StaticResource SubtleButtonStyle}" />
+                            <Button Content="{x:Bind Loc.Get('gallery.button.danger')}" Style="{StaticResource DangerButtonStyle}" />
+                            <Button Content="{x:Bind Loc.Get('gallery.button.disabled')}" IsEnabled="False" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon FontSize="16" Glyph="&#xE710;" />
+                                    <TextBlock Text="{x:Bind Loc.Get('gallery.button.with_icon')}" />
+                                </StackPanel>
+                            </Button>
+                            <!-- An icon alone: its name is for assistive technology, its tooltip for the eye. -->
+                            <Button AutomationProperties.Name="{x:Bind Loc.Get('gallery.button.icon_only')}" ToolTipService.ToolTip="{x:Bind Loc.Get('gallery.button.icon_only')}">
+                                <FontIcon FontSize="16" Glyph="&#xE713;" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.text_field')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example text-field -->
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+                            VerticalAlignment="Top"
+                            Description="{x:Bind Loc.Get('gallery.text_field.name_hint')}"
+                            Header="{x:Bind Loc.Get('gallery.text_field.name')}"
+                            PlaceholderText="{x:Bind Loc.Get('gallery.text_field.name_placeholder')}" />
+                        <!-- An error replaces the hint under the field, in the critical colour, until the text is right. -->
+                        <TextBox
+                            x:Name="EmailField"
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Header="{x:Bind Loc.Get('gallery.text_field.email')}"
+                            InputScope="EmailSmtpAddress"
+                            PlaceholderText="{x:Bind Loc.Get('gallery.text_field.email_placeholder')}"
+                            Text="{x:Bind Loc.Get('gallery.text_field.email_value')}"
+                            TextChanged="EmailField_TextChanged">
+                            <TextBox.Description>
+                                <StackPanel>
+                                    <TextBlock x:Name="EmailHint" Text="{x:Bind Loc.Get('gallery.text_field.email_hint')}" TextWrapping="Wrap" />
+                                    <StackPanel x:Name="EmailError" Orientation="Horizontal" Spacing="6" Visibility="Collapsed">
+                                        <FontIcon FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Glyph="&#xE783;" />
+                                        <TextBlock Foreground="{ThemeResource SystemFillColorCriticalBrush}" Text="{x:Bind Loc.Get('gallery.text_field.email_error')}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </TextBox.Description>
+                        </TextBox>
+                        <TextBox
+                            Grid.Column="2"
+                            VerticalAlignment="Top"
+                            Header="{x:Bind Loc.Get('gallery.text_field.disabled')}"
+                            IsEnabled="False"
+                            Text="{x:Bind Loc.Get('gallery.text_field.disabled_value')}" />
+                    </Grid>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.textarea')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example textarea -->
+                    <!-- Grows with its text up to MaxHeight, then scrolls. -->
+                    <TextBox
+                        x:Name="NotesField"
+                        MaxWidth="560"
+                        MinHeight="120"
+                        MaxHeight="240"
+                        HorizontalAlignment="Left"
+                        AcceptsReturn="True"
+                        Header="{x:Bind Loc.Get('gallery.textarea.label')}"
+                        PlaceholderText="{x:Bind Loc.Get('gallery.textarea.placeholder')}"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                        TextChanged="NotesField_TextChanged"
+                        TextWrapping="Wrap">
+                        <TextBox.Description>
+                            <StackPanel>
+                                <TextBlock x:Name="NotesHint" Text="{x:Bind Loc.Get('gallery.textarea.hint')}" TextWrapping="Wrap" />
+                                <StackPanel x:Name="NotesError" Orientation="Horizontal" Spacing="6" Visibility="Collapsed">
+                                    <FontIcon FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Glyph="&#xE783;" />
+                                    <TextBlock Foreground="{ThemeResource SystemFillColorCriticalBrush}" Text="{x:Bind Loc.Get('gallery.textarea.error')}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </TextBox.Description>
+                    </TextBox>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <!-- Choosing -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.choosing')}" />
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.checkbox')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example checkbox -->
+                    <!-- The first box is mixed while some of the boxes under it are on. -->
+                    <StackPanel>
+                        <CheckBox
+                            x:Name="AllAlerts"
+                            Click="AllAlerts_Click"
+                            Content="{x:Bind Loc.Get('gallery.checkbox.all')}"
+                            IsChecked="{x:Null}"
+                            IsThreeState="True" />
+                        <StackPanel Margin="28,0,0,0">
+                            <CheckBox x:Name="MessageAlerts" Click="AlertOption_Click" Content="{x:Bind Loc.Get('gallery.checkbox.messages')}" IsChecked="True" />
+                            <CheckBox x:Name="MentionAlerts" Click="AlertOption_Click" Content="{x:Bind Loc.Get('gallery.checkbox.mentions')}" />
+                        </StackPanel>
+                        <CheckBox Content="{x:Bind Loc.Get('gallery.checkbox.disabled')}" IsChecked="True" IsEnabled="False" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.switch')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example switch -->
+                    <StackPanel Orientation="Horizontal" Spacing="48">
+                        <ToggleSwitch
+                            Header="{x:Bind Loc.Get('gallery.switch.label')}"
+                            IsOn="True"
+                            OffContent="{x:Bind Loc.Get('gallery.switch.off')}"
+                            OnContent="{x:Bind Loc.Get('gallery.switch.on')}" />
+                        <ToggleSwitch
+                            Header="{x:Bind Loc.Get('gallery.switch.disabled')}"
+                            IsEnabled="False"
+                            OffContent="{x:Bind Loc.Get('gallery.switch.off')}"
+                            OnContent="{x:Bind Loc.Get('gallery.switch.on')}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.radio_group')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example radio-group -->
+                    <RadioButtons Header="{x:Bind Loc.Get('gallery.sync.title')}" SelectedIndex="1">
+                        <RadioButton Content="{x:Bind Loc.Get('gallery.sync.always')}" />
+                        <RadioButton Content="{x:Bind Loc.Get('gallery.sync.wifi')}" />
+                        <RadioButton Content="{x:Bind Loc.Get('gallery.sync.never')}" />
+                    </RadioButtons>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.select')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example select -->
+                    <ComboBox MinWidth="200" Header="{x:Bind Loc.Get('gallery.density.title')}" SelectedIndex="1">
+                        <ComboBoxItem Content="{x:Bind Loc.Get('gallery.density.compact')}" />
+                        <ComboBoxItem Content="{x:Bind Loc.Get('gallery.density.comfortable')}" />
+                        <ComboBoxItem Content="{x:Bind Loc.Get('gallery.density.spacious')}" />
+                    </ComboBox>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.slider')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example slider -->
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Slider
+                            x:Name="VolumeSlider"
+                            Width="280"
+                            Header="{x:Bind Loc.Get('gallery.volume')}"
+                            LargeChange="20"
+                            Maximum="100"
+                            PreviewKeyDown="VolumeSlider_PreviewKeyDown"
+                            SmallChange="5"
+                            StepFrequency="5"
+                            TickFrequency="10"
+                            TickPlacement="Outside"
+                            Value="40" />
+                        <TextBlock Margin="0,0,0,8" VerticalAlignment="Bottom" Text="{x:Bind Percent(VolumeSlider.Value), Mode=OneWay}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.tabs')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example tabs -->
+                    <StackPanel Spacing="8">
+                        <SelectorBar x:Name="FileTabs" GotFocus="FileTabs_GotFocus" SelectionChanged="FileTabs_SelectionChanged">
+                            <SelectorBarItem x:Name="RecentTab" IsSelected="True" Text="{x:Bind Loc.Get('gallery.tabs.recent')}" />
+                            <SelectorBarItem x:Name="SharedTab" Text="{x:Bind Loc.Get('gallery.tabs.shared')}" />
+                            <SelectorBarItem x:Name="FavoriteTab" Text="{x:Bind Loc.Get('gallery.tabs.favorites')}" />
+                        </SelectorBar>
+                        <TextBlock x:Name="TabPanel" Margin="8,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.list')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example list -->
+                    <!-- Ctrl and Shift select several; Enter or a double click opens the item. -->
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <ListView
+                            x:Name="MailList"
+                            Width="280"
+                            AutomationProperties.Name="{x:Bind Loc.Get('gallery.list.label')}"
+                            CharacterReceived="MailList_CharacterReceived"
+                            DoubleTapped="MailList_DoubleTapped"
+                            PreviewKeyDown="MailList_PreviewKeyDown"
+                            SelectedIndex="0"
+                            SelectionMode="Extended">
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.inbox')}" />
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.drafts')}" />
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.sent')}" />
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.archive')}" />
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.junk')}" />
+                            <ListViewItem Content="{x:Bind Loc.Get('gallery.list.outbox')}" />
+                        </ListView>
+                        <TextBlock x:Name="ListOpened" MaxWidth="320" Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.list.hint')}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.table')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example table -->
+                    <!-- Columns and rows are set in code: ComponentsPage.xaml.cs, ShowFiles. -->
+                    <StackPanel Spacing="8">
+                        <controls:DataTable x:Name="FilesTable" Height="280" SelectionChanged="FilesTable_SelectionChanged" />
+                        <TextBlock x:Name="TableSelection" Style="{StaticResource HintTextStyle}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <!-- On top of the page -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.overlays')}" />
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.dialog')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example dialog -->
+                    <!-- The dialog is made in code: ComponentsPage.xaml.cs, OpenDialog_Click. -->
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Button Click="OpenDialog_Click" Content="{x:Bind Loc.Get('gallery.dialog.open')}" />
+                        <TextBlock x:Name="DialogResult" VerticalAlignment="Center" Style="{StaticResource HintTextStyle}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.confirm_dialog')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example confirm-dialog -->
+                    <!-- The dialog is made in code: ComponentsPage.xaml.cs, OpenConfirm_Click. -->
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Button Click="OpenConfirm_Click" Content="{x:Bind Loc.Get('gallery.confirm.open')}" />
+                        <TextBlock x:Name="ConfirmResult" VerticalAlignment="Center" Style="{StaticResource HintTextStyle}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.dropdown_menu')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example dropdown-menu -->
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <DropDownButton Content="{x:Bind Loc.Get('gallery.more')}">
+                            <DropDownButton.Flyout>
+                                <MenuFlyout Placement="Bottom">
+                                    <MenuFlyoutItem Click="MenuItem_Click" Text="{x:Bind Loc.Get('gallery.menu.rename')}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE8AC;" />
+                                        </MenuFlyoutItem.Icon>
+                                        <MenuFlyoutItem.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="R" Modifiers="Control" />
+                                        </MenuFlyoutItem.KeyboardAccelerators>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Click="MenuItem_Click" Text="{x:Bind Loc.Get('gallery.menu.duplicate')}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE8C8;" />
+                                        </MenuFlyoutItem.Icon>
+                                        <MenuFlyoutItem.KeyboardAccelerators>
+                                            <KeyboardAccelerator Key="D" Modifiers="Control" />
+                                        </MenuFlyoutItem.KeyboardAccelerators>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem IsEnabled="False" Text="{x:Bind Loc.Get('gallery.menu.share')}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE72D;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutSeparator />
+                                    <ToggleMenuFlyoutItem Click="MenuItem_Click" IsChecked="True" Text="{x:Bind Loc.Get('gallery.menu.pin')}" />
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem Click="MenuItem_Click" Text="{x:Bind Loc.Get('common.delete')}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE74D;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                        <TextBlock x:Name="MenuResult" VerticalAlignment="Center" Style="{StaticResource HintTextStyle}" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.tooltip')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example tooltip -->
+                    <!-- Shows on hover and on keyboard focus, after a short delay; Escape hides it. -->
+                    <Button Content="{x:Bind Loc.Get('gallery.tooltip.button')}" ToolTipService.ToolTip="{x:Bind Loc.Get('gallery.tooltip.text')}" />
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <!-- Telling what happens -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.feedback')}" />
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.progress_bar')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example progress-bar -->
+                    <StackPanel MaxWidth="480" HorizontalAlignment="Left" Spacing="8">
+                        <Grid>
+                            <TextBlock Text="{x:Bind Loc.Get('gallery.progress.copying')}" />
+                            <TextBlock HorizontalAlignment="Right" Text="{x:Bind Percent(CopyBar.Value), Mode=OneWay}" />
+                        </Grid>
+                        <ProgressBar x:Name="CopyBar" Width="480" AutomationProperties.Name="{x:Bind Loc.Get('gallery.progress.copying')}" Value="62" />
+                        <!-- Indeterminate: the total is not known. -->
+                        <TextBlock Margin="0,8,0,0" Text="{x:Bind Loc.Get('gallery.progress.checking')}" />
+                        <ProgressBar Width="480" AutomationProperties.Name="{x:Bind Loc.Get('gallery.progress.checking')}" IsIndeterminate="True" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.spinner')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example spinner -->
+                    <!-- Turns while the task runs (ComponentsPage.xaml.cs, Sync_Click), and stops when it ends. -->
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Click="Sync_Click" Content="{x:Bind Loc.Get('gallery.spinner.start')}" />
+                        <ProgressRing
+                            x:Name="SyncRing"
+                            Width="20"
+                            Height="20"
+                            AutomationProperties.Name="{x:Bind Loc.Get('gallery.spinner.label')}"
+                            IsActive="False"
+                            Value="25" />
+                        <TextBlock x:Name="SyncStatus" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.toast')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example toast -->
+                    <!-- The toasts appear in the ToastHost at the bottom of the page (Toasts, below). -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Click="ShowToast_Click" Content="{x:Bind Loc.Get('gallery.toast.info')}" Tag="info" />
+                        <Button Click="ShowToast_Click" Content="{x:Bind Loc.Get('gallery.toast.success')}" Tag="success" />
+                        <Button Click="ShowToast_Click" Content="{x:Bind Loc.Get('gallery.toast.warning')}" Tag="warning" />
+                        <Button Click="ShowToast_Click" Content="{x:Bind Loc.Get('gallery.toast.error')}" Tag="error" />
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.alert')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example alert -->
+                    <StackPanel Spacing="8">
+                        <InfoBar IsClosable="False" IsOpen="True" Message="{x:Bind Loc.Get('gallery.alert.info_text')}" Severity="Informational" Title="{x:Bind Loc.Get('gallery.alert.info_title')}" />
+                        <InfoBar IsClosable="False" IsOpen="True" Message="{x:Bind Loc.Get('gallery.alert.success_text')}" Severity="Success" Title="{x:Bind Loc.Get('gallery.alert.success_title')}" />
+                        <InfoBar IsClosable="False" IsOpen="True" Message="{x:Bind Loc.Get('gallery.alert.warning_text')}" Severity="Warning" Title="{x:Bind Loc.Get('gallery.alert.warning_title')}" />
+                        <InfoBar IsClosable="False" IsOpen="True" Message="{x:Bind Loc.Get('gallery.alert.error_text')}" Severity="Error" Title="{x:Bind Loc.Get('gallery.alert.error_title')}">
+                            <InfoBar.ActionButton>
+                                <Button Content="{x:Bind Loc.Get('gallery.alert.retry')}" />
+                            </InfoBar.ActionButton>
+                        </InfoBar>
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.badge')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example badge -->
+                    <!-- WinUI's InfoBadge: neutral (Informational), accent (Attention), success, warning (Caution), danger (Critical). -->
+                    <StackPanel Orientation="Horizontal" Spacing="32">
+                        <StackPanel Spacing="6">
+                            <InfoBadge HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind Count('gallery.badge.drafts', 3)}" Style="{StaticResource InformationalValueInfoBadgeStyle}" Value="3" />
+                            <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.badge.drafts')}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <InfoBadge HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind Count('gallery.badge.unread', 12)}" Style="{StaticResource AttentionValueInfoBadgeStyle}" Value="12" />
+                            <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.badge.unread')}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <InfoBadge HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind Count('gallery.badge.passed', 8)}" Style="{StaticResource SuccessValueInfoBadgeStyle}" Value="8" />
+                            <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.badge.passed')}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <InfoBadge HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind Count('gallery.badge.warnings', 2)}" Style="{StaticResource CautionValueInfoBadgeStyle}" Value="2" />
+                            <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.badge.warnings')}" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <InfoBadge HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind Count('gallery.badge.errors', 1)}" Style="{StaticResource CriticalValueInfoBadgeStyle}" Value="1" />
+                            <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('gallery.badge.errors')}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.empty_state')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example empty-state -->
+                    <controls:EmptyState
+                        ActionClick="EmptyState_ActionClick"
+                        ActionText="{x:Bind Loc.Get('gallery.empty.action')}"
+                        Glyph="&#xE8B7;"
+                        Text="{x:Bind Loc.Get('gallery.empty.text')}"
+                        Title="{x:Bind Loc.Get('gallery.empty.title')}" />
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <!-- Arranging -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.arranging')}" />
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.card')}" />
+                <!-- @bodyshell-example card -->
+                <!-- CardStyle (App.xaml): the theme's card surface and stroke. -->
+                <Border MaxWidth="440" HorizontalAlignment="Left" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Loc.Get('gallery.card.title')}" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Loc.Get('gallery.card.text')}" TextWrapping="Wrap" />
+                        <StackPanel Margin="0,8,0,0" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="8">
+                            <Button Content="{x:Bind Loc.Get('gallery.card.manage')}" />
+                            <Button Content="{x:Bind Loc.Get('gallery.card.upgrade')}" Style="{StaticResource AccentButtonStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <!-- @bodyshell-example-end -->
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.separator')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example separator -->
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{x:Bind Loc.Get('gallery.separator.account')}" />
+                        <Rectangle Style="{StaticResource HorizontalSeparatorStyle}" />
+                        <TextBlock Text="{x:Bind Loc.Get('gallery.separator.privacy')}" />
+                        <StackPanel Margin="0,12,0,0" Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{x:Bind Loc.Get('gallery.separator.edit')}" />
+                            <Rectangle Style="{StaticResource VerticalSeparatorStyle}" />
+                            <TextBlock Text="{x:Bind Loc.Get('gallery.separator.view')}" />
+                            <Rectangle Style="{StaticResource VerticalSeparatorStyle}" />
+                            <TextBlock Text="{x:Bind Loc.Get('gallery.separator.help')}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.collapsible')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <!-- @bodyshell-example collapsible -->
+                    <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Header="{x:Bind Loc.Get('gallery.collapsible.header')}">
+                        <StackPanel>
+                            <CheckBox Content="{x:Bind Loc.Get('gallery.collapsible.log')}" />
+                            <CheckBox Content="{x:Bind Loc.Get('gallery.collapsible.reports')}" IsChecked="True" />
+                        </StackPanel>
+                    </Expander>
+                    <!-- @bodyshell-example-end -->
+                </Border>
+
+                <!-- More WinUI controls, beyond the base -->
+                <TextBlock Style="{StaticResource GroupTitleStyle}" Text="{x:Bind Loc.Get('gallery.groups.more')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <Grid ColumnSpacing="24" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+                            <ToggleButton Content="{x:Bind Loc.Get('gallery.toggle_button')}" IsChecked="True" />
+                            <SplitButton Content="{x:Bind Loc.Get('gallery.save')}">
+                                <SplitButton.Flyout>
+                                    <MenuFlyout Placement="Bottom">
+                                        <MenuFlyoutItem Text="{x:Bind Loc.Get('gallery.save_as')}" />
+                                    </MenuFlyout>
+                                </SplitButton.Flyout>
+                            </SplitButton>
+                            <HyperlinkButton Content="{x:Bind Loc.Get('gallery.link')}" />
+                        </StackPanel>
+                        <PasswordBox Grid.Row="1" Header="{x:Bind Loc.Get('gallery.password')}" />
+                        <NumberBox Grid.Row="1" Grid.Column="1" Header="{x:Bind Loc.Get('gallery.copies')}" Maximum="99" Minimum="1" SpinButtonPlacementMode="Inline" Value="2" />
+                        <CalendarDatePicker Grid.Row="2" Header="{x:Bind Loc.Get('gallery.date')}" PlaceholderText="{x:Bind Loc.Get('gallery.date_placeholder')}" />
+                        <AutoSuggestBox
+                            x:Name="PageSearch"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Header="{x:Bind Loc.Get('gallery.search')}"
+                            PlaceholderText="{x:Bind Loc.Get('gallery.search_placeholder')}"
+                            QueryIcon="Find"
+                            QuerySubmitted="PageSearch_QuerySubmitted"
+                            TextChanged="PageSearch_TextChanged" />
+                        <StackPanel Grid.Row="3" Spacing="4">
+                            <TextBlock Text="{x:Bind Loc.Get('gallery.rating')}" />
+                            <RatingControl HorizontalAlignment="Left" AutomationProperties.Name="{x:Bind Loc.Get('gallery.rating')}" Value="3" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Where the toasts appear: over the page, at the bottom right. -->
+        <controls:ToastHost
+            x:Name="Toasts"
+            Width="380"
+            Margin="24"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom" />
+    </Grid>
+</views:LocalizedPage>

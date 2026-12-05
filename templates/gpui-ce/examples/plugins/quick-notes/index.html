@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Quick notes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <form id="form" class="composer">
+    <textarea id="text" rows="3"></textarea>
+    <div class="row">
+      <input id="search" type="search">
+      <span id="count" class="muted"></span>
+      <button id="add" class="primary" type="submit"></button>
+    </div>
+  </form>
+  <ul id="notes" class="notes"></ul>
+  <p id="empty" class="empty" hidden></p>
+</main>
+<template id="note">
+  <li class="note">
+    <div class="body"></div>
+    <div class="foot">
+      <span class="when"></span>
+      <span class="by"></span>
+      <span class="grow"></span>
+      <button class="copy"></button>
+      <button class="remove"></button>
+    </div>
+  </li>
+</template>
+<script src="app.js"></script>
+</body>
+</html>

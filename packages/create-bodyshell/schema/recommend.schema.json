@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/recommend.schema.json",
+  "title": "create-bodyshell recommend --needs <needs> --json",
+  "description": "The templates ranked by the needs they meet, the reason of each rank, the command that creates the project, and the needs that no template meets. Without needs, the ranking is empty and the vocabulary says what the command understands.",
+  "type": "object",
+  "required": ["ok", "needs", "ranking", "uncovered", "vocabulary"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "needs": {
+      "type": "array",
+      "description": "The needs understood, in the order given.",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "asked"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "asked": { "type": "string", "description": "The word that named it (the id or one of its aliases)." }
+        }
+      }
+    },
+    "ranking": {
+      "type": "array",
+      "description": "Every template that meets at least one need: the most needs met first, then the stable ones, then by name.",
+      "items": {
+        "type": "object",
+        "required": ["rank", "stack", "score", "covers", "misses", "maturity", "reason", "command"],
+        "additionalProperties": false,
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "stack": { "type": "string" },
+          "score": { "type": "integer", "minimum": 1, "description": "How many of the needs it meets." },
+          "covers": { "type": "array", "items": { "type": "string" } },
+          "misses": { "type": "array", "items": { "type": "string" } },
+          "maturity": { "enum": ["stable", "experimental", null] },
+          "reason": { "type": "string", "description": "Why this rank, in a sentence." },
+          "command": { "type": "string", "description": "The command that creates the project, with the profile that keeps the modules the needs ask for." }
+        }
+      }
+    },
+    "uncovered": { "type": "array", "items": { "type": "string" }, "description": "Needs that no template meets." },
+    "vocabulary": {
+      "type": "array",
+      "description": "Every need the command understands (needs.json).",
+      "items": {
+        "type": "object",
+        "required": ["id", "aliases", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "label": { "type": "string" }
+        }
+      }
+    }
+  }
+}

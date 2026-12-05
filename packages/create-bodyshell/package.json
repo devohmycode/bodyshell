@@ -1,0 +1,70 @@
+{
+  "name": "create-bodyshell",
+  "version": "0.1.0",
+  "description": "Create a web, desktop or terminal app from a Bodyshell UI template, keeping only the components of the chosen profile; then add modules, components and pages, and check the result.",
+  "type": "module",
+  "bin": {
+    "create-bodyshell": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "needs.json",
+    "base-components.json",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "prepublishOnly": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "check-templates": "npm run build && node dist/cli.js check --source ../.."
+  },
+  "dependencies": {
+    "tar": "^8.1.0"
+  },
+  "devDependencies": {
+    "@babel/parser": "^8.1.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  },
+  "keywords": [
+    "template",
+    "scaffold",
+    "vue",
+    "react",
+    "svelte",
+    "solid",
+    "angular",
+    "gpui",
+    "dioxus",
+    "slint",
+    "egui",
+    "avalonia",
+    "winui",
+    "flutter",
+    "pyside6",
+    "qt",
+    "ink",
+    "textual",
+    "ratatui",
+    "bubbletea",
+    "terminal-gui",
+    "opentui",
+    "tview",
+    "ftxui",
+    "tui",
+    "zgx",
+    "ui"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devohmycode/bodyshell.git",
+    "directory": "packages/create-bodyshell"
+  }
+}

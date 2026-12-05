@@ -1,0 +1,126 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "suggestions",
+  "type": "registry:ui",
+  "title": "Suggestions",
+  "description": "What to ask next, as a row of chips under an answer or over an empty conversation.",
+  "categories": [
+    "agents"
+  ],
+  "docs": "Props of Suggestions: label\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/suggestions.md",
+  "meta": {
+    "template": "react",
+    "module": "agents",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "Suggestions",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "description": "Names the row for a screen reader."
+            }
+          ],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        },
+        {
+          "name": "Suggestion",
+          "props": [
+            {
+              "name": "type",
+              "type": "React.ComponentProps<\"button\">[\"type\"]",
+              "required": false,
+              "default": "\"button\""
+            }
+          ],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"button\">"
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/AgentsGallery.tsx",
+        "line": 253,
+        "code": "{!busy && (\n  <Suggestions label=\"Suggested questions\" className=\"duration-300 animate-in fade-in\">\n    {FOLLOW_UPS.map((text) => (\n      <Suggestion key={text} onClick={() => ask(text)}>\n        {text}\n      </Suggestion>\n    ))}\n  </Suggestions>\n)}"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/suggestions.tsx",
+      "type": "registry:ui",
+      "content": "// What to ask next, as a row of chips under an answer or over an empty\n// conversation.\nimport { cn } from \"@/lib/utils\";\n\nfunction Suggestions({\n  label,\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  /** Names the row for a screen reader. */\n  readonly label: string;\n}) {\n  return (\n    <div\n      data-slot=\"suggestions\"\n      role=\"group\"\n      aria-label={label}\n      className={cn(\"flex flex-wrap gap-1.5\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction Suggestion({ className, type = \"button\", ...props }: React.ComponentProps<\"button\">) {\n  return (\n    <button\n      data-slot=\"suggestion\"\n      type={type}\n      className={cn(\n        \"inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-3 text-[0.8rem] text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30 [&_svg]:size-3.5 [&_svg]:shrink-0\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Suggestion, Suggestions };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

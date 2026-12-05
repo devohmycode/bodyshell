@@ -1,0 +1,5 @@
+{
+  "name": "Hostile probe",
+  "description": "A test plugin that tries what a plugin must not do (files, other sites, other plugins, eval, the app's permissions) and says what was blocked.",
+  "panel.main": "Hostile probe"
+}

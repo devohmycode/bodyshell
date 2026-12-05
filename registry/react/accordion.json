@@ -1,0 +1,138 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "A list of headings that each fold open onto their content, one at a time or several at once (`multiple`), by pointer or keyboard. After the AppAccordion of the Bodyshell Vue template, on Base UI.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.70.0"
+  ],
+  "docs": "Its API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/accordion.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "Accordion",
+          "props": [],
+          "inherits": [
+            {
+              "type": "AccordionPrimitive.Root.Props",
+              "from": "@base-ui/react/accordion"
+            }
+          ]
+        },
+        {
+          "name": "AccordionItem",
+          "props": [],
+          "inherits": [
+            {
+              "type": "AccordionPrimitive.Item.Props",
+              "from": "@base-ui/react/accordion"
+            }
+          ]
+        },
+        {
+          "name": "AccordionTrigger",
+          "props": [],
+          "inherits": [
+            {
+              "type": "AccordionPrimitive.Trigger.Props",
+              "from": "@base-ui/react/accordion"
+            }
+          ]
+        },
+        {
+          "name": "AccordionContent",
+          "props": [],
+          "inherits": [
+            {
+              "type": "AccordionPrimitive.Panel.Props",
+              "from": "@base-ui/react/accordion"
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/ControlsMore.tsx",
+        "line": 243,
+        "code": "<Accordion defaultValue={[\"shipping\"]}>\n  <AccordionItem value=\"shipping\">\n    <AccordionTrigger>Shipping</AccordionTrigger>\n    <AccordionContent>Orders leave within two working days.</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"returns\">\n    <AccordionTrigger>Returns</AccordionTrigger>\n    <AccordionContent>Thirty days to change your mind, free of charge.</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"support\" disabled>\n    <AccordionTrigger>Support (soon)</AccordionTrigger>\n    <AccordionContent>Opens next month.</AccordionContent>\n  </AccordionItem>\n</Accordion>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/accordion.tsx",
+      "type": "registry:ui",
+      "content": "// A list of headings that each fold open onto their content, one at a time or\n// several at once (`multiple`), by pointer or keyboard. After the AppAccordion\n// of the Bodyshell Vue template, on Base UI.\nimport { Accordion as AccordionPrimitive } from \"@base-ui/react/accordion\";\nimport { cn } from \"@/lib/utils\";\nimport { ChevronDownIcon } from \"lucide-react\";\n\nfunction Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {\n  return <AccordionPrimitive.Root data-slot=\"accordion\" className={cn(\"grid w-full\", className)} {...props} />;\n}\n\nfunction AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {\n  return (\n    <AccordionPrimitive.Item\n      data-slot=\"accordion-item\"\n      className={cn(\"border-b last:border-b-0\", className)}\n      {...props}\n    />\n  );\n}\n\n/** The heading of an entry: a button that folds and unfolds it, with a chevron that turns. */\nfunction AccordionTrigger({ className, children, ...props }: AccordionPrimitive.Trigger.Props) {\n  return (\n    <AccordionPrimitive.Header className=\"flex\">\n      <AccordionPrimitive.Trigger\n        data-slot=\"accordion-trigger\"\n        className={cn(\n          \"group/accordion-trigger flex flex-1 items-center justify-between gap-4 rounded-md py-3 text-left text-sm font-medium transition-colors outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50\",\n          className,\n        )}\n        {...props}\n      >\n        {children}\n        <ChevronDownIcon\n          aria-hidden\n          className=\"size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[panel-open]/accordion-trigger:rotate-180\"\n        />\n      </AccordionPrimitive.Trigger>\n    </AccordionPrimitive.Header>\n  );\n}\n\n/** The content of an entry, which slides open to its height. */\nfunction AccordionContent({ className, children, ...props }: AccordionPrimitive.Panel.Props) {\n  return (\n    <AccordionPrimitive.Panel\n      data-slot=\"accordion-content\"\n      className=\"h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0\"\n      {...props}\n    >\n      <div className={cn(\"pb-3\", className)}>{children}</div>\n    </AccordionPrimitive.Panel>\n  );\n}\n\nexport { Accordion, AccordionContent, AccordionItem, AccordionTrigger };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

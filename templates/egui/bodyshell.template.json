@@ -1,0 +1,285 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "egui",
+  "title": "egui (Rust)",
+  "description": "A desktop app in Rust with egui and eframe, the immediate-mode interface: its own title bar over a window without frame, a navigation pane that folds, a light and dark palette with an accent colour that egui's widgets wear, appearance settings kept in settings.toml, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Rust"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "Rust and egui's immediate mode: the interface is plain code, drawn again at each frame, with no state to keep in step.",
+      "The whole app is driven in cargo test without a window (egui_kittest): mouse, keyboard and the names assistive technology reads."
+    ],
+    "cons": [
+      "Not built in CI yet, and built and run on Windows 11 only: Linux and macOS are untried.",
+      "A solid window, with no material (Mica, Acrylic) and no veil; egui's own fonts rather than the system's."
+    ]
+  },
+  "requirements": [
+    "Rust stable (1.95 or newer)",
+    "On Windows, the Visual Studio C++ build tools",
+    "On Linux, the packages eframe asks for (libxcb-render0-dev, libxcb-shape0-dev, libxcb-xfixes0-dev, libxkbcommon-dev, libssl-dev) and a Vulkan or OpenGL driver (not tried)"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Window without frame and its own title bar, foldable navigation pane, Home, Appearance and About pages, the light and dark palette with its accent, the template's own widgets, settings in settings.toml, English and French.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the 24 base components of a windowed app, each one live and marked as its example: egui's widgets in the look of the app where egui has them (button, text field and area, check box, radio buttons, combo box, slider, progress bar, menu, tooltip, spinner, separator, collapsing header, table on egui_extras), the template's own elsewhere (switch, tabs, list, dialogs, toasts, alerts, badges, empty state, card). Handy while building; remove it before shipping.",
+      "files": [
+        "src/pages/gallery.rs"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "build.rs",
+      "bodyshell.rc",
+      "src/**",
+      "locales/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "bodyshell.rc",
+        "to": "{slug}.rc"
+      },
+      {
+        "from": "assets/bodyshell.ico",
+        "to": "assets/{slug}.ico"
+      }
+    ]
+  },
+  "install": {
+    "command": "cargo fetch"
+  },
+  "next": [
+    "cargo run"
+  ],
+  "verify": [
+    "cargo test"
+  ],
+  "tokens": {
+    "format": "rust",
+    "file": "src/theme.rs",
+    "light": "light",
+    "dark": "dark",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text_muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The window: title bar and navigation pane",
+      "content": "The sheet a page lies on",
+      "surface": "Cards, menus, tooltips, the dialog",
+      "field": "Text fields",
+      "control": "Buttons at rest",
+      "control_hover": "A button or a row under the pointer",
+      "control_pressed": "A button or a row being pressed",
+      "track": "Check boxes and radio buttons, the slider's rail, the progress bar's track, the switch when off",
+      "border": "Outlines of cards, separators",
+      "control_border": "Outlines of buttons, fields, check boxes",
+      "text": "Text",
+      "text_muted": "Secondary text, hints",
+      "accent": "The accent when none is chosen: main buttons, selection, links (the Appearance page can replace it)",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, actions that cannot be undone"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "content"],
+      ["text", "surface"],
+      ["text", "field"],
+      ["text", "control"],
+      ["text", "control_hover"],
+      ["text", "control_pressed"],
+      ["text_muted", "background"],
+      ["text_muted", "content"],
+      ["text_muted", "surface"],
+      ["accent", "background"],
+      ["accent", "content"],
+      ["accent", "surface"],
+      ["success", "content"],
+      ["success", "surface"],
+      ["warning", "content"],
+      ["warning", "surface"],
+      ["danger", "content"],
+      ["danger", "surface"]
+    ]
+  },
+  "components": {
+    "examples": ["src/pages/gallery.rs"],
+    "items": {
+      "button": {
+        "description": "A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it.",
+        "files": ["src/widgets.rs", "src/theme.rs", "src/icons.rs"]
+      },
+      "text-field": {
+        "description": "One line of text: egui's TextEdit::singleline inside widgets::field, which puts the label over it (a click on the label focuses the field), a placeholder, a hint or an error message under it (read as its description, the error marking it invalid), and a disabled state.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "textarea": {
+        "description": "Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "checkbox": {
+        "description": "A yes or no applied later: egui's Checkbox, on, off and mixed (indeterminate, for a box over others); its label toggles it too, and Space.",
+        "files": ["src/theme.rs"]
+      },
+      "switch": {
+        "description": "An on or off applied at once: widgets::switch, read by assistive technology as a switch that is on or off; a click on it or its label, Space or Enter flips it.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "radio-group": {
+        "description": "One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "select": {
+        "description": "One choice from a drop-down list: widgets::select, egui's ComboBox, which opens with a click, Enter, Space or Alt+Down, moves with the arrows and by the first letters typed, and closes with Escape without changing the value.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "slider": {
+        "description": "A value within a range: widgets::slider, egui's Slider with a step, moved with the mouse, the arrow keys, Page Up and Page Down, Home and End; the gallery shows its value under it.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "tabs": {
+        "description": "Switches between panels of one page: widgets::tabs, a tab list that is one stop of Tab, whose selected tab is marked and followed by the arrow keys, Home and End.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "list": {
+        "description": "A list of rows, one selected in the accent: widgets::list, a list box that scrolls, one stop of Tab, whose selection follows the arrow keys, Home, End and the first letters typed, and whose row opens with Enter or a double click.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "table": {
+        "description": "Rows and columns under a header that stays in sight while the rows scroll: widgets::table on egui_extras' TableBuilder. A column's name sorts the rows by it, then the other way; a row is selected with a click, and with the arrows, Home and End once the rows have the focus.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "dialog": {
+        "description": "A window over the app with a title, content and actions: widgets::dialog on egui's Modal. Tab stays inside while it is open, Escape and a click beside it close it, and the focus goes back to what opened it.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "confirm-dialog": {
+        "description": "A dialog that asks before an action: widgets::confirm. The focus starts on Cancel, the action is in the danger colour, and Escape cancels.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "dropdown-menu": {
+        "description": "A menu opened from a button: egui's menu_button through widgets::dropdown_menu, with items and their shortcuts, separators, a checked item and a disabled one; the arrows move, Enter chooses, Escape closes it and gives the focus back to the button.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "tooltip": {
+        "description": "A short text about a control: egui's tooltip through widgets::tooltip, which shows it on hover and on keyboard focus after a short delay, hides it with Escape, and gives it to assistive technology as the control's description.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "progress-bar": {
+        "description": "How far a task has gone: egui's ProgressBar for a known total, and widgets::busy_bar for a task whose end is unknown (still where the system asks for less motion).",
+        "files": ["src/theme.rs", "src/widgets.rs"]
+      },
+      "spinner": {
+        "description": "Something is going on: egui's Spinner through widgets::spinner, which gives it a label for assistive technology and draws it still where the system asks for less motion; shown only while the task runs.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "toast": {
+        "description": "A notification that goes away by itself: widgets::Toasts, at the bottom right of the window, in four tones with an optional action. It stays while hovered, never takes the focus, and is announced to assistive technology.",
+        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+      },
+      "alert": {
+        "description": "A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action.",
+        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+      },
+      "badge": {
+        "description": "A small label or count: widgets::badge, with neutral, accent, success, warning and danger tones, readable on its own tint.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "empty-state": {
+        "description": "What a page shows when it has nothing yet: widgets::empty_state, with an icon, a title, a text and an optional action.",
+        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+      },
+      "card": {
+        "description": "A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions.",
+        "files": ["src/widgets.rs", "src/theme.rs"]
+      },
+      "separator": {
+        "description": "A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour.",
+        "files": ["src/theme.rs"]
+      },
+      "collapsible": {
+        "description": "A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed.",
+        "files": ["src/theme.rs"]
+      }
+    }
+  }
+}

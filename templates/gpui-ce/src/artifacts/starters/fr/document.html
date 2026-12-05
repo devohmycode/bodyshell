@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide d'accueil de l'équipe</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1f1d1a; --muted: #6f6a62; --bg: #fbfaf7; --rule: #e7e2d8; --accent: #2f6fde; --soft: #eef3fd;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ecebe8; --muted: #a29e97; --bg: #17171a; --rule: #2d2c30; --accent: #7aa7ff; --soft: #1e2433; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  article { max-width: 720px; margin: 0 auto; padding: 56px 28px 96px; }
+  .kicker { font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.15; margin: 14px 0 12px; letter-spacing: -.01em; }
+  .lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+  .byline { display: flex; gap: 10px; font: 13px/1.4 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; margin-bottom: 32px; }
+  figure { margin: 0 0 32px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 12px; }
+  figcaption { font: 13px/1.5 var(--sans); color: var(--muted); margin-top: 8px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 44px 0 8px; }
+  h3 { font: 600 17px/1.4 var(--sans); margin: 24px 0 4px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  li strong { font-family: var(--sans); font-size: 15px; }
+  blockquote { margin: 32px 0; padding: 4px 0 4px 22px; border-left: 3px solid var(--accent); font-size: 21px; font-style: italic; color: var(--muted); }
+  blockquote cite { display: block; margin-top: 6px; font: normal 13px/1.4 var(--sans); }
+  table { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 20px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .note { font: 14px/1.6 var(--sans); background: var(--soft); border-radius: 10px; padding: 14px 16px; margin: 28px 0; }
+  footer { margin-top: 56px; font: 13px/1.5 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+</head>
+<body>
+<article>
+  <!-- The blocks marked data-edit may be typed in, in Bodyshell's preview ("Écrire dans l'aperçu"): what you type comes
+       back into this code. -->
+  <header data-edit>
+    <div class="kicker">Équipe produit · Guide</div>
+    <h1>Bienvenue dans l'équipe</h1>
+    <p class="lead">Tout ce qu'il faut pour vos deux premières semaines : les personnes, les outils et nos habitudes de travail.</p>
+  </header>
+  <div class="byline"><span>Rédigé par Claude</span><span>·</span><span>Lecture : 4 min</span></div>
+
+  <figure>
+    <img src="assets/cover.svg" alt="Des collines sous un soleil levant">
+    <figcaption>L'image est une pièce jointe de l'artéfact, dans son dossier <code>assets/</code>.</figcaption>
+  </figure>
+
+  <section data-edit>
+  <h2>Votre première semaine</h2>
+  <p>La première semaine sert à rencontrer les gens et à livrer une petite chose. Personne n'attend de vous un grand chantier : posez des questions, beaucoup.</p>
+  <ol>
+    <li><strong>Lundi.</strong> Accueil, poste de travail, accès aux outils.</li>
+    <li><strong>Mardi.</strong> Visite du produit avec votre binôme, puis lecture du plan du trimestre.</li>
+    <li><strong>Mercredi et jeudi.</strong> Une première correction, relue et publiée.</li>
+    <li><strong>Vendredi.</strong> Démonstration de l'équipe, où vous montrez ce que vous avez fait.</li>
+  </ol>
+  </section>
+
+  <section data-edit>
+  <h2>Les personnes à connaître</h2>
+  <table>
+    <thead><tr><th>Rôle</th><th>Pour quoi la voir</th><th>Où</th></tr></thead>
+    <tbody>
+      <tr><td>Responsable produit</td><td>Les priorités, le pourquoi des choix</td><td>Canal #produit</td></tr>
+      <tr><td>Binôme</td><td>Tout le reste, surtout les questions qui semblent bêtes</td><td>À côté de vous</td></tr>
+      <tr><td>Support</td><td>Ce que disent vraiment les clients</td><td>Point du jeudi</td></tr>
+    </tbody>
+  </table>
+  </section>
+
+  <blockquote data-edit>Le meilleur moment pour poser une question, c'est quand elle vous vient.<cite>Une habitude de l'équipe</cite></blockquote>
+
+  <section data-edit>
+  <h2>Nos outils</h2>
+  <h3>Pour écrire</h3>
+  <p>Les décisions vivent dans des documents courts, datés, avec une recommandation en tête. Un agent peut en écrire le premier jet : vous le relisez et vous le gardez comme une nouvelle version.</p>
+  <h3>Pour livrer</h3>
+  <ul>
+    <li>Une branche par changement, une relecture avant de fusionner.</li>
+    <li>Des tests qui passent avant de demander une relecture.</li>
+    <li>Une note de version pour tout ce qu'un client verra.</li>
+  </ul>
+  </section>
+
+  <div class="note" data-edit><strong>Astuce.</strong> Glissez une image sur l'éditeur, ou collez-la : elle rejoint les pièces jointes de l'artéfact et s'insère là où est le curseur. Et « Écrire dans l'aperçu » vous laisse taper le texte directement dans la page.</div>
+
+  <footer>Contenu de démonstration écrit pour Bodyshell : les rôles, les canaux et les habitudes sont inventés.</footer>
+</article>
+</body>
+</html>

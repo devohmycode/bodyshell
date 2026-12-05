@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "title": "Bodyshell template manifest",
+  "description": "bodyshell.template.json: what a template is made of (modules), its ready-made selections (profiles) and how the app's identity is renamed. Read by create-bodyshell.",
+  "type": "object",
+  "required": ["schema", "stack", "title", "description", "modules", "profiles", "defaultProfile", "identity"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": {
+      "description": "Version of this format. create-bodyshell 0.x reads schema 1.",
+      "const": 1
+    },
+    "stack": {
+      "description": "The template's folder under templates/ and the --stack value, e.g. \"vue\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": { "type": "string", "description": "One line naming the stack, shown by `create-bodyshell list`." },
+    "description": { "type": "string", "description": "What an app started from this template has." },
+    "facets": {
+      "description": "What weighs in choosing this stack over another, for a person or an agent: `create-bodyshell list --json` gives it, next to whether components come one by one and the registry (both read from `components`), and `create-bodyshell docs` writes the root README's table of stacks from it. `check` wants it.",
+      "type": "object",
+      "required": ["platforms", "languages", "rendering", "desktopShell", "maturity", "pros", "cons"],
+      "additionalProperties": false,
+      "properties": {
+        "platforms": {
+          "description": "Where the app runs: in a browser (web), or as a desktop app on these systems.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["web", "windows", "macos", "linux"] }
+        },
+        "languages": {
+          "description": "What its code is written in, the main language first, e.g. [\"Rust\", \"Luau\"].",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rendering": {
+          "description": "How the interface is drawn: browser, a web page (Electron too, which ships Chromium); webview, the system's web view (Tauri, Dioxus); native, without a web engine; terminal, as text in a terminal's cells.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["browser", "webview", "native", "terminal"] }
+        },
+        "desktopShell": {
+          "description": "The shell that opens a web template as a desktop app (its desktop module), or null for an app that is a desktop app by itself.",
+          "enum": ["tauri", "electron", null]
+        },
+        "maturity": {
+          "description": "stable: the template has its checks (verify), its colours' contract (tokens) and its notes for coding agents (AGENTS.project.md), which `check` makes sure of; experimental: something is still missing, so prefer a stable template when two fit.",
+          "enum": ["stable", "experimental"]
+        },
+        "pros": {
+          "description": "Two or three short lines on what speaks for it.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "cons": {
+          "description": "Two or three short lines on what speaks against it.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "requirements": {
+      "description": "Tools the generated project needs, shown before generating.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/conditional" }
+    },
+    "modules": {
+      "description": "The parts of the template, by name. Files no module owns belong to every project.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/moduleName" },
+      "additionalProperties": { "$ref": "#/$defs/module" }
+    },
+    "profiles": {
+      "description": "Ready-made selections of modules, by name (--profile).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/moduleName" },
+      "additionalProperties": { "$ref": "#/$defs/profile" }
+    },
+    "defaultProfile": { "type": "string", "description": "The profile used when none is given." },
+    "identity": { "$ref": "#/$defs/identity" },
+    "exclude": {
+      "description": "Files of the template folder that never reach a generated project (globs).",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "install": {
+      "description": "The command that installs the project's dependencies (--install).",
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": { "command": { "type": "string" } }
+    },
+    "next": {
+      "description": "Commands suggested once the project is created.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/conditional" }
+    },
+    "verify": {
+      "description": "Commands that prove a generated project is sound once its dependencies are installed: types and build, translations. `create-bodyshell verify` runs them in the project, CI too, and bodyshell.json records those of the project's modules. They take the same placeholders as identity tokens.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/conditional" }
+    },
+    "tokens": {
+      "description": "Where the theme's colours are and what they are for. `create-bodyshell tokens` writes tokens.json and docs/tokens.md from it, and `create-bodyshell verify` checks the contrast of the pairs in a project.",
+      "type": "object",
+      "required": ["format"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "enum": ["css", "axaml", "json", "rust"], "description": "CSS custom properties, XAML resources, JSON with comments (one file per mode), or Rust functions that build a palette." },
+        "file": { "type": "string", "description": "The theme file (css, axaml, rust)." },
+        "files": {
+          "type": "object",
+          "required": ["light", "dark"],
+          "additionalProperties": false,
+          "properties": { "light": { "type": "string" }, "dark": { "type": "string" } },
+          "description": "One file per mode (json)."
+        },
+        "root": { "type": "string", "description": "json: the group that holds the tokens; names and {references} are relative to it." },
+        "light": { "type": "string", "description": "css: the light rule (\":root\"); axaml: the light theme dictionary's key (\"Light\"); rust: the light palette function (\"light\")." },
+        "dark": { "type": "string", "description": "css: the dark rule (\".dark\"); axaml: \"Dark\"; rust: \"dark\"." },
+        "roles": { "type": "object", "additionalProperties": { "type": "string" }, "description": "What a token is for, by name." },
+        "common": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "The names every template shares (background, surface, text, text-muted, accent, success, warning, danger, border) and the token each one is."
+        },
+        "pairs": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+          "description": "A text token and the token it stands on: below 3:1 fails, below 4.5:1 warns."
+        },
+        "over": {
+          "type": "object",
+          "required": ["light", "dark"],
+          "additionalProperties": false,
+          "properties": { "light": { "type": "string" }, "dark": { "type": "string" } },
+          "description": "What a translucent background is seen over, in each mode: a token or a colour."
+        }
+      }
+    },
+    "components": { "$ref": "#/$defs/components" }
+  },
+  "$defs": {
+    "moduleName": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "when": {
+      "description": "Module names joined by && and ||, with ! and parentheses, e.g. \"files && desktop\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "conditional": {
+      "description": "A line of text, or one kept only when `when` holds for the selected modules.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["text", "when"],
+          "additionalProperties": false,
+          "properties": { "text": { "type": "string" }, "when": { "$ref": "#/$defs/when" } }
+        }
+      ]
+    },
+    "fileRule": {
+      "description": "A path or glob this module owns; with `when`, owned only for some combinations of modules. A file owned by several rules is kept when any of them is selected.",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["path", "when"],
+          "additionalProperties": false,
+          "properties": { "path": { "type": "string" }, "when": { "$ref": "#/$defs/when" } }
+        }
+      ]
+    },
+    "module": {
+      "type": "object",
+      "required": ["title", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "required": { "type": "boolean", "description": "Part of every project (the shell, the theme, the settings)." },
+        "requires": {
+          "description": "Modules this one needs; selected along with it.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/moduleName" }
+        },
+        "files": {
+          "description": "Files and folders that go when the module is not selected.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/fileRule" }
+        },
+        "npm": {
+          "description": "npm packages (dependencies or devDependencies) only this module uses.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "scripts": {
+          "description": "package.json scripts only this module uses.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "packageFields": {
+          "description": "Top-level package.json fields only this module uses, e.g. \"main\" and \"build\" for Electron.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "jsonKeys": {
+          "description": "Keys this module owns in JSON files, by file glob: dotted paths removed with the module.",
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "jsonItems": {
+          "description": "String items this module owns in the arrays of JSON files, by file glob: removed from every array of the file with the module.",
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["title", "description", "modules"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "modules": {
+          "description": "Module names, or [\"*\"] for every module.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "identity": {
+      "description": "How the template's own name becomes the app's.",
+      "type": "object",
+      "required": ["tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "description": "Literal texts and their replacements, all replaced in one pass; where two overlap, the first listed wins. A replacement may use {name} {slug} {snake} {constant} {pascal} {id} {initial}.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["find", "replace"],
+            "additionalProperties": false,
+            "properties": {
+              "find": { "type": "string", "minLength": 1 },
+              "replace": { "type": "string" }
+            }
+          }
+        },
+        "include": {
+          "description": "Files where tokens are replaced (globs; default: every text file).",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "exclude": {
+          "description": "Files left untouched (licences, notices, lock files).",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "renames": {
+          "description": "Files or folders to rename; `to` takes the same placeholders as a token's replacement.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "additionalProperties": false,
+            "properties": { "from": { "type": "string" }, "to": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "components": {
+      "description": "The template's single components: `create-bodyshell add <component>` copies one into a project, and the web templates publish them as a shadcn or shadcn-vue registry.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dir": { "type": "string", "description": "Folder where each file matching `pattern` is a component (web templates), e.g. \"src/components/ui\"." },
+        "pattern": { "type": "string", "description": "File name glob inside `dir`, e.g. \"*.tsx\"." },
+        "aliases": {
+          "description": "Import prefixes and the folders they stand for, e.g. { \"@/\": \"src/\" }.",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "messages": {
+          "description": "Translation files (globs). Adding a component takes them as its module has them, so that its texts come in every language.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "examples": {
+          "description": "Files that show the components, such as the gallery (globs). Their blocks marked `@bodyshell-example <component…>` … `@bodyshell-example-end` become the components' examples, and `check` wants one for each component.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "items": {
+          "description": "Components listed by hand (native templates), or details for components found in `dir`.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/moduleName" },
+          "additionalProperties": { "$ref": "#/$defs/componentItem" }
+        },
+        "registry": { "$ref": "#/$defs/registry" }
+      },
+      "dependentRequired": { "dir": ["pattern"], "registry": ["dir"] }
+    },
+    "componentItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "files": { "description": "Its files, the main one first (only for a component outside `dir`).", "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "requires": { "description": "Other components it needs.", "type": "array", "items": { "$ref": "#/$defs/moduleName" } },
+        "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "registry": {
+      "description": "How the components are published for shadcn (React), shadcn-vue (Vue) or shadcn-svelte (Svelte) projects: `create-bodyshell registry` writes registry/<stack>/.",
+      "type": "object",
+      "required": ["format", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte"] },
+        "name": { "type": "string", "description": "Registry name, e.g. \"bodyshell-react\"." },
+        "folder": { "type": "string", "description": "Folder under the project's components/ui where items land (default \"bodyshell\")." },
+        "peer": { "description": "Packages a project of this kind already has, never listed as dependencies.", "type": "array", "items": { "type": "string" } },
+        "imports": { "description": "Imports rewritten in published files, e.g. { \"cn\": \"@/lib/utils\" }.", "type": "object", "additionalProperties": { "type": "string" } },
+        "dropDependencies": { "description": "Packages dropped from dependencies because an import rewrite replaces them.", "type": "array", "items": { "type": "string" } },
+        "sharedDir": { "type": "string", "description": "Folder (under the items' folder) for template files that live outside `dir`." },
+        "labels": {
+          "description": "React: translation files whose `section` holds what components take in their `labels` property.",
+          "type": "object",
+          "required": ["en", "fr", "section"],
+          "additionalProperties": false,
+          "properties": { "en": { "type": "string" }, "fr": { "type": "string" }, "section": { "type": "string" } }
+        },
+        "messages": {
+          "description": "Vue: vue-i18n message files read with t(), published under `prefix` (required). Svelte: the message files and the `module` components import t() from, which the registry replaces with a module of its own.",
+          "type": "object",
+          "required": ["en", "fr"],
+          "additionalProperties": false,
+          "properties": {
+            "en": { "type": "string" },
+            "fr": { "type": "string" },
+            "prefix": { "type": "string", "description": "Vue: the key the texts are published under." },
+            "module": { "type": "string", "description": "Svelte: the i18n module components import t() from." }
+          }
+        },
+        "tokens": {
+          "description": "Vue and Svelte: the stylesheet whose custom properties the components read, renamed with `prefix`.",
+          "type": "object",
+          "required": ["file", "prefix"],
+          "additionalProperties": false,
+          "properties": { "file": { "type": "string" }, "prefix": { "type": "string" } }
+        },
+        "stylesheet": { "type": "string", "description": "shadcn: the stylesheet the values of `cssVars.light` and `cssVars.dark` come from." },
+        "cssVars": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "theme": { "type": "object", "additionalProperties": { "type": "string" } },
+            "light": { "type": "array", "items": { "type": "string" } },
+            "dark": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "keyframes": { "description": "shadcn: names of @keyframes read from `stylesheet`.", "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

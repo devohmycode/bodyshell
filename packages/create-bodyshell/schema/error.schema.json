@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/error.schema.json",
+  "title": "create-bodyshell: a failed command",
+  "description": "What any command prints on standard output with --json when it fails; it then exits with code 1. A failed \"verify\" also gives its steps (verify.schema.json).",
+  "type": "object",
+  "required": ["ok", "error"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": false },
+    "error": { "$ref": "#/$defs/error" }
+  },
+  "$defs": {
+    "error": {
+      "type": "object",
+      "required": ["code", "message", "hint"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "description": "What went wrong, stable from one version to the next.",
+          "enum": [
+            "E_USAGE",
+            "E_NOT_EMPTY",
+            "E_UNKNOWN_STACK",
+            "E_UNKNOWN_PROFILE",
+            "E_UNKNOWN_MODULE",
+            "E_UNKNOWN_COMPONENT",
+            "E_UNKNOWN_NEED",
+            "E_INVALID_SELECTION",
+            "E_UNKNOWN_VERSION",
+            "E_NOT_A_PROJECT",
+            "E_DIRTY_TREE",
+            "E_CONFLICT",
+            "E_UNSUPPORTED",
+            "E_EXISTS",
+            "E_MISSING_ANCHOR",
+            "E_CHECK_FAILED",
+            "E_AUTH",
+            "E_RATE_LIMIT",
+            "E_NOT_FOUND",
+            "E_NETWORK",
+            "E_TEMPLATE",
+            "E_INTERNAL"
+          ]
+        },
+        "message": { "type": "string", "description": "What happened, for a person." },
+        "hint": { "type": "string", "description": "What to do about it." },
+        "details": {
+          "type": "object",
+          "description": "Facts to act on, by code: the unknown name and those that exist (E_UNKNOWN_*: stack, stacks, profile, profiles, module, modules, component, suggestions, unknown), the files (E_DIRTY_TREE, E_EXISTS, E_MISSING_ANCHOR), the saved patch (E_CONFLICT), the released versions (E_UNKNOWN_VERSION), the HTTP status (E_AUTH, E_RATE_LIMIT, E_NOT_FOUND, E_NETWORK), the failed checks (E_CHECK_FAILED)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget de l'équipe</title>
+<style>
+  /* The cells live in the JSON block below; runtime/sheet.js turns the element data-sheet="budget" into the sheet.
+     Each change made in the sheet comes back into the block (Ctrl+S keeps it as a version). */
+  :root { color-scheme: light dark; --bg: #f5f5f8; --panel: #ffffff; --ink: #1c1b22; --muted: #6c6a78; --line: #e6e5ec; --accent: #2f9e6b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #131317; --panel: #1c1c22; --ink: #ecebf2; --muted: #9d9aab; --line: #2b2a33; --accent: #4cc38a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 32px 28px 56px; display: grid; gap: 16px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Budget de l'équipe</h1>
+    <p>Premier trimestre 2027, en euros. Tapez dans une cellule pour la remplir, double-cliquez pour la modifier.</p>
+  </header>
+
+  <div data-sheet="budget"></div>
+
+  <footer>Chiffres de démonstration, inventés. Les totaux se calculent par SOMME et MOYENNE ; l'écart dit si le trimestre tient dans le budget.</footer>
+</div>
+
+<script type="application/json" id="budget">
+{
+  "cells": [
+    ["Poste", "Janvier", "Février", "Mars", "Total T1", "Moyenne"],
+    ["Salaires", 18400, 18400, 19200, "=SOMME(B2:D2)", "=MOYENNE(B2:D2)"],
+    ["Loyer", 2600, 2600, 2600, "=SOMME(B3:D3)", "=MOYENNE(B3:D3)"],
+    ["Logiciels", 840, 860, 910, "=SOMME(B4:D4)", "=MOYENNE(B4:D4)"],
+    ["Matériel", 1200, 0, 450, "=SOMME(B5:D5)", "=MOYENNE(B5:D5)"],
+    ["Déplacements", 380, 720, 540, "=SOMME(B6:D6)", "=MOYENNE(B6:D6)"],
+    ["Formation", 0, 1500, 0, "=SOMME(B7:D7)", "=MOYENNE(B7:D7)"],
+    ["Total", "=SOMME(B2:B7)", "=SOMME(C2:C7)", "=SOMME(D2:D7)", "=SOMME(E2:E7)", "=MOYENNE(B8:D8)"],
+    ["", "", "", "", "", ""],
+    ["Budget prévu", "", "", "", 75000, ""],
+    ["Écart", "", "", "", "=E10-E8", "=SI(E11>=0;\"Dans le budget\";\"Dépassement\")"]
+  ],
+  "widths": {"A": 180, "F": 150}
+}
+</script>
+<script src="runtime/sheet.js"></script>
+</body>
+</html>

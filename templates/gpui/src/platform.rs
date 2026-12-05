@@ -1,0 +1,97 @@
+//! What the template asks of the operating system: whether window materials exist, whether animations are wanted, and
+//! the dark title-bar attribute that makes Mica follow the app's own light/dark choice. Windows has the real answers;
+//! other systems get neutral ones, so the template also runs there.
+
+use gpui_kit::Window;
+
+/// The first Windows build with Mica, Mica Alt and Acrylic as window materials (Windows 11 22H2).
+pub const SYSTEM_BACKDROP_BUILD: u32 = 22621;
+
+/// Whether this system gives a window a material: Windows 11 22H2 and later (an unreadable build counts as "yes": the
+/// look is made for Windows 11, and the plain look is the exception to be sure of) and macOS, whose blur stands in for
+/// the three materials. Elsewhere the window is opaque. `BODYSHELL_NO_BACKDROP=1` turns the materials off for a run.
+pub fn materials_available() -> bool {
+    if std::env::var_os("BODYSHELL_NO_BACKDROP").is_some() {
+        return false;
+    }
+    if cfg!(windows) { has_system_backdrops(os_build()) } else { cfg!(target_os = "macos") }
+}
+
+/// [`materials_available`] for a build number. Pure.
+pub fn has_system_backdrops(build: u32) -> bool {
+    build == 0 || build >= SYSTEM_BACKDROP_BUILD
+}
+
+/// Windows' build number (22621 for Windows 11 22H2), 0 when it cannot be read. Read once.
+#[cfg(windows)]
+pub fn os_build() -> u32 {
+    static BUILD: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+    *BUILD.get_or_init(|| {
+        // From the registry and not `GetVersionEx`, which answers 9200 to a program without a matching manifest entry.
+        windows_registry::LOCAL_MACHINE
+            .open(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+            .and_then(|k| k.get_string("CurrentBuild"))
+            .ok()
+            .and_then(|s| s.trim().parse().ok())
+            .unwrap_or(0)
+    })
+}
+
+#[cfg(not(windows))]
+pub fn os_build() -> u32 {
+    0
+}
+
+/// Whether the system wants animations (Windows: Settings → Accessibility → Visual effects → Animation effects).
+#[cfg(windows)]
+pub fn system_animations() -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{SPI_GETCLIENTAREAANIMATION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW};
+    // a Win32 BOOL
+    let mut on: i32 = 1;
+    unsafe {
+        if SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut on as *mut i32 as *mut _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)).is_err() {
+            return true;
+        }
+    }
+    on != 0
+}
+
+#[cfg(not(windows))]
+pub fn system_animations() -> bool {
+    true
+}
+
+/// Tells Windows whether the window is dark, so its material (Mica is tinted by the system) and its frame follow the
+/// theme chosen in the app and not only the system's.
+#[cfg(windows)]
+pub fn set_window_dark(window: &Window, dark: bool) {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
+    let Ok(RawWindowHandle::Win32(h)) = HasWindowHandle::window_handle(window).map(|h| h.as_raw()) else { return };
+    let v: i32 = dark as i32;
+    unsafe {
+        let _ = DwmSetWindowAttribute(HWND(h.hwnd.get() as *mut _), DWMWA_USE_IMMERSIVE_DARK_MODE, &v as *const _ as _, std::mem::size_of::<i32>() as u32);
+    }
+}
+
+#[cfg(not(windows))]
+pub fn set_window_dark(_window: &Window, _dark: bool) {}
+
+/// The typeface used when none is chosen: Windows 11's own (with optical sizes) when present.
+pub fn default_font() -> Option<&'static str> {
+    (cfg!(windows) && std::path::Path::new(r"C:\Windows\Fonts\SegUIVar.ttf").exists()).then_some("Segoe UI Variable Text")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn materials_start_with_windows_11_22h2() {
+        assert!(has_system_backdrops(22621));
+        assert!(has_system_backdrops(26100));
+        assert!(!has_system_backdrops(19045), "Windows 10");
+        assert!(has_system_backdrops(0), "an unreadable build counts as yes");
+    }
+}

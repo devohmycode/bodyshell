@@ -1,0 +1,313 @@
+<!-- File browser (the files module): the usual places and the drives on the left, the folder in the middle, as a list
+     or as tiles, and a preview of the chosen item on the right. The page fills the window and scrolls its own list. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Bodyshell.ViewModels.Pages"
+             x:Class="Bodyshell.Views.Pages.FilesPage"
+             x:DataType="vm:FilesPageViewModel">
+  <UserControl.Styles>
+    <!-- A row of the side pane: icon and text, the whole width. -->
+    <Style Selector="Button.side">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.crumb">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,3" />
+    </Style>
+    <Style Selector="Button.header">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0,4" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ToggleButton.tool">
+      <Setter Property="Padding" Value="8" />
+    </Style>
+    <!-- An item's icon: folders take the accent, files the secondary text colour, both follow the theme. -->
+    <Style Selector="PathIcon.entry">
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="PathIcon.entry.folder">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <!-- Narrow folder pane: the Kind column goes first, then Modified (FilesPage.axaml.cs sets the classes). -->
+    <Style Selector="Border.narrow :is(Control).kind">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.narrower :is(Control).modified">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+    <!-- Toolbar: back, forward, up, refresh, the path, the filter, the view. -->
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+      <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+        <Button x:Name="BackButton" Classes="icon" Command="{Binding BackCommand}"
+                ToolTip.Tip="{DynamicResource files.back}" AutomationProperties.Name="{DynamicResource files.back}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.ArrowLeft}" />
+        </Button>
+        <Button x:Name="ForwardButton" Classes="icon" Command="{Binding ForwardCommand}"
+                ToolTip.Tip="{DynamicResource files.forward}" AutomationProperties.Name="{DynamicResource files.forward}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.ArrowRight}" />
+        </Button>
+        <Button x:Name="UpButton" Classes="icon" Command="{Binding UpCommand}"
+                ToolTip.Tip="{DynamicResource files.up}" AutomationProperties.Name="{DynamicResource files.up}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.ArrowUp}" />
+        </Button>
+        <Button x:Name="RefreshButton" Classes="icon" Command="{Binding RefreshCommand}"
+                ToolTip.Tip="{DynamicResource files.refresh}" AutomationProperties.Name="{DynamicResource files.refresh}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Refresh}" />
+        </Button>
+      </StackPanel>
+
+      <!-- The path: each folder a button, or a text box once the pencil (or Ctrl+L) asks for one. -->
+      <Border Grid.Column="1" Height="36" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}"
+              BorderThickness="1" CornerRadius="{DynamicResource SoftRadiusSmall}">
+        <Panel>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsEditingPath}">
+            <ScrollViewer x:Name="CrumbScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="4,0">
+              <ItemsControl ItemsSource="{Binding Crumbs}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{DynamicResource files.path}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:Crumb">
+                    <StackPanel Orientation="Horizontal">
+                      <Button Classes="crumb" Content="{Binding Name}" FontWeight="{Binding IsLast, Converter={x:Static vm:FilesConverters.BoldWhen}}"
+                              Command="{Binding $parent[UserControl].((vm:FilesPageViewModel)DataContext).GoToCommand}"
+                              CommandParameter="{Binding FullPath}" />
+                      <PathIcon Width="12" Height="12" Margin="1,0" IsVisible="{Binding !IsLast}"
+                                Foreground="{DynamicResource TextSecondaryBrush}" Data="{StaticResource Icon.ChevronRight}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button Grid.Column="1" Classes="icon" Padding="7" Margin="0,0,3,0" Command="{Binding EditPathCommand}"
+                    ToolTip.Tip="{DynamicResource files.edit_path}" AutomationProperties.Name="{DynamicResource files.edit_path}">
+              <PathIcon Width="13" Height="13" Data="{StaticResource Icon.Pencil}" />
+            </Button>
+          </Grid>
+          <TextBox x:Name="PathBox" IsVisible="{Binding IsEditingPath}" Text="{Binding PathText}" BorderThickness="0"
+                   VerticalContentAlignment="Center" AutomationProperties.Name="{DynamicResource files.path}"
+                   LostFocus="OnPathLostFocus">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding CommitPathCommand}" />
+              <KeyBinding Gesture="Escape" Command="{Binding CancelPathCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+        </Panel>
+      </Border>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <TextBox x:Name="FilterBox" Width="190" Text="{Binding Filter}" PlaceholderText="{DynamicResource files.filter}"
+                 AutomationProperties.Name="{DynamicResource files.filter}">
+          <TextBox.InnerLeftContent>
+            <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}" Data="{StaticResource Icon.Search}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <ToggleButton x:Name="TilesToggle" Classes="tool" IsChecked="{Binding IsTileView}"
+                      ToolTip.Tip="{DynamicResource files.tiles}" AutomationProperties.Name="{DynamicResource files.tiles}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.ViewGrid}" />
+        </ToggleButton>
+        <ToggleButton x:Name="HiddenToggle" Classes="tool" IsChecked="{Binding ShowHidden}"
+                      ToolTip.Tip="{DynamicResource files.hidden}" AutomationProperties.Name="{DynamicResource files.hidden}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.Eye}" />
+        </ToggleButton>
+        <ToggleButton x:Name="PreviewToggle" Classes="tool" IsChecked="{Binding ShowPreview}"
+                      ToolTip.Tip="{DynamicResource files.preview}" AutomationProperties.Name="{DynamicResource files.preview}">
+          <PathIcon Width="16" Height="16" Data="{StaticResource FileIcon.PanelRight}" />
+        </ToggleButton>
+      </StackPanel>
+    </Grid>
+
+    <!-- What went wrong, until dismissed or the next folder opens. -->
+    <Border Grid.Row="1" IsVisible="{Binding HasError}" Background="{DynamicResource DangerFaintBrush}" BorderBrush="{DynamicResource DangerBrush}"
+            BorderThickness="1" CornerRadius="{DynamicResource SoftRadiusSmall}" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <PathIcon Width="16" Height="16" Foreground="{DynamicResource DangerBrush}" Data="{StaticResource Icon.Alert}" />
+        <TextBlock Grid.Column="1" x:Name="ErrorText" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding ErrorText}" />
+        <Button Grid.Column="2" Classes="icon" Padding="5" Command="{Binding DismissErrorCommand}"
+                AutomationProperties.Name="{DynamicResource common.close}">
+          <PathIcon Width="12" Height="12" Data="{StaticResource Icon.Close}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="180,*,Auto" ColumnSpacing="12">
+      <!-- Places and drives -->
+      <Border Classes="card" Padding="8,12">
+        <ScrollViewer>
+          <StackPanel Spacing="2">
+            <TextBlock Classes="label" Margin="10,0,0,4" Text="{DynamicResource files.places}" />
+            <ItemsControl ItemsSource="{Binding Places}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlaceRow">
+                  <Button Classes="side" Command="{Binding $parent[UserControl].((vm:FilesPageViewModel)DataContext).GoToCommand}"
+                          CommandParameter="{Binding FullPath}" ToolTip.Tip="{Binding FullPath}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <PathIcon Width="16" Height="16" Data="{Binding Icon}" />
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="label" Margin="10,14,0,4" Text="{DynamicResource files.drives}" />
+            <ItemsControl ItemsSource="{Binding Drives}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DriveRow">
+                  <Button Classes="side" Command="{Binding $parent[UserControl].((vm:FilesPageViewModel)DataContext).GoToCommand}"
+                          CommandParameter="{Binding FullPath}">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+                      <PathIcon Grid.RowSpan="3" Width="16" Height="16" VerticalAlignment="Top" Data="{Binding Icon}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <ProgressBar Grid.Column="1" Grid.Row="1" Classes="soft" Minimum="0" Maximum="100" Value="{Binding UsedPercent}" />
+                      <TextBlock Grid.Column="1" Grid.Row="2" Classes="caption" Text="{Binding UsageText}" TextWrapping="Wrap" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- The folder -->
+      <Border Grid.Column="1" x:Name="FolderCard" Classes="card" Padding="8,8,0,8" SizeChanged="OnFolderCardSizeChanged">
+        <Grid RowDefinitions="Auto,*">
+          <!-- Column headers (list only): a click sorts, a second one reverses. -->
+          <Grid IsVisible="{Binding !IsTileView}" ColumnDefinitions="*,Auto,Auto,Auto" Margin="10,0,26,4">
+            <Button Classes="header" Command="{Binding SortByCommand}" CommandParameter="{x:Static vm:FileSortColumn.Name}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{DynamicResource files.column.name}" />
+                <PathIcon Width="14" Height="14" Data="{Binding SortIcon}" IsVisible="{Binding IsSortedByName}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="1" Classes="header modified" Width="140" Command="{Binding SortByCommand}" CommandParameter="{x:Static vm:FileSortColumn.Modified}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{DynamicResource files.column.modified}" />
+                <PathIcon Width="14" Height="14" Data="{Binding SortIcon}" IsVisible="{Binding IsSortedByModified}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="header kind" Width="120" Command="{Binding SortByCommand}" CommandParameter="{x:Static vm:FileSortColumn.Kind}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="{DynamicResource files.column.kind}" />
+                <PathIcon Width="14" Height="14" Data="{Binding SortIcon}" IsVisible="{Binding IsSortedByKind}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="3" Classes="header" Width="80" HorizontalContentAlignment="Right" Command="{Binding SortByCommand}" CommandParameter="{x:Static vm:FileSortColumn.Size}">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <PathIcon Width="14" Height="14" Data="{Binding SortIcon}" IsVisible="{Binding IsSortedBySize}" />
+                <TextBlock Text="{DynamicResource files.column.size}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <!-- List: one row per item, virtualized. Double click or Enter opens. -->
+          <ListBox Grid.Row="1" x:Name="FileList" Classes="soft" IsVisible="{Binding !IsTileView}" ItemsSource="{Binding Rows}"
+                   SelectedItem="{Binding SelectedRow}" DoubleTapped="OnItemDoubleTapped" KeyDown="OnListKeyDown"
+                   AutomationProperties.Name="{Binding FolderName}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FileRow">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Opacity="{Binding Opacity}" Background="Transparent">
+                  <Grid.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{DynamicResource files.open}" Click="OnOpenItem" />
+                      <MenuItem Header="{DynamicResource files.copy_path}" Click="OnCopyItemPath" />
+                    </ContextMenu>
+                  </Grid.ContextMenu>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,10,0">
+                    <PathIcon Classes="entry" Classes.folder="{Binding IsFolder}" Width="16" Height="16" Data="{Binding Icon}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Grid.Column="1" Classes="muted modified" Width="140" Text="{Binding ModifiedText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="muted kind" Width="120" Text="{Binding KindText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="muted" Width="80" TextAlignment="Right" Text="{Binding SizeText}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <!-- Tiles: an icon and a name, wrapping. -->
+          <ListBox Grid.Row="1" x:Name="FileTiles" Classes="soft" IsVisible="{Binding IsTileView}" ItemsSource="{Binding Rows}"
+                   SelectedItem="{Binding SelectedRow}" DoubleTapped="OnItemDoubleTapped" KeyDown="OnListKeyDown"
+                   AutomationProperties.Name="{Binding FolderName}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FileRow">
+                <StackPanel Width="96" Spacing="6" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Name}">
+                  <PathIcon Classes="entry" Classes.folder="{Binding IsFolder}" Width="36" Height="36" HorizontalAlignment="Center" Data="{Binding Icon}" />
+                  <TextBlock Text="{Binding Name}" TextAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <TextBlock Grid.Row="1" x:Name="EmptyText" Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     IsVisible="{Binding IsEmpty}" Text="{DynamicResource files.empty}" />
+          <ProgressBar Grid.Row="1" Classes="soft" IsIndeterminate="True" VerticalAlignment="Top" Margin="0,0,16,0"
+                       IsVisible="{Binding IsLoading}" />
+        </Grid>
+      </Border>
+
+      <!-- Preview of the chosen item, or of the folder when nothing is chosen. -->
+      <Border Grid.Column="2" Classes="card" Width="240" IsVisible="{Binding ShowPreview}">
+        <ScrollViewer>
+          <StackPanel Spacing="12">
+            <Panel Height="140">
+              <PathIcon Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{Binding PreviewIcon}"
+                        Foreground="{DynamicResource AccentStrongBrush}" IsVisible="{Binding PreviewImage, Converter={x:Static ObjectConverters.IsNull}}" />
+              <Image x:Name="PreviewImage" Source="{Binding PreviewImage}" Stretch="Uniform" IsVisible="{Binding PreviewImage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+            <TextBlock Classes="h2" Text="{Binding PreviewName}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Facts}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:Fact">
+                  <StackPanel Spacing="1" Margin="0,0,0,8">
+                    <TextBlock Classes="caption" Text="{Binding Label}" />
+                    <TextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border IsVisible="{Binding PreviewText, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource SurfaceAltBrush}"
+                    CornerRadius="{DynamicResource SoftRadiusSmall}" Padding="10,8" MaxHeight="220" ClipToBounds="True">
+              <TextBlock x:Name="PreviewText" Text="{Binding PreviewText}" FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace"
+                         FontSize="11.5" TextWrapping="Wrap" />
+            </Border>
+            <StackPanel Spacing="6">
+              <Button x:Name="OpenButton" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      IsVisible="{Binding HasSelection}" Command="{Binding OpenCommand}" Content="{DynamicResource files.open}" />
+              <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="OnCopyPath" Content="{DynamicResource files.copy_path}" />
+              <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding ShowInSystemCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Width="13" Height="13" Data="{StaticResource FileIcon.OpenInNew}" />
+                  <TextBlock Text="{DynamicResource files.show_in_system}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="3" x:Name="StatusText" Classes="caption" Text="{Binding StatusText}" />
+  </Grid>
+</UserControl>

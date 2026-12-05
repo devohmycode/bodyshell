@@ -1,0 +1,62 @@
+<!-- Landing page: what the template holds, with shortcuts to the other pages. Replace with your first screen. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Bodyshell.ViewModels.Pages"
+             x:Class="Bodyshell.Views.Pages.HomePage"
+             x:DataType="vm:HomePageViewModel">
+  <StackPanel Spacing="18">
+    <StackPanel Spacing="6">
+      <TextBlock Classes="h1" Text="{DynamicResource home.title}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource home.subtitle}" />
+    </StackPanel>
+
+    <UniformGrid Columns="3" Margin="-8,0">
+      <Border Classes="card" Margin="8,0">
+        <StackPanel Spacing="8">
+          <PathIcon Width="20" Height="20" HorizontalAlignment="Left" Foreground="{DynamicResource AccentStrongBrush}" Data="{StaticResource Icon.Sidebar}" />
+          <TextBlock Classes="h2" Text="{DynamicResource home.shell.title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource home.shell.text}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Margin="8,0">
+        <StackPanel Spacing="8">
+          <PathIcon Width="20" Height="20" HorizontalAlignment="Left" Foreground="{DynamicResource AccentStrongBrush}" Data="{StaticResource Icon.Palette}" />
+          <TextBlock Classes="h2" Text="{DynamicResource home.theme.title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource home.theme.text}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Margin="8,0">
+        <StackPanel Spacing="8">
+          <PathIcon Width="20" Height="20" HorizontalAlignment="Left" Foreground="{DynamicResource AccentStrongBrush}" Data="{StaticResource Icon.Shapes}" />
+          <TextBlock Classes="h2" Text="{DynamicResource home.components.title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource home.components.text}" />
+        </StackPanel>
+      </Border>
+    </UniformGrid>
+
+    <StackPanel Orientation="Horizontal" Spacing="10">
+      <!-- @bodyshell:if gallery -->
+      <Button x:Name="OpenComponentsButton" Classes="accent" Content="{DynamicResource home.open_components}" Click="OnOpenComponents" />
+      <!-- @bodyshell:end -->
+      <Button x:Name="OpenAppearanceButton" Content="{DynamicResource home.open_appearance}" Click="OnOpenAppearance" />
+    </StackPanel>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{DynamicResource home.next.title}" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Border Classes="badge"><TextBlock Text="1" /></Border>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource home.next.step1}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Border Classes="badge"><TextBlock Text="2" /></Border>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource home.next.step2}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Border Classes="badge"><TextBlock Text="3" /></Border>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource home.next.step3}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

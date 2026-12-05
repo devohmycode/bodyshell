@@ -1,0 +1,330 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "svelte",
+  "title": "Svelte 5 + Vite (+ Tauri 2)",
+  "description": "A Svelte 5 app with the Bodyshell look: frosted overlay, themes and accent color, appearance settings, 43 components and an optional Tauri desktop shell.",
+  "facets": {
+    "platforms": ["web", "windows", "macos", "linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["browser", "webview"],
+    "desktopShell": "tauri",
+    "maturity": "stable",
+    "pros": [
+      "Svelte 5 and its runes: little code, small bundles.",
+      "The Vue template's look with an accent colour, its components one by one, in a browser or in Tauri, also installable in any shadcn-svelte project."
+    ],
+    "cons": [
+      "Fewer components than the Vue and React templates, and none for AI agents.",
+      "The desktop shell needs Rust and Tauri's prerequisites to build."
+    ]
+  },
+  "requirements": [
+    "Node.js 22.12 or newer",
+    {
+      "text": "Rust and the Tauri 2 prerequisites for the desktop shell",
+      "when": "desktop"
+    }
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Title bar, navigation rail, home and settings pages, theme tokens and accent color, frosted overlay, appearance settings, and English and French translations.",
+      "required": true
+    },
+    "desktop": {
+      "title": "Tauri desktop shell",
+      "description": "Opens the app in a frameless 1280 × 720 window with its own minimize, maximize and close buttons.",
+      "files": [
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+        "src-tauri/build.rs",
+        "src-tauri/capabilities/**",
+        "src-tauri/icons/**",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/main.rs",
+        "src-tauri/tauri.conf.json",
+        "src/platform/window.ts"
+      ],
+      "npm": [
+        "@tauri-apps/api",
+        "@tauri-apps/cli"
+      ],
+      "scripts": [
+        "tauri",
+        "tauri:dev",
+        "tauri:build"
+      ]
+    },
+    "controls": {
+      "title": "General components",
+      "description": "Buttons, fields, lists, menus, dialogs, tabs, tables, cards and the rest of the general-purpose components (38).",
+      "files": [
+        "src/components/ui/AppAccordion.svelte",
+        "src/components/ui/AppAlert.svelte",
+        "src/components/ui/AppAvatar.svelte",
+        "src/components/ui/AppBadge.svelte",
+        "src/components/ui/AppBreadcrumb.svelte",
+        "src/components/ui/AppButton.svelte",
+        "src/components/ui/AppCard.svelte",
+        "src/components/ui/AppCollapsible.svelte",
+        "src/components/ui/AppList.svelte",
+        "src/components/ui/AppPagination.svelte",
+        "src/components/ui/AppPopover.svelte",
+        "src/components/ui/AppSeparator.svelte",
+        "src/components/ui/AppSheet.svelte",
+        "src/components/ui/AppSpinner.svelte",
+        "src/components/ui/AppStepper.svelte",
+        "src/components/ui/AppTabs.svelte",
+        "src/components/ui/CheckboxControl.svelte",
+        "src/components/ui/ComboBox.svelte",
+        "src/components/ui/CommandPalette.svelte",
+        "src/components/ui/ConfirmDialog.svelte",
+        "src/components/ui/ContextMenu.svelte",
+        "src/components/ui/DataTable.svelte",
+        "src/components/ui/DropdownMenu.svelte",
+        "src/components/ui/EmptyState.svelte",
+        "src/components/ui/HoverCard.svelte",
+        "src/components/ui/KbdKey.svelte",
+        "src/components/ui/NumberField.svelte",
+        "src/components/ui/PinInput.svelte",
+        "src/components/ui/ProgressBar.svelte",
+        "src/components/ui/RadioGroup.svelte",
+        "src/components/ui/RatingControl.svelte",
+        "src/components/ui/ScrollArea.svelte",
+        "src/components/ui/SegmentedControl.svelte",
+        "src/components/ui/SkeletonBlock.svelte",
+        "src/components/ui/TagsInput.svelte",
+        "src/components/ui/TextArea.svelte",
+        "src/components/ui/TextField.svelte",
+        "src/components/ui/ToggleButton.svelte",
+        "src/components/ui/shared/field.css",
+        "src/components/ui/shared/popup.css"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/pages/ComponentsPage.svelte",
+        "src/pages/gallery/**"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the desktop shell, without extra components.",
+      "modules": [
+        "core",
+        "desktop"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "com.example.bodyshell-ui",
+        "replace": "{id}"
+      },
+      {
+        "find": "bodyshell_ui_lib",
+        "replace": "{snake}_lib"
+      },
+      {
+        "find": "Bodyshell UI",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell-ui",
+        "replace": "{slug}"
+      },
+      {
+        "find": ">Bodyshell<",
+        "replace": ">{name}<"
+      },
+      {
+        "find": "aria-hidden=\"true\">B</span>",
+        "replace": "aria-hidden=\"true\">{initial}</span>"
+      },
+      {
+        "find": "class=\"brand__mark\">B</span>",
+        "replace": "class=\"brand__mark\">{initial}</span>"
+      }
+    ],
+    "include": [
+      "index.html",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "src/pages/HomePage.svelte",
+      "src/layouts/WindowBar.svelte",
+      "src/appearance/defaults.ts",
+      "src-tauri/**",
+      "src/pages/SettingsPage.svelte",
+      "src/i18n/index.svelte.ts",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "exclude": [
+    "src-tauri/gen"
+  ],
+  "install": {
+    "command": "npm install"
+  },
+  "next": [
+    "npm run dev",
+    {
+      "text": "npm run tauri:dev",
+      "when": "desktop"
+    }
+  ],
+  "components": {
+    "dir": "src/components/ui",
+    "pattern": "*.svelte",
+    "aliases": {
+      "@/": "src/"
+    },
+    "messages": [
+      "src/i18n/en.ts",
+      "src/i18n/fr.ts"
+    ],
+    "examples": [
+      "src/App.svelte",
+      "src/pages/ComponentsPage.svelte",
+      "src/pages/gallery/*.svelte"
+    ],
+    "items": {
+      "checkbox-control": { "aliases": ["checkbox"] },
+      "switch-control": { "aliases": ["switch"] },
+      "slider-control": { "aliases": ["slider"] },
+      "menu-select": { "aliases": ["select"] },
+      "text-area": { "aliases": ["textarea"] },
+      "toast-host": { "aliases": ["toast"] },
+      "data-table": { "aliases": ["table"] },
+      "kbd-key": { "aliases": ["kbd"] },
+      "skeleton-block": { "aliases": ["skeleton"] }
+    },
+    "registry": {
+      "format": "shadcn-svelte",
+      "name": "bodyshell-svelte",
+      "peer": [
+        "svelte"
+      ],
+      "sharedDir": "shared",
+      "messages": {
+        "en": "src/i18n/en.ts",
+        "fr": "src/i18n/fr.ts",
+        "module": "src/i18n/index.svelte.ts"
+      },
+      "tokens": {
+        "file": "src/styles/theme.css",
+        "prefix": "bodyshell-"
+      }
+    }
+  },
+  "verify": [
+    "npm run build",
+    "npm run check:messages"
+  ],
+  "tokens": {
+    "format": "css",
+    "file": "src/styles/theme.css",
+    "light": ":root",
+    "dark": ":root.dark",
+    "common": {
+      "background": "--bg",
+      "surface": "--panel",
+      "text": "--fg",
+      "text-muted": "--muted",
+      "accent": "--accent",
+      "success": "--success",
+      "warning": "--warning",
+      "danger": "--danger",
+      "border": "--line"
+    },
+    "roles": {
+      "--bg": "Window background",
+      "--bg-deep": "Title bar and rail background",
+      "--panel": "Cards",
+      "--nested": "The folded part of a card",
+      "--fg": "Text",
+      "--muted": "Secondary text",
+      "--icon": "Icons",
+      "--line": "Borders and separators",
+      "--accent": "Accent",
+      "--accent-fg": "Text on the accent",
+      "--input": "Background of fields and buttons",
+      "--danger": "Errors and deleting",
+      "--success": "Success",
+      "--warning": "Warnings"
+    },
+    "pairs": [
+      [
+        "--fg",
+        "--bg"
+      ],
+      [
+        "--fg",
+        "--panel"
+      ],
+      [
+        "--fg",
+        "--input"
+      ],
+      [
+        "--muted",
+        "--bg"
+      ],
+      [
+        "--muted",
+        "--panel"
+      ],
+      [
+        "--icon",
+        "--panel"
+      ],
+      [
+        "--accent-fg",
+        "--accent"
+      ],
+      [
+        "--accent",
+        "--panel"
+      ],
+      [
+        "--danger",
+        "--panel"
+      ],
+      [
+        "--success",
+        "--panel"
+      ],
+      [
+        "--warning",
+        "--panel"
+      ]
+    ]
+  }
+}

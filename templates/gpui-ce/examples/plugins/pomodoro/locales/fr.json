@@ -1,0 +1,6 @@
+{
+  "name": "Pomodoro",
+  "description": "Un minuteur de travail : 25 minutes de concentration, puis une pause. Il vous dit quand vous arrêter.",
+  "panel.main": "Pomodoro",
+  "command.toggle": "Lancer ou mettre en pause le pomodoro"
+}

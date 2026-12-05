@@ -1,0 +1,573 @@
+<!-- The base components, as the theme draws them: the 24 of docs/gui-components.md, in its five groups, then a few more
+     controls. Each marked block (bodyshell-example) is one component's example: copy the one you need into
+     your own page. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Bodyshell.ViewModels.Pages"
+             xmlns:c="using:Bodyshell.Controls"
+             x:Class="Bodyshell.Views.Pages.ComponentsPage"
+             x:DataType="vm:ComponentsPageViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="Margin" Value="2,12,0,0" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Spacing="16">
+    <StackPanel Spacing="6">
+      <TextBlock Classes="h1" Text="{DynamicResource components.title}" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource components.subtitle}" />
+    </StackPanel>
+
+    <!-- ═════════ Acting and typing ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.acting}" />
+
+    <!-- @bodyshell-example button -->
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="label" Text="{DynamicResource components.name.button}" />
+        <WrapPanel>
+          <Button x:Name="AccentButton" Classes="accent" Margin="0,0,8,8" Content="{DynamicResource components.button.accent}" Command="{Binding ClickCommand}" />
+          <Button Margin="0,0,8,8" Content="{DynamicResource components.button.default}" Command="{Binding ClickCommand}" />
+          <Button Classes="ghost" Margin="0,0,8,8" Content="{DynamicResource components.button.ghost}" Command="{Binding ClickCommand}" />
+          <Button Classes="danger" Margin="0,0,8,8" Content="{DynamicResource components.button.danger}" Command="{Binding ClickCommand}" />
+          <Button Margin="0,0,8,8" IsEnabled="False" Content="{DynamicResource components.button.disabled}" />
+          <!-- A button whose content is a panel names itself for assistive technology (else it reads the panel's type). -->
+          <Button Margin="0,0,8,8" Command="{Binding ClickCommand}" AutomationProperties.Name="{DynamicResource components.button.download}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Width="14" Height="14" Data="{StaticResource Icon.Download}" />
+              <TextBlock Text="{DynamicResource components.button.download}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="icon" Margin="0,0,8,8" Command="{Binding ClickCommand}" c:FocusToolTip.IsEnabled="True"
+                  ToolTip.Tip="{DynamicResource components.button.icon}" AutomationProperties.Name="{DynamicResource components.button.icon}">
+            <PathIcon Width="16" Height="16" Data="{StaticResource Icon.Plus}" />
+          </Button>
+        </WrapPanel>
+        <TextBlock Classes="caption" Text="{Binding ClickText}" />
+      </StackPanel>
+    </Border>
+    <!-- @bodyshell-example-end -->
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example text-field -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.text_field}" />
+          <StackPanel Spacing="4">
+            <Label x:Name="NameLabel" Classes="field" Target="{Binding #NameBox}" Content="{DynamicResource components.field.name}" />
+            <TextBox x:Name="NameBox" Text="{Binding Name}" PlaceholderText="{DynamicResource components.field.name_placeholder}"
+                     AutomationProperties.LabeledBy="{Binding #NameLabel}" AutomationProperties.HelpText="{DynamicResource components.field.name_hint}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource components.field.name_hint}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <Label x:Name="EmailLabel" Classes="field" Target="{Binding #EmailBox}" Content="{DynamicResource components.field.email}" />
+            <!-- The error comes from the view model (INotifyDataErrorInfo) and shows under the field. -->
+            <TextBox x:Name="EmailBox" Text="{Binding Email}" PlaceholderText="{DynamicResource components.field.email_placeholder}"
+                     AutomationProperties.LabeledBy="{Binding #EmailLabel}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource components.field.email_hint}" IsVisible="{Binding !HasEmailError}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <Label x:Name="TeamLabel" Classes="field" Target="{Binding #TeamBox}" Content="{DynamicResource components.field.team}" />
+            <TextBox x:Name="TeamBox" IsEnabled="False" Text="{DynamicResource components.field.team_value}" AutomationProperties.LabeledBy="{Binding #TeamLabel}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example textarea -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.textarea}" />
+          <StackPanel Spacing="4">
+            <Label x:Name="NotesLabel" Classes="field" Target="{Binding #NotesBox}" Content="{DynamicResource components.textarea.label}" />
+            <!-- Grows with its text up to MaxHeight, then scrolls. -->
+            <TextBox x:Name="NotesBox" Text="{Binding Notes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76" MaxHeight="150"
+                     PlaceholderText="{DynamicResource components.textarea.placeholder}" AutomationProperties.LabeledBy="{Binding #NotesLabel}" />
+            <TextBlock Classes="caption" Text="{Binding NotesHint}" IsVisible="{Binding !HasNotesError}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <Label x:Name="ArchiveLabel" Classes="field" Target="{Binding #ArchiveBox}" Content="{DynamicResource components.textarea.disabled}" />
+            <TextBox x:Name="ArchiveBox" IsEnabled="False" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60"
+                     Text="{DynamicResource components.textarea.disabled_value}" AutomationProperties.LabeledBy="{Binding #ArchiveLabel}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <!-- ═════════ Choosing ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.choosing}" />
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example checkbox -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.checkbox}" />
+          <!-- On, off or mixed: mixed while only some formats are on. The label is part of the box, so it toggles it too. -->
+          <CheckBox IsChecked="{Binding AllFormats}" Content="{DynamicResource components.checkbox.all}" />
+          <StackPanel Margin="28,0,0,0" Spacing="4">
+            <CheckBox IsChecked="{Binding ExportPng}" Content="PNG" />
+            <CheckBox IsChecked="{Binding ExportJpg}" Content="JPG" />
+            <CheckBox IsChecked="{Binding ExportPdf}" Content="PDF" />
+          </StackPanel>
+          <CheckBox IsEnabled="False" IsChecked="True" Content="{DynamicResource components.checkbox.disabled}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example switch -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.switch}" />
+          <!-- The header is the switch's own content: a click on it toggles too, and it names the switch. On and Off are
+               in words beside the knob. -->
+          <StackPanel Spacing="2">
+            <ToggleSwitch x:Name="NotificationsSwitch" IsChecked="{Binding Notifications}" Content="{DynamicResource components.switch.notifications}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource components.switch.notifications_hint}" />
+          </StackPanel>
+          <ToggleSwitch IsEnabled="False" IsChecked="True" Content="{DynamicResource components.switch.disabled}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example radio-group -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.radio_group}" />
+          <!-- One tab stop for the group; the arrows move and choose (RadioGroup.cs). -->
+          <StackPanel c:RadioGroup.IsEnabled="True" Spacing="6" AutomationProperties.Name="{DynamicResource components.radio.label}"
+                      AutomationProperties.AccessibilityView="Content" AutomationProperties.ControlTypeOverride="Group">
+            <TextBlock Classes="caption" Text="{DynamicResource components.radio.label}" />
+            <RadioButton GroupName="Density" IsChecked="{Binding DensityCompact}" Content="{DynamicResource components.radio.compact}" />
+            <RadioButton GroupName="Density" IsChecked="{Binding DensityComfortable}" Content="{DynamicResource components.radio.comfortable}" />
+            <RadioButton GroupName="Density" IsChecked="{Binding DensitySpacious}" Content="{DynamicResource components.radio.spacious}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example select -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.select}" />
+          <!-- Enter, Space or Alt+Down open it; the arrows and the first letters move; Escape closes it unchanged. -->
+          <StackPanel Spacing="4">
+            <Label x:Name="FormatLabel" Classes="field" Target="{Binding #FormatBox}" Content="{DynamicResource components.field.format}" />
+            <ComboBox x:Name="FormatBox" HorizontalAlignment="Stretch" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}"
+                      AutomationProperties.LabeledBy="{Binding #FormatLabel}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <Label x:Name="QualityLabel" Classes="field" Target="{Binding #QualityBox}" Content="{DynamicResource components.select.disabled}" />
+            <ComboBox x:Name="QualityBox" HorizontalAlignment="Stretch" IsEnabled="False" SelectedIndex="0"
+                      AutomationProperties.LabeledBy="{Binding #QualityLabel}">
+              <ComboBoxItem Content="{DynamicResource components.select.quality_high}" />
+            </ComboBox>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example slider -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.slider}" />
+          <!-- Steps of 5; the arrows move a step, Page Up and Page Down 20, Home and End to the ends. -->
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding Volume, StringFormat={}{0:0}}" />
+            <Label Classes="field" Target="{Binding #VolumeSlider}" Content="{DynamicResource components.slider.volume}" />
+          </DockPanel>
+          <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" SmallChange="5" LargeChange="20" TickFrequency="5" IsSnapToTickEnabled="True"
+                  Value="{Binding Volume}" AutomationProperties.Name="{DynamicResource components.slider.volume}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example tabs -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.tabs}" />
+          <!-- The tab row is one tab stop; the arrows move between tabs. -->
+          <TabControl x:Name="ProjectTabs" AutomationProperties.Name="{DynamicResource components.tabs.label}">
+            <TabItem Header="{DynamicResource components.tabs.overview}">
+              <TextBlock Classes="muted" Margin="2,10,0,0" TextWrapping="Wrap" Text="{DynamicResource components.tabs.overview_text}" />
+            </TabItem>
+            <TabItem Header="{DynamicResource components.tabs.members}">
+              <TextBlock Classes="muted" Margin="2,10,0,0" TextWrapping="Wrap" Text="{DynamicResource components.tabs.members_text}" />
+            </TabItem>
+            <TabItem Header="{DynamicResource components.tabs.history}">
+              <TextBlock Classes="muted" Margin="2,10,0,0" TextWrapping="Wrap" Text="{DynamicResource components.tabs.history_text}" />
+            </TabItem>
+          </TabControl>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example list -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.list}" />
+          <!-- Ctrl and Shift add to the selection; the arrows, Home, End and the first letters move; Enter or a double
+               click opens the item; a right click opens its menu. -->
+          <ListBox x:Name="ProjectList" Classes="soft" Height="190" SelectionMode="Multiple" IsTextSearchEnabled="True"
+                   ItemsSource="{Binding Projects}" SelectedItem="{Binding SelectedProject}" DoubleTapped="OnProjectDoubleTapped"
+                   AutomationProperties.Name="{DynamicResource components.name.list}">
+            <ListBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding OpenProjectCommand}" CommandParameter="{Binding #ProjectList.SelectedItem}" />
+            </ListBox.KeyBindings>
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="{DynamicResource components.menu.rename}" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.rename" />
+                <MenuItem Header="{DynamicResource components.menu.duplicate}" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.duplicate" />
+                <Separator />
+                <MenuItem Header="{DynamicResource components.menu.delete}" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.delete" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
+          </ListBox>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding ListStatus}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example table -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.table}" />
+          <!-- Avalonia's TableView: the header stays while the rows scroll, the mouse and the arrows select a row. Each
+               header is a button that sorts by its column (TableSort.cs). The columns read the rows (x:DataType). -->
+          <TableView x:Name="FileTable" Height="190" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}"
+                     AutomationProperties.Name="{DynamicResource components.name.table}">
+            <TableView.Columns>
+              <TableViewColumn Width="2*" x:DataType="vm:SampleFile" Binding="{Binding Name}">
+                <TableViewColumn.Header>
+                  <Button Classes="sort" x:DataType="vm:ComponentsPageViewModel" Command="{Binding SortCommand}" CommandParameter="name"
+                          AutomationProperties.Name="{DynamicResource components.table.name}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="{DynamicResource components.table.name}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding NameSort.IsAscending}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding NameSort.IsDescending}" />
+                    </StackPanel>
+                  </Button>
+                </TableViewColumn.Header>
+              </TableViewColumn>
+              <TableViewColumn Width="*" x:DataType="vm:SampleFile" Binding="{Binding Kind}">
+                <TableViewColumn.Header>
+                  <Button Classes="sort" x:DataType="vm:ComponentsPageViewModel" Command="{Binding SortCommand}" CommandParameter="kind"
+                          AutomationProperties.Name="{DynamicResource components.table.kind}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="{DynamicResource components.table.kind}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding KindSort.IsAscending}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding KindSort.IsDescending}" />
+                    </StackPanel>
+                  </Button>
+                </TableViewColumn.Header>
+              </TableViewColumn>
+              <TableViewColumn Width="*" x:DataType="vm:SampleFile" Binding="{Binding SizeText}" HorizontalContentAlignment="Right">
+                <TableViewColumn.Header>
+                  <Button Classes="sort" x:DataType="vm:ComponentsPageViewModel" Command="{Binding SortCommand}" CommandParameter="size"
+                          AutomationProperties.Name="{DynamicResource components.table.size}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="{DynamicResource components.table.size}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding SizeSort.IsAscending}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding SizeSort.IsDescending}" />
+                    </StackPanel>
+                  </Button>
+                </TableViewColumn.Header>
+              </TableViewColumn>
+              <TableViewColumn Width="1.4*" x:DataType="vm:SampleFile" Binding="{Binding ModifiedText}">
+                <TableViewColumn.Header>
+                  <Button Classes="sort" x:DataType="vm:ComponentsPageViewModel" Command="{Binding SortCommand}" CommandParameter="modified"
+                          AutomationProperties.Name="{DynamicResource components.table.modified}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                      <TextBlock Text="{DynamicResource components.table.modified}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronUp}" IsVisible="{Binding ModifiedSort.IsAscending}" />
+                      <PathIcon Classes="sort" Data="{StaticResource Icon.ChevronDown}" IsVisible="{Binding ModifiedSort.IsDescending}" />
+                    </StackPanel>
+                  </Button>
+                </TableViewColumn.Header>
+              </TableViewColumn>
+            </TableView.Columns>
+          </TableView>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <!-- ═════════ On top of the page ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.overlays}" />
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example dialog -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.dialog}" />
+          <!-- A modal window (AppDialog): the focus stays inside, Escape closes it, and the focus comes back here. -->
+          <Button x:Name="RenameButton" Classes="accent" HorizontalAlignment="Left" Content="{DynamicResource components.rename.open}" Click="OnRename" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding DialogStatus}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example confirm-dialog -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.confirm_dialog}" />
+          <!-- ConfirmDialog: the focus starts on Cancel, Delete is in the danger colour, Escape cancels. -->
+          <Button x:Name="OpenDialogButton" Classes="danger" HorizontalAlignment="Left" Content="{DynamicResource components.dialog.open}" Command="{Binding OpenDialogCommand}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding LastAction}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example dropdown-menu -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.dropdown_menu}" />
+          <!-- The arrows move, Enter chooses, Escape closes the menu and gives the focus back to the button. The shortcuts
+               on the right are only shown (InputGesture); HotKey would bind them. -->
+          <Button x:Name="OpenMenuButton" HorizontalAlignment="Left" Content="{DynamicResource components.menu.open}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="{DynamicResource components.menu.rename}" InputGesture="F2" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.rename">
+                  <MenuItem.Icon><PathIcon Width="14" Height="14" Data="{StaticResource Icon.Pencil}" /></MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource components.menu.duplicate}" InputGesture="Ctrl+D" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.duplicate">
+                  <MenuItem.Icon><PathIcon Width="14" Height="14" Data="{StaticResource Icon.Copy}" /></MenuItem.Icon>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{DynamicResource components.menu.show_hidden}" ToggleType="CheckBox" IsChecked="{Binding ShowHidden, Mode=TwoWay}" />
+                <MenuItem Header="{DynamicResource components.menu.share}" IsEnabled="False" />
+                <Separator />
+                <MenuItem Header="{DynamicResource components.menu.delete}" InputGesture="Delete" Command="{Binding MenuActionCommand}" CommandParameter="components.menu.delete">
+                  <MenuItem.Icon><PathIcon Width="14" Height="14" Data="{StaticResource Icon.Delete}" /></MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding MenuStatus}" />
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example tooltip -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.tooltip}" />
+          <!-- Shows on hover and on keyboard focus after ToolTip.ShowDelay (FocusToolTip.cs); Escape hides it. -->
+          <Button x:Name="TooltipButton" Classes="ghost" HorizontalAlignment="Left" ToolTip.Tip="{DynamicResource components.tooltip.text}" ToolTip.ShowDelay="500"
+                  c:FocusToolTip.IsEnabled="True" AutomationProperties.Name="{DynamicResource components.tooltip.target}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Width="14" Height="14" Data="{StaticResource Icon.Info}" />
+              <TextBlock Text="{DynamicResource components.tooltip.target}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <!-- ═════════ Telling what happens ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.feedback}" />
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example progress-bar -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.progress_bar}" />
+          <StackPanel Spacing="4">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding Volume, StringFormat={}{0:0} %}" />
+              <TextBlock Classes="caption" Text="{DynamicResource components.progress.upload}" />
+            </DockPanel>
+            <ProgressBar Classes="soft" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="{DynamicResource components.progress.upload}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="caption" Text="{DynamicResource components.progress.preparing}" />
+            <ProgressBar Classes="soft" IsIndeterminate="True" AutomationProperties.Name="{DynamicResource components.progress.preparing}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example spinner -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.spinner}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <c:Spinner Label="{DynamicResource components.spinner.loading}" />
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{DynamicResource components.spinner.loading}" />
+          </StackPanel>
+          <!-- Stops when the task ends. -->
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="{DynamicResource components.spinner.start}" Command="{Binding StartWorkCommand}" />
+            <c:Spinner IsActive="{Binding IsWorking}" Label="{DynamicResource components.spinner.working}" />
+            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding WorkStatus}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example toast -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.toast}" />
+          <!-- Toast.Show: bottom right, gone after 5 seconds unless hovered, never takes the focus. -->
+          <WrapPanel>
+            <Button Margin="0,0,8,8" Content="{DynamicResource components.toast.show_info}" Command="{Binding ShowToastCommand}" CommandParameter="info" />
+            <Button Margin="0,0,8,8" Content="{DynamicResource components.toast.show_success}" Command="{Binding ShowToastCommand}" CommandParameter="success" />
+            <Button Margin="0,0,8,8" Content="{DynamicResource components.toast.show_warning}" Command="{Binding ShowToastCommand}" CommandParameter="warning" />
+            <Button Margin="0,0,8,8" Content="{DynamicResource components.toast.show_error}" Command="{Binding ShowToastCommand}" CommandParameter="error" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example badge -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.badge}" />
+          <WrapPanel>
+            <Border Classes="badge" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.draft}" /></Border>
+            <Border Classes="badge accent" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.new}" /></Border>
+            <Border Classes="badge success" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.done}" /></Border>
+            <Border Classes="badge warning" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.waiting}" /></Border>
+            <Border Classes="badge danger" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.failed}" /></Border>
+            <Border Classes="badge accent" Margin="0,0,6,6"><TextBlock Text="12" /></Border>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example alert -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.alert}" />
+          <c:Alert Kind="Info" Title="{DynamicResource components.alert.info_title}" Text="{DynamicResource components.alert.info_text}" />
+          <c:Alert Kind="Success" Title="{DynamicResource components.alert.success_title}" Text="{DynamicResource components.alert.success_text}" />
+          <c:Alert Kind="Warning" Title="{DynamicResource components.alert.warning_title}" Text="{DynamicResource components.alert.warning_text}">
+            <c:Alert.Actions>
+              <Button Classes="ghost" Content="{DynamicResource components.alert.review}" Command="{Binding ActCommand}" CommandParameter="components.alert.review" />
+            </c:Alert.Actions>
+          </c:Alert>
+          <c:Alert Kind="Error" Title="{DynamicResource components.alert.error_title}" Text="{DynamicResource components.alert.error_text}">
+            <c:Alert.Actions>
+              <Button Classes="ghost" Content="{DynamicResource components.alert.retry}" Command="{Binding ActCommand}" CommandParameter="components.alert.retry" />
+            </c:Alert.Actions>
+          </c:Alert>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example empty-state -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.empty_state}" />
+          <c:EmptyState VerticalAlignment="Center" Icon="{StaticResource Icon.Folder}"
+                        Title="{DynamicResource components.empty.title}" Text="{DynamicResource components.empty.text}">
+            <c:EmptyState.Actions>
+              <Button Classes="accent" Content="{DynamicResource components.empty.action}" Command="{Binding ActCommand}" CommandParameter="components.empty.action" />
+            </c:EmptyState.Actions>
+          </c:EmptyState>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <!-- ═════════ Arranging ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.arranging}" />
+
+    <Grid ColumnDefinitions="*,16,*">
+      <!-- @bodyshell-example card -->
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.card}" />
+          <TextBlock Classes="h2" Text="{DynamicResource components.card.title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource components.card.text}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Classes="ghost" Content="{DynamicResource components.card.share}" Command="{Binding ActCommand}" CommandParameter="components.card.share" />
+            <Button Classes="accent" Content="{DynamicResource components.card.open}" Command="{Binding ActCommand}" CommandParameter="components.card.open" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+
+      <!-- @bodyshell-example separator -->
+      <Border Grid.Column="2" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="label" Text="{DynamicResource components.name.separator}" />
+          <TextBlock Text="{DynamicResource components.separator.first}" />
+          <Separator />
+          <TextBlock Text="{DynamicResource components.separator.second}" />
+          <StackPanel Orientation="Horizontal" Height="24" Margin="0,8,0,0">
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource components.separator.edit}" />
+            <Separator Classes="vertical" />
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource components.separator.view}" />
+            <Separator Classes="vertical" />
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource components.separator.help}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <!-- @bodyshell-example-end -->
+    </Grid>
+
+    <!-- @bodyshell-example collapsible -->
+    <Border Classes="card">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="label" Text="{DynamicResource components.name.collapsible}" />
+        <!-- A click, Enter or Space opens and closes it; assistive technology hears whether it is open. -->
+        <Expander Header="{DynamicResource components.collapsible.details}" IsExpanded="True"
+                  AutomationProperties.Name="{DynamicResource components.collapsible.details}">
+          <TextBlock TextWrapping="Wrap" Text="{DynamicResource components.collapsible.details_text}" />
+        </Expander>
+        <Expander Header="{DynamicResource components.collapsible.advanced}" AutomationProperties.Name="{DynamicResource components.collapsible.advanced}">
+          <TextBlock TextWrapping="Wrap" Text="{DynamicResource components.collapsible.advanced_text}" />
+        </Expander>
+      </StackPanel>
+    </Border>
+    <!-- @bodyshell-example-end -->
+
+    <!-- ═════════ More controls (not in the base list) ═════════ -->
+    <TextBlock Classes="h2 section" Text="{DynamicResource components.section.more}" />
+
+    <Border Classes="card">
+      <Grid ColumnDefinitions="*,16,*,16,*">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="caption" Text="{DynamicResource components.field.search}" />
+          <TextBox PlaceholderText="{DynamicResource components.field.search}" AutomationProperties.Name="{DynamicResource components.field.search}">
+            <TextBox.InnerLeftContent>
+              <PathIcon Width="14" Height="14" Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}" Data="{StaticResource Icon.Search}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="4">
+          <TextBlock Classes="caption" Text="{DynamicResource components.field.quantity}" />
+          <NumericUpDown Minimum="0" Maximum="99" Increment="1" FormatString="0" Value="3" AutomationProperties.Name="{DynamicResource components.field.quantity}" />
+        </StackPanel>
+        <StackPanel Grid.Column="4" Spacing="4">
+          <TextBlock Classes="caption" Text="{DynamicResource components.more.chips}" />
+          <WrapPanel>
+            <ToggleButton Margin="0,0,6,6" Content="{DynamicResource components.button.toggle}" />
+            <Border Classes="chip" Margin="0,0,6,6" VerticalAlignment="Center"><TextBlock Text="{DynamicResource components.chip}" /></Border>
+          </WrapPanel>
+          <WrapPanel>
+            <Border Classes="status ok" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.done}" /></Border>
+            <Border Classes="status warn" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.waiting}" /></Border>
+            <Border Classes="status danger" Margin="0,0,6,6"><TextBlock Text="{DynamicResource components.badge.failed}" /></Border>
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,142 @@
+// The toast: a notification at the bottom of the window that goes away by itself after a few seconds, and stays
+// while the pointer is over it. It never takes the focus, and screen readers announce it.
+//
+// Show one with `ToastState.show(severity, title, text, action-text)` from anywhere; ui/app.slint lays the
+// `ToastLayer` over the whole window. A new toast takes the place of the one on screen. When the toast's action is
+// pressed, `ToastState.acted` counts it: watch it (`changed`) to run the action.
+
+import { Theme } from "../theme.slint";
+import { Button, ButtonKind } from "button.slint";
+import { Severity, SeverityStyle } from "alert.slint";
+
+export global ToastState {
+    in-out property <bool> shown;
+    in-out property <Severity> severity;
+    in-out property <string> title;
+    in-out property <string> text;
+    in-out property <string> action-text;
+    // how long a toast stays when nothing holds it
+    in-out property <duration> duration: 5s;
+    // counts the toasts shown, and the presses on their action
+    in-out property <int> serial;
+    in-out property <int> acted;
+
+    public function show(severity: Severity, title: string, text: string, action-text: string) {
+        self.severity = severity;
+        self.title = title;
+        self.text = text;
+        self.action-text = action-text;
+        self.serial += 1;
+        self.shown = true;
+    }
+    public function dismiss() {
+        self.shown = false;
+    }
+}
+
+// Draws the toast of `ToastState` at the bottom right of the window. Lay it over the whole window, after
+// everything else: it fills the window as a dialog does, and outside the toast every click goes through.
+export component ToastLayer inherits Rectangle {
+    property <length> margin: 16px;
+    // a new toast starts its countdown again
+    property <int> serial: ToastState.serial;
+    changed serial => {
+        countdown.restart();
+    }
+
+    countdown := Timer {
+        interval: ToastState.duration;
+        running: ToastState.shown && !hover.has-hover;
+        triggered => {
+            ToastState.dismiss();
+        }
+    }
+
+    toast := Rectangle {
+        visible: ToastState.shown;
+        width: Math.min(380px, root.width - 2 * root.margin);
+        height: layout.preferred-height;
+        x: root.width - self.width - root.margin;
+        y: root.height - self.height - root.margin;
+        background: Theme.c.card-bg;
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: Theme.c.border;
+        drop-shadow-blur: 24px;
+        drop-shadow-offset-y: 6px;
+        drop-shadow-color: #00000040;
+        accessible-role: AccessibleRole.text;
+        accessible-label: @tr("{0}: {1}", SeverityStyle.word(ToastState.severity), ToastState.title);
+        accessible-description: ToastState.text;
+        accessible-live-region: ToastState.severity == Severity.error ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
+
+        // under the pointer, the toast stays; the buttons inside still take their clicks
+        hover := TouchArea {
+            // the colour of its severity, on the left edge
+            Rectangle {
+                x: 0;
+                width: 4px;
+                background: SeverityStyle.ink(ToastState.severity);
+                border-top-left-radius: Theme.radius;
+                border-bottom-left-radius: Theme.radius;
+            }
+            layout := HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 8px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: start;
+                    padding-top: 2px;
+                    Image {
+                        source: SeverityStyle.icon(ToastState.severity);
+                        colorize: SeverityStyle.ink(ToastState.severity);
+                        width: 16px;
+                        height: 16px;
+                        accessible-role: none;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    horizontal-stretch: 1;
+                    Text {
+                        text: ToastState.title;
+                        color: Theme.c.text;
+                        font-weight: 600;
+                        wrap: word-wrap;
+                        accessible-role: none;
+                    }
+                    if ToastState.text != "": Text {
+                        text: ToastState.text;
+                        color: Theme.c.text-secondary;
+                        wrap: word-wrap;
+                        accessible-role: none;
+                    }
+                    if ToastState.action-text != "": HorizontalLayout {
+                        alignment: start;
+                        padding-top: 8px;
+                        Button {
+                            text: ToastState.action-text;
+                            clicked => {
+                                ToastState.acted += 1;
+                                ToastState.dismiss();
+                            }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: start;
+                    Button {
+                        icon: @image-url("../icons/close.svg");
+                        label: @tr("Dismiss");
+                        kind: ButtonKind.subtle;
+                        clicked => {
+                            ToastState.dismiss();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

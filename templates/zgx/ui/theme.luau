@@ -1,0 +1,53 @@
+-- The app's own palette, worn over the design system's themes (ds/tokens
+-- reads this file as `@app/theme`; ds/palettes turns a palette into every
+-- token). `nil` keeps Zeron's look: ds/themes/zeron-dark.json and
+-- zeron-light.json as they are.
+--
+-- To give the app its own colours, return a family instead: one palette per
+-- scheme (either may be left out, that scheme then keeps Zeron's). Every
+-- surface, border, text tone and control state is derived from these few
+-- colours, and inks that would be hard to read are moved to keep contrast.
+--
+--   return {
+--   	name = "Bodyshell",
+--   	dark = {
+--   		id = "bodyshell-dark",
+--   		name = "Bodyshell Dark",
+--   		kind = "dark",
+--   		background = "#16171d",
+--   		raised = "#1f2028",
+--   		text = "#e6e6ea",
+--   		muted = "#a0a0ab",
+--   		faint = "#6c6c78",
+--   		accent = "#8b7cf6",
+--   		danger = "#f2616b",
+--   		warning = "#e8a13a",
+--   		success = "#4cc38a",
+--   		-- comment, keyword, string, number, type, function, property,
+--   		-- variable, punctuation, tag, attribute, invalid
+--   		syntax = {
+--   			"#6c6c78", "#c792ea", "#a5d6a7", "#f78c6c", "#82aaff", "#82aaff",
+--   			"#e6e6ea", "#e6e6ea", "#a0a0ab", "#f07178", "#ffcb6b", "#f2616b",
+--   		},
+--   	},
+--   	light = {
+--   		id = "bodyshell-light",
+--   		name = "Bodyshell Light",
+--   		kind = "light",
+--   		background = "#fafafa",
+--   		raised = "#ffffff",
+--   		text = "#1b1b1f",
+--   		muted = "#5c5c66",
+--   		faint = "#8e8e99",
+--   		accent = "#6d5ae6",
+--   		danger = "#d43d4a",
+--   		warning = "#b7791f",
+--   		success = "#1f9d63",
+--   		syntax = {
+--   			"#8e8e99", "#8250df", "#116329", "#b35900", "#0550ae", "#0550ae",
+--   			"#1b1b1f", "#1b1b1f", "#5c5c66", "#cf222e", "#953800", "#d43d4a",
+--   		},
+--   	},
+--   }
+
+return nil

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "stack": "demo",
+  "title": "Demo",
+  "description": "A tiny template for the CLI's tests",
+  "facets": {
+    "platforms": ["linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": ["Tiny.", "Quick to generate."],
+    "cons": ["Does nothing.", "Only for the tool's tests."]
+  },
+  "requirements": ["Node.js 22 or newer"],
+  "modules": {
+    "core": {
+      "title": "Core",
+      "description": "The shell",
+      "required": true
+    },
+    "controls": {
+      "title": "Controls",
+      "description": "Buttons",
+      "files": [
+        "src/controls.ts"
+      ]
+    },
+    "agents": {
+      "title": "Agents",
+      "description": "Chat",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/agents/**",
+        "src/ui/ChatBox.ts",
+        "src/ui/lib/**"
+      ],
+      "npm": [
+        "left-pad"
+      ],
+      "packageFields": [
+        "main"
+      ],
+      "jsonItems": {
+        "src/locales/*.json": [
+          "chat"
+        ]
+      }
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Demo pages",
+      "files": [
+        "src/gallery/index.ts",
+        {
+          "path": "src/gallery/agents.ts",
+          "when": "agents"
+        }
+      ],
+      "jsonKeys": {
+        "src/locales/*.json": [
+          "gallery"
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "Core and controls",
+      "modules": [
+        "controls"
+      ]
+    },
+    "agent": {
+      "title": "Agent",
+      "description": "An agent app",
+      "modules": [
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Full",
+      "description": "Everything",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "full",
+  "identity": {
+    "tokens": [
+      {
+        "find": "com.example.demo-app",
+        "replace": "{id}"
+      },
+      {
+        "find": "demo-app",
+        "replace": "{slug}"
+      },
+      {
+        "find": "DemoApp",
+        "replace": "{pascal}"
+      },
+      {
+        "find": "Demo App",
+        "replace": "{name}"
+      }
+    ],
+    "exclude": [
+      "LICENSE"
+    ],
+    "renames": [
+      {
+        "from": "src/Demo/Demo.csproj",
+        "to": "src/Demo/{pascal}.csproj"
+      },
+      {
+        "from": "src/Demo",
+        "to": "src/{pascal}"
+      }
+    ]
+  },
+  "exclude": [
+    "ci-only.txt"
+  ],
+  "install": {
+    "command": "npm install"
+  },
+  "next": [
+    "npm run dev"
+  ],
+  "components": {
+    "dir": "src/ui",
+    "pattern": "*.ts",
+    "messages": [
+      "src/locales/*.json"
+    ],
+    "registry": {
+      "format": "shadcn",
+      "name": "demo",
+      "peer": [
+        "vue"
+      ]
+    }
+  }
+}

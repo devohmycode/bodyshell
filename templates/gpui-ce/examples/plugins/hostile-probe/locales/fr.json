@@ -1,0 +1,5 @@
+{
+  "name": "Sonde hostile",
+  "description": "Un plugin de test qui tente ce qu'un plugin ne doit pas faire (fichiers, autres sites, autres plugins, eval, permissions de l'app) et dit ce qui a été bloqué.",
+  "panel.main": "Sonde hostile"
+}

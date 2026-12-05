@@ -1,0 +1,42 @@
+// The state of the app that Rust holds (src/app.rs): what the pages show, and the callbacks that change the settings.
+
+// The pages of the navigation pane. To add one: a value here, its row in ui/shell/nav-pane.slint and its body in
+// ui/app.slint (see the README).
+export enum Page {
+    home,
+    // @bodyshell:if gallery
+    components,
+    // @bodyshell:end
+    appearance,
+    about,
+}
+
+export global AppState {
+    // Set by Rust at start-up.
+    in property <string> app-name;
+    in property <string> app-initial;
+    in property <string> version;
+    in property <string> settings-folder;
+    in property <bool> materials-available;
+
+    // The open page (not kept between runs).
+    in-out property <Page> page: Page.home;
+
+    // The settings, as Rust applies them. Indices follow the order of the Appearance page. The controls of that
+    // page are bound both ways to them (`<=>`), so that they show a change made elsewhere (restoring the defaults).
+    in property <bool> pane-folded;
+    in-out property <int> theme-choice;
+    in property <string> accent-choice;
+    in-out property <bool> accent-follows-system: true;
+    in-out property <int> material-choice;
+    in-out property <int> language-choice;
+
+    // Changes asked by the pages; Rust applies them and saves settings.toml.
+    callback fold-pane(bool);
+    callback choose-theme(int);
+    // "" follows the system's accent; "#RRGGBB" sets a colour. Returns false for anything else.
+    callback choose-accent(string) -> bool;
+    callback choose-material(int);
+    callback choose-language(int);
+    callback restore-defaults();
+}

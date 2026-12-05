@@ -1,0 +1,286 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "data-table",
+  "type": "registry:ui",
+  "title": "Data table",
+  "description": "A table of rows and columns under a header row: columns aligned to the start, centre or end, an optional caption, and a line saying so when there are no rows.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "lucide-react@^1.70.0"
+  ],
+  "docs": "Props of DataTable: columns, rows, rowKey, labels, caption?, label?, emptyText?, sort?, defaultSort?, onSortChange?, …\nData table takes its texts in its `labels` property: English and French sets are in components/ui/bodyshell/lib/labels-en.ts and labels-fr.ts.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/data-table.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "DataTable",
+          "props": [
+            {
+              "name": "columns",
+              "type": "ReadonlyArray<TableColumn<Row>>",
+              "required": true
+            },
+            {
+              "name": "rows",
+              "type": "ReadonlyArray<Row>",
+              "required": true
+            },
+            {
+              "name": "rowKey",
+              "type": "keyof Row & string",
+              "required": true,
+              "description": "The field that tells one row from another."
+            },
+            {
+              "name": "caption",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": "Names the table for a screen reader when it has no caption."
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "description": "In place of the empty line of `labels`."
+            },
+            {
+              "name": "labels",
+              "type": "DataTableLabels",
+              "required": true
+            },
+            {
+              "name": "sort",
+              "type": "TableSort | null",
+              "required": false,
+              "description": "The sort, held by the app; the table holds its own otherwise."
+            },
+            {
+              "name": "defaultSort",
+              "type": "TableSort | null",
+              "required": false,
+              "default": "null"
+            },
+            {
+              "name": "onSortChange",
+              "type": "(sort: TableSort) => void",
+              "required": false,
+              "description": "Called when a header is pressed; the table sorts the rows itself."
+            },
+            {
+              "name": "selectable",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "One row can be selected: a click, the arrows, Home, End or Space select it. Suits rows of text: a control in a cell is not reached with the arrows."
+            },
+            {
+              "name": "selectedKey",
+              "type": "string | null",
+              "required": false,
+              "description": "The key (`rowKey`) of the selected row, held by the app; the table holds its own otherwise."
+            },
+            {
+              "name": "defaultSelectedKey",
+              "type": "string | null",
+              "required": false,
+              "default": "null"
+            },
+            {
+              "name": "onSelectedKeyChange",
+              "type": "(key: string) => void",
+              "required": false
+            },
+            {
+              "name": "onOpen",
+              "type": "(key: string) => void",
+              "required": false,
+              "description": "Called with a row's key on Enter or a double click, in a selectable table."
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false,
+              "description": "Give it a `max-h-*` and the rows scroll under the header."
+            }
+          ],
+          "inherits": [],
+          "generic": "Row extends object"
+        }
+      ],
+      "types": [
+        {
+          "name": "TableColumn",
+          "fields": [
+            {
+              "name": "key",
+              "type": "keyof Row & string",
+              "required": true,
+              "description": "The field of a row shown in this column."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "align",
+              "type": "\"start\" | \"center\" | \"end\"",
+              "required": false
+            },
+            {
+              "name": "width",
+              "type": "string",
+              "required": false,
+              "description": "Any CSS length."
+            },
+            {
+              "name": "cell",
+              "type": "(row: Row) => ReactNode",
+              "required": false,
+              "description": "Draws a cell; its value as text otherwise."
+            },
+            {
+              "name": "sortable",
+              "type": "boolean",
+              "required": false,
+              "description": "Its header sorts the rows by this column."
+            },
+            {
+              "name": "compare",
+              "type": "(a: Row, b: Row) => number",
+              "required": false,
+              "description": "How two rows compare in this column, below zero when `a` comes first. By default numbers by size, dates by time, and text in reading order, with the numbers in it read as numbers (\"item 2\" before \"item 10\")."
+            }
+          ]
+        },
+        {
+          "name": "TableSort",
+          "description": "The column the rows are sorted by, and which way.",
+          "fields": [
+            {
+              "name": "key",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "direction",
+              "type": "\"ascending\" | \"descending\"",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "DataTableLabels",
+          "fields": [
+            {
+              "name": "empty",
+              "type": "string",
+              "required": true,
+              "description": "Shown when there are no rows."
+            }
+          ]
+        }
+      ],
+      "texts": {
+        "via": "labels",
+        "keys": [
+          "empty"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/ControlsMore.tsx",
+        "line": 447,
+        "code": "<Caption>\n  A header sorts the rows, up then down. A click, the arrows, Home or End select a row; Enter or a double\n  click opens it; up from the first row reaches the headers. Selected: {name(member) ?? \"none\"}.\n  {opened === undefined ? \"\" : ` Opened: ${name(opened)}.`}\n</Caption>\n<DataTable\n  columns={COLUMNS}\n  rows={MEMBERS}\n  rowKey=\"id\"\n  caption=\"The members of the team\"\n  labels={t.ui.table}\n  selectable\n  selectedKey={member}\n  onSelectedKeyChange={setMember}\n  onOpen={setOpened}\n  className=\"max-h-64\"\n/>\n<DataTable columns={COLUMNS.slice(0, 3)} rows={MEMBERS.slice(0, 3)} rowKey=\"id\" labels={t.ui.table} />\n<DataTable columns={COLUMNS} rows={[]} rowKey=\"id\" labels={t.ui.table} />"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/data-table.tsx",
+      "type": "registry:ui",
+      "content": "// A table of rows and columns under a header row: columns aligned to the\n// start, centre or end, an optional caption, and a line saying so when there\n// are no rows. A column can draw its cells with more than text. Given a\n// `max-h-*` class, the rows scroll under a header that stays in sight. A\n// `sortable` column sorts the rows from its header, ascending then\n// descending; `selectable` lets the mouse and the arrows select one row, on\n// the grid pattern of WAI-ARIA, with one tab stop for the table. After the\n// DataTable of the Bodyshell Vue template.\nimport { cn } from \"@/lib/utils\";\nimport { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from \"lucide-react\";\nimport { type KeyboardEvent, type ReactNode, useId, useRef, useState } from \"react\";\n\nexport interface TableColumn<Row> {\n  /** The field of a row shown in this column. */\n  readonly key: keyof Row & string;\n  readonly label: string;\n  readonly align?: \"start\" | \"center\" | \"end\";\n  /** Any CSS length. */\n  readonly width?: string;\n  /** Draws a cell; its value as text otherwise. */\n  readonly cell?: (row: Row) => ReactNode;\n  /** Its header sorts the rows by this column. */\n  readonly sortable?: boolean;\n  /**\n   * How two rows compare in this column, below zero when `a` comes first. By\n   * default numbers by size, dates by time, and text in reading order, with the\n   * numbers in it read as numbers (\"item 2\" before \"item 10\").\n   */\n  readonly compare?: (a: Row, b: Row) => number;\n}\n\n/** The column the rows are sorted by, and which way. */\nexport interface TableSort {\n  readonly key: string;\n  readonly direction: \"ascending\" | \"descending\";\n}\n\nexport interface DataTableLabels {\n  /** Shown when there are no rows. */\n  readonly empty: string;\n}\n\nconst ALIGN = { start: \"text-start\", center: \"text-center\", end: \"text-end\" } as const;\n\n// Empty values go last; text compares whatever its case and accents.\nfunction compareValues(a: unknown, b: unknown): number {\n  if (a === b) return 0;\n  if (a === undefined || a === null || a === \"\") return 1;\n  if (b === undefined || b === null || b === \"\") return -1;\n  if (typeof a === \"number\" && typeof b === \"number\") return a - b;\n  if (typeof a === \"boolean\" && typeof b === \"boolean\") return Number(a) - Number(b);\n  if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();\n  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: \"base\" });\n}\n\n/** Where the focus is in a selectable table: a sortable header or a row, by its key. */\ntype Spot = { readonly area: \"head\" | \"body\"; readonly key: string };\n\nfunction DataTable<Row extends object>({\n  columns,\n  rows,\n  rowKey,\n  caption,\n  label,\n  emptyText,\n  labels,\n  sort: sortProp,\n  defaultSort = null,\n  onSortChange,\n  selectable = false,\n  selectedKey: selectedKeyProp,\n  defaultSelectedKey = null,\n  onSelectedKeyChange,\n  onOpen,\n  className,\n}: {\n  readonly columns: ReadonlyArray<TableColumn<Row>>;\n  readonly rows: ReadonlyArray<Row>;\n  /** The field that tells one row from another. */\n  readonly rowKey: keyof Row & string;\n  readonly caption?: string;\n  /** Names the table for a screen reader when it has no caption. */\n  readonly label?: string;\n  /** In place of the empty line of `labels`. */\n  readonly emptyText?: string;\n  readonly labels: DataTableLabels;\n  /** The sort, held by the app; the table holds its own otherwise. */\n  readonly sort?: TableSort | null;\n  readonly defaultSort?: TableSort | null;\n  /** Called when a header is pressed; the table sorts the rows itself. */\n  readonly onSortChange?: (sort: TableSort) => void;\n  /**\n   * One row can be selected: a click, the arrows, Home, End or Space select it.\n   * Suits rows of text: a control in a cell is not reached with the arrows.\n   */\n  readonly selectable?: boolean;\n  /** The key (`rowKey`) of the selected row, held by the app; the table holds its own otherwise. */\n  readonly selectedKey?: string | null;\n  readonly defaultSelectedKey?: string | null;\n  readonly onSelectedKeyChange?: (key: string) => void;\n  /** Called with a row's key on Enter or a double click, in a selectable table. */\n  readonly onOpen?: (key: string) => void;\n  /** Give it a `max-h-*` and the rows scroll under the header. */\n  readonly className?: string;\n}) {\n  const captionId = useId();\n  const keyOf = (row: Row): string => String(row[rowKey]);\n\n  const [ownSort, setOwnSort] = useState<TableSort | null>(defaultSort);\n  const sort = sortProp === undefined ? ownSort : sortProp;\n  const sortColumn = sort === null ? undefined : columns.find((column) => column.sortable && column.key === sort.key);\n  const shown =\n    sort === null || sortColumn === undefined\n      ? rows\n      : [...rows].sort((a, b) => {\n          const order = sortColumn.compare?.(a, b) ?? compareValues(a[sortColumn.key], b[sortColumn.key]);\n          return sort.direction === \"ascending\" ? order : -order;\n        });\n  const sortBy = (key: string): void => {\n    const next: TableSort = {\n      key,\n      direction: sort?.key === key && sort.direction === \"ascending\" ? \"descending\" : \"ascending\",\n    };\n    if (sortProp === undefined) setOwnSort(next);\n    onSortChange?.(next);\n  };\n\n  const [ownSelected, setOwnSelected] = useState<string | null>(defaultSelectedKey);\n  const selectedKey = selectedKeyProp === undefined ? ownSelected : selectedKeyProp;\n  const select = (key: string): void => {\n    if (key === selectedKey) return;\n    if (selectedKeyProp === undefined) setOwnSelected(key);\n    onSelectedKeyChange?.(key);\n  };\n\n  // The one tab stop of a selectable table: the header or row last moved to,\n  // else the selected row, else the first row, else the first sortable header.\n  const heads: ReadonlyArray<string> = columns.filter((column) => column.sortable).map((column) => column.key);\n  const [spot, setSpot] = useState<Spot | undefined>(undefined);\n  const indexOf = (key: string | null | undefined): number =>\n    key === null || key === undefined ? -1 : shown.findIndex((row) => keyOf(row) === key);\n  const spotRow = spot?.area === \"body\" ? indexOf(spot.key) : -1;\n  const selectedRow = indexOf(selectedKey);\n  const currentRow = spotRow >= 0 ? spotRow : selectedRow >= 0 ? selectedRow : shown.length > 0 ? 0 : -1;\n  const currentHead =\n    spot?.area === \"head\" && heads.includes(spot.key) ? spot.key : currentRow < 0 ? heads[0] : undefined;\n  const elements = useRef(new Map<string, HTMLElement>());\n  const keep = (id: string) => (element: HTMLElement | null) => {\n    if (element === null) elements.current.delete(id);\n    else elements.current.set(id, element);\n  };\n\n  // The header the arrows went up to last, to go back to it.\n  const lastHead = useRef<string | undefined>(undefined);\n  const focusHead = (key: string | undefined): void => {\n    if (key === undefined) return;\n    setSpot({ area: \"head\", key });\n    elements.current.get(`head:${key}`)?.focus();\n  };\n  // The row scrolls into view under the header.\n  const focusRow = (index: number): string | undefined => {\n    const row = shown[index];\n    if (row === undefined) return undefined;\n    const key = keyOf(row);\n    setSpot({ area: \"body\", key });\n    const element = elements.current.get(`row:${key}`);\n    element?.focus({ preventScroll: true });\n    element?.scrollIntoView({ block: \"nearest\" });\n    return key;\n  };\n  // The arrows select the row they move to.\n  const moveTo = (index: number): void => {\n    const key = focusRow(index);\n    if (key !== undefined) select(key);\n  };\n\n  const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, index: number): void => {\n    if (event.target !== event.currentTarget) return;\n    const key = keyOf(shown[index]!);\n    let handled = true;\n    if (event.key === \"ArrowDown\") moveTo(index + 1);\n    else if (event.key === \"ArrowUp\") {\n      if (index > 0) moveTo(index - 1);\n      else focusHead(heads.find((head) => head === lastHead.current) ?? heads[0]);\n    } else if (event.key === \"Home\") moveTo(0);\n    else if (event.key === \"End\") moveTo(shown.length - 1);\n    else if (event.key === \" \") select(key);\n    else if (event.key === \"Enter\") onOpen?.(key);\n    else handled = false;\n    if (handled) event.preventDefault();\n  };\n\n  const onHeadKeyDown = (event: KeyboardEvent<HTMLButtonElement>, key: string): void => {\n    const at = heads.indexOf(key);\n    let handled = true;\n    if (event.key === \"ArrowRight\") focusHead(heads[at + 1]);\n    else if (event.key === \"ArrowLeft\") focusHead(heads[at - 1]);\n    else if (event.key === \"Home\") focusHead(heads[0]);\n    else if (event.key === \"End\") focusHead(heads[heads.length - 1]);\n    else if (event.key === \"ArrowDown\") focusRow(currentRow);\n    else handled = false;\n    if (handled) event.preventDefault();\n  };\n\n  return (\n    <div\n      data-slot=\"data-table\"\n      // Room for the header when a row scrolls into view.\n      className={cn(\"w-full scroll-pt-10 overflow-auto rounded-lg border\", className)}\n    >\n      <table\n        role={selectable ? \"grid\" : undefined}\n        aria-labelledby={caption === undefined ? undefined : captionId}\n        aria-label={caption === undefined ? label : undefined}\n        // Separate borders: collapsed ones would not move with the header.\n        className=\"w-full border-separate border-spacing-0 text-sm\"\n      >\n        {caption === undefined ? null : (\n          <caption\n            id={captionId}\n            className=\"caption-bottom border-t px-3 py-2 text-left text-xs text-muted-foreground\"\n          >\n            {caption}\n          </caption>\n        )}\n        <thead>\n          <tr>\n            {columns.map((column) => {\n              const sorted = column.sortable && sort?.key === column.key ? sort.direction : undefined;\n              const SortIcon =\n                sorted === \"ascending\" ? ArrowUpIcon : sorted === \"descending\" ? ArrowDownIcon : ChevronsUpDownIcon;\n              return (\n                <th\n                  key={column.key}\n                  scope=\"col\"\n                  aria-sort={sorted}\n                  style={column.width === undefined ? undefined : { width: column.width }}\n                  className={cn(\n                    // Opaque and blurred, so that the rows passing under it do not show through.\n                    \"sticky top-0 z-10 h-9 border-b bg-muted px-3 font-medium whitespace-nowrap text-muted-foreground backdrop-blur-md\",\n                    ALIGN[column.align ?? \"start\"],\n                  )}\n                >\n                  {column.sortable ? (\n                    <button\n                      type=\"button\"\n                      ref={keep(`head:${column.key}`)}\n                      tabIndex={selectable ? (column.key === currentHead ? 0 : -1) : undefined}\n                      onClick={() => sortBy(column.key)}\n                      onFocus={() => {\n                        lastHead.current = column.key;\n                        setSpot({ area: \"head\", key: column.key });\n                      }}\n                      onKeyDown={selectable ? (event) => onHeadKeyDown(event, column.key) : undefined}\n                      className={cn(\n                        \"-mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-medium outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\",\n                        column.align === \"end\" && \"flex-row-reverse\",\n                        sorted !== undefined && \"text-foreground\",\n                      )}\n                    >\n                      {column.label}\n                      <SortIcon aria-hidden className={cn(\"size-3.5 shrink-0\", sorted === undefined && \"opacity-50\")} />\n                    </button>\n                  ) : (\n                    column.label\n                  )}\n                </th>\n              );\n            })}\n          </tr>\n        </thead>\n        <tbody className=\"[&>tr+tr>td]:border-t\">\n          {shown.map((row, index) => {\n            const key = keyOf(row);\n            const isSelected = selectable && key === selectedKey;\n            return (\n              <tr\n                key={key}\n                ref={selectable ? keep(`row:${key}`) : undefined}\n                aria-selected={selectable ? isSelected : undefined}\n                data-selected={isSelected || undefined}\n                tabIndex={selectable ? (index === currentRow && currentHead === undefined ? 0 : -1) : undefined}\n                onClick={\n                  selectable\n                    ? () => {\n                        setSpot({ area: \"body\", key });\n                        select(key);\n                      }\n                    : undefined\n                }\n                onDoubleClick={selectable && onOpen !== undefined ? () => onOpen(key) : undefined}\n                onFocus={selectable ? () => setSpot({ area: \"body\", key }) : undefined}\n                onKeyDown={selectable ? (event) => onRowKeyDown(event, index) : undefined}\n                className={cn(\n                  \"transition-colors hover:bg-muted/40\",\n                  selectable &&\n                    \"cursor-default outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset\",\n                  isSelected && \"bg-primary/12 hover:bg-primary/18 [&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]\",\n                )}\n              >\n                {columns.map((column) => (\n                  <td\n                    key={column.key}\n                    role={selectable ? \"gridcell\" : undefined}\n                    className={cn(\"px-3 py-2\", ALIGN[column.align ?? \"start\"])}\n                  >\n                    {column.cell === undefined ? String(row[column.key] ?? \"\") : column.cell(row)}\n                  </td>\n                ))}\n              </tr>\n            );\n          })}\n          {shown.length === 0 ? (\n            <tr>\n              <td\n                colSpan={columns.length}\n                role={selectable ? \"gridcell\" : undefined}\n                className=\"px-3 py-6 text-center text-muted-foreground\"\n              >\n                {emptyText ?? labels.empty}\n              </td>\n            </tr>\n          ) : null}\n        </tbody>\n      </table>\n    </div>\n  );\n}\n\nexport { DataTable };\n"
+    },
+    {
+      "path": "components/ui/bodyshell/lib/labels-en.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English, for their `labels` property:\n//   <CodeBlock code={code} labels={en.code} />\n// labels-fr.ts has the French ones. Generated from the Bodyshell React template (src/i18n/en.ts).\n\n/** A time in seconds as a status line writes it: \"4 s\", \"1 min 15 s\". */\nexport function formatSeconds(seconds: number): string {\n  if (seconds < 60) return `${seconds} s`;\n  const minutes = Math.floor(seconds / 60);\n  const rest = seconds % 60;\n  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;\n}\n\nconst plural = (count: number) => (count === 1 ? \"\" : \"s\");\n\nconst percent = (value: number): string => `${value}%`;\n\nconst copy = { copy: \"Copy\", copied: \"Copied\" };\n\nconst calendar = {\n  previousMonth: \"Previous month\",\n  nextMonth: \"Next month\",\n  today: (date: string) => `${date}, today`,\n};\n\nexport const en = {\n  colorPicker: {\n    hues: {\n      red: \"red\",\n      orange: \"orange\",\n      yellow: \"yellow\",\n      green: \"green\",\n      cyan: \"cyan\",\n      blue: \"blue\",\n      purple: \"purple\",\n      pink: \"pink\",\n    },\n    area: \"Saturation and brightness\",\n    areaValue: (saturation: number, brightness: number) =>\n      `Saturation ${percent(saturation)}, brightness ${percent(brightness)}`,\n    hue: \"Hue\",\n    opacity: \"Opacity\",\n    field: \"Colour in hexadecimal or as rgb()\",\n    presets: \"Suggested colours\",\n  },\n  resizable: {\n    resize: (panel?: string) => (panel === undefined ? \"Resize the panels\" : `Resize ${panel}`),\n    hint: \"Drag, or use the arrow keys. Enter or double-click: fold the panel, or bring back its first size.\",\n  },\n  dialog: { close: \"Close\" },\n  confirm: { cancel: \"Cancel\", close: \"Close\" },\n  spinner: { loading: \"Loading\" },\n  field: { optional: \"(optional)\" },\n  number: { decrease: \"Decrease\", increase: \"Increase\" },\n  pin: {\n    character: (label: string, index: number, length: number) =>\n      `${label}, character ${index} of ${length}`,\n  },\n  tags: { remove: (tag: string) => `Remove ${tag}` },\n  rating: { value: (step: number, max: number) => `${step} of ${max}` },\n  combo: { placeholder: \"Search…\", empty: \"No results\", showChoices: \"Show choices\" },\n  breadcrumb: { label: \"Breadcrumb\", showHidden: \"Show hidden levels\" },\n  pagination: {\n    label: \"Pagination\",\n    previous: \"Previous page\",\n    next: \"Next page\",\n    page: (page: number) => `Page ${page}`,\n  },\n  stepper: { announce: (current: number, total: number) => `Step ${current} of ${total}` },\n  sheet: { close: \"Close\" },\n  commandPalette: {\n    title: \"Command palette\",\n    placeholder: \"Search for a command…\",\n    empty: \"No command matches.\",\n  },\n  table: { empty: \"No data\" },\n  list: { empty: \"No items\" },\n  toast: { close: \"Close\" },\n  notifications: {\n    title: \"Notifications\",\n    open: (unread: number) => (unread === 0 ? \"Notifications\" : `Notifications, ${unread} unread`),\n    markAllRead: \"Mark all as read\",\n    markRead: \"Mark as read\",\n    markUnread: \"Mark as unread\",\n    remove: (title: string) => `Remove ${title}`,\n    unread: \"unread\",\n    empty: \"No notifications\",\n  },\n  calendar,\n  datePicker: {\n    ...calendar,\n    placeholder: \"Pick a date\",\n    rangePlaceholder: \"Pick a period\",\n    clear: \"Clear\",\n    presets: \"Presets\",\n    preset: {\n      today: \"Today\",\n      yesterday: \"Yesterday\",\n      last7Days: \"Last 7 days\",\n      last30Days: \"Last 30 days\",\n      thisWeek: \"This week\",\n      thisMonth: \"This month\",\n      lastMonth: \"Last month\",\n      thisYear: \"This year\",\n    },\n  },\n  miniCalendar: {\n    label: \"Day\",\n    previous: \"Previous days\",\n    next: \"Next days\",\n    today: calendar.today,\n  },\n  sortable: {\n    handle: (name: string) => `Move ${name}`,\n    instructions: \"Press Space to lift it, the arrows to move it, Space again to drop it, Escape to put it back.\",\n    lifted: (name: string, position: number, total: number) => `${name} lifted, at place ${position} of ${total}.`,\n    moved: (name: string, position: number, total: number, column?: string) =>\n      column === undefined ? `${name}: place ${position} of ${total}.` : `${name}: ${column}, place ${position} of ${total}.`,\n    dropped: (name: string, position: number, total: number, column?: string) =>\n      column === undefined\n        ? `${name} dropped at place ${position} of ${total}.`\n        : `${name} dropped in ${column}, at place ${position} of ${total}.`,\n    canceled: (name: string) => `${name} put back where it was.`,\n  },\n  dropzone: {\n    prompt: \"Drop files here, or choose them\",\n    release: \"Release to add the files\",\n  },\n  uploads: {\n    list: \"Uploads\",\n    queued: \"Waiting\",\n    sending: (value: number) => `Uploading: ${percent(value)}`,\n    done: \"Uploaded\",\n    failed: (reason?: string) => (reason === undefined ? \"Failed\" : `Failed: ${reason}`),\n    canceled: \"Cancelled\",\n    refusedType: \"This type of file is not accepted\",\n    refusedSize: (max: string) => `Over ${max}`,\n    refusedCount: (max: number) => `No more than ${max} file${plural(max)}`,\n    cancel: (name: string) => `Cancel ${name}`,\n    retry: (name: string) => `Retry ${name}`,\n    remove: (name: string) => `Remove ${name}`,\n  },\n  richText: {\n    toolbar: \"Formatting\",\n    content: \"Text\",\n    bold: \"Bold\",\n    italic: \"Italic\",\n    strike: \"Strikethrough\",\n    code: \"Code\",\n    heading1: \"Heading 1\",\n    heading2: \"Heading 2\",\n    heading3: \"Heading 3\",\n    bulletList: \"Bulleted list\",\n    orderedList: \"Numbered list\",\n    blockquote: \"Quote\",\n    codeBlock: \"Code block\",\n    link: \"Link\",\n    linkUrl: \"Link address\",\n    linkApply: \"Apply\",\n    linkRemove: \"Remove the link\",\n    undo: \"Undo\",\n    redo: \"Redo\",\n  },\n  transport: {\n    play: \"Play\",\n    pause: \"Pause\",\n    stepBack: \"Step back\",\n    stepForward: \"Step forward\",\n    position: \"Position\",\n    rate: \"Playback speed\",\n    rateValue: (rate: number) => `${rate}×`,\n    loopStart: \"Start the loop here (A)\",\n    loopEnd: \"End the loop here (B)\",\n    clearLoop: \"Clear the loop\",\n    loop: (start: string, end: string) => `Loop from ${start} to ${end}`,\n  },\n  shortcuts: {\n    title: \"Keyboard shortcuts\",\n    close: \"Close\",\n    playPause: \"Play or pause\",\n    back10: \"Back 10 seconds\",\n    forward10: \"Forward 10 seconds\",\n    stepBack: \"Step back\",\n    stepForward: \"Step forward\",\n    back1: \"Back 1 second\",\n    forward1: \"Forward 1 second\",\n    start: \"Go to the start\",\n    end: \"Go to the end\",\n    jump: (value: number) => `Go to ${percent(value)}`,\n    jumpRange: \"Go to a tenth of the length\",\n    loopStart: \"Start the loop here\",\n    loopEnd: \"End the loop here\",\n    clearLoop: \"Clear the loop\",\n    slower: \"Slower\",\n    faster: \"Faster\",\n    mute: \"Mute or unmute\",\n    fullscreen: \"Full screen\",\n    help: \"Show the shortcuts\",\n    keys: { space: \"Space\", shift: \"Shift\", home: \"Home\", end: \"End\" },\n  },\n  copy,\n  thinking: {\n    done: (seconds: number) => `Thought for ${formatSeconds(seconds)}`,\n  },\n  typing: { typing: \"Typing\" },\n  scroller: {\n    transcript: \"Conversation\",\n    latest: \"Go to the latest message\",\n  },\n  prompt: {\n    input: \"Message\",\n    add: \"Add\",\n    model: \"Model\",\n    send: \"Send\",\n    stop: \"Stop\",\n  },\n  feedback: {\n    helpful: \"Helpful answer\",\n    notHelpful: \"Unhelpful answer\",\n  },\n  activity: {\n    working: \"Thinking\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Done thinking\" : `Thought for ${formatSeconds(seconds)}`,\n  },\n  toolCall: {\n    status: { running: \"Running\", success: \"Succeeded\", error: \"Failed\", cancelled: \"Cancelled\" },\n  },\n  toolError: { retry: \"Retry\" },\n  approval: {\n    approve: \"Allow once\",\n    always: \"Always allow\",\n    deny: \"Deny\",\n    details: \"Show details\",\n    approved: \"Allowed\",\n    denied: \"Denied\",\n    risk: { low: \"Low risk\", medium: \"Medium risk\", high: \"High risk\" },\n  },\n  todo: {\n    progress: (completed: number, total: number) => `${completed} of ${total}`,\n    status: {\n      \"pending\": \"to do\",\n      \"in-progress\": \"in progress\",\n      \"completed\": \"done\",\n      \"cancelled\": \"cancelled\",\n    },\n  },\n  code: { ...copy, writing: \"Writing…\" },\n  diff: {\n    added: (count: number) => `${count} line${plural(count)} added`,\n    removed: (count: number) => `${count} line${plural(count)} removed`,\n    addedLine: \"Added:\",\n    removedLine: \"Removed:\",\n    writing: \"Writing…\",\n  },\n  context: {\n    title: \"Context\",\n    used: (value: number) => `Context ${percent(value)} full`,\n    free: \"Free\",\n    compact: \"Compact\",\n    compacting: \"Compacting…\",\n  },\n  attachments: {\n    list: \"Attachments\",\n    remove: (name: string) => `Remove ${name}`,\n    sending: (value: number) => `Uploading: ${percent(value)}`,\n    percent,\n  },\n  model: {\n    model: \"Model\",\n    search: \"Search for a model\",\n    empty: \"No model matches.\",\n    effort: \"Reasoning effort\",\n  },\n  reasoning: {\n    thinking: \"Thinking\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Done thinking\" : `Thought for ${formatSeconds(seconds)}`,\n  },\n  branches: {\n    previous: \"Previous version\",\n    next: \"Next version\",\n    position: (current: number, total: number) => `Version ${current} of ${total}`,\n  },\n  queue: {\n    title: (count: number) => `${count} message${plural(count)} queued`,\n    sendNow: \"Send now\",\n    edit: \"Edit in the prompt\",\n    remove: \"Remove from the queue\",\n    attachments: (count: number) => `${count} attachment${plural(count)}`,\n  },\n  checkpoint: { restore: \"Restore\", restoring: \"Restoring…\" },\n  terminal: {\n    title: \"Terminal\",\n    running: \"Running\",\n    exit: (code: number) => `Exit code ${code}`,\n    ...copy,\n    clear: \"Clear\",\n  },\n  fileTree: {\n    tree: \"Changed files\",\n    added: (count: number) => `${count} line${plural(count)} added`,\n    removed: (count: number) => `${count} line${plural(count)} removed`,\n    change: { added: \"new\", modified: \"modified\", deleted: \"deleted\" },\n  },\n  stack: {\n    frames: (count: number) => `${count} call${plural(count)}`,\n    ...copy,\n  },\n  tests: {\n    bar: (summary: string) => `Test results: ${summary}`,\n    count: {\n      passed: (count: number) => `${count} passed`,\n      failed: (count: number) => `${count} failed`,\n      skipped: (count: number) => `${count} skipped`,\n      running: (count: number) => `${count} running`,\n    },\n    status: { passed: \"Passed\", failed: \"Failed\", skipped: \"Skipped\", running: \"Running\" },\n    score: (passed: number, total: number) => `${passed} of ${total}`,\n  },\n  questions: {\n    submit: \"Answer\",\n    skip: \"Skip\",\n    other: \"Another answer\",\n    answered: \"Answer:\",\n  },\n  usage: {\n    percent,\n    reset: (when: string) => `Resets in ${when}`,\n    pace: (value: number) => `Expected pace: ${percent(value)}`,\n    trend: { up: \"Rising\", down: \"Falling\", steady: \"Stable\" },\n  },\n  quota: {\n    left: (count: number) => `${count} message${plural(count)} left`,\n    used: (used: number, limit: number) => `${used} of ${limit} used`,\n    resets: (when: string) => `Back in ${when}`,\n    meter: \"Messages used\",\n  },\n};\n\nexport type Labels = typeof en;\n"
+    },
+    {
+      "path": "components/ui/bodyshell/lib/labels-fr.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in French, for their `labels` property:\n//   <CodeBlock code={code} labels={fr.code} />\n// Generated from the Bodyshell React template (src/i18n/fr.ts).\nimport { formatSeconds, type Labels } from \"./labels-en\";\n\n// French uses the singular up to 1.\nconst plural = (count: number) => (count > 1 ? \"s\" : \"\");\n\n/** A share as French writes it: \"36 %\", with a narrow no-break space. */\nconst percent = (value: number): string => `${value} %`;\n\nconst copy = { copy: \"Copier\", copied: \"Copié\" };\n\nconst calendar = {\n  previousMonth: \"Mois précédent\",\n  nextMonth: \"Mois suivant\",\n  today: (date: string) => `${date}, aujourd'hui`,\n};\n\nexport const fr: Labels = {\n  colorPicker: {\n    hues: {\n      red: \"rouge\",\n      orange: \"orange\",\n      yellow: \"jaune\",\n      green: \"vert\",\n      cyan: \"cyan\",\n      blue: \"bleu\",\n      purple: \"violet\",\n      pink: \"rose\",\n    },\n    area: \"Saturation et luminosité\",\n    areaValue: (saturation: number, brightness: number) =>\n      `Saturation ${percent(saturation)}, luminosité ${percent(brightness)}`,\n    hue: \"Teinte\",\n    opacity: \"Opacité\",\n    field: \"Couleur en hexadécimal ou en rgb()\",\n    presets: \"Couleurs proposées\",\n  },\n  resizable: {\n    resize: (panel?: string) => (panel === undefined ? \"Redimensionner les panneaux\" : `Redimensionner : ${panel}`),\n    hint: \"Faire glisser, ou utiliser les flèches. Entrée ou double clic : replier le panneau, ou lui rendre sa taille de départ.\",\n  },\n  dialog: { close: \"Fermer\" },\n  confirm: { cancel: \"Annuler\", close: \"Fermer\" },\n  spinner: { loading: \"Chargement\" },\n  field: { optional: \"(facultatif)\" },\n  number: { decrease: \"Diminuer\", increase: \"Augmenter\" },\n  pin: {\n    character: (label: string, index: number, length: number) =>\n      `${label}, caractère ${index} sur ${length}`,\n  },\n  tags: { remove: (tag: string) => `Retirer ${tag}` },\n  rating: { value: (step: number, max: number) => `${step} sur ${max}` },\n  combo: { placeholder: \"Rechercher…\", empty: \"Aucun résultat\", showChoices: \"Afficher les choix\" },\n  breadcrumb: { label: \"Fil d'Ariane\", showHidden: \"Afficher les niveaux masqués\" },\n  pagination: {\n    label: \"Pagination\",\n    previous: \"Page précédente\",\n    next: \"Page suivante\",\n    page: (page: number) => `Page ${page}`,\n  },\n  stepper: { announce: (current: number, total: number) => `Étape ${current} sur ${total}` },\n  sheet: { close: \"Fermer\" },\n  commandPalette: {\n    title: \"Palette de commandes\",\n    placeholder: \"Rechercher une commande…\",\n    empty: \"Aucune commande ne correspond.\",\n  },\n  table: { empty: \"Aucune donnée\" },\n  list: { empty: \"Aucun élément\" },\n  toast: { close: \"Fermer\" },\n  notifications: {\n    title: \"Notifications\",\n    open: (unread: number) => (unread === 0 ? \"Notifications\" : `Notifications, ${unread} non lue${plural(unread)}`),\n    markAllRead: \"Tout marquer comme lu\",\n    markRead: \"Marquer comme lue\",\n    markUnread: \"Marquer comme non lue\",\n    remove: (title: string) => `Retirer ${title}`,\n    unread: \"non lue\",\n    empty: \"Aucune notification\",\n  },\n  calendar,\n  datePicker: {\n    ...calendar,\n    placeholder: \"Choisir une date\",\n    rangePlaceholder: \"Choisir une période\",\n    clear: \"Effacer\",\n    presets: \"Préréglages\",\n    preset: {\n      today: \"Aujourd'hui\",\n      yesterday: \"Hier\",\n      last7Days: \"7 derniers jours\",\n      last30Days: \"30 derniers jours\",\n      thisWeek: \"Cette semaine\",\n      thisMonth: \"Ce mois-ci\",\n      lastMonth: \"Le mois dernier\",\n      thisYear: \"Cette année\",\n    },\n  },\n  miniCalendar: {\n    label: \"Jour\",\n    previous: \"Jours précédents\",\n    next: \"Jours suivants\",\n    today: calendar.today,\n  },\n  sortable: {\n    handle: (name: string) => `Déplacer ${name}`,\n    instructions:\n      \"Espace pour commencer le déplacement, les flèches pour déplacer, Espace pour déposer, Échap pour annuler.\",\n    lifted: (name: string, position: number, total: number) =>\n      `Déplacement de ${name} commencé, place ${position} sur ${total}.`,\n    moved: (name: string, position: number, total: number, column?: string) =>\n      column === undefined ? `${name} : place ${position} sur ${total}.` : `${name} : ${column}, place ${position} sur ${total}.`,\n    dropped: (name: string, position: number, total: number, column?: string) =>\n      column === undefined\n        ? `Déplacement de ${name} terminé, place ${position} sur ${total}.`\n        : `Déplacement de ${name} terminé : ${column}, place ${position} sur ${total}.`,\n    canceled: (name: string) => `Déplacement de ${name} annulé.`,\n  },\n  dropzone: {\n    prompt: \"Déposez des fichiers ici, ou choisissez-les\",\n    release: \"Relâchez pour ajouter les fichiers\",\n  },\n  uploads: {\n    list: \"Envois\",\n    queued: \"En attente\",\n    sending: (value: number) => `Envoi : ${percent(value)}`,\n    done: \"Envoyé\",\n    failed: (reason?: string) => (reason === undefined ? \"Échec\" : `Échec : ${reason}`),\n    canceled: \"Annulé\",\n    refusedType: \"Ce type de fichier n'est pas accepté\",\n    refusedSize: (max: string) => `Plus de ${max}`,\n    refusedCount: (max: number) => `Pas plus de ${max} fichier${plural(max)}`,\n    cancel: (name: string) => `Annuler ${name}`,\n    retry: (name: string) => `Relancer ${name}`,\n    remove: (name: string) => `Retirer ${name}`,\n  },\n  richText: {\n    toolbar: \"Mise en forme\",\n    content: \"Texte\",\n    bold: \"Gras\",\n    italic: \"Italique\",\n    strike: \"Barré\",\n    code: \"Code\",\n    heading1: \"Titre 1\",\n    heading2: \"Titre 2\",\n    heading3: \"Titre 3\",\n    bulletList: \"Liste à puces\",\n    orderedList: \"Liste numérotée\",\n    blockquote: \"Citation\",\n    codeBlock: \"Bloc de code\",\n    link: \"Lien\",\n    linkUrl: \"Adresse du lien\",\n    linkApply: \"Appliquer\",\n    linkRemove: \"Retirer le lien\",\n    undo: \"Annuler\",\n    redo: \"Rétablir\",\n  },\n  transport: {\n    play: \"Lire\",\n    pause: \"Mettre en pause\",\n    stepBack: \"Reculer d'un pas\",\n    stepForward: \"Avancer d'un pas\",\n    position: \"Position\",\n    rate: \"Vitesse de lecture\",\n    rateValue: (rate: number) => `${String(rate).replace(\".\", \",\")}×`,\n    loopStart: \"Commencer la boucle ici (A)\",\n    loopEnd: \"Finir la boucle ici (B)\",\n    clearLoop: \"Effacer la boucle\",\n    loop: (start: string, end: string) => `Boucle de ${start} à ${end}`,\n  },\n  shortcuts: {\n    title: \"Raccourcis clavier\",\n    close: \"Fermer\",\n    playPause: \"Lire ou mettre en pause\",\n    back10: \"Reculer de 10 secondes\",\n    forward10: \"Avancer de 10 secondes\",\n    stepBack: \"Reculer d'un pas\",\n    stepForward: \"Avancer d'un pas\",\n    back1: \"Reculer d'une seconde\",\n    forward1: \"Avancer d'une seconde\",\n    start: \"Aller au début\",\n    end: \"Aller à la fin\",\n    jump: (value: number) => `Aller à ${percent(value)}`,\n    jumpRange: \"Aller à un dixième de la durée\",\n    loopStart: \"Commencer la boucle ici\",\n    loopEnd: \"Finir la boucle ici\",\n    clearLoop: \"Effacer la boucle\",\n    slower: \"Plus lent\",\n    faster: \"Plus rapide\",\n    mute: \"Couper ou rétablir le son\",\n    fullscreen: \"Plein écran\",\n    help: \"Afficher les raccourcis\",\n    keys: { space: \"Espace\", shift: \"Maj\", home: \"Début\", end: \"Fin\" },\n  },\n  copy,\n  thinking: {\n    done: (seconds: number) => `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  typing: { typing: \"Écriture en cours\" },\n  scroller: {\n    transcript: \"Conversation\",\n    latest: \"Aller au dernier message\",\n  },\n  prompt: {\n    input: \"Message\",\n    add: \"Ajouter\",\n    model: \"Modèle\",\n    send: \"Envoyer\",\n    stop: \"Arrêter\",\n  },\n  feedback: {\n    helpful: \"Réponse utile\",\n    notHelpful: \"Réponse peu utile\",\n  },\n  activity: {\n    working: \"Réflexion en cours\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Réflexion terminée\" : `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  toolCall: {\n    status: { running: \"En cours\", success: \"Réussi\", error: \"Échec\", cancelled: \"Annulé\" },\n  },\n  toolError: { retry: \"Réessayer\" },\n  approval: {\n    approve: \"Autoriser une fois\",\n    always: \"Toujours autoriser\",\n    deny: \"Refuser\",\n    details: \"Voir les détails\",\n    approved: \"Autorisé\",\n    denied: \"Refusé\",\n    risk: { low: \"Risque faible\", medium: \"Risque moyen\", high: \"Risque élevé\" },\n  },\n  todo: {\n    progress: (completed: number, total: number) => `${completed} sur ${total}`,\n    status: {\n      \"pending\": \"à faire\",\n      \"in-progress\": \"en cours\",\n      \"completed\": \"terminée\",\n      \"cancelled\": \"abandonnée\",\n    },\n  },\n  code: { ...copy, writing: \"Écriture…\" },\n  diff: {\n    added: (count: number) => `${count} ligne${plural(count)} ajoutée${plural(count)}`,\n    removed: (count: number) => `${count} ligne${plural(count)} supprimée${plural(count)}`,\n    addedLine: \"Ajoutée :\",\n    removedLine: \"Supprimée :\",\n    writing: \"Écriture…\",\n  },\n  context: {\n    title: \"Contexte\",\n    used: (value: number) => `Contexte rempli à ${percent(value)}`,\n    free: \"Libre\",\n    compact: \"Compacter\",\n    compacting: \"Compactage…\",\n  },\n  attachments: {\n    list: \"Pièces jointes\",\n    remove: (name: string) => `Retirer ${name}`,\n    sending: (value: number) => `Envoi : ${percent(value)}`,\n    percent,\n  },\n  model: {\n    model: \"Modèle\",\n    search: \"Chercher un modèle\",\n    empty: \"Aucun modèle ne correspond.\",\n    effort: \"Effort de réflexion\",\n  },\n  reasoning: {\n    thinking: \"Réflexion en cours\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Réflexion terminée\" : `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  branches: {\n    previous: \"Version précédente\",\n    next: \"Version suivante\",\n    position: (current: number, total: number) => `Version ${current} sur ${total}`,\n  },\n  queue: {\n    title: (count: number) => `${count} message${plural(count)} en attente`,\n    sendNow: \"Envoyer maintenant\",\n    edit: \"Reprendre dans la saisie\",\n    remove: \"Retirer de la file\",\n    attachments: (count: number) => `${count} pièce${plural(count)} jointe${plural(count)}`,\n  },\n  checkpoint: { restore: \"Restaurer\", restoring: \"Restauration…\" },\n  terminal: {\n    title: \"Terminal\",\n    running: \"En cours\",\n    exit: (code: number) => `Code de sortie ${code}`,\n    ...copy,\n    clear: \"Effacer\",\n  },\n  fileTree: {\n    tree: \"Fichiers modifiés\",\n    added: (count: number) => `${count} ligne${plural(count)} ajoutée${plural(count)}`,\n    removed: (count: number) => `${count} ligne${plural(count)} supprimée${plural(count)}`,\n    change: { added: \"nouveau\", modified: \"modifié\", deleted: \"supprimé\" },\n  },\n  stack: {\n    frames: (count: number) => `${count} appel${plural(count)}`,\n    ...copy,\n  },\n  tests: {\n    bar: (summary: string) => `Résultats des tests : ${summary}`,\n    count: {\n      passed: (count: number) => `${count} réussi${plural(count)}`,\n      failed: (count: number) => `${count} échoué${plural(count)}`,\n      skipped: (count: number) => `${count} ignoré${plural(count)}`,\n      running: (count: number) => `${count} en cours`,\n    },\n    status: { passed: \"Réussi\", failed: \"Échoué\", skipped: \"Ignoré\", running: \"En cours\" },\n    score: (passed: number, total: number) => `${passed} sur ${total}`,\n  },\n  questions: {\n    submit: \"Répondre\",\n    skip: \"Passer\",\n    other: \"Autre réponse\",\n    answered: \"Réponse :\",\n  },\n  usage: {\n    percent,\n    reset: (when: string) => `Réinitialisation dans ${when}`,\n    pace: (value: number) => `Rythme attendu : ${percent(value)}`,\n    trend: { up: \"En hausse\", down: \"En baisse\", steady: \"Stable\" },\n  },\n  quota: {\n    left: (count: number) => `${count} message${plural(count)} restant${plural(count)}`,\n    used: (used: number, limit: number) => `${used} sur ${limit} utilisés`,\n    resets: (when: string) => `Retour dans ${when}`,\n    meter: \"Messages utilisés\",\n  },\n};\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

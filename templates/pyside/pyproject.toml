@@ -1,0 +1,39 @@
+[project]
+name = "bodyshell"
+version = "0.1.0"
+description = "A desktop app on Qt Quick and PySide6: window, foldable navigation pane, light and dark themes, accent colour, English and French."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSE-LGPL-3.0.txt", "LICENSE-GPL-3.0.txt"]
+requires-python = ">=3.12"
+dependencies = [
+    # Qt Core, GUI, QML, Quick, Quick Controls and SVG. PySide6-Addons (Charts, Multimedia, WebEngine, 3D) is left out.
+    "pyside6-essentials>=6.12.1,<6.13",
+]
+
+[project.scripts]
+bodyshell = "bodyshell.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "bodyshell"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+markers = [
+    # @bodyshell:if gallery
+    "gallery: tests of the Components page (module gallery); -m 'not gallery' leaves them out",
+    # @bodyshell:end
+]
+# A warning fails the run, so that a change cannot bring one in unnoticed. A warning of the QML fails its test too
+# (tests/conftest.py).
+filterwarnings = ["error"]

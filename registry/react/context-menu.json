@@ -1,0 +1,184 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "description": "A menu opened by a right click or a long press on an area: entries with icons and shortcuts, groups under a label, separators, a red tone for those that destroy, and entries that can be disabled.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "docs": "Its API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/context-menu.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "ContextMenu",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Root.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuTrigger",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Trigger.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuContent",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Popup.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuItem",
+          "props": [
+            {
+              "name": "variant",
+              "type": "\"default\" | \"destructive\"",
+              "required": false,
+              "default": "\"default\""
+            }
+          ],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Item.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuGroup",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Group.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuLabel",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.GroupLabel.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuSeparator",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ContextMenuPrimitive.Separator.Props",
+              "from": "@base-ui/react/context-menu"
+            }
+          ]
+        },
+        {
+          "name": "ContextMenuShortcut",
+          "props": [],
+          "inherits": [
+            {
+              "type": "ComponentProps<\"span\">",
+              "from": "react"
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/ControlsMore.tsx",
+        "line": 336,
+        "code": "<ContextMenu>\n  <ContextMenuTrigger className=\"grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground\">\n    Right-click here, or press and hold\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuGroup>\n      <ContextMenuLabel>File</ContextMenuLabel>\n      <ContextMenuItem onClick={() => notify(\"Renamed\")}>\n        <PencilIcon />\n        Rename\n        <ContextMenuShortcut>F2</ContextMenuShortcut>\n      </ContextMenuItem>\n      <ContextMenuItem onClick={() => notify(\"Copied\")}>\n        <CopyIcon />\n        Copy\n      </ContextMenuItem>\n      <ContextMenuItem disabled>\n        <PinIcon />\n        Pin\n      </ContextMenuItem>\n    </ContextMenuGroup>\n    <ContextMenuSeparator />\n    <ContextMenuItem variant=\"destructive\" onClick={() => notify(\"Deleted\", \"danger\")}>\n      <Trash2Icon />\n      Delete\n    </ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/context-menu.tsx",
+      "type": "registry:ui",
+      "content": "// A menu opened by a right click or a long press on an area: entries with\n// icons and shortcuts, groups under a label, separators, a red tone for those\n// that destroy, and entries that can be disabled. After the ContextMenu of the\n// Bodyshell Vue template, on Base UI.\nimport { ContextMenu as ContextMenuPrimitive } from \"@base-ui/react/context-menu\";\nimport { cn } from \"@/lib/utils\";\nimport type { ComponentProps } from \"react\";\n\nfunction ContextMenu({ ...props }: ContextMenuPrimitive.Root.Props) {\n  return <ContextMenuPrimitive.Root data-slot=\"context-menu\" {...props} />;\n}\n\n/** The area that answers a right click or a long press. */\nfunction ContextMenuTrigger({ className, ...props }: ContextMenuPrimitive.Trigger.Props) {\n  return (\n    <ContextMenuPrimitive.Trigger\n      data-slot=\"context-menu-trigger\"\n      className={cn(\"select-none\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction ContextMenuContent({ className, ...props }: ContextMenuPrimitive.Popup.Props) {\n  return (\n    <ContextMenuPrimitive.Portal>\n      <ContextMenuPrimitive.Positioner className=\"isolate z-50 outline-none\">\n        <ContextMenuPrimitive.Popup\n          data-slot=\"context-menu-content\"\n          className={cn(\n            \"z-50 max-h-(--available-height) min-w-40 origin-(--transform-origin) overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95\",\n            className,\n          )}\n          {...props}\n        />\n      </ContextMenuPrimitive.Positioner>\n    </ContextMenuPrimitive.Portal>\n  );\n}\n\nconst ITEM =\n  \"relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\";\n\n/** An entry; `destructive` gives the red tone of those that destroy. */\nfunction ContextMenuItem({\n  className,\n  variant = \"default\",\n  ...props\n}: ContextMenuPrimitive.Item.Props & { readonly variant?: \"default\" | \"destructive\" }) {\n  return (\n    <ContextMenuPrimitive.Item\n      data-slot=\"context-menu-item\"\n      data-variant={variant}\n      className={cn(\n        ITEM,\n        variant === \"destructive\" &&\n          \"text-destructive data-highlighted:bg-destructive/10 data-highlighted:text-destructive\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction ContextMenuGroup({ ...props }: ContextMenuPrimitive.Group.Props) {\n  return <ContextMenuPrimitive.Group data-slot=\"context-menu-group\" {...props} />;\n}\n\n/** The label of a group; it goes inside its `ContextMenuGroup`. */\nfunction ContextMenuLabel({ className, ...props }: ContextMenuPrimitive.GroupLabel.Props) {\n  return (\n    <ContextMenuPrimitive.GroupLabel\n      data-slot=\"context-menu-label\"\n      className={cn(\"px-1.5 py-1 text-xs font-medium text-muted-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction ContextMenuSeparator({ className, ...props }: ContextMenuPrimitive.Separator.Props) {\n  return (\n    <ContextMenuPrimitive.Separator\n      data-slot=\"context-menu-separator\"\n      className={cn(\"-mx-1 my-1 h-px bg-border\", className)}\n      {...props}\n    />\n  );\n}\n\n/** The keys of an entry's shortcut, at the end of its row. */\nfunction ContextMenuShortcut({ className, ...props }: ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"context-menu-shortcut\"\n      className={cn(\"ml-auto pl-4 text-xs tracking-widest text-muted-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\nexport {\n  ContextMenu,\n  ContextMenuContent,\n  ContextMenuGroup,\n  ContextMenuItem,\n  ContextMenuLabel,\n  ContextMenuSeparator,\n  ContextMenuShortcut,\n  ContextMenuTrigger,\n};\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

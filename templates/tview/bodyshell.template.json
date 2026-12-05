@@ -1,0 +1,193 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "tview",
+  "title": "tview (Go)",
+  "description": "A terminal app in Go built from the widgets of tview, on tcell: header, navigation pane that folds, status bar with the keys, light and dark themes with 256- and 16-colour fallbacks, NO_COLOR and ASCII symbols, settings in settings.toml, English and French, and the mouse on every control.",
+  "requirements": [
+    "Go 1.26 or newer",
+    "A terminal of 60 × 20 cells or more"
+  ],
+  "facets": {
+    "platforms": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "languages": [
+      "Go"
+    ],
+    "rendering": [
+      "terminal"
+    ],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "A terminal app in Go built from widgets: tview's table, list, text field, checkbox, dropdown and button, each with its own keys.",
+      "The mouse works on every control: a click opens a page, presses a button or takes a choice, the wheel scrolls.",
+      "One executable, no runtime to install; go test drives the whole app on tcell's simulation screen, without a terminal."
+    ],
+    "cons": [
+      "Experimental: its job has not run in CI yet.",
+      "A terminal interface: text cells, no images; colours depend on the terminal (256 or 16 colours, NO_COLOR).",
+      "tview has no tabs, progress bar, spinner nor scrolling column: the template writes its own; components come with modules, not one by one."
+    ]
+  },
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Header, navigation pane, content area and status bar; Home, Appearance and About pages; the keys of the shell, its help and the mouse; light and dark palette with colour fallbacks; ASCII symbols; settings.toml; English and French; the text, frame, scrolling column, choice, dropdown, button, dialog and notification.",
+      "required": true
+    },
+    "agents": {
+      "title": "AI agent page",
+      "description": "The Agent page, second in the pane: a conversation that follows the latest line and a composer pinned to the bottom, with streaming text, reasoning, tool calls and their approvals, a plan, diffs and code blocks (eleven components, the conversation and the composer as tview primitives), the events and the pure function that applies them, and a demo that plays a sample exchange until an app plugs its own agent in.",
+      "files": [
+        "internal/agent/**",
+        "internal/ui/agent.go",
+        "internal/ui/agent_test.go",
+        "internal/ui/agent_drawings_test.go"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the nine base components live, and the seven only it uses: selectable list, table, text field and checkbox (tview's own), tabs, progress bar and spinner. Handy while building; remove it before shipping.",
+      "files": [
+        "internal/ui/gallery.go",
+        "internal/ui/gallery_test.go",
+        "internal/components/{list,list_test,table,table_test,textfield,textfield_test,checkbox,checkbox_test,tabs,tabs_test,progress,progress_test,spinner,spinner_test}.go"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and its appearance settings, with the Agent page: a conversation with an AI agent, its tool calls and approvals, played by a demo until you plug your own agent in.",
+      "modules": [
+        "core",
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module: the Agent page and the gallery.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "const AppMark = \"B\"",
+        "replace": "const AppMark = \"{initial}\""
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "go.mod",
+      "main.go",
+      "internal/**",
+      "README.md",
+      "AGENTS.project.md",
+      ".gitignore"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "install": {
+    "command": "go mod download"
+  },
+  "next": [
+    "go run ."
+  ],
+  "verify": [
+    "go build ./...",
+    "go test ./..."
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "internal/theme/light.json",
+      "dark": "internal/theme/dark.json"
+    },
+    "root": "tokens",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, the selected row of an inactive list",
+      "text": "Text",
+      "text-muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "surface"],
+      ["text-muted", "background"],
+      ["text-muted", "surface"],
+      ["accent", "background"],
+      ["accent", "surface"],
+      ["success", "background"],
+      ["warning", "background"],
+      ["danger", "background"],
+      ["background", "accent"]
+    ]
+  }
+}

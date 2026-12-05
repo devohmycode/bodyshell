@@ -1,0 +1,156 @@
+/* The Agent page and its components (module agents), on the palette's theme (theme.py). Colours from
+   docs/tui-agent.md: You in $accent, Assistant in bold $text, reasoning and notes in $text-muted, added lines in
+   $success, removed ones in $danger, the approval's border in $warning. The selected block of the focused
+   conversation is drawn as a selected row: $block-cursor-foreground on $block-cursor-background. */
+
+/* ---------------------------------------------------------------- the page */
+
+AgentPage {
+    padding: 0 1;
+    overflow-y: hidden;
+}
+
+#agent-bottom {
+    dock: bottom;
+    height: auto;
+}
+
+#agent-rule {
+    margin: 0;
+    color: $border-blurred;
+}
+
+/* ---------------------------------------------------------------- lines drawn whole, cut at the right edge */
+
+Drawn {
+    height: auto;
+    text-wrap: nowrap;
+    text-overflow: clip;
+}
+
+Drawn.-selected {
+    color: $block-cursor-foreground;
+    background: $block-cursor-background;
+    text-style: $block-cursor-text-style;
+}
+
+/* ---------------------------------------------------------------- conversation and messages */
+
+Conversation {
+    height: 1fr;
+    background: $background;
+    scrollbar-size-vertical: 1;
+
+    &:focus {
+        background-tint: $background 0%;
+    }
+}
+
+Conversation > .new-mark {
+    dock: bottom;
+    display: none;
+    width: 100%;
+    height: 1;
+    text-align: right;
+    background: $background;
+}
+
+Message {
+    height: auto;
+    margin-bottom: 1;
+}
+
+Message > .message-who {
+    height: 1;
+    text-style: bold;
+}
+
+Message.-user > .message-who {
+    color: $accent;
+    text-style: none;
+}
+
+Message > .message-blocks {
+    height: auto;
+    padding-left: 2;
+}
+
+StreamingText {
+    height: auto;
+}
+
+Message CodeBlock {
+    padding-left: 2;
+}
+
+Note {
+    height: auto;
+    color: $text-muted;
+
+    &.-error {
+        color: $danger;
+    }
+}
+
+/* ---------------------------------------------------------------- blocks */
+
+Reasoning {
+    height: auto;
+}
+
+Reasoning > .reasoning-text {
+    height: auto;
+    padding-left: 2;
+    color: $text-muted;
+}
+
+ToolCall {
+    height: auto;
+}
+
+ToolCall > .tool-details {
+    height: auto;
+    padding-left: 4;
+}
+
+Approval {
+    width: 1fr;
+    height: 4;
+}
+
+/* ---------------------------------------------------------------- composer and status line */
+
+Composer {
+    height: auto;
+}
+
+Composer > .composer-mark {
+    width: 2;
+    height: 1;
+    color: $accent;
+    text-style: bold;
+}
+
+ComposerInput {
+    width: 1fr;
+    height: auto;
+    max-height: 5;
+    border: none;
+    padding: 0;
+    background: $background;
+
+    &:focus {
+        border: none;
+        background-tint: $background 0%;
+    }
+}
+
+ComposerInput .text-area--placeholder {
+    color: $text-muted;
+}
+
+StatusLine {
+    height: 1;
+    padding-left: 2;
+    color: $text-muted;
+}

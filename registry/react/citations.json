@@ -1,0 +1,203 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "citations",
+  "type": "registry:ui",
+  "title": "Citations",
+  "description": "An answer tied to its sources: small numbered marks in the text, and under it a list that folds. A press on a mark opens the list and picks out its source.",
+  "categories": [
+    "agents"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0",
+    "lucide-react@^1.70.0"
+  ],
+  "docs": "Props of Citations: children, defaultOpen?, className?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/citations.md",
+  "meta": {
+    "template": "react",
+    "module": "agents",
+    "components": [
+      "collapsible"
+    ],
+    "api": {
+      "parts": [
+        {
+          "name": "Citations",
+          "props": [
+            {
+              "name": "defaultOpen",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "children",
+              "type": "React.ReactNode",
+              "required": true
+            }
+          ],
+          "inherits": []
+        },
+        {
+          "name": "CitationMarker",
+          "props": [
+            {
+              "name": "sourceId",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "type": "number",
+              "required": true,
+              "description": "The number shown, as in the list."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "inherits": []
+        },
+        {
+          "name": "CitationSources",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "sources",
+              "type": "ReadonlyArray<CitationSource>",
+              "required": true
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "CitationSource",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "site",
+              "type": "string",
+              "required": false,
+              "description": "The site's name, shown beside the title. Default: the address's host."
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/AgentsGallery.tsx",
+        "line": 624,
+        "code": "<Citations>\n  <p className=\"text-sm leading-6\">\n    Body text needs a contrast of at least 4.5 to 1\n    <CitationMarker sourceId=\"wcag\" index={1} label={`Source 1: ${SOURCES[0]?.title ?? \"\"}`} />.\n    Colours in OKLCH keep the same perceived lightness from one hue to the next\n    <CitationMarker sourceId=\"oklch\" index={2} label={`Source 2: ${SOURCES[1]?.title ?? \"\"}`} />,\n    and animations fade out when the system asks\n    <CitationMarker sourceId=\"motion\" index={3} label={`Source 3: ${SOURCES[2]?.title ?? \"\"}`} />.\n  </p>\n  <CitationSources title=\"Sources\" sources={SOURCES} />\n</Citations>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/citations.tsx",
+      "type": "registry:ui",
+      "content": "// An answer tied to its sources: small numbered marks in the text, and\n// under it a list that folds. A press on a mark opens the list and picks\n// out its source. After the Citations of beUI (MIT), on this folder's\n// collapsible.\nimport { cn } from \"@/lib/utils\";\nimport { ChevronDownIcon, ExternalLinkIcon } from \"lucide-react\";\nimport { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from \"react\";\n\nimport { Collapsible, CollapsibleContent, CollapsibleTrigger } from \"./collapsible\";\n\ninterface CitationSource {\n  readonly id: string;\n  readonly title: string;\n  readonly url: string;\n  /** The site's name, shown beside the title. Default: the address's host. */\n  readonly site?: string;\n}\n\ninterface CitationsState {\n  readonly open: boolean;\n  readonly setOpen: (open: boolean) => void;\n  /** The source the last pressed mark points at. */\n  readonly active: string | null;\n  readonly cite: (sourceId: string) => void;\n  readonly listId: string;\n}\n\nconst CitationsContext = createContext<CitationsState | null>(null);\n\nfunction useCitations(): CitationsState {\n  const state = useContext(CitationsContext);\n  if (state === null) throw new Error(\"Citation parts must stand inside <Citations>.\");\n  return state;\n}\n\n/** Holds what the marks and the list share: around an answer and its sources. */\nfunction Citations({\n  defaultOpen = false,\n  className,\n  children,\n}: {\n  readonly defaultOpen?: boolean;\n  readonly className?: string;\n  readonly children: React.ReactNode;\n}) {\n  const [open, setOpen] = useState(defaultOpen);\n  const [active, setActive] = useState<string | null>(null);\n  const listId = useId();\n  const state = useMemo<CitationsState>(\n    () => ({\n      open,\n      setOpen,\n      active,\n      cite: (sourceId) => {\n        setActive(sourceId);\n        setOpen(true);\n      },\n      listId,\n    }),\n    [open, active, listId],\n  );\n  return (\n    <CitationsContext.Provider value={state}>\n      <div data-slot=\"citations\" className={cn(\"grid grid-cols-[minmax(0,1fr)] gap-3\", className)}>\n        {children}\n      </div>\n    </CitationsContext.Provider>\n  );\n}\n\n/** A numbered mark after a claim; `label` names it: \"Source 1: its title\". */\nfunction CitationMarker({\n  sourceId,\n  index,\n  label,\n  className,\n}: {\n  readonly sourceId: string;\n  /** The number shown, as in the list. */\n  readonly index: number;\n  readonly label: string;\n  readonly className?: string;\n}) {\n  const { cite, active, listId } = useCitations();\n  return (\n    <button\n      data-slot=\"citation-marker\"\n      type=\"button\"\n      aria-label={label}\n      aria-controls={listId}\n      data-active={active === sourceId || undefined}\n      onClick={() => cite(sourceId)}\n      className={cn(\n        \"ml-0.5 inline-flex h-4 min-w-4 -translate-y-px items-center justify-center rounded-full bg-muted px-1 align-middle text-[0.65rem] leading-none font-medium text-muted-foreground tabular-nums transition-colors outline-none hover:bg-primary/15 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-primary/15 data-active:text-foreground\",\n        className,\n      )}\n    >\n      {index}\n    </button>\n  );\n}\n\nfunction hostOf(url: string): string {\n  try {\n    return new URL(url).host.replace(/^www\\./, \"\");\n  } catch {\n    return url;\n  }\n}\n\n/** The sources, folded under a title with their count. */\nfunction CitationSources({\n  title,\n  sources,\n  className,\n}: {\n  readonly title: string;\n  readonly sources: ReadonlyArray<CitationSource>;\n  readonly className?: string;\n}) {\n  const { open, setOpen, active, listId } = useCitations();\n  const list = useRef<HTMLOListElement>(null);\n\n  // The picked source comes into view once the list has opened.\n  useEffect(() => {\n    if (!open || active === null) return;\n    const row = list.current?.querySelector(`[data-source=\"${CSS.escape(active)}\"]`);\n    row?.scrollIntoView({ block: \"nearest\" });\n  }, [open, active]);\n\n  return (\n    <Collapsible\n      data-slot=\"citation-sources\"\n      open={open}\n      onOpenChange={setOpen}\n      className={cn(\"grid grid-cols-[minmax(0,1fr)]\", className)}\n    >\n      <CollapsibleTrigger className=\"group/trigger flex w-fit items-center gap-1.5 rounded-md py-0.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\">\n        <span>{title}</span>\n        <span className=\"grid h-4 min-w-4 place-items-center rounded-full bg-muted px-1 text-[0.65rem] font-medium tabular-nums\">\n          {sources.length}\n        </span>\n        <ChevronDownIcon\n          aria-hidden\n          className=\"size-3.5 transition-transform duration-200 group-data-panel-open/trigger:rotate-180\"\n        />\n      </CollapsibleTrigger>\n      <CollapsibleContent id={listId}>\n        <ol ref={list} className=\"grid gap-0.5 pt-1.5\">\n          {sources.map((source, index) => (\n            <li key={source.id} data-source={source.id}>\n              <a\n                href={source.url}\n                target=\"_blank\"\n                rel=\"noreferrer\"\n                data-active={active === source.id || undefined}\n                className=\"group/source flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-active:bg-primary/10\"\n              >\n                <span className=\"grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[0.65rem] font-medium text-muted-foreground tabular-nums group-data-active/source:bg-primary/15 group-data-active/source:text-foreground\">\n                  {index + 1}\n                </span>\n                <span className=\"min-w-0 flex-1 truncate\">{source.title}</span>\n                <span className=\"shrink-0 text-xs text-muted-foreground\">\n                  {source.site ?? hostOf(source.url)}\n                </span>\n                <ExternalLinkIcon\n                  aria-hidden\n                  className=\"size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/source:opacity-100 group-focus-visible/source:opacity-100\"\n                />\n              </a>\n            </li>\n          ))}\n        </ol>\n      </CollapsibleContent>\n    </Collapsible>\n  );\n}\n\nexport { CitationMarker, Citations, type CitationSource, CitationSources };\n"
+    },
+    {
+      "path": "components/ui/bodyshell/collapsible.tsx",
+      "type": "registry:ui",
+      "content": "// A block that folds: a trigger and a panel whose height opens and shuts.\n// The conversation components fold their details with it. After the\n// Collapsible of beUI (MIT), on Base UI.\nimport { Collapsible as CollapsiblePrimitive } from \"@base-ui/react/collapsible\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Collapsible({ ...props }: CollapsiblePrimitive.Root.Props) {\n  return <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />;\n}\n\nfunction CollapsibleTrigger({ ...props }: CollapsiblePrimitive.Trigger.Props) {\n  return <CollapsiblePrimitive.Trigger data-slot=\"collapsible-trigger\" {...props} />;\n}\n\nfunction CollapsibleContent({ className, ...props }: CollapsiblePrimitive.Panel.Props) {\n  return (\n    <CollapsiblePrimitive.Panel\n      data-slot=\"collapsible-content\"\n      className={cn(\n        \"h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

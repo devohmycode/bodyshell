@@ -1,0 +1,776 @@
+//! The palette and the look: Bodyshell's own "Verre teinté" (tinted glass). The window is glass with a colour of its
+//! own, petrol in the dark and glacier in the light, and the page rests on it with no card around it; what floats
+//! over the page (menus, dialogs, islands) is frosted: a tint over a blur of what is under it, which gpui-ce draws
+//! inside the window ([`Glass`]), with a thin sheen of light along its top edge. Corners are smoothed (squircles) and
+//! the accent is amber. A pure black (OLED) variant lets nothing through.
+//!
+//! The shapes and fonts a theme folder may change are [`Style`]; `docs/themes/Zeron` gives back the look this
+//! template first wore. The palette's shape and the theme folders come from rustyfiles (`rf-app/src/theme.rs`, MIT).
+
+use std::sync::RwLock;
+
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+use serde::{Deserialize, Serialize};
+
+use crate::settings::{self, BackdropPref, ThemePref};
+
+#[derive(Clone, Copy)]
+pub struct Palette {
+    pub dark: bool,
+    /// Whether menus, dialogs and islands blur what is under them (the "Frosted glass" setting).
+    pub glass: bool,
+    /// The window's scrim over the system's material (semi-transparent so the desktop's colour shows through).
+    pub window_bg: Hsla,
+    /// What the window wears where nothing shows through it (no material, or the "Uni" one): a solid colour.
+    pub window_opaque: Hsla,
+    pub titlebar_bg: Hsla,
+    pub sidebar_bg: Hsla,
+    /// The page's card, set into the window.
+    pub content_bg: Hsla,
+    /// Opaque surface of a menu, a list or a dialog when nothing is frosted.
+    pub card_bg: Hsla,
+    /// A bar with controls in it that no other layer backs.
+    pub bar_bg: Hsla,
+    /// Cards that sit on the page: lenses of the glass, a little lighter than it.
+    pub tile_bg: Hsla,
+    pub tile_hover: Hsla,
+    pub border: Hsla,
+    pub divider: Hsla,
+    pub text: Hsla,
+    pub text_secondary: Hsla,
+    pub text_tertiary: Hsla,
+    pub accent: Hsla,
+    /// Text and glyphs drawn on the accent.
+    pub accent_text: Hsla,
+    pub hover: Hsla,
+    pub pressed: Hsla,
+    pub selection: Hsla,
+    pub selection_border: Hsla,
+    pub tab_active: Hsla,
+    pub danger: Hsla,
+    /// The tone of a note that informs.
+    pub info: Hsla,
+    /// The tone of what went well, and of what needs care (toasts, alerts, badges).
+    pub success: Hsla,
+    pub warning: Hsla,
+    /// The main button: the text's own ink, with the window's colour for its label.
+    pub primary_bg: Hsla,
+    pub primary_text: Hsla,
+    /// The neutral button, a list's face.
+    pub secondary_bg: Hsla,
+    pub secondary_hover: Hsla,
+    /// A button for what cannot be undone, and its label.
+    pub destructive_bg: Hsla,
+    /// A text field, cut into the glass, and its edge.
+    pub field_bg: Hsla,
+    pub field_edge: Hsla,
+    /// The track of a switch that is off, and the groove of a slider.
+    pub switch_track: Hsla,
+    /// The tint of a menu's or a dialog's glass, over the blur.
+    pub menu_tint: Hsla,
+    /// The tint of an island's glass (a bar of controls resting over the page).
+    pub island_tint: Hsla,
+    /// What dims the window under a dialog.
+    pub scrim: Hsla,
+    /// The colour of the shadow under a menu or a dialog.
+    pub shadow: Hsla,
+    /// The colour of the shadow under an island.
+    pub island_shadow: Hsla,
+}
+
+pub fn hex(c: u32) -> Hsla {
+    rgb_to_hsla(rgb(c))
+}
+
+pub fn hexa(c: u32, a: f32) -> Hsla {
+    let mut h = rgb_to_hsla(rgb(c));
+    h.alpha = a;
+    h
+}
+
+/// `0xRRGGBB` of a colour (its alpha left out).
+pub fn hex_of(c: Hsla) -> u32 {
+    let rgb = hsla_to_rgba(c);
+    let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u32;
+    (byte(rgb.red) << 16) | (byte(rgb.green) << 8) | byte(rgb.blue)
+}
+
+/// `0xRRGGBBAA`: a colour with its alpha, as theme folders write it.
+pub fn hex8(c: u32) -> Hsla {
+    rgb_to_hsla(rgba(c))
+}
+
+/// The ink that reads on a fill (`0xRRGGBB`): a deep amber-black on a light fill, white on a deep one. Pure.
+pub fn ink_on(fill: u32) -> Hsla {
+    let channel = |shift: u32| {
+        let v = ((fill >> shift) & 0xFF) as f32 / 255.0;
+        if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    let luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+    if luminance > 0.36 { hex(0x1C1206) } else { hex(0xFFFFFF) }
+}
+
+/// The accent of Verre teinté: amber, warm in the dark, deeper on the glacier glass.
+pub const ACCENT_DARK: u32 = 0xF0A04B;
+pub const ACCENT_LIGHT: u32 = 0xA3540E;
+
+/// How the navigation pane marks the page shown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum NavSelected {
+    /// The row's text and icon in the accent, a little heavier.
+    #[default]
+    Accent,
+    /// The row's text and icon in the text's own ink.
+    Text,
+}
+
+/// How the "Accent" button is filled.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AccentButton {
+    /// A wash of the accent, the label in the accent.
+    #[default]
+    Wash,
+    /// The accent itself, the label in the ink that reads on it.
+    Solid,
+}
+
+/// A shadow's shape, in px: how far it drops, how far it blurs and how far it spreads (less than 0 tucks it in).
+/// Written `[drop, blur, spread]` in `theme.toml` and in the settings.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Depth(pub f32, pub f32, pub f32);
+
+/// The bounds of each number of the style, as `theme.toml` and the settings may give it.
+pub mod bounds {
+    use std::ops::RangeInclusive;
+    pub const RADIUS: RangeInclusive<f32> = 0.0..=40.0;
+    pub const SMOOTHING: RangeInclusive<f32> = 0.0..=1.0;
+    pub const BLUR: RangeInclusive<f32> = 0.0..=64.0;
+    pub const DEPTH: RangeInclusive<f32> = -64.0..=128.0;
+    pub const TITLE_SIZE: RangeInclusive<f32> = 16.0..=48.0;
+    pub const TITLE_WEIGHT: RangeInclusive<f32> = 100.0..=900.0;
+    pub const TITLE_TRACKING: RangeInclusive<f32> = -3.0..=3.0;
+    pub const ROW_HEIGHT: RangeInclusive<f32> = 20.0..=44.0;
+    pub const TITLEBAR_HEIGHT: RangeInclusive<f32> = 28.0..=64.0;
+    pub const SIDEBAR_WIDTH: RangeInclusive<f32> = 160.0..=360.0;
+    pub const PAGE_PADDING: RangeInclusive<f32> = 8.0..=72.0;
+}
+
+/// The shapes, fonts and details of the look: Verre teinté's by default, which a theme folder's `[style]` table may
+/// change (`themes::parse_style`), and the user's settings over both ([`StyleOverrides`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Style {
+    /// The interface's font, unless the user chose one in Appearance.
+    pub font: String,
+    /// The font of code, paths and figures; `system` for the system's own (Consolas, Menlo, DejaVu Sans Mono).
+    pub mono: String,
+    /// Corner of the cards on the page, of an island and of the page's card when there is one.
+    pub radius: f32,
+    /// Corner of buttons, fields, rows and menus.
+    pub radius_small: f32,
+    /// Corner of a dialog.
+    pub radius_dialog: f32,
+    /// How far corners are smoothed into squircles, from 0 (circular) to 1.
+    pub smoothing: f32,
+    /// Whether the page sits in a card set into the window (with a gap round it) or rests on the glass itself.
+    pub page_card: bool,
+    /// Whether glass panels and cards wear a thin line of light along their top edge.
+    pub sheen: bool,
+    /// How far a menu's, a list's or a dialog's glass blurs what is under it, in px.
+    pub blur_menu: f32,
+    /// How far an island's glass blurs what is under it, in px.
+    pub blur_island: f32,
+    /// The shadow under a menu or a dialog.
+    pub menu_depth: Depth,
+    /// The shadow under an island.
+    pub island_depth: Depth,
+    /// A page's title: its size in px at the normal text size, its weight (100 to 900) and the room between its
+    /// letters in px (less than 0 draws them closer).
+    pub title_size: f32,
+    pub title_weight: f32,
+    pub title_tracking: f32,
+    /// How the navigation pane marks the page shown.
+    pub nav_selected: NavSelected,
+    /// How the "Accent" button is filled.
+    pub accent_button: AccentButton,
+    /// Height of a row: of the navigation pane, of a menu, of a list.
+    pub row_height: f32,
+    /// Height of the title bar.
+    pub titlebar_height: f32,
+    /// Width of the navigation pane when it is open.
+    pub sidebar_width: f32,
+    /// The room at the left and right of the page's text.
+    pub page_padding: f32,
+}
+
+impl Default for Style {
+    fn default() -> Self {
+        Self {
+            font: crate::fonts::SANS.into(),
+            mono: crate::fonts::MONO.into(),
+            radius: 16.,
+            radius_small: 10.,
+            radius_dialog: 22.,
+            smoothing: 0.6,
+            page_card: false,
+            sheen: true,
+            blur_menu: 20.,
+            blur_island: 24.,
+            menu_depth: Depth(14., 44., -4.),
+            island_depth: Depth(6., 18., -6.),
+            title_size: 30.,
+            title_weight: 700.,
+            title_tracking: -0.45,
+            nav_selected: NavSelected::Accent,
+            accent_button: AccentButton::Wash,
+            row_height: 28.,
+            titlebar_height: 40.,
+            sidebar_width: 224.,
+            page_padding: 32.,
+        }
+    }
+}
+
+/// The user's changes to the style (Settings > Appearance, `[style]` in `settings.toml`): each one left out follows
+/// the theme. The same keys as a theme's `[style]`; a corner `radius` alone brings the small and the dialog corners
+/// with it, in the theme's proportions.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StyleOverrides {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mono: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius_small: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub radius_dialog: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smoothing: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_card: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sheen: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blur_menu: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blur_island: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub menu_depth: Option<Depth>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub island_depth: Option<Depth>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_size: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_weight: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_tracking: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nav_selected: Option<NavSelected>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub accent_button: Option<AccentButton>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub row_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub titlebar_height: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sidebar_width: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_padding: Option<f32>,
+}
+
+impl StyleOverrides {
+    /// The style with the user's changes over it, each kept within its bounds. Pure.
+    pub fn apply(&self, mut s: Style) -> Style {
+        use std::ops::RangeInclusive;
+        let fit = |v: Option<f32>, range: RangeInclusive<f32>, slot: &mut f32| {
+            if let Some(v) = v.filter(|v| v.is_finite()) {
+                *slot = v.clamp(*range.start(), *range.end());
+            }
+        };
+        let fit_depth = |d: Option<Depth>, slot: &mut Depth| {
+            if let Some(Depth(a, b, c)) = d {
+                let (lo, hi) = (*bounds::DEPTH.start(), *bounds::DEPTH.end());
+                *slot = Depth(a.clamp(lo, hi), b.clamp(0., hi), c.clamp(lo, hi));
+            }
+        };
+        if let Some(mono) = self.mono.as_ref().map(|m| m.trim()).filter(|m| !m.is_empty()) {
+            s.mono = mono.to_string();
+        }
+        if let Some(r) = self.radius.filter(|r| r.is_finite()) {
+            // the small and the dialog corners follow, in the theme's proportions (Verre teinté's if it has none)
+            let r = r.clamp(*bounds::RADIUS.start(), *bounds::RADIUS.end());
+            let (small, dialog) = if s.radius > 0. { (s.radius_small / s.radius, s.radius_dialog / s.radius) } else { (0.625, 1.375) };
+            s.radius = r;
+            s.radius_small = (r * small).round().min(*bounds::RADIUS.end());
+            s.radius_dialog = (r * dialog).round().min(*bounds::RADIUS.end());
+        }
+        fit(self.radius_small, bounds::RADIUS, &mut s.radius_small);
+        fit(self.radius_dialog, bounds::RADIUS, &mut s.radius_dialog);
+        fit(self.smoothing, bounds::SMOOTHING, &mut s.smoothing);
+        if let Some(b) = self.page_card {
+            s.page_card = b;
+        }
+        if let Some(b) = self.sheen {
+            s.sheen = b;
+        }
+        fit(self.blur_menu, bounds::BLUR, &mut s.blur_menu);
+        fit(self.blur_island, bounds::BLUR, &mut s.blur_island);
+        fit_depth(self.menu_depth, &mut s.menu_depth);
+        fit_depth(self.island_depth, &mut s.island_depth);
+        fit(self.title_size, bounds::TITLE_SIZE, &mut s.title_size);
+        fit(self.title_weight, bounds::TITLE_WEIGHT, &mut s.title_weight);
+        fit(self.title_tracking, bounds::TITLE_TRACKING, &mut s.title_tracking);
+        if let Some(v) = self.nav_selected {
+            s.nav_selected = v;
+        }
+        if let Some(v) = self.accent_button {
+            s.accent_button = v;
+        }
+        fit(self.row_height, bounds::ROW_HEIGHT, &mut s.row_height);
+        fit(self.titlebar_height, bounds::TITLEBAR_HEIGHT, &mut s.titlebar_height);
+        fit(self.sidebar_width, bounds::SIDEBAR_WIDTH, &mut s.sidebar_width);
+        fit(self.page_padding, bounds::PAGE_PADDING, &mut s.page_padding);
+        s
+    }
+}
+
+/// The theme folder's style (the built-in one with its `[style]` over it), the user layer's tokens (a font and changes
+/// to the style: `custom::tokens`), the user's changes, and all of them together.
+static THEME_STYLE: RwLock<Option<Style>> = RwLock::new(None);
+static LAYER_STYLE: RwLock<Option<(Option<String>, StyleOverrides)>> = RwLock::new(None);
+static OVERRIDES: RwLock<Option<StyleOverrides>> = RwLock::new(None);
+static STYLE: RwLock<Option<Style>> = RwLock::new(None);
+
+/// The style in use: Verre teinté's, the theme folder's changes over it, the user layer's, then the user's.
+pub fn style() -> Style {
+    STYLE.read().ok().and_then(|s| s.clone()).unwrap_or_default()
+}
+
+/// The theme's style with the user layer's tokens over it, without the user's own changes: what a setting goes back
+/// to.
+pub fn theme_style() -> Style {
+    let folder = THEME_STYLE.read().ok().and_then(|s| s.clone()).unwrap_or_default();
+    match LAYER_STYLE.read().ok().and_then(|l| l.clone()) {
+        Some((font, overrides)) => {
+            let mut s = overrides.apply(folder);
+            if let Some(font) = font.map(|f| f.trim().to_string()).filter(|f| !f.is_empty()) {
+                s.font = font;
+            }
+            s
+        }
+        None => folder,
+    }
+}
+
+/// Sets the user layer's font and changes to the style (from its tokens).
+pub fn set_layer_style(font: Option<String>, overrides: StyleOverrides) {
+    if let Ok(mut l) = LAYER_STYLE.write() {
+        *l = Some((font, overrides));
+    }
+    merge_style();
+}
+
+/// Sets the theme folder's style (read by `themes`).
+pub fn set_style(style: Style) {
+    if let Ok(mut s) = THEME_STYLE.write() {
+        *s = Some(style);
+    }
+    merge_style();
+}
+
+/// Sets the user's changes to the style (from the settings).
+pub fn set_overrides(overrides: StyleOverrides) {
+    if let Ok(mut o) = OVERRIDES.write() {
+        *o = Some(overrides);
+    }
+    merge_style();
+}
+
+fn merge_style() {
+    let merged = OVERRIDES.read().ok().and_then(|o| o.clone()).unwrap_or_default().apply(theme_style());
+    if let Ok(mut s) = STYLE.write() {
+        *s = Some(merged);
+    }
+}
+
+fn read_style<T>(f: impl Fn(&Style) -> T) -> T {
+    match STYLE.read().ok().as_ref().and_then(|s| s.as_ref().map(&f)) {
+        Some(v) => v,
+        None => f(&Style::default()),
+    }
+}
+
+/// Corner radius of the cards on the page and of an island.
+pub fn radius() -> Pixels {
+    px(read_style(|s| s.radius))
+}
+
+/// Corner radius of buttons, fields, rows and menus.
+pub fn radius_sm() -> Pixels {
+    px(read_style(|s| s.radius_small))
+}
+
+/// Corner radius of a dialog.
+pub fn radius_dialog() -> Pixels {
+    px(read_style(|s| s.radius_dialog))
+}
+
+/// How far corners are smoothed (0: circular).
+pub fn smoothing() -> f32 {
+    read_style(|s| s.smoothing.clamp(0., 1.))
+}
+
+/// Height of a row: of the navigation pane, of a menu, of a list.
+pub fn row_h() -> Pixels {
+    px(read_style(|s| s.row_height))
+}
+
+/// Height of the title bar.
+pub fn titlebar_h() -> Pixels {
+    px(read_style(|s| s.titlebar_height))
+}
+
+/// Width of the navigation pane when it is open, in px.
+pub fn nav_width() -> f32 {
+    read_style(|s| s.sidebar_width)
+}
+
+/// The room at the left and right of the page's text, in px.
+pub fn page_padding() -> f32 {
+    read_style(|s| s.page_padding)
+}
+
+/// The family code, paths and figures are set in: the style's, or the system's own for `system`.
+pub fn mono_family() -> String {
+    let mono = read_style(|s| s.mono.clone());
+    if mono.eq_ignore_ascii_case("system") { crate::fonts::SYSTEM_MONO.to_string() } else { mono }
+}
+
+/// The thin line of light along the top edge of a glass panel or a card: brightest in its middle, fading to nothing
+/// at both ends. Put it as the last child of the panel (it is absolute, over the panel's top hairline). `None` when
+/// the style has no sheen.
+pub fn sheen(p: &Palette) -> Option<AnyElement> {
+    if !read_style(|s| s.sheen) {
+        return None;
+    }
+    let light = if p.dark { hexa(0xFFFFFF, 0.38) } else { hexa(0xFFFFFF, 1.0) };
+    let clear = hexa(0xFFFFFF, 0.0);
+    Some(
+        div()
+            .absolute()
+            .top_0()
+            .left(relative(0.12))
+            .right(relative(0.12))
+            .h(px(1.))
+            .flex()
+            .child(div().flex_1().h_full().bg(linear_gradient(90., linear_color_stop(clear, 0.), linear_color_stop(light, 1.))))
+            .child(div().flex_1().h_full().bg(linear_gradient(90., linear_color_stop(light, 0.), linear_color_stop(clear, 1.))))
+            .into_any_element(),
+    )
+}
+
+/// What floats over the page: two kinds of glass.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Glass {
+    /// A popover's panel: a menu, a list, a dialog.
+    Menu,
+    /// A bar of controls resting over the content.
+    Island,
+}
+
+impl Glass {
+    /// How far the glass blurs what is under it, in px.
+    pub fn blur(self) -> Pixels {
+        px(match self {
+            Glass::Menu => read_style(|s| s.blur_menu),
+            Glass::Island => read_style(|s| s.blur_island),
+        })
+    }
+}
+
+impl Palette {
+    /// Glacier: a pale aqua glass, deep teal ink, amber accent.
+    pub fn light() -> Self {
+        let accent = crate::accent::override_color().unwrap_or(ACCENT_LIGHT);
+        let ink = ink_on(accent);
+        Self {
+            dark: false,
+            glass: true,
+            window_bg: hex8(0xE3F0EFB8),
+            window_opaque: hex(0xE8F2F1),
+            titlebar_bg: hexa(0xE3F0EF, 0.0),
+            sidebar_bg: hexa(0xE3F0EF, 0.0),
+            content_bg: hexa(0xE3F0EF, 0.0),
+            card_bg: hex(0xF4FAF9),
+            bar_bg: hexa(0xF4FAF9, 0.0),
+            tile_bg: hex8(0xFFFFFF8C),
+            tile_hover: hex8(0xFFFFFFC7),
+            border: hex8(0x0A3C4224),
+            divider: hex8(0x0A3C4216),
+            text: hex(0x0E2A2D),
+            text_secondary: hexa(0x0E2A2D, 0.68),
+            text_tertiary: hexa(0x0E2A2D, 0.48),
+            accent: hex(accent),
+            accent_text: ink,
+            hover: hex8(0x0A3C420D),
+            pressed: hex8(0x0A3C4217),
+            // (a lens of white on the glacier glass: an amber wash would turn grey on it)
+            selection: hex8(0xFFFFFFB8),
+            selection_border: hexa(accent, 0.55),
+            tab_active: hex8(0x0A3C421A),
+            danger: hex(0xB9412F),
+            info: hex(0x1C6FB8),
+            success: hex(0x1F7A4D),
+            warning: hex(0x8F5B00),
+            primary_bg: hex(accent),
+            primary_text: ink,
+            secondary_bg: hex8(0x0A3C420F),
+            secondary_hover: hex8(0x0A3C421A),
+            destructive_bg: hex(0xB9412F),
+            field_bg: hex8(0xFFFFFF99),
+            field_edge: hex8(0x0A3C4224),
+            switch_track: hex8(0x0A3C421F),
+            menu_tint: hex8(0xEEF7F68C),
+            island_tint: hex8(0xEEF7F699),
+            scrim: hex8(0x06262A33),
+            shadow: hex8(0x06262A29),
+            island_shadow: hex8(0x06262A1F),
+        }
+    }
+
+    /// Petrol: a deep teal glass, pale aqua ink, amber accent.
+    pub fn dark() -> Self {
+        let accent = crate::accent::override_color().unwrap_or(ACCENT_DARK);
+        let ink = ink_on(accent);
+        Self {
+            dark: true,
+            glass: true,
+            window_bg: hex8(0x07262AC7),
+            window_opaque: hex(0x0A2226),
+            titlebar_bg: hexa(0x07262A, 0.0),
+            sidebar_bg: hexa(0x07262A, 0.0),
+            content_bg: hexa(0x07262A, 0.0),
+            card_bg: hex(0x0F2E32),
+            bar_bg: hexa(0x0F2E32, 0.0),
+            tile_bg: hex8(0x96E1E612),
+            tile_hover: hex8(0x96E1E61F),
+            border: hex8(0xA0EBF024),
+            divider: hex8(0xA0EBF014),
+            text: hex(0xE3F2F1),
+            text_secondary: hexa(0xE3F2F1, 0.64),
+            text_tertiary: hexa(0xE3F2F1, 0.44),
+            accent: hex(accent),
+            accent_text: ink,
+            hover: hex8(0xA0EBF012),
+            pressed: hex8(0xA0EBF01F),
+            selection: hexa(accent, 0.15),
+            selection_border: hexa(accent, 0.6),
+            tab_active: hex8(0xA0EBF01F),
+            danger: hex(0xFF8F7A),
+            info: hex(0x6CC3F0),
+            success: hex(0x6FD39B),
+            warning: hex(0xF2C14E),
+            primary_bg: hex(accent),
+            primary_text: ink,
+            secondary_bg: hex8(0x96E1E61A),
+            secondary_hover: hex8(0x96E1E626),
+            destructive_bg: hex(0xC9483A),
+            field_bg: hex8(0x02141752),
+            field_edge: hex8(0xA0EBF01F),
+            switch_track: hex8(0xA0EBF029),
+            menu_tint: hex8(0x0A2B2F40),
+            island_tint: hex8(0x0C3135BF),
+            scrim: hex8(0x01101266),
+            shadow: hex8(0x000A0C66),
+            island_shadow: hex8(0x000A0C66),
+        }
+    }
+
+    /// Pure black for OLED screens: nothing shows through the window, edges are a little stronger.
+    pub fn black() -> Self {
+        Self {
+            window_bg: hex(0x000000),
+            window_opaque: hex(0x000000),
+            content_bg: hexa(0xFFFFFF, 0.0),
+            card_bg: hex(0x0A0C0C),
+            tile_bg: hexa(0xFFFFFF, 0.05),
+            tile_hover: hexa(0xFFFFFF, 0.09),
+            border: hexa(0xFFFFFF, 0.16),
+            divider: hexa(0xFFFFFF, 0.12),
+            text: hex(0xFFFFFF),
+            text_secondary: hexa(0xFFFFFF, 0.72),
+            text_tertiary: hexa(0xFFFFFF, 0.50),
+            menu_tint: hexa(0x000000, 0.55),
+            island_tint: hexa(0x0A0C0C, 0.85),
+            ..Self::dark()
+        }
+    }
+
+    /// The palette a window wears now: the theme chosen (or the system's), the colours of the user's theme folder
+    /// over it, and the window made solid when nothing shows through it.
+    pub fn for_window(window: &Window, cx: &App) -> Self {
+        let s = settings::get(cx);
+        let system_dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
+        let mut p = match s.theme {
+            ThemePref::Light => Self::light(),
+            ThemePref::Dark => Self::dark(),
+            ThemePref::Black => Self::black(),
+            ThemePref::System => {
+                if system_dark {
+                    Self::dark()
+                } else {
+                    Self::light()
+                }
+            }
+        };
+        p.glass = s.glass;
+        let shows_through = window_shows_through(s);
+        crate::themes::apply(&mut p, s.theme == ThemePref::Black);
+        // the user layer's colours over the theme folder's (`custom::tokens`)
+        crate::custom::apply_colors(&mut p);
+        if !shows_through {
+            // nothing shows through: the window's solid colour (a theme folder's included), pure black for OLED
+            p.window_bg = if s.theme == ThemePref::Black { hex(0x000000) } else { p.window_opaque };
+        } else {
+            // the tint chosen in Appearance, over the theme's colour (a theme folder's included)
+            p.window_bg = with_tint(p.window_bg, s.window_tint);
+        }
+        p
+    }
+
+    /// The fill of a glass and how far it blurs what is under it: its tint over the blur, or, with the "Frosted glass"
+    /// setting off, the opaque fill and no blur.
+    pub fn glass_fill(&self, kind: Glass) -> (Hsla, Pixels) {
+        if !self.glass {
+            return (self.card_bg, px(0.));
+        }
+        match kind {
+            Glass::Menu => (self.menu_tint, kind.blur()),
+            Glass::Island => (self.island_tint, kind.blur()),
+        }
+    }
+
+    /// The shadow under a menu or a dialog: deep and soft in Verre teinté (the style's `menu_depth`).
+    pub fn menu_shadow(&self) -> Vec<BoxShadow> {
+        shadow_of(self.shadow, read_style(|s| s.menu_depth))
+    }
+
+    /// The shadow under an island: close, so it seems to float just above the page (the style's `island_depth`).
+    pub fn island_shadow(&self) -> Vec<BoxShadow> {
+        shadow_of(self.island_shadow, read_style(|s| s.island_depth))
+    }
+}
+
+fn shadow_of(color: Hsla, Depth(drop, blur, spread): Depth) -> Vec<BoxShadow> {
+    if color.alpha <= 0. {
+        return Vec::new();
+    }
+    vec![BoxShadow { color: color.into(), offset: point(px(0.), px(drop)), blur_radius: px(blur.max(0.)), spread_radius: px(spread), inset: false }]
+}
+
+/// Whether something shows through the window, so that its tint can be chosen: a material behind it (Mica or
+/// Acrylic, where the system has them) and a theme other than pure black.
+pub fn window_shows_through(s: &settings::Settings) -> bool {
+    s.theme != ThemePref::Black && s.backdrop != BackdropPref::Solid && settings::materials_available()
+}
+
+/// The window's tint at the opacity chosen (in percent, at most 100), or as the theme has it when none is. Pure.
+pub fn with_tint(base: Hsla, tint: Option<u8>) -> Hsla {
+    match tint {
+        Some(percent) => {
+            let mut tinted = base;
+            tinted.alpha = f32::from(percent.min(100)) / 100.0;
+            tinted
+        }
+        None => base,
+    }
+}
+
+/// The opacity of a window's tint, in whole percent.
+pub fn tint_percent(color: Hsla) -> u8 {
+    (color.alpha.clamp(0.0, 1.0) * 100.0).round() as u8
+}
+
+/// Wears a glass: its tint over a blur of what is under it, a hairline edge, a sheen along its top and its shadow.
+/// The corner's size is the caller's (its smoothing is the style's). With the "Frosted glass" setting off it is an
+/// opaque panel with the same edge and shadow.
+pub fn glass(panel: Div, p: &Palette, kind: Glass) -> Div {
+    let (fill, blur) = p.glass_fill(kind);
+    let panel = panel.bg(fill).border_1().rounded_smoothing(smoothing()).when(blur > px(0.), |d| d.backdrop_blur(blur)).children(sheen(p));
+    match kind {
+        Glass::Menu => panel.border_color(p.border).shadow(p.menu_shadow()),
+        Glass::Island => panel.border_color(p.divider).shadow(p.island_shadow()),
+    }
+}
+
+/// The material a window may ask for: the one wanted where the system has materials, else opaque.
+pub fn window_material(wanted: WindowBackgroundAppearance) -> WindowBackgroundAppearance {
+    match wanted {
+        WindowBackgroundAppearance::Transparent | WindowBackgroundAppearance::Opaque => wanted,
+        _ if settings::materials_available() => wanted,
+        _ => WindowBackgroundAppearance::Opaque,
+    }
+}
+
+/// Writes the window's first material into its options. gpui-ce names that field per system, each with the variants
+/// the system has; a material the system lacks becomes plain transparency.
+pub fn with_window_material(mut options: WindowOptions, wanted: WindowBackgroundAppearance) -> WindowOptions {
+    use WindowBackgroundAppearance as W;
+    #[cfg(target_os = "windows")]
+    {
+        options.windows_window_background = match wanted {
+            W::Opaque => WindowsWindowBackground::Opaque,
+            W::Transparent => WindowsWindowBackground::Transparent,
+            W::Blurred => WindowsWindowBackground::Blurred,
+            W::MicaBackdrop => WindowsWindowBackground::MicaBackdrop,
+            W::MicaAltBackdrop => WindowsWindowBackground::MicaAltBackdrop,
+        };
+    }
+    #[cfg(target_os = "macos")]
+    {
+        options.macos_window_background = match wanted {
+            W::Opaque => MacosWindowBackground::Opaque,
+            W::Transparent => MacosWindowBackground::Transparent,
+            _ => MacosWindowBackground::Blurred,
+        };
+    }
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    {
+        options.linux_window_background = match wanted {
+            W::Opaque => LinuxWindowBackground::Opaque,
+            W::Transparent => LinuxWindowBackground::Transparent,
+            _ => LinuxWindowBackground::Blurred,
+        };
+    }
+    options
+}
+
+#[cfg(test)]
+mod tests {
+    // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
+    use super::{Palette, hex, ink_on, tint_percent, with_tint};
+
+    #[test]
+    fn the_accent_wears_the_ink_that_reads_on_it() {
+        assert_eq!(ink_on(0xF0A04B), hex(0x1C1206), "dark ink on the dark theme's amber");
+        assert_eq!(ink_on(0xA3540E), hex(0xFFFFFF), "white on the light theme's deeper amber");
+        assert_eq!(ink_on(0x2346D8), hex(0xFFFFFF));
+        assert_eq!(ink_on(0xE3F2F1), hex(0x1C1206));
+    }
+
+    #[test]
+    fn the_tint_chosen_replaces_only_the_opacity_of_the_window() {
+        let dark = Palette::dark().window_bg;
+        assert_eq!(tint_percent(dark), 78, "the petrol glass lets a little over a fifth through");
+        assert_eq!(tint_percent(Palette::light().window_bg), 72);
+        assert_eq!(with_tint(dark, None), dark);
+        let light_veil = with_tint(dark, Some(35));
+        let mut expected = dark;
+        expected.alpha = 0.35;
+        assert_eq!(light_veil, expected, "the theme's colour stays, only its opacity changes");
+        assert_eq!(tint_percent(with_tint(dark, Some(250))), 100);
+    }
+}

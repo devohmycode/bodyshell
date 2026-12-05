@@ -1,0 +1,210 @@
+import { Theme } from "../theme.slint";
+import { Button, ButtonKind } from "button.slint";
+
+// One line of a menu: an item, or a separator between groups of items.
+export struct MenuEntry {
+    text: string,
+    // the keys that run it elsewhere in the app, shown on the right ("Ctrl+N")
+    shortcut: string,
+    // an item that is on or off: a check mark shows while `checked` holds
+    checkable: bool,
+    checked: bool,
+    disabled: bool,
+    separator: bool,
+}
+
+// A menu opened from a button. Enter, Space or Down open it on its first item, Up on its last, a click on no item;
+// there the arrows, Home and End move between the items (separators skipped), Enter, Space or a click choose one, and
+// Escape closes the menu. The focus goes back to the button when the menu closes. `activated(index)` tells which
+// entry was chosen: the page runs it, and turns a checkable item on or off.
+export component DropdownMenu {
+    in property <string> text;
+    in property <string> label;
+    in property <image> icon;
+    in property <ButtonKind> kind: ButtonKind.standard;
+    in property <[MenuEntry]> entries;
+    in property <bool> enabled: true;
+    out property <bool> open: popup.is-open;
+    callback activated(int);
+
+    property <int> highlight: -1;
+    property <length> row-height: Theme.control-height + 4px;
+
+    // The next item from `from` in the direction of `step`, round the ends, over one separator.
+    function next(from: int, step: int) -> int {
+        let n = root.entries.length;
+        if (n == 0) {
+            return -1;
+        }
+        let i = Math.mod(from + step + n, n);
+        return root.entries[i].separator ? Math.mod(i + step + n, n) : i;
+    }
+    function show-menu(start: int) {
+        if (!root.enabled) {
+            return;
+        }
+        root.highlight = start;
+        popup.show();
+    }
+    function choose(index: int) {
+        if (index < 0 || index >= root.entries.length || root.entries[index].separator || root.entries[index].disabled) {
+            return;
+        }
+        popup.close();
+        root.activated(index);
+    }
+
+    min-height: trigger.min-height;
+    min-width: trigger.min-width;
+    preferred-width: trigger.preferred-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+
+    // The keys that open the menu come here before the button takes them.
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (!trigger.has-focus) {
+                return reject;
+            }
+            if (event.text == Key.Return || event.text == Key.Space || event.text == Key.DownArrow) {
+                root.show-menu(root.next(-1, 1));
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.show-menu(root.next(0, -1));
+                return accept;
+            }
+            return reject;
+        }
+        trigger := Button {
+            text: root.text;
+            label: root.label;
+            icon: root.icon;
+            kind: root.kind;
+            enabled: root.enabled;
+            end-icon: @image-url("../icons/chevron-down.svg");
+            expandable: true;
+            expanded: root.open;
+            clicked => {
+                root.show-menu(-1);
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: Math.max(root.width, 200px, items.preferred-width);
+        height: items.preferred-height;
+        close-policy: close-on-click-outside;
+        forward-focus: menu-keys;
+
+        Rectangle {
+            background: Theme.c.card-bg;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+        }
+        menu-keys := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == Key.Tab || event.text == Key.Backtab) {
+                    popup.close();
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.choose(root.highlight);
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    root.highlight = root.next(root.highlight, 1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    root.highlight = root.next(root.highlight < 0 ? 0 : root.highlight, -1);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.highlight = root.next(-1, 1);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.highlight = root.next(0, -1);
+                    return accept;
+                }
+                return reject;
+            }
+            items := VerticalLayout {
+                padding: 4px;
+                for entry[index] in root.entries: Rectangle {
+                    height: entry.separator ? 9px : root.row-height;
+                    if entry.separator: Rectangle {
+                        y: 4px;
+                        height: 1px;
+                        background: Theme.c.divider;
+                    }
+                    if !entry.separator: Rectangle {
+                        accessible-role: list-item;
+                        accessible-label: entry.text;
+                        accessible-description: entry.shortcut;
+                        accessible-enabled: !entry.disabled;
+                        accessible-checkable: entry.checkable;
+                        accessible-checked: entry.checked;
+                        accessible-item-selectable: true;
+                        accessible-item-selected: index == root.highlight;
+                        accessible-item-index: index;
+                        accessible-action-default => {
+                            root.choose(index);
+                        }
+                        Rectangle {
+                            y: 2px;
+                            height: parent.height - 4px;
+                            border-radius: Theme.radius-sm;
+                            background: entry.disabled ? transparent : index == root.highlight ? Theme.c.selection : item-ta.has-hover ? Theme.c.hover : transparent;
+                        }
+                        HorizontalLayout {
+                            padding-left: 8px;
+                            padding-right: 12px;
+                            spacing: 8px;
+                            // the check mark's column, kept so that every text lines up
+                            VerticalLayout {
+                                alignment: center;
+                                width: 16px;
+                                Image {
+                                    source: @image-url("../icons/check.svg");
+                                    colorize: entry.disabled ? Theme.c.text-tertiary : Theme.c.text;
+                                    width: 16px;
+                                    height: 16px;
+                                    visible: entry.checked;
+                                    accessible-role: none;
+                                }
+                            }
+                            Text {
+                                text: entry.text;
+                                color: entry.disabled ? Theme.c.text-tertiary : Theme.c.text;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                                accessible-role: none;
+                            }
+                            if entry.shortcut != "": Text {
+                                text: entry.shortcut;
+                                color: entry.disabled ? Theme.c.text-tertiary : Theme.c.text-secondary;
+                                font-size: Theme.caption;
+                                vertical-alignment: center;
+                                horizontal-alignment: right;
+                                accessible-role: none;
+                            }
+                        }
+                        item-ta := TouchArea {
+                            enabled: !entry.disabled;
+                            clicked => {
+                                root.choose(index);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

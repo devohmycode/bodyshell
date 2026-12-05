@@ -1,0 +1,84 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "Avatar",
+  "description": "A picture of a person or a thing, with their initials (or a figure) while it loads or when there is none.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0",
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of AppAvatar: src?, alt?, name?, size?, shape?, glow?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/avatar.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppAvatar",
+          "props": [
+            {
+              "name": "src",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "alt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "required": false,
+              "description": "Gives the initials shown when there is no image, or while it loads."
+            },
+            {
+              "name": "size",
+              "type": "'xs' | 'sm' | 'md' | 'lg'",
+              "required": false,
+              "default": "'md'"
+            },
+            {
+              "name": "shape",
+              "type": "'circle' | 'rounded'",
+              "required": false,
+              "default": "'circle'"
+            },
+            {
+              "name": "glow",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Draws a blurred, saturated copy of the image behind it."
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryDisplay.svelte",
+        "line": 127,
+        "code": "<AppAvatar src={portrait} name=\"Camille Durand\" size=\"lg\" glow />\n<AppAvatar src={portrait} name=\"Camille Durand\" />\n<AppAvatar src={portrait} name=\"Camille Durand\" shape=\"rounded\" />\n<AppAvatar name=\"Léa Martin\" />\n<AppAvatar name=\"Noé\" size=\"sm\" />\n<AppAvatar size=\"sm\" />\n<AppAvatar name=\"Inès Roy\" size=\"xs\" />"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/AppAvatar.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A picture of a person or a thing, with their initials (or a figure) while it loads or when there is none.\n  import './shared/bodyshell.css'\n  import { User } from '@lucide/svelte'\n  import { Avatar } from 'bits-ui'\n\n  interface Props {\n    src?: string\n    alt?: string\n    /** Gives the initials shown when there is no image, or while it loads. */\n    name?: string\n    size?: 'xs' | 'sm' | 'md' | 'lg'\n    shape?: 'circle' | 'rounded'\n    /** Draws a blurred, saturated copy of the image behind it. */\n    glow?: boolean\n  }\n\n  let { src, alt, name, size = 'md', shape = 'circle', glow = false }: Props = $props()\n\n  let status = $state<string>('loading')\n\n  const initials = $derived((name ?? '')\n    .split(/\\s+/)\n    .filter(Boolean)\n    .slice(0, 2)\n    .map(word => word.charAt(0).toUpperCase())\n    .join(''))\n</script>\n\n<Avatar.Root\n  class=\"avatar avatar--{size} avatar--{shape}\"\n  onLoadingStatusChange={(value) => {\n    status = value\n  }}\n>\n  {#if glow && src && status === 'loaded'}\n    <img class=\"avatar__glow\" {src} alt=\"\" aria-hidden=\"true\" />\n  {/if}\n  {#if src}\n    <Avatar.Image class=\"avatar__image\" {src} alt={alt ?? name ?? ''} />\n  {/if}\n  <Avatar.Fallback class=\"avatar__fallback\">\n    {#if initials}\n      {initials}\n    {:else}\n      <User class=\"avatar__icon\" aria-hidden=\"true\" />\n    {/if}\n  </Avatar.Fallback>\n</Avatar.Root>\n\n<style>\n  :global(.avatar) {\n    position: relative;\n    display: inline-flex;\n    width: var(--avatar-size);\n    height: var(--avatar-size);\n    flex: 0 0 auto;\n    align-items: center;\n    justify-content: center;\n    border-radius: var(--avatar-radius);\n    font-size: calc(var(--avatar-size) * 0.38);\n    font-weight: 600;\n    user-select: none;\n  }\n\n  :global(.avatar--xs) {\n    --avatar-size: 24px;\n  }\n\n  :global(.avatar--sm) {\n    --avatar-size: 32px;\n  }\n\n  :global(.avatar--md) {\n    --avatar-size: 44px;\n  }\n\n  :global(.avatar--lg) {\n    --avatar-size: 72px;\n  }\n\n  :global(.avatar--circle) {\n    --avatar-radius: 50%;\n  }\n\n  :global(.avatar--rounded) {\n    --avatar-radius: var(--bodyshell-radius);\n  }\n\n  :global(.avatar__image),\n  :global(.avatar__fallback) {\n    position: relative;\n    width: 100%;\n    height: 100%;\n    border-radius: inherit;\n  }\n\n  :global(.avatar__image) {\n    object-fit: cover;\n  }\n\n  :global(.avatar__fallback) {\n    display: grid;\n    background: hsl(var(--bodyshell-accent) / 22%);\n    color: hsl(var(--bodyshell-fg));\n    place-items: center;\n  }\n\n  :global(.avatar__icon) {\n    width: 50%;\n    height: 50%;\n    color: hsl(var(--bodyshell-icon));\n  }\n\n  .avatar__glow {\n    position: absolute;\n    width: 100%;\n    height: 100%;\n    border-radius: inherit;\n    filter: blur(calc(var(--avatar-size) * 0.22)) saturate(180%);\n    object-fit: cover;\n    opacity: 0.75;\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+/* The base components on the palette's theme (theme.py). The focused control shows its value as the
+   selected row of a focused list: $block-cursor-foreground on $block-cursor-background (background on accent; in
+   16 colours and with NO_COLOR, reverse video). In ASCII mode the app carries -ascii and boxes use + - |. */
+
+/* ---------------------------------------------------------------- selectable list and table */
+
+SelectList, Table {
+    height: auto;
+    max-height: 9;
+    border: solid $border-blurred;
+    background: $background;
+    padding: 0;
+    margin-bottom: 1;
+
+    &:focus {
+        border: solid $border;
+        background-tint: $background 0%;
+    }
+}
+
+Table > .datatable--header {
+    background: $surface;
+    color: $text-muted;
+    text-style: bold;
+}
+
+/* ---------------------------------------------------------------- text field */
+
+TextField {
+    border: solid $border-blurred;
+    background: $background;
+    padding: 0 1;
+
+    &:focus {
+        border: solid $border;
+        background-tint: $background 0%;
+    }
+
+    & > .input--placeholder {
+        color: $text-muted;
+    }
+}
+
+/* ---------------------------------------------------------------- checkbox and choices */
+
+CheckBox {
+    width: auto;
+    height: 1;
+    margin-bottom: 1;
+}
+
+CheckBox > .checkbox--box {
+    color: $accent;
+    text-style: bold;
+}
+
+CheckBox > .checkbox--label {
+    color: $text;
+}
+
+CheckBox:focus > .checkbox--label {
+    color: $block-cursor-foreground;
+    background: $block-cursor-background;
+    text-style: $block-cursor-text-style;
+}
+
+Choice {
+    width: auto;
+    height: 1;
+}
+
+Choice > .choice--option {
+    color: $text;
+}
+
+Choice > .choice--selected {
+    color: $accent;
+    text-style: bold;
+}
+
+Choice:focus > .choice--selected {
+    color: $block-cursor-foreground;
+    background: $block-cursor-background;
+    text-style: $block-cursor-text-style;
+}
+
+/* ---------------------------------------------------------------- dropdown */
+
+Dropdown {
+    width: auto;
+    height: auto;
+}
+
+Dropdown > DropdownValue {
+    width: auto;
+    color: $text;
+}
+
+Dropdown:focus > DropdownValue {
+    color: $block-cursor-foreground;
+    background: $block-cursor-background;
+    text-style: $block-cursor-text-style;
+}
+
+Dropdown > DropdownList {
+    display: none;
+    overlay: screen;
+    constrain: none inside;
+    width: auto;
+    min-width: 20;
+    max-height: 8;
+    border: solid $border;
+    background: $surface;
+    padding: 0;
+
+    &:focus {
+        background-tint: $background 0%;
+    }
+}
+
+Dropdown.-expanded > DropdownList {
+    display: block;
+}
+
+/* ---------------------------------------------------------------- tabs */
+
+TabView {
+    height: auto;
+    margin-bottom: 1;
+}
+
+TabView Tab {
+    color: $text-muted;
+
+    &.-active {
+        color: $accent;
+        text-style: bold;
+    }
+}
+
+TabView Tabs:focus Tab.-active {
+    color: $block-cursor-foreground;
+    background: $block-cursor-background;
+    text-style: $block-cursor-text-style;
+}
+
+TabView Underline > .underline--bar {
+    color: $accent;
+    background: $border-blurred;
+}
+
+TabView:nocolor Tab.-active {
+    text-style: bold underline;
+}
+
+TabView TabPane {
+    height: auto;
+    padding: 1 0 0 0;
+}
+
+/* ---------------------------------------------------------------- buttons and dialog */
+
+ActionButton {
+    width: auto;
+    min-width: 0;
+    height: 1;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: $accent;
+    text-style: bold;
+
+    &.-error {
+        color: $danger;
+        background: transparent;
+    }
+
+    &.-primary {
+        color: $accent;
+        background: transparent;
+    }
+
+    &:hover {
+        background: $surface;
+    }
+
+    &:focus, &.-error:focus, &.-primary:focus {
+        color: $block-cursor-foreground;
+        background: $block-cursor-background;
+        text-style: $block-cursor-text-style;
+        background-tint: $background 0%;
+    }
+}
+
+ConfirmDialog {
+    align: center middle;
+    background: $background 60%;
+
+    &:ansi {
+        background: transparent;
+    }
+}
+
+.dialog {
+    width: 52;
+    max-width: 100%;
+    height: auto;
+    border: solid $accent;
+    background: $surface;
+    padding: 1 2;
+}
+
+.dialog-title {
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+.dialog-message {
+    margin-bottom: 1;
+}
+
+.dialog-buttons {
+    height: auto;
+    align-horizontal: right;
+
+    & > ActionButton {
+        margin-left: 2;
+    }
+}
+
+/* ---------------------------------------------------------------- progress bar and spinner */
+
+ProgressBar {
+    width: 1fr;
+    height: 1;
+}
+
+ProgressBar > .progress--full {
+    color: $accent;
+}
+
+ProgressBar > .progress--empty {
+    color: $text-muted;
+}
+
+ProgressBar > .progress--label {
+    color: $text;
+}
+
+Spinner {
+    width: auto;
+    height: 1;
+}
+
+Spinner > .spinner--frame {
+    color: $accent;
+    text-style: bold;
+}
+
+/* ---------------------------------------------------------------- notification */
+
+Toast {
+    background: $surface;
+    color: $text;
+    border-left: outer $accent;
+
+    &.-warning {
+        border-left: outer $warning;
+    }
+
+    &.-error {
+        border-left: outer $danger;
+    }
+}
+
+Toast > .toast--title {
+    text-style: bold;
+}
+
+/* ---------------------------------------------------------------- ASCII: boxes with + - | */
+
+App.-ascii {
+    SelectList, Table, TextField {
+        border: ascii $border-blurred;
+
+        &:focus {
+            border: ascii $border;
+        }
+    }
+
+    Dropdown > DropdownList, .dialog {
+        border: ascii $border;
+    }
+
+    TabView Underline {
+        display: none;
+    }
+
+    TabView Tabs {
+        height: 1;
+    }
+
+    TabView Tab.-active {
+        text-style: bold underline;
+    }
+
+    Toast {
+        border-left: ascii $accent;
+
+        &.-warning {
+            border-left: ascii $warning;
+        }
+
+        &.-error {
+            border-left: ascii $danger;
+        }
+    }
+}

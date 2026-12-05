@@ -1,0 +1,16 @@
+<!-- Empty state: what a page or a list shows while it has nothing yet. An icon in a soft disc, a title, a text and
+     optional actions (Actions), centred. Avalonia has none of its own. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Bodyshell.Controls.EmptyState"
+             x:Name="Root">
+  <StackPanel Spacing="8" HorizontalAlignment="Center" MaxWidth="360" Margin="0,8">
+    <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center" Margin="0,0,0,4"
+            Background="{DynamicResource SurfaceAltBrush}">
+      <PathIcon Width="24" Height="24" Foreground="{DynamicResource TextSecondaryBrush}" Data="{Binding #Root.Icon}" />
+    </Border>
+    <TextBlock Classes="h2" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding #Root.Title}" />
+    <TextBlock Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding #Root.Text}" />
+    <ContentPresenter HorizontalAlignment="Center" Margin="0,6,0,0" Content="{Binding #Root.Actions}" />
+  </StackPanel>
+</UserControl>

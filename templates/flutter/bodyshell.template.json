@@ -1,0 +1,460 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "flutter",
+  "title": "Flutter 3.41 + Material 3",
+  "description": "A Flutter app for Windows, macOS, Linux and the web, with Material 3: a navigation pane that folds, light or dark theme, an accent colour the whole colour scheme is drawn from, settings kept between launches, English and French.",
+  "facets": {
+    "platforms": ["web", "windows", "macos", "linux"],
+    "languages": ["Dart"],
+    "rendering": ["native", "browser"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "One Dart code base for Windows, macOS, Linux and the web, drawn by Flutter's own engine.",
+      "Material 3 components in a colour scheme drawn from one accent colour, with widget tests that drive them by mouse and by keyboard.",
+      "No plugin: nothing to link on Windows, and no Developer Mode needed to build."
+    ],
+    "cons": [
+      "Not built in CI yet, and its macOS and Linux folders were never built.",
+      "No contract of its colours (tokens.json): Material computes them from the accent while the app runs, so a test of the project checks their contrast, not verify.",
+      "The title bar is the system's."
+    ]
+  },
+  "requirements": [
+    "Flutter 3.41.6 or newer, which brings Dart 3.11.4",
+    "On Windows, Visual Studio 2022 or its Build Tools with the \"Desktop development with C++\" workload",
+    "On Linux, clang, CMake, Ninja, pkg-config and the GTK 3 development files (not tried)",
+    "On macOS, Xcode (not tried)"
+  ],
+  "modules": {
+    "core": {
+      "title": "Window and appearance",
+      "description": "Navigation pane that folds to its icons, Home, Appearance and About pages, light, dark or system theme, accent colour, settings kept between launches, English and French translations.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page: the 24 base components of a windowed app (docs/gui-components.md), Material's widgets in the theme of the template, and the ones the template writes where Material has none (confirm dialog, toast, alert, empty state, tooltip on focus, table with a fixed header, keyboard selection). Handy while building; remove it before shipping, then add back the components you keep.",
+      "files": [
+        "lib/pages/components_page.dart",
+        "lib/widgets/confirm_dialog.dart",
+        "lib/widgets/empty_state.dart",
+        "lib/widgets/focus_tooltip.dart",
+        "lib/widgets/inline_alert.dart",
+        "lib/widgets/keyboard_selection.dart",
+        "lib/widgets/scrolling_table.dart",
+        "lib/widgets/toast.dart",
+        "test/components_page_test.dart",
+        "test/confirm_dialog_test.dart",
+        "test/empty_state_test.dart",
+        "test/focus_tooltip_test.dart",
+        "test/inline_alert_test.dart",
+        "test/keyboard_selection_test.dart",
+        "test/scrolling_table_test.dart",
+        "test/toast_test.dart"
+      ],
+      "jsonKeys": {
+        "lib/l10n/*.arb": [
+          "navComponents",
+          "galleryLead",
+          "galleryButtons",
+          "galleryFilled",
+          "galleryTonal",
+          "galleryOutlined",
+          "galleryText",
+          "galleryElevated",
+          "galleryDisabled",
+          "galleryFavourite",
+          "galleryMore",
+          "galleryMenuRename",
+          "galleryMenuDuplicate",
+          "galleryNoAction",
+          "galleryLastAction",
+          "galleryChoices",
+          "galleryCheck",
+          "gallerySwitch",
+          "gallerySync",
+          "gallerySyncAlways",
+          "gallerySyncWifi",
+          "gallerySyncNever",
+          "galleryDensity",
+          "galleryDensityCompact",
+          "galleryDensityComfortable",
+          "galleryDensitySpacious",
+          "galleryKinds",
+          "galleryKindPhotos",
+          "galleryKindVideos",
+          "galleryKindDocuments",
+          "galleryVolume",
+          "galleryFields",
+          "galleryName",
+          "galleryNameHint",
+          "galleryPassword",
+          "galleryPasswordShow",
+          "galleryPasswordHide",
+          "galleryPriority",
+          "galleryPriorityLow",
+          "galleryPriorityNormal",
+          "galleryPriorityHigh",
+          "galleryDatePick",
+          "galleryDateNone",
+          "galleryStatus",
+          "galleryProgress",
+          "galleryProgressStart",
+          "galleryStatusSaved",
+          "galleryStatusSavedText",
+          "galleryStatusDisk",
+          "galleryStatusDiskText",
+          "galleryStatusFailed",
+          "galleryStatusFailedText",
+          "galleryList",
+          "galleryListInbox",
+          "galleryListDrafts",
+          "galleryListSent",
+          "galleryListArchive",
+          "galleryDialog",
+          "galleryDialogOpen",
+          "galleryDialogTitle",
+          "galleryDialogText",
+          "galleryDialogConfirm",
+          "galleryDialogDeleted",
+          "galleryDialogKept",
+          "galleryDanger",
+          "galleryAdd",
+          "galleryMenuPin",
+          "galleryMenuMove",
+          "galleryTooltipButton",
+          "galleryTooltipText",
+          "galleryNameHelp",
+          "galleryEmail",
+          "galleryEmailError",
+          "galleryProjectId",
+          "galleryNotes",
+          "galleryNotesHint",
+          "galleryNotesHelp",
+          "galleryNotesTooLong",
+          "galleryCheckAll",
+          "galleryCheckNews",
+          "galleryCheckTips",
+          "galleryTabs",
+          "galleryTabOverview",
+          "galleryTabOverviewText",
+          "galleryTabActivity",
+          "galleryTabActivityText",
+          "galleryTabSettings",
+          "galleryTabSettingsText",
+          "galleryListHint",
+          "galleryListOpened",
+          "galleryTable",
+          "galleryTableName",
+          "galleryTableKind",
+          "galleryTableSize",
+          "galleryTableImage",
+          "galleryTableDocument",
+          "galleryTableVideo",
+          "galleryRenameOpen",
+          "galleryRenameTitle",
+          "galleryProjectNow",
+          "galleryPreparing",
+          "galleryRefresh",
+          "galleryRefreshing",
+          "galleryRefreshed",
+          "galleryMessages",
+          "galleryToasts",
+          "galleryAlerts",
+          "galleryBadges",
+          "galleryLookNeutral",
+          "galleryLookAccent",
+          "galleryLookInfo",
+          "galleryLookSuccess",
+          "galleryLookWarning",
+          "galleryLookError",
+          "galleryLookDanger",
+          "galleryToastInfo",
+          "galleryRetry",
+          "galleryAlertInfo",
+          "galleryAlertInfoText",
+          "galleryEmpty",
+          "galleryEmptyTitle",
+          "galleryEmptyText",
+          "galleryEmptyAction",
+          "galleryLayout",
+          "galleryCardTitle",
+          "galleryCardText",
+          "galleryCardOpen",
+          "galleryCardLater",
+          "galleryAdvanced",
+          "galleryAdvancedText",
+          "gallerySeparatorFiles",
+          "gallerySeparatorShared",
+          "gallerySeparatorTrash"
+        ],
+        "lib/l10n/app_en.arb": [
+          "@galleryLastAction",
+          "@galleryListOpened",
+          "@galleryProjectNow"
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window, its navigation and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "com.example.bodyshell",
+        "replace": "{id}"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{snake}"
+      }
+    ],
+    "include": [
+      "pubspec.yaml",
+      "lib/**",
+      "test/**",
+      "web/**",
+      "windows/**",
+      "linux/**",
+      "macos/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "exclude": [
+    "build",
+    ".dart_tool",
+    ".idea",
+    "*.iml",
+    ".flutter-plugins-dependencies",
+    "coverage",
+    "**/ephemeral",
+    "**/Pods",
+    "**/xcuserdata",
+    "lib/l10n/app_localizations*.dart"
+  ],
+  "install": {
+    "command": "flutter pub get"
+  },
+  "next": [
+    "flutter run"
+  ],
+  "verify": [
+    "flutter gen-l10n",
+    "flutter analyze",
+    "flutter test"
+  ],
+  "components": {
+    "examples": [
+      "lib/pages/components_page.dart"
+    ],
+    "items": {
+      "button": {
+        "description": "Material's FilledButton (primary), FilledButton.tonal (secondary), TextButton (quiet), a FilledButton in the error colours (danger), OutlinedButton and ElevatedButton, with an icon (FilledButton.icon) or alone (IconButton, named by its tooltip); Enter and Space press it.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "text-field": {
+        "description": "Material's TextField with its label, a placeholder (hintText), a hint (helperText), an error (errorText) and a disabled state, outlined by the theme's inputDecorationTheme.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "textarea": {
+        "description": "Material's TextField on several lines (minLines, maxLines): it grows with its text up to six lines, then scrolls; same label, hint, error and counter as the text field.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "checkbox": {
+        "description": "Material's CheckboxListTile, on, off or mixed (tristate) for a box that stands for others; the label toggles it, Space too.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "switch": {
+        "description": "Material's SwitchListTile, applied at once; the label toggles it, Space too, and assistive technology hears whether it is on.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "radio-group": {
+        "description": "Flutter's RadioGroup with Material's RadioListTile: one tab stop for the group, the arrows move the choice.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "select": {
+        "description": "Material's DropdownMenu in select-only mode: Enter, Space or Alt+Down open it, the arrows move, Enter chooses, Escape closes it and keeps the value.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "slider": {
+        "description": "Material's Slider with a step and its value shown; the arrows move it, and the gallery adds Page Up, Page Down, Home and End.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "tabs": {
+        "description": "Material's TabBar under KeyboardSelection: one tab stop for the row, the arrows, Home and End go from tab to tab, the selected tab is marked.",
+        "files": [
+          "lib/widgets/keyboard_selection.dart",
+          "test/keyboard_selection_test.dart"
+        ]
+      },
+      "list": {
+        "description": "Material's ListTile under KeyboardSelection: one tab stop, the arrows, Home, End and the first letters select, Enter or a double click opens, the selection in the theme's colours.",
+        "files": [
+          "lib/widgets/keyboard_selection.dart",
+          "test/keyboard_selection_test.dart"
+        ]
+      },
+      "table": {
+        "description": "ScrollingTable, built on Material's DataTable: the header stays while the rows scroll, a click on a header sorts by its column, a click or the arrows select a row.",
+        "files": [
+          "lib/widgets/scrolling_table.dart",
+          "lib/widgets/keyboard_selection.dart",
+          "test/scrolling_table_test.dart",
+          "test/keyboard_selection_test.dart"
+        ]
+      },
+      "dialog": {
+        "description": "Material's AlertDialog opened by showDialog: a title, content and actions; the focus stays inside, Escape closes it and the focus goes back to what opened it.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "confirm-dialog": {
+        "title": "Confirm dialog",
+        "description": "showConfirmDialog, Material's AlertDialog that asks before an action: the focus on Cancel, the destructive answer in the error colour, Escape as Cancel.",
+        "files": [
+          "lib/widgets/confirm_dialog.dart",
+          "test/confirm_dialog_test.dart"
+        ]
+      },
+      "dropdown-menu": {
+        "description": "Material's PopupMenuButton: items with their shortcuts, a separator (PopupMenuDivider), a checked item (CheckedPopupMenuItem) and a disabled item; the arrows move, Enter chooses, Escape closes it and gives the focus back.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "tooltip": {
+        "description": "FocusTooltip, Material's Tooltip made to show on keyboard focus as on hover, after a short delay, and to hide with Escape.",
+        "files": [
+          "lib/widgets/focus_tooltip.dart",
+          "test/focus_tooltip_test.dart"
+        ]
+      },
+      "progress-bar": {
+        "description": "Material's LinearProgressIndicator with its value in words, or without a value while the total is unknown.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "spinner": {
+        "description": "Material's CircularProgressIndicator with a label for assistive technology, shown while a task runs; it holds still where the system asks for reduced motion.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "toast": {
+        "description": "showToast, Material's SnackBar with an icon for its kind (info, success, warning, error) and an optional action: it goes away by itself, stays while the pointer is on it, never takes the focus and is announced.",
+        "files": [
+          "lib/widgets/toast.dart",
+          "test/toast_test.dart"
+        ]
+      },
+      "alert": {
+        "description": "InlineAlert, a message inside the page: info, success, warning or error, each with its icon and colour, a title, a text and an optional action.",
+        "files": [
+          "lib/widgets/inline_alert.dart",
+          "test/inline_alert_test.dart"
+        ]
+      },
+      "badge": {
+        "description": "Material's Badge, as a count on an icon or a small label, in neutral, accent, success, warning and danger looks.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "empty-state": {
+        "description": "EmptyState, what a page shows while it has nothing yet: an icon, a title, a text and an optional action.",
+        "files": [
+          "lib/widgets/empty_state.dart",
+          "test/empty_state_test.dart"
+        ]
+      },
+      "card": {
+        "description": "Material's Card in the theme's surface colour (cardTheme), holding a title, content and actions.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "separator": {
+        "description": "Material's Divider and VerticalDivider, a line between groups, horizontal or vertical.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      },
+      "collapsible": {
+        "description": "Material's ExpansionTile: a click, Enter or Space opens and closes it, and assistive technology hears whether it is open.",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ]
+      }
+    }
+  }
+}

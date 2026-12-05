@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen, page d'accueil</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1d1d22; --muted: #6b6b76; --card: #ffffff; --bg: #f6f5fb; --line: #e6e4ef; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ececf1; --muted: #a0a0ab; --card: #1f1f26; --bg: #16161b; --line: #2c2c35; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 40px 40px 72px; color: #fff; background: linear-gradient(135deg, #6d5efc, #c04bd8 60%, #ff8a5b); }
+  header img { width: 44px; height: 44px; display: block; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 18px 0 8px; letter-spacing: -0.01em; }
+  header p { margin: 0; max-width: 560px; opacity: 0.9; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; padding: 0 40px; margin-top: -40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 8px 28px rgba(20, 10, 60, 0.10); }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0 0 12px; color: var(--muted); }
+  button { font: inherit; border: 0; border-radius: 9px; padding: 8px 14px; color: #fff; background: #6d5efc; cursor: pointer; }
+  button:hover { background: #5b4bf0; }
+  input { font: inherit; width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  main { padding: 28px 40px 48px; max-width: 760px; }
+  .muted { color: var(--muted); }
+  code { font: 13px Consolas, monospace; padding: 1px 5px; border-radius: 5px; background: var(--line); }
+  a { color: #6d5efc; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.svg" alt="Logo Lumen">
+  <h1>Bienvenue chez Lumen</h1>
+  <p>Une page écrite par un agent, affichée par la vue web du système, à côté de sa source. Contenu de démonstration.</p>
+</header>
+<section class="grid">
+  <div class="card"><h3>Grille CSS</h3><p>Ces cartes se rangent d'elles-mêmes selon la largeur de l'aperçu.</p></div>
+  <div class="card"><h3>JavaScript</h3><p>Compteur : <b id="count">0</b></p><button id="plus">Ajouter 1</button></div>
+  <div class="card"><h3>Clavier</h3><p id="hello">Tapez votre prénom.</p><input id="first-name" placeholder="Votre prénom"></div>
+  <div class="card"><h3>Vers l'application</h3><p>Le message s'affiche dans l'en-tête de l'artéfact.</p><button id="send">Envoyer un message</button></div>
+</section>
+<main>
+  <h2>Pièce jointe et liens</h2>
+  <p>Le logo en haut de la page vient du dossier <code>assets/</code> de l'artéfact, par un chemin relatif.</p>
+  <p><a href="https://example.com/">Un lien vers l'extérieur</a> s'ouvre dans votre navigateur, pas dans l'aperçu.</p>
+  <p class="muted">Heure de la page : <span id="clock"></span></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let n = 0;
+  $("plus").onclick = () => { $("count").textContent = ++n; };
+  $("first-name").oninput = (e) => { $("hello").textContent = e.target.value ? `Bonjour ${e.target.value} !` : "Tapez votre prénom."; };
+  $("send").onclick = () => window.ipc.postMessage(`Bonjour depuis la page (compteur à ${n})`);
+  const tick = () => { $("clock").textContent = new Date().toLocaleTimeString("fr-FR"); };
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

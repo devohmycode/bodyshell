@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/base-components.schema.json",
+  "title": "create-bodyshell check: the base components of a windowed template",
+  "description": "base-components.json: the components every windowed template offers under the same names (docs/gui-components.md). \"check\" wants each one declared, by its name or an alias, and shown in the gallery. They are data, so that the list changes without a change of code.",
+  "type": "object",
+  "required": ["missing", "components"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "description": { "type": "string" },
+    "missing": {
+      "enum": ["note", "error"],
+      "description": "What \"check\" makes of a base component a windowed template lacks: a note (\"!\"), or an error (\"✗\") that fails the check."
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "group"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The common name: a component's name, or an alias in components.items.<name>.aliases." },
+          "group": { "type": "string", "minLength": 1, "description": "The part of docs/gui-components.md that describes it." }
+        }
+      }
+    }
+  }
+}

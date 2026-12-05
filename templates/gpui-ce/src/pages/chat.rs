@@ -1,0 +1,445 @@
+//! AI agents > Conversation: a session with a coding agent, as Zeron lays it out (the transcript at reading width,
+//! the composer docked at the foot and floating over it, both on glass) with what Zed's agent panel adds (the files
+//! changed, to accept or reject; feedback under a reply).
+//!
+//! The composer reads mentions as they are typed: `@` a file or a folder, `/` a command, `$` a skill; ↑ ↓ move in the
+//! list, Enter or Tab take a row, Escape puts it away. Enter sends, Shift+Enter goes to the next line. Sent messages
+//! get a demonstration reply: plug your agent in `AiDemo::send` (`src/pages/agents.rs`).
+
+use gpui_kit::assets::IconName as L;
+use gpui_kit::component::input::Textarea;
+use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::component::{Icon, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::*;
+
+use crate::ai::chat::{self, Delegated, Review, ToolRow};
+use crate::ai::composer;
+use crate::ai::look::{self, Status};
+use crate::ai::markdown;
+use crate::ai::provider;
+use crate::ai::usage;
+use crate::app::{Page, Shell, act};
+use crate::controls::{ContextMenuExt as _, MenuItem};
+use crate::theme::{self, Glass, Palette};
+use crate::i18n::{self, tr, tr_key, tr_with};
+
+const ASK: &str = tr_key("Move the payments module to API v2 and add integration tests. Run /review at the end.");
+
+const THOUGHT: &str = tr_key("The current client calls API v1 in three places. I'll start by reading the client and the webhooks, then run the tests to see what breaks before touching the code. The integration tests can go to a sub-agent in parallel.");
+
+const REPLY: &str = tr_key("The migration is done and the tests pass.\n\n- `PaymentsClient` now calls API **v2** (amounts in cents, key as a *bearer*).\n- The webhooks check the `v2` signature and refuse the old ones.\n- A sub-agent is writing the integration tests; the code review will follow.\n\nThe branch still has to be pushed: I'm waiting for your go.");
+
+const OUTPUT: [&str; 12] = [
+    "   Compiling payments v0.4.0 (/bodyshell/payments)",
+    "    Finished `test` profile [unoptimized] target(s) in 4.21s",
+    "     Running unittests src/lib.rs",
+    "running 14 tests",
+    "test client::charges_in_cents ... ok",
+    "test client::refuses_v1_keys ... FAILED",
+    "test webhook::verifies_v2_signature ... ok",
+    "test webhook::rejects_replay ... ok",
+    "failures:",
+    "    client::refuses_v1_keys: expected 401, got 200",
+    "test result: FAILED. 13 passed; 1 failed",
+    "error: test failed, to rerun pass `-p payments --lib`",
+];
+
+const TODOS: [(&str, bool); 7] = [
+    (tr_key("Read the client and the webhooks"), true),
+    (tr_key("Run the existing tests"), true),
+    (tr_key("Move the client to API v2"), true),
+    (tr_key("Write the integration tests"), false),
+    (tr_key("Update the webhooks"), false),
+    (tr_key("Review the changes (/review)"), false),
+    (tr_key("Push the branch"), false),
+];
+
+const ACCESS: [(&str, L); 3] = [(tr_key("Ask"), L::Hand), (tr_key("Plan"), L::ListTodo), (tr_key("Act alone"), L::Zap)];
+
+/// The height under the transcript kept for the composer's footer (its chips and the context ring).
+const FOOT: f32 = 44.;
+
+pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
+    let colored = provider::colored(cx);
+    let transcript = transcript(shell, p, colored, cx);
+    let dock = composer_dock(shell, p, colored, window, cx);
+    div()
+        .relative()
+        .size_full()
+        .child(
+            // the transcript stops above the composer's footer and fades out at both ends, under the header and
+            // under the composer that float over it
+            div().id("chat-scroll").absolute().top_0().left_0().right_0().bottom(px(FOOT)).overflow_y_scroll().overflow_fade_y(px(20.)).child(
+                div()
+                    .w_full()
+                    .flex()
+                    .justify_center()
+                    .px_6()
+                    .pt(px(68.))
+                    // (room under the last message for the composer floating over it)
+                    .pb(px(200.))
+                    .child(v_flex().w_full().max_w(px(chat::MEASURE)).gap_4().children(transcript)),
+            ),
+        )
+        .child(header(shell, p, colored, cx))
+        .child(dock)
+        .into_any_element()
+}
+
+/// The session's header, glass over the transcript that scrolls under it: the agent, the session's name, its state,
+/// its branch, its sub-agents.
+fn header(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
+    let pr = provider::find("claudecode");
+    let working = shell.ai.sent.iter().any(|(_, at)| at.elapsed().as_secs() < 4);
+    theme::glass(h_flex(), p, Glass::Island)
+        .absolute()
+        .top(px(8.))
+        .left(px(8.))
+        .right(px(8.))
+        .h(px(44.))
+        .px_3()
+        .gap_3()
+        .items_center()
+        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
+        .text_color(p.text)
+        .child(provider::tile(p, pr, 26., colored))
+        .child(v_flex().min_w_0().child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("Migrate the payments module"))).child(look::meta(p, tr("bodyshell · migration-api · 12 min ago"))))
+        .child(div().flex_1())
+        .child(look::status_pill("session-state", p, if working { Status::Working } else { Status::Approval }))
+        .child(provider::chip(p, provider::find("codex"), Some(tr("2 sub-agents")), colored))
+        .child(crate::controls::bar_button("to-artifacts", p, L::PanelRightOpen, tr("Open the artifacts"), act(cx, |this, cx| this.go(Page::Artifacts, cx))))
+        .into_any_element()
+}
+
+fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> Vec<AnyElement> {
+    let ai = &shell.ai;
+    let pr = provider::find("claudecode");
+    let rows = [
+        ToolRow { icon: L::FileText, verb: tr("Read"), target: "src/payments/client.rs", status: Status::Done, note: tr("214 lines") },
+        ToolRow { icon: L::Search, verb: tr("Searched"), target: tr("\"charge(\" in src/"), status: Status::Done, note: tr("12 results") },
+        ToolRow { icon: L::Terminal, verb: tr("Ran"), target: "cargo test -p payments", status: Status::Failed, note: tr("1 test fails") },
+        ToolRow { icon: L::SquarePen, verb: tr("Edited"), target: "src/payments/client.rs", status: Status::Done, note: "+38 −12" },
+        ToolRow { icon: L::SquarePen, verb: tr("Edited"), target: "src/payments/webhook.rs", status: Status::Done, note: "+16 −0" },
+        ToolRow { icon: L::Terminal, verb: tr("Ran"), target: "cargo test -p payments", status: Status::Done, note: tr("14 passed · 4.2 s") },
+    ];
+    let output = chat::output(p, "cargo test -p payments", &OUTPUT, ai.output_open, Some(101), Box::new(act(cx, |this, _| this.ai.output_open = !this.ai.output_open)));
+    let delegated = [
+        Delegated { provider: "codex", title: tr("Write the integration tests"), status: Status::Working, note: tr("tests/payments.rs · 3 of 8") },
+        Delegated { provider: "gemini", title: tr("Read the API v2 docs"), status: Status::Done, note: tr("“Amounts are in cents; v1 keys are refused.”") },
+    ];
+    let mut out = vec![
+        copyable("ask", chat::user_bubble(p, tr(ASK), &["src/payments/", "docs/api.md"]), tr(ASK)),
+        chat::thought(p, ai.thought_open, 8, tr(THOUGHT), Box::new(act(cx, |this, _| this.ai.thought_open = !this.ai.thought_open))),
+        chat::activity(p, ai.activity_open, tr("Read 2 files · ran 2 commands · edited 2 files"), &rows, Some((2, output)), Box::new(act(cx, |this, _| this.ai.activity_open = !this.ai.activity_open))),
+        copyable("answer", markdown::render(p, tr(REPLY)).into_any_element(), tr(REPLY)),
+        chat::delegation(p, &delegated, colored, |_, _, _| {}),
+        chat::changes(
+            p,
+            &[("src/payments/client.rs", 38, 12), ("src/payments/webhook.rs", 16, 0)],
+            ai.review,
+            Box::new(act(cx, |this, _| this.ai.review = Review::Accepted)),
+            Box::new(act(cx, |this, _| this.ai.review = Review::Rejected)),
+        ),
+        chat::approval(p, pr, "git push origin migration-api", tr("Pushing the branch publishes it to the shared repository: the agent asks first."), ai.leave, colored, {
+            let shell = cx.entity().downgrade();
+            move |leave, _, cx| {
+                let _ = shell.update(cx, |this, cx| {
+                    this.ai.leave = leave;
+                    cx.notify();
+                });
+            }
+        }),
+        chat::artifact_card(p, tr("Migration plan"), tr("Document"), 3, act(cx, |this, cx| this.go(Page::Artifacts, cx))),
+        chat::reply_actions(p, ai.liked, {
+            let shell = cx.entity().downgrade();
+            move |up, _, cx| {
+                let _ = shell.update(cx, |this, cx| {
+                    this.ai.liked = if this.ai.liked == Some(up) { None } else { Some(up) };
+                    cx.notify();
+                });
+            }
+        }),
+    ];
+    for (i, (text, at)) in ai.sent.iter().enumerate() {
+        let mentions: Vec<&str> = text.split_whitespace().filter_map(|w| w.strip_prefix('@')).collect();
+        let words: String = text.split_whitespace().filter(|w| !w.starts_with('@')).collect::<Vec<_>>().join(" ");
+        out.push(copyable(("sent", i), chat::user_bubble(p, if words.is_empty() { text } else { &words }, &mentions), text));
+        let secs = at.elapsed().as_secs();
+        if secs < 4 {
+            out.push(chat::working(p, secs));
+        } else {
+            let reply = format!(
+                "{}{}",
+                if mentions.is_empty() { tr("Got it.").to_string() } else { tr_with("Got it, with {count} file(s) in context.", &[("count", &mentions.len())]) },
+                tr(" **Demonstration reply**: plug your agent into `AiDemo::send` (`src/pages/agents.rs`) for it to answer here.")
+            );
+            out.push(copyable(("reply", i), markdown::render(p, &reply).into_any_element(), &reply));
+        }
+    }
+    out
+}
+
+/// A message of the conversation, whose right click offers to copy its text.
+fn copyable(id: impl Into<ElementId>, message: AnyElement, text: &str) -> AnyElement {
+    let text = text.to_string();
+    div()
+        .id(id)
+        .child(message)
+        .context_menu(move |_, _| {
+            let text = text.clone();
+            vec![MenuItem::new(tr("Copy the message"), move |_, cx| cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))).icon(L::Copy)]
+        })
+        .into_any_element()
+}
+
+// ---------------------------------------------------------------- composer
+
+fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
+    let ai = &shell.ai;
+    // the deck: the plan, folded to its header
+    let done = TODOS.iter().filter(|t| t.1).count();
+    let current = TODOS.iter().find(|t| !t.1).map_or("", |t| tr(t.0));
+    let deck_open = ai.deck_open;
+    let deck = v_flex()
+        .w_full()
+        .child(
+            h_flex()
+                .id("deck-head")
+                .h(px(36.))
+                .px_4()
+                .gap_2()
+                .items_center()
+                .cursor_pointer()
+                .text_xs()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.ai.deck_open = !this.ai.deck_open;
+                    cx.notify();
+                }))
+                .child(Icon::new(L::ListTodo).size(px(14.)).text_color(p.text_secondary))
+                .child(div().font_weight(FontWeight::MEDIUM).child(tr_with("To do {done}/{total}", &[("done", &done), ("total", &TODOS.len())])))
+                .child(div().text_color(p.text_secondary).child(format!("· {current}")))
+                .child(div().flex_1())
+                .child(Icon::new(if deck_open { L::ChevronDown } else { L::ChevronUp }).size(px(14.)).text_color(p.text_tertiary)),
+        )
+        .when(deck_open, |d| {
+            d.child(v_flex().px_4().pb_2().gap(px(2.)).children(TODOS.iter().enumerate().map(|(i, (what, done))| {
+                let is_current = !done && TODOS.iter().position(|t| !t.1) == Some(i);
+                h_flex()
+                    .h(px(24.))
+                    .gap_2()
+                    .items_center()
+                    .text_xs()
+                    .child(if *done {
+                        Icon::new(L::CircleCheck).size(px(13.)).text_color(look::hue(p, look::Hue::Emerald)).into_any_element()
+                    } else if is_current {
+                        crate::controls::spinner(("todo-spin", i), p, 13., Status::Working.label())
+                    } else {
+                        Icon::new(L::Circle).size(px(13.)).text_color(p.text_tertiary).into_any_element()
+                    })
+                    .child(div().when(*done, |d| d.text_color(p.text_secondary).line_through()).child(tr(what)))
+            })))
+        });
+
+    // the pill: what is attached, the draft, then + at the left and the model and Send at the right
+    let attachments = h_flex().gap_1().flex_wrap().children(ai.attachments.iter().enumerate().map(|(i, name)| {
+        h_flex()
+            .h(px(24.))
+            .pl_2()
+            .pr_1()
+            .gap_1()
+            .items_center()
+            .rounded(px(6.))
+            .bg(p.secondary_bg)
+            .text_xs()
+            .child(Icon::new(L::Image).size(px(12.)).text_color(p.text_secondary))
+            .child(*name)
+            .child(
+                div()
+                    .id(("attachment-remove", i))
+                    .size(px(16.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(4.))
+                    .cursor_pointer()
+                    .hover(|s| s.opacity(0.7))
+                    .child(Icon::new(L::X).size(px(11.)).text_color(p.text_secondary))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if i < this.ai.attachments.len() {
+                            this.ai.attachments.remove(i);
+                        }
+                        cx.notify();
+                    })),
+            )
+    }));
+    let has_text = !ai.draft.read(cx).value().trim().is_empty();
+    let send = div()
+        .id("send")
+        .size(px(28.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .bg(if has_text { p.primary_bg } else { p.secondary_bg })
+        .cursor_pointer()
+        .tooltip(|w, cx| Tooltip::new(tr("Send (Enter)")).build(w, cx))
+        .child(Icon::new(L::ArrowUp).size(px(15.)).text_color(if has_text { p.primary_text } else { p.text_tertiary }))
+        .on_click(cx.listener(|this, _, window, cx| {
+            this.ai.send(window, cx);
+            cx.notify();
+        }));
+    let round = |id: &'static str, icon: L, tip: &'static str| {
+        let hover = p.hover;
+        div()
+            .id(id)
+            .size(px(28.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .cursor_pointer()
+            .hover(move |s| s.bg(hover))
+            .tooltip(move |w, cx| Tooltip::new(tip).build(w, cx))
+            .child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary))
+    };
+    let attach = round("attach", L::Paperclip, tr("Attach a file")).on_click(cx.listener(|this, _, _, cx| {
+        this.ai.attachments.push("schema-api.png");
+        cx.notify();
+    }));
+    let model_chip = composer::model_chip(p, ai.model, ai.effort, colored, ai.picker_open, act(cx, |this, _| {
+        this.ai.picker_open = !this.ai.picker_open;
+        this.ai.mention = None;
+    }));
+    let pill = v_flex()
+        .relative()
+        .w_full()
+        .px_3()
+        .pt_3()
+        .pb_2()
+        .gap_2()
+        // (first, so that it lies behind the draft and the buttons)
+        .when(crate::settings::get(cx).prompt_frost, |d| d.child(crate::ai::frost::layer(p.dark)))
+        .when(!ai.attachments.is_empty(), |d| d.child(attachments))
+        .child(div().w_full().text_sm().child(Textarea::new(&ai.draft).appearance(false).context_menu(crate::field_menu!(ai.draft))))
+        .child(h_flex().w_full().gap_1().items_center().child(attach).child(div().flex_1()).child(model_chip).child(round("mic", L::Mic, tr("Dictate"))).child(send));
+
+    // the frame holds the deck and the pill as one surface of glass, a rule between them
+    let frame = theme::glass(v_flex(), p, Glass::Island)
+        .w_full()
+        .rounded(px(22.))
+        .overflow_hidden()
+        .text_color(p.text)
+        .child(deck)
+        .child(look::rule(p))
+        .child(pill);
+
+    // the footer under it: the access mode, where it works, and the context ring
+    let (mode, mode_icon) = ACCESS[ai.access % ACCESS.len()];
+    let footer = h_flex()
+        .w_full()
+        .px_2()
+        .pt_1()
+        .gap_1()
+        .items_center()
+        .child(composer::footer_chip("access", p, mode_icon, tr(mode), ai.access == 1, act(cx, |this, _| this.ai.access = (this.ai.access + 1) % ACCESS.len())))
+        .child(composer::footer_chip("folder", p, L::Folder, "bodyshell", false, |_, _| {}))
+        .child(composer::footer_chip("branch", p, L::GitBranch, "migration-api", false, |_, _| {}))
+        .child(div().flex_1())
+        .child(
+            h_flex()
+                .id("context")
+                .gap_2()
+                .items_center()
+                .text_xs()
+                .text_color(p.text_secondary)
+                .tooltip(|w, cx| Tooltip::new(tr("Context: 124k of 200k tokens. /compact summarizes it.")).build(w, cx))
+                .child(i18n::percent(62))
+                .child(usage::context_ring(p, 0.62, 16.)),
+        );
+
+    // what floats over the composer: the mention list or the model picker
+    let rows = ai.mention_rows();
+    let popover: Option<AnyElement> = if let Some(m) = &ai.mention {
+        let trigger = m.trigger;
+        Some(composer::mention_panel(p, trigger, &rows, ai.mention_lit.min(rows.len().saturating_sub(1)), {
+            let shell = cx.entity().downgrade();
+            move |i, window, cx| {
+                let _ = shell.update(cx, |this, cx| {
+                    this.ai.pick_mention(i, window, cx);
+                    cx.notify();
+                });
+            }
+        }))
+    } else if ai.picker_open {
+        let shell = cx.entity().downgrade();
+        let shell2 = shell.clone();
+        Some(composer::model_picker(
+            p,
+            ai.model,
+            ai.effort,
+            colored,
+            move |i, _, cx| {
+                let _ = shell.update(cx, |this, cx| {
+                    this.ai.model = i;
+                    cx.notify();
+                });
+            },
+            move |i, _, cx| {
+                let _ = shell2.update(cx, |this, cx| {
+                    this.ai.effort = i;
+                    cx.notify();
+                });
+            },
+        ))
+    } else {
+        None
+    };
+    let row_count = rows.len();
+
+    div()
+        .absolute()
+        .bottom(px(12.))
+        .left_0()
+        .right_0()
+        .px_6()
+        .flex()
+        .justify_center()
+        .child(
+            v_flex()
+                .relative()
+                .w_full()
+                .max_w(px(chat::MEASURE))
+                // the keys of the mention list and Enter to send, before the draft takes them
+                .capture_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
+                    let key = ev.keystroke.key.as_str();
+                    let shift = ev.keystroke.modifiers.shift;
+                    if this.ai.mention.is_some() && row_count > 0 {
+                        match key {
+                            "up" => this.ai.mention_lit = (this.ai.mention_lit + row_count - 1) % row_count,
+                            "down" => this.ai.mention_lit = (this.ai.mention_lit + 1) % row_count,
+                            "enter" | "tab" => this.ai.pick_mention(this.ai.mention_lit.min(row_count - 1), window, cx),
+                            "escape" => {
+                                this.ai.mention_closed = this.ai.mention.as_ref().map(|m| m.start);
+                                this.ai.mention = None;
+                            }
+                            _ => return,
+                        }
+                        cx.stop_propagation();
+                        cx.notify();
+                    } else if key == "escape" && this.ai.picker_open {
+                        this.ai.picker_open = false;
+                        cx.stop_propagation();
+                        cx.notify();
+                    } else if key == "enter" && !shift && this.ai.draft.read(cx).focus_handle(cx).is_focused(window) {
+                        this.ai.send(window, cx);
+                        cx.stop_propagation();
+                        cx.notify();
+                    }
+                }))
+                .children(popover.map(|panel| div().absolute().bottom(relative(1.)).left(px(8.)).pb_2().child(panel)))
+                .child(frame)
+                .child(footer),
+        )
+        .into_any_element()
+}

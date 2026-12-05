@@ -1,0 +1,78 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll area",
+  "description": "A box whose content scrolls past a height, with thin scrollbars drawn in the theme instead of the system's. With a `label`, the keyboard can reach it and scroll it with the arrow keys.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of ScrollArea: maxHeight?, label?, type?, class?, children?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/scroll-area.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "ScrollArea",
+          "props": [
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "required": false,
+              "description": "Any CSS length; past it, the content scrolls."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": "Names the area for a screen reader, and lets the keyboard reach it to scroll."
+            },
+            {
+              "name": "type",
+              "type": "'hover' | 'scroll' | 'always' | 'auto'",
+              "required": false,
+              "default": "'hover'",
+              "description": "When the scrollbars show: on hover, while scrolling, or always."
+            },
+            {
+              "name": "class",
+              "type": "string",
+              "required": false,
+              "description": "Added to the area's own class (a border, a radius)."
+            },
+            {
+              "name": "children",
+              "type": "Snippet",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryDisplay.svelte",
+        "line": 254,
+        "code": "<ScrollArea class=\"display__scroll\" maxHeight=\"150px\" label=\"Version history\">\n  <ul class=\"display__changes\">\n    {#each changes as change (change)}\n      <li>{change}</li>\n    {/each}\n  </ul>\n</ScrollArea>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/ScrollArea.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A box whose content scrolls past a height, with thin scrollbars drawn in the theme instead of the\n  // system's. With a `label`, the keyboard can reach it and scroll it with the arrow keys.\n  import './shared/bodyshell.css'\n  import { ScrollArea } from 'bits-ui'\n  import type { Snippet } from 'svelte'\n\n  interface Props {\n    /** Any CSS length; past it, the content scrolls. */\n    maxHeight?: string\n    /** Names the area for a screen reader, and lets the keyboard reach it to scroll. */\n    label?: string\n    /** When the scrollbars show: on hover, while scrolling, or always. */\n    type?: 'hover' | 'scroll' | 'always' | 'auto'\n    /** Added to the area's own class (a border, a radius). */\n    class?: string\n    children?: Snippet\n  }\n\n  let { maxHeight, label, type = 'hover', class: extra, children }: Props = $props()\n</script>\n\n<ScrollArea.Root class={extra ? `scroll ${extra}` : 'scroll'} {type}>\n  <ScrollArea.Viewport\n    class=\"scroll__viewport\"\n    style={maxHeight ? `max-height: ${maxHeight}` : undefined}\n    role={label ? 'region' : undefined}\n    aria-label={label}\n    tabindex={label ? 0 : undefined}\n  >\n    {@render children?.()}\n  </ScrollArea.Viewport>\n  <ScrollArea.Scrollbar class=\"scroll__bar\" orientation=\"vertical\">\n    <ScrollArea.Thumb class=\"scroll__thumb\" />\n  </ScrollArea.Scrollbar>\n  <ScrollArea.Scrollbar class=\"scroll__bar\" orientation=\"horizontal\">\n    <ScrollArea.Thumb class=\"scroll__thumb\" />\n  </ScrollArea.Scrollbar>\n  <ScrollArea.Corner />\n</ScrollArea.Root>\n\n<style>\n  /* Global: every part is drawn by a Bits UI component, outside this component's scope. */\n  :global(.scroll) {\n    position: relative;\n    overflow: hidden;\n  }\n\n  :global(.scroll .scroll__viewport) {\n    width: 100%;\n    height: 100%;\n    border-radius: inherit;\n  }\n\n  :global(.scroll .scroll__viewport:focus-visible) {\n    outline: 2px solid hsl(var(--bodyshell-accent) / 70%);\n    outline-offset: -2px;\n  }\n\n  :global(.scroll .scroll__bar) {\n    display: flex;\n    padding: 2px;\n    touch-action: none;\n    user-select: none;\n  }\n\n  :global(.scroll .scroll__bar[data-orientation=\"vertical\"]) {\n    width: 10px;\n  }\n\n  :global(.scroll .scroll__bar[data-orientation=\"horizontal\"]) {\n    height: 10px;\n    flex-direction: column;\n  }\n\n  :global(.scroll .scroll__thumb) {\n    position: relative;\n    flex: 1;\n    border-radius: 999px;\n    background: hsl(var(--bodyshell-fg) / 28%);\n  }\n\n  :global(.scroll .scroll__thumb:hover) {\n    background: hsl(var(--bodyshell-fg) / 42%);\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

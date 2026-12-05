@@ -1,0 +1,169 @@
+/* Pieces shared by the conversation, agent and usage components: a small
+   icon button, a text that shimmers while something is under way, a box for
+   code and logs, and a text for screen readers only. */
+.icon-btn {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: hsl(var(--muted));
+  transition: background 0.15s ease-out, color 0.15s ease-out;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: hsl(var(--fg) / 9%);
+  color: hsl(var(--fg));
+}
+
+.icon-btn[aria-pressed="true"] {
+  color: hsl(var(--fg));
+}
+
+.icon-btn--done {
+  color: hsl(var(--success));
+}
+
+.shimmer {
+  background: linear-gradient(100deg, hsl(var(--muted)) 35%, hsl(var(--fg)) 50%, hsl(var(--muted)) 65%);
+  background-clip: text;
+  background-size: 200% 100%;
+  color: transparent;
+  animation: agent-shimmer 1.8s linear infinite;
+}
+
+.code-box {
+  overflow: auto;
+  margin: 0;
+  background: hsl(var(--fg) / 5%);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.code-box:focus-visible {
+  outline: 2px solid hsl(var(--accent) / 70%);
+  outline-offset: -2px;
+}
+
+/* A state's colour as text: it leans toward the page's text, so that it
+   stays readable on a tint in both themes. */
+.tone-success {
+  color: color-mix(in srgb, hsl(var(--success)) 65%, hsl(var(--fg)));
+}
+
+.tone-warning {
+  color: color-mix(in srgb, hsl(var(--warning)) 65%, hsl(var(--fg)));
+}
+
+.tone-danger {
+  color: color-mix(in srgb, hsl(var(--danger)) 62%, hsl(var(--fg)));
+}
+
+/* A part that folds under a trigger (a Reka collapsible's content), and the
+   chevron that turns with it. */
+.fold {
+  overflow: hidden;
+}
+
+.fold[data-state="open"] {
+  animation: agent-fold-open 0.2s ease-out;
+}
+
+.fold[data-state="closed"] {
+  animation: agent-fold-close 0.2s ease-out;
+}
+
+.fold-chevron {
+  flex: 0 0 auto;
+  transition: transform 0.2s ease-out;
+}
+
+[data-state="open"] > .fold-chevron {
+  transform: rotate(180deg);
+}
+
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes agent-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes agent-fold-open {
+  from {
+    height: 0;
+  }
+
+  to {
+    height: var(--reka-collapsible-content-height);
+  }
+}
+
+@keyframes agent-fold-close {
+  from {
+    height: var(--reka-collapsible-content-height);
+  }
+
+  to {
+    height: 0;
+  }
+}
+
+@keyframes agent-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes agent-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    color: hsl(var(--muted));
+  }
+
+  .fold,
+  .fold-chevron {
+    animation: none !important;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .shimmer {
+    background: none;
+    color: CanvasText;
+  }
+}

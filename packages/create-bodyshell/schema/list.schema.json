@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/list.schema.json",
+  "title": "create-bodyshell list --json",
+  "description": "The templates, with their profiles and modules: every template, or the one --stack names.",
+  "type": "object",
+  "required": ["ok", "templates"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "templates": { "type": "array", "items": { "$ref": "#/$defs/template" } }
+  },
+  "$defs": {
+    "names": { "type": "array", "items": { "type": "string" } },
+    "facets": {
+      "type": "object",
+      "required": ["platforms", "languages", "rendering", "desktopShell", "maturity", "pros", "cons"],
+      "additionalProperties": false,
+      "properties": {
+        "platforms": { "type": "array", "items": { "enum": ["web", "windows", "macos", "linux"] }, "description": "Where the app runs: in a browser (web), or as a desktop app on these systems." },
+        "languages": { "$ref": "#/$defs/names", "description": "What its code is written in, the main language first." },
+        "rendering": {
+          "type": "array",
+          "items": { "enum": ["browser", "webview", "native", "terminal"] },
+          "description": "browser: a web page (Electron too); webview: the system's web view (Tauri, Dioxus); native: no web engine; terminal: text in a terminal's cells."
+        },
+        "desktopShell": { "enum": ["tauri", "electron", null], "description": "The shell that opens a web template as a desktop app, or null for a desktop app by itself." },
+        "maturity": { "enum": ["stable", "experimental"], "description": "experimental: something is still missing; prefer a stable template when two fit." },
+        "pros": { "$ref": "#/$defs/names", "description": "What speaks for it." },
+        "cons": { "$ref": "#/$defs/names", "description": "What speaks against it." }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": ["text", "when"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "when": { "type": ["string", "null"], "description": "The modules it applies to, as a condition (\"desktop\", \"gallery && agents\"); null for every project." }
+      }
+    },
+    "template": {
+      "type": "object",
+      "required": ["stack", "title", "description", "defaultProfile", "profiles", "modules", "requirements", "facets", "components", "registry", "releases"],
+      "additionalProperties": false,
+      "properties": {
+        "stack": { "type": "string", "description": "What --stack takes." },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "defaultProfile": { "type": "string" },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "title", "description", "modules"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "modules": { "$ref": "#/$defs/names", "description": "Every module the profile keeps: the required ones and those the others need included." }
+            }
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "description", "required", "requires"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "required": { "type": "boolean", "description": "Part of every project." },
+              "requires": { "$ref": "#/$defs/names", "description": "Modules it brings with it." }
+            }
+          }
+        },
+        "requirements": { "type": "array", "items": { "$ref": "#/$defs/condition" }, "description": "What the machine needs to build a project." },
+        "facets": {
+          "oneOf": [{ "$ref": "#/$defs/facets" }, { "type": "null" }],
+          "description": "What weighs in choosing this stack (the manifest's facets); null for a template that has none."
+        },
+        "components": { "type": "boolean", "description": "Whether components come one by one (\"list --stack <stack> --components\", \"add <component>\")." },
+        "registry": {
+          "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", null],
+          "description": "The registry that publishes the components for projects made otherwise (registry/<stack>), or null."
+        },
+        "releases": {
+          "type": ["array", "null"],
+          "items": { "type": "string" },
+          "description": "Released versions, newest first; null with --source, empty when nothing is released (the main branch is used)."
+        }
+      }
+    }
+  }
+}

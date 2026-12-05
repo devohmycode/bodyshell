@@ -1,0 +1,43 @@
+import { Spinner as StdSpinner } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+
+// Something is going on, for how long nobody knows: Slint's spinner in the accent colour, with an optional text
+// beside it. `label` names it for screen readers (the text does when there is one). It turns while `running`
+// holds and disappears when the task ends; where the system asks for less motion, it stands still.
+export component Spinner {
+    in property <bool> running: true;
+    in property <string> text;
+    in property <string> label;
+    in property <length> size: 20px;
+
+    visible: root.running;
+    min-height: Math.max(root.size, row.min-height);
+    min-width: row.min-width;
+    preferred-width: row.preferred-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-label: root.label != "" ? root.label : root.text;
+
+    row := HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        VerticalLayout {
+            alignment: center;
+            StdSpinner {
+                width: root.size;
+                height: root.size;
+                indeterminate: root.running && !Theme.reduced-motion;
+                // with less motion: a still arc, three quarters of a turn
+                progress: root.running && Theme.reduced-motion ? 0.75 : 0;
+                accessible-role: none;
+            }
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: Theme.c.text-secondary;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}

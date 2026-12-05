@@ -1,0 +1,702 @@
+# The French of every text of the interface, keyed by the English text written in the .slint files (see src/i18n.rs).
+# build.rs bundles it into the executable; the tests check that every text of the interface is here and that nothing
+# else is. The file is named after the package (Cargo.toml), as Slint looks it up.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A colour of your own: #RRGGBB, then Enter"
+msgstr "Une couleur à vous : #RRGGBB, puis Entrée"
+
+msgid "A desktop application template: window, theme and appearance settings."
+msgstr "Template d'application de bureau : fenêtre, thème et réglages d'apparence."
+
+msgid "A starting point for a desktop application in Rust with Slint: a window with its own title bar and a navigation pane, a Fluent palette in light and dark over the window's material, base components and appearance settings that are kept between runs."
+msgstr "Un point de départ pour une application de bureau en Rust avec Slint : une fenêtre avec sa propre barre de titre et un volet de navigation, une palette Fluent claire et sombre sur le matériau de la fenêtre, des composants de base et des réglages d'apparence conservés d'un lancement à l'autre."
+
+msgid "A value of Page in ui/state.slint, a row in ui/shell/nav-pane.slint, then its file in ui/pages/."
+msgstr "Une valeur de Page dans ui/state.slint, une ligne dans ui/shell/nav-pane.slint, puis son fichier dans ui/pages/."
+
+msgid "About"
+msgstr "À propos"
+
+msgid "Accent colour"
+msgstr "Couleur d'accentuation"
+
+msgid "Acrylic"
+msgstr "Acrylique"
+
+msgid "Add a page"
+msgstr "Ajoutez une page"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "Application theme"
+msgstr "Thème de l'application"
+
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Built with Slint"
+msgstr "Réalisé avec Slint"
+
+msgid "Dismiss"
+msgstr "Fermer"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Mixed"
+msgstr "Mixte"
+
+msgid "Success"
+msgstr "Réussite"
+
+msgid "Warning"
+msgstr "Avertissement"
+
+msgid "cargo run starts it; cargo test checks the settings, the translations and the components."
+msgstr "cargo run la lance ; cargo test vérifie les réglages, les traductions et les composants."
+
+msgid "Change the look"
+msgstr "Changez l'apparence"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Custom colour"
+msgstr "Couleur personnalisée"
+
+msgid "Customise"
+msgstr "Personnaliser"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Dark blue"
+msgstr "Bleu foncé"
+
+msgid "English or French, for every text of the application"
+msgstr "Anglais ou français, pour tous les textes de l'application"
+
+msgid "Fold the navigation pane"
+msgstr "Réduire le volet de navigation"
+
+msgid "Follow the system"
+msgstr "Suivre le système"
+
+msgid "Follow the system's accent colour"
+msgstr "Suivre la couleur d'accentuation du système"
+
+msgid "Getting started"
+msgstr "Pour démarrer"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Grey"
+msgstr "Gris"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Keeps the language and the fold of the navigation pane"
+msgstr "Garde la langue et le pliage du volet de navigation"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Language of the interface"
+msgstr "Langue de l'interface"
+
+msgid "Licences"
+msgstr "Licences"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Light, dark, or as the system is set"
+msgstr "Clair, sombre, ou comme le système est réglé"
+
+msgid "Magenta"
+msgstr "Magenta"
+
+msgid "Maximize"
+msgstr "Agrandir"
+
+msgid "Mica"
+msgstr "Mica"
+
+msgid "Mica Alt"
+msgstr "Mica Alt"
+
+msgid "Mica and Acrylic need Windows 11 22H2 or later: the window is solid here"
+msgstr "Mica et Acrylique demandent Windows 11 22H2 ou plus récent : la fenêtre est unie ici"
+
+msgid "Minimize"
+msgstr "Réduire"
+
+msgid "MIT licence (LICENSE). The libraries it uses keep their own licences, listed in THIRD_PARTY_NOTICES.md."
+msgstr "Licence MIT (LICENSE). Les bibliothèques qu'elle utilise gardent leur propre licence, listées dans THIRD_PARTY_NOTICES.md."
+
+msgid "Open the navigation pane"
+msgstr "Ouvrir le volet de navigation"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Purple"
+msgstr "Violet"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Restore the default appearance"
+msgstr "Rétablir l'apparence par défaut"
+
+msgid "Run the app"
+msgstr "Lancez l'application"
+
+msgid "Settings folder"
+msgstr "Dossier des réglages"
+
+msgid "Slint draws the interface. Its royalty-free licence asks a desktop app to show this mark in its About page; see the README."
+msgstr "Slint dessine l'interface. Sa licence libre de redevances demande à une application de bureau d'afficher cette marque dans sa page À propos ; voir le README."
+
+msgid "Solid"
+msgstr "Uni"
+
+msgid "Teal"
+msgstr "Bleu canard"
+
+msgid "The colour of the main buttons, the selection and the switches"
+msgstr "La couleur des boutons principaux, de la sélection et des interrupteurs"
+
+msgid "Theme and colour"
+msgstr "Thème et couleur"
+
+msgid "Theme, accent colour, window material and language, kept in settings.toml."
+msgstr "Thème, couleur d'accentuation, matériau de la fenêtre et langue, gardés dans settings.toml."
+
+msgid "This application"
+msgstr "Cette application"
+
+msgid "Version {}"
+msgstr "Version {}"
+
+msgid "Welcome to {}"
+msgstr "Bienvenue dans {}"
+
+msgid "What shows through the window's background"
+msgstr "Ce qui transparaît derrière le fond de la fenêtre"
+
+msgid "Window"
+msgstr "Fenêtre"
+
+msgid "Window material"
+msgstr "Matériau de la fenêtre"
+
+msgid "Write a colour as #RRGGBB, for example #8764B8."
+msgstr "Écrivez une couleur au format #RRGGBB, par exemple #8764B8."
+
+msgid "Yellow"
+msgstr "Jaune"
+
+msgid "{0}: {1}"
+msgstr "{0} : {1}"
+
+# @bodyshell:if gallery
+msgid "A click on a header sorts by its column; the arrows move the selected row."
+msgstr "Un clic sur un en-tête trie selon sa colonne ; les flèches déplacent la ligne sélectionnée."
+
+msgid "A click, Enter or Space shows or hides them."
+msgstr "Un clic, Entrée ou Espace les affiche ou les masque."
+
+msgid "A few words for the team"
+msgstr "Quelques mots pour l'équipe"
+
+msgid "A name is written with letters."
+msgstr "Un nom s'écrit avec des lettres."
+
+msgid "A new version is ready"
+msgstr "Une nouvelle version est prête"
+
+msgid "A setting card: its control sits on the right."
+msgstr "Une carte de réglage : son contrôle se place à droite."
+
+msgid "A toast goes away after five seconds; it stays while the pointer is over it."
+msgstr "Une notification s'en va au bout de cinq secondes ; elle reste tant que le pointeur est dessus."
+
+msgid "Accent"
+msgstr "Accentué"
+
+msgid "Add"
+msgstr "Ajouter"
+
+msgid "Add a folder"
+msgstr "Ajouter un dossier"
+
+msgid "Advanced"
+msgstr "Avancé"
+
+msgid "Advanced options"
+msgstr "Options avancées"
+
+msgid "An option that cannot change"
+msgstr "Une option qui ne peut pas changer"
+
+msgid "Archive"
+msgstr "Archives"
+
+msgid "Arranging"
+msgstr "Mise en page"
+
+msgid "As the others will see it."
+msgstr "Tel que les autres le verront."
+
+msgid "At most 200 characters: {} too many."
+msgstr "200 caractères au plus : {} de trop."
+
+msgid "Battery low"
+msgstr "Batterie faible"
+
+msgid "Belgium"
+msgstr "Belgique"
+
+msgid "Build with the components"
+msgstr "Composez avec les composants"
+
+msgid "Buttons"
+msgstr "Boutons"
+
+msgid "Canada"
+msgstr "Canada"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Check the network, then try again."
+msgstr "Vérifiez le réseau, puis réessayez."
+
+msgid "Choices"
+msgstr "Choix"
+
+msgid "Choose a country"
+msgstr "Choisissez un pays"
+
+msgid "Chosen: {}"
+msgstr "Choisi : {}"
+
+msgid "Components"
+msgstr "Composants"
+
+msgid "Copying the files"
+msgstr "Copie des fichiers"
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Ctrl+N"
+msgstr "Ctrl+N"
+
+msgid "Ctrl+O"
+msgstr "Ctrl+O"
+
+msgid "Ctrl+P"
+msgstr "Ctrl+P"
+
+msgid "Daily report"
+msgstr "Rapport quotidien"
+
+msgid "Danger"
+msgstr "Danger"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete the report?"
+msgstr "Supprimer le rapport ?"
+
+msgid "Delete the report…"
+msgstr "Supprimer le rapport…"
+
+msgid "Deleted"
+msgstr "Éléments supprimés"
+
+msgid "Dialogs and menu"
+msgstr "Dialogues et menu"
+
+msgid "Diameter (km)"
+msgstr "Diamètre (km)"
+
+msgid "Disabled"
+msgstr "Désactivé"
+
+msgid "Distance from the Sun (million km)"
+msgstr "Distance au Soleil (millions de km)"
+
+msgid "Document settings"
+msgstr "Réglages du document"
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Double-click a folder, or press Enter, to open it."
+msgstr "Double-cliquez sur un dossier, ou appuyez sur Entrée, pour l'ouvrir."
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Drafts"
+msgstr "Brouillons"
+
+msgid "Earth"
+msgstr "Terre"
+
+msgid "Edit"
+msgstr "Édition"
+
+msgid "Every component here is live. Tab moves from one to the next; Space or Enter presses a button or ticks a box; the arrows change a choice, the slider and the selected row; Escape closes the dialog."
+msgstr "Chaque composant ici est en action. Tab passe de l'un à l'autre ; Espace ou Entrée appuie sur un bouton ou coche une case ; les flèches changent un choix, le curseur et la ligne sélectionnée ; Échap ferme le dialogue."
+
+msgid "Every report"
+msgstr "Tous les rapports"
+
+msgid "Everyone with the link will be able to read it."
+msgstr "Toute personne qui a le lien pourra le lire."
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Family"
+msgstr "Famille"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "First and last name"
+msgstr "Prénom et nom"
+
+msgid "Folders"
+msgstr "Dossiers"
+
+msgid "France"
+msgstr "France"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Germany"
+msgstr "Allemagne"
+
+msgid "Hello, {}!"
+msgstr "Bonjour, {} !"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Ideas"
+msgstr "Idées"
+
+msgid "In the labels, Ctrl+click or Space adds a label or takes it out, Shift+click or Shift with the arrows selects a span, Ctrl+A selects them all. In both lists, the first letters of an item jump to it."
+msgstr "Dans les étiquettes, Ctrl+clic ou Espace ajoute une étiquette ou la retire, Maj+clic ou Maj avec les flèches sélectionne une plage, Ctrl+A les sélectionne toutes. Dans les deux listes, les premières lettres d'un élément y mènent."
+
+msgid "Inbox"
+msgstr "Boîte de réception"
+
+msgid "It grows with the text, then scrolls. At most 200 characters."
+msgstr "Elle grandit avec le texte, puis défile. 200 caractères au plus."
+
+msgid "It installs at the next start."
+msgstr "Elle s'installe au prochain démarrage."
+
+msgid "Italy"
+msgstr "Italie"
+
+msgid "Japan"
+msgstr "Japon"
+
+msgid "Junk"
+msgstr "Courrier indésirable"
+
+msgid "Jupiter"
+msgstr "Jupiter"
+
+msgid "Keep a copy on this computer"
+msgstr "Garder une copie sur cet ordinateur"
+
+msgid "Keep it"
+msgstr "Le garder"
+
+msgid "Labels"
+msgstr "Étiquettes"
+
+msgid "Large"
+msgstr "Grand"
+
+msgid "Later"
+msgstr "Plus tard"
+
+msgid "Less than 1 GB is left."
+msgstr "Il reste moins de 1 Go."
+
+msgid "List"
+msgstr "Liste"
+
+msgid "Loading the messages…"
+msgstr "Chargement des messages…"
+
+msgid "Low disk space"
+msgstr "Espace disque faible"
+
+msgid "Mars"
+msgstr "Mars"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Mercury"
+msgstr "Mercure"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Message archived"
+msgstr "Message archivé"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "Neptune"
+msgstr "Neptune"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "New folder"
+msgstr "Nouveau dossier"
+
+msgid "No connection"
+msgstr "Pas de connexion"
+
+msgid "No messages yet"
+msgstr "Pas encore de message"
+
+msgid "Nothing to change here yet."
+msgstr "Rien à changer ici pour l'instant."
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Only you can see this document."
+msgstr "Vous seul voyez ce document."
+
+msgid "Open the dialog"
+msgstr "Ouvrir le dialogue"
+
+msgid "Open the gallery"
+msgstr "Ouvrir la galerie"
+
+msgid "Open the list with a click, Enter or Alt+Down, or type the first letters."
+msgstr "Ouvrez la liste d'un clic, avec Entrée ou Alt+Bas, ou tapez les premières lettres."
+
+msgid "Open the menu with a click, Enter or Down."
+msgstr "Ouvrez le menu d'un clic, avec Entrée ou Bas."
+
+msgid "Opened: {}"
+msgstr "Ouvert : {}"
+
+msgid "Open…"
+msgstr "Ouvrir…"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Personal"
+msgstr "Personnelle"
+
+msgid "Plan"
+msgstr "Formule"
+
+msgid "Planet"
+msgstr "Planète"
+
+msgid "Plug in the computer to keep working."
+msgstr "Branchez l'ordinateur pour continuer à travailler."
+
+msgid "Point at an icon or reach it with Tab: its tooltip shows after a moment; Escape hides it."
+msgstr "Pointez une icône ou atteignez-la avec Tab : son info-bulle s'affiche après un instant ; Échap la masque."
+
+msgid "Pressed {n} time"
+msgid_plural "Pressed {n} times"
+msgstr[0] "{n} appui"
+msgstr[1] "{n} appuis"
+
+msgid "Print…"
+msgstr "Imprimer…"
+
+msgid "Progress"
+msgstr "Progression"
+
+msgid "Publish"
+msgstr "Publier"
+
+msgid "Publish the draft?"
+msgstr "Publier le brouillon ?"
+
+msgid "Receipts"
+msgstr "Reçus"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Remove the selected folder"
+msgstr "Retirer le dossier sélectionné"
+
+msgid "Restart now"
+msgstr "Redémarrer maintenant"
+
+msgid "Saturn"
+msgstr "Saturne"
+
+msgid "Saved"
+msgstr "Enregistré"
+
+msgid "Send anonymous usage data"
+msgstr "Envoyer des données d'utilisation anonymes"
+
+msgid "Send me the news"
+msgstr "M'envoyer les nouveautés"
+
+msgid "Sent"
+msgstr "Éléments envoyés"
+
+msgid "Set by the account's owner."
+msgstr "Fixée par le titulaire du compte."
+
+msgid "Sharing"
+msgstr "Partage"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Slider and progress"
+msgstr "Curseur et progression"
+
+msgid "Small"
+msgstr "Petit"
+
+msgid "Spain"
+msgstr "Espagne"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Start again"
+msgstr "Relancer"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Subtle"
+msgstr "Discret"
+
+msgid "Switzerland"
+msgstr "Suisse"
+
+msgid "Sync is on"
+msgstr "La synchronisation est active"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Tabs"
+msgstr "Onglets"
+
+msgid "Text field"
+msgstr "Champ de texte"
+
+msgid "The 24 base components, from buttons to tables, menus and toasts, each one live in the gallery."
+msgstr "Les 24 composants de base, des boutons aux tableaux, menus et notifications, chacun en action dans la galerie."
+
+msgid "The connection was lost."
+msgstr "La connexion a été perdue."
+
+msgid "The draft stays private."
+msgstr "Le brouillon reste privé."
+
+msgid "The draft was published."
+msgstr "Le brouillon a été publié."
+
+msgid "The file goes for good: it cannot be brought back."
+msgstr "Le fichier part pour de bon : il ne pourra pas être récupéré."
+
+msgid "The left and right arrows move between the tabs; Enter or Space opens the one under the focus."
+msgstr "Les flèches gauche et droite passent d'un onglet à l'autre ; Entrée ou Espace ouvre celui qui a le focus."
+
+msgid "The message is back in the inbox."
+msgstr "Le message est de retour dans la boîte de réception."
+
+msgid "The messages you receive show up here."
+msgstr "Les messages que vous recevez s'affichent ici."
+
+msgid "The report was deleted."
+msgstr "Le rapport a été supprimé."
+
+msgid "The report was kept."
+msgstr "Le rapport a été gardé."
+
+msgid "Travel"
+msgstr "Voyages"
+
+msgid "Type your name above."
+msgstr "Tapez votre nom ci-dessus."
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Upload failed"
+msgstr "Échec de l'envoi"
+
+msgid "Uranus"
+msgstr "Uranus"
+
+msgid "Venus"
+msgstr "Vénus"
+
+msgid "View"
+msgstr "Affichage"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Weekly report"
+msgstr "Rapport hebdomadaire"
+
+msgid "Word wrap"
+msgstr "Retour à la ligne"
+
+msgid "Work"
+msgstr "Travail"
+
+msgid "Your changes are on the server."
+msgstr "Vos modifications sont sur le serveur."
+
+msgid "Your files are kept up to date."
+msgstr "Vos fichiers sont tenus à jour."
+
+msgid "Your name"
+msgstr "Votre nom"
+# @bodyshell:end

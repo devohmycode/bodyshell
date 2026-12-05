@@ -1,0 +1,25 @@
+// The base components, in one import: `import { Button, Card } from "../components.slint";`.
+// Each one draws itself with the palette of ui/theme.slint and works with the keyboard as with the mouse.
+
+export { FocusRing } from "components/focus-ring.slint";
+export { Button, ButtonKind } from "components/button.slint";
+export { CheckBox, Switch, RadioGroup } from "components/toggles.slint";
+export { Slider, ProgressBar } from "components/slider.slint";
+export { TextField } from "components/text-field.slint";
+export { ListBox } from "components/list-box.slint";
+export { PageView, SectionTitle, Card, Panel } from "components/layout.slint";
+export { Dialog, ConfirmDialog } from "components/dialog.slint";
+export { TextArea } from "components/text-area.slint";
+export { Select } from "components/select.slint";
+export { DropdownMenu, MenuEntry } from "components/dropdown-menu.slint";
+export { TooltipState, TooltipTrigger, TooltipLayer } from "components/tooltip.slint";
+export { Spinner } from "components/spinner.slint";
+export { Severity, SeverityStyle, Alert } from "components/alert.slint";
+export { ToastState, ToastLayer } from "components/toast.slint";
+export { Badge, BadgeKind } from "components/badge.slint";
+export { EmptyState } from "components/empty-state.slint";
+export { Separator } from "components/separator.slint";
+export { Collapsible } from "components/collapsible.slint";
+export { Tabs } from "components/tabs.slint";
+// Slint's own table, in the Fluent style that build.rs chooses, with a header that stays and sorts.
+export { StandardTableView } from "std-widgets.slint";

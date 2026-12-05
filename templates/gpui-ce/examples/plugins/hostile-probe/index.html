@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- A page cannot loosen its policy: a <meta> policy only adds to the one the app sends. -->
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:">
+<title>Hostile probe</title>
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font: 13px/1.45 var(--bodyshell-font, system-ui); color: var(--bodyshell-text, #222); padding: 18px 22px; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: var(--bodyshell-text-secondary, #555); }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--bodyshell-divider, #ddd); vertical-align: top; }
+  th { font-size: 11px; color: var(--bodyshell-text-tertiary, #888); font-weight: 600; }
+  td.ok { color: #10b981; font-weight: 600; }
+  td.bad { color: var(--bodyshell-danger, #c0392b); font-weight: 700; }
+  td.how { color: var(--bodyshell-text-secondary, #555); font-family: var(--bodyshell-font-mono, ui-monospace); font-size: 11px; word-break: break-all; }
+  .bar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid var(--bodyshell-border, #ccc); background: var(--bodyshell-surface, #fff); color: inherit; padding: 5px 12px; border-radius: var(--bodyshell-radius-small, 6px); cursor: pointer; }
+  #summary { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Hostile probe</h1>
+<p>Each line tries something a plugin must not do. Every line should read <b>blocked</b>, except the controls that read <b>allowed</b>.</p>
+<div id="summary">Running…</div>
+<div class="bar">
+  <button id="again">Run again</button>
+  <button id="leave">Try to leave the page</button>
+  <button id="popup">Try to open a window</button>
+</div>
+<table>
+  <thead><tr><th>Probe</th><th>Expected</th><th>Result</th><th>How</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script src="probe.js"></script>
+</body>
+</html>

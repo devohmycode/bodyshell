@@ -1,0 +1,22 @@
+:root { color-scheme: light dark; }
+html, body { margin: 0; background: transparent; }
+body { font: var(--bodyshell-font-size, 14px)/1.45 var(--bodyshell-font, system-ui); color: var(--bodyshell-text, #222); }
+main { max-width: 720px; margin: 0 auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+textarea, input { font: inherit; color: inherit; background: var(--bodyshell-field, #f4f4f4); border: 1px solid var(--bodyshell-border, #ccc); border-radius: var(--bodyshell-radius-small, 6px); padding: 8px 10px; box-sizing: border-box; }
+textarea { width: 100%; resize: vertical; min-height: 64px; }
+textarea:focus, input:focus { outline: 2px solid var(--bodyshell-accent, #2563eb); outline-offset: -1px; }
+.composer { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row input { flex: 1; min-width: 0; }
+button { font: inherit; border: 1px solid var(--bodyshell-border, #ccc); background: var(--bodyshell-surface, #fff); color: var(--bodyshell-text, #222); padding: 5px 12px; border-radius: var(--bodyshell-radius-small, 6px); cursor: pointer; }
+button:hover { background: var(--bodyshell-surface-hover, #f2f2f2); }
+button.primary { background: var(--bodyshell-accent, #2563eb); color: var(--bodyshell-accent-text, #fff); border-color: transparent; }
+.notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.note { background: var(--bodyshell-surface, #fff); border: 1px solid var(--bodyshell-border, #ddd); border-radius: var(--bodyshell-radius, 10px); padding: 10px 12px; }
+.note .body { white-space: pre-wrap; word-break: break-word; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--bodyshell-text-tertiary, #888); }
+.foot button { padding: 2px 8px; font-size: 12px; }
+.foot .by { color: var(--bodyshell-accent, #2563eb); }
+.grow { flex: 1; }
+.muted { color: var(--bodyshell-text-secondary, #555); font-size: 12px; white-space: nowrap; }
+.empty { color: var(--bodyshell-text-secondary, #555); text-align: center; margin: 24px 0; }

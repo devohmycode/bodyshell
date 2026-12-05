@@ -1,0 +1,10 @@
+{
+  "app": {
+    "title": "Demo App"
+  },
+  "pages": ["home", "chat"],
+  "gallery": {
+    "title": "Gallery",
+    "agents": "Agents"
+  }
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team onboarding guide</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1f1d1a; --muted: #6f6a62; --bg: #fbfaf7; --rule: #e7e2d8; --accent: #2f6fde; --soft: #eef3fd;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ecebe8; --muted: #a29e97; --bg: #17171a; --rule: #2d2c30; --accent: #7aa7ff; --soft: #1e2433; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  article { max-width: 720px; margin: 0 auto; padding: 56px 28px 96px; }
+  .kicker { font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 40px; line-height: 1.15; margin: 14px 0 12px; letter-spacing: -.01em; }
+  .lead { font-size: 20px; color: var(--muted); margin: 0 0 28px; }
+  .byline { display: flex; gap: 10px; font: 13px/1.4 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 10px 0; margin-bottom: 32px; }
+  figure { margin: 0 0 32px; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 12px; }
+  figcaption { font: 13px/1.5 var(--sans); color: var(--muted); margin-top: 8px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 44px 0 8px; }
+  h3 { font: 600 17px/1.4 var(--sans); margin: 24px 0 4px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  li strong { font-family: var(--sans); font-size: 15px; }
+  blockquote { margin: 32px 0; padding: 4px 0 4px 22px; border-left: 3px solid var(--accent); font-size: 21px; font-style: italic; color: var(--muted); }
+  blockquote cite { display: block; margin-top: 6px; font: normal 13px/1.4 var(--sans); }
+  table { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 20px 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .note { font: 14px/1.6 var(--sans); background: var(--soft); border-radius: 10px; padding: 14px 16px; margin: 28px 0; }
+  footer { margin-top: 56px; font: 13px/1.5 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; }
+</style>
+</head>
+<body>
+<article>
+  <!-- The blocks marked data-edit may be typed in, in Bodyshell's preview ("Type in the preview"): what you type comes
+       back into this code. -->
+  <header data-edit>
+    <div class="kicker">Product team · Guide</div>
+    <h1>Welcome to the team</h1>
+    <p class="lead">Everything you need for your first two weeks: the people, the tools and the way we work.</p>
+  </header>
+  <div class="byline"><span>Written by Claude</span><span>·</span><span>4 min read</span></div>
+
+  <figure>
+    <img src="assets/cover.svg" alt="Hills under a rising sun">
+    <figcaption>The picture is one of the artifact's attachments, in its <code>assets/</code> folder.</figcaption>
+  </figure>
+
+  <section data-edit>
+  <h2>Your first week</h2>
+  <p>The first week is for meeting people and shipping one small thing. Nobody expects a big project from you: ask questions, lots of them.</p>
+  <ol>
+    <li><strong>Monday.</strong> Welcome, your computer, access to the tools.</li>
+    <li><strong>Tuesday.</strong> A tour of the product with your buddy, then the quarter's plan.</li>
+    <li><strong>Wednesday and Thursday.</strong> A first fix, reviewed and shipped.</li>
+    <li><strong>Friday.</strong> The team demo, where you show what you did.</li>
+  </ol>
+  </section>
+
+  <section data-edit>
+  <h2>People to know</h2>
+  <table>
+    <thead><tr><th>Role</th><th>What to see them about</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td>Product lead</td><td>Priorities, and why we chose what we chose</td><td>#product channel</td></tr>
+      <tr><td>Buddy</td><td>Everything else, above all the questions that feel silly</td><td>Next to you</td></tr>
+      <tr><td>Support</td><td>What customers really say</td><td>Thursday catch-up</td></tr>
+    </tbody>
+  </table>
+  </section>
+
+  <blockquote data-edit>The best time to ask a question is when it comes to you.<cite>A team habit</cite></blockquote>
+
+  <section data-edit>
+  <h2>Our tools</h2>
+  <h3>For writing</h3>
+  <p>Decisions live in short, dated documents with the recommendation at the top. An agent can write the first draft: you read it over and keep it as a new version.</p>
+  <h3>For shipping</h3>
+  <ul>
+    <li>One branch per change, one review before merging.</li>
+    <li>Tests that pass before asking for a review.</li>
+    <li>A release note for anything a customer will see.</li>
+  </ul>
+  </section>
+
+  <div class="note" data-edit><strong>Tip.</strong> Drop a picture on the editor, or paste it: it joins the artifact's attachments and goes where the caret is. And "Type in the preview" lets you type the text right in the page.</div>
+
+  <footer>Demonstration content written for Bodyshell: the roles, channels and habits are made up.</footer>
+</article>
+</body>
+</html>

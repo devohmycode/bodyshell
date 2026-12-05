@@ -1,0 +1,22 @@
+/* The app's look comes as CSS variables; the page stays transparent over the window. */
+:root { color-scheme: light dark; }
+html, body { margin: 0; height: 100%; background: transparent; }
+body { font: var(--bodyshell-font-size, 14px)/1.45 var(--bodyshell-font, system-ui); color: var(--bodyshell-text, #222); display: flex; align-items: center; justify-content: center; }
+main { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; }
+button { font: inherit; border: 1px solid var(--bodyshell-border, #ccc); background: var(--bodyshell-surface, #fff); color: var(--bodyshell-text, #222); padding: 7px 16px; border-radius: var(--bodyshell-radius-small, 6px); cursor: pointer; }
+button:hover { background: var(--bodyshell-surface-hover, #f2f2f2); }
+button.primary { background: var(--bodyshell-accent, #2563eb); color: var(--bodyshell-accent-text, #fff); border-color: transparent; min-width: 120px; }
+.modes { display: flex; gap: 4px; padding: 3px; border-radius: var(--bodyshell-radius, 10px); background: var(--bodyshell-field, #eee); }
+.mode { border: 0; background: transparent; padding: 5px 14px; color: var(--bodyshell-text-secondary, #555); }
+.mode.on { background: var(--bodyshell-surface, #fff); color: var(--bodyshell-text, #222); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.dial { position: relative; width: 220px; height: 220px; }
+.dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.track { fill: none; stroke: var(--bodyshell-divider, #ddd); stroke-width: 10; }
+.arc { fill: none; stroke: var(--bodyshell-accent, #2563eb); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 552.92; transition: stroke-dashoffset 0.4s linear; }
+body.break .arc { stroke: #10b981; }
+.readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.time { font: 600 44px/1 var(--bodyshell-font-mono, ui-monospace); letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.phase { margin-top: 6px; color: var(--bodyshell-text-secondary, #555); }
+.actions { display: flex; gap: 8px; }
+.muted { margin: 0; color: var(--bodyshell-text-secondary, #555); }
+.hint { margin: 0; color: var(--bodyshell-text-tertiary, #888); font-size: 12px; }

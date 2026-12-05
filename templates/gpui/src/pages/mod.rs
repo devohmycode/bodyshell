@@ -1,0 +1,23 @@
+//! The pages shown in the content area. Each one is a function that gives the cards and sections of its column;
+//! `Shell::page_body` (`src/app.rs`) chooses which.
+
+use std::path::PathBuf;
+
+use gpui_kit::App;
+
+pub mod about;
+pub mod appearance;
+// @bodyshell:if gallery
+pub mod components;
+// @bodyshell:end
+pub mod home;
+
+/// Opens a folder in the system's file manager, creating it first when it is not there yet.
+pub fn open_folder(dir: Option<PathBuf>, cx: &mut App) {
+    let Some(dir) = dir else { return };
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        log::warn!("could not create {}: {e}", dir.display());
+        return;
+    }
+    cx.open_with_system(&dir);
+}

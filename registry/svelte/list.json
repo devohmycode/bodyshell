@@ -1,0 +1,152 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "A list of items to pick from: one, or several with `multiple`.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0"
+  ],
+  "docs": "Props of AppList: items, label, bind:value?, multiple?, disabled?, maxHeight?, emptyText?, onchange?, onopen?, row?\nList shows its texts in English or French ($lib/components/ui/bodyshell/shared/i18n.svelte.ts): French when <html lang=\"fr\">, else English.\n`setBodyshellLanguage('fr')` from that file changes it.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/list.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppList",
+          "props": [
+            {
+              "name": "items",
+              "type": "ListItem[]",
+              "required": true
+            },
+            {
+              "name": "value",
+              "type": "string[]",
+              "required": false,
+              "default": "[]",
+              "description": "The values selected: one at most, unless `multiple`.",
+              "model": "bind:value"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true,
+              "description": "Names the list for screen readers."
+            },
+            {
+              "name": "multiple",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "description": "Lets several items be selected: Space or a click toggles one, Shift extends from the last one."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "maxHeight",
+              "type": "string",
+              "required": false,
+              "description": "Past this height (any CSS length), the list scrolls."
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "onchange",
+              "type": "(value: string[]) => void",
+              "required": false
+            },
+            {
+              "name": "onopen",
+              "type": "(item: ListItem) => void",
+              "required": false,
+              "description": "Enter or a double click on an item."
+            },
+            {
+              "name": "row",
+              "type": "Snippet<[ListItem, { selected: boolean }]>",
+              "required": false,
+              "description": "Draws an item; without it, its icon, its label and its description."
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "ListItem",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false,
+              "description": "A second line under the label."
+            },
+            {
+              "name": "icon",
+              "type": "LucideIcon",
+              "required": false
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "texts": {
+        "via": "i18n",
+        "keys": [
+          "controls.list.empty"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryControls.svelte",
+        "line": 168,
+        "code": "<div class=\"gallery-column\">\n  <span class=\"gallery-note\">One item, opened with Enter or a double click</span>\n  <AppList\n    bind:value={chosenFile}\n    items={fileItems}\n    label=\"Files\"\n    maxHeight=\"190px\"\n    onopen={item => (opened = item.label)}\n  />\n  <span class=\"gallery-note\" aria-live=\"polite\">{opened ? `Opened: ${opened}` : 'Nothing opened yet'}</span>\n</div>\n<div class=\"gallery-column\">\n  <span class=\"gallery-note\">Several items: {languages.length} selected</span>\n  <AppList bind:value={languages} items={languageItems} label=\"Languages\" multiple />\n</div>\n<div class=\"gallery-column\">\n  <span class=\"gallery-note\">Disabled, and empty</span>\n  <AppList value={['fr']} items={languageItems.slice(0, 2)} label=\"Languages (disabled)\" disabled />\n  <AppList items={[]} label=\"Recent files\" />\n</div>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/AppList.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\" module>\n  import type { LucideIcon } from '@lucide/svelte'\n\n  export interface ListItem {\n    value: string\n    label: string\n    /** A second line under the label. */\n    description?: string\n    icon?: LucideIcon\n    disabled?: boolean\n  }\n</script>\n\n<script lang=\"ts\">\n  // A list of items to pick from: one, or several with `multiple`. The arrow keys, Page Up and Down, Home and\n  // End move in it, typing the first letters of an item goes to it, Space selects; Enter or a double click\n  // opens the item (`onopen`). The selection shows in the accent colour.\n  import './shared/bodyshell.css'\n  import { Check } from '@lucide/svelte'\n  import type { Snippet } from 'svelte'\n  import { t } from './shared/i18n.svelte'\n\n  interface Props {\n    items: ListItem[]\n    /** The values selected: one at most, unless `multiple`. */\n    value?: string[]\n    /** Names the list for screen readers. */\n    label: string\n    /** Lets several items be selected: Space or a click toggles one, Shift extends from the last one. */\n    multiple?: boolean\n    disabled?: boolean\n    /** Past this height (any CSS length), the list scrolls. */\n    maxHeight?: string\n    emptyText?: string\n    onchange?: (value: string[]) => void\n    /** Enter or a double click on an item. */\n    onopen?: (item: ListItem) => void\n    /** Draws an item; without it, its icon, its label and its description. */\n    row?: Snippet<[ListItem, { selected: boolean }]>\n  }\n\n  let {\n    items,\n    value = $bindable([]),\n    label,\n    multiple = false,\n    disabled = false,\n    maxHeight,\n    emptyText,\n    onchange,\n    onopen,\n    row,\n  }: Props = $props()\n\n  const id = $props.id()\n\n  // The item under the keyboard's cursor, and the one a Shift range starts from.\n  let active = $state<string | null>(null)\n  let anchor: string | null = null\n  // What was typed lately, to go to the item that starts with it.\n  let typed = ''\n  let typedAt = 0\n  let element = $state<HTMLUListElement>()\n\n  const enabled = $derived(items.filter(item => !item.disabled))\n  const activeIndex = $derived(items.findIndex(item => item.value === active && !item.disabled))\n\n  const optionId = (index: number) => `${id}-item-${index}`\n\n  // Keeps the item under the cursor in sight when the list scrolls.\n  $effect(() => {\n    if (activeIndex >= 0) document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' })\n  })\n\n  function commit(next: string[]) {\n    if (next.length === value.length && next.every(v => value.includes(v))) return\n    value = next\n    onchange?.(next)\n  }\n\n  function select(item: ListItem, how: 'only' | 'toggle' | 'range') {\n    if (disabled || item.disabled) return\n    if (!multiple || how === 'only') {\n      anchor = item.value\n      commit([item.value])\n    } else if (how === 'toggle') {\n      anchor = item.value\n      const chosen = new Set(value)\n      if (chosen.has(item.value)) chosen.delete(item.value)\n      else chosen.add(item.value)\n      commit(items.filter(entry => chosen.has(entry.value)).map(entry => entry.value))\n    } else {\n      const from = items.findIndex(entry => entry.value === anchor)\n      const to = items.indexOf(item)\n      if (from < 0) return select(item, 'toggle')\n      const [start, end] = from < to ? [from, to] : [to, from]\n      commit(items.slice(start, end + 1).filter(entry => !entry.disabled).map(entry => entry.value))\n    }\n  }\n\n  // Moving selects with it in a single list; in a multiple one it only moves, unless Shift is held.\n  function moveTo(item: ListItem | undefined, extend = false) {\n    if (!item) return\n    active = item.value\n    if (!multiple) select(item, 'only')\n    else if (extend) select(item, 'range')\n  }\n\n  function goToTyped(key: string) {\n    const now = performance.now()\n    typed = now - typedAt > 700 ? key : typed + key\n    typedAt = now\n    const query = typed.toLocaleLowerCase()\n    // The same letter again goes to the next item that starts with it.\n    const repeated = [...query].every(letter => letter === query[0])\n    const needle = repeated ? query[0] : query\n    const current = enabled.findIndex(item => item.value === active)\n    const from = repeated || current < 0 ? current + 1 : current\n    const ordered = [...enabled.slice(from), ...enabled.slice(0, from)]\n    moveTo(ordered.find(item => item.label.toLocaleLowerCase().startsWith(needle)))\n  }\n\n  function pageSize() {\n    const option = element?.querySelector<HTMLElement>('[role=\"option\"]')\n    return option && element ? Math.max(1, Math.floor(element.clientHeight / option.offsetHeight)) : 10\n  }\n\n  function onkeydown(event: KeyboardEvent) {\n    if (disabled || enabled.length === 0) return\n    const current = enabled.findIndex(item => item.value === active)\n    const at = (index: number) => enabled[Math.min(Math.max(index, 0), enabled.length - 1)]\n    const typing = performance.now() - typedAt < 700 && typed !== ''\n    let target: ListItem | undefined\n    switch (event.key) {\n      case 'ArrowDown':\n        target = current < 0 ? enabled[0] : at(current + 1)\n        break\n      case 'ArrowUp':\n        target = current < 0 ? enabled[0] : at(current - 1)\n        break\n      case 'PageDown':\n        target = at(current + pageSize())\n        break\n      case 'PageUp':\n        target = at(current - pageSize())\n        break\n      case 'Home':\n        target = enabled[0]\n        break\n      case 'End':\n        target = enabled.at(-1)\n        break\n      case 'Enter':\n        if (current >= 0) {\n          event.preventDefault()\n          onopen?.(enabled[current]!)\n        }\n        return\n      default:\n        if (event.key === ' ' && !typing) {\n          event.preventDefault()\n          if (current >= 0) select(enabled[current]!, multiple ? 'toggle' : 'only')\n          else moveTo(enabled[0])\n          return\n        }\n        if (multiple && event.key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey)) {\n          event.preventDefault()\n          commit(enabled.map(item => item.value))\n          return\n        }\n        if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {\n          event.preventDefault()\n          goToTyped(event.key)\n        }\n        return\n    }\n    event.preventDefault()\n    moveTo(target, event.shiftKey)\n  }\n\n  // The keyboard's cursor starts on the first item selected, or on the first item.\n  function onfocus() {\n    if (activeIndex >= 0) return\n    active = (enabled.find(item => value.includes(item.value)) ?? enabled[0])?.value ?? null\n  }\n\n  function itemAt(event: MouseEvent): ListItem | undefined {\n    const option = (event.target as Element).closest<HTMLElement>('[role=\"option\"]')\n    const item = option ? items[Number(option.dataset.index)] : undefined\n    return item && !item.disabled && !disabled ? item : undefined\n  }\n\n  function onclick(event: MouseEvent) {\n    const item = itemAt(event)\n    if (!item) return\n    active = item.value\n    // The second click of a double click opens the item: it does not toggle it back.\n    if (event.detail > 1) return\n    select(item, !multiple ? 'only' : event.shiftKey ? 'range' : 'toggle')\n  }\n\n  // The item opened stays selected, even when the first click of the double click toggled it off.\n  function ondblclick(event: MouseEvent) {\n    const item = itemAt(event)\n    if (!item) return\n    if (!value.includes(item.value)) select(item, 'toggle')\n    onopen?.(item)\n  }\n</script>\n\n<ul\n  bind:this={element}\n  class=\"list\"\n  role=\"listbox\"\n  tabindex={disabled ? undefined : 0}\n  aria-label={label}\n  aria-multiselectable={multiple || undefined}\n  aria-disabled={disabled || undefined}\n  aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}\n  style:max-height={maxHeight}\n  {onkeydown}\n  {onfocus}\n  {onclick}\n  {ondblclick}\n>\n  {#each items as item, index (item.value)}\n    {@const selected = value.includes(item.value)}\n    <li\n      id={optionId(index)}\n      class=\"list__item\"\n      class:list__item--active={index === activeIndex}\n      role=\"option\"\n      aria-selected={selected}\n      aria-disabled={item.disabled || undefined}\n      aria-labelledby={row ? undefined : `${optionId(index)}-label`}\n      aria-describedby={!row && item.description ? `${optionId(index)}-note` : undefined}\n      data-index={index}\n    >\n      {#if row}\n        {@render row(item, { selected })}\n      {:else}\n        {#if item.icon}\n          <item.icon size={16} aria-hidden=\"true\" />\n        {/if}\n        <span class=\"list__text\">\n          <span id=\"{optionId(index)}-label\" class=\"list__label\">{item.label}</span>\n          {#if item.description}\n            <span id=\"{optionId(index)}-note\" class=\"list__description\">{item.description}</span>\n          {/if}\n        </span>\n      {/if}\n      {#if multiple}\n        <span class=\"list__check\" aria-hidden=\"true\">\n          {#if selected}\n            <Check size={15} />\n          {/if}\n        </span>\n      {/if}\n    </li>\n  {/each}\n  {#if items.length === 0}\n    <li class=\"list__empty\" role=\"presentation\">{emptyText ?? t('controls.list.empty')}</li>\n  {/if}\n</ul>\n\n<style>\n  .list {\n    display: flex;\n    flex-direction: column;\n    padding: 4px;\n    border: 1px solid hsl(var(--bodyshell-line));\n    margin: 0;\n    border-radius: var(--bodyshell-radius);\n    background: hsl(var(--bodyshell-input) / 70%);\n    gap: 2px;\n    list-style: none;\n    outline: none;\n    /* No `overscroll-behavior: contain`: Chromium then keeps the wheel even from a list that does not overflow,\n       and the page stops scrolling under the pointer. */\n    overflow-y: auto;\n  }\n\n  .list:focus-visible {\n    border-color: hsl(var(--bodyshell-accent) / 70%);\n  }\n\n  .list[aria-disabled=\"true\"] {\n    opacity: 0.45;\n  }\n\n  .list__item {\n    position: relative;\n    display: flex;\n    min-height: 34px;\n    flex: 0 0 auto;\n    align-items: center;\n    padding: 6px 10px;\n    border-radius: var(--bodyshell-radius-sm);\n    color: hsl(var(--bodyshell-fg));\n    cursor: default;\n    font-size: 0.9rem;\n    gap: 10px;\n    user-select: none;\n  }\n\n  .list__item :global(svg) {\n    flex: 0 0 auto;\n    color: hsl(var(--bodyshell-icon));\n  }\n\n  .list:not([aria-disabled=\"true\"]) .list__item:not([aria-disabled=\"true\"]):hover {\n    background: hsl(var(--bodyshell-fg) / 6%);\n  }\n\n  /* The selection: an accent tint and an accent bar at the start. */\n  .list .list__item[aria-selected=\"true\"] {\n    background: hsl(var(--bodyshell-accent) / 18%);\n  }\n\n  .list__item[aria-selected=\"true\"]::before {\n    position: absolute;\n    top: 7px;\n    bottom: 7px;\n    left: 0;\n    width: 3px;\n    border-radius: 2px;\n    background: hsl(var(--bodyshell-accent));\n    content: \"\";\n  }\n\n  .list__item[aria-selected=\"true\"] :global(svg) {\n    color: hsl(var(--bodyshell-accent));\n  }\n\n  .list:focus-visible .list__item--active {\n    outline: 2px solid hsl(var(--bodyshell-accent) / 70%);\n    outline-offset: -2px;\n  }\n\n  .list__item[aria-disabled=\"true\"] {\n    opacity: 0.45;\n  }\n\n  .list__text {\n    display: flex;\n    min-width: 0;\n    flex: 1;\n    flex-direction: column;\n    gap: 1px;\n  }\n\n  .list__label {\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n  }\n\n  .list__description {\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.8rem;\n  }\n\n  .list__check {\n    display: grid;\n    width: 16px;\n    flex: 0 0 auto;\n    margin-left: auto;\n    place-items: center;\n  }\n\n  .list__empty {\n    padding: 14px 10px;\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.86rem;\n    text-align: center;\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/i18n.svelte.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English and French, and the t() they read them with.\n// Generated from the Bodyshell Svelte template (src/i18n/en.ts, src/i18n/fr.ts, src/i18n/index.svelte.ts).\n//\n// The components speak French when the page is in French (<html lang=\"fr\">), else English.\n// setBodyshellLanguage('fr') changes it, and they follow.\n\nexport const en = {\n  \"common\": {\n    \"cancel\": \"Cancel\",\n    \"close\": \"Close\",\n    \"confirm\": \"Confirm\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Breadcrumb\",\n      \"showHidden\": \"Show hidden levels\"\n    },\n    \"combo\": {\n      \"empty\": \"No results\",\n      \"placeholder\": \"Search…\",\n      \"showChoices\": \"Show choices\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"No command matches.\",\n      \"placeholder\": \"Search for a command…\",\n      \"title\": \"Command palette\"\n    },\n    \"list\": {\n      \"empty\": \"Nothing here\"\n    },\n    \"number\": {\n      \"decrease\": \"Decrease\",\n      \"increase\": \"Increase\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Next page\",\n      \"previous\": \"Previous page\"\n    },\n    \"rating\": {\n      \"value\": \"{step} of {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Loading\"\n    },\n    \"stepper\": {\n      \"announce\": \"Step {current} of {total}\"\n    },\n    \"table\": {\n      \"empty\": \"No data\"\n    },\n    \"tags\": {\n      \"remove\": \"Remove {tag}\"\n    }\n  }\n}\n\nexport const fr: typeof en = {\n  \"common\": {\n    \"cancel\": \"Annuler\",\n    \"close\": \"Fermer\",\n    \"confirm\": \"Confirmer\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Fil d'Ariane\",\n      \"showHidden\": \"Afficher les niveaux masqués\"\n    },\n    \"combo\": {\n      \"empty\": \"Aucun résultat\",\n      \"placeholder\": \"Rechercher…\",\n      \"showChoices\": \"Afficher les choix\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"Aucune commande ne correspond.\",\n      \"placeholder\": \"Rechercher une commande…\",\n      \"title\": \"Palette de commandes\"\n    },\n    \"list\": {\n      \"empty\": \"Rien ici\"\n    },\n    \"number\": {\n      \"decrease\": \"Diminuer\",\n      \"increase\": \"Augmenter\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Page suivante\",\n      \"previous\": \"Page précédente\"\n    },\n    \"rating\": {\n      \"value\": \"{step} sur {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Chargement\"\n    },\n    \"stepper\": {\n      \"announce\": \"Étape {current} sur {total}\"\n    },\n    \"table\": {\n      \"empty\": \"Aucune donnée\"\n    },\n    \"tags\": {\n      \"remove\": \"Retirer {tag}\"\n    }\n  }\n}\n\nexport type BodyshellLanguage = 'en' | 'fr'\n\n/** Values put into a text: `{name}` takes `name`, and `n` also picks the form of a \"one | many\" text. */\nexport type MessageValues = Record<string, string | number>\n\nconst catalogs: Record<BodyshellLanguage, typeof en> = { en, fr }\n\nfunction pageLanguage(): BodyshellLanguage {\n  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang\n  return lang.toLowerCase().startsWith('fr') ? 'fr' : 'en'\n}\n\nconst state = $state({ language: pageLanguage() })\n\n/** The language the components speak. */\nexport function currentLanguage(): BodyshellLanguage {\n  return state.language\n}\n\n/** Makes the components speak this language. */\nexport function setBodyshellLanguage(language: BodyshellLanguage): void {\n  state.language = language\n}\n\nfunction lookup(catalog: typeof en, key: string): string | undefined {\n  let node: unknown = catalog\n  for (const part of key.split('.')) {\n    if (typeof node !== 'object' || node === null) return undefined\n    node = (node as Record<string, unknown>)[part]\n  }\n  return typeof node === 'string' ? node : undefined\n}\n\n// \"{n} file | {n} files\": the plural rules of the language pick the form (French uses the singular for 0 and 1).\nfunction pickForm(text: string, values: MessageValues | undefined, language: BodyshellLanguage): string {\n  const forms = text.split(/\\s\\|\\s/)\n  if (forms.length < 2) return text\n  const count = Number(values?.n ?? values?.count ?? 0)\n  const index = new Intl.PluralRules(language).select(count) === 'one' ? 0 : 1\n  return forms[Math.min(index, forms.length - 1)] ?? text\n}\n\nfunction fill(text: string, values: MessageValues | undefined): string {\n  return text.replace(/\\{(?:'([^']*)'|(\\w+))\\}/g, (whole, literal: string | undefined, name: string | undefined) => {\n    if (literal !== undefined) return literal\n    const value = name === undefined ? undefined : values?.[name]\n    return value === undefined ? whole : String(value)\n  })\n}\n\n/** A text in the current language, with its values put in. */\nexport function t(key: string, values?: MessageValues): string {\n  const language = currentLanguage()\n  const text = lookup(catalogs[language], key) ?? lookup(en, key) ?? key\n  return fill(pickForm(text, values, language), values)\n}\n"
+    }
+  ]
+}

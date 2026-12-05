@@ -1,0 +1,169 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// Tabs over the panels of one page: the row of `titles`, the selected one marked in the accent, then the panel of
+// the selected tab, given as children (`if tabs.current-index == 0: Panel { … }`). Tab reaches the row once, on the
+// selected tab; the left and right arrows, Home and End move the focus from tab to tab, and Enter or Space opens the
+// tab under it. A click opens a tab and gives the row the focus, so that the arrows go on from there. `label` names
+// the row for screen readers.
+//
+// Slint's own TabWidget does neither: a click leaves the focus where it was, and Tab always comes back to its first
+// tab.
+export component Tabs {
+    in property <[string]> titles;
+    in-out property <int> current-index: 0;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback selected(int);
+
+    property <bool> keyboard-focus;
+    // the tab under the keyboard's focus
+    property <int> focused: root.current-index;
+
+    function open(index: int) {
+        if (!root.enabled || index < 0 || index >= root.titles.length) {
+            return;
+        }
+        root.focused = index;
+        if (index != root.current-index) {
+            root.current-index = index;
+            root.selected(index);
+        }
+    }
+    function move(index: int) {
+        if (root.titles.length > 0) {
+            root.focused = Math.mod(index + root.titles.length, root.titles.length);
+        }
+    }
+
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+
+    VerticalLayout {
+        bar := FocusScope {
+            enabled: root.enabled;
+            min-height: row.min-height;
+            accessible-role: tab-list;
+            accessible-label: root.label;
+            accessible-item-count: root.titles.length;
+            accessible-delegate-focus: root.focused;
+            focus-gained(reason) => {
+                // back to the row: the focus starts on the selected tab
+                root.focused = root.current-index;
+                root.keyboard-focus = reason != FocusReason.pointer-click;
+            }
+            key-pressed(event) => {
+                if (event.text == Key.RightArrow) {
+                    root.keyboard-focus = true;
+                    root.move(root.focused + 1);
+                    return accept;
+                }
+                if (event.text == Key.LeftArrow) {
+                    root.keyboard-focus = true;
+                    root.move(root.focused - 1);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.keyboard-focus = true;
+                    root.move(0);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.keyboard-focus = true;
+                    root.move(root.titles.length - 1);
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.keyboard-focus = true;
+                    root.open(root.focused);
+                    return accept;
+                }
+                return reject;
+            }
+            // the line under the row, on which the selected tab's mark sits
+            Rectangle {
+                y: parent.height - self.height;
+                height: 1px;
+                background: Theme.c.divider;
+            }
+            row := HorizontalLayout {
+                alignment: start;
+                spacing: 4px;
+                for title[index] in root.titles: Rectangle {
+                    property <bool> on: index == root.current-index;
+                    min-width: bold.preferred-width + 24px;
+                    height: Theme.control-height + 4px;
+                    accessible-role: tab;
+                    accessible-label: title;
+                    accessible-enabled: root.enabled;
+                    accessible-item-index: index;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: on;
+                    accessible-action-default => {
+                        root.open(index);
+                    }
+                    Rectangle {
+                        y: 2px;
+                        height: parent.height - 7px;
+                        border-radius: Theme.radius-sm;
+                        background: ta.pressed ? Theme.c.pressed : ta.has-hover ? Theme.c.hover : transparent;
+                    }
+                    // the width of the title in bold, so that a tab keeps its width when it is selected
+                    bold := Text {
+                        text: title;
+                        font-weight: 600;
+                        visible: false;
+                        accessible-role: none;
+                    }
+                    Text {
+                        y: 2px;
+                        height: parent.height - 7px;
+                        text: title;
+                        font-weight: on ? 600 : 400;
+                        color: !root.enabled ? Theme.c.text-tertiary : on ? Theme.c.text : Theme.c.text-secondary;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        accessible-role: none;
+                    }
+                    // the accent mark of the selected tab
+                    Rectangle {
+                        width: on ? Math.max(16px, parent.width - 24px) : 0px;
+                        height: 3px;
+                        x: (parent.width - self.width) / 2;
+                        y: parent.height - self.height;
+                        border-radius: 1.5px;
+                        background: root.enabled ? Theme.accent : Theme.c.text-tertiary;
+                        animate width { duration: Theme.fast; }
+                    }
+                    FocusRing {
+                        x: -3px;
+                        y: -1px;
+                        width: parent.width + 6px;
+                        height: parent.height - 1px;
+                        shown: bar.has-focus && root.keyboard-focus && index == root.focused;
+                    }
+                    ta := TouchArea {
+                        enabled: root.enabled;
+                        pointer-event(event) => {
+                            if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                                bar.focus();
+                                root.keyboard-focus = false;
+                            }
+                        }
+                        clicked => {
+                            root.open(index);
+                        }
+                    }
+                }
+            }
+        }
+        Rectangle {
+            accessible-role: tab-panel;
+            accessible-label: root.current-index >= 0 && root.current-index < root.titles.length ? root.titles[root.current-index] : "";
+            VerticalLayout {
+                padding-top: 12px;
+                @children
+            }
+        }
+    }
+}

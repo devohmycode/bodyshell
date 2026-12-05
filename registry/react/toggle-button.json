@@ -1,0 +1,141 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-button",
+  "type": "registry:ui",
+  "title": "Toggle button",
+  "description": "A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off, by a ring as well as a tint. After the ToggleButton of the Bodyshell Vue template, on Base UI.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "docs": "Props of ToggleButton: pressed, onPressedChange, children, label?, size?, disabled?, className?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/toggle-button.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "ToggleButton",
+          "props": [
+            {
+              "name": "pressed",
+              "type": "boolean",
+              "required": true
+            },
+            {
+              "name": "onPressedChange",
+              "type": "(pressed: boolean) => void",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false,
+              "description": "Names the button when it holds an icon alone."
+            },
+            {
+              "name": "size",
+              "type": "keyof typeof SIZES",
+              "required": false,
+              "default": "\"md\""
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "children",
+              "type": "ReactNode",
+              "required": true
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/ControlsMore.tsx",
+        "line": 157,
+        "code": "<Row>\n  <ToggleButton size=\"icon\" label=\"Bold\" pressed={bold} onPressedChange={setBold}>\n    <BoldIcon />\n  </ToggleButton>\n  <ToggleButton size=\"icon\" label=\"Italic\" pressed={italic} onPressedChange={setItalic}>\n    <ItalicIcon />\n  </ToggleButton>\n  <ToggleButton pressed={pinned} onPressedChange={setPinned}>\n    <PinIcon />\n    {pinned ? \"Pinned\" : \"Pin\"}\n  </ToggleButton>\n</Row>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/toggle-button.tsx",
+      "type": "registry:ui",
+      "content": "// A button that stays pressed: it holds a label or an icon, and its look\n// shows whether it is on or off, by a ring as well as a tint. After the\n// ToggleButton of the Bodyshell Vue template, on Base UI.\nimport { Toggle } from \"@base-ui/react/toggle\";\nimport { cn } from \"@/lib/utils\";\nimport type { ReactNode } from \"react\";\n\nconst SIZES = {\n  sm: \"h-7 gap-1.5 px-2.5 text-[0.8rem]\",\n  md: \"h-8 gap-2 px-3 text-sm\",\n  icon: \"size-8\",\n} as const;\n\nfunction ToggleButton({\n  pressed,\n  onPressedChange,\n  label,\n  size = \"md\",\n  disabled = false,\n  className,\n  children,\n}: {\n  readonly pressed: boolean;\n  readonly onPressedChange: (pressed: boolean) => void;\n  /** Names the button when it holds an icon alone. */\n  readonly label?: string;\n  readonly size?: keyof typeof SIZES;\n  readonly disabled?: boolean;\n  readonly className?: string;\n  readonly children: ReactNode;\n}) {\n  return (\n    <Toggle\n      data-slot=\"toggle-button\"\n      pressed={pressed}\n      onPressedChange={(next) => onPressedChange(next)}\n      disabled={disabled}\n      {...(label === undefined ? {} : { \"aria-label\": label })}\n      className={cn(\n        \"inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background font-medium whitespace-nowrap transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-pressed:border-primary data-pressed:bg-primary/15 data-pressed:shadow-[inset_0_0_0_1px_var(--primary)] dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        SIZES[size],\n        className,\n      )}\n    >\n      {children}\n    </Toggle>\n  );\n}\n\nexport { ToggleButton };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "name": "bodyshell-angular",
+  "private": true,
+  "version": "0.1.0",
+  "description": "UI template: Angular, Tailwind CSS and the Angular CDK, with appearance settings and an optional Tauri shell.",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve",
+    "start": "ng serve",
+    "build": "ng build",
+    "check:messages": "node scripts/check-messages.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.3.2",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "@tauri-apps/api": "2.13.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide": "1.87.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tauri-apps/cli": "2.13.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "tw-animate-css": "1.4.0",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,135 @@
+# Theme folders
+
+A theme folder changes colours of the palette, and if it wants the shapes, fonts and details of the look, without
+building the application again. Choose one in **Appearance › Theme folder**; that card's "Open" button shows where
+they go:
+
+| System | Themes folder |
+|---|---|
+| Windows | `%APPDATA%\bodyshell-gpui-ce\themes\` |
+| Linux | `~/.config/bodyshell-gpui-ce/themes/` |
+| macOS | `~/Library/Application Support/bodyshell-gpui-ce/themes/` |
+
+```
+themes\
+  Nord\
+    theme.toml
+```
+
+After editing the file, the card's "Reload" button reads the theme in use again.
+
+What the user sets in **Appearance** comes over the theme folder (see [Over the theme: Appearance](#over-the-theme-appearance)).
+
+## Colours: `[dark]`, `[light]`, `[black]`
+
+Up to three tables: `[dark]` and `[light]` for the dark and light themes (one is enough), and `[black]` for the pure
+black (OLED) theme, which takes `[dark]` first and then its own table over it. Each key is a colour of the palette,
+each value is written `#RRGGBB` or `#RRGGBBAA`. A colour left out keeps the application's.
+
+```toml
+[dark]
+accent = "#88C0D0"
+accent_text = "#2E3440"
+window_bg = "#2E3440"
+content_bg = "#3B4252"
+text = "#ECEFF4"
+text_secondary = "#D8DEE9"
+selection = "#88C0D033"
+selection_border = "#88C0D0"
+
+[light]
+accent = "#5E81AC"
+
+[black]
+border = "#FFFFFF33"
+```
+
+The keys: `window_bg`, `window_opaque`, `titlebar_bg`, `sidebar_bg`, `content_bg`, `card_bg`, `bar_bg`, `tile_bg`,
+`tile_hover`, `border`, `divider`, `text`, `text_secondary`, `text_tertiary`, `accent`, `accent_text`, `hover`,
+`pressed`, `selection`, `selection_border`, `tab_active`, `danger`, `info`, `success`, `warning`, `primary_bg`,
+`primary_text`, `secondary_bg`, `secondary_hover`, `destructive_bg`, `field_bg`, `field_edge`, `switch_track`,
+`menu_tint`, `island_tint`, `scrim`, `shadow`, `island_shadow`. The **Appearance › Palette colours** card shows them
+with their current colour.
+
+- `window_bg` is the window's glass, laid over the system's material. Its opacity gives way to **Appearance › Window
+  tint** when one is chosen (`window_tint`): the folder's colour stays, only its opacity changes.
+- `window_opaque` is the window when nothing shows through it (the Solid material, a system without materials). Left
+  out, it is `window_bg` made opaque.
+- `menu_tint` and `island_tint` are the tints of the two glasses (menus and the dialog, islands): keep them
+  translucent so the blur shows through.
+- `shadow` is the shadow under menus and the dialog, `island_shadow` the one under islands.
+
+An unknown key or a value that cannot be read is left out, and the log says which (`RUST_LOG=warn`, the default
+level).
+
+With Acrylic or Mica as the material, the backgrounds stay partly translucent; choose **Appearance › Window material
+› Solid** to see a theme's backgrounds as they are written.
+
+## Shapes, fonts and details: `[style]`
+
+An optional `[style]` table changes the look's style ("Verre teinté" by default). A key left out keeps the built-in
+value; a number outside its range is left out like an unknown key, and the log says so.
+
+| Key | Built-in | Range | Effect |
+|---|---|---|---|
+| `font` | `"Instrument Sans"` | | The interface's font, when none is chosen in **Appearance › Font** |
+| `mono` | `"JetBrains Mono"` | | The font of code, paths and figures; `"system"` takes the system's (Consolas, Menlo, DejaVu Sans Mono) |
+| `radius` | `16` | 0 to 40 | Corners of cards, islands and the page's card (px) |
+| `radius_small` | `10` | 0 to 40 | Corners of buttons, fields, rows and menus |
+| `radius_dialog` | `22` | 0 to 40 | Corners of the dialog |
+| `smoothing` | `0.6` | 0 to 1 | Corner smoothing, from 0 (circular) to 1 (very soft squircles) |
+| `page_card` | `false` | | `true`: the page in a card, with 4 px of window round it; `false`: resting on the glass |
+| `sheen` | `true` | | A one-pixel line of light along the top of glass panels and cards |
+| `blur_menu` | `20` | 0 to 64 | How far menus, lists and the dialog blur what is under them (px) |
+| `blur_island` | `24` | 0 to 64 | The same for islands |
+| `menu_depth` | `[14, 44, -4]` | each -64 to 128 | The shadow under menus and the dialog: its drop, blur (0 or more) and spread (px) |
+| `island_depth` | `[6, 18, -6]` | each -64 to 128 | The shadow under islands |
+| `title_size` | `30` | 16 to 48 | The size of page titles (px) |
+| `title_weight` | `700` | 100 to 900 | Their weight |
+| `title_tracking` | `-0.45` | -3 to 3 | Their letter spacing (px; below 0 draws the letters closer) |
+| `nav_selected` | `"accent"` | | How the navigation pane marks the page open: `"accent"` (in the accent, a little heavier) or `"text"` |
+| `accent_button` | `"wash"` | | The "Accent" button: `"wash"` (a wash of the accent) or `"solid"` (filled with it) |
+| `row_height` | `28` | 20 to 44 | Rows of menus and of the navigation pane (px) |
+| `titlebar_height` | `40` | 28 to 64 | The title bar (px) |
+| `sidebar_width` | `224` | 160 to 360 | The navigation pane, when it is open (px) |
+| `page_padding` | `32` | 8 to 72 | The room at the left and right of the page's text (px) |
+
+The built-in fonts are Instrument Sans, JetBrains Mono and Geist; any other must be installed on the computer.
+
+```toml
+[style]
+font = "Geist"
+radius = 12
+radius_small = 8
+smoothing = 0
+page_card = true
+sheen = false
+nav_selected = "text"
+```
+
+The `docs/themes/Zeron` folder gives back, this way, the Zeron look the template wore before "Verre teinté": its
+colours, Geist and the system's monospace font, circular corners, the page in a card, its shadows and blurs.
+
+## Over the theme: Appearance
+
+Most of the style can also be set in **Appearance** (Shapes and details, Layout, Page titles, Font, Code font). Such
+a choice is kept in the `[style]` table of `settings.toml`, under the same keys as above, and comes over the theme
+folder; each control has a button that goes back to the theme's value. Changing the corner radius there scales the
+small and the dialog corners in the theme's proportions. "Restore the default appearance" clears them all (the
+language and the folded pane stay).
+
+So a value comes from, in order: the built-in look, then the theme folder's `[style]`, then the user's settings.
+
+## Example
+
+[`docs/themes/Nord`](themes/Nord/theme.toml) holds Nord in dark and light. Copy the `Nord` folder into the themes
+folder, then choose it.
+
+## In the code
+
+`src/themes.rs` reads the folder (`load`, `parse_colors`, `parse_style`) and lays its colours on the palette
+(`apply`), called by `Palette::for_window` in `src/theme.rs`. `theme::merge_style` puts the folder's style and the
+user's (`theme::StyleOverrides`, from `settings.rs`) together; `theme::style()` gives the result, and `theme::radius()`,
+`theme::row_h()`, `theme::nav_width()` and the like read it. To make a new colour of `Palette` settable by a theme,
+add its name to `COLOR_KEYS` and to `field` in `src/themes.rs`; for a new style key, a field in `Style` and in
+`StyleOverrides`, its name in `STYLE_KEYS`, and its reading in `parse_style`.

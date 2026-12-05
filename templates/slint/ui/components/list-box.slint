@@ -1,0 +1,303 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// A list of texts. One row is selected, `current-index`; with `multiple`, several are, one flag per item in
+// `selected` (a model as long as `items`, which the list changes), and `current-index` is the row under the cursor.
+// A click selects a row and a double click opens it (`activated`). The arrows, Page Up, Page Down, Home and End move;
+// the first letters of an item jump to it; Enter opens the row. With `multiple`, Ctrl+click adds or removes a row,
+// Shift+click and Shift with the keys select a span, Ctrl with the keys moves the cursor alone, Space adds or removes
+// the row under it and Ctrl+A selects all. The list scrolls to keep the cursor in view.
+export component ListBox {
+    in property <[string]> items;
+    in-out property <int> current-index: -1;
+    in property <bool> multiple;
+    in-out property <[bool]> selected;
+    in property <int> visible-rows: 5;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback current-changed(int);
+    // with `multiple`, once `selected` has changed
+    callback selection-changed();
+    callback activated(int);
+
+    property <bool> keyboard-focus;
+    property <length> row-height: Theme.control-height + 4px;
+    // where a Shift selection starts
+    property <int> anchor: -1;
+    // A span to select, which every item applies to itself (the repeater at the end): the items from `span-from` to
+    // `span-to` are selected, the others unselected unless `span-keep`. `span` counts the requests, `span-done` the
+    // items that applied the last one.
+    property <int> span-from;
+    property <int> span-to;
+    property <bool> span-keep;
+    property <int> span;
+    property <int> span-done;
+    // the letters typed in the last second, and the search they start (see `type-ahead`)
+    property <string> typed;
+    property <int> search;
+    property <int> search-from;
+    property <int> search-done;
+    property <int> found: -1;
+    property <int> found-rank: -1;
+
+    pure function is-selected(index: int) -> bool {
+        return root.multiple ? root.selected[index] : index == root.current-index;
+    }
+    // puts the cursor on a row and keeps it in view
+    function move-to(index: int) {
+        if (index != root.current-index) {
+            root.current-index = index;
+            root.current-changed(index);
+        }
+        if (index * root.row-height < -view.content-y) {
+            view.content-y = -index * root.row-height;
+        } else if ((index + 1) * root.row-height > -view.content-y + view.visible-height) {
+            view.content-y = -((index + 1) * root.row-height - view.visible-height);
+        }
+    }
+    function select-span(from: int, to: int, keep: bool) {
+        root.span-from = from;
+        root.span-to = to;
+        root.span-keep = keep;
+        root.span-done = 0;
+        root.span += 1;
+    }
+    // A move of the cursor, by the keys or a click. With `multiple`, `extend` (Shift) selects from the anchor, adding
+    // to the selection with `add` (Ctrl); `add` alone moves the cursor without changing the selection.
+    function go(index: int, extend: bool, add: bool) {
+        if (!root.enabled || root.items.length == 0) {
+            return;
+        }
+        let i = Math.clamp(index, 0, root.items.length - 1);
+        let from = root.anchor >= 0 ? root.anchor : Math.max(root.current-index, 0);
+        root.move-to(i);
+        if (!root.multiple) {
+            return;
+        }
+        if (extend) {
+            root.anchor = from;
+            root.select-span(Math.min(from, i), Math.max(from, i), add);
+        } else if (!add) {
+            root.anchor = i;
+            root.select-span(i, i, false);
+        }
+    }
+    // with `multiple`: adds the row to the selection, or takes it out
+    function flip(index: int) {
+        if (!root.enabled || index < 0 || index >= root.items.length) {
+            return;
+        }
+        root.move-to(index);
+        root.anchor = index;
+        root.selected[index] = !root.selected[index];
+        root.selection-changed();
+    }
+    // A click on a row, with the keyboard's modifiers.
+    function pick(index: int, shift: bool, control: bool) {
+        if (root.multiple && control && !shift) {
+            root.flip(index);
+        } else {
+            root.go(index, shift, control);
+        }
+    }
+    // A letter typed: adds it to what was typed in the last second and looks for the first item, after the cursor,
+    // that starts with it all. Each item checks itself (the repeater at the end of the component).
+    function type-ahead(event: KeyEvent) -> bool {
+        if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta || event.text.character-count != 1
+            || event.text.to-lowercase() == event.text.to-uppercase()) {
+            return false;
+        }
+        let first = root.typed == "";
+        root.typed += event.text.to-lowercase();
+        // a first letter looks after the cursor, so the same letter again goes through the items it starts
+        root.search-from = first ? root.current-index + 1 : Math.max(root.current-index, 0);
+        root.found = -1;
+        root.found-rank = -1;
+        root.search-done = 0;
+        root.search += 1;
+        forget.stop();
+        forget.start();
+        return true;
+    }
+
+    preferred-height: root.visible-rows * root.row-height + 8px;
+    min-height: 2 * root.row-height + 8px;
+    min-width: 160px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: list;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    forward-focus: fs;
+
+    Rectangle {
+        border-radius: Theme.radius;
+        border-width: 1px;
+        border-color: Theme.c.border;
+        background: Theme.c.control-bg;
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            root.keyboard-focus = true;
+            let shift = event.modifiers.shift;
+            let control = event.modifiers.control;
+            if (event.text == Key.DownArrow) {
+                root.go(root.current-index + 1, shift, control);
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                root.go(root.current-index < 0 ? 0 : root.current-index - 1, shift, control);
+                return accept;
+            }
+            if (event.text == Key.PageDown) {
+                root.go(root.current-index + root.visible-rows, shift, control);
+                return accept;
+            }
+            if (event.text == Key.PageUp) {
+                root.go(root.current-index - root.visible-rows, shift, control);
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                root.go(0, shift, control);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.go(root.items.length - 1, shift, control);
+                return accept;
+            }
+            if (root.multiple && control && event.text.to-lowercase() == "a") {
+                root.select-span(0, root.items.length - 1, false);
+                return accept;
+            }
+            if (root.multiple && event.text == Key.Space) {
+                root.flip(Math.max(root.current-index, 0));
+                return accept;
+            }
+            if ((event.text == Key.Return || event.text == Key.Space) && root.current-index >= 0) {
+                root.activated(root.current-index);
+                return accept;
+            }
+            if (root.type-ahead(event)) {
+                return accept;
+            }
+            return reject;
+        }
+        view := ListView {
+            x: 4px;
+            y: 4px;
+            width: parent.width - 8px;
+            height: parent.height - 8px;
+            for item[index] in root.items: Rectangle {
+                property <bool> on: root.is-selected(index);
+                height: root.row-height;
+                accessible-role: list-item;
+                accessible-label: item;
+                accessible-item-selectable: true;
+                accessible-item-selected: on;
+                accessible-item-index: index;
+                accessible-action-default => {
+                    root.pick(index, false, false);
+                }
+                Rectangle {
+                    y: 2px;
+                    height: parent.height - 4px;
+                    border-radius: Theme.radius-sm;
+                    background: on ? (row-ta.has-hover ? Theme.c.hover : Theme.c.selection)
+                        : row-ta.pressed ? Theme.c.pressed : row-ta.has-hover ? Theme.c.hover : transparent;
+                    // with several rows selected, the row under the cursor is outlined while the keys move it
+                    border-width: root.multiple && index == root.current-index && fs.has-focus && root.keyboard-focus ? 1px : 0px;
+                    border-color: Theme.c.text-secondary;
+                    // the accent mark of a selected row
+                    Rectangle {
+                        x: 0;
+                        width: 3px;
+                        height: on ? 16px : 0px;
+                        y: (parent.height - self.height) / 2;
+                        border-radius: 1.5px;
+                        background: Theme.accent;
+                        animate height { duration: Theme.fast; }
+                    }
+                }
+                Text {
+                    x: 12px;
+                    width: parent.width - 24px;
+                    height: parent.height;
+                    text: item;
+                    color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    accessible-role: none;
+                }
+                row-ta := TouchArea {
+                    enabled: root.enabled;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                            fs.focus();
+                            root.keyboard-focus = false;
+                            root.pick(index, event.modifiers.shift, event.modifiers.control);
+                        }
+                    }
+                    double-clicked => {
+                        root.activated(index);
+                    }
+                }
+            }
+        }
+    }
+
+    FocusRing {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        radius: Theme.radius;
+        shown: fs.has-focus && root.keyboard-focus;
+    }
+
+    forget := Timer {
+        interval: 1s;
+        running: false;
+        triggered => {
+            forget.stop();
+            root.typed = "";
+        }
+    }
+
+    // What the list does to every item, the shown ones as the others (the list view makes only the shown ones): the
+    // span of `select-span`, and the search of `type-ahead`, where every item that starts with the typed letters ranks
+    // itself by its distance after `search-from` and the nearest one takes the cursor.
+    for item[index] in root.items: Rectangle {
+        width: 0px;
+        height: 0px;
+        property <int> span: root.span;
+        property <int> search: root.search;
+        changed span => {
+            if (index < root.selected.length) {
+                root.selected[index] = (index >= root.span-from && index <= root.span-to) || (root.span-keep && root.selected[index]);
+            }
+            root.span-done += 1;
+            if (root.span-done == root.items.length) {
+                root.selection-changed();
+            }
+        }
+        changed search => {
+            if (root.typed != "" && item.to-lowercase().starts-with(root.typed)) {
+                let rank = Math.mod(index - root.search-from + root.items.length, root.items.length);
+                if (root.found-rank < 0 || rank < root.found-rank) {
+                    root.found-rank = rank;
+                    root.found = index;
+                }
+            }
+            root.search-done += 1;
+            if (root.search-done == root.items.length && root.found >= 0) {
+                root.go(root.found, false, false);
+            }
+        }
+    }
+}

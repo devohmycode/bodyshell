@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/components.schema.json",
+  "title": "create-bodyshell list --stack <stack> --components --json",
+  "description": "The components of a template that come one by one with \"add\".",
+  "type": "object",
+  "required": ["ok", "stack", "components"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "stack": { "type": "string" },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "title", "description", "aliases", "modules", "requires", "files", "npm"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "description": "What \"add\" and \"show\" take." },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" }, "description": "Other names \"add\" and \"show\" take: the common names of docs/gui-components.md, the file's own name." },
+          "modules": { "type": "array", "items": { "type": "string" }, "description": "The modules that bring it; empty for a component of every project." },
+          "requires": { "type": "array", "items": { "type": "string" }, "description": "Components it uses, which come with it." },
+          "files": { "type": "array", "items": { "type": "string" }, "description": "Its files, relative to the template." },
+          "npm": { "type": "array", "items": { "type": "string" }, "description": "npm packages its files import." }
+        }
+      }
+    }
+  }
+}

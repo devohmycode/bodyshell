@@ -1,0 +1,168 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "Popover",
+  "description": "A floating card that opens beside its trigger, for more than a hint: a short form, details or a list. Where it is shown as a sheet, a backdrop dims the page behind it.",
+  "categories": [
+    "core"
+  ],
+  "dependencies": [
+    "@base-ui/react@^1.9.0"
+  ],
+  "docs": "Its API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/popover.md",
+  "meta": {
+    "template": "react",
+    "module": "core",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "Popover",
+          "props": [],
+          "inherits": [
+            {
+              "type": "PopoverPrimitive.Root.Props",
+              "from": "@base-ui/react/popover"
+            }
+          ]
+        },
+        {
+          "name": "PopoverTrigger",
+          "props": [],
+          "inherits": [
+            {
+              "type": "PopoverPrimitive.Trigger.Props",
+              "from": "@base-ui/react/popover"
+            }
+          ]
+        },
+        {
+          "name": "PopoverBackdrop",
+          "props": [],
+          "inherits": [
+            {
+              "type": "PopoverPrimitive.Backdrop.Props",
+              "from": "@base-ui/react/popover"
+            }
+          ]
+        },
+        {
+          "name": "PopoverContent",
+          "props": [
+            {
+              "name": "align",
+              "type": "PopoverPrimitive.Positioner.Props[\"align\"]",
+              "required": false,
+              "default": "\"center\""
+            },
+            {
+              "name": "alignOffset",
+              "type": "PopoverPrimitive.Positioner.Props[\"alignOffset\"]",
+              "required": false,
+              "default": "0"
+            },
+            {
+              "name": "side",
+              "type": "PopoverPrimitive.Positioner.Props[\"side\"]",
+              "required": false,
+              "default": "\"bottom\""
+            },
+            {
+              "name": "sideOffset",
+              "type": "PopoverPrimitive.Positioner.Props[\"sideOffset\"]",
+              "required": false,
+              "default": "4"
+            },
+            {
+              "name": "positionerClassName",
+              "type": "string",
+              "required": false,
+              "description": "For a popover that is placed otherwise on some screens, such as a sheet."
+            }
+          ],
+          "inherits": [
+            {
+              "type": "PopoverPrimitive.Popup.Props",
+              "from": "@base-ui/react/popover"
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/ComponentsPage.tsx",
+        "line": 384,
+        "code": "<Popover>\n  <PopoverTrigger render={<Button variant=\"outline\" />}>Open a popover</PopoverTrigger>\n  <PopoverContent align=\"start\">\n    <p className=\"font-medium\">Share</p>\n    <p className=\"text-muted-foreground\">\n      Anyone with the link can view the project.\n    </p>\n    <Input readOnly value=\"https://example.com/p/bodyshell\" aria-label=\"Share link\" />\n  </PopoverContent>\n</Popover>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/popover.tsx",
+      "type": "registry:ui",
+      "content": "// A floating card that opens beside its trigger, for more than a hint: a\n// short form, details or a list. Where it is shown as a sheet, a backdrop\n// dims the page behind it.\nimport { Popover as PopoverPrimitive } from \"@base-ui/react/popover\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Popover({ ...props }: PopoverPrimitive.Root.Props) {\n  return <PopoverPrimitive.Root data-slot=\"popover\" {...props} />;\n}\n\nfunction PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {\n  return <PopoverPrimitive.Trigger data-slot=\"popover-trigger\" {...props} />;\n}\n\n/** Dims the page behind the popover; shown where the popover is a sheet. */\nfunction PopoverBackdrop({ className, ...props }: PopoverPrimitive.Backdrop.Props) {\n  return (\n    <PopoverPrimitive.Backdrop\n      data-slot=\"popover-backdrop\"\n      className={cn(\"fixed inset-0 isolate z-50 bg-black/40\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction PopoverContent({\n  className,\n  positionerClassName,\n  align = \"center\",\n  alignOffset = 0,\n  side = \"bottom\",\n  sideOffset = 4,\n  ...props\n}: PopoverPrimitive.Popup.Props &\n  Pick<PopoverPrimitive.Positioner.Props, \"align\" | \"alignOffset\" | \"side\" | \"sideOffset\"> & {\n    /** For a popover that is placed otherwise on some screens, such as a sheet. */\n    readonly positionerClassName?: string;\n  }) {\n  return (\n    <PopoverPrimitive.Portal>\n      <PopoverPrimitive.Positioner\n        align={align}\n        alignOffset={alignOffset}\n        side={side}\n        sideOffset={sideOffset}\n        className={cn(\"isolate z-50\", positionerClassName)}\n      >\n        <PopoverPrimitive.Popup\n          data-slot=\"popover-content\"\n          className={cn(\n            \"z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95\",\n            className,\n          )}\n          {...props}\n        />\n      </PopoverPrimitive.Positioner>\n    </PopoverPrimitive.Portal>\n  );\n}\n\nexport { Popover, PopoverBackdrop, PopoverContent, PopoverTrigger };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

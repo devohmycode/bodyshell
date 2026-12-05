@@ -1,0 +1,302 @@
+import { ListView } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// One choice from a drop-down list. A click, Enter, Space, Alt+Down or the arrows open the list; there the arrows,
+// Page Up, Page Down, Home, End and the first letters of a choice move the highlight, Enter, Space or a click choose
+// it, and Escape closes the list without changing the value. Typing first letters with the list closed opens it on
+// the first choice that starts with them. `label` names it for screen readers.
+export component Select {
+    in property <string> label;
+    in property <[string]> options;
+    in-out property <int> current-index: -1;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    in property <int> visible-rows: 8;
+    out property <bool> open: popup.is-open;
+    callback selected(int);
+
+    property <bool> keyboard-focus;
+    property <length> row-height: Theme.control-height + 4px;
+    // the choice the keys move to while the list is open
+    property <int> highlight: -1;
+    // the letters typed in the last second, and the search they start (see `type-ahead`)
+    property <string> typed;
+    property <int> search;
+    property <int> search-from;
+    property <int> found-rank: -1;
+
+    function show-list() {
+        if (!root.enabled || root.options.length == 0) {
+            return;
+        }
+        root.highlight = Math.max(root.current-index, 0);
+        popup.show();
+    }
+    function choose(index: int) {
+        if (index >= 0 && index < root.options.length && index != root.current-index) {
+            root.current-index = index;
+            root.selected(index);
+        }
+        popup.close();
+    }
+    function move(index: int) {
+        root.highlight = Math.clamp(index, 0, root.options.length - 1);
+    }
+    // A letter typed: adds it to what was typed in the last second and looks for the first choice, after the
+    // highlight, that starts with it all. Each choice checks itself (the repeater at the end of the component).
+    function type-ahead(event: KeyEvent) -> bool {
+        if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta || event.text.character-count != 1
+            || event.text.to-lowercase() == event.text.to-uppercase()) {
+            return false;
+        }
+        if (!popup.is-open) {
+            root.show-list();
+        }
+        let first = root.typed == "";
+        root.typed += event.text.to-lowercase();
+        // a first letter looks after the highlight, so the same letter again goes through the choices it starts
+        root.search-from = first ? root.highlight + 1 : root.highlight;
+        root.found-rank = -1;
+        root.search += 1;
+        forget.stop();
+        forget.start();
+        return true;
+    }
+
+    min-height: Theme.control-height;
+    min-width: 160px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: combobox;
+    accessible-label: root.label;
+    accessible-value: root.current-index >= 0 && root.current-index < root.options.length ? root.options[root.current-index] : "";
+    accessible-enabled: root.enabled;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    accessible-action-default => {
+        root.show-list();
+    }
+    accessible-action-expand => {
+        root.show-list();
+    }
+    forward-focus: fs;
+
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: 1px;
+        border-color: Theme.c.border;
+        background: !root.enabled ? Theme.c.control-bg : ta.pressed || root.open ? Theme.c.control-bg : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg;
+        animate background { duration: Theme.fast; }
+    }
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 11px;
+        spacing: 8px;
+        Text {
+            horizontal-stretch: 1;
+            text: root.current-index >= 0 && root.current-index < root.options.length ? root.options[root.current-index] : root.placeholder;
+            color: !root.enabled || root.current-index < 0 ? Theme.c.text-tertiary : Theme.c.text;
+            vertical-alignment: center;
+            overflow: elide;
+            accessible-role: none;
+        }
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: @image-url("../icons/chevron-down.svg");
+                colorize: root.enabled ? Theme.c.text-secondary : Theme.c.text-tertiary;
+                width: 12px;
+                height: 12px;
+                accessible-role: none;
+            }
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            // the focus that comes back from the list keeps the look it had
+            if (reason != FocusReason.popup-activation) {
+                root.keyboard-focus = reason != FocusReason.pointer-click;
+            }
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space || event.text == Key.DownArrow || event.text == Key.UpArrow) {
+                root.keyboard-focus = true;
+                root.show-list();
+                return accept;
+            }
+            if (event.text == Key.Home || event.text == Key.End) {
+                root.keyboard-focus = true;
+                root.show-list();
+                root.move(event.text == Key.Home ? 0 : root.options.length - 1);
+                return accept;
+            }
+            if (root.type-ahead(event)) {
+                root.keyboard-focus = true;
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                }
+            }
+            clicked => {
+                root.show-list();
+            }
+        }
+    }
+
+    FocusRing {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        shown: fs.has-focus && root.keyboard-focus;
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: root.height + 4px;
+        width: root.width;
+        height: Math.min(root.options.length, root.visible-rows) * root.row-height + 10px;
+        close-policy: close-on-click-outside;
+        forward-focus: list-keys;
+
+        Rectangle {
+            background: Theme.c.card-bg;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+        }
+        list-keys := FocusScope {
+            // keep the highlighted row in view
+            property <int> shown-row: root.highlight;
+            changed shown-row => {
+                let top = self.shown-row * root.row-height;
+                if (top < -view.content-y) {
+                    view.content-y = -top;
+                } else if (top + root.row-height > -view.content-y + view.visible-height) {
+                    view.content-y = -(top + root.row-height - view.visible-height);
+                }
+            }
+            key-pressed(event) => {
+                if (event.text == Key.Escape || event.text == Key.Tab || event.text == Key.Backtab) {
+                    popup.close();
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.choose(root.highlight);
+                    return accept;
+                }
+                if (event.text == Key.DownArrow) {
+                    root.move(root.highlight + 1);
+                    return accept;
+                }
+                if (event.text == Key.UpArrow) {
+                    root.move(root.highlight - 1);
+                    return accept;
+                }
+                if (event.text == Key.PageDown) {
+                    root.move(root.highlight + root.visible-rows);
+                    return accept;
+                }
+                if (event.text == Key.PageUp) {
+                    root.move(root.highlight - root.visible-rows);
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    root.move(0);
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    root.move(root.options.length - 1);
+                    return accept;
+                }
+                if (root.type-ahead(event)) {
+                    return accept;
+                }
+                return reject;
+            }
+            view := ListView {
+                x: 4px;
+                y: 5px;
+                width: parent.width - 8px;
+                height: parent.height - 10px;
+                for option[index] in root.options: Rectangle {
+                    height: root.row-height;
+                    accessible-role: list-item;
+                    accessible-label: option;
+                    accessible-item-selectable: true;
+                    accessible-item-selected: index == root.highlight;
+                    accessible-item-index: index;
+                    accessible-action-default => {
+                        root.choose(index);
+                    }
+                    Rectangle {
+                        y: 2px;
+                        height: parent.height - 4px;
+                        border-radius: Theme.radius-sm;
+                        background: index == root.highlight ? Theme.c.selection : row-ta.has-hover ? Theme.c.hover : transparent;
+                        // the accent mark of the current value
+                        Rectangle {
+                            x: 0;
+                            width: 3px;
+                            height: index == root.current-index ? 16px : 0px;
+                            y: (parent.height - self.height) / 2;
+                            border-radius: 1.5px;
+                            background: Theme.accent;
+                        }
+                    }
+                    Text {
+                        x: 12px;
+                        width: parent.width - 24px;
+                        height: parent.height;
+                        text: option;
+                        color: Theme.c.text;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        accessible-role: none;
+                    }
+                    row-ta := TouchArea {
+                        clicked => {
+                            root.choose(index);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    forget := Timer {
+        interval: 1s;
+        running: false;
+        triggered => {
+            forget.stop();
+            root.typed = "";
+        }
+    }
+
+    // The search of `type-ahead`: every choice that starts with the typed letters ranks itself by its distance
+    // after `search-from`, and the nearest one takes the highlight.
+    for option[index] in root.options: Rectangle {
+        width: 0px;
+        height: 0px;
+        property <int> search: root.search;
+        changed search => {
+            if (root.typed != "" && option.to-lowercase().starts-with(root.typed)) {
+                let rank = Math.mod(index - root.search-from + root.options.length, root.options.length);
+                if (root.found-rank < 0 || rank < root.found-rank) {
+                    root.found-rank = rank;
+                    root.highlight = index;
+                }
+            }
+        }
+    }
+}

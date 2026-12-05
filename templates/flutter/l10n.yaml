@@ -1,0 +1,9 @@
+# The texts of the app: lib/l10n/app_en.arb is the reference, every other app_<language>.arb has the same keys.
+# `flutter gen-l10n` (also run by `flutter pub get`, `flutter run`, `flutter build` and `flutter test`) writes
+# lib/l10n/app_localizations*.dart from them, formatted as `dart format` would.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+format: true

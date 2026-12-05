@@ -1,0 +1,275 @@
+/* The shell of docs/tui-shell.md on the palette's theme (theme.py): $background, $surface, $text, $text-muted,
+   $accent, $success, $warning, $danger, and $border-blurred for borders ($border is the focused one, the accent).
+   The app carries -ascii (ASCII symbols), -pane-folded and -too-small. */
+
+Screen {
+    background: $background;
+    color: $text;
+}
+
+/* ---------------------------------------------------------------- header and status bar */
+
+#header {
+    dock: top;
+    height: 1;
+    background: $background;
+    color: $text;
+}
+
+#header > .header--mark {
+    color: $accent;
+    text-style: bold;
+}
+
+#header > .header--name {
+    text-style: bold;
+}
+
+#header > .header--crumb,
+#header > .header--state {
+    color: $text-muted;
+}
+
+#status {
+    dock: bottom;
+    height: 1;
+    background: $background;
+}
+
+#status > .status--key {
+    color: $text;
+    text-style: bold;
+}
+
+#status > .status--label {
+    color: $text-muted;
+}
+
+/* ---------------------------------------------------------------- pane and content */
+
+#body {
+    height: 1fr;
+}
+
+#pane {
+    width: 20;
+    height: 1fr;
+    border: solid $border-blurred;
+    border-title-color: $text-muted;
+    border-title-align: left;
+    background: $background;
+
+    &:focus-within {
+        border: solid $border;
+        border-title-color: $accent;
+    }
+}
+
+NavList {
+    height: 1fr;
+    max-height: 100%;
+    border: none;
+    padding: 1 1 0 1;
+    background: $background;
+    color: $text;
+
+    &:focus {
+        border: none;
+        background-tint: $background 0%;
+    }
+}
+
+#content {
+    width: 1fr;
+    height: 1fr;
+    border: solid $border-blurred;
+    background: $background;
+
+    &:focus-within {
+        border: solid $border;
+    }
+}
+
+#pages {
+    height: 1fr;
+}
+
+Page {
+    height: 1fr;
+    padding: 1 1 0 1;
+    background: $background;
+    scrollbar-size-vertical: 1;
+}
+
+App.-pane-folded #pane {
+    display: none;
+}
+
+/* ---------------------------------------------------------------- text of the pages */
+
+.page-title {
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+.paragraph {
+    margin-bottom: 1;
+}
+
+.section-title {
+    text-style: bold;
+    margin-top: 1;
+}
+
+.step {
+    padding-left: 2;
+}
+
+.hint {
+    color: $text-muted;
+    padding-left: 2;
+    margin-bottom: 1;
+}
+
+.cards {
+    grid-size: 2;
+    grid-columns: 1fr 1fr;
+    grid-rows: auto;
+    grid-gutter: 0 1;
+    height: auto;
+    max-width: 80;
+    margin-right: 2;
+}
+
+.card {
+    height: auto;
+    border: solid $border-blurred;
+    border-title-color: $text;
+    border-title-align: left;
+    padding: 0 1;
+}
+
+.field {
+    height: auto;
+}
+
+.field-label {
+    width: 20;
+    height: auto;
+}
+
+.field-value {
+    width: 1fr;
+    height: auto;
+}
+
+AppearancePage.-wide .field-label {
+    width: 29;
+}
+
+AppearancePage.-narrow .field {
+    layout: vertical;
+}
+
+AppearancePage Rule {
+    color: $border-blurred;
+    margin: 0 0 1 0;
+}
+
+AboutPage .field {
+    margin-bottom: 1;
+}
+
+/* ---------------------------------------------------------------- help and notices */
+
+HelpScreen {
+    align: center middle;
+    background: $background 60%;
+
+    &:ansi {
+        background: transparent;
+    }
+}
+
+.dialog.help {
+    width: 76;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+.help-row {
+    height: auto;
+}
+
+.help-keys {
+    width: 17;
+    text-style: bold;
+}
+
+.help-action {
+    width: 1fr;
+}
+
+.help-mouse {
+    margin-top: 1;
+}
+
+#too-small {
+    display: none;
+    width: 1fr;
+    height: 1fr;
+    content-align: center middle;
+    color: $warning;
+}
+
+App.-too-small {
+    #header, #body, #status {
+        display: none;
+    }
+
+    #too-small {
+        display: block;
+    }
+}
+
+/* ---------------------------------------------------------------- ASCII: boxes with + - | */
+
+App.-ascii {
+    #pane, #content, .card {
+        border: ascii $border-blurred;
+    }
+
+    #pane:focus-within, #content:focus-within {
+        border: ascii $border;
+    }
+}
+
+/* @bodyshell:if gallery */
+/* ---------------------------------------------------------------- the Components page (module gallery) */
+
+ComponentsPage .section-title {
+    margin-top: 1;
+    color: $accent;
+}
+
+ComponentsPage SelectList,
+ComponentsPage Table,
+ComponentsPage TextField,
+ComponentsPage TabView {
+    max-width: 60;
+}
+
+ComponentsPage ProgressBar {
+    max-width: 50;
+    margin-bottom: 1;
+}
+
+ComponentsPage Spinner {
+    margin-bottom: 1;
+}
+
+ComponentsPage ActionButton {
+    margin-bottom: 1;
+}
+/* @bodyshell:end */

@@ -1,0 +1,115 @@
+# Zeron (https://github.com/zeronsh/zeron, MIT): the look this template wore before "Verre teinté", from the
+# zeron-dark and zeron-light themes of its design system. Neutral greys, a dusk violet accent, Geist, circular corners
+# of 8, 12 and 16 px, the page set in a card in the window's glass, and the system's monospace font for code.
+# Copy the "Zeron" folder into the themes folder, then choose it in Appearance > Theme folder.
+# A colour is #RRGGBB or #RRGGBBAA. What is left out keeps the built-in look.
+
+[style]
+font = "Geist"
+mono = "system"
+radius = 12
+radius_small = 8
+radius_dialog = 16
+smoothing = 0
+page_card = true
+sheen = false
+blur_menu = 16
+blur_island = 20
+menu_depth = [20, 56, 0]
+island_depth = [1, 2, 0]
+title_size = 28
+title_weight = 600
+title_tracking = 0
+nav_selected = "text"
+accent_button = "solid"
+row_height = 28
+titlebar_height = 40
+sidebar_width = 224
+page_padding = 32
+
+[dark]
+window_bg = "#0B0B0DCC"
+window_opaque = "#0E0E10"
+titlebar_bg = "#0B0B0D00"
+sidebar_bg = "#0B0B0D00"
+content_bg = "#EDEDEF09"
+card_bg = "#1C1C1F"
+bar_bg = "#1C1C1F00"
+tile_bg = "#FFFFFF0F"
+tile_hover = "#FFFFFF17"
+border = "#FFFFFF12"
+divider = "#FFFFFF0A"
+text = "#EDEDEF"
+text_secondary = "#EDEDEF99"
+text_tertiary = "#EDEDEF6B"
+accent = "#9277B0"
+accent_text = "#FFFFFF"
+hover = "#FFFFFF0D"
+pressed = "#FFFFFF17"
+selection = "#FFFFFF1A"
+selection_border = "#9277B099"
+tab_active = "#EBEBEB1A"
+danger = "#F87171"
+info = "#74ACFE"
+primary_bg = "#ECECEE"
+primary_text = "#0B0B0C"
+secondary_bg = "#FFFFFF14"
+secondary_hover = "#FFFFFF1F"
+destructive_bg = "#C54744"
+field_bg = "#00000038"
+field_edge = "#FFFFFF14"
+switch_track = "#FFFFFF24"
+menu_tint = "#08080826"
+island_tint = "#1B1B1CBF"
+scrim = "#00000059"
+shadow = "#00000052"
+island_shadow = "#00000059"
+
+[light]
+window_bg = "#F5F5F7B8"
+window_opaque = "#F6F6F7"
+titlebar_bg = "#F5F5F700"
+sidebar_bg = "#F5F5F700"
+content_bg = "#F5F5F78C"
+card_bg = "#FBFBFC"
+bar_bg = "#FBFBFC00"
+tile_bg = "#FFFFFFC7"
+tile_hover = "#FFFFFFEB"
+border = "#00000024"
+divider = "#00000017"
+text = "#1B1B1D"
+text_secondary = "#1B1B1DA3"
+text_tertiary = "#1B1B1D73"
+accent = "#7A55C4"
+accent_text = "#FFFFFF"
+hover = "#0000000A"
+pressed = "#00000012"
+selection = "#FFFFFFEB"
+selection_border = "#7A55C499"
+tab_active = "#1A1A1A1A"
+danger = "#C54744"
+info = "#3375D4"
+primary_bg = "#1B1B1D"
+primary_text = "#FFFFFF"
+secondary_bg = "#0000000D"
+secondary_hover = "#00000014"
+destructive_bg = "#C54744"
+field_bg = "#FFFFFF99"
+field_edge = "#0000001F"
+switch_track = "#00000017"
+menu_tint = "#FFFFFF73"
+island_tint = "#FFFFFF73"
+scrim = "#0000002E"
+shadow = "#0000001C"
+island_shadow = "#0000000F"
+
+# The pure black (OLED) theme: over [dark].
+[black]
+window_bg = "#000000"
+content_bg = "#FFFFFF08"
+card_bg = "#0A0A0A"
+border = "#FFFFFF24"
+divider = "#FFFFFF1F"
+text = "#FFFFFF"
+text_secondary = "#FFFFFFB8"
+text_tertiary = "#FFFFFF80"

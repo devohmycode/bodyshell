@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/show.schema.json",
+  "title": "create-bodyshell show <component> --json",
+  "description": "A component: what it is, what it needs, and, for the templates that publish a registry (React, Vue), its API and examples.",
+  "type": "object",
+  "required": ["ok", "stack", "name", "title", "description", "aliases", "modules", "requires", "files", "npm", "api", "examples"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "stack": { "type": "string" },
+    "name": { "type": "string", "description": "Its name, whichever of its aliases was asked." },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "aliases": { "type": "array", "items": { "type": "string" }, "description": "Other names that find it." },
+    "modules": { "type": "array", "items": { "type": "string" }, "description": "The modules that bring it; empty for a component of every project." },
+    "requires": { "type": "array", "items": { "type": "string" } },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "npm": { "type": "array", "items": { "type": "string" } },
+    "api": {
+      "type": ["object", "null"],
+      "description": "Its API as the registry item's meta.api gives it (props with their types and defaults, parts, events, slots, exported types, texts); null without a registry."
+    },
+    "examples": {
+      "type": "array",
+      "description": "Code from the gallery that shows it, checked by the template's build.",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "code"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "description": "The gallery file, relative to the template." },
+          "line": { "type": "integer", "minimum": 1 },
+          "code": { "type": "string" }
+        }
+      }
+    }
+  }
+}

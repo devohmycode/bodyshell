@@ -1,0 +1,7 @@
+# The executable that go build makes
+/bodyshell
+/bodyshell.exe
+
+# Test and coverage outputs
+*.test
+*.out

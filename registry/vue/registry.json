@@ -1,0 +1,2772 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry.json",
+  "name": "bodyshell-vue",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A list of headings that each fold open onto their content, one at a time or several at once (with `multiple`). The content of each entry goes in the slot named after its value.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAccordion.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-activity",
+      "type": "registry:ui",
+      "title": "Agent activity",
+      "description": "What an agent did on the way to its answer, as one quiet log: thoughts, searches, files read, tools called, edits.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AgentActivity.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message set in the page: an icon, a title, a line of text and actions, in four tones (information, success, warning, danger). A warning or an error interrupts a screen reader.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAlert.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachment-list",
+      "type": "registry:ui",
+      "title": "Attachment list",
+      "description": "The files joined to a message: as tiles with a preview, as chips in a line, or as rows with their details.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AttachmentList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none, and a user icon without a name.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAvatar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label for a status or a count, in six tones: neutral, accent, outline, success, warning, danger. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Where the page sits in the site: the path from the root as links separated by arrows, the last one being the page on screen. With `max`, the middle levels fold into a menu behind an ellipsis.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25",
+        "vue-router@^5.6.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppBreadcrumb.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button in four looks (primary, outline, ghost, danger) and three sizes, the last for an icon alone. It can be a submit or a reset button.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "A month of days to pick one from, or a range with two picks. The names, the first day of the week and the heading follow the language.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppCalendar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group on the theme's surface: a title, with an icon and a line under it if wished, then the content, and the actions at its foot (slot `actions`).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "chat-message",
+      "type": "registry:ui",
+      "title": "Chat message",
+      "description": "A turn of a conversation: who it is from sets its side, a bubble or plain text holds what was said, with an avatar, a name and time, and a footer around it.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ChatMessage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-control",
+      "type": "registry:ui",
+      "title": "Checkbox control",
+      "description": "A checkbox with its label: a box that shows a check once ticked, a dash when mixed (some of what it stands for is ticked), and a label that ticks it too. A mixed box becomes ticked when clicked.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CheckboxControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkpoint-mark",
+      "type": "registry:ui",
+      "title": "Checkpoint mark",
+      "description": "A point of the conversation that can be gone back to: a bookmark, its label and a quiet detail, a line across, and a button that restores the work as it stood there (with `restorable`).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CheckpointMark.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citation-marker",
+      "type": "registry:ui",
+      "title": "Citation marker",
+      "description": "A small numbered mark in a text, tied to one source of the list: a hover opens a preview of its site, title and excerpt, and a press leads to its address. Without a source, it is a plain number.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CitationMarker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/SourceList.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Code to read and to copy: a header with the file's name or the language and a copy button, line numbers, lines picked out, long lines that scroll or wrap, and a small built-in colorizer.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CodeBlock.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/highlight.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A block that folds: a trigger line with a title and a turning arrow, and a panel that opens and shuts. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppCollapsible.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color picker",
+      "description": "A colour chosen from a swatch button that opens a card: an area for saturation and brightness, sliders for the hue and (with `alpha`) the opacity, a field for hex or `rgb()`, and named presets.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ColorPicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/color.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combo-box",
+      "type": "registry:ui",
+      "title": "Combo box",
+      "description": "A field that picks one option from a list: a labelled box where typing filters the choices, a button that shows them all, and a line when nothing matches. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ComboBox.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A command palette in a dialog: a search box over commands in groups, each with an icon and its shortcut keys.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CommandPalette.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/KbdKey.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action that cannot be undone: a title, a line, any content, and a cancel and a confirm button, the confirm in red with `danger`.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ConfirmDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A menu opened by a right click or a long press on an area: entries with icons, separators, a red tone for those that destroy, entries that can be disabled or checked, and their shortcut keys.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ContextMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-meter",
+      "type": "registry:ui",
+      "title": "Context meter",
+      "description": "How full the model's context is: a small ring and a percentage, which open onto what fills it, part by part, and a button to compact it (with `compactable`). The ring warns as the limit nears.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ContextMeter.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A table of rows and columns: a header row, columns aligned to the start, centre or end, an optional caption, and a line saying so when there are no rows. Any cell can show more than text.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DataTable.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date picker",
+      "description": "A button that shows a date, or a range of dates, and opens a calendar to pick it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DatePicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppCalendar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A dialog over the page: a title with a close button, an optional line under it, the content and an optional footer for the buttons. Its width can be set.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drop-zone",
+      "type": "registry:ui",
+      "title": "Drop zone",
+      "description": "An area to drop files on, which also opens the file picker with a click, Enter or Space.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DropZone.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu that opens from the button it wraps: entries with an icon if wished, in red, set apart by a separator, greyed out or checked, and their shortcut keys. Picking one reports its id.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a list, a search or a page says while it has nothing to show: an icon, a title, a line and what to do next. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/EmptyState.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-diff",
+      "type": "registry:ui",
+      "title": "File diff",
+      "description": "A change to a file: its path, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/FileDiff.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-tree",
+      "type": "registry:ui",
+      "title": "File tree",
+      "description": "The files a run touched, as a folder tree: folders open and shut, each file shows the lines it gained and lost, and a folder sums up its files.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/FileTree.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay (`openDelay`), on the side chosen.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/HoverCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kanban-board",
+      "type": "registry:ui",
+      "title": "Kanban board",
+      "description": "A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/KanbanBoard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/sortable.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/sortable.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/use-sortable.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd-key",
+      "type": "registry:ui",
+      "title": "Kbd key",
+      "description": "A key of the keyboard, drawn as a small keycap, for a command's row or a line of text. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/KbdKey.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of items to pick from, one at a time or several (with `multiple`): each item has a label, and an icon and a line under it if wished, and the selection is drawn in the accent colour.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "media-shortcuts",
+      "type": "registry:ui",
+      "title": "Media shortcuts",
+      "description": "The keyboard shortcuts of a player, and the sheet that lists them.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MediaShortcuts.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/KbdKey.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media-shortcuts.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu-select",
+      "type": "registry:ui",
+      "title": "Menu select",
+      "description": "A button that shows the current choice and opens a short list to pick another, in one list or in groups.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MenuSelect.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "Message actions",
+      "description": "What can be done with an answer, in a quiet row under it: copy, ask again, and say whether it helped with a thumb up or down. Each shows only when it is wanted, and more buttons can be added.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MessageActions.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-branches",
+      "type": "registry:ui",
+      "title": "Message branches",
+      "description": "A reply that was asked again has several versions: two arrows step through them, around the place of the one in view (\"2 / 3\"). Nothing is drawn while there is a single version.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MessageBranches.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-queue",
+      "type": "registry:ui",
+      "title": "Message queue",
+      "description": "The messages typed while a reply was still being written, waiting in the order they will be sent: each can be sent at once, taken back into the input or dropped.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MessageQueue.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message scroller",
+      "description": "The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MessageScroller.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "mini-calendar",
+      "type": "registry:ui",
+      "title": "Mini calendar",
+      "description": "A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MiniCalendar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-selector",
+      "type": "registry:ui",
+      "title": "Model selector",
+      "description": "Two controls side by side: a model picker, in a list that a field filters and groups by provider, and a picker for how hard the model thinks (only with `efforts`).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ModelSelector.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/ProviderIcon.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/providers.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-center",
+      "type": "registry:ui",
+      "title": "Notification center",
+      "description": "A bell that counts the unread notifications and opens their list beside it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/NotificationCenter.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/NotificationList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/notifications.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/use-notifications.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-list",
+      "type": "registry:ui",
+      "title": "Notification list",
+      "description": "The notifications received, grouped by day with the newest first: each with its icon, its time, its text and its actions.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/NotificationList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dates.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/notifications.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "description": "A number field with its label: minus and plus buttons around the figure, bounds and a step, a number format (percent, currency…) and a hint under it. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/NumberField.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page buttons for a long list: previous and next, the first and last page, the numbers around the current one, and dots for the gaps. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppPagination.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pin-input",
+      "type": "registry:ui",
+      "title": "Pin input",
+      "description": "A code typed one character per cell: six cells by default, digits only by default, the focus moving on as each is filled. With `mask`, what is typed is hidden. It tells when every cell is filled.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/PinInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small panel that opens beside the element pressed, on any side and aligned to its start, centre or end. It closes on a press outside, on Escape, or from its own content.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "How far something is: a bar that fills from side to side, or runs on without end while the amount is unknown (`modelValue` null). After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ProgressBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "type": "registry:ui",
+      "title": "Prompt input",
+      "description": "Where a prompt is written: a field that grows with its text, a menu to add something (with `actions`), and a send button that becomes a stop button while an answer is on its way.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/PromptInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "provider-icon",
+      "type": "registry:ui",
+      "title": "Provider icon",
+      "description": "The mark of a model provider or of a coding tool: OpenAI, Claude, Gemini, Cursor… beside a model's name, a usage bar or a menu entry.",
+      "categories": [
+        "agents"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ProviderIcon.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/providers.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "question-card",
+      "type": "registry:ui",
+      "title": "Question card",
+      "description": "The agent stops to ask: a question, answers to pick from (several with `multiple`), room for an answer of one's own (with `allowOther`) and a button to skip (with `skippable`).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/QuestionCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "quota-banner",
+      "type": "registry:ui",
+      "title": "Quota banner",
+      "description": "What is left of an allowance: the count, a bar, when it comes back and a button to get more (with `action`). The count and the bar turn amber near the limit and red once nothing is left.",
+      "categories": [
+        "usage"
+      ],
+      "dependencies": [
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/QuotaBanner.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/RadioGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rating-control",
+      "type": "registry:ui",
+      "title": "Rating control",
+      "description": "A row of stars to rate with, five by default, by pointer or keyboard. Choosing the current rating again clears it (with `clearable`). After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/RatingControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reasoning-block",
+      "type": "registry:ui",
+      "title": "Reasoning block",
+      "description": "The model's reasoning, folded under one line that shimmers while it streams and then says how long it took.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ReasoningBlock.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "Resizable panels",
+      "description": "A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ResizablePanels.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/panels.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "response-stream",
+      "type": "registry:ui",
+      "title": "Response stream",
+      "description": "An answer as it arrives: the text so far, the newest words fading in and a caret at the end while it streams. It is marked busy to a screen reader until it is complete.",
+      "categories": [
+        "agents"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ResponseStream.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "Rich text editor",
+      "description": "A rich text editor on Tiptap (MIT), which takes and gives Markdown.",
+      "categories": [
+        "editor"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "@tiptap/core@^3.35.1",
+        "@tiptap/extensions@^3.35.1",
+        "@tiptap/markdown@^3.35.1",
+        "@tiptap/starter-kit@^3.35.1",
+        "@tiptap/vue-3@^3.35.1",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/RichTextEditor.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/rich-text.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/TextField.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A region that scrolls under thin bars of the theme, shown on hover, while scrolling or always. It scrolls past a set height, and with a label the keyboard can reach it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ScrollArea.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place; unlike tabs, it holds no panels.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SegmentedControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin line between two parts, horizontal or vertical; a horizontal one can carry a word in the middle. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSeparator.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "settings-card",
+      "type": "registry:ui",
+      "title": "Settings card",
+      "description": "A card for a setting: an icon and a title, actions at the right, and under them the content, set in a nested panel.",
+      "categories": [
+        "core"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SettingsCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A panel that slides over the page from the right, the left, the top or the bottom: a title, a close button, a line of description, the content and a footer. It shuts on Escape or a click outside.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSheet.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton-block",
+      "type": "registry:ui",
+      "title": "Skeleton block",
+      "description": "A grey shape where content will stand, pulsing while it loads: a block of any width, height and corner radius. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SkeletonBlock.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider-control",
+      "type": "registry:ui",
+      "title": "Slider control",
+      "description": "A slider to pick a number between two bounds, by steps: a track filled up to the thumb.",
+      "categories": [
+        "core"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SliderControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "Sortable list",
+      "description": "A list whose items the user puts in order, by dragging a handle or from the keyboard: Space lifts an item, the arrows move it, Space drops it and Escape puts it back where it was.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SortableList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/sortable.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/sortable.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/use-sortable.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "source-list",
+      "type": "registry:ui",
+      "title": "Source list",
+      "description": "The sources an answer leans on, folded under one line that gives their count: each is a numbered link with its title and the site's name. After the Citations of beUI (MIT).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SourceList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A small spinning ring that says something is loading, with a label for a screen reader and a size of your choice. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSpinner.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stack-trace",
+      "type": "registry:ui",
+      "title": "Stack trace",
+      "description": "A failure and where it happened: the kind of error and its message, then the calls that led to it, read from a raw trace and folded under a count.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/StackTrace.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "The steps of a task in order: numbered markers joined by lines, each with a title and a line of detail, and a check on the steps done.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppStepper.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "suggestion-chips",
+      "type": "registry:ui",
+      "title": "Suggestion chips",
+      "description": "What to ask next, as a row of chips: a press on one hands its text back to be sent. After the AI components of affectUI and beUI (MIT).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SuggestionChips.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch-control",
+      "type": "registry:ui",
+      "title": "Switch control",
+      "description": "A switch for a setting that applies at once: a track and a thumb that slides.",
+      "categories": [
+        "core"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SwitchControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the panel of the chosen one below. Drawn as a line under the tab or as a pill behind it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppTabs.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags input",
+      "description": "A field that turns what is typed into tags: Enter or a comma adds one, leaving the field or pasting does too, and each tag has a button to remove it.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TagsInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-block",
+      "type": "registry:ui",
+      "title": "Terminal block",
+      "description": "A command the agent runs and what it prints: the output keeps its colours, the view follows it while the reader stays at the bottom, and the heading ends on the exit code.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TerminalBlock.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/ansi.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "test-results",
+      "type": "registry:ui",
+      "title": "Test results",
+      "description": "A test run by the agent: how many tests passed, failed, were skipped or are running, a bar in the same shares, then each suite, which folds open to its tests.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TestResults.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "A labelled field for several lines of text, with a hint or an error message under it and, with a limit, a count of the characters typed out of it.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TextArea.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A labelled field for one line of text: text, search, email, password or url, with a hint or an error message under it and room before the text for an icon or a button.",
+      "categories": [
+        "controls"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TextField.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "thinking-loader",
+      "type": "registry:ui",
+      "title": "Thinking loader",
+      "description": "\"The model is working\", in one line: a dot and a label under a sweeping light, which walks through phases (Thinking, Searching, …) and settles on a check and the time it took. A pill or plain text.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ThinkingLoader.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast-host",
+      "type": "registry:ui",
+      "title": "Toast host",
+      "description": "The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToastHost.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/useToasts.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "todo-list",
+      "type": "registry:ui",
+      "title": "Todo list",
+      "description": "An agent's plan as a list of tasks: waiting, under way, done or dropped. The header counts the tasks done and fills a bar, and the list folds once they all are (with `collapseOnComplete`).",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TodoList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-button",
+      "type": "registry:ui",
+      "title": "Toggle button",
+      "description": "A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off. After the catalogue of SIGMA-UI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToggleButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-approval",
+      "type": "registry:ui",
+      "title": "Tool approval",
+      "description": "An agent asks before it acts: what it wants to do, how risky it is, the tool's arguments under a fold, and the answers once, always and no.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToolApproval.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool call",
+      "description": "A tool call in one line: the tool's name, what it does, how it went and how long it took. The line folds open to the arguments and the result, with a copy button, and to the error with a retry.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToolCall.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short hint beside what the pointer or the focus is on, on any of the four sides.",
+      "categories": [
+        "core"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppTooltip.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "transport-bar",
+      "type": "registry:ui",
+      "title": "Transport bar",
+      "description": "The bar that drives a player, video or sound.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TransportBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media-clock.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/use-media-clock.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "upload-list",
+      "type": "registry:ui",
+      "title": "Upload list",
+      "description": "The list of files being uploaded, each with its size, where it stands and its actions.",
+      "categories": [
+        "controls"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/UploadList.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/ProgressBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/use-uploads.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "usage-bar",
+      "type": "registry:ui",
+      "title": "Usage bar",
+      "description": "How much of an allowance is spent: a bar whose spent part is solid and whose remainder is hatched, with a mark for the expected pace and a tag for the time left before the allowance comes back.",
+      "categories": [
+        "usage"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/UsageBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "usage-card",
+      "type": "registry:ui",
+      "title": "Usage card",
+      "description": "One allowance as a card: its name, the share spent, a trend arrow, and a usage bar under them, with a mark for the expected pace and the time left before it comes back.",
+      "categories": [
+        "usage"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/UsageCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/agent.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/UsageBar.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "usage-group",
+      "type": "registry:ui",
+      "title": "Usage group",
+      "description": "A named group of usage bars: a heading with a coloured dot, a mark and a control at the end, over the bars themselves, which take the group's colour (`color`).",
+      "categories": [
+        "usage"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/UsageGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

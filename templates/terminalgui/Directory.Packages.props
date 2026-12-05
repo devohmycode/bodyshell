@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The app. -->
+    <PackageVersion Include="Terminal.Gui" Version="2.6.0" />
+    <PackageVersion Include="Tomlyn" Version="2.11.1" />
+    <!-- The tests. -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>

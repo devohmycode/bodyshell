@@ -1,0 +1,10 @@
+{
+  "name": "bodyshell",
+  "version": "0.1.0",
+  "description": "The bodyshell skill: start an app from a Bodyshell UI template (web, desktop or terminal) and grow it with create-bodyshell, whose MCP server it declares.",
+  "author": { "name": "devohmycode" },
+  "skills": ["./"],
+  "mcpServers": {
+    "bodyshell": { "command": "npx", "args": ["-y", "create-bodyshell", "mcp"] }
+  }
+}

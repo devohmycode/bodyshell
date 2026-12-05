@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/create.schema.json",
+  "title": "create-bodyshell <folder> --json",
+  "description": "The project just created: where, from what, with which modules, and what to run next.",
+  "type": "object",
+  "required": ["ok", "folder", "template", "profile", "modules", "names", "files", "git", "install", "requirements", "next", "verify"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "folder": { "type": "string", "description": "The project's folder, as an absolute path." },
+    "template": {
+      "type": "object",
+      "required": ["stack", "version", "ref", "commit", "repository"],
+      "additionalProperties": false,
+      "properties": {
+        "stack": { "type": "string" },
+        "version": { "type": ["string", "null"], "description": "The release, or null for a branch, a commit or a local checkout." },
+        "ref": { "type": "string", "description": "The tag, branch or commit; \"local\" with --source." },
+        "commit": { "type": ["string", "null"] },
+        "repository": { "type": ["string", "null"], "description": "owner/name on GitHub; null with --source." }
+      }
+    },
+    "profile": { "type": "string" },
+    "modules": { "type": "array", "items": { "type": "string" } },
+    "names": {
+      "type": "object",
+      "required": ["name", "slug", "snake", "constant", "pascal", "id", "initial"],
+      "additionalProperties": false,
+      "description": "The app's names, as bodyshell.json records them.",
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "snake": { "type": "string" },
+        "constant": { "type": "string" },
+        "pascal": { "type": "string" },
+        "id": { "type": "string" },
+        "initial": { "type": "string" }
+      }
+    },
+    "files": {
+      "type": "object",
+      "required": ["written", "leftOut"],
+      "additionalProperties": false,
+      "properties": {
+        "written": { "type": "integer", "minimum": 0 },
+        "leftOut": { "type": "integer", "minimum": 0, "description": "Files of modules the project does not have." }
+      }
+    },
+    "git": {
+      "enum": ["committed", "initialized", "none"],
+      "description": "A repository with a first commit; a repository without one (git has no user name to commit with); or none (--no-git, or no git)."
+    },
+    "install": {
+      "type": "object",
+      "required": ["command", "ran", "ok"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": ["string", "null"], "description": "What installs the dependencies; null for a template without one." },
+        "ran": { "type": "boolean", "description": "Whether it ran (--install)." },
+        "ok": { "type": ["boolean", "null"], "description": "Whether it succeeded; null when it did not run." }
+      }
+    },
+    "requirements": { "type": "array", "items": { "type": "string" }, "description": "What the machine needs for this project's modules." },
+    "next": { "type": "array", "items": { "type": "string" }, "description": "Commands to run in the project's folder, in order." },
+    "verify": { "type": "array", "items": { "type": "string" }, "description": "The checks \"create-bodyshell verify\" runs, once the dependencies are installed." },
+    "dryRun": { "const": true, "description": "With --dry-run: nothing was written; the fields below say what would be." },
+    "why": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "--dry-run: why each module is kept (the profile, --with, required by the template, needed by another module)."
+    },
+    "paths": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the files the project would have, relative to its folder." },
+    "leftOut": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the template's files left out with the modules not kept." },
+    "packages": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the npm packages of the project's package.json, when it has one." }
+  }
+}

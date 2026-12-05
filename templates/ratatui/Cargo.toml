@@ -1,0 +1,30 @@
+[package]
+name = "bodyshell"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.88"
+description = "Ratatui terminal app template: shell, theme and appearance settings"
+
+[[bin]]
+name = "bodyshell"
+path = "src/main.rs"
+
+[dependencies]
+# The terminal interface; crossterm (the terminal backend) comes re-exported as `ratatui::crossterm`.
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm", "layout-cache"] }
+# The `settings.toml` file and the French catalogue.
+toml = "1.2.3"
+# The user's configuration folder.
+dirs = "7.0.0"
+
+[target.'cfg(windows)'.dependencies]
+# The user's language on Windows, which sets no LANG.
+sys-locale = "0.3.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = true

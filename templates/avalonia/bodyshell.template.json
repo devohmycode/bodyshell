@@ -1,0 +1,387 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "avalonia",
+  "title": "Avalonia 12 + .NET 10",
+  "description": "A desktop app with the Soft look of Filee: collapsible side navigation, Soft or Material You theme, live appearance settings, an optional file browser, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["C#", "XAML"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "stable",
+    "pros": [
+      "A native desktop app in C# and .NET 10 on Windows, macOS and Linux, without a web engine.",
+      "Soft or Material You theme, live appearance settings and a file browser module."
+    ],
+    "cons": [
+      "No web build.",
+      "The components it writes itself (dialogs, toast, alert, spinner, empty state) come with the gallery module: adding one brings the whole Components page."
+    ]
+  },
+  "requirements": [
+    "The .NET 10 SDK",
+    "Node.js 22 or newer, for the translation check that \"npx create-bodyshell verify\" runs"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Window, collapsible side navigation, home, appearance and about pages, Soft and Material You themes, styled base controls, settings, English and French translations, and the tests, which drive the interface on Avalonia's headless platform.",
+      "required": true
+    },
+    "files": {
+      "title": "File browser",
+      "description": "A Files page: places and drives, breadcrumb and typed path, list or tiles, sorting, filter, hidden items, image and text preview, opening with the system app.",
+      "files": [
+        "src/Bodyshell/Services/Files/**",
+        "src/Bodyshell/Views/Pages/FilesPage.axaml",
+        "src/Bodyshell/Views/Pages/FilesPage.axaml.cs",
+        "src/Bodyshell/ViewModels/Pages/FilesPageViewModel.cs",
+        "src/Bodyshell/ViewModels/Pages/FilesConverters.cs",
+        "src/Bodyshell/Styles/FileIcons.axaml",
+        "src/Bodyshell/Assets/i18n/files.*.json"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows the 24 base components and a few more controls, with the ones the template writes itself: dialog, confirm dialog, toast, alert, spinner, empty state, and the keys of radio groups and tooltips; and the tests that walk the page with the keys. Handy while building; remove it before shipping.",
+      "files": [
+        "src/Bodyshell/Views/Pages/ComponentsPage.axaml",
+        "src/Bodyshell/Views/Pages/ComponentsPage.axaml.cs",
+        "src/Bodyshell/ViewModels/Pages/ComponentsPageViewModel.cs",
+        "src/Bodyshell/Views/ConfirmDialog.axaml",
+        "src/Bodyshell/Views/ConfirmDialog.axaml.cs",
+        "src/Bodyshell/Views/AppDialog.axaml",
+        "src/Bodyshell/Views/AppDialog.axaml.cs",
+        "src/Bodyshell/Controls/Alert.axaml",
+        "src/Bodyshell/Controls/Alert.axaml.cs",
+        "src/Bodyshell/Controls/EmptyState.axaml",
+        "src/Bodyshell/Controls/EmptyState.axaml.cs",
+        "src/Bodyshell/Controls/Spinner.axaml",
+        "src/Bodyshell/Controls/Spinner.axaml.cs",
+        "src/Bodyshell/Controls/Toast.axaml",
+        "src/Bodyshell/Controls/Toast.axaml.cs",
+        "src/Bodyshell/Controls/RadioGroup.cs",
+        "src/Bodyshell/Controls/FocusToolTip.cs",
+        "src/Bodyshell/Controls/TableSort.cs",
+        "src/Bodyshell/Assets/i18n/gallery.*.json",
+        "tests/Bodyshell.Tests/Gallery*.cs"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the styled base controls.",
+      "modules": [
+        "core"
+      ]
+    },
+    "files": {
+      "title": "File browser app",
+      "description": "The shell plus the file browser page.",
+      "modules": [
+        "core",
+        "files"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "files",
+  "identity": {
+    "tokens": [
+      {
+        "find": "\"app.name\": \"Bodyshell\"",
+        "replace": "\"app.name\": \"{name}\""
+      },
+      {
+        "find": "Title=\"Bodyshell\"",
+        "replace": "Title=\"{name}\""
+      },
+      {
+        "find": "Welcome to Bodyshell",
+        "replace": "Welcome to {name}"
+      },
+      {
+        "find": "Bienvenue dans Bodyshell",
+        "replace": "Bienvenue dans {name}"
+      },
+      {
+        "find": "# Bodyshell",
+        "replace": "# {name}"
+      },
+      {
+        "find": "BODYSHELL_DATA_DIR",
+        "replace": "{constant}_DATA_DIR"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{pascal}"
+      }
+    ],
+    "include": [
+      "src/**",
+      "tests/**",
+      "Bodyshell.slnx",
+      "README.md",
+      "docs/**",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "Bodyshell.slnx",
+        "to": "{pascal}.slnx"
+      },
+      {
+        "from": "src/Bodyshell/Bodyshell.csproj",
+        "to": "src/Bodyshell/{pascal}.csproj"
+      },
+      {
+        "from": "src/Bodyshell",
+        "to": "src/{pascal}"
+      },
+      {
+        "from": "tests/Bodyshell.Tests/Bodyshell.Tests.csproj",
+        "to": "tests/Bodyshell.Tests/{pascal}.Tests.csproj"
+      },
+      {
+        "from": "tests/Bodyshell.Tests",
+        "to": "tests/{pascal}.Tests"
+      }
+    ]
+  },
+  "install": {
+    "command": "dotnet restore"
+  },
+  "next": [
+    "dotnet run --project src/{pascal}"
+  ],
+  "verify": [
+    "dotnet build",
+    "dotnet test --no-build",
+    "node scripts/check-messages.mjs"
+  ],
+  "tokens": {
+    "format": "axaml",
+    "file": "src/Bodyshell/Styles/Soft.axaml",
+    "light": "Light",
+    "dark": "Dark",
+    "common": {
+      "background": "PageBrush",
+      "surface": "SurfaceBrush",
+      "text": "TextPrimaryBrush",
+      "text-muted": "TextSecondaryBrush",
+      "accent": "AccentBrush",
+      "success": "SuccessBrush",
+      "warning": "WarningBrush",
+      "danger": "DangerBrush",
+      "border": "SubtleBorderBrush"
+    },
+    "roles": {
+      "PageBrush": "Window background",
+      "SurfaceBrush": "Cards, navigation pane",
+      "SurfaceAltBrush": "Badges, hover, insets",
+      "SubtleBorderBrush": "Quiet outlines",
+      "TextPrimaryBrush": "Text",
+      "TextSecondaryBrush": "Secondary text, captions",
+      "DangerBrush": "Errors, deleting",
+      "DangerFaintBrush": "Background of an error notice",
+      "SuccessBrush": "Success",
+      "SuccessFaintBrush": "Background of a success notice",
+      "WarningBrush": "Warnings",
+      "WarningFaintBrush": "Background of a warning notice",
+      "StatusDangerFaintBrush": "Background of an error status",
+      "AccentBrush": "Accent (adjustable)",
+      "AccentSoftBrush": "Selection",
+      "AccentFaintBrush": "Tinted hover",
+      "AccentStrongBrush": "Text on a tinted background",
+      "OnAccentBrush": "Text on the accent",
+      "ButtonBackground": "Buttons",
+      "ButtonBackgroundPointerOver": "A button under the pointer",
+      "ButtonBackgroundPressed": "A pressed button",
+      "ButtonBorderBrush": "Buttons' edge",
+      "ButtonBorderBrushPointerOver": "The edge of a button under the pointer",
+      "ButtonBorderBrushPressed": "The edge of a pressed button"
+    },
+    "pairs": [
+      ["TextPrimaryBrush", "PageBrush"],
+      ["TextPrimaryBrush", "SurfaceBrush"],
+      ["TextPrimaryBrush", "SurfaceAltBrush"],
+      ["TextPrimaryBrush", "ButtonBackground"],
+      ["TextSecondaryBrush", "PageBrush"],
+      ["TextSecondaryBrush", "SurfaceBrush"],
+      ["OnAccentBrush", "AccentBrush"],
+      ["DangerBrush", "SurfaceBrush"],
+      ["SuccessBrush", "SurfaceBrush"],
+      ["WarningBrush", "SurfaceBrush"]
+    ]
+  },
+  "components": {
+    "messages": [
+      "src/Bodyshell/Assets/i18n/*.json"
+    ],
+    "examples": [
+      "src/Bodyshell/Views/Pages/ComponentsPage.axaml"
+    ],
+    "items": {
+      "button": {
+        "title": "Button",
+        "description": "Avalonia's Button, dressed by the theme: primary (accent), secondary, quiet (ghost) and danger looks, disabled, an icon with text or an icon alone with an accessible name; Enter and Space press it.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "text-field": {
+        "title": "Text field",
+        "description": "A TextBox under a Label whose click focuses it, with a placeholder, a hint, an error from INotifyDataErrorInfo shown under the field in the danger colour, and a disabled state.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "textarea": {
+        "title": "Text area",
+        "description": "A TextBox on several lines (AcceptsReturn) that grows with its text up to MaxHeight and then scrolls, with the same label, hint and error as the text field.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "checkbox": {
+        "title": "Checkbox",
+        "description": "Avalonia's CheckBox for a yes or no applied later: on, off and mixed (an \"all\" box over its items), its label part of the box so a click on it toggles too; Space toggles it.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "switch": {
+        "title": "Switch",
+        "description": "Avalonia's ToggleSwitch for a setting applied at once: its header is its content, so a click on it toggles too and names it, On and Off are in words (translated); Space toggles it.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "radio-group": {
+        "title": "Radio group",
+        "description": "RadioButtons in a panel with RadioGroup.IsEnabled: one tab stop, the checked button's, and the arrows move and choose, wrapping at the ends; Avalonia leaves that keyboard out.",
+        "files": ["src/Bodyshell/Controls/RadioGroup.cs"]
+      },
+      "select": {
+        "title": "Select",
+        "description": "Avalonia's ComboBox, dressed by the theme: Enter, Space or Alt+Down open it, the arrows and the first letters move, Escape closes it without changing the value.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "slider": {
+        "title": "Slider",
+        "description": "Avalonia's Slider with a step (TickFrequency, IsSnapToTickEnabled) and its value shown beside its label; the arrows, Page Up and Page Down, Home and End move it.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "tabs": {
+        "title": "Tabs",
+        "description": "Avalonia's TabControl with body-sized headers and an accent pill under the chosen tab; the tab row is one tab stop and the arrows move between tabs.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "list": {
+        "title": "List",
+        "description": "Avalonia's ListBox (class soft): one or several items selected in the accent, the arrows, Home, End and the first letters move, Enter or a double click opens the item, a right click opens its menu.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "table": {
+        "title": "Table",
+        "description": "Avalonia's TableView (read-only, Avalonia 12.1): the header stays in sight while the rows scroll, a click or Space on a header sorts by its column through TableSort, Tab goes through the headers and then to the rows as one stop (TableKeyboard), and the mouse and the arrows select a row.",
+        "files": [
+          "src/Bodyshell/Controls/TableSort.cs",
+          "src/Bodyshell/Controls/TableKeyboard.cs",
+          "src/Bodyshell/Styles/Controls.axaml",
+          "src/Bodyshell/Styles/Soft.axaml"
+        ]
+      },
+      "dialog": {
+        "title": "Dialog",
+        "description": "AppDialog, a modal window with a heading, a body and two actions: the focus stays inside, Escape closes it and AppDialog.Show gives the focus back to what opened it.",
+        "files": [
+          "src/Bodyshell/Views/AppDialog.axaml",
+          "src/Bodyshell/Views/AppDialog.axaml.cs"
+        ]
+      },
+      "confirm-dialog": {
+        "title": "Confirm dialog",
+        "description": "A modal dialog that asks before a destructive action: the focus starts on Cancel, the confirm button is in the danger colour, Escape cancels.",
+        "files": [
+          "src/Bodyshell/Views/ConfirmDialog.axaml",
+          "src/Bodyshell/Views/ConfirmDialog.axaml.cs"
+        ]
+      },
+      "dropdown-menu": {
+        "title": "Dropdown menu",
+        "description": "A MenuFlyout opened from a Button, with icons, separators, a checked item, a disabled item and the items' shortcuts; the arrows move, Enter chooses, Escape closes it and gives the focus back.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "tooltip": {
+        "title": "Tooltip",
+        "description": "Avalonia's ToolTip.Tip, which shows on hover after ToolTip.ShowDelay; FocusToolTip.IsEnabled also shows it on keyboard focus and lets Escape hide it.",
+        "files": ["src/Bodyshell/Controls/FocusToolTip.cs"]
+      },
+      "progress-bar": {
+        "title": "Progress bar",
+        "description": "Avalonia's ProgressBar (class soft), a thin rounded bar with its value shown beside its label, or indeterminate when the total is unknown.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "spinner": {
+        "title": "Spinner",
+        "description": "A turning accent arc for a task of unknown length: IsActive starts and stops it, Label names it for assistive technology, and it only breathes in place when animations are reduced.",
+        "files": [
+          "src/Bodyshell/Controls/Spinner.axaml",
+          "src/Bodyshell/Controls/Spinner.axaml.cs"
+        ]
+      },
+      "toast": {
+        "title": "Toast",
+        "description": "Toast.Show puts a notification in the window's corner through Avalonia's WindowNotificationManager: info, success, warning or error, an optional action, gone after a few seconds unless hovered, never focused, a live region.",
+        "files": [
+          "src/Bodyshell/Controls/Toast.axaml",
+          "src/Bodyshell/Controls/Toast.axaml.cs"
+        ],
+        "requires": ["alert"]
+      },
+      "alert": {
+        "title": "Alert",
+        "description": "A message inside the page: info, success, warning or error, each with its icon and tint, holding a title, a text and optional action buttons.",
+        "files": [
+          "src/Bodyshell/Controls/Alert.axaml",
+          "src/Bodyshell/Controls/Alert.axaml.cs"
+        ]
+      },
+      "badge": {
+        "title": "Badge",
+        "description": "A small pill for a label or a count: a Border with class badge, neutral, or accent, success, warning or danger.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "empty-state": {
+        "title": "Empty state",
+        "description": "What a page or a list shows while it has nothing yet: an icon in a soft disc, a title, a text and optional actions, centred.",
+        "files": [
+          "src/Bodyshell/Controls/EmptyState.axaml",
+          "src/Bodyshell/Controls/EmptyState.axaml.cs"
+        ]
+      },
+      "card": {
+        "title": "Card",
+        "description": "A framed group: a Border with class card, on the theme's surface with its soft shadow and corners, holding a title, content and optional actions.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "separator": {
+        "title": "Separator",
+        "description": "Avalonia's Separator as a hairline in the quiet border colour, across by default and down with class vertical.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      },
+      "collapsible": {
+        "title": "Collapsible",
+        "description": "Avalonia's Expander, dressed by the theme: a click, Enter or Space opens and closes it, and its automation peer tells whether it is open.",
+        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "hostile-probe",
+  "version": "1.0.0",
+  "name": "%name%",
+  "description": "%description%",
+  "icon": "flask-conical",
+  "engines": { "bodyshell": ">=0.1" },
+  "permissions": ["storage"],
+  "contributes": {
+    "panels": [{ "id": "main", "title": "%panel.main%", "entry": "index.html", "icon": "flask-conical" }],
+    "tools": [
+      {
+        "name": "report",
+        "description": "Runs every probe again and returns, for each, what was expected (blocked or allowed) and what happened.",
+        "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+      }
+    ]
+  }
+}

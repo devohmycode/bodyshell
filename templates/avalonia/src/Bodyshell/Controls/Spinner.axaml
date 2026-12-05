@@ -1,0 +1,49 @@
+<!-- Spinner: something is going on, for how long nobody knows. An accent arc turns while IsActive is true and is gone
+     once it is false; with "Reduce animations" on it only breathes in place. Label is its name for assistive
+     technology, which reads it as a progress bar. Avalonia has no spinner of its own (its ProgressBar is a bar). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Bodyshell.Controls"
+             x:Class="Bodyshell.Controls.Spinner"
+             Width="24" Height="24"
+             AutomationProperties.ControlTypeOverride="ProgressBar">
+  <UserControl.Styles>
+    <Style Selector="c|Spinner:not(:active) Panel#Drawing">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="c|Spinner:active:not(:reduced) Arc#Indicator">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="INFINITE">
+          <KeyFrame Cue="0%">
+            <Setter Property="RotateTransform.Angle" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="RotateTransform.Angle" Value="360" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="c|Spinner:active:reduced Arc#Indicator">
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" IterationCount="INFINITE" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="1" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.35" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+
+  <Panel x:Name="Drawing">
+    <Ellipse Stroke="{DynamicResource SubtleBorderBrush}" StrokeThickness="3" Margin="1.5" />
+    <Arc x:Name="Indicator" Margin="1.5" StartAngle="-90" SweepAngle="100"
+         Stroke="{DynamicResource AccentBrush}" StrokeThickness="3" StrokeLineCap="Round">
+      <Arc.RenderTransform>
+        <RotateTransform />
+      </Arc.RenderTransform>
+    </Arc>
+  </Panel>
+</UserControl>

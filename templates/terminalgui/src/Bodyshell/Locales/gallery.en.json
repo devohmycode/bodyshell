@@ -1,0 +1,62 @@
+{
+  "nav.components": "Components",
+  "gallery.intro": "The nine base components, live. Tab goes from one to the next; each one says the keys it takes.",
+
+  "gallery.list": "Selectable list",
+  "gallery.list.hint": "{keys} move, Enter picks.",
+  "gallery.list.title": "Folders",
+  "gallery.list.inbox": "Inbox",
+  "gallery.list.drafts": "Drafts",
+  "gallery.list.sent": "Sent",
+  "gallery.list.archive": "Archive",
+  "gallery.list.trash": "Trash",
+  "gallery.list.picked": "Picked: {folder}",
+  "gallery.list.none": "Nothing picked yet.",
+
+  "gallery.table": "Table",
+  "gallery.table.hint": "{keys} move between the rows.",
+  "gallery.table.title": "Files",
+  "gallery.table.file": "File",
+  "gallery.table.lines": "Lines",
+  "gallery.table.kind": "Kind",
+
+  "gallery.field": "Text field",
+  "gallery.field.hint": "Type, then Enter. While it has the focus, q and ? are typed too; Esc leaves it.",
+  "gallery.field.title": "Your name",
+  "gallery.field.hello": "Hello, {name}!",
+  "gallery.field.empty": "Type a name first.",
+
+  "gallery.check": "Checkbox",
+  "gallery.check.hint": "Space or Enter ticks it.",
+  "gallery.check.label": "Send me a weekly summary",
+
+  "gallery.tabs": "Tabs",
+  "gallery.tabs.hint": "{keys} open the tab before or after.",
+  "gallery.tabs.general": "General",
+  "gallery.tabs.display": "Display",
+  "gallery.tabs.advanced": "Advanced",
+  "gallery.tabs.open": "The {tab} tab is open.",
+
+  "gallery.dialog": "Dialog",
+  "gallery.dialog.hint": "Enter opens a confirmation; Esc or Cancel keeps the draft.",
+  "gallery.dialog.button": "Delete the draft",
+  "gallery.dialog.title": "Delete the draft?",
+  "gallery.dialog.text": "The draft will be gone for good.",
+  "gallery.dialog.confirm": "Delete",
+  "gallery.dialog.done": "Draft deleted",
+  "gallery.dialog.deleted": "The draft was deleted.",
+  "gallery.dialog.kept": "The draft was kept.",
+
+  "gallery.progress": "Progress bar",
+  "gallery.progress.hint": "{keys} change it, Enter fills it little by little.",
+
+  "gallery.spinner": "Spinner",
+  "gallery.spinner.hint": "Enter starts or stops it.",
+  "gallery.spinner.working": "Working",
+  "gallery.spinner.stopped": "Stopped",
+
+  "gallery.toast": "Notification",
+  "gallery.toast.hint": "A toast at the bottom right that goes away by itself after three seconds.",
+  "gallery.toast.button": "Show a notification",
+  "gallery.toast.text": "This notification goes away by itself."
+}

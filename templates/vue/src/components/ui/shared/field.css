@@ -1,0 +1,72 @@
+/* A labelled field: the label, the box around the control and the note under
+   it. Shared by the text, number, tag and search fields. */
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  color: hsl(var(--fg));
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.field__box {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--input) / 70%);
+  color: hsl(var(--icon));
+  gap: 8px;
+  transition: border-color 0.15s ease-out;
+}
+
+.field__box:focus-within {
+  border-color: hsl(var(--accent));
+  outline: 2px solid hsl(var(--accent) / 35%);
+  outline-offset: 1px;
+}
+
+.field__box--invalid {
+  border-color: hsl(var(--danger));
+}
+
+.field__input {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--fg));
+  font-size: 0.88rem;
+  outline: none;
+}
+
+/* The box shows the focus; the control inside does not ring a second time. */
+.field__input:focus-visible {
+  outline: none;
+}
+
+.field__input::placeholder {
+  color: hsl(var(--muted) / 75%);
+}
+
+.field__input:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.field__note {
+  margin: 0;
+  color: hsl(var(--muted));
+  font-size: 0.8rem;
+}
+
+.field__note--error {
+  color: hsl(var(--danger));
+}

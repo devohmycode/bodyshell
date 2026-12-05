@@ -1,0 +1,119 @@
+# Bodyshell: notes for coding agents
+
+Bodyshell is a set of UI templates, one per stack, and `create-bodyshell`, the command line tool that makes a project
+from a template with only the modules of a profile. [README.md](README.md) says everything at length; this file is
+what an agent needs to change the repository safely.
+
+These notes are for working on this repository. A project made from a template gets its own notes from the
+template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and `CLAUDE.md`.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `packages/create-bodyshell` | The tool, in TypeScript. Its sources are in `src/`. Its data files are `needs.json` (what `recommend` asks) and `base-components.json` (the 24 base components). JSON schemas are in `schema/`, tests in `test/`. |
+| `templates/<stack>` | One working app per stack, with its manifest `bodyshell.template.json`. |
+| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries. Generated. |
+| `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
+| `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
+| `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `agent-scenarios.mjs`. |
+| `.github/workflows/templates.yml` | CI: the tool's tests, then each template generated and verified per profile. |
+
+## Commands
+
+From `packages/create-bodyshell`, after `npm install`:
+
+```bash
+npm test                                               # builds the tool, then its tests
+node dist/cli.js check --source ../..                  # every template, every profile generated (what CI runs)
+node dist/cli.js check --source ../.. --stack <name>   # one template
+node dist/cli.js tokens --check --source ../..         # colour contracts up to date, contrasts
+node dist/cli.js registry --check --source ../..       # registries up to date
+node dist/cli.js docs --check --source ../..           # generated tables up to date; without --check, rewrites them
+```
+
+To try a template as a user would, generate a project, install it with the template's `install` command, then verify
+it:
+
+```bash
+node dist/cli.js ../../out/demo --stack <name> --profile <profile> --source ../.. --no-git --yes
+cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
+```
+
+`verify` runs the template's own `verify` commands (build, tests, translation check), then the contrast of
+`tokens.json`. Every command answers in JSON with `--json`.
+
+## When a change is done
+
+- If the tool changed, `npm test` passes.
+- `check` passes. Its codes (B4, K1, L8, T9…) are the items of `docs/template-checklist.md`.
+- `tokens --check`, `registry --check` and `docs --check` pass.
+- Every profile of each template you touched generates, builds without a warning and passes `verify`.
+- Say plainly what you could not check: a window by eye, a screen reader, Linux or macOS, CI.
+
+## Rules for templates
+
+### What the tool reads and writes
+
+- **Manifest.** `bodyshell.template.json` says which files, packages and marked blocks belong to each module. Its
+  format is `packages/create-bodyshell/schema/bodyshell.template.schema.json`.
+- **Module markers.** Code that belongs to a module sits between `@bodyshell:if <module>` and `@bodyshell:end`, in
+  the file's comment syntax, each alone on its line.
+- **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
+  written by hand. `bodyshell` must not leak into a generated project.
+- **Folders never copied.** The tool never copies folders named `node_modules`, `target`, `bin`, `obj`, `dist`,
+  `dist-electron`, `AppPackages`, `BundleArtifacts`, `.venv`, `__pycache__`, `.pytest_cache`, `.git` or `.vs`. No
+  source folder may bear one of these names. List any other build folder in the manifest's `exclude`.
+- **Generated files.** Never edit them by hand; run the command again:
+  - `tokens.json` and `docs/tokens.md` in a template: `tokens --stack <name>`;
+  - `registry/`: `registry`;
+  - the root README's table of stacks (between its `create-bodyshell docs` markers) and
+    `skills/bodyshell/references/`: `docs`.
+
+### What every template offers
+
+- **Texts.** Every text exists in English and French; no interface text is written in the code. Each template has
+  its own translation check, which `verify` runs.
+- **Colours.** Every colour comes from the theme. Text pairs in `tokens.json` reach 4.5:1.
+- **Windowed templates.** They offer the 24 base components of `docs/gui-components.md`:
+  - each is declared under its name, or as an alias in `components.items.<name>.aliases`;
+  - each is shown in the gallery, in a block marked `@bodyshell-example <its own name>` and closed by
+    `@bodyshell-example-end`;
+  - the marker line holds the marker alone;
+  - never quote the marker text in a comment: `check` reads it anywhere in a gallery file, and the generator drops
+    every line that holds it;
+  - `check` fails on a missing one (item L8).
+- **Terminal templates.** They follow `docs/tui-shell.md` (shell, keys, palette, nine base components). Their `agent`
+  profile follows `docs/tui-agent.md`.
+
+### Adding a template
+
+1. **Write it.** Build `templates/<stack>` with its manifest, `README.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md`,
+   `AGENTS.project.md` and `CLAUDE.project.md`.
+2. **Add its rows.** Add a row to the Templates table of the root README and to the Stacks table of
+   `packages/create-bodyshell/README.md` (items K1 and K2).
+3. **Add a CI job.** Add a job to `.github/workflows/templates.yml` (item J1).
+4. **Regenerate the docs.** Run `docs`.
+5. **Mark it experimental.** Keep `facets.maturity` at `experimental` until the workflow has passed.
+
+## Working with other agents
+
+Several agents or sessions often work in this repository at once.
+
+- **Stay in your folder.** Write only in the template or package your task is about. Report what shared files
+  (READMEs, workflow, `docs/`, the tool) need, unless the task is to change them.
+- **Edit shared files with care.** Read a shared file just before editing it, and change it with exact replacements,
+  never by rewriting the whole file.
+- **Build the tool privately.** When others may be building it too, build it in a copy of
+  `packages/create-bodyshell` in your own temporary folder: a real copy, never a link. Run that copy with
+  `--source <repository>`.
+- **Clean up.** Never delete or overwrite what another agent made. Delete your own generated projects and build
+  outputs when you are done.
+
+## Conventions
+
+- **Language.** Code, comments and documentation are in English. Templates ship English and French, English by
+  default.
+- **Dependencies.** Pin today's stable versions. Ask before adding a new library dependency to a template.
+- **Releases.** A template is released by tagging the repository `<stack>-v<version>`. Until then, the tool takes
+  the default branch.

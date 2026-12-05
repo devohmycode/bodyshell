@@ -1,0 +1,133 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "combo-box",
+  "type": "registry:ui",
+  "title": "Combo box",
+  "description": "A labelled field that searches a list of choices: typing narrows the list, the arrow keys move in it, Enter picks, Escape closes it. A click on the field or its chevron opens the whole list.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0",
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of ComboBox: bind:value, options, label, placeholder?, emptyText?, disabled?, onchange?\nCombo box shows its texts in English or French ($lib/components/ui/bodyshell/shared/i18n.svelte.ts): French when <html lang=\"fr\">, else English.\n`setBodyshellLanguage('fr')` from that file changes it.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/combo-box.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "ComboBox",
+          "props": [
+            {
+              "name": "value",
+              "type": "string | undefined",
+              "required": true,
+              "description": "The value of the option chosen.",
+              "model": "bind:value"
+            },
+            {
+              "name": "options",
+              "type": "ComboOption[]",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "emptyText",
+              "type": "string",
+              "required": false,
+              "description": "Shown when nothing matches what was typed."
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "onchange",
+              "type": "(value: string | undefined) => void",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "ComboOption",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "texts": {
+        "via": "i18n",
+        "keys": [
+          "controls.combo.empty",
+          "controls.combo.placeholder",
+          "controls.combo.showChoices"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryFields.svelte",
+        "line": 73,
+        "code": "<ComboBox bind:value={language} options={languages} label=\"Language\" placeholder=\"Choose a language…\" />"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/ComboBox.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\" module>\n  export interface ComboOption {\n    value: string\n    label: string\n    disabled?: boolean\n  }\n</script>\n\n<script lang=\"ts\">\n  // A labelled field that searches a list of choices: typing narrows the list, the arrow keys move in it, Enter\n  // picks, Escape closes it. A click on the field or its chevron opens the whole list.\n  import './shared/bodyshell.css'\n  import { Check, ChevronsUpDown } from '@lucide/svelte'\n  import { Combobox } from 'bits-ui'\n  import { t } from './shared/i18n.svelte'\n  import './shared/field.css'\n  import './shared/popup.css'\n\n  interface Props {\n    /** The value of the option chosen. */\n    value: string | undefined\n    options: ComboOption[]\n    label: string\n    placeholder?: string\n    /** Shown when nothing matches what was typed. */\n    emptyText?: string\n    disabled?: boolean\n    onchange?: (value: string | undefined) => void\n  }\n\n  let { value = $bindable(), options, label, placeholder, emptyText, disabled = false, onchange }: Props = $props()\n\n  const id = $props.id()\n\n  let open = $state(false)\n  let box = $state<HTMLElement | null>(null)\n  /** What is typed to narrow the list; empty shows every option. */\n  let search = $state('')\n\n  const labelOf = (current: string | undefined) => options.find(option => option.value === current)?.label ?? ''\n\n  /** The text in the field: what is typed, else the label of the option chosen (again when the value changes). */\n  let text = $derived(labelOf(value))\n\n  // Accents and case aside, as the Vue primitive compares.\n  const fold = (source: string) => source.normalize('NFD').replace(/\\p{Diacritic}/gu, '').toLowerCase()\n\n  const shown = $derived(search ? options.filter(option => fold(option.label).includes(fold(search))) : options)\n\n  function pick(next: string) {\n    const chosen = next === '' ? undefined : next\n    if (chosen === value) return\n    value = chosen\n    onchange?.(chosen)\n  }\n\n  function onOpenChange(next: boolean) {\n    if (next) return\n    // Closed: the field shows the option chosen again, and the whole list comes back.\n    search = ''\n    text = labelOf(value)\n  }\n\n  function onInput(event: Event & { currentTarget: HTMLInputElement }) {\n    search = event.currentTarget.value\n    text = event.currentTarget.value\n  }\n</script>\n\n<div class=\"field\">\n  <label class=\"field__label\" for={id}>{label}</label>\n  <Combobox.Root\n    type=\"single\"\n    value={value ?? ''}\n    onValueChange={pick}\n    bind:open\n    {onOpenChange}\n    inputValue={text}\n    items={options}\n    {disabled}\n    allowDeselect={false}\n  >\n    <div bind:this={box} class=\"field__box combo__box\">\n      <Combobox.Input\n        {id}\n        class=\"field__input\"\n        placeholder={placeholder ?? t('controls.combo.placeholder')}\n        oninput={onInput}\n        onclick={() => {\n          if (!disabled) open = true\n        }}\n      />\n      <Combobox.Trigger class=\"combo__trigger\" aria-label={t('controls.combo.showChoices')}>\n        <ChevronsUpDown size={15} />\n      </Combobox.Trigger>\n    </div>\n    <Combobox.Portal>\n      <Combobox.Content class=\"popup popup--menu combo__list\" customAnchor={box} sideOffset={6}>\n        <Combobox.Viewport>\n          {#each shown as option (option.value)}\n            <Combobox.Item\n              class=\"popup__item combo__item\"\n              value={option.value}\n              label={option.label}\n              disabled={option.disabled}\n            >\n              {#snippet children({ selected })}\n                {option.label}\n                {#if selected}\n                  <span class=\"combo__check\">\n                    <Check size={14} strokeWidth={3} />\n                  </span>\n                {/if}\n              {/snippet}\n            </Combobox.Item>\n          {:else}\n            <div class=\"popup__empty\">{emptyText ?? t('controls.combo.empty')}</div>\n          {/each}\n        </Combobox.Viewport>\n      </Combobox.Content>\n    </Combobox.Portal>\n  </Combobox.Root>\n</div>\n\n<style>\n  .combo__box {\n    padding-right: 4px;\n  }\n\n  /* Global: the chevron and the list are drawn by bits-ui (the list in a portal), outside this component. */\n  :global(.combo__trigger) {\n    display: grid;\n    width: 26px;\n    height: 26px;\n    flex: 0 0 auto;\n    padding: 0;\n    border: 0;\n    border-radius: var(--bodyshell-radius-sm);\n    background: transparent;\n    color: hsl(var(--bodyshell-icon));\n    place-items: center;\n  }\n\n  :global(.combo__trigger:hover:not(:disabled)) {\n    background: hsl(var(--bodyshell-fg) / 10%);\n  }\n\n  :global(.combo__list) {\n    width: var(--bits-combobox-anchor-width);\n    max-height: min(280px, var(--bits-combobox-content-available-height));\n    overflow: auto;\n  }\n\n  :global(.combo__item) {\n    justify-content: space-between;\n  }\n\n  .combo__check {\n    display: inline-flex;\n    color: hsl(var(--bodyshell-accent));\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/field.css",
+      "type": "registry:ui",
+      "content": "/* A labelled field: the label, the box around the control and the note under\n   it. Shared by the text, number, tag and search fields. */\n.field {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.field__label {\n  color: hsl(var(--bodyshell-fg));\n  font-size: 0.86rem;\n  font-weight: 500;\n}\n\n.field__box {\n  display: flex;\n  height: 34px;\n  align-items: center;\n  padding: 0 10px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-icon));\n  gap: 8px;\n  transition: border-color 0.15s ease-out;\n}\n\n.field__box:focus-within {\n  border-color: hsl(var(--bodyshell-accent));\n  outline: 2px solid hsl(var(--bodyshell-accent) / 35%);\n  outline-offset: 1px;\n}\n\n.field__box--invalid {\n  border-color: hsl(var(--bodyshell-danger));\n}\n\n.field__input {\n  min-width: 0;\n  flex: 1;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: hsl(var(--bodyshell-fg));\n  font-size: 0.88rem;\n  outline: none;\n}\n\n/* The box shows the focus; the control inside does not ring a second time. */\n.field__input:focus-visible {\n  outline: none;\n}\n\n.field__input::placeholder {\n  color: hsl(var(--bodyshell-muted) / 75%);\n}\n\n.field__input:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.field__note {\n  margin: 0;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.8rem;\n}\n\n.field__note--error {\n  color: hsl(var(--bodyshell-danger));\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/i18n.svelte.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English and French, and the t() they read them with.\n// Generated from the Bodyshell Svelte template (src/i18n/en.ts, src/i18n/fr.ts, src/i18n/index.svelte.ts).\n//\n// The components speak French when the page is in French (<html lang=\"fr\">), else English.\n// setBodyshellLanguage('fr') changes it, and they follow.\n\nexport const en = {\n  \"common\": {\n    \"cancel\": \"Cancel\",\n    \"close\": \"Close\",\n    \"confirm\": \"Confirm\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Breadcrumb\",\n      \"showHidden\": \"Show hidden levels\"\n    },\n    \"combo\": {\n      \"empty\": \"No results\",\n      \"placeholder\": \"Search…\",\n      \"showChoices\": \"Show choices\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"No command matches.\",\n      \"placeholder\": \"Search for a command…\",\n      \"title\": \"Command palette\"\n    },\n    \"list\": {\n      \"empty\": \"Nothing here\"\n    },\n    \"number\": {\n      \"decrease\": \"Decrease\",\n      \"increase\": \"Increase\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Next page\",\n      \"previous\": \"Previous page\"\n    },\n    \"rating\": {\n      \"value\": \"{step} of {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Loading\"\n    },\n    \"stepper\": {\n      \"announce\": \"Step {current} of {total}\"\n    },\n    \"table\": {\n      \"empty\": \"No data\"\n    },\n    \"tags\": {\n      \"remove\": \"Remove {tag}\"\n    }\n  }\n}\n\nexport const fr: typeof en = {\n  \"common\": {\n    \"cancel\": \"Annuler\",\n    \"close\": \"Fermer\",\n    \"confirm\": \"Confirmer\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Fil d'Ariane\",\n      \"showHidden\": \"Afficher les niveaux masqués\"\n    },\n    \"combo\": {\n      \"empty\": \"Aucun résultat\",\n      \"placeholder\": \"Rechercher…\",\n      \"showChoices\": \"Afficher les choix\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"Aucune commande ne correspond.\",\n      \"placeholder\": \"Rechercher une commande…\",\n      \"title\": \"Palette de commandes\"\n    },\n    \"list\": {\n      \"empty\": \"Rien ici\"\n    },\n    \"number\": {\n      \"decrease\": \"Diminuer\",\n      \"increase\": \"Augmenter\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Page suivante\",\n      \"previous\": \"Page précédente\"\n    },\n    \"rating\": {\n      \"value\": \"{step} sur {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Chargement\"\n    },\n    \"stepper\": {\n      \"announce\": \"Étape {current} sur {total}\"\n    },\n    \"table\": {\n      \"empty\": \"Aucune donnée\"\n    },\n    \"tags\": {\n      \"remove\": \"Retirer {tag}\"\n    }\n  }\n}\n\nexport type BodyshellLanguage = 'en' | 'fr'\n\n/** Values put into a text: `{name}` takes `name`, and `n` also picks the form of a \"one | many\" text. */\nexport type MessageValues = Record<string, string | number>\n\nconst catalogs: Record<BodyshellLanguage, typeof en> = { en, fr }\n\nfunction pageLanguage(): BodyshellLanguage {\n  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang\n  return lang.toLowerCase().startsWith('fr') ? 'fr' : 'en'\n}\n\nconst state = $state({ language: pageLanguage() })\n\n/** The language the components speak. */\nexport function currentLanguage(): BodyshellLanguage {\n  return state.language\n}\n\n/** Makes the components speak this language. */\nexport function setBodyshellLanguage(language: BodyshellLanguage): void {\n  state.language = language\n}\n\nfunction lookup(catalog: typeof en, key: string): string | undefined {\n  let node: unknown = catalog\n  for (const part of key.split('.')) {\n    if (typeof node !== 'object' || node === null) return undefined\n    node = (node as Record<string, unknown>)[part]\n  }\n  return typeof node === 'string' ? node : undefined\n}\n\n// \"{n} file | {n} files\": the plural rules of the language pick the form (French uses the singular for 0 and 1).\nfunction pickForm(text: string, values: MessageValues | undefined, language: BodyshellLanguage): string {\n  const forms = text.split(/\\s\\|\\s/)\n  if (forms.length < 2) return text\n  const count = Number(values?.n ?? values?.count ?? 0)\n  const index = new Intl.PluralRules(language).select(count) === 'one' ? 0 : 1\n  return forms[Math.min(index, forms.length - 1)] ?? text\n}\n\nfunction fill(text: string, values: MessageValues | undefined): string {\n  return text.replace(/\\{(?:'([^']*)'|(\\w+))\\}/g, (whole, literal: string | undefined, name: string | undefined) => {\n    if (literal !== undefined) return literal\n    const value = name === undefined ? undefined : values?.[name]\n    return value === undefined ? whole : String(value)\n  })\n}\n\n/** A text in the current language, with its values put in. */\nexport function t(key: string, values?: MessageValues): string {\n  const language = currentLanguage()\n  const text = lookup(catalogs[language], key) ?? lookup(en, key) ?? key\n  return fill(pickForm(text, values, language), values)\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/popup.css",
+      "type": "registry:ui",
+      "content": "/* Floating surfaces: menus, popovers and lists. They are drawn in a portal,\n   outside the component that opens them, so these rules cannot be scoped. */\n.popup {\n  z-index: 80;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 10px;\n  background: hsl(var(--bodyshell-panel));\n  box-shadow: var(--bodyshell-shadow);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.popup[data-state=\"open\"],\n.popup[data-state=\"delayed-open\"] {\n  animation: popup-in 0.12s ease-out;\n}\n\n.popup--menu {\n  min-width: 180px;\n  padding: 6px;\n}\n\n.popup--panel {\n  padding: 14px;\n  font-size: 0.88rem;\n}\n\n.popup__item {\n  display: flex;\n  align-items: center;\n  padding: 7px 10px;\n  border-radius: var(--bodyshell-radius-sm);\n  cursor: pointer;\n  font-size: 0.88rem;\n  gap: 10px;\n  outline: none;\n  user-select: none;\n}\n\n/* An entry that is a link (a folded level of a breadcrumb) looks like the others. */\na.popup__item {\n  color: inherit;\n  text-decoration: none;\n}\n\n.popup__item[data-highlighted] {\n  background: hsl(var(--bodyshell-accent) / 18%);\n}\n\n.popup__item[data-disabled] {\n  cursor: default;\n  opacity: 0.45;\n}\n\n.popup__item--danger {\n  color: hsl(var(--bodyshell-danger));\n}\n\n.popup__item--danger[data-highlighted] {\n  background: hsl(var(--bodyshell-danger) / 16%);\n}\n\n.popup__separator {\n  height: 1px;\n  margin: 6px 0;\n  background: hsl(var(--bodyshell-line));\n}\n\n.popup__label {\n  padding: 6px 10px 4px;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.76rem;\n  font-weight: 600;\n}\n\n.popup__empty {\n  padding: 14px 10px;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.86rem;\n  text-align: center;\n}\n\n@keyframes popup-in {\n  from {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .popup[data-state=\"open\"],\n  .popup[data-state=\"delayed-open\"] {\n    animation: none;\n  }\n}\n"
+    }
+  ]
+}

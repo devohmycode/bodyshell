@@ -1,0 +1,979 @@
+{
+  "language": {
+    "system": "System",
+    "en": "English",
+    "fr": "Français"
+  },
+  "time": {
+    "now": "now",
+    "just_now": "just now",
+    "yesterday": "yesterday",
+    "short": {
+      "seconds": "{n}s",
+      "minutes": "{n}m",
+      "hours": "{n}h",
+      "days": "{n}d",
+      "weeks": "{n}w",
+      "hours_minutes": "{h}h {m}m",
+      "minutes_seconds": "{m}m {s}s",
+      "hours_minutes_seconds": "{h}h {m}m {s}s"
+    },
+    "ago": {
+      "minutes": "{n, plural, one {# minute ago} other {# minutes ago}}",
+      "hours": "{n, plural, one {# hour ago} other {# hours ago}}",
+      "days": "{n, plural, one {# day ago} other {# days ago}}",
+      "weeks": "{n, plural, one {# week ago} other {# weeks ago}}",
+      "months": "{n, plural, one {# month ago} other {# months ago}}",
+      "years": "{n, plural, one {# year ago} other {# years ago}}"
+    },
+    "month_short": "{m, select, 1 {Jan} 2 {Feb} 3 {Mar} 4 {Apr} 5 {May} 6 {Jun} 7 {Jul} 8 {Aug} 9 {Sep} 10 {Oct} 11 {Nov} 12 {Dec} other {}}",
+    "weekday_short": "{d, select, 1 {Sun} 2 {Mon} 3 {Tue} 4 {Wed} 5 {Thu} 6 {Fri} 7 {Sat} other {}}",
+    "date": "{m, select, 1 {Jan} 2 {Feb} 3 {Mar} 4 {Apr} 5 {May} 6 {Jun} 7 {Jul} 8 {Aug} 9 {Sep} 10 {Oct} 11 {Nov} 12 {Dec} other {}} {day}, {year}",
+    "month_day": "{m, select, 1 {Jan} 2 {Feb} 3 {Mar} 4 {Apr} 5 {May} 6 {Jun} 7 {Jul} 8 {Aug} 9 {Sep} 10 {Oct} 11 {Nov} 12 {Dec} other {}} {day}",
+    "date_time": "{date} at {time}",
+    "clock_12": "{h}:{mm} {half, select, am {AM} other {PM}}"
+  },
+  "ds": {
+    "status": {
+      "working": "Working",
+      "connecting": "Connecting",
+      "waiting": "Waiting",
+      "input": "Input",
+      "input_long": "Awaiting Input",
+      "approval": "Approval",
+      "approval_long": "Pending Approval",
+      "plan": "Plan ready",
+      "plan_long": "Plan Ready",
+      "done": "Done",
+      "done_long": "Completed",
+      "failed": "Failed",
+      "limited": "Limited",
+      "woke": "Woke",
+      "woke_long": "Woke from sleep"
+    },
+    "file_tree": {
+      "empty": "This folder is empty"
+    },
+    "badge": {
+      "remove": "Remove {name}",
+      "pr": {
+        "open": "Open",
+        "merged": "Merged",
+        "closed": "Closed",
+        "draft": "Draft",
+        "tooltip": "{state} · {title}",
+        "label": "Pull request {n}, {state, select, open {open} merged {merged} closed {closed} other {draft}}"
+      },
+      "review": {
+        "approved": "Approved",
+        "changes": "Changes requested",
+        "commented": "Commented",
+        "pending": "Awaiting review"
+      },
+      "checks": {
+        "passing": "Checks passing",
+        "failing": "Checks failing",
+        "running": "Checks running"
+      },
+      "file": {
+        "added": "Added",
+        "modified": "Modified",
+        "deleted": "Deleted",
+        "renamed": "Renamed",
+        "untracked": "Untracked",
+        "conflict": "Conflict"
+      },
+      "diff": "{added} added, {removed} removed"
+    },
+    "kbd": {
+      "space": "Space",
+      "spoken": {
+        "command": "Command",
+        "shift": "Shift",
+        "option": "Option",
+        "control": "Control",
+        "return": "Return",
+        "delete": "Delete",
+        "forward_delete": "Forward Delete",
+        "escape": "Escape",
+        "tab": "Tab",
+        "up": "Up Arrow",
+        "down": "Down Arrow",
+        "left": "Left Arrow",
+        "right": "Right Arrow"
+      }
+    },
+    "dropdown": {
+      "placeholder": "Choose…",
+      "search_placeholder": "Search…",
+      "no_matches": "No matches",
+      "nothing_matches": "Nothing matches “{query}”"
+    },
+    "select": {
+      "placeholder": "Choose…"
+    },
+    "context_menu": {
+      "label": "Context menu"
+    },
+    "dialog": {
+      "type_confirm": {
+        "before": "Type ",
+        "after": " to confirm.",
+        "name": "Type {word} to confirm"
+      }
+    },
+    "settings": {
+      "nav": {
+        "pages": "Settings pages",
+        "resize": "Resize sidebar"
+      },
+      "catalog": {
+        "nothing_matches": "Nothing matches “{query}”",
+        "try_another": "Try another word, or look in the other tab.",
+        "clear_search": "Clear search"
+      }
+    },
+    "appearance_picker": {
+      "color_scheme": "Color scheme",
+      "scheme": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "window": "Window",
+      "frosted": "Frosted",
+      "opaque": "Opaque",
+      "frosted_hint": "The desktop shows through, softly.",
+      "opaque_hint": "Solid surfaces throughout.",
+      "accent": "Accent"
+    },
+    "look": {
+      "accent": {
+        "default": "Theme default",
+        "orange": "Orange",
+        "amber": "Amber",
+        "green": "Green",
+        "cyan": "Cyan",
+        "blue": "Blue",
+        "pink": "Pink"
+      }
+    },
+    "stepper": {
+      "decrease": "Decrease",
+      "increase": "Increase"
+    },
+    "split_button": {
+      "more": "More options"
+    },
+    "text_field": {
+      "show_password": "Show password"
+    },
+    "text_area": {
+      "line_over": "Line {line}: {length}/{limit}"
+    },
+    "search_field": {
+      "results": "{n, plural, one {{count} result} other {{count} results}}"
+    },
+    "progress": {
+      "name": "Progress",
+      "value": "{name}, {percent}%",
+      "working": "{name}, working"
+    },
+    "slider": {
+      "name_value": "{name}, {value}"
+    },
+    "private_text": {
+      "show_email": "Show email"
+    },
+    "layout": {
+      "breadcrumbs": "Breadcrumbs"
+    },
+    "title_bar": {
+      "toggle_sidebar": "Toggle sidebar",
+      "forward": "Forward"
+    },
+    "selection_menu": {
+      "look_up": "Look Up “{text}”",
+      "select_all": "Select All",
+      "selection": "Selection"
+    },
+    "provider_card": {
+      "account": "Account"
+    },
+    "links": {
+      "open": "Open",
+      "open_in_panel": "Open in browser panel",
+      "open_outside": "Open in default browser",
+      "copy_link": "Copy link",
+      "copy_address": "Copy address",
+      "copy_path": "Copy path",
+      "reveal": "Show in folder"
+    },
+    "editor_menu": {
+      "cut": "Cut",
+      "paste": "Paste"
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "something_went_wrong": "Something went wrong.",
+    "open": "Open",
+    "close": "Close",
+    "clear": "Clear",
+    "rename": "Rename",
+    "delete": "Delete",
+    "remove": "Remove",
+    "copy": "Copy",
+    "archive": "Archive",
+    "dismiss": "Dismiss",
+    "save": "Save",
+    "discard": "Discard",
+    "reload": "Reload",
+    "more": "More",
+    "try_again": "Try again",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "search": "Search",
+    "back": "Back",
+    "retry": "Try again",
+    "edit": "Edit"
+  },
+  "app": {
+    "shell": {
+      "page_failed": "This page didn’t load.",
+      "toggle_scheme": "Switch between light and dark"
+    },
+    "groups": {
+      "start": "App"
+    },
+    "pages": {
+      "home": "Home",
+      "appearance": "Appearance",
+      "about": "About"
+    },
+    "home": {
+      "title": "Welcome to Bodyshell",
+      "lead": "A starting point for a desktop app on zgx and Luau, with Zeron’s design system: a window with a sidebar and a title bar, the theme’s tokens, appearance settings that are kept, and the base components.",
+      "cards": {
+        "appearance": {
+          "title": "Appearance",
+          "body": "Light or dark, accent, frosted glass, fonts and text size."
+        }
+      },
+      "steps": {
+        "title": "Make it yours",
+        "page": "Add a page: write a file under ui/pages and list it in ui/shell/pages.luau.",
+        "theme": "Change the colours: return your own palette from ui/theme.luau, or edit the tokens in ui/ds/themes.",
+        "rename": "Rename the app: the README lists every place its name is written."
+      },
+      "reload": {
+        "title": "The interface reloads as you save",
+        "body": "Edit any file under ui/ while the app runs: the window picks the change up at once, without a rebuild."
+      }
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "How the app looks on this computer. Every setting is kept and applies at once.",
+      "scheme": {
+        "label": "Mode",
+        "description": "Light, dark, or as the system is.",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "accent": {
+        "label": "Accent color"
+      },
+      "glass": {
+        "label": "Frosted glass",
+        "description": "The desktop shows through the window. Off, it’s solid."
+      },
+      "accented": {
+        "label": "Accent color throughout",
+        "description": "The working status and its dot use your accent color."
+      },
+      "motion": "Motion",
+      "reduce_motion": {
+        "label": "Reduce motion",
+        "description": "Moves land at once and fades stay short. On whenever your computer’s Reduce motion is on.",
+        "system_on": "On while your computer’s Reduce motion is on: moves land at once and fades stay short."
+      },
+      "fonts": "Fonts",
+      "interface_font": {
+        "label": "Interface font",
+        "description": "Menus, pages and settings."
+      },
+      "text_size": {
+        "label": "Interface text size",
+        "description": "Every text size and line height scales with it."
+      },
+      "code_font": {
+        "label": "Code font",
+        "description": "Code and values · monospaced only."
+      },
+      "font_search": "Search fonts",
+      "font_default": "Default ({name})",
+      "font_none": "No fonts match.",
+      "pt": "{n} pt",
+      "pt_default": "{n} pt (default)",
+      "language": {
+        "title": "Language",
+        "label": "Language",
+        "system": "Follows your computer’s preferred language.",
+        "chosen": "A few names (tooltips, commands) change the next time the app opens."
+      }
+    },
+    "about": {
+      "lead": "A desktop app template: a Rust host, an interface written in Luau on zgx, and Zeron’s design system.",
+      "details": "Details",
+      "version": "Version",
+      "interface": "Interface",
+      "host": "Host",
+      "platform": "Platform",
+      "credits": "Credits",
+      "zeron": "The design system and the window’s frame · MIT, © 2026 Wing",
+      "zgx": "The interface engine",
+      "geist": "The typefaces Geist and Geist Mono · SIL OFL 1.1",
+      "solar": "Icons by 480 Design · CC BY 4.0"
+    }
+  },
+  "gallery": {
+    "groups": {
+      "foundations": "Foundations",
+      "actions": "Actions",
+      "input": "Input",
+      "display": "Display"
+    },
+    "home": {
+      "components": {
+        "title": "Components",
+        "body": "Buttons, fields, menus, dialogs: one page per component."
+      },
+      "type": {
+        "title": "Type and colour",
+        "body": "The text styles and the theme’s palette."
+      }
+    },
+    "pages": {
+      "type": {
+        "title": "Type",
+        "about": "Every text is one of these styles, in one of these five tones.",
+        "styles": {
+          "block": "STYLES",
+          "display": "Welcome to Bodyshell",
+          "title": "Choose an appearance",
+          "heading": "Heading",
+          "body": "Body text is thirteen points, in Geist.",
+          "caption": "A caption.",
+          "label": "LABEL"
+        },
+        "tones": {
+          "block": "TONES",
+          "primary": "Primary",
+          "secondary": "Secondary",
+          "tertiary": "Tertiary",
+          "accent": "Accent",
+          "danger": "Danger"
+        }
+      },
+      "palette": {
+        "title": "Palette",
+        "about": "Every hue by step, as in Tailwind: a given step has the same lightness whatever the hue. The themes take their colours from it."
+      },
+      "buttons": {
+        "title": "Buttons",
+        "about": "One primary button per screen; the secondary one beside it; the ghost one to go back.",
+        "blocks": {
+          "tones": "TONES",
+          "sizes": "SIZES",
+          "shapes": "SHAPES",
+          "with_icon": "WITH AN ICON",
+          "icon_only": "ICON ONLY",
+          "states": "STATES"
+        },
+        "continue": "Continue",
+        "secondary": "Secondary",
+        "back": "Back",
+        "accent": "Accent",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "new": "New",
+        "copy": "Copy",
+        "retry": "Retry",
+        "open": "Open",
+        "settings": "Settings",
+        "more": "More",
+        "done": "Done",
+        "delete": "Delete",
+        "edit": "Edit",
+        "close": "Close",
+        "send": "Send",
+        "disabled": "Disabled",
+        "add": "Add"
+      },
+      "icon_button": {
+        "title": "Icon button",
+        "about": "An icon alone on a square, transparent until hovered: the title bar's controls, a row's corner, a “…” that opens a menu, a bar's arrows and close button. Its label is its tooltip.",
+        "sizes": {
+          "block": "SIZES",
+          "small": "Small ({size})",
+          "medium": "Medium ({size})",
+          "large": "Large ({size})"
+        },
+        "tones": {
+          "block": "TONES",
+          "normal": "Normal",
+          "quiet": "Quiet",
+          "quiet_small": "Quiet, small"
+        },
+        "states": {
+          "block": "STATES",
+          "lit": "Lit while its menu is open (click)",
+          "disabled": "Disabled",
+          "tooltip_below": "Tooltip below"
+        },
+        "bar": {
+          "block": "IN A BAR",
+          "position": "{current} of {total}",
+          "previous": "Previous result",
+          "next": "Next result",
+          "close": "Close"
+        }
+      },
+      "menu": {
+        "title": "Menu",
+        "about": "One row, heading, rule and group for every menu: the sidebar's, the dropdowns', the context menu. With or without an icon, the names line up.",
+        "in_place": "IN PLACE",
+        "with_description": "WITH A DESCRIPTION",
+        "open": "OPEN",
+        "organize": "Organize",
+        "by_project": "By project",
+        "by_device": "By device",
+        "none": "None",
+        "show": "Show",
+        "branch": "Branch",
+        "pull_request": "Pull request",
+        "copy_link": "Copy link",
+        "open_side": "Open to the side",
+        "no_icon": "No icon: its name stays aligned",
+        "archive": "Archive",
+        "delete": "Delete",
+        "open_menu": "Open the menu",
+        "local": {
+          "label": "Local",
+          "description": "Works in the folder itself."
+        },
+        "worktree": {
+          "label": "Worktree",
+          "description": "An isolated copy, on its own branch."
+        },
+        "rename": "Rename",
+        "archive_all": "Archive all"
+      },
+      "dropdown": {
+        "title": "Dropdown",
+        "about": "A compact trigger that opens a panel: a search, the items it filters, actions below.",
+        "block": "PROJECT",
+        "label": "Project",
+        "placeholder": "No project",
+        "search": "Search projects…",
+        "new": "New project",
+        "none": "Choose no project"
+      },
+      "text_field": {
+        "title": "Text field",
+        "about": "A line of text in the field's frame: label, hint, error, counter, icon, clearing and showing the password. Hover strengthens the outline; focus takes the accent and the ring.",
+        "labelled": {
+          "block": "WITH A LABEL AND A HINT",
+          "name": "Name",
+          "name_hint": "As your team sees it.",
+          "email": "Email",
+          "email_error": "The address isn't complete yet.",
+          "password": "Password",
+          "password_hint": "At least 12 characters.",
+          "branch": "Branch"
+        },
+        "sizes": {
+          "block": "SIZES",
+          "small": "Small",
+          "medium": "Medium",
+          "large": "Large"
+        },
+        "parts": {
+          "block": "PARTS",
+          "token": "Token",
+          "go_to": "Go to…",
+          "disabled": "Disabled",
+          "read_only": "Read only"
+        }
+      },
+      "text_area": {
+        "title": "Text area",
+        "about": "Grows with its text, from its minimum of lines to a cap, then scrolls. A commit message follows git's rules: its first line aims at 50 characters and stops at 72, the others wrap at 72, and what goes past takes the warning colour.",
+        "grows": {
+          "block": "GROWS UP TO A CAP",
+          "notes": "Notes",
+          "notes_placeholder": "Anything worth knowing…",
+          "notes_hint": "Grows from 3 to 8 lines.",
+          "description": "Description",
+          "description_error": "A description is required."
+        },
+        "commit": {
+          "block": "A COMMIT MESSAGE",
+          "label": "Message",
+          "placeholder": "Summary of the change",
+          "hint": "{keys} to commit.",
+          "sample": "Generalize the badge into a Badge component\n\nThe sidebar drew its own; other pages need the same look, so it joins the design system."
+        },
+        "review": {
+          "block": "SMALL, IN A REVIEW",
+          "reply": "Reply",
+          "sample": "Looks good. One question about the veil in the light theme:"
+        }
+      },
+      "search_field": {
+        "title": "Search field",
+        "about": "A text field behind a magnifier: Escape or × clears it. Empty, it can show the shortcut that leads to it; filled, the number of results found.",
+        "empty": "EMPTY, WITH ITS SHORTCUT",
+        "filter": "FILTER, WITH A COUNT",
+        "shapes": "SHAPES AND SIZES",
+        "search_settings": "Search settings",
+        "filter_branches": "Filter branches",
+        "search_files": "Search files",
+        "search_pull_requests": "Search pull requests"
+      },
+      "checkbox": {
+        "title": "Checkbox and radio buttons",
+        "about": "A box that fills with the accent when its check appears, or shows a dash when what it stands for is only partly checked. Radio buttons: one choice among a few, moved with the arrow keys.",
+        "states": {
+          "block": "STATES",
+          "checked": "Checked",
+          "unchecked": "Unchecked",
+          "mixed": "Mixed",
+          "disabled": "Disabled",
+          "alone": "Alone"
+        },
+        "described": {
+          "block": "WITH A DESCRIPTION",
+          "sign": "Sign commits",
+          "sign_line": "With the SSH key made for this device.",
+          "push": "Push after each commit",
+          "push_line": "To the remote branch, created if missing."
+        },
+        "folder": {
+          "block": "A FOLDER, PARTLY CHECKED"
+        },
+        "radio": {
+          "block": "RADIO GROUP",
+          "strategy": "Merge strategy",
+          "merge": "Merge commit",
+          "merge_line": "Every commit, joined by a merge.",
+          "squash": "Squash and merge",
+          "squash_line": "A single commit on the base branch.",
+          "rebase": "Rebase and merge",
+          "rebase_line": "Each commit replayed on top.",
+          "ff": "Fast-forward only",
+          "ff_line": "Not allowed in this repository.",
+          "density": "Density",
+          "compact": "Compact",
+          "regular": "Regular",
+          "roomy": "Roomy"
+        }
+      },
+      "choices": {
+        "title": "Select, slider, stepper",
+        "about": "A select opens its options over itself, the chosen one under the pointer. The slider borrows the switch's track and knob. The stepper takes typing, steps or the arrow keys.",
+        "blocks": {
+          "select": "SELECT",
+          "slider": "SLIDER",
+          "stepper": "NUMBER STEPPER"
+        },
+        "appearance": {
+          "label": "Appearance",
+          "system": "Like the system",
+          "light": "Light",
+          "dark": "Dark"
+        },
+        "editor": {
+          "label": "Open files in",
+          "placeholder": "Choose an editor",
+          "hint": "Used by “Open in editor”."
+        },
+        "merge": {
+          "label": "Merge with",
+          "commit": {
+            "label": "Merge commit",
+            "description": "Every commit, joined by a merge."
+          },
+          "squash": {
+            "label": "Squash and merge",
+            "description": "A single commit on the base."
+          },
+          "rebase": {
+            "label": "Rebase and merge",
+            "description": "Each commit replayed on top."
+          }
+        },
+        "zone": {
+          "name": "Time zone",
+          "hon": "Honolulu",
+          "anc": "Anchorage",
+          "van": "Vancouver",
+          "den": "Denver",
+          "chi": "Chicago",
+          "nyc": "New York",
+          "sao": "São Paulo",
+          "lon": "London",
+          "par": "Paris",
+          "cai": "Cairo",
+          "dub": "Dubai",
+          "del": "Delhi",
+          "sgp": "Singapore",
+          "tok": "Tokyo",
+          "syd": "Sydney",
+          "akl": "Auckland"
+        },
+        "long": {
+          "name": "Long",
+          "long": "A name much longer than its button",
+          "short": "Short"
+        },
+        "large": "Large",
+        "small": "Small",
+        "disabled": "Disabled",
+        "error": {
+          "name": "Error",
+          "placeholder": "Required",
+          "message": "Choose an option."
+        },
+        "volume": "Volume",
+        "scale": "Interface scale",
+        "opacity": "Window opacity",
+        "percent": "{n, number}%",
+        "tasks": "Parallel tasks",
+        "timeout": "Timeout",
+        "context": "Context",
+        "locked": "Locked"
+      },
+      "toggles": {
+        "title": "Switch and segments",
+        "about": "A track and a knob that springs across it; on, the track fills with the accent. Segments: one option among a few, the thumb sliding to the chosen one.",
+        "blocks": {
+          "switch": "SWITCH",
+          "segments": "SEGMENTS"
+        },
+        "example": "Example",
+        "on": "On",
+        "off": "Off",
+        "density": {
+          "compact": "Compact",
+          "regular": "Regular",
+          "roomy": "Roomy"
+        }
+      },
+      "surfaces": {
+        "title": "Surfaces and cards",
+        "about": "What holds content that does not sit on the window itself. A veil on hover; selected, a card has its own background and ring.",
+        "card": {
+          "block": "CARD",
+          "title": "Weekly report",
+          "body": "Twelve tasks done, three under review. The next report goes out on Monday.",
+          "open": "Open",
+          "later": "Later"
+        },
+        "types": {
+          "block": "TYPES",
+          "raised": "Raised",
+          "sunken": "Sunken",
+          "overlay": "Overlay"
+        },
+        "selection": {
+          "block": "SELECTION",
+          "option": "Option {n}",
+          "selected": "Selected",
+          "hover": "Hover me"
+        }
+      },
+      "tabs": {
+        "title": "Tabs",
+        "about": "The views of one thing, the indicator sliding from tab to tab. Underline for a page's sections; pill for a quiet run of views in a header. A tab can carry an icon and a count.",
+        "sections": {
+          "block": "UNDERLINE, A PULL REQUEST'S SECTIONS",
+          "label": "Pull request",
+          "conversation": "Conversation",
+          "commits": "Commits",
+          "checks": "Checks",
+          "files": "Files"
+        },
+        "plain": {
+          "block": "UNDERLINE, PLAIN",
+          "general": "General",
+          "agents": "Agents",
+          "beta": "Beta"
+        },
+        "pill": {
+          "block": "PILL",
+          "label": "Pull requests",
+          "open": "Open",
+          "review": "To review",
+          "mine": "Mine",
+          "closed": "Closed",
+          "unified": "Unified",
+          "split": "Split"
+        }
+      },
+      "badges": {
+        "title": "Badges and tags",
+        "about": "Small labels of one look: a colour's ink on a light wash of it, for a tone or a state. Tags are chips that can be picked or removed.",
+        "tones": {
+          "block": "TONES",
+          "neutral": "Neutral",
+          "accent": "Accent",
+          "info": "Info",
+          "success": "Success",
+          "warning": "Warning",
+          "danger": "Danger"
+        },
+        "looks": {
+          "block": "LOOKS AND SHAPES",
+          "soft": "Soft",
+          "solid": "Solid",
+          "outline": "Outline",
+          "pill": "Pill",
+          "new": "New",
+          "favourite": "Favourite"
+        },
+        "counts": {
+          "block": "COUNTS AND DOTS",
+          "online": "Online",
+          "running": "Running",
+          "failed": "Failed",
+          "offline": "Offline"
+        },
+        "tags": {
+          "block": "TAGS",
+          "mine": "Mine",
+          "to_review": "To review",
+          "in_conflict": "In conflict"
+        },
+        "people": {
+          "block": "PEOPLE AND TIME",
+          "author": "author"
+        }
+      },
+      "notices": {
+        "title": "Callouts, banners, toasts",
+        "about": "A tone says how much it matters. Callouts sit in the flow of the page, banners across it, toasts in its corner.",
+        "show_output": "Show output",
+        "banners": {
+          "block": "BANNERS",
+          "unreachable": "Server unreachable.",
+          "stale": "The data shown is 4 minutes old.",
+          "retry": "Retry",
+          "behind": "This branch is 12 commits behind.",
+          "update": "Update",
+          "ready": "Version {version} is ready.",
+          "restart_to_update": "Restart to update.",
+          "restart": "Restart",
+          "later": "Later",
+          "tests_failed": "Tests failed",
+          "tests_body": "2 of 318. Fix them and the check runs again.",
+          "see_failures": "See failures"
+        },
+        "callouts": {
+          "block": "CALLOUTS",
+          "worktree": "Tasks run in a worktree.",
+          "worktree_body": "Your folder stays as you left it; changes come back as a branch to review.",
+          "conflicts": "Conflicts in 2 files",
+          "conflicts_body": "{a} and {b} also changed on the main branch.",
+          "resolve": "Resolve",
+          "open_in_editor": "Open in editor",
+          "signed_in": "Signed in as {email}",
+          "switch": "Switch",
+          "check_failed": "The check failed.",
+          "type_errors": "3 type errors in {file}.",
+          "sync": "Settings sync across your devices.",
+          "sync_body": "Except keys and paths, which belong to this computer."
+        },
+        "toasts": {
+          "block": "TOASTS",
+          "success": "Success",
+          "with_action": "With an action",
+          "warning": "Warning",
+          "danger": "Danger (stays)",
+          "plain": "Plain",
+          "pushed": "Pushed",
+          "pushed_body": "{branch}, 3 commits.",
+          "deleted": "Branch deleted",
+          "undo": "Undo",
+          "slow": "Checks are slow today",
+          "queued": "Tasks are queued.",
+          "save_failed": "Save failed",
+          "exit_code": "The check exited with code 1.",
+          "copied": "Copied to the clipboard"
+        }
+      },
+      "feedback": {
+        "title": "Empty state and progress",
+        "about": "What an empty list says, and how to fill it. Progress fills up to a value or, without one, says that work of unknown length is under way.",
+        "empty": {
+          "block": "EMPTY STATES",
+          "prs": "No pull requests",
+          "prs_body": "Your team's pull requests show up here, with their checks and reviews.",
+          "new_pr": "New pull request",
+          "learn_more": "Learn more",
+          "clean": "Nothing to commit",
+          "clean_body": "The working tree is clean.",
+          "no_results": "No results for “{query}”",
+          "no_results_body": "Try another word, or clear the filter.",
+          "clear_filter": "Clear the filter"
+        },
+        "bar": {
+          "block": "BAR",
+          "uploading": "Uploading",
+          "indexing": "Indexing",
+          "less": "Less",
+          "more": "More"
+        },
+        "ring": {
+          "block": "RING"
+        }
+      },
+      "overlays": {
+        "title": "Dialog and sheet",
+        "about": "Panels that hold the window until answered: focus stays inside, Escape or a click outside closes them, and focus goes back where it was. A destructive confirmation is red and starts on Cancel; it can ask for a word to be typed first.",
+        "tooltips": {
+          "block": "TOOLTIPS",
+          "button": "Point at me",
+          "tip": "Shown as the pointer rests on it, after a short delay, or as the keyboard focus reaches it; Escape hides it.",
+          "icon": "Settings"
+        },
+        "components": "Design system components",
+        "dialogs": "DIALOGS",
+        "sheets": "SHEETS",
+        "rename": {
+          "action": "Rename",
+          "title": "Rename the document",
+          "name": "Name"
+        },
+        "discard": {
+          "button": "Discard changes",
+          "title": "{n, plural, one {Discard # change?} other {Discard # changes?}}",
+          "body": "The changes to {first}, {second} and {third} will be lost. Committed work is kept.",
+          "confirm": "Discard"
+        },
+        "delete": {
+          "action": "Delete branch",
+          "title": "Delete {branch}?",
+          "body": "The branch is deleted from this computer and from the remote. Its pull request is closed."
+        },
+        "pull_request": {
+          "title": "New pull request",
+          "description": "From {branch} into the base of your choice.",
+          "cancel": "Cancel",
+          "create": "Create pull request",
+          "title_field": "Title",
+          "body_field": "Description",
+          "body_placeholder": "What changed, and why",
+          "base": "Base",
+          "draft": "Open as a draft",
+          "draft_hint": "Reviewers are asked only once it is ready."
+        },
+        "bottom": {
+          "button": "From the bottom",
+          "title": "Run output"
+        }
+      },
+      "glass": {
+        "title": "Glass",
+        "about": "What floats above the page: a menu's panel (menus, dropdowns, panes, a dragged card) and an island's bar (a search bar over text). In opaque mode the menu turns solid.",
+        "menu": {
+          "block": "MENU",
+          "title": "A menu's panel",
+          "hint": "Tint, blur, hairline, deep shadow."
+        },
+        "island": {
+          "block": "ISLAND",
+          "previous": "Previous",
+          "next": "Next",
+          "close": "Close"
+        }
+      },
+      "list": {
+        "title": "List",
+        "about": "Items one under another, one chosen or several, the choice in the accent. The arrows, Home and End move; typing an item's first letters goes to it; Enter or a double click opens it.",
+        "one": "ONE CHOSEN",
+        "several": "SEVERAL CHOSEN",
+        "long": "LONG, IT SCROLLS",
+        "mailboxes": "Mailboxes",
+        "inbox": "Inbox",
+        "drafts": "Drafts",
+        "sent": "Sent",
+        "archive": "Archive",
+        "trash": "Trash",
+        "opened": "Opened: {name}",
+        "open_hint": "Enter or a double click opens an item.",
+        "languages": "Languages",
+        "lang": {
+          "en": "English",
+          "fr": "French",
+          "de": "German",
+          "es": "Spanish",
+          "it": "Italian",
+          "ja": "Japanese"
+        },
+        "chosen": "{n, plural, =0 {None chosen} one {# chosen} other {# chosen}}",
+        "branches": "Branches"
+      },
+      "table": {
+        "title": "Table",
+        "about": "Rows under a header that stays in sight as they scroll. A header's click sorts by its column; a click or the arrows select a row, Shift and Ctrl more; Enter or a double click opens one.",
+        "files": "THE DESIGN SYSTEM'S FILES",
+        "label": "Files",
+        "name": "Name",
+        "kind": "Kind",
+        "size": "Size",
+        "kinds": {
+          "script": "Luau script",
+          "data": "JSON data",
+          "font": "Font",
+          "document": "Document"
+        },
+        "kb": "{n, number} KB",
+        "selected": "{n, plural, =0 {No row selected} one {# row selected} other {# rows selected}}",
+        "opened": "opened: {name}"
+      },
+      "separator": {
+        "title": "Separator",
+        "about": "A hairline between groups: across, stronger for the rule that divides a page, with a word in it; down, between a bar's groups or down a whole row.",
+        "across": "ACROSS",
+        "down": "DOWN",
+        "above": "Above the line: one group.",
+        "below": "Below it: the next.",
+        "sign_in": "Sign in",
+        "or": "or",
+        "new_account": "Create an account",
+        "copy": "Copy",
+        "cut": "Cut",
+        "delete": "Delete",
+        "left_title": "Local",
+        "left_body": "In the folder itself.",
+        "right_title": "Worktree",
+        "right_body": "An isolated copy, on its own branch."
+      },
+      "collapsible": {
+        "title": "Collapsible",
+        "about": "A header that shows or hides what is under it: a click, Enter or Space opens and closes it, and assistive technology hears whether it is open.",
+        "closed": "CLOSED",
+        "open": "OPEN",
+        "advanced": "Advanced",
+        "advanced_line": "Proxy and logs.",
+        "proxy": "Use the system's proxy",
+        "logs": "Keep logs",
+        "details": "What a project holds",
+        "details_body": "The window, the design system and the appearance settings; the gallery when its module is chosen."
+      }
+    }
+  }
+}

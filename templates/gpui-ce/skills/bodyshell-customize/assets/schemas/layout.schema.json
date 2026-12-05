@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bodyshell.local/schemas/layout.schema.json",
+  "title": "Bodyshell navigation pane (custom/layout.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "startPage": {
+      "anyOf": [
+        {
+          "enum": [
+            "home",
+            "components",
+            "glass",
+            "chat",
+            "orchestration",
+            "compare",
+            "browser",
+            "artifacts",
+            "providers",
+            "plugins",
+            "appearance",
+            "about"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^plugin:[a-z][a-z0-9-]{0,30}[a-z0-9]/[a-z][a-z0-9-]*$",
+          "description": "A panel of a plugin that is on: plugin:<plugin>/<panel> (plugin_list gives them)"
+        }
+      ],
+      "description": "The page shown at start-up; not a hidden one."
+    },
+    "groups": {
+      "type": "array",
+      "description": "The groups at the top of the pane, in order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "application, components, agents, plugins (the panels of the plugins that are on), or an id of your own"
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "fr": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "en",
+              "fr"
+            ],
+            "additionalProperties": false
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "home",
+                    "components",
+                    "glass",
+                    "chat",
+                    "orchestration",
+                    "compare",
+                    "browser",
+                    "artifacts",
+                    "providers",
+                    "plugins",
+                    "about"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^plugin:[a-z][a-z0-9-]{0,30}[a-z0-9]/[a-z][a-z0-9-]*$",
+                  "description": "A panel of a plugin that is on: plugin:<plugin>/<panel> (plugin_list gives them)"
+                }
+              ]
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "id": {
+              "not": {
+                "enum": [
+                  "application",
+                  "components",
+                  "agents",
+                  "plugins"
+                ]
+              }
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "id",
+            "title",
+            "pages"
+          ]
+        }
+      }
+    },
+    "hidden": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "enum": [
+              "home",
+              "components",
+              "glass",
+              "chat",
+              "orchestration",
+              "compare",
+              "browser",
+              "artifacts",
+              "providers",
+              "plugins",
+              "about"
+            ]
+          },
+          {
+            "type": "string",
+            "pattern": "^plugin:[a-z][a-z0-9-]{0,30}[a-z0-9]/[a-z][a-z0-9-]*$",
+            "description": "A panel of a plugin that is on: plugin:<plugin>/<panel> (plugin_list gives them)"
+          }
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

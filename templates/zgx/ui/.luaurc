@@ -1,0 +1,8 @@
+{
+	"languageMode": "strict",
+	"aliases": {
+		"ds": "./ds",
+		"pages": "./pages",
+		"shell": "./shell"
+	}
+}

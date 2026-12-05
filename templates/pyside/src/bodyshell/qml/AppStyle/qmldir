@@ -1,0 +1,6 @@
+module AppStyle
+Button 1.0 Button.qml
+ComboBox 1.0 ComboBox.qml
+Slider 1.0 Slider.qml
+Switch 1.0 Switch.qml
+TabButton 1.0 TabButton.qml

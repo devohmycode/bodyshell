@@ -1,0 +1,81 @@
+// The window: no system frame, a title bar drawn by the app, the navigation pane and the open page on a content
+// sheet. What the window shows comes from the AppState and Theme globals, which Rust fills (src/app.rs).
+
+import { Palette } from "std-widgets.slint";
+import { Theme, Colors } from "theme.slint";
+import { AppState, Page } from "state.slint";
+import { TitleBar } from "shell/title-bar.slint";
+import { NavPane } from "shell/nav-pane.slint";
+import { HomePage } from "pages/home.slint";
+import { AppearancePage } from "pages/appearance.slint";
+import { AboutPage } from "pages/about.slint";
+import { TooltipLayer, ToastLayer, TooltipState, ToastState, Severity } from "components.slint";
+// @bodyshell:if gallery
+import { GalleryPage, GalleryDialog, GalleryConfirm, GalleryState } from "pages/gallery.slint";
+// @bodyshell:end
+
+// What Rust reaches: the globals, and Slint's own palette under another name than ours.
+export { Theme, Colors, AppState, Page }
+export { Palette as StylePalette }
+// the toast and the tooltip on screen: Rust can show a toast too (`ui.global::<ToastState>().invoke_show(…)`)
+export { ToastState, TooltipState, Severity }
+// @bodyshell:if gallery
+export { GalleryState }
+// @bodyshell:end
+
+export component AppWindow inherits Window {
+    title: AppState.app-name;
+    // the title bar is the app's own (ui/shell/title-bar.slint); see docs/window-trial.md
+    no-frame: true;
+    resize-border-width: root.maximized ? 0px : 6px;
+    // translucent over the window's material, opaque without one (src/theme.rs)
+    background: Theme.c.window-bg;
+    min-width: 720px;
+    min-height: 480px;
+    preferred-width: 1080px;
+    preferred-height: 720px;
+    default-font-size: Theme.body;
+
+    VerticalLayout {
+        TitleBar {
+            maximized: root.maximized;
+            minimize => {
+                root.minimized = true;
+            }
+            toggle-maximize => {
+                root.maximized = !root.maximized;
+            }
+            close => {
+                root.close();
+            }
+        }
+        HorizontalLayout {
+            NavPane {
+                folded: AppState.pane-folded;
+            }
+            // the content sheet, a lighter layer with a rounded corner as in Windows 11's apps
+            Rectangle {
+                background: Theme.c.content-bg;
+                border-top-left-radius: Theme.radius;
+                border-width: 1px;
+                border-color: Theme.c.border;
+                clip: true;
+                if AppState.page == Page.home: HomePage { }
+                // @bodyshell:if gallery
+                if AppState.page == Page.components: GalleryPage { }
+                // @bodyshell:end
+                if AppState.page == Page.appearance: AppearancePage { }
+                if AppState.page == Page.about: AboutPage { }
+            }
+        }
+    }
+
+    // @bodyshell:if gallery
+    if GalleryState.dialog-open: GalleryDialog { }
+    if GalleryState.confirm-open: GalleryConfirm { }
+    // @bodyshell:end
+
+    // over everything: the toast and the tooltip, which take no click outside themselves
+    ToastLayer { }
+    TooltipLayer { }
+}

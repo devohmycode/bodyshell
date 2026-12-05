@@ -1,0 +1,13 @@
+{
+  "name": "bodyshell",
+  "owner": { "name": "devohmycode" },
+  "description": "Bodyshell UI templates for coding agents: the skill that chooses a stack, creates the project, takes components, customizes and extends the app with create-bodyshell.",
+  "plugins": [
+    {
+      "name": "bodyshell",
+      "source": "./skills/bodyshell",
+      "description": "The bodyshell skill: start an app from a Bodyshell UI template (web, desktop or terminal) and grow it with create-bodyshell.",
+      "category": "development"
+    }
+  ]
+}

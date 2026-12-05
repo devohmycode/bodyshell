@@ -1,0 +1,75 @@
+/* Dialog surfaces: the backdrop and the parts of a panel. They are drawn in a
+   portal, outside the component that opens them, so these rules cannot be scoped. */
+.dialog__backdrop {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  backdrop-filter: blur(var(--dialog-blur));
+  background: hsl(225 16% 6% / 62%);
+}
+
+.dialog__panel {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  width: min(var(--dialog-width), calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  padding: 18px;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px);
+  background: hsl(var(--panel) / 88%);
+  box-shadow: var(--shadow);
+  color: hsl(var(--fg));
+  overflow: auto;
+  transform: translate(-50%, -50%);
+}
+
+.dialog__backdrop[data-state="open"],
+.dialog__panel[data-state="open"] {
+  animation: dialog-in 0.15s ease-out;
+}
+
+.dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.dialog__description {
+  margin: 6px 0 0;
+  color: hsl(var(--muted));
+  font-size: 0.86rem;
+}
+
+.dialog__body {
+  margin-top: 16px;
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  gap: 8px;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog__backdrop[data-state="open"],
+  .dialog__panel[data-state="open"] {
+    animation: none;
+  }
+}

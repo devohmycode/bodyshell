@@ -1,0 +1,191 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// A value between two bounds. The mouse drags the thumb or clicks on the track; the arrows move it by one step,
+// Page Up and Page Down by ten, Home and End to the bounds.
+export component Slider {
+    in property <float> minimum: 0;
+    in property <float> maximum: 100;
+    in property <float> step: 1;
+    in-out property <float> value;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback changed(float);
+
+    property <bool> keyboard-focus;
+    property <length> thumb: 20px;
+    property <float> ratio: root.maximum > root.minimum ? (root.value - root.minimum) / (root.maximum - root.minimum) : 0;
+
+    function set(wanted: float) {
+        let snapped = root.step > 0 ? Math.round((wanted - root.minimum) / root.step) * root.step + root.minimum : wanted;
+        let bounded = Math.clamp(snapped, root.minimum, root.maximum);
+        if (bounded != root.value) {
+            root.value = bounded;
+            root.changed(bounded);
+        }
+    }
+    function set-at(x: length) {
+        root.set(root.minimum + (root.maximum - root.minimum) * ((x - root.thumb / 2) / (root.width - root.thumb)));
+    }
+
+    min-height: Theme.control-height;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: Math.round(root.value);
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: root.step;
+    accessible-enabled: root.enabled;
+    accessible-action-increment => {
+        root.set(root.value + root.step);
+    }
+    accessible-action-decrement => {
+        root.set(root.value - root.step);
+    }
+    accessible-action-set-value(text) => {
+        root.set(text.to-float());
+    }
+    forward-focus: fs;
+
+    track := Rectangle {
+        x: root.thumb / 2;
+        width: root.width - root.thumb;
+        height: 4px;
+        y: (root.height - self.height) / 2;
+        border-radius: 2px;
+        background: root.enabled ? Theme.c.control-strong : Theme.c.text-tertiary;
+    }
+    Rectangle {
+        x: track.x;
+        y: track.y;
+        width: track.width * root.ratio;
+        height: track.height;
+        border-radius: 2px;
+        background: root.enabled ? Theme.accent : Theme.c.text-tertiary;
+    }
+    Rectangle {
+        x: (root.width - root.thumb) * root.ratio;
+        y: (root.height - root.thumb) / 2;
+        width: root.thumb;
+        height: root.thumb;
+        border-radius: root.thumb / 2;
+        background: Theme.c.card-bg;
+        border-width: 1px;
+        border-color: Theme.c.border;
+        Rectangle {
+            width: !root.enabled ? 12px : ta.pressed ? 10px : ta.has-hover ? 14px : 12px;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: root.enabled ? Theme.accent : Theme.c.text-tertiary;
+            animate width { duration: Theme.fast; }
+        }
+        FocusRing {
+            x: -3px;
+            y: -3px;
+            width: parent.width + 6px;
+            height: parent.height + 6px;
+            radius: root.thumb / 2;
+            shown: fs.has-focus && root.keyboard-focus;
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            root.keyboard-focus = true;
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                root.set(root.value + root.step);
+                return accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                root.set(root.value - root.step);
+                return accept;
+            }
+            if (event.text == Key.PageUp) {
+                root.set(root.value + 10 * root.step);
+                return accept;
+            }
+            if (event.text == Key.PageDown) {
+                root.set(root.value - 10 * root.step);
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                root.set(root.minimum);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.set(root.maximum);
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                    root.set-at(self.mouse-x);
+                }
+            }
+            moved => {
+                if (self.pressed) {
+                    root.set-at(self.mouse-x);
+                }
+            }
+        }
+    }
+}
+
+// How far a task has gone, from 0 to 1. While the total is unknown, `indeterminate` runs a short bar across the track,
+// again and again; where the system asks for less motion, that bar stands still in the middle.
+export component ProgressBar {
+    in property <float> progress;
+    in property <bool> indeterminate;
+    in property <string> label;
+
+    // how far the running bar has gone across the track, from 0 to 1 (its left edge from -30% to 100% of the width)
+    property <float> phase: root.indeterminate && !Theme.reduced-motion ? Math.mod(animation-tick() / 1600ms, 1) : 0.5;
+
+    min-height: 8px;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    // an unknown total has no value to tell
+    accessible-value: root.indeterminate ? "" : Math.round(Math.clamp(root.progress, 0, 1) * 100) + "%";
+    Rectangle {
+        height: 1px;
+        y: (root.height - self.height) / 2;
+        background: Theme.c.control-strong;
+    }
+    Rectangle {
+        x: 0;
+        width: root.width * Math.clamp(root.progress, 0, 1);
+        height: 3px;
+        y: (root.height - self.height) / 2;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        visible: !root.indeterminate;
+        animate width { duration: Theme.fast; }
+    }
+    Rectangle {
+        height: 3px;
+        y: (root.height - self.height) / 2;
+        clip: true;
+        visible: root.indeterminate;
+        segment := Rectangle {
+            x: parent.width * (1.3 * root.phase - 0.3);
+            width: parent.width * 0.3;
+            border-radius: 1.5px;
+            background: Theme.accent;
+        }
+    }
+}

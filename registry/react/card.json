@@ -1,0 +1,157 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "The card a screen is built from: a header with a title, a quiet line and an action, the content and a footer. After the Card of affectUI (MIT) and of shadcn/ui.",
+  "categories": [
+    "controls"
+  ],
+  "docs": "Its API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/card.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "Card",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        },
+        {
+          "name": "CardHeader",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        },
+        {
+          "name": "CardTitle",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"h3\">"
+            }
+          ]
+        },
+        {
+          "name": "CardDescription",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"p\">"
+            }
+          ]
+        },
+        {
+          "name": "CardAction",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        },
+        {
+          "name": "CardContent",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        },
+        {
+          "name": "CardFooter",
+          "props": [],
+          "inherits": [
+            {
+              "type": "React.ComponentProps<\"div\">"
+            }
+          ]
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/MoreSections.tsx",
+        "line": 121,
+        "code": "<Card>\n  <CardHeader>\n    <CardTitle>Weekly report</CardTitle>\n    <CardDescription>Sent every Monday at 9 am.</CardDescription>\n    <CardAction>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Actions\" title=\"Actions\">\n        <MoreHorizontalIcon />\n      </Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>\n    <p className=\"text-muted-foreground\">\n      12 tasks closed, 3 overdue. The details go by email to the project members.\n    </p>\n  </CardContent>\n  <CardFooter>\n    <Button size=\"sm\">Open</Button>\n    <Button size=\"sm\" variant=\"ghost\">\n      Pause\n    </Button>\n  </CardFooter>\n</Card>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/card.tsx",
+      "type": "registry:ui",
+      "content": "// The card a screen is built from: a header with a title, a quiet line and\n// an action, the content and a footer. After the Card of affectUI (MIT) and\n// of shadcn/ui.\nimport { cn } from \"@/lib/utils\";\n\nfunction Card({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"card\"\n      className={cn(\n        \"group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm text-card-foreground ring-1 ring-foreground/10\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction CardHeader({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"card-header\"\n      className={cn(\n        \"grid auto-rows-min items-start gap-1 px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nfunction CardTitle({ className, ...props }: React.ComponentProps<\"h3\">) {\n  return (\n    <h3\n      data-slot=\"card-title\"\n      className={cn(\"text-base leading-snug font-medium\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction CardDescription({ className, ...props }: React.ComponentProps<\"p\">) {\n  return (\n    <p\n      data-slot=\"card-description\"\n      className={cn(\"text-sm text-muted-foreground\", className)}\n      {...props}\n    />\n  );\n}\n\n/** Stands at the header's end, beside the title and its line. */\nfunction CardAction({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"card-action\"\n      className={cn(\"col-start-2 row-span-2 row-start-1 self-start justify-self-end\", className)}\n      {...props}\n    />\n  );\n}\n\nfunction CardContent({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-content\" className={cn(\"px-4\", className)} {...props} />;\n}\n\nfunction CardFooter({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"card-footer\"\n      className={cn(\"flex items-center gap-2 border-t bg-muted/40 px-4 pt-4 -mb-4 pb-4\", className)}\n      {...props}\n    />\n  );\n}\n\nexport { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

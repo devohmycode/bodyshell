@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Weather</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <form id="form" class="search">
+    <input id="city" type="search" autocomplete="off">
+    <button id="go" class="primary" type="submit"></button>
+  </form>
+  <section id="now" class="now" hidden>
+    <div id="now-icon" class="big-icon"></div>
+    <div>
+      <div id="place" class="place"></div>
+      <div class="temp"><span id="temp"></span><span class="unit">°C</span></div>
+      <div id="sky" class="muted"></div>
+      <div id="details" class="muted small"></div>
+    </div>
+  </section>
+  <ol id="days" class="days"></ol>
+  <p id="status" class="status"></p>
+  <p id="credit" class="credit"></p>
+</main>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

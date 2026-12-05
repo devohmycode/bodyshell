@@ -1,0 +1,6 @@
+{
+  "name": "Pomodoro",
+  "description": "A work timer: 25 minutes of focus, then a break. It tells you when to stop.",
+  "panel.main": "Pomodoro",
+  "command.toggle": "Start or pause the pomodoro"
+}

@@ -1,0 +1,3 @@
+# Lines as long as the code is written with: `cargo fmt` keeps them.
+max_width = 120
+use_small_heuristics = "Max"

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "stepper",
+  "type": "registry:ui",
+  "title": "Stepper",
+  "description": "The steps of a task in order, the one in progress marked and the ones done ticked.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0"
+  ],
+  "docs": "Props of AppStepper: bind:value, steps, label, linear?, orientation?, onchange?\nStepper shows its texts in English or French ($lib/components/ui/bodyshell/shared/i18n.svelte.ts): French when <html lang=\"fr\">, else English.\n`setBodyshellLanguage('fr')` from that file changes it.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/stepper.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppStepper",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": true,
+              "description": "The step in progress, counted from 1.",
+              "model": "bind:value"
+            },
+            {
+              "name": "steps",
+              "type": "StepEntry[]",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "linear",
+              "type": "boolean",
+              "required": false,
+              "default": "true",
+              "description": "Steps are taken in order: one cannot jump past the next one."
+            },
+            {
+              "name": "orientation",
+              "type": "'horizontal' | 'vertical'",
+              "required": false,
+              "default": "'horizontal'"
+            },
+            {
+              "name": "onchange",
+              "type": "(value: number) => void",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "StepEntry",
+          "fields": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "texts": {
+        "via": "i18n",
+        "keys": [
+          "controls.stepper.announce"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryNavigation.svelte",
+        "line": 123,
+        "code": "<AppStepper bind:value={step} {steps} label=\"Creating the workspace\" />"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/AppStepper.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\" module>\n  export interface StepEntry {\n    title: string\n    description?: string\n  }\n</script>\n\n<script lang=\"ts\">\n  // The steps of a task in order, the one in progress marked and the ones done ticked. A click, Enter or Space\n  // opens a step, arrow keys move between steps; `linear` keeps one from jumping past the next step.\n  import './shared/bodyshell.css'\n  import { Check } from '@lucide/svelte'\n  import { t } from './shared/i18n.svelte'\n\n  interface Props {\n    /** The step in progress, counted from 1. */\n    value: number\n    steps: StepEntry[]\n    label: string\n    /** Steps are taken in order: one cannot jump past the next one. */\n    linear?: boolean\n    orientation?: 'horizontal' | 'vertical'\n    onchange?: (value: number) => void\n  }\n\n  let {\n    value = $bindable(),\n    steps,\n    label,\n    linear = true,\n    orientation = 'horizontal',\n    onchange,\n  }: Props = $props()\n\n  const id = $props.id()\n\n  let root = $state<HTMLElement>()\n\n  // Read by a screen reader each time the step changes.\n  const announcement = $derived(\n    value >= 1 && value <= steps.length ? t('controls.stepper.announce', { current: value, total: steps.length }) : '',\n  )\n\n  function stateOf(step: number): 'active' | 'completed' | 'inactive' {\n    if (step === value) return 'active'\n    return step < value ? 'completed' : 'inactive'\n  }\n\n  /** In order, a step can be reached when it is done, in progress, or the next one. */\n  function reachable(step: number): boolean {\n    return !linear || step <= value + 1\n  }\n\n  function choose(step: number) {\n    if (!reachable(step) || step === value) return\n    value = step\n    onchange?.(step)\n  }\n\n  /** The arrow keys of the orientation move to the previous or next step that can be reached, without looping. */\n  function onKeydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }) {\n    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'\n    const keys = orientation === 'vertical'\n      ? ['ArrowUp', 'ArrowDown']\n      : rtl ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']\n    const move = keys.indexOf(event.key)\n    if (move === -1) return\n    event.preventDefault()\n    const triggers = [...(root?.querySelectorAll<HTMLButtonElement>('[data-stepper-trigger]:not(:disabled)') ?? [])]\n    const index = triggers.indexOf(event.currentTarget)\n    triggers[index + (move === 0 ? -1 : 1)]?.focus()\n  }\n</script>\n\n<div\n  bind:this={root}\n  class=\"stepper\"\n  role=\"group\"\n  aria-label={label}\n  data-orientation={orientation}\n  data-linear={linear ? '' : undefined}\n>\n  <!-- First, so that the last step is the last child. -->\n  <div class=\"stepper__announce\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">{announcement}</div>\n  {#each steps as step, index (index)}\n    {@const number = index + 1}\n    {@const status = stateOf(number)}\n    {@const blocked = !reachable(number)}\n    {@const current = number === value}\n    <div\n      class=\"stepper__item\"\n      aria-current={current ? 'true' : undefined}\n      data-state={status}\n      data-disabled={blocked ? '' : undefined}\n      data-orientation={orientation}\n    >\n      <!-- The parts are spans: a button holds no heading and no paragraph. -->\n      <button\n        class=\"stepper__trigger\"\n        type=\"button\"\n        data-stepper-trigger\n        data-state={status}\n        data-disabled={blocked ? '' : undefined}\n        data-orientation={orientation}\n        disabled={blocked}\n        tabindex={blocked ? -1 : 0}\n        aria-current={current ? 'step' : undefined}\n        aria-labelledby={step.description ? `${id}-${index}-title ${id}-${index}-description` : `${id}-${index}-title`}\n        onclick={() => choose(number)}\n        onkeydown={onKeydown}\n      >\n        <span class=\"stepper__indicator\">\n          {#if status === 'completed'}\n            <Check size={14} strokeWidth={3} aria-hidden=\"true\" />\n          {:else}\n            {number}\n          {/if}\n        </span>\n        <span class=\"stepper__text\">\n          <span id=\"{id}-{index}-title\" class=\"stepper__title\">{step.title}</span>\n          {#if step.description}\n            <span id=\"{id}-{index}-description\" class=\"stepper__description\">{step.description}</span>\n          {/if}\n        </span>\n      </button>\n      {#if index < steps.length - 1}\n        <div class=\"stepper__separator\" aria-hidden=\"true\" data-orientation={orientation}></div>\n      {/if}\n    </div>\n  {/each}\n</div>\n\n<style>\n  .stepper {\n    display: flex;\n    container-type: inline-size;\n    gap: 10px;\n  }\n\n  .stepper[data-orientation=\"vertical\"] {\n    flex-direction: column;\n  }\n\n  .stepper__item {\n    display: flex;\n    min-width: 0;\n    align-items: center;\n    gap: 10px;\n  }\n\n  /* Each step takes the room of its text, and the lines between them share the rest. */\n  .stepper[data-orientation=\"horizontal\"] .stepper__item:not(:last-child) {\n    flex: 1 1 auto;\n  }\n\n  .stepper[data-orientation=\"vertical\"] .stepper__item {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n\n  .stepper__trigger {\n    display: flex;\n    min-width: 0;\n    align-items: center;\n    padding: 4px;\n    border: 0;\n    border-radius: var(--bodyshell-radius);\n    background: transparent;\n    color: hsl(var(--bodyshell-fg));\n    gap: 10px;\n    text-align: start;\n  }\n\n  .stepper__indicator {\n    display: grid;\n    width: 26px;\n    height: 26px;\n    flex: 0 0 auto;\n    border: 1px solid hsl(var(--bodyshell-line));\n    border-radius: 50%;\n    background: hsl(var(--bodyshell-input) / 70%);\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.8rem;\n    font-weight: 600;\n    place-items: center;\n    transition: background 0.15s ease-out, border-color 0.15s ease-out;\n  }\n\n  .stepper__item[data-state=\"active\"] .stepper__indicator,\n  .stepper__item[data-state=\"completed\"] .stepper__indicator {\n    border-color: hsl(var(--bodyshell-accent));\n    background: hsl(var(--bodyshell-accent));\n    color: hsl(var(--bodyshell-accent-fg));\n  }\n\n  .stepper__text {\n    display: flex;\n    min-width: 0;\n    flex-direction: column;\n  }\n\n  .stepper__title {\n    font-size: 0.88rem;\n    font-weight: 500;\n  }\n\n  .stepper__item[data-state=\"inactive\"] .stepper__title {\n    color: hsl(var(--bodyshell-muted));\n  }\n\n  .stepper__description {\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.78rem;\n  }\n\n  .stepper__separator {\n    background: hsl(var(--bodyshell-line));\n    transition: background 0.15s ease-out;\n  }\n\n  .stepper__item[data-state=\"completed\"] .stepper__separator {\n    background: hsl(var(--bodyshell-accent));\n  }\n\n  .stepper[data-orientation=\"horizontal\"] .stepper__separator {\n    min-width: 16px;\n    height: 2px;\n    flex: 1;\n  }\n\n  .stepper[data-orientation=\"vertical\"] .stepper__separator {\n    width: 2px;\n    height: 18px;\n    margin-left: 16px;\n  }\n\n  /* Heard, not seen: it says which step is in progress when it changes. */\n  .stepper__announce {\n    position: absolute;\n    margin: 0;\n    opacity: 0;\n    pointer-events: none;\n    transform: translateX(-100%);\n  }\n\n  /* In a narrow place, a row of steps keeps the name of the step in progress\n     and shows the others as their number alone. */\n  @container (max-width: 480px) {\n    .stepper[data-orientation=\"horizontal\"] .stepper__description,\n    .stepper[data-orientation=\"horizontal\"] .stepper__item:not([data-state=\"active\"]) .stepper__text {\n      display: none;\n    }\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/i18n.svelte.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English and French, and the t() they read them with.\n// Generated from the Bodyshell Svelte template (src/i18n/en.ts, src/i18n/fr.ts, src/i18n/index.svelte.ts).\n//\n// The components speak French when the page is in French (<html lang=\"fr\">), else English.\n// setBodyshellLanguage('fr') changes it, and they follow.\n\nexport const en = {\n  \"common\": {\n    \"cancel\": \"Cancel\",\n    \"close\": \"Close\",\n    \"confirm\": \"Confirm\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Breadcrumb\",\n      \"showHidden\": \"Show hidden levels\"\n    },\n    \"combo\": {\n      \"empty\": \"No results\",\n      \"placeholder\": \"Search…\",\n      \"showChoices\": \"Show choices\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"No command matches.\",\n      \"placeholder\": \"Search for a command…\",\n      \"title\": \"Command palette\"\n    },\n    \"list\": {\n      \"empty\": \"Nothing here\"\n    },\n    \"number\": {\n      \"decrease\": \"Decrease\",\n      \"increase\": \"Increase\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Next page\",\n      \"previous\": \"Previous page\"\n    },\n    \"rating\": {\n      \"value\": \"{step} of {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Loading\"\n    },\n    \"stepper\": {\n      \"announce\": \"Step {current} of {total}\"\n    },\n    \"table\": {\n      \"empty\": \"No data\"\n    },\n    \"tags\": {\n      \"remove\": \"Remove {tag}\"\n    }\n  }\n}\n\nexport const fr: typeof en = {\n  \"common\": {\n    \"cancel\": \"Annuler\",\n    \"close\": \"Fermer\",\n    \"confirm\": \"Confirmer\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Fil d'Ariane\",\n      \"showHidden\": \"Afficher les niveaux masqués\"\n    },\n    \"combo\": {\n      \"empty\": \"Aucun résultat\",\n      \"placeholder\": \"Rechercher…\",\n      \"showChoices\": \"Afficher les choix\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"Aucune commande ne correspond.\",\n      \"placeholder\": \"Rechercher une commande…\",\n      \"title\": \"Palette de commandes\"\n    },\n    \"list\": {\n      \"empty\": \"Rien ici\"\n    },\n    \"number\": {\n      \"decrease\": \"Diminuer\",\n      \"increase\": \"Augmenter\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Page suivante\",\n      \"previous\": \"Page précédente\"\n    },\n    \"rating\": {\n      \"value\": \"{step} sur {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Chargement\"\n    },\n    \"stepper\": {\n      \"announce\": \"Étape {current} sur {total}\"\n    },\n    \"table\": {\n      \"empty\": \"Aucune donnée\"\n    },\n    \"tags\": {\n      \"remove\": \"Retirer {tag}\"\n    }\n  }\n}\n\nexport type BodyshellLanguage = 'en' | 'fr'\n\n/** Values put into a text: `{name}` takes `name`, and `n` also picks the form of a \"one | many\" text. */\nexport type MessageValues = Record<string, string | number>\n\nconst catalogs: Record<BodyshellLanguage, typeof en> = { en, fr }\n\nfunction pageLanguage(): BodyshellLanguage {\n  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang\n  return lang.toLowerCase().startsWith('fr') ? 'fr' : 'en'\n}\n\nconst state = $state({ language: pageLanguage() })\n\n/** The language the components speak. */\nexport function currentLanguage(): BodyshellLanguage {\n  return state.language\n}\n\n/** Makes the components speak this language. */\nexport function setBodyshellLanguage(language: BodyshellLanguage): void {\n  state.language = language\n}\n\nfunction lookup(catalog: typeof en, key: string): string | undefined {\n  let node: unknown = catalog\n  for (const part of key.split('.')) {\n    if (typeof node !== 'object' || node === null) return undefined\n    node = (node as Record<string, unknown>)[part]\n  }\n  return typeof node === 'string' ? node : undefined\n}\n\n// \"{n} file | {n} files\": the plural rules of the language pick the form (French uses the singular for 0 and 1).\nfunction pickForm(text: string, values: MessageValues | undefined, language: BodyshellLanguage): string {\n  const forms = text.split(/\\s\\|\\s/)\n  if (forms.length < 2) return text\n  const count = Number(values?.n ?? values?.count ?? 0)\n  const index = new Intl.PluralRules(language).select(count) === 'one' ? 0 : 1\n  return forms[Math.min(index, forms.length - 1)] ?? text\n}\n\nfunction fill(text: string, values: MessageValues | undefined): string {\n  return text.replace(/\\{(?:'([^']*)'|(\\w+))\\}/g, (whole, literal: string | undefined, name: string | undefined) => {\n    if (literal !== undefined) return literal\n    const value = name === undefined ? undefined : values?.[name]\n    return value === undefined ? whole : String(value)\n  })\n}\n\n/** A text in the current language, with its values put in. */\nexport function t(key: string, values?: MessageValues): string {\n  const language = currentLanguage()\n  const text = lookup(catalogs[language], key) ?? lookup(en, key) ?? key\n  return fill(pickForm(text, values, language), values)\n}\n"
+    }
+  ]
+}

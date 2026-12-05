@@ -1,0 +1,4 @@
+/target
+ui/.zgx/
+**/.zgx/
+**/locales/.lock

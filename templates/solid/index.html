@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Bodyshell Solid</title>
+    <link rel="stylesheet" href="/src/index.css" />
+    <script>
+      // The appearance, and the colours of the theme chosen, before the first
+      // paint (src/theme/theme.ts keeps them up to date, and keeps the colours here).
+      try {
+        var root = document.documentElement;
+        var saved = JSON.parse(localStorage.getItem("bodyshell-solid.preferences") || "{}");
+        var dark =
+          saved.mode === "dark" ||
+          (saved.mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) root.classList.add("dark");
+        if (saved.font === "system") root.dataset.font = "system";
+        var kept = JSON.parse(localStorage.getItem("bodyshell-solid.theme") || "{}");
+        var colors = (kept && kept[dark ? "dark" : "light"]) || {};
+        for (var name in colors) {
+          var value = colors[name];
+          if (/^--[a-z0-9-]+$/.test(name) && /^#[0-9a-fA-F]{3,8}$/.test(value)) {
+            root.style.setProperty(name, value);
+          }
+        }
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarterly review</title>
+<style>
+  /* Each <section class="slide"> is one slide, drawn at 1280 × 720 and scaled to fit by runtime/slides.js. */
+  :root { --bg: #121216; --ink: #f4f3f8; --muted: #a7a4b5; --accent: #ff8a3d; --accent-2: #8f7cf4; --card: #1c1c22; --line: #2b2a33; }
+  body { margin: 0; background: #08080a; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .slide { width: 1280px; height: 720px; box-sizing: border-box; padding: 72px 88px; background: var(--bg); color: var(--ink); position: relative; overflow: hidden; }
+  .slide h1 { font-size: 76px; line-height: 1.02; letter-spacing: -.02em; margin: 0 0 24px; }
+  .slide h2 { font-size: 46px; line-height: 1.1; letter-spacing: -.01em; margin: 0 0 36px; }
+  .slide p { font-size: 26px; line-height: 1.45; color: var(--muted); margin: 0 0 16px; max-width: 900px; }
+  .eyebrow { font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .title { display: flex; flex-direction: column; justify-content: flex-end; background: radial-gradient(1200px 600px at 85% 10%, #ff8a3d33, transparent 60%), radial-gradient(900px 500px at 10% 100%, #8f7cf433, transparent 60%), var(--bg); }
+  .title .meta { font-size: 20px; color: var(--muted); }
+  .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .figure { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px; }
+  .figure b { display: block; font-size: 64px; letter-spacing: -.02em; }
+  .figure span { font-size: 20px; color: var(--muted); }
+  .figure .up { color: #5fd08b; font-size: 20px; font-weight: 600; }
+  ul.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+  ul.steps li { display: flex; gap: 22px; align-items: baseline; font-size: 30px; }
+  ul.steps li i { font-style: normal; font-size: 18px; font-weight: 700; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 4px 14px; }
+  ul.steps li small { color: var(--muted); font-size: 22px; }
+  .timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 64px; }
+  .timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--line); }
+  .timeline div { position: relative; padding-top: 40px; font-size: 22px; color: var(--muted); }
+  .timeline div::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 6px #8f7cf433; }
+  .timeline b { display: block; color: var(--ink); font-size: 26px; margin-bottom: 6px; }
+  .end { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .demo { position: absolute; right: 40px; bottom: 28px; font-size: 14px; color: var(--muted); opacity: .7; }
+</style>
+</head>
+<body>
+
+<section class="slide title">
+  <div class="eyebrow">Quarterly review · Q4</div>
+  <h1>A quarter<br>to hold our course</h1>
+  <p class="meta">Product team · Presented by Claude</p>
+  <div class="demo">Demonstration content</div>
+</section>
+
+<section class="slide">
+  <h2>Key figures</h2>
+  <div class="figures">
+    <div class="figure"><b>+12%</b><span>revenue</span><div class="up">▲ year on year</div></div>
+    <div class="figure"><b>8,412</b><span>orders</span><div class="up">▲ 6.1%</div></div>
+    <div class="figure"><b>4.7</b><span>average customer rating</span><div class="up">▲ 0.2</div></div>
+  </div>
+  <p style="margin-top: 40px">Sales are holding up, and customers say so: the new checkout cut abandoned carts.</p>
+  <div class="demo">Demonstration content</div>
+</section>
+
+<section class="slide">
+  <h2>Three projects</h2>
+  <ul class="steps">
+    <li><i>1</i> One-click checkout <small>shipped in October</small></li>
+    <li><i>2</i> The mobile app <small>in private beta</small></li>
+    <li><i>3</i> Dashboards for shops <small>to be scoped</small></li>
+  </ul>
+  <div class="demo">Demonstration content</div>
+</section>
+
+<section class="slide">
+  <h2>What comes next</h2>
+  <div class="timeline">
+    <div><b>January</b>Public beta of the app</div>
+    <div><b>February</b>Dashboards, first version</div>
+    <div><b>March</b>Launch in Belgium and Switzerland</div>
+    <div><b>April</b>Review, and the next one</div>
+  </div>
+  <div class="demo">Demonstration content</div>
+</section>
+
+<section class="slide end">
+  <div class="eyebrow">Thank you</div>
+  <h1>Questions?</h1>
+  <p>Arrow keys to move on, F for full screen, G for the overview.</p>
+  <div class="demo">Demonstration content</div>
+</section>
+
+<script src="runtime/slides.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+/* Layouts shared by the sections of the Components page. */
+.gallery-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gallery-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.gallery-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gallery-note {
+  margin: 0;
+  color: hsl(var(--muted));
+  font-size: 0.84rem;
+}
+
+.gallery-name {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+/* A column of a section laid out as a grid, and a line that sets a note
+   and its button apart. */
+.gallery-column {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

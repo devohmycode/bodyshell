@@ -1,0 +1,120 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "number-field",
+  "type": "registry:ui",
+  "title": "Number field",
+  "description": "A labelled number field with − and + buttons, written in the format of the language (or `formatOptions`, e.g. a percentage).",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0"
+  ],
+  "docs": "Props of NumberField: bind:value, label, min?, max?, step?, formatOptions?, locale?, hint?, disabled?, onchange?\nNumber field shows its texts in English or French ($lib/components/ui/bodyshell/shared/i18n.svelte.ts): French when <html lang=\"fr\">, else English.\n`setBodyshellLanguage('fr')` from that file changes it.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/number-field.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "NumberField",
+          "props": [
+            {
+              "name": "value",
+              "type": "number",
+              "required": true,
+              "model": "bind:value"
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": false,
+              "default": "1"
+            },
+            {
+              "name": "formatOptions",
+              "type": "Intl.NumberFormatOptions",
+              "required": false,
+              "description": "How the number is written, for instance `{ style: 'percent' }`."
+            },
+            {
+              "name": "locale",
+              "type": "string",
+              "required": false,
+              "description": "The language whose number format is used."
+            },
+            {
+              "name": "hint",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "onchange",
+              "type": "(value: number) => void",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "texts": {
+        "via": "i18n",
+        "keys": [
+          "controls.number.decrease",
+          "controls.number.increase"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryFields.svelte",
+        "line": 58,
+        "code": "<NumberField bind:value={copies} label=\"Copies\" min={1} max={99} />\n<NumberField\n  bind:value={zoom}\n  label=\"Zoom\"\n  min={0.25}\n  max={4}\n  step={0.25}\n  formatOptions={{ style: 'percent' }}\n  hint=\"The up and down arrows change the value.\"\n/>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/NumberField.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A labelled number field with − and + buttons, written in the format of the language (or `formatOptions`,\n  // e.g. a percentage). Up and Down step the value, Page Up and Page Down by ten steps, Home and End go to the\n  // bounds, Enter or leaving the field takes what was typed; the wheel steps it while it has the focus.\n  import './shared/bodyshell.css'\n  import { Minus, Plus } from '@lucide/svelte'\n  import { currentLanguage, t } from './shared/i18n.svelte'\n  import './shared/field.css'\n\n  interface Props {\n    value: number\n    label: string\n    min?: number\n    max?: number\n    step?: number\n    /** How the number is written, for instance `{ style: 'percent' }`. */\n    formatOptions?: Intl.NumberFormatOptions\n    /** The language whose number format is used. */\n    locale?: string\n    hint?: string\n    disabled?: boolean\n    onchange?: (value: number) => void\n  }\n\n  let {\n    value = $bindable(),\n    label,\n    min,\n    max,\n    step = 1,\n    formatOptions,\n    locale,\n    hint,\n    disabled = false,\n    onchange,\n  }: Props = $props()\n\n  const id = $props.id()\n\n  let input = $state<HTMLInputElement | null>(null)\n  /** What is typed and not yet taken; null shows the value. */\n  let draft = $state<string | null>(null)\n\n  const formatter = $derived(new Intl.NumberFormat(locale ?? currentLanguage(), formatOptions))\n\n  // The marks of the format: its decimal and group separators, and every character it can write.\n  const marks = $derived.by(() => {\n    const parts = formatter.formatToParts(-12345.6)\n    const decimal = parts.find(part => part.type === 'decimal')?.value ?? '.'\n    const group = parts.find(part => part.type === 'group')?.value ?? ','\n    const allowed = new Set(`0123456789-+\\u2212.,${parts.map(part => part.value).join('')}`)\n    return { decimal, group, allowed }\n  })\n\n  const text = $derived(draft ?? (Number.isFinite(value) ? formatter.format(value) : ''))\n  const atMin = $derived(min !== undefined && value <= min)\n  const atMax = $derived(max !== undefined && value >= max)\n  const decimals = $derived((String(step).split('.')[1] ?? '').length)\n\n  /** The number written in `source`, or NaN. A percentage is read in hundredths, with or without its sign. */\n  function parse(source: string): number {\n    const { decimal, group } = marks\n    // A dot is kept as a decimal mark where it is not the group mark: 1.5 still reads 1.5 in French.\n    const clean = source\n      .replaceAll(group, '')\n      .replaceAll(decimal, '.')\n      .replace(/\\u2212/g, '-')\n      .replace(/[^\\d.-]/g, '')\n    if (!/\\d/.test(clean)) return Number.NaN\n    const number = Number.parseFloat(clean)\n    return formatOptions?.style === 'percent' ? number / 100 : number\n  }\n\n  /** `number` brought onto the steps counted from `min`, kept within the bounds. */\n  function settle(number: number): number {\n    const base = min ?? 0\n    let next = base + Math.round((number - base) / step) * step\n    if (max !== undefined && next > max) next = max\n    if (min !== undefined && next < min) next = min\n    return Number(next.toFixed(Math.max(decimals, 10)))\n  }\n\n  function set(next: number) {\n    draft = null\n    if (next === value) return\n    value = next\n    onchange?.(next)\n  }\n\n  /** Takes what was typed; something unreadable gives the value back. */\n  function commit() {\n    if (draft === null) return\n    const number = parse(draft)\n    if (Number.isNaN(number)) draft = null\n    else set(settle(number))\n  }\n\n  /** Moves `count` steps up (or down when negative), from what is typed if it reads as a number. */\n  function stepBy(count: number) {\n    if (disabled) return\n    const typed = draft === null ? value : parse(draft)\n    if (!Number.isFinite(typed)) set(min ?? 0)\n    else set(settle(typed + count * step))\n  }\n\n  function onKeydown(event: KeyboardEvent) {\n    if (event.isComposing) return\n    switch (event.key) {\n      case 'ArrowUp':\n        stepBy(1)\n        break\n      case 'ArrowDown':\n        stepBy(-1)\n        break\n      case 'PageUp':\n        stepBy(10)\n        break\n      case 'PageDown':\n        stepBy(-10)\n        break\n      case 'Home':\n        if (min === undefined) return\n        set(min)\n        break\n      case 'End':\n        if (max === undefined) return\n        set(max)\n        break\n      case 'Enter':\n        commit()\n        break\n      default:\n        return\n    }\n    event.preventDefault()\n  }\n\n  // Refuses a character that cannot be part of a number in this format (a letter, say).\n  function onBeforeInput(event: InputEvent) {\n    const typed = event.data\n    if (!typed) return\n    if ([...typed].some(char => !marks.allowed.has(char) && !/\\s/.test(char))) event.preventDefault()\n  }\n\n  // The wheel steps the value only while the field has the focus, so that it does not catch a page scroll.\n  function wheel(node: HTMLInputElement) {\n    const onWheel = (event: WheelEvent) => {\n      if (document.activeElement !== node || event.deltaY === 0) return\n      event.preventDefault()\n      stepBy(event.deltaY < 0 ? 1 : -1)\n    }\n    node.addEventListener('wheel', onWheel, { passive: false })\n    return () => node.removeEventListener('wheel', onWheel)\n  }\n\n  // A button steps once when pressed, then again and again while it is held. It leaves the focus in the field.\n  let repeat: number | undefined\n\n  function stopRepeat() {\n    window.clearTimeout(repeat)\n    repeat = undefined\n  }\n\n  function press(event: PointerEvent, direction: 1 | -1) {\n    if (event.button !== 0 || disabled) return\n    event.preventDefault()\n    input?.focus()\n    stepBy(direction)\n    const again = (delay: number) => {\n      repeat = window.setTimeout(() => {\n        if ((direction > 0 && atMax) || (direction < 0 && atMin)) return stopRepeat()\n        stepBy(direction)\n        again(60)\n      }, delay)\n    }\n    stopRepeat()\n    again(400)\n  }\n\n  // A click that no pointer made (a screen reader's, say) steps once.\n  function onButtonClick(event: MouseEvent, direction: 1 | -1) {\n    if (event.detail === 0) stepBy(direction)\n  }\n\n  $effect(() => stopRepeat)\n</script>\n\n<div class=\"field\">\n  <label class=\"field__label\" for={id}>{label}</label>\n  <div class=\"field__box number\">\n    <button\n      class=\"number__step\"\n      type=\"button\"\n      tabindex=\"-1\"\n      aria-label={t('controls.number.decrease')}\n      disabled={disabled || atMin}\n      onmousedown={event => event.preventDefault()}\n      onpointerdown={event => press(event, -1)}\n      onpointerup={stopRepeat}\n      onpointerleave={stopRepeat}\n      onpointercancel={stopRepeat}\n      onclick={event => onButtonClick(event, -1)}\n    >\n      <Minus size={14} />\n    </button>\n    <input\n      {id}\n      bind:this={input}\n      class=\"field__input number__input\"\n      type=\"text\"\n      role=\"spinbutton\"\n      inputmode={decimals > 0 || formatOptions?.style === 'percent' ? 'decimal' : 'numeric'}\n      autocomplete=\"off\"\n      autocorrect=\"off\"\n      spellcheck=\"false\"\n      value={text}\n      {disabled}\n      aria-valuenow={Number.isFinite(value) ? value : undefined}\n      aria-valuetext={text || undefined}\n      aria-valuemin={min}\n      aria-valuemax={max}\n      aria-describedby={hint ? `${id}-note` : undefined}\n      onbeforeinput={onBeforeInput}\n      oninput={event => (draft = event.currentTarget.value)}\n      onkeydown={onKeydown}\n      onblur={commit}\n      {@attach wheel}\n    />\n    <button\n      class=\"number__step\"\n      type=\"button\"\n      tabindex=\"-1\"\n      aria-label={t('controls.number.increase')}\n      disabled={disabled || atMax}\n      onmousedown={event => event.preventDefault()}\n      onpointerdown={event => press(event, 1)}\n      onpointerup={stopRepeat}\n      onpointerleave={stopRepeat}\n      onpointercancel={stopRepeat}\n      onclick={event => onButtonClick(event, 1)}\n    >\n      <Plus size={14} />\n    </button>\n  </div>\n  {#if hint}\n    <p id=\"{id}-note\" class=\"field__note\">{hint}</p>\n  {/if}\n</div>\n\n<style>\n  .number {\n    padding: 0 3px;\n    gap: 2px;\n  }\n\n  .number__input {\n    text-align: center;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .number__step {\n    display: grid;\n    width: 26px;\n    height: 26px;\n    flex: 0 0 auto;\n    padding: 0;\n    border: 0;\n    border-radius: var(--bodyshell-radius-sm);\n    background: transparent;\n    color: hsl(var(--bodyshell-icon));\n    place-items: center;\n    transition: background 0.15s ease-out;\n  }\n\n  .number__step:hover:not(:disabled) {\n    background: hsl(var(--bodyshell-fg) / 10%);\n    color: hsl(var(--bodyshell-fg));\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/field.css",
+      "type": "registry:ui",
+      "content": "/* A labelled field: the label, the box around the control and the note under\n   it. Shared by the text, number, tag and search fields. */\n.field {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.field__label {\n  color: hsl(var(--bodyshell-fg));\n  font-size: 0.86rem;\n  font-weight: 500;\n}\n\n.field__box {\n  display: flex;\n  height: 34px;\n  align-items: center;\n  padding: 0 10px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-icon));\n  gap: 8px;\n  transition: border-color 0.15s ease-out;\n}\n\n.field__box:focus-within {\n  border-color: hsl(var(--bodyshell-accent));\n  outline: 2px solid hsl(var(--bodyshell-accent) / 35%);\n  outline-offset: 1px;\n}\n\n.field__box--invalid {\n  border-color: hsl(var(--bodyshell-danger));\n}\n\n.field__input {\n  min-width: 0;\n  flex: 1;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: hsl(var(--bodyshell-fg));\n  font-size: 0.88rem;\n  outline: none;\n}\n\n/* The box shows the focus; the control inside does not ring a second time. */\n.field__input:focus-visible {\n  outline: none;\n}\n\n.field__input::placeholder {\n  color: hsl(var(--bodyshell-muted) / 75%);\n}\n\n.field__input:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n\n.field__note {\n  margin: 0;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.8rem;\n}\n\n.field__note--error {\n  color: hsl(var(--bodyshell-danger));\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/i18n.svelte.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English and French, and the t() they read them with.\n// Generated from the Bodyshell Svelte template (src/i18n/en.ts, src/i18n/fr.ts, src/i18n/index.svelte.ts).\n//\n// The components speak French when the page is in French (<html lang=\"fr\">), else English.\n// setBodyshellLanguage('fr') changes it, and they follow.\n\nexport const en = {\n  \"common\": {\n    \"cancel\": \"Cancel\",\n    \"close\": \"Close\",\n    \"confirm\": \"Confirm\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Breadcrumb\",\n      \"showHidden\": \"Show hidden levels\"\n    },\n    \"combo\": {\n      \"empty\": \"No results\",\n      \"placeholder\": \"Search…\",\n      \"showChoices\": \"Show choices\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"No command matches.\",\n      \"placeholder\": \"Search for a command…\",\n      \"title\": \"Command palette\"\n    },\n    \"list\": {\n      \"empty\": \"Nothing here\"\n    },\n    \"number\": {\n      \"decrease\": \"Decrease\",\n      \"increase\": \"Increase\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Next page\",\n      \"previous\": \"Previous page\"\n    },\n    \"rating\": {\n      \"value\": \"{step} of {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Loading\"\n    },\n    \"stepper\": {\n      \"announce\": \"Step {current} of {total}\"\n    },\n    \"table\": {\n      \"empty\": \"No data\"\n    },\n    \"tags\": {\n      \"remove\": \"Remove {tag}\"\n    }\n  }\n}\n\nexport const fr: typeof en = {\n  \"common\": {\n    \"cancel\": \"Annuler\",\n    \"close\": \"Fermer\",\n    \"confirm\": \"Confirmer\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Fil d'Ariane\",\n      \"showHidden\": \"Afficher les niveaux masqués\"\n    },\n    \"combo\": {\n      \"empty\": \"Aucun résultat\",\n      \"placeholder\": \"Rechercher…\",\n      \"showChoices\": \"Afficher les choix\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"Aucune commande ne correspond.\",\n      \"placeholder\": \"Rechercher une commande…\",\n      \"title\": \"Palette de commandes\"\n    },\n    \"list\": {\n      \"empty\": \"Rien ici\"\n    },\n    \"number\": {\n      \"decrease\": \"Diminuer\",\n      \"increase\": \"Augmenter\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Page suivante\",\n      \"previous\": \"Page précédente\"\n    },\n    \"rating\": {\n      \"value\": \"{step} sur {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Chargement\"\n    },\n    \"stepper\": {\n      \"announce\": \"Étape {current} sur {total}\"\n    },\n    \"table\": {\n      \"empty\": \"Aucune donnée\"\n    },\n    \"tags\": {\n      \"remove\": \"Retirer {tag}\"\n    }\n  }\n}\n\nexport type BodyshellLanguage = 'en' | 'fr'\n\n/** Values put into a text: `{name}` takes `name`, and `n` also picks the form of a \"one | many\" text. */\nexport type MessageValues = Record<string, string | number>\n\nconst catalogs: Record<BodyshellLanguage, typeof en> = { en, fr }\n\nfunction pageLanguage(): BodyshellLanguage {\n  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang\n  return lang.toLowerCase().startsWith('fr') ? 'fr' : 'en'\n}\n\nconst state = $state({ language: pageLanguage() })\n\n/** The language the components speak. */\nexport function currentLanguage(): BodyshellLanguage {\n  return state.language\n}\n\n/** Makes the components speak this language. */\nexport function setBodyshellLanguage(language: BodyshellLanguage): void {\n  state.language = language\n}\n\nfunction lookup(catalog: typeof en, key: string): string | undefined {\n  let node: unknown = catalog\n  for (const part of key.split('.')) {\n    if (typeof node !== 'object' || node === null) return undefined\n    node = (node as Record<string, unknown>)[part]\n  }\n  return typeof node === 'string' ? node : undefined\n}\n\n// \"{n} file | {n} files\": the plural rules of the language pick the form (French uses the singular for 0 and 1).\nfunction pickForm(text: string, values: MessageValues | undefined, language: BodyshellLanguage): string {\n  const forms = text.split(/\\s\\|\\s/)\n  if (forms.length < 2) return text\n  const count = Number(values?.n ?? values?.count ?? 0)\n  const index = new Intl.PluralRules(language).select(count) === 'one' ? 0 : 1\n  return forms[Math.min(index, forms.length - 1)] ?? text\n}\n\nfunction fill(text: string, values: MessageValues | undefined): string {\n  return text.replace(/\\{(?:'([^']*)'|(\\w+))\\}/g, (whole, literal: string | undefined, name: string | undefined) => {\n    if (literal !== undefined) return literal\n    const value = name === undefined ? undefined : values?.[name]\n    return value === undefined ? whole : String(value)\n  })\n}\n\n/** A text in the current language, with its values put in. */\nexport function t(key: string, values?: MessageValues): string {\n  const language = currentLanguage()\n  const text = lookup(catalogs[language], key) ?? lookup(en, key) ?? key\n  return fill(pickForm(text, values, language), values)\n}\n"
+    }
+  ]
+}

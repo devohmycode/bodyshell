@@ -1,0 +1,78 @@
+[package]
+name = "bodyshell"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.95"
+description = "GPUI Community Edition application template with Zeron's design tokens and frosted glass"
+
+[[bin]]
+name = "bodyshell"
+path = "src/main.rs"
+
+[dependencies]
+# GPUI Community Edition + its port of GPUI Kit, re-exported as one crate under the usual name (also brings the
+# Lucide icon set). gpui-ce draws backdrop blur inside the window, which upstream GPUI does not.
+gpui-kit = { package = "gpui_ce_kit", version = "0.3.0", features = [
+    # @bodyshell:if agents
+    # the artifacts' code editor colours these languages (HTML colours its <style> and <script> by CSS and JavaScript)
+    "tree-sitter-html",
+    "tree-sitter-css",
+    "tree-sitter-javascript",
+    "tree-sitter-markdown",
+    "tree-sitter-rust",
+    # @bodyshell:end
+] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+# The user layer's JSON files (design tokens, layout, keybindings, labels), the journal and the MCP server's messages;
+# keys kept in their order, so a file written back reads as it was written.
+serde_json = { version = "1", features = ["preserve_order"] }
+dirs = "6"
+log = "0.4"
+env_logger = "0.11"
+# @bodyshell:if agents
+# The pictures of the artifacts (the gallery's tiles, the preview frozen under a menu): PNG read, cut and written.
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The plugins' files in the lock file (SHA-256), and pictures and picked files handed over as text (base64).
+sha2 = "0.10"
+base64 = "0.22"
+# @bodyshell:end
+
+[target.'cfg(windows)'.dependencies]
+# The window's dark frame (DWM) and the system's animation setting.
+# (and Shift held at launch, for the safe mode)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
+# The system's accent colour and build number.
+windows-registry = "0.6"
+# The window's HWND, from GPUI's window.
+raw-window-handle = "0.6"
+# @bodyshell:if agents
+# The preview's picture (WebView2's CapturePreview), through the WebView2 bindings wry uses and their own `windows`.
+webview2-com = "0.38"
+windows-061 = { package = "windows", version = "0.61", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+# The HTML artifacts' preview: the system's web view (WebView2 on Windows, WKWebView on macOS) set into the window.
+# (none on Linux: the crate has no web view there, and the page is read by the kit's HTML text view)
+gpui-webview = { package = "gpui_ce_components_webview", version = "0.3.0" }
+wry = { package = "lb-wry", version = "0.53.3" }
+# @bodyshell:end
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
+# @bodyshell:if agents
+# gpui-ce's Windows platform with one line changed (see vendor/gpui_ce_windows and THIRD_PARTY_NOTICES.md): GPUI's
+# DirectComposition tree goes below the window's child windows, so the HTML preview's web view is not dimmed by the
+# scene drawn over it.
+[patch.crates-io]
+gpui_ce_windows = { path = "vendor/gpui_ce_windows" }
+# @bodyshell:end
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = true

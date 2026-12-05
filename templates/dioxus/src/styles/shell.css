@@ -1,0 +1,487 @@
+/*
+ * The window: the title bar the app draws, the navigation pane that folds to its icons, the content area and its
+ * pages, the frosted veil laid over all of it, and the edges that resize the frameless window.
+ */
+.stage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: hsl(var(--bg));
+}
+
+/* ------------------------------------------------------------------ title bar */
+
+.titlebar {
+  display: flex;
+  height: var(--bar-height);
+  flex: 0 0 auto;
+  align-items: stretch;
+  border-bottom: 1px solid hsl(var(--line));
+  background: hsl(var(--bg-deep) / 70%);
+  user-select: none;
+}
+
+.titlebar__drag {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  padding-left: 9px;
+  gap: 10px;
+}
+
+.mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, hsl(200 10% 62%), hsl(220 12% 34%));
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 650;
+  place-items: center;
+}
+
+.mark--large {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  font-size: 1.6rem;
+}
+
+.titlebar__name {
+  color: hsl(var(--fg));
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.titlebar__page {
+  overflow: hidden;
+  color: hsl(var(--muted));
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-controls {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.window-controls button {
+  display: grid;
+  width: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--icon));
+  place-items: center;
+}
+
+.window-controls button:hover {
+  background: hsl(var(--fg) / 10%);
+  color: hsl(var(--fg));
+}
+
+.window-controls button:focus-visible {
+  outline-offset: -2px;
+}
+
+.window-controls .window-controls__close:hover {
+  background: hsl(4 72% 48%);
+  color: white;
+}
+
+/* ------------------------------------------------------------------ navigation pane */
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.nav {
+  display: flex;
+  width: var(--nav-width);
+  flex: 0 0 auto;
+  flex-direction: column;
+  padding: 8px;
+  border-right: 1px solid hsl(var(--line));
+  background: hsl(var(--bg-deep) / 70%);
+  gap: 4px;
+  transition: width 0.18s ease-out;
+}
+
+.nav--folded {
+  width: var(--nav-width-folded);
+}
+
+.nav__head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav__group--foot {
+  margin-top: auto;
+}
+
+.nav__fold,
+.nav__link {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--icon));
+  gap: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nav__fold {
+  width: 36px;
+}
+
+.nav__link {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+.nav__fold:hover,
+.nav__link:hover {
+  background: hsl(var(--fg) / 7%);
+  color: hsl(var(--fg));
+}
+
+.nav__link[aria-current="page"] {
+  background: hsl(var(--panel) / 72%);
+  color: hsl(var(--fg));
+}
+
+.nav__link[aria-current="page"]::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: hsl(var(--accent));
+  content: "";
+}
+
+.nav__link svg,
+.nav__fold svg {
+  flex: 0 0 auto;
+}
+
+.nav__name {
+  overflow: hidden;
+  color: hsl(var(--muted));
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ content and pages */
+
+.content {
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.page {
+  display: flex;
+  width: min(880px, 100%);
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+  gap: 12px;
+}
+
+.page-header {
+  margin-bottom: 8px;
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.page-header__subtitle {
+  margin: 6px 0 0;
+  color: hsl(var(--muted));
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.section {
+  margin: 14px 0 2px;
+  color: hsl(var(--fg));
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* (no overflow: hidden, so a select's list, a menu or a tooltip can reach past the card) */
+.card {
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--panel) / var(--panel-alpha));
+}
+
+.card__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  gap: 16px;
+}
+
+.card__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.card__heading svg {
+  flex: 0 0 auto;
+  color: hsl(var(--icon));
+}
+
+.card__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.card__description {
+  margin: 3px 0 0;
+  color: hsl(var(--muted));
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.card__nested {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  border-top: 1px solid hsl(var(--line));
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+  background: hsl(var(--nested));
+  gap: 14px;
+}
+
+.card__nested > .field {
+  max-width: 360px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 12px;
+}
+
+.muted {
+  margin: 0;
+  color: hsl(var(--muted));
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* Home */
+
+.hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 20px;
+  gap: 18px;
+}
+
+.hero__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 16px;
+  gap: 14px;
+}
+
+.step + .step {
+  border-top: 1px solid hsl(var(--line));
+}
+
+.step__number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: hsl(var(--accent) / 16%);
+  color: hsl(var(--fg));
+  font-size: 0.8rem;
+  font-weight: 600;
+  place-items: center;
+}
+
+/* About */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid hsl(var(--line));
+  border-radius: 999px;
+  background: hsl(var(--input) / 70%);
+  color: hsl(var(--muted));
+  font-size: 0.78rem;
+}
+
+/* @bodyshell:if gallery */
+/* Gallery: one card per component, its live example on the left and what it shows on the right. */
+
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gallery-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.gallery-output {
+  margin: 0;
+  color: hsl(var(--muted));
+  font-size: 0.84rem;
+}
+
+.gallery-indent {
+  padding-left: 28px;
+}
+/* @bodyshell:end */
+
+/* ------------------------------------------------------------------ frosted veil */
+
+/*
+ * The veil lies over the whole window and never takes the pointer, as the Vue template's overlay
+ * (templates/vue/src/components/VisualOverlay.vue): a misty picture blurred far, at a low opacity, and a fine grain.
+ * The Appearance page turns it on or off and sets its strength (--veil-opacity).
+ */
+.veil {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.veil__group,
+.veil__media,
+.veil__noise {
+  position: absolute;
+  inset: 0;
+}
+
+.veil__group {
+  isolation: isolate;
+  opacity: var(--veil-opacity, 0.15);
+}
+
+.veil__media {
+  background:
+    radial-gradient(62% 90% at 50% 2%, rgb(214 224 230 / 95%) 0%, rgb(150 166 176 / 55%) 28%, rgb(40 48 58 / 0%) 100%),
+    radial-gradient(48% 60% at 72% 70%, rgb(127 151 163 / 30%) 0%, rgb(127 151 163 / 0%) 100%),
+    linear-gradient(to bottom, #6d7882 0%, #3c4450 42%, #171c24 100%);
+  filter: blur(64px);
+  transform: scale(1.12);
+}
+
+.veil__noise {
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px;
+  mix-blend-mode: overlay;
+  opacity: 0.05;
+}
+
+/* ------------------------------------------------------------------ edges that resize the window */
+
+.resize-edge {
+  position: absolute;
+  z-index: 20;
+}
+
+.resize-edge--north { top: 0; right: 8px; left: 8px; height: 4px; cursor: ns-resize; }
+.resize-edge--south { right: 8px; bottom: 0; left: 8px; height: 4px; cursor: ns-resize; }
+.resize-edge--east { top: 8px; right: 0; bottom: 8px; width: 4px; cursor: ew-resize; }
+.resize-edge--west { top: 8px; bottom: 8px; left: 0; width: 4px; cursor: ew-resize; }
+.resize-edge--north-west { top: 0; left: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+.resize-edge--north-east { top: 0; right: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.resize-edge--south-west { bottom: 0; left: 0; width: 8px; height: 8px; cursor: nesw-resize; }
+.resize-edge--south-east { right: 0; bottom: 0; width: 8px; height: 8px; cursor: nwse-resize; }
+
+@media (max-width: 760px) {
+  .page {
+    padding: 20px 18px 32px;
+  }
+
+  .card__main {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

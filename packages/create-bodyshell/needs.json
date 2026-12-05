@@ -1,0 +1,132 @@
+{
+  "$schema": "./schema/needs.schema.json",
+  "needs": [
+    {
+      "id": "web",
+      "aliases": ["browser", "website"],
+      "label": "runs in a browser",
+      "match": { "facet": "platforms", "has": "web" }
+    },
+    {
+      "id": "desktop",
+      "aliases": ["gui", "window"],
+      "label": "a desktop app in a window of its own",
+      "match": {
+        "anyOf": [
+          { "facet": "rendering", "has": "native" },
+          { "facet": "rendering", "has": "webview" },
+          { "allOf": [{ "facet": "desktopShell", "isNot": null }, { "module": "desktop" }] }
+        ]
+      }
+    },
+    {
+      "id": "terminal",
+      "aliases": ["tui", "console", "cli"],
+      "label": "an interface in the terminal",
+      "match": { "facet": "rendering", "has": "terminal" }
+    },
+    {
+      "id": "windows",
+      "label": "runs on Windows",
+      "match": { "facet": "platforms", "has": "windows" }
+    },
+    {
+      "id": "macos",
+      "aliases": ["mac", "osx"],
+      "label": "runs on macOS",
+      "match": { "facet": "platforms", "has": "macos" }
+    },
+    {
+      "id": "linux",
+      "label": "runs on Linux",
+      "match": { "facet": "platforms", "has": "linux" }
+    },
+    {
+      "id": "mobile",
+      "aliases": ["android", "ios", "phone"],
+      "label": "runs on phones",
+      "match": { "facet": "platforms", "hasAny": ["android", "ios"] }
+    },
+    {
+      "id": "no-webview",
+      "aliases": ["native", "no-web-engine"],
+      "label": "drawn without a web engine",
+      "match": { "facet": "rendering", "has": "native" }
+    },
+    {
+      "id": "agent-ui",
+      "aliases": ["agent", "agents", "ai", "chat"],
+      "label": "ready-made AI agent components",
+      "match": { "module": "agents" }
+    },
+    {
+      "id": "app-agent",
+      "aliases": ["mcp", "live-agent"],
+      "label": "the person's AI agent changes the running app, through the app's own MCP server",
+      "match": { "stacks": ["gpui-ce"] }
+    },
+    {
+      "id": "files",
+      "aliases": ["file-browser", "explorer"],
+      "label": "a file browser page",
+      "match": { "module": "files" }
+    },
+    {
+      "id": "shadcn",
+      "aliases": ["shadcn-vue", "shadcn-svelte", "registry"],
+      "label": "its components install in a shadcn, shadcn-vue or shadcn-svelte project too",
+      "match": { "registry": true }
+    },
+    {
+      "id": "components",
+      "aliases": ["one-by-one", "single-components"],
+      "label": "components that come one by one",
+      "match": { "components": true }
+    },
+    {
+      "id": "stable",
+      "label": "a stable template",
+      "match": { "facet": "maturity", "is": "stable" }
+    },
+    {
+      "id": "typescript",
+      "aliases": ["ts", "javascript", "js", "node"],
+      "label": "code in TypeScript",
+      "match": { "facet": "languages", "has": "TypeScript" }
+    },
+    {
+      "id": "csharp",
+      "aliases": ["c#", "dotnet", ".net"],
+      "label": "code in C#",
+      "match": { "facet": "languages", "has": "C#" }
+    },
+    {
+      "id": "rust",
+      "label": "code in Rust",
+      "match": { "facet": "languages", "has": "Rust" }
+    },
+    {
+      "id": "go",
+      "aliases": ["golang"],
+      "label": "code in Go",
+      "match": { "facet": "languages", "has": "Go" }
+    },
+    {
+      "id": "python",
+      "aliases": ["py"],
+      "label": "code in Python",
+      "match": { "facet": "languages", "has": "Python" }
+    },
+    {
+      "id": "dart",
+      "label": "code in Dart",
+      "match": { "facet": "languages", "has": "Dart" }
+    },
+    {
+      "id": "cpp",
+      "aliases": ["c++", "cxx"],
+      "label": "code in C++",
+      "match": { "facet": "languages", "has": "C++" }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// The look of the app: the palette Rust gives in light and dark (src/theme.rs), the accent, sizes and text styles.
+// Every component reads `Theme.c.<colour>` and `Theme.accent`, so a change of mode or accent redraws everything.
+
+import { Palette } from "std-widgets.slint";
+
+// The colours of one mode. Their values, and what each is for, are in src/theme.rs and docs/tokens.md.
+export struct Colors {
+    window-bg: color,
+    content-bg: color,
+    card-bg: color,
+    tile-bg: color,
+    tile-hover: color,
+    control-bg: color,
+    control-hover: color,
+    control-strong: color,
+    border: color,
+    divider: color,
+    text: color,
+    text-secondary: color,
+    text-tertiary: color,
+    accent-text: color,
+    hover: color,
+    pressed: color,
+    selection: color,
+    danger: color,
+    success: color,
+    warning: color,
+    info-bg: color,
+    success-bg: color,
+    warning-bg: color,
+    danger-bg: color,
+    overlay: color,
+}
+
+export global Theme {
+    // The two palettes, set by Rust (src/app.rs).
+    in property <Colors> light;
+    in property <Colors> dark;
+    // Whether the dark palette is in use: the setting, or the system's mode when the setting follows it.
+    in property <bool> is-dark;
+    // A colour chosen in Appearance, or transparent to follow the system's accent.
+    in property <color> custom-accent: transparent;
+
+    // The palette in use.
+    out property <Colors> c: is-dark ? dark : light;
+    // The accent: the system's (Slint reads it from Windows, macOS or the desktop portal on Linux, with a shade
+    // for each mode), or the chosen colour at the lightness of Windows' own accent shades.
+    out property <color> accent: custom-accent.alpha > 0 ? shade(custom-accent) : Palette.accent-background;
+    out property <color> accent-hover: accent.with-alpha(0.9);
+    out property <color> accent-pressed: accent.with-alpha(0.8);
+
+    // Corners, heights and widths.
+    out property <length> radius: 8px;
+    out property <length> radius-sm: 4px;
+    out property <length> control-height: 32px;
+    out property <length> titlebar-height: 40px;
+    out property <length> pane-width: 240px;
+    out property <length> pane-folded-width: 48px;
+    out property <length> nav-row-height: 36px;
+
+    // Text sizes (Fluent's caption, body, subtitle, title).
+    out property <length> caption: 12px;
+    out property <length> body: 14px;
+    out property <length> subtitle: 20px;
+    out property <length> title: 28px;
+
+    // How long state changes take. Slint skips `animate` when the system asks for less motion; what moves without
+    // `animate` (the spinner) reads `reduced-motion`, which Rust sets from the system (src/platform.rs).
+    in property <bool> reduced-motion;
+    out property <duration> fast: 120ms;
+    out property <duration> slow: 200ms;
+
+    // The chosen colour's hue and chroma at the lightness of Windows' default accent shade for the mode.
+    pure function shade(chosen: color) -> color {
+        let reference = (is-dark ? #60CDFF : #005FB8).to-oklch();
+        let own = chosen.to-oklch();
+        return oklch(reference.lightness, own.chroma, own.hue);
+    }
+}

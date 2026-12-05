@@ -1,0 +1,344 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "zgx",
+  "title": "zgx + Luau (Rust)",
+  "description": "A desktop app on zgx with its interface in Luau and Zeron's design system: frosted glass window, own title bar, appearance settings, live reload, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Rust", "Luau"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "stable",
+    "pros": [
+      "The interface in Luau, reloaded live while the app runs.",
+      "Zeron's design system in a frosted glass window."
+    ],
+    "cons": [
+      "Built and run on Windows 11 only: macOS and Linux are untried.",
+      "zgx is young and pinned to a commit; components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "Rust stable (1.85 or newer) and git",
+    "On Windows, the Visual Studio C++ build tools",
+    "Node.js 22 or newer, for the translation check that \"npx create-bodyshell verify\" runs"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and design system",
+      "description": "Window and title bar, sidebar, home, appearance and about pages, Zeron's design system (ui/ds), Geist fonts, English and French.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "One page per component of the design system (23 pages in four groups), with live examples. Handy while building; remove it before shipping.",
+      "files": [
+        "ui/pages/type.luau",
+        "ui/pages/palette.luau",
+        "ui/pages/buttons.luau",
+        "ui/pages/icon_button.luau",
+        "ui/pages/menu.luau",
+        "ui/pages/dropdown.luau",
+        "ui/pages/text_field.luau",
+        "ui/pages/text_area.luau",
+        "ui/pages/search_field.luau",
+        "ui/pages/checkbox.luau",
+        "ui/pages/choices.luau",
+        "ui/pages/toggles.luau",
+        "ui/pages/list.luau",
+        "ui/pages/surfaces.luau",
+        "ui/pages/tabs.luau",
+        "ui/pages/table.luau",
+        "ui/pages/badges.luau",
+        "ui/pages/notices.luau",
+        "ui/pages/feedback.luau",
+        "ui/pages/collapsible.luau",
+        "ui/pages/separator.luau",
+        "ui/pages/overlays.luau",
+        "ui/pages/glass.luau",
+        "ui/pages/kit.luau",
+        "ui/tests/gallery.test.luau"
+      ],
+      "jsonKeys": {
+        "ui/locales/*.json": [
+          "gallery"
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window, the design system and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "BODYSHELL_UI",
+        "replace": "{constant}_UI"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "build.rs",
+      "src/**",
+      "ui/**",
+      "assets/bodyshell.rc",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "assets/bodyshell.rc",
+        "to": "assets/{slug}.rc"
+      },
+      {
+        "from": "assets/bodyshell.ico",
+        "to": "assets/{slug}.ico"
+      }
+    ]
+  },
+  "install": {
+    "command": "cargo fetch"
+  },
+  "next": [
+    "cargo run"
+  ],
+  "verify": [
+    "cargo check",
+    "node scripts/check-messages.mjs"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "ui/ds/themes/zeron-light.json",
+      "dark": "ui/ds/themes/zeron-dark.json"
+    },
+    "root": "tokens",
+    "over": {
+      "light": "zeron.window",
+      "dark": "zeron.window"
+    },
+    "common": {
+      "background": "background",
+      "surface": "surface.raised",
+      "text": "text.primary",
+      "text-muted": "text.secondary",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "Tint over the window's blur",
+      "zeron.window": "Background of the opaque window",
+      "glass.tint": "Tint of glass panels",
+      "popover.bg": "Background of menus",
+      "surface.base": "Base surface",
+      "surface.raised": "Cards",
+      "surface.sunken": "Hollows (fields, tracks)",
+      "surface.overlay": "Menus, floating panels",
+      "text.primary": "Main text",
+      "text.secondary": "Secondary text",
+      "text.tertiary": "Hints",
+      "text.disabled": "Disabled text",
+      "border": "Outlines and separators",
+      "border.subtle": "Quieter outlines",
+      "border.strong": "Stronger outlines",
+      "accent": "The theme's accent (violet)",
+      "accent.hover": "The accent under the pointer",
+      "accent.text": "Text on the accent",
+      "hover": "Hover",
+      "pressed": "Press",
+      "focus.ring": "Focus ring",
+      "danger": "Errors",
+      "warning": "Warnings",
+      "success": "Success",
+      "backdrop": "The veil under a dialog"
+    },
+    "pairs": [
+      [
+        "text.primary",
+        "background"
+      ],
+      [
+        "text.primary",
+        "surface.raised"
+      ],
+      [
+        "text.primary",
+        "surface.overlay"
+      ],
+      [
+        "text.secondary",
+        "background"
+      ],
+      [
+        "text.secondary",
+        "surface.raised"
+      ],
+      [
+        "accent.text",
+        "accent"
+      ]
+    ]
+  },
+  "components": {
+    "examples": ["ui/pages/*.luau"],
+    "items": {
+      "button": {
+        "description": "A button that runs an action: primary, secondary, ghost and danger tones, three sizes, an icon beside its text or alone with an accessible name, and a busy state.",
+        "files": ["ui/ds/button.luau"]
+      },
+      "text-field": {
+        "description": "One line of text under its label, with a placeholder, a hint and an error message under it, sizes and a disabled state.",
+        "files": ["ui/ds/text_field.luau", "ui/ds/field.luau"]
+      },
+      "textarea": {
+        "description": "Several lines of text that grow with what is typed up to a cap and then scroll, with the text field's label, hint and error.",
+        "files": ["ui/ds/text_area.luau", "ui/ds/field.luau"],
+        "aliases": ["text-area"]
+      },
+      "checkbox": {
+        "description": "A yes or no applied later, in a form: on, off and mixed, its label toggling it too, with a line under the label saying more.",
+        "files": ["ui/ds/checkbox.luau"]
+      },
+      "switch": {
+        "description": "An on or off applied at once, as a setting is: the label toggles it too, and assistive technology hears its state.",
+        "files": ["ui/ds/switch.luau"]
+      },
+      "radio-group": {
+        "description": "One choice among a few, all in sight: one Tab stop for the group, the arrows moving and choosing.",
+        "files": ["ui/ds/radio.luau"],
+        "aliases": ["radio"]
+      },
+      "select": {
+        "description": "One choice from a drop-down list: a field-shaped button showing the chosen option, opening the options as a menu, with a label, hint and error.",
+        "files": ["ui/ds/select.luau"]
+      },
+      "slider": {
+        "description": "A value within a range, with a step and its value shown; the arrows, Page Up and Page Down, Home and End move it.",
+        "files": ["ui/ds/slider.luau"]
+      },
+      "tabs": {
+        "description": "Switches between the views of one thing, underline or pill, the chosen tab marked by an indicator; one Tab stop, the arrows move between tabs.",
+        "files": ["ui/ds/tabs.luau", "ui/ds/tab_strip.luau"]
+      },
+      "list": {
+        "description": "A list box of items, one chosen or several, the choice in the theme's accent: arrows, Home, End and first letters move, Enter or a double click opens an item.",
+        "files": ["ui/ds/list.luau"]
+      },
+      "table": {
+        "description": "Records in rows under a header that stays in sight as they scroll, on zgx's data grid: a header sorts its column, the mouse and the arrows select rows.",
+        "files": ["ui/ds/table.luau"],
+        "aliases": ["data-table"]
+      },
+      "dialog": {
+        "description": "A window over the app with a title, content and actions: the focus stays inside, Escape closes it and the focus goes back to what opened it.",
+        "files": ["ui/ds/dialog.luau"]
+      },
+      "confirm-dialog": {
+        "description": "A dialog that asks before an action: a destructive one has its confirm in the danger colour and starts on Cancel, and Escape cancels.",
+        "files": ["ui/ds/dialog.luau"]
+      },
+      "dropdown-menu": {
+        "description": "A menu opened from a button, with headings, separators, checked, disabled and danger items and their shortcuts, moved with the arrows.",
+        "files": ["ui/ds/menu.luau"],
+        "aliases": ["menu"]
+      },
+      "tooltip": {
+        "description": "A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale.",
+        "files": ["ui/ds/tooltip.luau", "ui/ds/hover_card.luau"]
+      },
+      "progress-bar": {
+        "description": "How far a task has gone, as a bar: its value shown, or an indeterminate sweep while the total is unknown.",
+        "files": ["ui/ds/progress.luau"],
+        "aliases": ["progress"]
+      },
+      "spinner": {
+        "description": "Something is going on, for how long nobody knows: an indeterminate ring with a label for assistive technology, still where motion is reduced.",
+        "files": ["ui/ds/progress.luau"],
+        "aliases": ["progress-ring"]
+      },
+      "toast": {
+        "description": "A notification that goes away by itself, kept while hovered, with info, success, warning and error tones and an optional action; it never takes the focus.",
+        "files": ["ui/ds/toast.luau"]
+      },
+      "alert": {
+        "description": "A message inside the page, a callout or a banner: info, success, warning, error and neutral tones with their icons, a title, a text and an optional action.",
+        "files": ["ui/ds/banner.luau"],
+        "aliases": ["callout"]
+      },
+      "badge": {
+        "description": "A small label or count: tones, looks and shapes, counts, dots and tags.",
+        "files": ["ui/ds/badge.luau"]
+      },
+      "empty-state": {
+        "description": "What a page shows when it has nothing yet: an icon, a title, a text and optional actions.",
+        "files": ["ui/ds/empty_state.luau"]
+      },
+      "card": {
+        "description": "A framed group on the theme's surface colour (raised, sunken or overlay) that holds a title, content and actions, and may be selected.",
+        "files": ["ui/ds/surface.luau"],
+        "aliases": ["surface"]
+      },
+      "separator": {
+        "description": "A hairline between groups, across or down, stronger for the rule that divides a page, or with a word in it.",
+        "files": ["ui/ds/separator.luau"],
+        "aliases": ["divider"]
+      },
+      "collapsible": {
+        "description": "A header that shows or hides what is under it: a click, Enter or Space opens and closes it, its chevron turns, and assistive technology hears whether it is open.",
+        "files": ["ui/ds/collapsible.luau"],
+        "aliases": ["disclosure"]
+      }
+    }
+  }
+}

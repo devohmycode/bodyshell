@@ -1,0 +1,76 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "slider-control",
+  "type": "registry:ui",
+  "title": "Slider control",
+  "description": "A slider to pick a number between two bounds, by steps: a track filled up to the thumb.",
+  "categories": [
+    "core"
+  ],
+  "docs": "Props of SliderControl: modelValue, min, max, step, label\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/slider-control.md",
+  "meta": {
+    "template": "vue",
+    "module": "core",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "SliderControl",
+          "props": [
+            {
+              "name": "modelValue",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "min",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "max",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "step",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "value: number"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryControls.vue",
+        "line": 148,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Slider: {{ volume }}%</span>\n  <SliderControl v-model=\"volume\" :min=\"0\" :max=\"100\" :step=\"1\" label=\"Volume\" />\n</div>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/SliderControl.vue",
+      "type": "registry:ui",
+      "content": "<script setup lang=\"ts\">\r\n// A slider to pick a number between two bounds, by steps: a track filled up to the thumb.\r\nimport './shared/bodyshell.css'\nimport { computed } from 'vue'\r\n\r\nconst props = defineProps<{\r\n  modelValue: number\r\n  min: number\r\n  max: number\r\n  step: number\r\n  label: string\r\n}>()\r\n\r\nconst emit = defineEmits<{\r\n  'update:modelValue': [value: number]\r\n}>()\r\n\r\nconst fill = computed(() => {\r\n  const span = props.max - props.min\r\n  if (span === 0) return '0%'\r\n  return `${((props.modelValue - props.min) / span) * 100}%`\r\n})\r\n\r\nfunction onInput(event: Event) {\r\n  emit('update:modelValue', Number((event.target as HTMLInputElement).value))\r\n}\r\n</script>\r\n\r\n<template>\r\n  <input\r\n    class=\"slider\"\r\n    type=\"range\"\r\n    :min=\"min\"\r\n    :max=\"max\"\r\n    :step=\"step\"\r\n    :value=\"modelValue\"\r\n    :aria-label=\"label\"\r\n    :style=\"{ '--fill': fill }\"\r\n    @input=\"onInput\"\r\n  >\r\n</template>\r\n\r\n<style scoped>\r\n.slider {\r\n  width: 210px;\r\n  height: 18px;\r\n  margin: 0;\r\n  appearance: none;\r\n  background: transparent;\r\n}\r\n\r\n.slider::-webkit-slider-runnable-track {\r\n  height: 4px;\r\n  border-radius: 999px;\r\n  background: linear-gradient(\r\n    to right,\r\n    hsl(var(--bodyshell-accent)) var(--fill),\r\n    hsl(var(--bodyshell-line)) var(--fill)\r\n  );\r\n}\r\n\r\n.slider::-webkit-slider-thumb {\r\n  width: 16px;\r\n  height: 16px;\r\n  margin-top: -6px;\r\n  border: 2px solid hsl(var(--bodyshell-accent));\r\n  border-radius: 50%;\r\n  appearance: none;\r\n  background: hsl(var(--bodyshell-bg));\r\n  box-shadow: 0 0 0 3px hsl(var(--bodyshell-bg) / 80%);\r\n}\r\n\r\n.slider::-moz-range-track {\r\n  height: 4px;\r\n  border: 0;\r\n  border-radius: 999px;\r\n  background: hsl(var(--bodyshell-line));\r\n}\r\n\r\n.slider::-moz-range-progress {\r\n  height: 4px;\r\n  border-radius: 999px;\r\n  background: hsl(var(--bodyshell-accent));\r\n}\r\n\r\n.slider::-moz-range-thumb {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid hsl(var(--bodyshell-accent));\r\n  border-radius: 50%;\r\n  background: hsl(var(--bodyshell-bg));\r\n}\r\n</style>\r\n"
+    },
+    {
+      "path": "components/ui/bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent: 200 16% 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n  --bodyshell-font-mono: ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: 198 14% 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

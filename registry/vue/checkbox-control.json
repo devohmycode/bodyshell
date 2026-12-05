@@ -1,0 +1,72 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "checkbox-control",
+  "type": "registry:ui",
+  "title": "Checkbox control",
+  "description": "A checkbox with its label: a box that shows a check once ticked, a dash when mixed (some of what it stands for is ticked), and a label that ticks it too. A mixed box becomes ticked when clicked.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/vue@^1.84.0",
+    "reka-ui@^2.12.0"
+  ],
+  "docs": "Props of CheckboxControl: label, v-model, disabled?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/checkbox-control.md",
+  "meta": {
+    "template": "vue",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "CheckboxControl",
+          "props": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "modelValue",
+              "type": "boolean | 'indeterminate'",
+              "required": true,
+              "description": "Ticked, not ticked, or `'indeterminate'` for mixed.",
+              "model": "v-model"
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "value: boolean | 'indeterminate'"
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryControls.vue",
+        "line": 160,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Checkbox</span>\n  <CheckboxControl v-model=\"remember\" label=\"Remember this choice\" />\n</div>\n<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Mixed while only some are ticked</span>\n  <div class=\"controls__formats\">\n    <CheckboxControl v-model=\"allFormats\" label=\"Every format\" />\n    <CheckboxControl\n      v-for=\"format in formats\"\n      :key=\"format.id\"\n      v-model=\"format.on\"\n      class=\"controls__format\"\n      :label=\"format.label\"\n    />\n  </div>\n</div>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/CheckboxControl.vue",
+      "type": "registry:ui",
+      "content": "<script setup lang=\"ts\">\r\n// A checkbox with its label: a box that shows a check once ticked, a dash when mixed (some of what it\r\n// stands for is ticked), and a label that ticks it too. A mixed box becomes ticked when clicked.\r\nimport './shared/bodyshell.css'\nimport { Check, Minus } from '@lucide/vue'\r\nimport { CheckboxIndicator, CheckboxRoot } from 'reka-ui'\r\nimport { useId } from 'vue'\r\n\r\ndefineProps<{\r\n  label: string\r\n  disabled?: boolean\r\n}>()\r\n\r\n/** Ticked, not ticked, or `'indeterminate'` for mixed. */\r\nconst model = defineModel<boolean | 'indeterminate'>({ required: true })\r\nconst id = useId()\r\n</script>\r\n\r\n<template>\r\n  <div class=\"checkbox\">\r\n    <CheckboxRoot :id=\"id\" v-model=\"model\" class=\"checkbox__box\" :disabled=\"disabled\">\r\n      <CheckboxIndicator class=\"checkbox__mark\">\r\n        <Minus v-if=\"model === 'indeterminate'\" :size=\"13\" :stroke-width=\"3\" />\r\n        <Check v-else :size=\"13\" :stroke-width=\"3\" />\r\n      </CheckboxIndicator>\r\n    </CheckboxRoot>\r\n    <label class=\"checkbox__label\" :for=\"id\">{{ label }}</label>\r\n  </div>\r\n</template>\r\n\r\n<style scoped>\r\n.checkbox {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n}\r\n\r\n.checkbox__box {\r\n  display: grid;\r\n  width: 18px;\r\n  height: 18px;\r\n  flex: 0 0 auto;\r\n  padding: 0;\r\n  border: 1px solid hsl(var(--bodyshell-muted) / 60%);\r\n  border-radius: 5px;\r\n  background: hsl(var(--bodyshell-input) / 70%);\r\n  place-items: center;\r\n  transition: background 0.15s ease-out, border-color 0.15s ease-out;\r\n}\r\n\r\n.checkbox__box[data-state=\"checked\"],\r\n.checkbox__box[data-state=\"indeterminate\"] {\r\n  border-color: hsl(var(--bodyshell-accent));\r\n  background: hsl(var(--bodyshell-accent));\r\n}\r\n\r\n.checkbox__mark {\r\n  display: grid;\r\n  color: hsl(var(--bodyshell-accent-fg));\r\n  place-items: center;\r\n}\r\n\r\n.checkbox__label {\r\n  color: hsl(var(--bodyshell-fg));\r\n  font-size: 0.9rem;\r\n}\r\n</style>\r\n"
+    },
+    {
+      "path": "components/ui/bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent: 200 16% 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n  --bodyshell-font-mono: ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: 198 14% 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

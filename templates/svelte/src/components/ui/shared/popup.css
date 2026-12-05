@@ -1,0 +1,94 @@
+/* Floating surfaces: menus, popovers and lists. They are drawn in a portal,
+   outside the component that opens them, so these rules cannot be scoped. */
+.popup {
+  z-index: 80;
+  border: 1px solid hsl(var(--line));
+  border-radius: 10px;
+  background: hsl(var(--panel));
+  box-shadow: var(--shadow);
+  color: hsl(var(--fg));
+}
+
+.popup[data-state="open"],
+.popup[data-state="delayed-open"] {
+  animation: popup-in 0.12s ease-out;
+}
+
+.popup--menu {
+  min-width: 180px;
+  padding: 6px;
+}
+
+.popup--panel {
+  padding: 14px;
+  font-size: 0.88rem;
+}
+
+.popup__item {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.88rem;
+  gap: 10px;
+  outline: none;
+  user-select: none;
+}
+
+/* An entry that is a link (a folded level of a breadcrumb) looks like the others. */
+a.popup__item {
+  color: inherit;
+  text-decoration: none;
+}
+
+.popup__item[data-highlighted] {
+  background: hsl(var(--accent) / 18%);
+}
+
+.popup__item[data-disabled] {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.popup__item--danger {
+  color: hsl(var(--danger));
+}
+
+.popup__item--danger[data-highlighted] {
+  background: hsl(var(--danger) / 16%);
+}
+
+.popup__separator {
+  height: 1px;
+  margin: 6px 0;
+  background: hsl(var(--line));
+}
+
+.popup__label {
+  padding: 6px 10px 4px;
+  color: hsl(var(--muted));
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.popup__empty {
+  padding: 14px 10px;
+  color: hsl(var(--muted));
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup[data-state="open"],
+  .popup[data-state="delayed-open"] {
+    animation: none;
+  }
+}

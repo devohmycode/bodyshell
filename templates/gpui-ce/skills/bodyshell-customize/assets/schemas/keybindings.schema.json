@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bodyshell.local/schemas/keybindings.schema.json",
+  "title": "Bodyshell keyboard shortcuts (custom/keybindings.json)",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Modifiers (ctrl, alt, shift, cmd) and one key joined by +; needs ctrl, alt or cmd unless a function key.",
+            "pattern": "^((ctrl|control|alt|option|shift|cmd|super|win|meta)\\+)*([a-z0-9,./;'\\[\\]=`\\\\-]|f([1-9]|1[0-9]|2[0-4])|left|right|up|down|home|end|pageup|pagedown|space|backspace|delete|insert)$"
+          },
+          "action": {
+            "oneOf": [
+              {
+                "enum": [
+                  "page.home",
+                  "page.components",
+                  "page.glass",
+                  "page.chat",
+                  "page.orchestration",
+                  "page.compare",
+                  "page.browser",
+                  "page.artifacts",
+                  "page.providers",
+                  "page.plugins",
+                  "page.appearance",
+                  "page.about",
+                  "pane.toggle",
+                  "theme.toggle",
+                  "history.undo",
+                  "layer.reload"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^plugin:[a-z][a-z0-9-]{0,30}[a-z0-9]/[a-z][a-z0-9-]*$",
+                "description": "A command of a plugin that is on: plugin:<plugin>/<command>"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "page.home",
+                        "page.components",
+                        "page.glass",
+                        "page.chat",
+                        "page.orchestration",
+                        "page.compare",
+                        "page.browser",
+                        "page.artifacts",
+                        "page.providers",
+                        "page.plugins",
+                        "page.appearance",
+                        "page.about",
+                        "pane.toggle",
+                        "theme.toggle",
+                        "history.undo",
+                        "layer.reload"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^plugin:[a-z][a-z0-9-]{0,30}[a-z0-9]/[a-z][a-z0-9-]*$",
+                      "description": "A command of a plugin that is on: plugin:<plugin>/<command>"
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 10
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "bindings"
+  ],
+  "additionalProperties": false
+}

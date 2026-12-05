@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bodyshell.local/schemas/labels.schema.json",
+  "title": "Bodyshell renamed texts (custom/locales/en.json and fr.json)",
+  "description": "Each key is a text of the interface as the code writes it in English (see labels_find); each value the words to show instead, keeping the text's {values}. A key given in one file must be given in the other.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+  }
+}

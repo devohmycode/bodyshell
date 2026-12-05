@@ -1,0 +1,30 @@
+{
+  "name": "bodyshell",
+  "version": "0.1.0",
+  "description": "A terminal app on OpenTUI and React, run by Bun, started from the opentui template of create-bodyshell.",
+  "private": true,
+  "type": "module",
+  "module": "src/main.tsx",
+  "bin": {
+    "bodyshell": "src/main.tsx"
+  },
+  "engines": {
+    "bun": ">=1.3.14"
+  },
+  "scripts": {
+    "dev": "bun run src/main.tsx",
+    "start": "bun run src/main.tsx",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opentui/core": "0.9.13",
+    "@opentui/react": "0.9.13",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

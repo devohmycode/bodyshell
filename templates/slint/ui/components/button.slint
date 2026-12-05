@@ -1,0 +1,149 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+import { TooltipTrigger } from "tooltip.slint";
+
+export enum ButtonKind {
+    // A plain button, for most actions.
+    standard,
+    // The main action of a page or a dialog.
+    accent,
+    // A button with no background until the pointer is over it (bars, toolbars).
+    subtle,
+    // An action that cannot be undone.
+    danger,
+}
+
+// A push button: a click, Space or Enter presses it. Give an icon-only button a `label` for screen readers, and
+// a `tooltip` that shows it to everyone else (ui/components/tooltip.slint).
+export component Button {
+    in property <string> text;
+    in property <string> label;
+    in property <image> icon;
+    // an icon after the text, such as the chevron of a button that opens a menu
+    in property <image> end-icon;
+    in property <ButtonKind> kind: ButtonKind.standard;
+    in property <bool> enabled: true;
+    // a short text shown under the button on hover and on keyboard focus; Escape hides it
+    in property <string> tooltip;
+    // for a button that opens something (a menu): whether that is open, for screen readers
+    in property <bool> expandable;
+    in property <bool> expanded;
+    out property <bool> has-focus: fs.has-focus;
+    // the focus came from the keyboard, so the focus ring shows
+    out property <bool> focus-visible: fs.has-focus && root.keyboard-focus;
+    callback clicked();
+
+    property <bool> keyboard-focus;
+    property <bool> filled: root.kind == ButtonKind.accent || root.kind == ButtonKind.danger;
+    property <color> fill: root.kind == ButtonKind.danger ? Theme.c.danger : Theme.accent;
+    property <color> fg: !root.enabled ? Theme.c.text-tertiary : root.filled ? Theme.c.accent-text : Theme.c.text;
+
+    min-height: Theme.control-height;
+    min-width: max(Theme.control-height, row.min-width);
+    preferred-width: row.preferred-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.label != "" ? root.label : root.text;
+    accessible-description: root.tooltip != root.label ? root.tooltip : "";
+    accessible-enabled: root.enabled;
+    accessible-expandable: root.expandable;
+    accessible-expanded: root.expanded;
+    accessible-action-default => {
+        if (root.enabled) {
+            root.clicked();
+        }
+    }
+    forward-focus: fs;
+
+    Rectangle {
+        border-radius: Theme.radius-sm;
+        border-width: root.filled || root.kind == ButtonKind.subtle ? 0px : 1px;
+        border-color: Theme.c.border;
+        background: !root.enabled ? (root.kind == ButtonKind.subtle ? transparent : Theme.c.control-bg)
+            : root.filled ? (ta.pressed ? root.fill.with-alpha(0.8) : ta.has-hover ? root.fill.with-alpha(0.9) : root.fill)
+            : root.kind == ButtonKind.subtle ? (ta.pressed ? Theme.c.pressed : ta.has-hover ? Theme.c.hover : transparent)
+            : (ta.pressed ? Theme.c.control-bg : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg);
+        animate background { duration: Theme.fast; }
+    }
+
+    row := HorizontalLayout {
+        padding-left: root.text == "" ? 8px : 12px;
+        padding-right: root.text == "" ? 8px : 12px;
+        spacing: 8px;
+        alignment: center;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                colorize: root.fg;
+                width: 16px;
+                height: 16px;
+            }
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: root.fg;
+            font-size: Theme.body;
+            vertical-alignment: center;
+        }
+        if root.end-icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.end-icon;
+                colorize: root.fg;
+                width: 12px;
+                height: 12px;
+            }
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.keyboard-focus = true;
+                root.clicked();
+                return accept;
+            }
+            if (event.text == Key.Escape && tip.shown) {
+                tip.hide();
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                }
+            }
+            clicked => {
+                root.clicked();
+            }
+        }
+    }
+
+    FocusRing {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        shown: fs.has-focus && root.keyboard-focus;
+    }
+
+    tip := TooltipTrigger {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: 100%;
+        text: root.tooltip;
+        hovered: ta.has-hover;
+        focused: root.focus-visible;
+    }
+}

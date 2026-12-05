@@ -1,0 +1,21 @@
+import { Theme } from "../theme.slint";
+
+// A line between two groups, across them (`horizontal`, the default) or up and down (`vertical`). Lay it in the
+// layout that holds the groups: it takes their width, or their height.
+export component Separator {
+    in property <Orientation> orientation: Orientation.horizontal;
+
+    property <bool> across: root.orientation == Orientation.horizontal;
+
+    min-width: root.across ? 0px : 1px;
+    max-width: root.across ? 100000px : 1px;
+    min-height: root.across ? 1px : 0px;
+    max-height: root.across ? 1px : 100000px;
+    horizontal-stretch: root.across ? 1 : 0;
+    vertical-stretch: root.across ? 0 : 1;
+    accessible-role: none;
+
+    Rectangle {
+        background: Theme.c.divider;
+    }
+}

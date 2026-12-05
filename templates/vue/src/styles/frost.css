@@ -1,0 +1,55 @@
+/*
+ * Frost on the prompt input (the `promptFrost` setting, `data-prompt-frost` on <html>): ice that grows from the corners of the field and along its top and right
+ * edges, drawn behind the text by one layer that never takes the pointer.
+ *
+ * The ice is a noise drawn by an SVG filter (a soft veil of grain, a few bright specks, slanted hairlines), used
+ * as a mask so that the frost takes the theme's colour. The gradients of the mask say where it grows.
+ */
+:root {
+  --frost-colour: 96 140 186;
+  --frost-strength: 0.9;
+  --frost-noise: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -0.858' result='veil'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 10 0 0 0 -6.400' result='specks'/%3E%3CfeMerge%3E%3CfeMergeNode in='veil'/%3E%3CfeMergeNode in='specks'/%3E%3C/feMerge%3E%3C/filter%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.007 0.55' numOctaves='2' seed='13' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.400' result='l'/%3E%3CfeGaussianBlur stdDeviation='0.3'/%3E%3C/filter%3E%3Crect width='640' height='320' filter='url(%23g)'/%3E%3Cg transform='matrix(1 0.5 0 1 0 0)'%3E%3Crect y='-320' width='640' height='320' filter='url(%23s)'/%3E%3Crect y='0' width='640' height='320' filter='url(%23s)'/%3E%3Crect y='320' width='640' height='320' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root.dark {
+  --frost-colour: 255 255 255;
+  --frost-strength: 0.6;
+}
+
+[data-prompt-frost] .prompt {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-prompt-frost] .prompt::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--frost-colour) / var(--frost-strength));
+  mask-image:
+    var(--frost-noise),
+    radial-gradient(ellipse 38% 110px at 100% 0%, #000 0%, rgb(0 0 0 / 50%) 38%, transparent 76%),
+    radial-gradient(ellipse 24% 76px at 100% 100%, rgb(0 0 0 / 75%) 0%, transparent 76%),
+    radial-gradient(ellipse 30% 70px at 0% 100%, rgb(0 0 0 / 70%) 0%, transparent 76%),
+    linear-gradient(to bottom, rgb(0 0 0 / 45%), transparent 5px),
+    linear-gradient(to left, rgb(0 0 0 / 60%), transparent 12px);
+  mask-position:
+    right top,
+    0 0,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+  mask-size:
+    640px 320px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  mask-composite: intersect, add, add, add, add;
+  pointer-events: none;
+}

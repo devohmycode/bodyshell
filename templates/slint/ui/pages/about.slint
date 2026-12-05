@@ -1,0 +1,69 @@
+// The About page: the app's name and version, Slint's mark, the licences and where the settings are kept.
+
+import { AboutSlint } from "std-widgets.slint";
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { PageView, SectionTitle, Card, Panel } from "../components.slint";
+
+export component AboutPage inherits PageView {
+    title: @tr("About");
+
+    Panel {
+        HorizontalLayout {
+            spacing: 16px;
+            alignment: start;
+            Rectangle {
+                width: 48px;
+                height: 48px;
+                border-radius: Theme.radius;
+                background: Theme.accent;
+                Text {
+                    text: AppState.app-initial;
+                    color: Theme.c.accent-text;
+                    font-size: 26px;
+                    font-weight: 700;
+                    accessible-role: none;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Text {
+                    text: AppState.app-name;
+                    font-size: Theme.subtitle;
+                    font-weight: 600;
+                    color: Theme.c.text;
+                }
+                Text {
+                    text: @tr("Version {}", AppState.version);
+                    color: Theme.c.text-secondary;
+                }
+            }
+        }
+        Text {
+            text: @tr("A desktop application template: window, theme and appearance settings.");
+            color: Theme.c.text;
+            wrap: word-wrap;
+        }
+    }
+
+    SectionTitle {
+        text: @tr("Built with Slint");
+    }
+    Panel {
+        description: @tr("Slint draws the interface. Its royalty-free licence asks a desktop app to show this mark in its About page; see the README.");
+        // Required by the Slint Royalty-free License 2.0 (section 2a). Keep it, or choose another Slint licence.
+        AboutSlint {}
+    }
+
+    SectionTitle {
+        text: @tr("Licences");
+    }
+    Card {
+        title: @tr("This application");
+        description: @tr("MIT licence (LICENSE). The libraries it uses keep their own licences, listed in THIRD_PARTY_NOTICES.md.");
+    }
+    Card {
+        title: @tr("Settings folder");
+        description: AppState.settings-folder;
+    }
+}

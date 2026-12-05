@@ -1,0 +1,211 @@
+// The appearance settings. Each one applies at once and is saved in settings.toml (src/app.rs).
+
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { PageView, SectionTitle, Card, Panel, Button, Switch, RadioGroup, TextField, FocusRing } from "../components.slint";
+
+// A suggested accent colour: a click, Space or Enter chooses it.
+component Swatch inherits Rectangle {
+    in property <color> colour;
+    in property <string> name;
+    in property <bool> chosen;
+    callback choose();
+
+    property <bool> keyboard-focus;
+
+    width: 32px;
+    height: 32px;
+    border-radius: Theme.radius-sm;
+    background: root.colour;
+    border-width: ta.has-hover ? 2px : 0px;
+    border-color: Theme.c.text;
+    accessible-role: radio-button;
+    accessible-label: root.name;
+    accessible-checkable: true;
+    accessible-checked: root.chosen;
+    accessible-action-default => {
+        root.choose();
+    }
+    forward-focus: fs;
+
+    Image {
+        source: @image-url("../icons/check.svg");
+        width: 16px;
+        height: 16px;
+        colorize: #FFFFFF;
+        visible: root.chosen;
+    }
+    fs := FocusScope {
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.keyboard-focus = true;
+                root.choose();
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                }
+            }
+            clicked => {
+                root.choose();
+            }
+        }
+    }
+    FocusRing {
+        x: -3px;
+        y: -3px;
+        width: root.width + 6px;
+        height: root.height + 6px;
+        shown: fs.has-focus && root.keyboard-focus;
+    }
+}
+
+struct Suggestion {
+    name: string,
+    colour: color,
+    hex: string,
+}
+
+export component AppearancePage inherits PageView {
+    title: @tr("Appearance");
+
+    // The colours offered, from Windows' own accent colours.
+    property <[Suggestion]> suggestions: [
+        { name: @tr("Blue"), colour: #0078D4, hex: "#0078D4" },
+        { name: @tr("Dark blue"), colour: #0063B1, hex: "#0063B1" },
+        { name: @tr("Purple"), colour: #8764B8, hex: "#8764B8" },
+        { name: @tr("Magenta"), colour: #C239B3, hex: "#C239B3" },
+        { name: @tr("Red"), colour: #E81123, hex: "#E81123" },
+        { name: @tr("Orange"), colour: #F7630C, hex: "#F7630C" },
+        { name: @tr("Yellow"), colour: #FFB900, hex: "#FFB900" },
+        { name: @tr("Green"), colour: #107C10, hex: "#107C10" },
+        { name: @tr("Teal"), colour: #00B7C3, hex: "#00B7C3" },
+        { name: @tr("Grey"), colour: #7A7574, hex: "#7A7574" },
+    ];
+    property <bool> hex-refused;
+
+    SectionTitle {
+        text: @tr("Theme and colour");
+    }
+    Panel {
+        title: @tr("Application theme");
+        description: @tr("Light, dark, or as the system is set");
+        RadioGroup {
+            label: @tr("Application theme");
+            options: [@tr("Follow the system"), @tr("Light"), @tr("Dark")];
+            current-index <=> AppState.theme-choice;
+            selected(index) => {
+                AppState.choose-theme(index);
+            }
+        }
+    }
+    Panel {
+        title: @tr("Accent colour");
+        description: @tr("The colour of the main buttons, the selection and the switches");
+        Switch {
+            text: @tr("Follow the system's accent colour");
+            checked <=> AppState.accent-follows-system;
+            toggled(on) => {
+                if (on) {
+                    root.hex-refused = !AppState.choose-accent("");
+                    hex-field.text = "";
+                } else {
+                    root.hex-refused = !AppState.choose-accent(root.suggestions[0].hex);
+                    hex-field.text = root.suggestions[0].hex;
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            for s in root.suggestions: Swatch {
+                colour: s.colour;
+                name: s.name;
+                chosen: AppState.accent-choice == s.hex;
+                choose => {
+                    root.hex-refused = !AppState.choose-accent(s.hex);
+                    hex-field.text = s.hex;
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            hex-field := TextField {
+                label: @tr("Custom colour");
+                // the panel's title and the text beside it say what it is
+                label-shown: false;
+                placeholder: "#RRGGBB";
+                text: AppState.accent-choice;
+                width: 160px;
+                accepted(text) => {
+                    root.hex-refused = !AppState.choose-accent(text);
+                }
+            }
+            Text {
+                text: root.hex-refused ? @tr("Write a colour as #RRGGBB, for example #8764B8.") : @tr("A colour of your own: #RRGGBB, then Enter");
+                color: root.hex-refused ? Theme.c.danger : Theme.c.text-secondary;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    SectionTitle {
+        text: @tr("Window");
+    }
+    Panel {
+        title: @tr("Window material");
+        description: AppState.materials-available ? @tr("What shows through the window's background") : @tr("Mica and Acrylic need Windows 11 22H2 or later: the window is solid here");
+        RadioGroup {
+            label: @tr("Window material");
+            enabled: AppState.materials-available;
+            options: [@tr("Mica"), @tr("Mica Alt"), @tr("Acrylic"), @tr("Solid")];
+            current-index <=> AppState.material-choice;
+            selected(index) => {
+                AppState.choose-material(index);
+            }
+        }
+    }
+
+    SectionTitle {
+        text: @tr("Language");
+    }
+    Panel {
+        title: @tr("Language of the interface");
+        description: @tr("English or French, for every text of the application");
+        RadioGroup {
+            label: @tr("Language of the interface");
+            // each language named in itself
+            options: ["English", "Français"];
+            current-index <=> AppState.language-choice;
+            selected(index) => {
+                AppState.choose-language(index);
+            }
+        }
+    }
+
+    Rectangle {
+        height: 8px;
+    }
+    Card {
+        title: @tr("Restore the default appearance");
+        description: @tr("Keeps the language and the fold of the navigation pane");
+        Button {
+            text: @tr("Restore");
+            clicked => {
+                root.hex-refused = false;
+                hex-field.text = "";
+                AppState.restore-defaults();
+            }
+        }
+    }
+}

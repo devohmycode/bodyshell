@@ -1,0 +1,493 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "vue",
+  "title": "Vue 3 + Vite (+ Tauri 2)",
+  "description": "A Vue 3 app with the Bodyshell look: frosted overlay, themes, appearance settings, 91 components, an optional file browser and an optional Tauri desktop shell.",
+  "facets": {
+    "platforms": ["web", "windows", "macos", "linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["browser", "webview"],
+    "desktopShell": "tauri",
+    "maturity": "stable",
+    "pros": [
+      "A large set of components, the AI agent ones included, also installable in any shadcn-vue project.",
+      "Runs in a browser, or as a light desktop app in the system's web view through Tauri.",
+      "A file browser module that works in Chromium browsers and on the desktop."
+    ],
+    "cons": [
+      "The desktop shell needs Rust and Tauri's prerequisites to build.",
+      "The system's web view differs between Windows, macOS and Linux: try the app on each."
+    ]
+  },
+  "requirements": [
+    "Node.js 22.12 or newer",
+    {
+      "text": "Rust and the Tauri 2 prerequisites for the desktop shell",
+      "when": "desktop"
+    }
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Title bar, navigation rail, home and settings pages, theme tokens, frosted overlay, appearance settings, and English and French translations.",
+      "required": true
+    },
+    "desktop": {
+      "title": "Tauri desktop shell",
+      "description": "Opens the app in a frameless 1280 × 720 window with its own minimize, maximize and close buttons.",
+      "files": [
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+        "src-tauri/build.rs",
+        "src-tauri/capabilities/**",
+        "src-tauri/icons/**",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/main.rs",
+        "src-tauri/tauri.conf.json",
+        "src/platform/window.ts"
+      ],
+      "npm": [
+        "@tauri-apps/api",
+        "@tauri-apps/cli"
+      ],
+      "scripts": [
+        "tauri",
+        "tauri:dev",
+        "tauri:build"
+      ]
+    },
+    "controls": {
+      "title": "General components",
+      "description": "Buttons, fields, menus, dialogs, tabs, tables, a colour picker and the rest of the general-purpose components (49).",
+      "files": [
+        "src/components/ui/AppAccordion.vue",
+        "src/components/ui/AppAlert.vue",
+        "src/components/ui/AppAvatar.vue",
+        "src/components/ui/AppBadge.vue",
+        "src/components/ui/AppBreadcrumb.vue",
+        "src/components/ui/AppButton.vue",
+        "src/components/ui/AppCalendar.vue",
+        "src/components/ui/AppCard.vue",
+        "src/components/ui/AppCollapsible.vue",
+        "src/components/ui/AppList.vue",
+        "src/components/ui/AppPagination.vue",
+        "src/components/ui/AppPopover.vue",
+        "src/components/ui/AppSeparator.vue",
+        "src/components/ui/AppSheet.vue",
+        "src/components/ui/AppSpinner.vue",
+        "src/components/ui/AppStepper.vue",
+        "src/components/ui/AppTabs.vue",
+        "src/components/ui/CheckboxControl.vue",
+        "src/components/ui/ColorPicker.vue",
+        "src/components/ui/ComboBox.vue",
+        "src/components/ui/CommandPalette.vue",
+        "src/components/ui/ConfirmDialog.vue",
+        "src/components/ui/ContextMenu.vue",
+        "src/components/ui/DataTable.vue",
+        "src/components/ui/DatePicker.vue",
+        "src/components/ui/DropZone.vue",
+        "src/components/ui/DropdownMenu.vue",
+        "src/components/ui/EmptyState.vue",
+        "src/components/ui/HoverCard.vue",
+        "src/components/ui/KanbanBoard.vue",
+        "src/components/ui/KbdKey.vue",
+        "src/components/ui/MiniCalendar.vue",
+        "src/components/ui/NotificationCenter.vue",
+        "src/components/ui/NotificationList.vue",
+        "src/components/ui/NumberField.vue",
+        "src/components/ui/PinInput.vue",
+        "src/components/ui/ProgressBar.vue",
+        "src/components/ui/RadioGroup.vue",
+        "src/components/ui/RatingControl.vue",
+        "src/components/ui/ResizablePanels.vue",
+        "src/components/ui/ScrollArea.vue",
+        "src/components/ui/SegmentedControl.vue",
+        "src/components/ui/SkeletonBlock.vue",
+        "src/components/ui/SortableList.vue",
+        "src/components/ui/TagsInput.vue",
+        "src/components/ui/TextArea.vue",
+        "src/components/ui/TextField.vue",
+        "src/components/ui/ToggleButton.vue",
+        "src/components/ui/UploadList.vue",
+        "src/components/ui/shared/color.ts",
+        "src/components/ui/shared/dates.ts",
+        "src/components/ui/shared/field.css",
+        "src/components/ui/shared/notifications.ts",
+        "src/components/ui/shared/panels.ts",
+        "src/components/ui/shared/popup.css",
+        "src/components/ui/shared/sortable.css",
+        "src/components/ui/shared/use-notifications.ts",
+        "src/components/ui/shared/sortable.ts",
+        "src/components/ui/shared/use-sortable.ts",
+        "src/components/ui/shared/uploads.ts",
+        "src/components/ui/shared/use-uploads.ts"
+      ]
+    },
+    "agents": {
+      "title": "AI and agent components",
+      "description": "Prompt input, messages, streaming, reasoning, tool calls, approvals, code, diffs, terminal and test results (27).",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/components/ui/AgentActivity.vue",
+        "src/styles/frost.css",
+        "src/components/ui/ChatMessage.vue",
+        "src/components/ui/ContextMeter.vue",
+        "src/components/ui/MessageActions.vue",
+        "src/components/ui/MessageScroller.vue",
+        "src/components/ui/PromptInput.vue",
+        "src/components/ui/ResponseStream.vue",
+        "src/components/ui/SuggestionChips.vue",
+        "src/components/ui/ThinkingLoader.vue",
+        "src/components/ui/TodoList.vue",
+        "src/components/ui/ToolCall.vue",
+        "src/components/ui/CitationMarker.vue",
+        "src/components/ui/CodeBlock.vue",
+        "src/components/ui/FileDiff.vue",
+        "src/components/ui/SourceList.vue",
+        "src/components/ui/ToolApproval.vue",
+        "src/components/ui/AttachmentList.vue",
+        "src/components/ui/CheckpointMark.vue",
+        "src/components/ui/FileTree.vue",
+        "src/components/ui/MessageBranches.vue",
+        "src/components/ui/MessageQueue.vue",
+        "src/components/ui/ModelSelector.vue",
+        "src/components/ui/QuestionCard.vue",
+        "src/components/ui/ReasoningBlock.vue",
+        "src/components/ui/StackTrace.vue",
+        "src/components/ui/TerminalBlock.vue",
+        "src/components/ui/TestResults.vue",
+        "src/components/ui/shared/ansi.ts",
+        "src/components/ui/shared/clipboard.ts",
+        "src/components/ui/shared/highlight.ts",
+        "src/components/ui/ProviderIcon.vue",
+        "src/components/ui/shared/providers.ts",
+        "src/components/ui/shared/agent.css"
+      ]
+    },
+    "usage": {
+      "title": "Providers and quotas",
+      "description": "Provider icons, usage bars and cards, quota banner.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/components/ui/QuotaBanner.vue",
+        "src/components/ui/UsageBar.vue",
+        "src/components/ui/UsageCard.vue",
+        "src/components/ui/UsageGroup.vue",
+        "src/components/ui/ProviderIcon.vue",
+        "src/components/ui/shared/providers.ts",
+        "src/components/ui/shared/agent.css"
+      ]
+    },
+    "files": {
+      "title": "File browser",
+      "description": "A Files page: places and drives, path bar, list or tiles, sorting, filter, preview, opening with the system's app. Reads the disk in the desktop shell, or a folder the user picks in a Chromium browser.",
+      "files": [
+        "src/pages/FilesPage.vue",
+        "src/files/types.ts",
+        "src/files/kinds.ts",
+        "src/files/browserSource.ts",
+        "src/files/source.ts",
+        "src/files/useFileBrowser.ts",
+        {
+          "path": "src/files/systemPaths.ts",
+          "when": "desktop"
+        },
+        {
+          "path": "src/files/tauriSource.ts",
+          "when": "desktop"
+        },
+        {
+          "path": "src-tauri/src/files.rs",
+          "when": "desktop"
+        }
+      ]
+    },
+    "media": {
+      "title": "Media",
+      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar and the keyboard shortcuts of a player.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/components/ui/MediaShortcuts.vue",
+        "src/components/ui/TransportBar.vue",
+        "src/components/ui/shared/media.ts",
+        "src/components/ui/shared/media-clock.ts",
+        "src/components/ui/shared/media-shortcuts.ts",
+        "src/components/ui/shared/use-media-clock.ts"
+      ]
+    },
+    "generate": {
+      "title": "Generation contracts",
+      "description": "Shared generation contracts: the ten states of a job, provider adapters, and the reading of fal and Replicate statuses.",
+      "files": [
+        "src/components/ui/shared/jobs.ts"
+      ]
+    },
+    "editor": {
+      "title": "Rich text editor",
+      "description": "A rich text editor on Tiptap, with Markdown in and out and chips in the line, such as tags and mentions.",
+      "requires": [
+        "controls"
+      ],
+      "npm": [
+        "@tiptap/core",
+        "@tiptap/extensions",
+        "@tiptap/markdown",
+        "@tiptap/pm",
+        "@tiptap/starter-kit",
+        "@tiptap/vue-3"
+      ],
+      "files": [
+        "src/components/ui/RichTextEditor.vue",
+        "src/components/ui/shared/rich-text.ts"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/pages/ComponentsPage.vue",
+        "src/pages/gallery/GallerySection.vue",
+        "src/pages/gallery/gallery.css",
+        "src/pages/gallery/GalleryControls.vue",
+        "src/pages/gallery/GalleryDisplay.vue",
+        "src/pages/gallery/GalleryFields.vue",
+        "src/pages/gallery/GalleryNavigation.vue",
+        "src/pages/gallery/GalleryOverlays.vue",
+        {
+          "path": "src/pages/gallery/GalleryAgents.vue",
+          "when": "agents"
+        },
+        {
+          "path": "src/pages/gallery/GalleryAgentsMore.vue",
+          "when": "agents"
+        },
+        {
+          "path": "src/pages/gallery/GalleryAgentTools.vue",
+          "when": "agents"
+        },
+        {
+          "path": "src/pages/gallery/GalleryUsage.vue",
+          "when": "usage"
+        },
+        {
+          "path": "src/pages/gallery/GalleryMedia.vue",
+          "when": "media"
+        },
+        {
+          "path": "src/pages/gallery/GalleryEditor.vue",
+          "when": "editor"
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the desktop shell, without extra components.",
+      "modules": [
+        "core",
+        "desktop"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "Everything an AI agent or chat app needs: agent components, provider and quota components, general components.",
+      "modules": [
+        "core",
+        "desktop",
+        "controls",
+        "agents",
+        "usage"
+      ]
+    },
+    "files": {
+      "title": "File browser app",
+      "description": "The shell, the desktop shell and the file browser page.",
+      "modules": [
+        "core",
+        "desktop",
+        "files"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "agent",
+  "identity": {
+    "tokens": [
+      {
+        "find": "com.example.bodyshell-ui",
+        "replace": "{id}"
+      },
+      {
+        "find": "bodyshell_ui_lib",
+        "replace": "{snake}_lib"
+      },
+      {
+        "find": "Bodyshell UI",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell-ui",
+        "replace": "{slug}"
+      },
+      {
+        "find": ">Bodyshell<",
+        "replace": ">{name}<"
+      },
+      {
+        "find": "aria-hidden=\"true\">B</span>",
+        "replace": "aria-hidden=\"true\">{initial}</span>"
+      },
+      {
+        "find": "class=\"brand__mark\">B</span>",
+        "replace": "class=\"brand__mark\">{initial}</span>"
+      }
+    ],
+    "include": [
+      "index.html",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "src/components/HomeView.vue",
+      "src/layouts/WindowBar.vue",
+      "src/appearance/defaults.ts",
+      "src-tauri/**",
+      "src/pages/SettingsPage.vue",
+      "src/i18n/index.ts",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "exclude": [
+    "src-tauri/gen"
+  ],
+  "install": {
+    "command": "npm install"
+  },
+  "next": [
+    "npm run dev",
+    {
+      "text": "npm run tauri:dev",
+      "when": "desktop"
+    }
+  ],
+  "verify": [
+    "npm run build",
+    "npm run check:messages"
+  ],
+  "tokens": {
+    "format": "css",
+    "file": "src/styles/theme.css",
+    "light": ":root",
+    "dark": ":root.dark",
+    "common": {
+      "background": "--bg",
+      "surface": "--panel",
+      "text": "--fg",
+      "text-muted": "--muted",
+      "accent": "--accent",
+      "success": "--success",
+      "warning": "--warning",
+      "danger": "--danger",
+      "border": "--line"
+    },
+    "roles": {
+      "--bg": "Window background",
+      "--bg-deep": "Title bar and rail background",
+      "--panel": "Cards",
+      "--nested": "The folded part of a card",
+      "--fg": "Text",
+      "--muted": "Secondary text",
+      "--icon": "Icons",
+      "--line": "Borders and separators",
+      "--accent": "Accent",
+      "--accent-fg": "Text on the accent",
+      "--input": "Background of fields and buttons",
+      "--danger": "Errors and deleting",
+      "--success": "Success",
+      "--warning": "Warnings"
+    },
+    "pairs": [
+      ["--fg", "--bg"],
+      ["--fg", "--panel"],
+      ["--fg", "--input"],
+      ["--muted", "--bg"],
+      ["--muted", "--panel"],
+      ["--icon", "--panel"],
+      ["--accent-fg", "--accent"],
+      ["--accent", "--panel"],
+      ["--danger", "--panel"],
+      ["--success", "--panel"],
+      ["--warning", "--panel"]
+    ]
+  },
+  "components": {
+    "dir": "src/components/ui",
+    "pattern": "*.vue",
+    "aliases": {
+      "@/": "src/"
+    },
+    "messages": [
+      "src/i18n/en.ts",
+      "src/i18n/fr.ts"
+    ],
+    "examples": [
+      "src/App.vue",
+      "src/pages/ComponentsPage.vue",
+      "src/pages/gallery/*.vue"
+    ],
+    "items": {
+      "checkbox-control": { "aliases": ["checkbox"] },
+      "switch-control": { "aliases": ["switch"] },
+      "slider-control": { "aliases": ["slider"] },
+      "menu-select": { "aliases": ["select"] },
+      "text-area": { "aliases": ["textarea"] },
+      "toast-host": { "aliases": ["toast"] },
+      "data-table": { "aliases": ["table"] },
+      "kbd-key": { "aliases": ["kbd"] },
+      "skeleton-block": { "aliases": ["skeleton"] }
+    },
+    "registry": {
+      "format": "shadcn-vue",
+      "name": "bodyshell-vue",
+      "peer": [
+        "vue"
+      ],
+      "sharedDir": "shared",
+      "messages": {
+        "en": "src/i18n/en.ts",
+        "fr": "src/i18n/fr.ts",
+        "prefix": "bodyshell"
+      },
+      "tokens": {
+        "file": "src/styles/theme.css",
+        "prefix": "bodyshell-"
+      }
+    }
+  }
+}

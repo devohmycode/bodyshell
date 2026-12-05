@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/add.schema.json",
+  "title": "create-bodyshell add <name...> --json",
+  "description": "What \"add\" brought into the project. Nothing added (everything was there) is a success with empty lists.",
+  "type": "object",
+  "required": ["ok", "added", "present", "files", "reinstall"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "added": {
+      "type": "object",
+      "required": ["modules", "components", "brought"],
+      "additionalProperties": false,
+      "properties": {
+        "modules": { "type": "array", "items": { "type": "string" }, "description": "Modules added, those they need included." },
+        "components": { "type": "array", "items": { "type": "string" }, "description": "Components added one by one." },
+        "brought": { "type": "array", "items": { "type": "string" }, "description": "Components that came with them, because they use them." }
+      }
+    },
+    "present": { "type": "array", "items": { "type": "string" }, "description": "Names asked for that the project already had." },
+    "files": { "type": "array", "items": { "type": "string" }, "description": "Files changed, relative to the project; \"git diff\" shows how." },
+    "reinstall": { "type": "boolean", "description": "package.json changed: install the dependencies again." },
+    "dryRun": { "const": true, "description": "With --dry-run: nothing was written; \"added\" and \"files\" say what would be." },
+    "conflicts": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: files the patch does not apply to as they stand; a three-way merge may settle them, or leave conflicts." },
+    "uncommitted": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: tracked files with changes not yet committed, which \"add\" would refuse (E_DIRTY_TREE)." },
+    "packages": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the npm packages package.json would gain." }
+  }
+}

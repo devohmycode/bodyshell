@@ -1,0 +1,124 @@
+import { Theme } from "../theme.slint";
+
+// A one-line text field, with its label above it and a hint or an error message under it. A click on the label puts
+// the focus in the field. Where the place already names the field (a setting card), `label-shown: false` keeps the
+// label for screen readers only. An error turns the field's frame red and takes the hint's place. Enter calls
+// `accepted`; every change calls `edited`.
+export component TextField {
+    in property <string> label;
+    in property <bool> label-shown: true;
+    in property <string> placeholder;
+    in property <string> hint;
+    in property <string> error;
+    in-out property <string> text;
+    in property <bool> enabled: true;
+    out property <bool> has-focus: input.has-focus;
+    callback edited(string);
+    callback accepted(string);
+
+    property <bool> has-error: root.error != "";
+
+    min-width: 160px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: text-input;
+    accessible-label: root.label;
+    accessible-value: root.text;
+    accessible-placeholder-text: root.placeholder;
+    accessible-description: root.has-error ? root.error : root.hint;
+    accessible-enabled: root.enabled;
+    accessible-action-set-value(value) => {
+        root.text = value;
+        root.edited(value);
+    }
+    forward-focus: input;
+
+    VerticalLayout {
+        spacing: 4px;
+        if root.label-shown && root.label != "": Rectangle {
+            height: caption.preferred-height;
+            caption := Text {
+                x: 0;
+                width: parent.width;
+                text: root.label;
+                color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+            TouchArea {
+                enabled: root.enabled;
+                clicked => {
+                    input.focus();
+                }
+            }
+        }
+        box := Rectangle {
+            height: Theme.control-height;
+            border-radius: Theme.radius-sm;
+            border-width: 1px;
+            border-color: root.has-error ? Theme.c.danger : Theme.c.border;
+            background: !root.enabled ? transparent : input.has-focus ? Theme.c.card-bg : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg;
+            clip: true;
+            ta := TouchArea {
+                enabled: root.enabled;
+                mouse-cursor: MouseCursor.text;
+                clicked => {
+                    input.focus();
+                }
+            }
+            Text {
+                x: 11px;
+                width: parent.width - 22px;
+                height: parent.height;
+                text: root.placeholder;
+                visible: root.text == "";
+                color: Theme.c.text-tertiary;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+            HorizontalLayout {
+                padding-left: 11px;
+                padding-right: 11px;
+                input := TextInput {
+                    text <=> root.text;
+                    enabled: root.enabled;
+                    single-line: true;
+                    color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+                    font-size: Theme.body;
+                    vertical-alignment: center;
+                    selection-background-color: Theme.accent;
+                    selection-foreground-color: Theme.c.accent-text;
+                    // the field speaks for it
+                    accessible-role: none;
+                    edited => {
+                        root.edited(self.text);
+                    }
+                    accepted => {
+                        root.accepted(self.text);
+                    }
+                }
+            }
+            // the line under the text: thicker and in the accent while the field has the focus, red on an error
+            Rectangle {
+                y: parent.height - self.height;
+                height: input.has-focus ? 2px : 1px;
+                background: root.has-error ? Theme.c.danger : input.has-focus ? Theme.accent : Theme.c.control-strong;
+            }
+        }
+        if root.has-error: Text {
+            text: root.error;
+            color: Theme.c.danger;
+            font-size: Theme.caption;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        if !root.has-error && root.hint != "": Text {
+            text: root.hint;
+            color: Theme.c.text-secondary;
+            font-size: Theme.caption;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+    }
+}

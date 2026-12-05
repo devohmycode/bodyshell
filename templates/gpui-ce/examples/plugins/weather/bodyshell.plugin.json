@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "id": "weather",
+  "version": "1.0.0",
+  "name": "%name%",
+  "description": "%description%",
+  "icon": "sun",
+  "engines": { "bodyshell": ">=0.1" },
+  "permissions": ["storage", "net:api.open-meteo.com", "net:geocoding-api.open-meteo.com"],
+  "contributes": {
+    "panels": [{ "id": "main", "title": "%panel.main%", "entry": "index.html", "icon": "sun" }],
+    "tools": [
+      {
+        "name": "forecast",
+        "description": "The weather now and for the next 7 days in a city (by its name, or the person's own city when none is given), from Open-Meteo.",
+        "inputSchema": { "type": "object", "properties": { "city": { "type": "string", "maxLength": 80 } }, "additionalProperties": false }
+      }
+    ]
+  }
+}

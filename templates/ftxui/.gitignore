@@ -1,0 +1,6 @@
+# CMake build folders (build/ is the one the README uses), and what editors and clangd keep beside them
+/build/
+/out/
+/cmake-build-*/
+/.cache/
+CMakeUserPresets.json

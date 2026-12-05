@@ -1,0 +1,62 @@
+{
+  "nav.components": "Composants",
+  "gallery.intro": "Les neuf composants de base, en direct. Tab passe de l'un à l'autre ; chacun dit les touches qu'il prend.",
+
+  "gallery.list": "Liste à sélection",
+  "gallery.list.hint": "{keys} déplacent, Entrée prend.",
+  "gallery.list.title": "Dossiers",
+  "gallery.list.inbox": "Boîte de réception",
+  "gallery.list.drafts": "Brouillons",
+  "gallery.list.sent": "Envoyés",
+  "gallery.list.archive": "Archives",
+  "gallery.list.trash": "Corbeille",
+  "gallery.list.picked": "Pris : {folder}",
+  "gallery.list.none": "Rien de pris pour l'instant.",
+
+  "gallery.table": "Tableau",
+  "gallery.table.hint": "{keys} passent d'une ligne à l'autre.",
+  "gallery.table.title": "Fichiers",
+  "gallery.table.file": "Fichier",
+  "gallery.table.lines": "Lignes",
+  "gallery.table.kind": "Type",
+
+  "gallery.field": "Champ de texte",
+  "gallery.field.hint": "Tapez, puis Entrée. Tant qu'il a le focus, q et ? s'y tapent aussi ; Échap le quitte.",
+  "gallery.field.title": "Votre nom",
+  "gallery.field.hello": "Bonjour, {name} !",
+  "gallery.field.empty": "Tapez d'abord un nom.",
+
+  "gallery.check": "Case à cocher",
+  "gallery.check.hint": "Espace ou Entrée la coche.",
+  "gallery.check.label": "M'envoyer un résumé chaque semaine",
+
+  "gallery.tabs": "Onglets",
+  "gallery.tabs.hint": "{keys} ouvrent l'onglet d'avant ou d'après.",
+  "gallery.tabs.general": "Général",
+  "gallery.tabs.display": "Affichage",
+  "gallery.tabs.advanced": "Avancé",
+  "gallery.tabs.open": "L'onglet {tab} est ouvert.",
+
+  "gallery.dialog": "Dialogue",
+  "gallery.dialog.hint": "Entrée ouvre une confirmation ; Échap ou Annuler garde le brouillon.",
+  "gallery.dialog.button": "Supprimer le brouillon",
+  "gallery.dialog.title": "Supprimer le brouillon ?",
+  "gallery.dialog.text": "Le brouillon disparaîtra pour de bon.",
+  "gallery.dialog.confirm": "Supprimer",
+  "gallery.dialog.done": "Brouillon supprimé",
+  "gallery.dialog.deleted": "Le brouillon a été supprimé.",
+  "gallery.dialog.kept": "Le brouillon a été gardé.",
+
+  "gallery.progress": "Barre de progression",
+  "gallery.progress.hint": "{keys} la changent, Entrée la remplit peu à peu.",
+
+  "gallery.spinner": "Indicateur d'activité",
+  "gallery.spinner.hint": "Entrée le lance ou l'arrête.",
+  "gallery.spinner.working": "En cours",
+  "gallery.spinner.stopped": "Arrêté",
+
+  "gallery.toast": "Notification",
+  "gallery.toast.hint": "Un toast en bas à droite, qui s'en va tout seul au bout de trois secondes.",
+  "gallery.toast.button": "Afficher une notification",
+  "gallery.toast.text": "Cette notification s'en va toute seule."
+}

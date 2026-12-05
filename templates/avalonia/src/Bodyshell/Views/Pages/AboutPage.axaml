@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Bodyshell.ViewModels.Pages"
+             x:Class="Bodyshell.Views.Pages.AboutPage"
+             x:DataType="vm:AboutPageViewModel">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="h1" Text="{DynamicResource about.title}" />
+    <Border Classes="card">
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <Image Source="avares://Bodyshell/Assets/Icons/bodyshell.png" Width="56" Height="56" VerticalAlignment="Top" />
+        <StackPanel Spacing="6" MaxWidth="640">
+          <TextBlock Classes="h2" Text="{DynamicResource app.name}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{DynamicResource about.text}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+            <Border Classes="chip">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{DynamicResource about.version}" />
+                <TextBlock x:Name="VersionText" FontWeight="SemiBold" Text="{Binding Version}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="chip">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{DynamicResource about.runtime}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Runtime}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{DynamicResource about.licences}" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource about.licences_hint}" />
+        <ItemsControl ItemsSource="{Binding Notices}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AboutPageViewModel+Notice">
+              <Grid ColumnDefinitions="190,110,*" Margin="0,5">
+                <TextBlock FontWeight="SemiBold" Text="{Binding Name}" />
+                <Border Grid.Column="1" Classes="badge" HorizontalAlignment="Left"><TextBlock Text="{Binding Licence}" /></Border>
+                <TextBlock Grid.Column="2" Classes="muted" TextWrapping="Wrap" Text="{Binding Use}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

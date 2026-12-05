@@ -1,0 +1,1163 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "bodyshell-svelte",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A list of titles that each open their content below them, one at a time or several with `multiple`; a second click closes.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAccordion.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppAccordion.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message set apart from the page (information, success, warning or danger): an icon, a title, a text and optional actions. A warning or a danger interrupts a screen reader; the rest waits its turn.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAlert.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppAlert.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A picture of a person or a thing, with their initials (or a figure) while it loads or when there is none.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppAvatar.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppAvatar.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small rounded label (a state, a count, a tag), neutral, accented, outlined or in a state's colour; an icon put in it is sized to the text.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppBadge.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppBadge.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The path from the root to the page on screen, as links. With `max`, the levels in the middle fold into a menu that opens on a click or Enter; arrow keys move through it.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppBreadcrumb.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppBreadcrumb.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button in four looks (primary, outline, ghost, danger) and three sizes; any attribute of a <button> passes through (onclick, disabled, aria-label…).",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppButton.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppButton.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group in the theme's surface colour: a title (with an optional icon and a line under it), its content and, at the bottom, optional actions.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppCard.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppCard.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-control",
+      "type": "registry:ui",
+      "title": "Checkbox control",
+      "description": "A checkbox with its label to the right; a click on the label or Space ticks it.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CheckboxControl.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/CheckboxControl.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A title that opens or closes the content under it, on a click, Enter or Space; its arrow turns to show which.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppCollapsible.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppCollapsible.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "combo-box",
+      "type": "registry:ui",
+      "title": "Combo box",
+      "description": "A labelled field that searches a list of choices: typing narrows the list, the arrow keys move in it, Enter picks, Escape closes it. A click on the field or its chevron opens the whole list.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ComboBox.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ComboBox.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/field.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command palette",
+      "description": "A searchable list of commands in a dialog, opened by a shortcut such as Ctrl+K.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CommandPalette.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/CommandPalette.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/KbdKey.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/KbdKey.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/dialog.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks to confirm an action, with a confirm and a cancel button. Unlike AppDialog it does not close on a click outside: it waits for an answer.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ConfirmDialog.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ConfirmDialog.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppButton.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/dialog.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context menu",
+      "description": "A menu of actions that opens on a right click, a long press or the Menu key over an area. Arrow keys move, Enter picks, Escape closes; `onselect` hears the id of the action picked.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ContextMenu.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ContextMenu.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/DropdownMenu.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data table",
+      "description": "A table of rows under column headings, with a line of text when there are no rows.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DataTable.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/DataTable.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal dialog with a title, a close button, a body and an optional footer. Focus stays inside while it is open; Escape or a click on the backdrop closes it.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppDialog.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppDialog.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/dialog.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu of actions opened by its trigger (a click, Enter, Space or the down arrow). Arrow keys move, Enter picks, Escape closes; `onselect` hears the id of the action picked.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/DropdownMenu.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a list or a page shows while it has nothing in it: an icon, a title, a line of explanation and buttons to get started.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/EmptyState.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/EmptyState.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover card",
+      "description": "A card of details that shows when the pointer rests on an element (a link, most often) or when it takes the keyboard focus.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/HoverCard.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/HoverCard.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "kbd-key",
+      "type": "registry:ui",
+      "title": "Kbd key",
+      "description": "A key of the keyboard, as in a shortcut: <KbdKey>Ctrl</KbdKey> + <KbdKey>K</KbdKey>.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/KbdKey.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/KbdKey.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of items to pick from: one, or several with `multiple`.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppList.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppList.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "menu-select",
+      "type": "registry:ui",
+      "title": "Menu select",
+      "description": "A dropdown list of choices, in one list or in groups set apart by a line.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MenuSelect.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/MenuSelect.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number field",
+      "description": "A labelled number field with − and + buttons, written in the format of the language (or `formatOptions`, e.g. a percentage).",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/NumberField.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/NumberField.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/field.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Buttons to move through the pages of a long list: previous, the first and last pages, the pages around the current one, next. Arrow keys, Home and End move between the buttons.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppPagination.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppPagination.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "pin-input",
+      "type": "registry:ui",
+      "title": "Pin input",
+      "description": "A one-time code typed into a row of boxes, one character each; the caret moves on by itself, a pasted code fills every box, and `oncomplete` hears the code once every box is filled.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/PinInput.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/PinInput.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A floating panel opened by a click on its trigger, for a short form or some details.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppPopover.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppPopover.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/popup.css"
+        }
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "A bar that fills as a task goes on; while the amount is not known (`null`), a stripe slides along it instead.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ProgressBar.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ProgressBar.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "A list of radio buttons, each with its label and an optional line of description under it. Arrow keys move between the choices and pick them.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/RadioGroup.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/RadioGroup.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "rating-control",
+      "type": "registry:ui",
+      "title": "Rating control",
+      "description": "A rating out of a few stars.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/RatingControl.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/RatingControl.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A box whose content scrolls past a height, with thin scrollbars drawn in the theme instead of the system's. With a `label`, the keyboard can reach it and scroll it with the arrow keys.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ScrollArea.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ScrollArea.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented control",
+      "description": "A row of exclusive choices in a tray, the one chosen raised in it (Grid, List, Columns). Arrow keys move between the choices and pick them.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SegmentedControl.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/SegmentedControl.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin line that sets groups apart, across or upright; across, it can carry a word in its middle. Screen readers skip it.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSeparator.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppSeparator.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "settings-card",
+      "type": "registry:ui",
+      "title": "Settings card",
+      "description": "A card of the Settings page: an icon, a title, actions on the right and, under them, rows of settings.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SettingsCard.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/SettingsCard.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A panel that slides in from an edge of the window, with a title, a close button, a body and an optional footer.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSheet.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppSheet.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/dialog.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/dialog.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "skeleton-block",
+      "type": "registry:ui",
+      "title": "Skeleton block",
+      "description": "A pulsing grey block that holds the place of content while it loads (a line of text, a picture); hidden from screen readers.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SkeletonBlock.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/SkeletonBlock.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "slider-control",
+      "type": "registry:ui",
+      "title": "Slider control",
+      "description": "A slider over a range of numbers; the part before the thumb takes the accent colour.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SliderControl.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/SliderControl.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning circle that says something is under way; a screen reader announces its label (\"Loading\" by default).",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppSpinner.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppSpinner.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "The steps of a task in order, the one in progress marked and the ones done ticked.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppStepper.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppStepper.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "switch-control",
+      "type": "registry:ui",
+      "title": "Switch control",
+      "description": "An on/off switch. `label` names it for screen readers; show a visible label next to it.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/SwitchControl.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/SwitchControl.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs: a row of tabs and the panel of the one open. Arrow keys move between tabs; `panel(value)` draws a tab's panel.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0",
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppTabs.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppTabs.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:ui",
+      "title": "Tags input",
+      "description": "A labelled field of words (tags).",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TagsInput.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/TagsInput.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/field.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "A labelled text field over several lines, stretched by its corner, with a hint or an error under it and, given `maxlength`, a count of the characters typed.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TextArea.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/TextArea.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/field.css"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A labelled one-line text field, with an optional icon before the text, a hint and an error under it.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/TextField.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/TextField.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/field.css"
+        }
+      ]
+    },
+    {
+      "name": "toast-host",
+      "type": "registry:ui",
+      "title": "Toast host",
+      "description": "Draws the toasts pushed with `notify()` (lib/toasts.svelte.ts), in the bottom right corner.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToastHost.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ToastHost.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/i18n.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/i18n.svelte.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/toasts.svelte.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/toasts.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "toggle-button",
+      "type": "registry:ui",
+      "title": "Toggle button",
+      "description": "A button that stays pressed or not, like Bold in a text toolbar. `label` names it when it holds an icon alone; Space or Enter presses it.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ToggleButton.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/ToggleButton.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short label that shows on hover or keyboard focus. The element it describes is written by the caller, with the props it is handed: `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`.",
+      "dependencies": [
+        "bits-ui@^2.22.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/AppTooltip.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/AppTooltip.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        }
+      ]
+    }
+  ]
+}

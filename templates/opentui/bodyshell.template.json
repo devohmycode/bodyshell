@@ -1,0 +1,213 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "opentui",
+  "title": "OpenTUI (terminal, TypeScript on Bun)",
+  "description": "A terminal app on OpenTUI 0.9 and React 19, in TypeScript, run by Bun: header, foldable navigation pane, status bar with the keys, the mouse, light and dark themes on a nine-colour palette with 256, 16 and no-colour fallbacks, ASCII symbols, settings in settings.toml, English and French, nine base components.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "A terminal app in React and TypeScript on OpenTUI, whose native core lays out with flexbox, reads the mouse and brings a scroll box and a text field of its own.",
+      "Colour fallbacks down to none, ASCII symbols, settings kept in settings.toml; the tests draw the interface on OpenTUI's test renderer, with a clock they move by hand.",
+      "An Agent page in the agent profile: conversation, reasoning, plan, tool calls with approvals, diffs and code, played by a demo you replace with your own agent."
+    ],
+    "cons": [
+      "A terminal interface: text in the terminal's cells, no window of its own. It needs Bun to run, not Node.js.",
+      "Experimental: not built in CI yet, run on Windows 11 only so far, and OpenTUI is young (0.9), so its API still moves.",
+      "Components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "Bun 1.3.14 or newer (1.4 or newer on Windows arm64)"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Header, foldable navigation pane, content area that scrolls, status bar, help, the mouse, Home, Appearance and About pages, the palette and its fallbacks, ASCII symbols, settings.toml, English and French, and the nine base components.",
+      "required": true
+    },
+    "agents": {
+      "title": "Agent page",
+      "description": "An Agent page, second in the pane: a conversation that follows the latest line, a composer pinned to the bottom with a status line, and eleven components (message, streaming text, reasoning, tool call, approval, plan, diff, code block...). A demo plays a sample exchange from a script; replace it with your own agent.",
+      "files": [
+        "src/agent/**",
+        "src/pages/agent.tsx",
+        "test/agent-*"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows the nine base components live, in three tabs. Handy while building; remove it before shipping.",
+      "files": [
+        "src/pages/components.tsx",
+        "test/gallery.test.tsx"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the base components, without the gallery.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and an Agent page: a conversation with an AI agent, its reasoning, plan, tool calls and approvals, played by a demo until you plug your own agent in.",
+      "modules": [
+        "core",
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module: the Agent page and the gallery.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "APP_MARK = 'B'",
+        "replace": "APP_MARK = '{initial}'"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "package.json",
+      "bun.lock",
+      "src/**",
+      "test/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "install": {
+    "command": "bun install"
+  },
+  "next": [
+    "bun run dev"
+  ],
+  "verify": [
+    "bun run typecheck",
+    "bun test"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "src/theme/light.json",
+      "dark": "src/theme/dark.json"
+    },
+    "root": "colors",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, notifications, the text field, the selected row of a list without the focus",
+      "text": "Text",
+      "text-muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      [
+        "text",
+        "background"
+      ],
+      [
+        "text",
+        "surface"
+      ],
+      [
+        "text-muted",
+        "background"
+      ],
+      [
+        "text-muted",
+        "surface"
+      ],
+      [
+        "accent",
+        "background"
+      ],
+      [
+        "accent",
+        "surface"
+      ],
+      [
+        "success",
+        "background"
+      ],
+      [
+        "warning",
+        "background"
+      ],
+      [
+        "danger",
+        "background"
+      ],
+      [
+        "background",
+        "accent"
+      ]
+    ]
+  }
+}

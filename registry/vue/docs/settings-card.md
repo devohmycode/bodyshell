@@ -1,0 +1,38 @@
+# Settings card
+
+A card for a setting: an icon and a title, actions at the right, and under them the content, set in a nested panel.
+
+- **Module:** `core` of the Vue template
+- **Install:** `npx shadcn-vue@latest add @bodyshell/settings-card`, or `npx create-bodyshell add settings-card` in a project made by create-bodyshell
+- **Import:** `import SettingsCard from '@/components/ui/bodyshell/SettingsCard.vue'`
+
+## Example
+
+```vue
+<SettingsCard title="Settings card" :icon="LayoutGrid">
+  <template #actions>
+    <SwitchControl v-model="notifications" label="Turn on" />
+  </template>
+  <div class="setting-row">
+    <span class="setting-row__label">A settings row, as in Settings</span>
+    <MenuSelect v-model="density" :options="densityOptions" label="Density" />
+  </div>
+</SettingsCard>
+```
+
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L218), where it builds and runs; the names it uses without defining them come from that page.
+
+## SettingsCard
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | required |  |
+| `icon` | `Component` | required |  |
+| `nested` | `boolean` | `true` |  |
+
+## Slots
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `actions` |  |  |
+| `default` |  |  |

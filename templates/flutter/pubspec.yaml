@@ -1,0 +1,35 @@
+name: bodyshell
+description: "Bodyshell, a Flutter app for Windows, macOS, Linux and the web."
+publish_to: 'none'
+
+# The About page shows it through appVersion in lib/app_info.dart; a test keeps the two equal.
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.4
+  flutter: '>=3.41.6'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material's own texts (dialogs, date picker, licences) in every language the app has.
+  flutter_localizations:
+    sdk: flutter
+  # The version flutter_localizations asks for.
+  intl: any
+  # The browser's storage, where the web build keeps the settings.
+  web: ^1.1.1
+  # The icons Flutter's own text fields draw in their macOS menus; without it, building warns that they are missing.
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Writes lib/l10n/app_localizations*.dart from the .arb files (l10n.yaml).
+  generate: true
+  assets:
+    - assets/icons/app_icon.png

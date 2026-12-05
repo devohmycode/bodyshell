@@ -1,0 +1,84 @@
+# Bodyshell: a desktop app template on zgx (https://zgx.zeron.sh), its interface
+# in Luau (ui/). From Zeron's zgx app (https://github.com/zeronsh/zeron,
+# apps/zgx, MIT): its design system, its window and its appearance settings,
+# without the engine, the account, sync and plugins.
+#
+# A workspace of its own: zgx builds against patched crates (its
+# `[patch.crates-io]`, repeated below), which must not reach another
+# workspace's crates. zgx is pinned by commit: move every `rev` together.
+
+[workspace]
+
+[package]
+name = "bodyshell"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "bodyshell"
+path = "src/main.rs"
+
+[dependencies]
+zgx = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+# `mimalloc`: the program's allocator, in place of the system's (it hands
+# freed memory back to the system; zgx measures less CPU for script, text and
+# layout work with it).
+zgx-desktop = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a", features = ["mimalloc"] }
+# `inspect`: devtools for `zgx inspect`, asked for with `--inspect`.
+# `i18n`: `ui.t`'s plurals and numbers by each locale's own rules, for
+# ui/locales' translations.
+zgx-script = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a", features = ["inspect", "i18n"] }
+# A link's `href` opened in the browser (the `open_url` action).
+open = "5"
+# The installed fonts, for the font pickers (src/fonts.rs): the versions
+# zgx's text system reads them with.
+fontdb = "0.23"
+ttf-parser = "0.25"
+
+# The app's macOS appearance (`appearance`): the same objc2 zgx builds on.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+
+# Windows' Transparency effects (src/transparency.rs), read and watched in
+# the registry, and the monitor's work area (a maximized window's square
+# corners, src/main.rs).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Registry"] }
+
+# zgx's D-Bus (menus, portals) linked in rather than loaded, so a Linux
+# build needs no libdbus development package.
+[target.'cfg(target_os = "linux")'.dependencies]
+libdbus-sys = { version = "0.2.7", features = ["vendored"] }
+
+# zgx's own patches (its root Cargo.toml): a git dependency does not bring
+# them, so every consumer repeats them.
+[patch.crates-io]
+wgpu-hal = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+winit = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_macos = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_consumer = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_atspi_common = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_unix = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+accesskit_windows = { git = "https://github.com/zeronsh/zgx", rev = "b9e744dddf5f05affba571f0c69aa579c34e1e3a" }
+
+# zgx is slow unoptimized (its own setting): optimize dependencies, keep
+# this crate quick to build.
+[profile.dev.package."*"]
+opt-level = 3
+debug = "line-tables-only"
+
+[profile.dev.package.naga]
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[build-dependencies]
+# The Windows exe's icon (build.rs): the taskbar's, Explorer's, and the one
+# zgx gives its windows (the exe's first icon).
+embed-resource = "3.0.11"

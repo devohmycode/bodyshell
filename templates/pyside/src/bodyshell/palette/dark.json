@@ -1,0 +1,16 @@
+{
+  "colors": {
+    "background": "#1c1f25",
+    "surface": "#252930",
+    "pane": "#17191e",
+    "control": "#2f343c",
+    "text": "#d5d7db",
+    "text-muted": "#9aa1ab",
+    "accent": "#79b4cf",
+    "accent-text": "#111417",
+    "success": "#5fc49a",
+    "warning": "#e2b552",
+    "danger": "#ee8077",
+    "border": "#3b4049"
+  }
+}

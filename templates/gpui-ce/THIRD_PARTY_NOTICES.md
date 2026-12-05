@@ -1,0 +1,135 @@
+# Third-party notices
+
+This template is MIT-licensed (see `LICENSE`). It reuses code from rustyfiles, takes its hue palette from Zeron (and
+offers Zeron's look as an optional theme folder), and builds on the components below.
+<!-- @bodyshell:if agents -->
+Its AI agents' pages follow Zeron's agent components and draw the providers' marks from Lobe Icons.
+<!-- @bodyshell:end -->
+Each one stays under its own licence. When you distribute a build of your app, ship these notices with it.
+
+## Source code reused
+
+| Component | Licence | Project |
+|---|---|---|
+| rustyfiles (appearance settings, theme folders, settings controls) | MIT, Copyright (c) 2026 Özer Güzel (gelenmedya) | https://github.com/gelenmedya/rustyfiles |
+| Zeron's zgx app (`apps/zgx/ui/ds`: agent components, hue palette, themes) | MIT, Copyright (c) 2026 Wing | https://github.com/zeronsh/zeron |
+
+Taken from rustyfiles, renamed and trimmed: the shape of the palette and `Palette::for_window` in `src/theme.rs`
+(`rf-app/src/theme.rs`), the theme folders of `src/themes.rs` (`rf-app/src/themes.rs`), the way an accent colour is
+written in `src/accent.rs` (`rf-win/src/accent.rs`), the appearance settings of `src/settings.rs`
+(`rf-app/src/settings.rs`), the controls' functions, the expander and the slider's handling in `src/controls.rs`
+(`rf-app/src/settings_view.rs`), the build script and the resource file, and `docs/themes.md`.
+
+The built-in look, "Verre teinté" (its colours, shapes, sheen and the page resting on the glass), is the template's
+own. Taken from Zeron: the hue palette and the states of the agent components (`ui/ds/palette.luau`,
+`ui/ds/status.luau`), the shapes of the agent components (the composer and its mentions, the model picker, the activity
+rail, the kbd, stat and segmented controls), and, in the optional theme folder `docs/themes/Zeron`, the colours of its
+`zeron-dark.json` and `zeron-light.json` themes with its radii and its page card, redrawn in Rust. No Luau code is
+included.
+
+Both MIT notices are kept in `LICENSE`. The name Zeron and its logo remain their owner's and are not part of this
+template.
+
+## Libraries (crates.io)
+
+| Component | Licence | Project |
+|---|---|---|
+| gpui-ce and its crates (`gpui_ce_*`) | Apache-2.0 | https://github.com/gpui-ce/gpui-ce |
+| gpui_ce_kit, gpui_ce_components, gpui_ce_components_base, gpui_ce_components_assets | Apache-2.0 | https://github.com/gpui-ce/gpui-component |
+| windows, windows-registry | MIT or Apache-2.0 | https://github.com/microsoft/windows-rs |
+| raw-window-handle | MIT, Apache-2.0 or Zlib | https://github.com/rust-windowing/raw-window-handle |
+| serde, toml, dirs, log, env_logger | MIT or Apache-2.0 | https://crates.io |
+| embed-resource (build only) | MIT | https://github.com/nabijaczleweli/rust-embed-resource |
+
+<!-- @bodyshell:if agents -->
+The AI agents' pages (the HTML artifacts and the chat's code blocks) add:
+
+| Component | Licence | Project |
+|---|---|---|
+| gpui_ce_components_webview (Windows and macOS: the HTML artifacts' preview) | Apache-2.0 | https://github.com/gpui-ce/gpui-component |
+| lb-wry, Longbridge's build of wry (Windows and macOS: the system's web view) | Apache-2.0 or MIT | https://github.com/tauri-apps/wry |
+| image, png (the pictures of the HTML pages: gallery tiles, the preview frozen under a menu) | MIT or Apache-2.0 | https://github.com/image-rs/image |
+| webview2-com (Windows: the preview's picture through WebView2's `CapturePreview`) | MIT | https://github.com/wravery/webview2-rs |
+| tree-sitter and its HTML, CSS, JavaScript, Markdown and Rust grammars (the code editor's colours, through gpui_ce_kit's features) | MIT | https://github.com/tree-sitter |
+
+`vendor/gpui_ce_windows` is gpui_ce_windows 0.3.0 (Apache-2.0, its licence in `vendor/gpui_ce_windows/LICENSE-APACHE`)
+with one change, marked "Bodyshell:" in `src/directx_renderer.rs`: `CreateTargetForHwnd(hwnd, false)` instead of `true`,
+so GPUI's DirectComposition tree sits below the window's child windows and the WebView2 preview is not drawn under it.
+
+<!-- @bodyshell:end -->
+
+gpui-ce is a community fork of GPUI, Zed's UI framework (Apache-2.0, https://github.com/zed-industries/zed), and
+gpui_ce_kit a port of GPUI Kit (Apache-2.0, https://github.com/longbridge/gpui-kit). The full list of crates in a
+build, with their licences, comes from `cargo tree` or from a tool such as `cargo about`.
+
+## Fonts
+
+| Font | Licence | Project | Licence file |
+|---|---|---|---|
+| Instrument Sans (Regular, Medium, SemiBold, Bold): the interface | SIL Open Font License 1.1, Copyright 2022 The Instrument Sans Project Authors | https://github.com/Instrument/instrument-sans | `assets/fonts/InstrumentSans-OFL.txt` |
+| JetBrains Mono (Regular, Medium, Bold): code | SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | `assets/fonts/JetBrainsMono-OFL.txt` |
+| Geist (Regular, Medium, SemiBold, Bold): for the Zeron theme folder | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font | `assets/fonts/Geist-OFL.txt` |
+
+The fonts are built into the executable (the static instances served by Google Fonts). The OFL asks that the licence
+travel with the fonts: ship the three `assets/fonts/*-OFL.txt` files (or these notices with their text) with your
+builds.
+
+## Icons
+
+| Component | Licence | Project |
+|---|---|---|
+| Lucide (the `IconName` set drawn by `Icon`, bundled in gpui_ce_components_assets) | ISC; some icons derive from Feather, MIT, Copyright (c) 2013-present Cole Bemis | https://lucide.dev |
+
+```
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+<!-- @bodyshell:if agents -->
+## Provider marks (Lobe Icons)
+
+| Component | Licence | Project |
+|---|---|---|
+| The sixteen provider marks in `assets/providers/*.svg` (OpenAI, Codex, Anthropic, Claude, Claude Code, Gemini, Antigravity, Grok, xAI, Cursor, Mistral, DeepSeek, Meta, GitHub Copilot, Ollama, OpenRouter) | MIT, Copyright (c) 2023 LobeHub | https://github.com/lobehub/lobe-icons |
+
+The paths come from the package `@lobehub/icons-static-svg` 1.107.0, as the Vue and React templates use them: one
+colour, in their 24 by 24 box. The colour given to each provider is this template's choice (`src/ai/provider.rs`).
+
+The licence covers the drawings, not the marks: each name and logo stays its owner's trademark and is used here only
+to name its service. Using them in a product follows each owner's rules.
+
+## Design inspiration (no code)
+
+The AI agents' pages (`src/ai/`, `src/pages/` from `agents.rs` to `providers.rs`) follow Zeron's agent components
+(MIT, above: the composer and its mentions, the model picker, the activity tree, the status hues) and the agent panel
+of Zed's documentation (the files changed to accept or reject, feedback under a reply, the tool permissions). Zed's
+code is GPL-3.0 and was not read or copied: only what its public documentation describes was taken as an idea.
+
+<!-- @bodyshell:end -->
+
+## Example theme
+
+| Component | Licence | Project |
+|---|---|---|
+| Nord palette (`docs/themes/Nord/theme.toml`, adapted to this palette) | MIT, Copyright (c) 2016-present Sven Greb | https://github.com/nordtheme/nord |
+
+The Nord example is an adaptation to this app's surfaces, not an official port.
+
+## Not included
+
+rustyfiles' HyperGlass material and its patched GPUI Windows backend are not part of this template, nor is Zeron's
+Luau design system or its Solar icons: the frosted glass here is gpui-ce's own backdrop blur.

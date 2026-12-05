@@ -1,0 +1,43 @@
+[package]
+name = "bodyshell"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+rust-version = "1.100"
+description = "GPUI application template: shell, theme and appearance settings"
+
+[[bin]]
+name = "bodyshell"
+path = "src/main.rs"
+
+[dependencies]
+# GPUI + gpui-component, re-exported as one crate (also brings the Lucide icon set).
+gpui-kit = "0.12.0"
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"
+dirs = "6"
+log = "0.4"
+env_logger = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+# The window's dark frame (DWM) and the system's animation setting.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_UI_WindowsAndMessaging"] }
+# The system's accent colour and build number.
+windows-registry = "0.6"
+# The window's HWND, from GPUI's window.
+raw-window-handle = "0.6"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+# GPUI's headless window, for the tests that drive the controls with the keys (`controls::driven`); the app does not
+# take it.
+gpui-kit = { version = "0.12.0", features = ["test-support"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+strip = true

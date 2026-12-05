@@ -1,0 +1,119 @@
+import { Theme } from "../theme.slint";
+import { Button, ButtonKind } from "button.slint";
+
+// A modal dialog: a panel in the middle of the window over a dimmed background that takes every click. Place it
+// at the root of the window (ui/app.slint), shown by an `if`, so that it covers everything.
+//
+// It takes the focus on its main button when it opens (on the other one with `focus-secondary`). Enter presses the
+// focused button, Escape cancels, Tab moves between the two buttons without leaving the dialog. Extra content goes
+// in as children, under the message.
+export component Dialog inherits Rectangle {
+    in property <string> title;
+    in property <string> message;
+    in property <string> primary-text;
+    in property <string> secondary-text;
+    in property <ButtonKind> primary-kind: ButtonKind.accent;
+    // the focus starts on the second button, the safe answer of a question about an action that cannot be undone
+    in property <bool> focus-secondary;
+    callback accepted();
+    callback cancelled();
+
+    background: Theme.c.overlay;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+
+    // the clicks beside the panel stop here
+    TouchArea {}
+
+    fs := FocusScope {
+        capture-key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.cancelled();
+                return accept;
+            }
+            if (event.text == Key.Tab || event.text == Key.Backtab) {
+                if (primary.has-focus && root.secondary-text != "") {
+                    secondary.focus();
+                } else {
+                    primary.focus();
+                }
+                return accept;
+            }
+            return reject;
+        }
+
+        panel := Rectangle {
+            width: Math.min(460px, root.width - 48px);
+            height: layout.preferred-height;
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            background: Theme.c.card-bg;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+            drop-shadow-blur: 32px;
+            drop-shadow-offset-y: 8px;
+            drop-shadow-color: #00000044;
+            clip: true;
+
+            layout := VerticalLayout {
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 12px;
+                    Text {
+                        text: root.title;
+                        font-size: Theme.subtitle;
+                        font-weight: 600;
+                        color: Theme.c.text;
+                        wrap: word-wrap;
+                    }
+                    if root.message != "": Text {
+                        text: root.message;
+                        color: Theme.c.text;
+                        wrap: word-wrap;
+                    }
+                    @children
+                }
+                Rectangle {
+                    background: Theme.c.tile-bg;
+                    border-width: 0px;
+                    HorizontalLayout {
+                        padding: 24px;
+                        spacing: 8px;
+                        primary := Button {
+                            text: root.primary-text;
+                            kind: root.primary-kind;
+                            horizontal-stretch: 1;
+                            clicked => {
+                                root.accepted();
+                            }
+                        }
+                        secondary := Button {
+                            text: root.secondary-text;
+                            visible: root.secondary-text != "";
+                            horizontal-stretch: 1;
+                            clicked => {
+                                root.cancelled();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    init => {
+        if (root.focus-secondary && root.secondary-text != "") {
+            secondary.focus();
+        } else {
+            primary.focus();
+        }
+    }
+}
+
+// A dialog that asks before an action that cannot be undone: the action is in the danger colour, the focus starts
+// on the safe answer (the second button), and Escape answers it too.
+export component ConfirmDialog inherits Dialog {
+    primary-kind: ButtonKind.danger;
+    focus-secondary: true;
+}

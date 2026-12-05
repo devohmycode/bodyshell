@@ -1,0 +1,5 @@
+{
+  "name": "Weather",
+  "description": "The weather in your city, now and for the week, from Open-Meteo (free, no account).",
+  "panel.main": "Weather"
+}

@@ -1,0 +1,148 @@
+// The navigation pane: the pages at the top, Appearance and About at its foot as in Windows 11's own apps. It folds
+// to its icons (the button of the title bar); the fold is kept in the settings.
+
+import { Theme } from "../theme.slint";
+import { AppState, Page } from "../state.slint";
+import { FocusRing } from "../components.slint";
+
+component NavItem inherits Rectangle {
+    in property <image> icon;
+    in property <string> text;
+    in property <bool> selected;
+    in property <bool> folded;
+    callback activated();
+
+    property <bool> keyboard-focus;
+
+    height: Theme.nav-row-height;
+    border-radius: Theme.radius-sm;
+    background: ta.pressed ? Theme.c.pressed : root.selected ? Theme.c.selection : ta.has-hover ? Theme.c.hover : transparent;
+    animate background { duration: Theme.fast; }
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => {
+        root.activated();
+    }
+    forward-focus: fs;
+
+    // the accent mark of the open page
+    Rectangle {
+        x: 0;
+        width: 3px;
+        height: root.selected ? 16px : 0px;
+        y: (parent.height - self.height) / 2;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        animate height { duration: Theme.slow; easing: ease-out; }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 16px;
+                height: 16px;
+                colorize: Theme.c.text;
+            }
+        }
+        Text {
+            text: root.text;
+            color: Theme.c.text;
+            vertical-alignment: center;
+            overflow: elide;
+            opacity: root.folded ? 0 : 1;
+            animate opacity { duration: Theme.fast; }
+            accessible-role: none;
+        }
+    }
+    fs := FocusScope {
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Space || event.text == Key.Return) {
+                root.keyboard-focus = true;
+                root.activated();
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                }
+            }
+            clicked => {
+                root.activated();
+            }
+        }
+    }
+    FocusRing {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.height;
+        radius: Theme.radius-sm - 3px;
+        shown: fs.has-focus && root.keyboard-focus;
+    }
+}
+
+export component NavPane inherits Rectangle {
+    in property <bool> folded;
+    width: root.folded ? Theme.pane-folded-width : Theme.pane-width;
+    animate width { duration: Theme.slow; easing: ease-in-out; }
+    clip: true;
+
+    VerticalLayout {
+        padding: 4px;
+        spacing: 4px;
+        NavItem {
+            icon: @image-url("../icons/home.svg");
+            text: @tr("Home");
+            folded: root.folded;
+            selected: AppState.page == Page.home;
+            activated => {
+                AppState.page = Page.home;
+            }
+        }
+        // @bodyshell:if gallery
+        NavItem {
+            icon: @image-url("../icons/components.svg");
+            text: @tr("Components");
+            folded: root.folded;
+            selected: AppState.page == Page.components;
+            activated => {
+                AppState.page = Page.components;
+            }
+        }
+        // @bodyshell:end
+        Rectangle {
+            vertical-stretch: 1;
+        }
+        NavItem {
+            icon: @image-url("../icons/appearance.svg");
+            text: @tr("Appearance");
+            folded: root.folded;
+            selected: AppState.page == Page.appearance;
+            activated => {
+                AppState.page = Page.appearance;
+            }
+        }
+        NavItem {
+            icon: @image-url("../icons/about.svg");
+            text: @tr("About");
+            folded: root.folded;
+            selected: AppState.page == Page.about;
+            activated => {
+                AppState.page = Page.about;
+            }
+        }
+    }
+}

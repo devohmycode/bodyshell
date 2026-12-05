@@ -1,0 +1,110 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the panel of the chosen one below. Drawn as a line under the tab or as a pill behind it.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "docs": "Props of AppTabs: tabs, label, v-model, variant?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/tabs.md",
+  "meta": {
+    "template": "vue",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppTabs",
+          "props": [
+            {
+              "name": "tabs",
+              "type": "TabEntry[]",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "variant",
+              "type": "'line' | 'pill'",
+              "required": false,
+              "default": "'line'"
+            },
+            {
+              "name": "modelValue",
+              "type": "string",
+              "required": true,
+              "model": "v-model"
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "TabEntry",
+          "fields": [
+            {
+              "name": "value",
+              "type": "string",
+              "required": true,
+              "description": "Also the name of the slot that holds the tab's panel."
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "icon",
+              "type": "Component",
+              "required": false
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "name": "update:modelValue",
+          "payload": "value: string"
+        }
+      ],
+      "slots": [
+        {
+          "name": "<tab.value>",
+          "props": ""
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryNavigation.vue",
+        "line": 57,
+        "code": "<AppTabs v-model=\"tab\" :tabs=\"tabs\" label=\"Project sections\">\n  <template #activity>\n    <p class=\"gallery-note\">Three changes this week. The arrow keys move from tab to tab.</p>\n  </template>\n  <template #members>\n    <p class=\"gallery-note\">Five members, two of them guests.</p>\n  </template>\n  <template #settings>\n    <p class=\"gallery-note\">The project settings.</p>\n  </template>\n</AppTabs>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/AppTabs.vue",
+      "type": "registry:ui",
+      "content": "<script setup lang=\"ts\">\n// Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the\n// panel of the chosen one below. Drawn as a line under the tab or as a pill behind it.\n// After the catalogue of SIGMA-UI (MIT).\nimport './shared/bodyshell.css'\nimport { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'\nimport type { Component } from 'vue'\n\nexport interface TabEntry {\n  /** Also the name of the slot that holds the tab's panel. */\n  value: string\n  label: string\n  icon?: Component\n  disabled?: boolean\n}\n\nwithDefaults(defineProps<{\n  tabs: TabEntry[]\n  label: string\n  variant?: 'line' | 'pill'\n}>(), {\n  variant: 'line',\n})\n\nconst model = defineModel<string>({ required: true })\n</script>\n\n<template>\n  <TabsRoot v-model=\"model\" class=\"tabs\">\n    <TabsList class=\"tabs__list\" :class=\"`tabs__list--${variant}`\" :aria-label=\"label\">\n      <TabsTrigger\n        v-for=\"tab in tabs\"\n        :key=\"tab.value\"\n        class=\"tabs__trigger\"\n        :value=\"tab.value\"\n        :disabled=\"tab.disabled\"\n      >\n        <component :is=\"tab.icon\" v-if=\"tab.icon\" :size=\"15\" aria-hidden=\"true\" />\n        {{ tab.label }}\n      </TabsTrigger>\n    </TabsList>\n    <TabsContent v-for=\"tab in tabs\" :key=\"tab.value\" class=\"tabs__panel\" :value=\"tab.value\">\n      <slot :name=\"tab.value\" />\n    </TabsContent>\n  </TabsRoot>\n</template>\n\n<style scoped>\n.tabs {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 12px;\n}\n\n.tabs__list {\n  display: flex;\n  overflow-x: auto;\n}\n\n.tabs__trigger {\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  border: 0;\n  background: transparent;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.88rem;\n  font-weight: 500;\n  gap: 7px;\n  transition: background 0.15s ease-out, color 0.15s ease-out;\n  white-space: nowrap;\n}\n\n.tabs__trigger:hover:not(:disabled),\n.tabs__trigger[data-state=\"active\"] {\n  color: hsl(var(--bodyshell-fg));\n}\n\n/* Line: a rule under the list, and a mark under the tab open. */\n.tabs__list--line {\n  border-bottom: 1px solid hsl(var(--bodyshell-line));\n  gap: 4px;\n}\n\n.tabs__list--line .tabs__trigger {\n  position: relative;\n  padding: 8px 12px;\n  border-radius: var(--bodyshell-radius-sm) var(--bodyshell-radius-sm) 0 0;\n}\n\n.tabs__list--line .tabs__trigger[data-state=\"active\"]::after {\n  position: absolute;\n  right: 8px;\n  bottom: -1px;\n  left: 8px;\n  height: 2px;\n  border-radius: 2px 2px 0 0;\n  background: hsl(var(--bodyshell-accent));\n  content: \"\";\n}\n\n/* Pill: the list is a tray, the tab open is raised in it. */\n.tabs__list--pill {\n  width: fit-content;\n  max-width: 100%;\n  padding: 3px;\n  border-radius: 9px;\n  background: hsl(var(--bodyshell-bg-deep));\n  gap: 2px;\n}\n\n.tabs__list--pill .tabs__trigger {\n  padding: 6px 12px;\n  border-radius: 7px;\n}\n\n.tabs__list--pill .tabs__trigger[data-state=\"active\"] {\n  background: hsl(var(--bodyshell-panel));\n}\n\n.tabs__panel {\n  border-radius: var(--bodyshell-radius-sm);\n  font-size: 0.88rem;\n}\n\n.tabs__panel:focus-visible {\n  outline: 2px solid hsl(var(--bodyshell-accent) / 70%);\n  outline-offset: 2px;\n}\n</style>\n"
+    },
+    {
+      "path": "components/ui/bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent: 200 16% 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n  --bodyshell-font-mono: ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: 198 14% 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

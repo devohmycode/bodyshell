@@ -1,0 +1,394 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "pyside",
+  "title": "Qt Quick + PySide6 (Python)",
+  "description": "A desktop app in Python on Qt Quick (QML) and PySide6, set up with uv: a window under the system's title bar, a navigation pane that folds, Qt Quick's controls dressed by a light and a dark palette, an accent colour, settings kept in settings.toml, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Python", "QML"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "The interface in QML with Qt Quick's own controls, the logic in Python: nothing to compile, set up with uv.",
+      "One palette file per mode dresses every control; tested without a screen with pytest."
+    ],
+    "cons": [
+      "Not built in CI yet. Run on Windows 11; on Linux only its tests were run, without a screen; macOS is untested.",
+      "Qt for Python is under the LGPL-3.0, which asks things of an app that ships it.",
+      "The system's title bar and a plain window: no Mica, Acrylic or veil."
+    ]
+  },
+  "requirements": [
+    "uv (0.13 or newer), which brings Python 3.12 or newer when the machine has none",
+    "On Linux, the system libraries Qt loads (libEGL, libGL, libxkbcommon, fontconfig, D-Bus; libxcb-cursor0 for an X11 session)"
+  ],
+  "modules": {
+    "core": {
+      "title": "Window and appearance",
+      "description": "Window under the system's title bar, navigation pane that folds to its icons, Home, Appearance and About pages, light and dark palettes, accent colour, the confirm dialog, settings, English and French.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the 24 base components of a windowed app in the theme, the QML components the shell does not use (list, table, toast, alert…) and their tests. Handy while building; add one component back with add <component>.",
+      "files": [
+        "src/bodyshell/qml/pages/ComponentsPage.qml",
+        "src/bodyshell/qml/icons/components.svg",
+        "tests/test_gallery.py",
+        "src/bodyshell/qml/components/FormField.qml",
+        "src/bodyshell/qml/components/GrowingTextArea.qml",
+        "src/bodyshell/qml/components/RadioGroup.qml",
+        "src/bodyshell/qml/components/ListBox.qml",
+        "src/bodyshell/qml/components/DataTable.qml",
+        "src/bodyshell/qml/components/ModalDialog.qml",
+        "src/bodyshell/qml/components/DropdownMenu.qml",
+        "src/bodyshell/qml/components/Tooltip.qml",
+        "src/bodyshell/qml/components/Spinner.qml",
+        "src/bodyshell/qml/components/ToastHost.qml",
+        "src/bodyshell/qml/components/Toast.qml",
+        "src/bodyshell/qml/components/Alert.qml",
+        "src/bodyshell/qml/components/Badge.qml",
+        "src/bodyshell/qml/components/EmptyState.qml",
+        "src/bodyshell/qml/components/Separator.qml",
+        "src/bodyshell/qml/components/Collapsible.qml",
+        "src/bodyshell/qml/icons/chevron.svg",
+        "src/bodyshell/qml/icons/empty.svg",
+        "src/bodyshell/qml/icons/info.svg",
+        "src/bodyshell/qml/icons/success.svg",
+        "src/bodyshell/qml/icons/warning.svg",
+        "src/bodyshell/qml/icons/error.svg"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window, its navigation and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "@bodyshell",
+        "replace": "@bodyshell"
+      },
+      {
+        "find": "com.example.bodyshell",
+        "replace": "{id}"
+      },
+      {
+        "find": "module-name = \"bodyshell\"",
+        "replace": "module-name = \"{snake}\""
+      },
+      {
+        "find": "src/bodyshell",
+        "replace": "src/{snake}"
+      },
+      {
+        "find": "from bodyshell",
+        "replace": "from {snake}"
+      },
+      {
+        "find": "import bodyshell",
+        "replace": "import {snake}"
+      },
+      {
+        "find": "-m bodyshell",
+        "replace": "-m {snake}"
+      },
+      {
+        "find": "bodyshell.__main__",
+        "replace": "{snake}.__main__"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "pyproject.toml",
+      "uv.lock",
+      "src/**",
+      "tests/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "src/bodyshell",
+        "to": "src/{snake}"
+      }
+    ]
+  },
+  "install": {
+    "command": "uv sync"
+  },
+  "next": [
+    "uv run {slug}"
+  ],
+  "verify": [
+    "uv run pytest"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "src/bodyshell/palette/light.json",
+      "dark": "src/bodyshell/palette/dark.json"
+    },
+    "root": "colors",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The window's background",
+      "surface": "Cards, fields, lists",
+      "pane": "The navigation pane",
+      "control": "Buttons at rest",
+      "text": "Text",
+      "text-muted": "Hints and secondary text",
+      "accent": "The current page, focus, selection, links; the Appearance page can replace it",
+      "accent-text": "Text on the accent",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders of cards, the line beside the pane"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "surface"],
+      ["text", "pane"],
+      ["text", "control"],
+      ["text-muted", "background"],
+      ["text-muted", "surface"],
+      ["text-muted", "pane"],
+      ["accent", "background"],
+      ["accent", "surface"],
+      ["accent", "pane"],
+      ["accent-text", "accent"],
+      ["success", "surface"],
+      ["warning", "surface"],
+      ["danger", "surface"]
+    ]
+  },
+  "components": {
+    "examples": [
+      "src/bodyshell/qml/pages/ComponentsPage.qml"
+    ],
+    "items": {
+      "button": {
+        "description": "Qt Quick's Button, which Enter presses as Space does: secondary, primary (AccentButton), quiet (flat), danger (DangerButton), disabled, with an icon or an icon alone.",
+        "files": [
+          "src/bodyshell/qml/AppStyle/Button.qml",
+          "src/bodyshell/qml/components/AccentButton.qml",
+          "src/bodyshell/qml/components/DangerButton.qml"
+        ]
+      },
+      "text-field": {
+        "description": "Qt Quick's TextField in a FormField: its label above, which focuses and names it, a placeholder, and a hint or an error under it.",
+        "files": [
+          "src/bodyshell/qml/components/FormField.qml"
+        ]
+      },
+      "textarea": {
+        "description": "Qt Quick's TextArea, which grows with its text up to a number of lines and then scrolls, with the label, hint and error of a FormField.",
+        "files": [
+          "src/bodyshell/qml/components/GrowingTextArea.qml",
+          "src/bodyshell/qml/components/FormField.qml"
+        ]
+      },
+      "checkbox": {
+        "description": "Qt Quick's CheckBox, dressed by the palette of Main.qml: on, off and mixed (tristate), its label toggling it too, Space.",
+        "files": [
+          "src/bodyshell/qml/Main.qml"
+        ]
+      },
+      "switch": {
+        "description": "Qt Quick's Switch, which tells assistive technology its state in words; Space and its label toggle it.",
+        "files": [
+          "src/bodyshell/qml/AppStyle/Switch.qml"
+        ]
+      },
+      "radio-group": {
+        "description": "Qt Quick's RadioButtons in a group with one tab stop, on the chosen one; the arrows move to the next or previous choice and choose it.",
+        "files": [
+          "src/bodyshell/qml/components/RadioGroup.qml"
+        ]
+      },
+      "select": {
+        "description": "Qt Quick's ComboBox, opened by Enter, Space or Alt+Down; the arrows and the first letters move, Escape closes it without changing the value.",
+        "files": [
+          "src/bodyshell/qml/AppStyle/ComboBox.qml"
+        ]
+      },
+      "slider": {
+        "description": "Qt Quick's Slider with a step: the arrows move a step, Page Up and Page Down a tenth of the range, Home and End to its ends.",
+        "files": [
+          "src/bodyshell/qml/AppStyle/Slider.qml"
+        ]
+      },
+      "tabs": {
+        "description": "Qt Quick's TabBar and TabButtons: the selected tab marked, one tab stop for the row, the arrows moving between the tabs.",
+        "files": [
+          "src/bodyshell/qml/AppStyle/TabButton.qml"
+        ]
+      },
+      "list": {
+        "description": "Qt Quick's ListView with one or several rows selected in the accent: arrows, Home, End and typing move; Enter or a double click opens a row.",
+        "files": [
+          "src/bodyshell/qml/components/ListBox.qml"
+        ]
+      },
+      "table": {
+        "description": "Qt Quick's TableView under a HorizontalHeaderView: the header stays in sight, a column's header sorts by it, a click or the arrows select a row.",
+        "files": [
+          "src/bodyshell/qml/components/DataTable.qml"
+        ]
+      },
+      "dialog": {
+        "description": "Qt Quick's Dialog with a title, content and actions: the focus stays inside, Escape closes it and gives the focus back.",
+        "files": [
+          "src/bodyshell/qml/components/ModalDialog.qml"
+        ]
+      },
+      "confirm-dialog": {
+        "description": "A dialog that asks before an action: the focus on the safe answer, the other in the danger colour, Escape cancels.",
+        "files": [
+          "src/bodyshell/qml/components/ConfirmDialog.qml",
+          "src/bodyshell/qml/components/DangerButton.qml"
+        ]
+      },
+      "dropdown-menu": {
+        "description": "A Button that opens Qt Quick's Menu: Actions with their shortcuts, separators, a checked and a disabled item; Escape closes it.",
+        "files": [
+          "src/bodyshell/qml/components/DropdownMenu.qml",
+          "src/bodyshell/qml/icons/chevron.svg"
+        ]
+      },
+      "tooltip": {
+        "description": "Qt Quick's ToolTip, shown after a short delay on hover and on keyboard focus, hidden by Escape.",
+        "files": [
+          "src/bodyshell/qml/components/Tooltip.qml"
+        ]
+      },
+      "progress-bar": {
+        "description": "Qt Quick's ProgressBar, dressed by the palette of Main.qml: a value, or indeterminate when the total is unknown.",
+        "files": [
+          "src/bodyshell/qml/Main.qml"
+        ]
+      },
+      "spinner": {
+        "description": "Qt Quick's BusyIndicator with a label for assistive technology; it stops with the task and only fades where the system asks for less motion.",
+        "files": [
+          "src/bodyshell/qml/components/Spinner.qml"
+        ]
+      },
+      "toast": {
+        "description": "Notifications in the corner that go away after a few seconds or stay while hovered: info, success, warning, error, an optional action.",
+        "files": [
+          "src/bodyshell/qml/components/ToastHost.qml",
+          "src/bodyshell/qml/components/Toast.qml",
+          "src/bodyshell/qml/icons/info.svg",
+          "src/bodyshell/qml/icons/success.svg",
+          "src/bodyshell/qml/icons/warning.svg",
+          "src/bodyshell/qml/icons/error.svg"
+        ]
+      },
+      "alert": {
+        "description": "A message inside the page: info, success, warning or error with its colour and icon, a title, a text and an optional action.",
+        "files": [
+          "src/bodyshell/qml/components/Alert.qml",
+          "src/bodyshell/qml/icons/info.svg",
+          "src/bodyshell/qml/icons/success.svg",
+          "src/bodyshell/qml/icons/warning.svg",
+          "src/bodyshell/qml/icons/error.svg"
+        ]
+      },
+      "badge": {
+        "description": "A small label or count: neutral, accent, success, warning or danger, each keeping a contrast of 4.5:1.",
+        "files": [
+          "src/bodyshell/qml/components/Badge.qml"
+        ]
+      },
+      "empty-state": {
+        "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+        "files": [
+          "src/bodyshell/qml/components/EmptyState.qml",
+          "src/bodyshell/qml/icons/empty.svg"
+        ]
+      },
+      "card": {
+        "description": "A framed group in the theme's surface colour: a title, its content, then optional actions.",
+        "files": [
+          "src/bodyshell/qml/components/Card.qml"
+        ]
+      },
+      "separator": {
+        "description": "Qt Quick's ToolSeparator in the theme's border colour, horizontal or vertical.",
+        "files": [
+          "src/bodyshell/qml/components/Separator.qml"
+        ]
+      },
+      "collapsible": {
+        "description": "A header that shows or hides what is under it: a click, Enter or Space; assistive technology hears whether it is open.",
+        "files": [
+          "src/bodyshell/qml/components/Collapsible.qml",
+          "src/bodyshell/qml/icons/chevron.svg"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen, home page</title>
+<style>
+  :root { color-scheme: light dark; --ink: #1d1d22; --muted: #6b6b76; --card: #ffffff; --bg: #f6f5fb; --line: #e6e4ef; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ececf1; --muted: #a0a0ab; --card: #1f1f26; --bg: #16161b; --line: #2c2c35; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 40px 40px 72px; color: #fff; background: linear-gradient(135deg, #6d5efc, #c04bd8 60%, #ff8a5b); }
+  header img { width: 44px; height: 44px; display: block; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 18px 0 8px; letter-spacing: -0.01em; }
+  header p { margin: 0; max-width: 560px; opacity: 0.9; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; padding: 0 40px; margin-top: -40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 8px 28px rgba(20, 10, 60, 0.10); }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0 0 12px; color: var(--muted); }
+  button { font: inherit; border: 0; border-radius: 9px; padding: 8px 14px; color: #fff; background: #6d5efc; cursor: pointer; }
+  button:hover { background: #5b4bf0; }
+  input { font: inherit; width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  main { padding: 28px 40px 48px; max-width: 760px; }
+  .muted { color: var(--muted); }
+  code { font: 13px Consolas, monospace; padding: 1px 5px; border-radius: 5px; background: var(--line); }
+  a { color: #6d5efc; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.svg" alt="Lumen logo">
+  <h1>Welcome to Lumen</h1>
+  <p>A page written by an agent, shown by the system's web view, beside its source. Demonstration content.</p>
+</header>
+<section class="grid">
+  <div class="card"><h3>CSS grid</h3><p>These cards arrange themselves to the preview's width.</p></div>
+  <div class="card"><h3>JavaScript</h3><p>Counter: <b id="count">0</b></p><button id="plus">Add 1</button></div>
+  <div class="card"><h3>Keyboard</h3><p id="hello">Type your first name.</p><input id="name" placeholder="Your first name"></div>
+  <div class="card"><h3>To the app</h3><p>The message shows in the artifact's header.</p><button id="send">Send a message</button></div>
+</section>
+<main>
+  <h2>Attachment and links</h2>
+  <p>The logo at the top of the page comes from the artifact's <code>assets/</code> folder, by a relative path.</p>
+  <p><a href="https://example.com/">A link to the outside</a> opens in your browser, not in the preview.</p>
+  <p class="muted">The page's time: <span id="clock"></span></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let n = 0;
+  $("plus").onclick = () => { $("count").textContent = ++n; };
+  $("name").oninput = (e) => { $("hello").textContent = e.target.value ? `Hello ${e.target.value}!` : "Type your first name."; };
+  $("send").onclick = () => window.ipc.postMessage(`Hello from the page (counter at ${n})`);
+  const tick = () => { $("clock").textContent = new Date().toLocaleTimeString("en-US"); };
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

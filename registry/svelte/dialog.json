@@ -1,0 +1,97 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A modal dialog with a title, a close button, a body and an optional footer. Focus stays inside while it is open; Escape or a click on the backdrop closes it.",
+  "categories": [
+    "core"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0",
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of AppDialog: bind:open, title, description?, width?, children?, footer?\nDialog shows its texts in English or French ($lib/components/ui/bodyshell/shared/i18n.svelte.ts): French when <html lang=\"fr\">, else English.\n`setBodyshellLanguage('fr')` from that file changes it.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/dialog.md",
+  "meta": {
+    "template": "svelte",
+    "module": "core",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppDialog",
+          "props": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": true,
+              "model": "bind:open"
+            },
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "width",
+              "type": "string",
+              "required": false,
+              "default": "'520px'"
+            },
+            {
+              "name": "children",
+              "type": "Snippet",
+              "required": false
+            },
+            {
+              "name": "footer",
+              "type": "Snippet",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "texts": {
+        "via": "i18n",
+        "keys": [
+          "common.close"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryOverlays.svelte",
+        "line": 181,
+        "code": "<AppDialog\n  bind:open={dialogOpen}\n  title=\"Rename the project\"\n  description=\"The blur behind the dialog follows the Settings › Appearance setting.\"\n>\n  <TextField bind:value={name} label=\"Name\" />\n  {#snippet footer()}\n    <AppButton variant=\"ghost\" onclick={() => (dialogOpen = false)}>Cancel</AppButton>\n    <AppButton variant=\"primary\" onclick={saveDialog}>Save</AppButton>\n  {/snippet}\n</AppDialog>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/AppDialog.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A modal dialog with a title, a close button, a body and an optional footer. Focus stays inside while it is\n  // open; Escape or a click on the backdrop closes it.\n  import './shared/bodyshell.css'\n  import { X } from '@lucide/svelte'\n  import { Dialog } from 'bits-ui'\n  import type { Snippet } from 'svelte'\n  import { t } from './shared/i18n.svelte'\n  import './shared/dialog.css'\n\n  interface Props {\n    open: boolean\n    title: string\n    description?: string\n    width?: string\n    children?: Snippet\n    footer?: Snippet\n  }\n\n  let { open = $bindable(), title, description, width = '520px', children, footer }: Props = $props()\n</script>\n\n<Dialog.Root bind:open>\n  <Dialog.Portal>\n    <Dialog.Overlay class=\"dialog__backdrop\" />\n    <Dialog.Content class=\"dialog__panel\" style=\"--dialog-width: {width}\">\n      <header class=\"dialog__header\">\n        <Dialog.Title class=\"dialog__title\">{title}</Dialog.Title>\n        <Dialog.Close class=\"icon-button\" aria-label={t('common.close')}>\n          <X size={16} />\n        </Dialog.Close>\n      </header>\n      {#if description}\n        <Dialog.Description class=\"dialog__description\">{description}</Dialog.Description>\n      {/if}\n      <div class=\"dialog__body\">\n        {@render children?.()}\n      </div>\n      {#if footer}\n        <footer class=\"dialog__footer\">\n          {@render footer()}\n        </footer>\n      {/if}\n    </Dialog.Content>\n  </Dialog.Portal>\n</Dialog.Root>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/dialog.css",
+      "type": "registry:ui",
+      "content": "/* Dialog surfaces: the backdrop and the parts of a panel. They are drawn in a\n   portal, outside the component that opens them, so these rules cannot be scoped. */\n.dialog__backdrop {\n  position: fixed;\n  z-index: 40;\n  inset: 0;\n  backdrop-filter: blur(var(--bodyshell-dialog-blur));\n  background: hsl(225 16% 6% / 62%);\n}\n\n.dialog__panel {\n  position: fixed;\n  z-index: 41;\n  top: 50%;\n  left: 50%;\n  width: min(var(--dialog-width), calc(100% - 48px));\n  max-height: calc(100% - 48px);\n  padding: 18px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius-lg);\n  backdrop-filter: blur(24px);\n  background: hsl(var(--bodyshell-panel) / 88%);\n  box-shadow: var(--bodyshell-shadow);\n  color: hsl(var(--bodyshell-fg));\n  overflow: auto;\n  transform: translate(-50%, -50%);\n}\n\n.dialog__backdrop[data-state=\"open\"],\n.dialog__panel[data-state=\"open\"] {\n  animation: dialog-in 0.15s ease-out;\n}\n\n.dialog__header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.dialog__title {\n  margin: 0;\n  font-size: 1.15rem;\n  font-weight: 600;\n}\n\n.dialog__description {\n  margin: 6px 0 0;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.86rem;\n}\n\n.dialog__body {\n  margin-top: 16px;\n}\n\n.dialog__footer {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 18px;\n  gap: 8px;\n}\n\n@keyframes dialog-in {\n  from {\n    opacity: 0;\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dialog__backdrop[data-state=\"open\"],\n  .dialog__panel[data-state=\"open\"] {\n    animation: none;\n  }\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/i18n.svelte.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English and French, and the t() they read them with.\n// Generated from the Bodyshell Svelte template (src/i18n/en.ts, src/i18n/fr.ts, src/i18n/index.svelte.ts).\n//\n// The components speak French when the page is in French (<html lang=\"fr\">), else English.\n// setBodyshellLanguage('fr') changes it, and they follow.\n\nexport const en = {\n  \"common\": {\n    \"cancel\": \"Cancel\",\n    \"close\": \"Close\",\n    \"confirm\": \"Confirm\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Breadcrumb\",\n      \"showHidden\": \"Show hidden levels\"\n    },\n    \"combo\": {\n      \"empty\": \"No results\",\n      \"placeholder\": \"Search…\",\n      \"showChoices\": \"Show choices\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"No command matches.\",\n      \"placeholder\": \"Search for a command…\",\n      \"title\": \"Command palette\"\n    },\n    \"list\": {\n      \"empty\": \"Nothing here\"\n    },\n    \"number\": {\n      \"decrease\": \"Decrease\",\n      \"increase\": \"Increase\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Next page\",\n      \"previous\": \"Previous page\"\n    },\n    \"rating\": {\n      \"value\": \"{step} of {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Loading\"\n    },\n    \"stepper\": {\n      \"announce\": \"Step {current} of {total}\"\n    },\n    \"table\": {\n      \"empty\": \"No data\"\n    },\n    \"tags\": {\n      \"remove\": \"Remove {tag}\"\n    }\n  }\n}\n\nexport const fr: typeof en = {\n  \"common\": {\n    \"cancel\": \"Annuler\",\n    \"close\": \"Fermer\",\n    \"confirm\": \"Confirmer\"\n  },\n  \"controls\": {\n    \"breadcrumb\": {\n      \"label\": \"Fil d'Ariane\",\n      \"showHidden\": \"Afficher les niveaux masqués\"\n    },\n    \"combo\": {\n      \"empty\": \"Aucun résultat\",\n      \"placeholder\": \"Rechercher…\",\n      \"showChoices\": \"Afficher les choix\"\n    },\n    \"commandPalette\": {\n      \"empty\": \"Aucune commande ne correspond.\",\n      \"placeholder\": \"Rechercher une commande…\",\n      \"title\": \"Palette de commandes\"\n    },\n    \"list\": {\n      \"empty\": \"Rien ici\"\n    },\n    \"number\": {\n      \"decrease\": \"Diminuer\",\n      \"increase\": \"Augmenter\"\n    },\n    \"pagination\": {\n      \"label\": \"Pagination\",\n      \"next\": \"Page suivante\",\n      \"previous\": \"Page précédente\"\n    },\n    \"rating\": {\n      \"value\": \"{step} sur {max}\"\n    },\n    \"spinner\": {\n      \"label\": \"Chargement\"\n    },\n    \"stepper\": {\n      \"announce\": \"Étape {current} sur {total}\"\n    },\n    \"table\": {\n      \"empty\": \"Aucune donnée\"\n    },\n    \"tags\": {\n      \"remove\": \"Retirer {tag}\"\n    }\n  }\n}\n\nexport type BodyshellLanguage = 'en' | 'fr'\n\n/** Values put into a text: `{name}` takes `name`, and `n` also picks the form of a \"one | many\" text. */\nexport type MessageValues = Record<string, string | number>\n\nconst catalogs: Record<BodyshellLanguage, typeof en> = { en, fr }\n\nfunction pageLanguage(): BodyshellLanguage {\n  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang\n  return lang.toLowerCase().startsWith('fr') ? 'fr' : 'en'\n}\n\nconst state = $state({ language: pageLanguage() })\n\n/** The language the components speak. */\nexport function currentLanguage(): BodyshellLanguage {\n  return state.language\n}\n\n/** Makes the components speak this language. */\nexport function setBodyshellLanguage(language: BodyshellLanguage): void {\n  state.language = language\n}\n\nfunction lookup(catalog: typeof en, key: string): string | undefined {\n  let node: unknown = catalog\n  for (const part of key.split('.')) {\n    if (typeof node !== 'object' || node === null) return undefined\n    node = (node as Record<string, unknown>)[part]\n  }\n  return typeof node === 'string' ? node : undefined\n}\n\n// \"{n} file | {n} files\": the plural rules of the language pick the form (French uses the singular for 0 and 1).\nfunction pickForm(text: string, values: MessageValues | undefined, language: BodyshellLanguage): string {\n  const forms = text.split(/\\s\\|\\s/)\n  if (forms.length < 2) return text\n  const count = Number(values?.n ?? values?.count ?? 0)\n  const index = new Intl.PluralRules(language).select(count) === 'one' ? 0 : 1\n  return forms[Math.min(index, forms.length - 1)] ?? text\n}\n\nfunction fill(text: string, values: MessageValues | undefined): string {\n  return text.replace(/\\{(?:'([^']*)'|(\\w+))\\}/g, (whole, literal: string | undefined, name: string | undefined) => {\n    if (literal !== undefined) return literal\n    const value = name === undefined ? undefined : values?.[name]\n    return value === undefined ? whole : String(value)\n  })\n}\n\n/** A text in the current language, with its values put in. */\nexport function t(key: string, values?: MessageValues): string {\n  const language = currentLanguage()\n  const text = lookup(catalogs[language], key) ?? lookup(en, key) ?? key\n  return fill(pickForm(text, values, language), values)\n}\n"
+    }
+  ]
+}

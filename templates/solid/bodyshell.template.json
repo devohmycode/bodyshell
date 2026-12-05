@@ -1,0 +1,268 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "solid",
+  "title": "SolidJS + Vite + Tailwind CSS 4 (+ Tauri 2)",
+  "description": "A SolidJS app with the Bodyshell look: OKLCH tokens, 32 themes, a blurred veil, a title bar and a resizable sidebar, settings in English and French, 32 components on Kobalte and an optional Tauri desktop shell.",
+  "facets": {
+    "platforms": ["web", "windows", "macos", "linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["browser", "webview"],
+    "desktopShell": "tauri",
+    "maturity": "stable",
+    "pros": [
+      "SolidJS's fine-grained reactivity, components on Kobalte.",
+      "The React template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri."
+    ],
+    "cons": [
+      "The fewest components of the web templates, and none for AI agents.",
+      "No registry for projects made otherwise. The desktop shell needs Rust and Tauri's prerequisites to build."
+    ]
+  },
+  "requirements": [
+    "Node.js 22.12 or newer",
+    {
+      "text": "Rust and the Tauri 2 prerequisites for the desktop shell",
+      "when": "desktop"
+    }
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Title bar, sidebar, home, settings and About pages, theme tokens and themes, veil, appearance and language settings, English and French translations, and the five components they use.",
+      "required": true
+    },
+    "desktop": {
+      "title": "Tauri desktop shell",
+      "description": "Opens the app in a frameless 1280 × 720 window whose title bar holds its own minimize, maximize and close buttons.",
+      "files": [
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+        "src-tauri/build.rs",
+        "src-tauri/capabilities/**",
+        "src-tauri/icons/**",
+        "src-tauri/src/lib.rs",
+        "src-tauri/src/main.rs",
+        "src-tauri/tauri.conf.json",
+        "src/platform/window.ts"
+      ],
+      "npm": [
+        "@tauri-apps/api",
+        "@tauri-apps/cli"
+      ],
+      "scripts": [
+        "tauri",
+        "tauri:dev",
+        "tauri:build"
+      ]
+    },
+    "controls": {
+      "title": "General components",
+      "description": "Dialogs, fields, cards, tabs, switches, radio buttons, sliders, lists, tables, notifications, tooltips, popovers, progress and the rest of the general-purpose components (27), on Kobalte.",
+      "files": [
+        "src/components/ui/alert.tsx",
+        "src/components/ui/avatar.tsx",
+        "src/components/ui/card.tsx",
+        "src/components/ui/checkbox.tsx",
+        "src/components/ui/collapsible.tsx",
+        "src/components/ui/confirm-dialog.tsx",
+        "src/components/ui/dialog.tsx",
+        "src/components/ui/empty-state.tsx",
+        "src/components/ui/form-field.tsx",
+        "src/components/ui/input.tsx",
+        "src/components/ui/label.tsx",
+        "src/components/ui/list.tsx",
+        "src/components/ui/popover.tsx",
+        "src/components/ui/progress.tsx",
+        "src/components/ui/radio-group.tsx",
+        "src/components/ui/scroll-area.tsx",
+        "src/components/ui/separator.tsx",
+        "src/components/ui/skeleton.tsx",
+        "src/components/ui/slider.tsx",
+        "src/components/ui/sliding-marker.tsx",
+        "src/components/ui/spinner.tsx",
+        "src/components/ui/switch.tsx",
+        "src/components/ui/table.tsx",
+        "src/components/ui/tabs.tsx",
+        "src/components/ui/textarea.tsx",
+        "src/components/ui/toast.tsx",
+        "src/components/ui/tooltip.tsx",
+        "src/components/ui/lib/marker.ts"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows every kept component in the current theme, every text in English and French. Handy while building; remove it before shipping.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/pages/ComponentsPage.tsx",
+        "src/pages/gallery/**"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the desktop shell, without extra components.",
+      "modules": [
+        "core",
+        "desktop"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "com.example.bodyshell-solid",
+        "replace": "{id}"
+      },
+      {
+        "find": "bodyshell_solid_lib",
+        "replace": "{snake}_lib"
+      },
+      {
+        "find": "Bodyshell Solid",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell-solid",
+        "replace": "{slug}"
+      },
+      {
+        "find": "APP_MARK = \"B\"",
+        "replace": "APP_MARK = \"{initial}\""
+      }
+    ],
+    "include": [
+      "index.html",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "AGENTS.project.md",
+      "src/app.ts",
+      "src-tauri/**"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "exclude": [
+    "src-tauri/gen"
+  ],
+  "install": {
+    "command": "npm install"
+  },
+  "next": [
+    "npm run dev",
+    {
+      "text": "npm run tauri:dev",
+      "when": "desktop"
+    }
+  ],
+  "verify": [
+    "npm run build",
+    "npm run check:messages"
+  ],
+  "tokens": {
+    "format": "css",
+    "file": "src/index.css",
+    "light": ":root",
+    "dark": ".dark",
+    "common": {
+      "background": "--background",
+      "surface": "--card",
+      "text": "--foreground",
+      "text-muted": "--muted-foreground",
+      "accent": "--primary",
+      "success": "--success",
+      "warning": "--warning",
+      "danger": "--destructive",
+      "border": "--border"
+    },
+    "roles": {
+      "--background": "Page background",
+      "--foreground": "Text",
+      "--card": "Cards",
+      "--card-foreground": "Text on cards",
+      "--popover": "Menus and dialogs",
+      "--popover-foreground": "Text in menus and dialogs",
+      "--primary": "Accent: main buttons, links, selection",
+      "--primary-foreground": "Text on the accent",
+      "--secondary": "Quiet buttons",
+      "--secondary-foreground": "Text on quiet buttons",
+      "--muted": "Quiet backgrounds",
+      "--muted-foreground": "Secondary text",
+      "--accent": "Hover and selected backgrounds",
+      "--accent-foreground": "Text on hover and selected backgrounds",
+      "--destructive": "Errors and deleting",
+      "--warning": "Warnings",
+      "--success": "Success",
+      "--border": "Borders and separators",
+      "--input": "Field borders",
+      "--ring": "Focus ring",
+      "--sidebar": "Title bar and sidebar",
+      "--sidebar-foreground": "Text in the title bar and the sidebar",
+      "--sidebar-accent": "Hovered and selected sidebar items",
+      "--sidebar-accent-foreground": "Text of hovered and selected sidebar items",
+      "--sidebar-border": "Title bar and sidebar borders",
+      "--chart-1": "Chart series 1",
+      "--chart-2": "Chart series 2",
+      "--chart-3": "Chart series 3",
+      "--chart-4": "Chart series 4",
+      "--chart-5": "Chart series 5",
+      "--chart-6": "Chart series 6",
+      "--chart-7": "Chart series 7"
+    },
+    "pairs": [
+      ["--foreground", "--background"],
+      ["--card-foreground", "--card"],
+      ["--popover-foreground", "--popover"],
+      ["--primary-foreground", "--primary"],
+      ["--secondary-foreground", "--secondary"],
+      ["--muted-foreground", "--background"],
+      ["--muted-foreground", "--muted"],
+      ["--accent-foreground", "--accent"],
+      ["--sidebar-foreground", "--sidebar"],
+      ["--muted-foreground", "--sidebar"],
+      ["--sidebar-accent-foreground", "--sidebar-accent"],
+      ["--primary", "--background"],
+      ["--destructive", "--background"],
+      ["--success", "--background"],
+      ["--warning", "--background"]
+    ]
+  },
+  "components": {
+    "dir": "src/components/ui",
+    "pattern": "*.tsx",
+    "items": {
+      "form-field": { "aliases": ["text-field"] },
+      "native-select": { "aliases": ["select"] },
+      "progress": { "aliases": ["progress-bar"] }
+    },
+    "messages": [
+      "src/i18n/en.ts",
+      "src/i18n/fr.ts"
+    ],
+    "examples": [
+      "src/pages/ComponentsPage.tsx",
+      "src/pages/gallery/*.tsx"
+    ]
+  }
+}

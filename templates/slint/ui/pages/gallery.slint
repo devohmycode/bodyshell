@@ -1,0 +1,669 @@
+// The component gallery (module `gallery`): every base component of ui/components.slint, live. Handy while
+// building; leave it out of what you ship (see the README).
+
+import { Theme } from "../theme.slint";
+import { PageView, SectionTitle, Card, Panel, Button, ButtonKind, CheckBox, Switch, RadioGroup, Slider, ProgressBar, TextField, ListBox, Dialog, ConfirmDialog, TextArea, Select, DropdownMenu, MenuEntry, Spinner, Severity, Alert, ToastState, Badge, BadgeKind, EmptyState, Separator, Collapsible, Tabs, StandardTableView } from "../components.slint";
+
+// What the gallery shows and changes; nothing here is kept between runs.
+export global GalleryState {
+    in-out property <int> clicks;
+    in-out property <bool> dialog-open;
+    // 0: the dialog was not answered yet; 1: confirmed; 2: cancelled
+    in-out property <int> dialog-answer;
+    in-out property <bool> confirm-open;
+    // 0: not answered yet; 1: deleted; 2: kept
+    in-out property <int> confirm-answer;
+    // The table's rows sorted by one column, ascending or not: Rust sorts them (src/app.rs), numbers as numbers.
+    pure callback sort-rows(rows: [[StandardListViewItem]], column: int, ascending: bool) -> [[StandardListViewItem]];
+}
+
+// The gallery's dialog. ui/app.slint shows it over the whole window while `GalleryState.dialog-open` holds.
+// @bodyshell-example dialog
+export component GalleryDialog inherits Dialog {
+    title: @tr("Publish the draft?");
+    message: @tr("Everyone with the link will be able to read it.");
+    primary-text: @tr("Publish");
+    secondary-text: @tr("Cancel");
+    accepted => {
+        GalleryState.dialog-answer = 1;
+        GalleryState.dialog-open = false;
+    }
+    cancelled => {
+        GalleryState.dialog-answer = 2;
+        GalleryState.dialog-open = false;
+    }
+}
+// @bodyshell-example-end
+
+// The question before an action that cannot be undone, shown while `GalleryState.confirm-open` holds.
+// @bodyshell-example confirm-dialog
+export component GalleryConfirm inherits ConfirmDialog {
+    title: @tr("Delete the report?");
+    message: @tr("The file goes for good: it cannot be brought back.");
+    primary-text: @tr("Delete");
+    secondary-text: @tr("Keep it");
+    accepted => {
+        GalleryState.confirm-answer = 1;
+        GalleryState.confirm-open = false;
+    }
+    cancelled => {
+        GalleryState.confirm-answer = 2;
+        GalleryState.confirm-open = false;
+    }
+}
+// @bodyshell-example-end
+
+export component GalleryPage inherits PageView {
+    title: @tr("Components");
+
+    property <string> name;
+    property <string> message;
+    property <float> volume: 40;
+    property <[string]> folders: [@tr("Inbox"), @tr("Drafts"), @tr("Sent"), @tr("Archive"), @tr("Junk"), @tr("Deleted")];
+    property <int> folder: -1;
+    property <int> opened: -1;
+    property <[string]> labels: [@tr("Work"), @tr("Family"), @tr("Travel"), @tr("Receipts"), @tr("Ideas"), @tr("Later")];
+    property <[bool]> picked: [false, false, false, false, false, false];
+    property <bool> daily: true;
+    property <bool> weekly;
+    // the box over the two reports: ticked when both are, mixed when one is
+    function tally() {
+        reports.checked = root.daily && root.weekly;
+        reports.mixed = root.daily != root.weekly;
+    }
+    property <[string]> countries: [@tr("Belgium"), @tr("Canada"), @tr("France"), @tr("Germany"), @tr("Italy"), @tr("Japan"), @tr("Spain"), @tr("Switzerland")];
+    property <int> country: -1;
+    property <bool> loading: true;
+    property <bool> wrap: true;
+    property <string> chosen;
+    property <int> acted: ToastState.acted;
+    property <bool> undone;
+    changed acted => {
+        root.undone = true;
+    }
+    property <[[StandardListViewItem]]> planets: [
+        [{ text: @tr("Mercury") }, { text: "4879" }, { text: "58" }],
+        [{ text: @tr("Venus") }, { text: "12104" }, { text: "108" }],
+        [{ text: @tr("Earth") }, { text: "12756" }, { text: "150" }],
+        [{ text: @tr("Mars") }, { text: "6792" }, { text: "228" }],
+        [{ text: @tr("Jupiter") }, { text: "142984" }, { text: "779" }],
+        [{ text: @tr("Saturn") }, { text: "120536" }, { text: "1432" }],
+        [{ text: @tr("Uranus") }, { text: "51118" }, { text: "2867" }],
+        [{ text: @tr("Neptune") }, { text: "49528" }, { text: "4515" }],
+    ];
+    property <int> sort-column: -1;
+    property <bool> sort-ascending: true;
+    // when a dialog closes, the focus goes back to the button that opened it
+    property <bool> dialog-open: GalleryState.dialog-open;
+    changed dialog-open => {
+        if (!root.dialog-open) {
+            open-dialog.focus();
+        }
+    }
+    property <bool> confirm-open: GalleryState.confirm-open;
+    changed confirm-open => {
+        if (!root.confirm-open) {
+            open-confirm.focus();
+        }
+    }
+
+    Text {
+        text: @tr("Every component here is live. Tab moves from one to the next; Space or Enter presses a button or ticks a box; the arrows change a choice, the slider and the selected row; Escape closes the dialog.");
+        color: Theme.c.text-secondary;
+        wrap: word-wrap;
+    }
+
+    SectionTitle {
+        text: @tr("Buttons");
+    }
+    Panel {
+        // @bodyshell-example button
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                text: @tr("Standard");
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Button {
+                text: @tr("Accent");
+                kind: ButtonKind.accent;
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Button {
+                text: @tr("Subtle");
+                kind: ButtonKind.subtle;
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Button {
+                text: @tr("Danger");
+                kind: ButtonKind.danger;
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Button {
+                text: @tr("Disabled");
+                enabled: false;
+            }
+            Button {
+                text: @tr("New folder");
+                icon: @image-url("../icons/add.svg");
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+        }
+        Text {
+            text: @tr("Pressed {n} time" | "Pressed {n} times" % GalleryState.clicks);
+            color: Theme.c.text-secondary;
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example tooltip
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                icon: @image-url("../icons/add.svg");
+                label: @tr("Add");
+                tooltip: @tr("Add a folder");
+                kind: ButtonKind.subtle;
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Button {
+                icon: @image-url("../icons/close.svg");
+                label: @tr("Remove");
+                tooltip: @tr("Remove the selected folder");
+                kind: ButtonKind.subtle;
+                clicked => {
+                    GalleryState.clicks += 1;
+                }
+            }
+            Text {
+                text: @tr("Point at an icon or reach it with Tab: its tooltip shows after a moment; Escape hides it.");
+                color: Theme.c.text-secondary;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Text field");
+    }
+    Panel {
+        // @bodyshell-example text-field
+        TextField {
+            label: @tr("Your name");
+            placeholder: @tr("First and last name");
+            hint: @tr("As the others will see it.");
+            // a name without a single letter
+            error: root.name != "" && root.name.to-lowercase() == root.name.to-uppercase() ? @tr("A name is written with letters.") : "";
+            text <=> root.name;
+        }
+        Text {
+            text: root.name == "" ? @tr("Type your name above.") : @tr("Hello, {}!", root.name);
+            color: Theme.c.text-secondary;
+        }
+        TextField {
+            label: @tr("Plan");
+            text: @tr("Personal");
+            hint: @tr("Set by the account's owner.");
+            enabled: false;
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example textarea
+        TextArea {
+            label: @tr("Message");
+            placeholder: @tr("A few words for the team");
+            hint: @tr("It grows with the text, then scrolls. At most 200 characters.");
+            error: root.message.character-count > 200 ? @tr("At most 200 characters: {} too many.", root.message.character-count - 200) : "";
+            text <=> root.message;
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Choices");
+    }
+    Panel {
+        // @bodyshell-example checkbox
+        CheckBox {
+            text: @tr("Send me the news");
+        }
+        CheckBox {
+            text: @tr("An option that cannot change");
+            checked: true;
+            enabled: false;
+        }
+        reports := CheckBox {
+            text: @tr("Every report");
+            mixed: true;
+            toggled(on) => {
+                root.daily = on;
+                root.weekly = on;
+            }
+        }
+        VerticalLayout {
+            padding-left: 28px;
+            CheckBox {
+                text: @tr("Daily report");
+                checked <=> root.daily;
+                toggled => {
+                    root.tally();
+                }
+            }
+            CheckBox {
+                text: @tr("Weekly report");
+                checked <=> root.weekly;
+                toggled => {
+                    root.tally();
+                }
+            }
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example radio-group
+        RadioGroup {
+            label: @tr("Size");
+            options: [@tr("Small"), @tr("Medium"), @tr("Large")];
+            current-index: 1;
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example select
+        HorizontalLayout {
+            spacing: 12px;
+            Select {
+                label: @tr("Country");
+                placeholder: @tr("Choose a country");
+                options: root.countries;
+                current-index <=> root.country;
+                max-width: 280px;
+            }
+            Text {
+                text: root.country < 0 ? @tr("Open the list with a click, Enter or Alt+Down, or type the first letters.") : @tr("Chosen: {}", root.countries[root.country]);
+                color: Theme.c.text-secondary;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        // @bodyshell-example-end
+    }
+    // @bodyshell-example card
+    Card {
+        title: @tr("Notifications");
+        description: @tr("A setting card: its control sits on the right.");
+        // @bodyshell-example switch
+        Switch {
+            label: @tr("Notifications");
+            checked: true;
+        }
+        // @bodyshell-example-end
+    }
+    // @bodyshell-example-end
+
+    SectionTitle {
+        text: @tr("Slider and progress");
+    }
+    Panel {
+        // @bodyshell-example slider
+        HorizontalLayout {
+            spacing: 16px;
+            Slider {
+                label: @tr("Volume");
+                value <=> root.volume;
+            }
+            Text {
+                text: Math.round(root.volume);
+                width: 32px;
+                color: Theme.c.text;
+                vertical-alignment: center;
+                horizontal-alignment: right;
+            }
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example progress-bar
+        ProgressBar {
+            label: @tr("Progress");
+            progress: root.volume / 100;
+        }
+        // a task whose total is unknown, which ends with the spinner's below
+        ProgressBar {
+            label: @tr("Copying the files");
+            indeterminate: root.loading;
+            progress: 1;
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example spinner
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            Spinner {
+                running: root.loading;
+                text: @tr("Loading the messages…");
+            }
+            Button {
+                text: root.loading ? @tr("Stop") : @tr("Start again");
+                clicked => {
+                    root.loading = !root.loading;
+                }
+            }
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Tabs");
+    }
+    // @bodyshell-example tabs
+    tabs := Tabs {
+        label: @tr("Document settings");
+        titles: [@tr("General"), @tr("Sharing"), @tr("Advanced")];
+        if tabs.current-index == 0: Panel {
+            Text {
+                text: @tr("The left and right arrows move between the tabs; Enter or Space opens the one under the focus.");
+                color: Theme.c.text;
+                wrap: word-wrap;
+            }
+        }
+        if tabs.current-index == 1: Panel {
+            Text {
+                text: @tr("Only you can see this document.");
+                color: Theme.c.text;
+                wrap: word-wrap;
+            }
+        }
+        if tabs.current-index == 2: Panel {
+            Text {
+                text: @tr("Nothing to change here yet.");
+                color: Theme.c.text;
+                wrap: word-wrap;
+            }
+        }
+    }
+    // @bodyshell-example-end
+
+    SectionTitle {
+        text: @tr("List");
+    }
+    Panel {
+        // @bodyshell-example list
+        ListBox {
+            label: @tr("Folders");
+            items: root.folders;
+            visible-rows: 4;
+            current-index <=> root.folder;
+            activated(index) => {
+                root.opened = index;
+            }
+        }
+        Text {
+            text: root.opened < 0 ? @tr("Double-click a folder, or press Enter, to open it.") : @tr("Opened: {}", root.folders[root.opened]);
+            color: Theme.c.text-secondary;
+            wrap: word-wrap;
+        }
+        // several rows at once
+        ListBox {
+            label: @tr("Labels");
+            items: root.labels;
+            multiple: true;
+            selected <=> root.picked;
+            visible-rows: 6;
+        }
+        Text {
+            text: @tr("In the labels, Ctrl+click or Space adds a label or takes it out, Shift+click or Shift with the arrows selects a span, Ctrl+A selects them all. In both lists, the first letters of an item jump to it.");
+            color: Theme.c.text-secondary;
+            wrap: word-wrap;
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Table");
+    }
+    Panel {
+        // @bodyshell-example table
+        StandardTableView {
+            height: 220px;
+            columns: [{ title: @tr("Planet") }, { title: @tr("Diameter (km)") }, { title: @tr("Distance from the Sun (million km)") }];
+            rows: root.sort-column < 0 ? root.planets : GalleryState.sort-rows(root.planets, root.sort-column, root.sort-ascending);
+            sort-ascending(column) => {
+                root.sort-column = column;
+                root.sort-ascending = true;
+            }
+            sort-descending(column) => {
+                root.sort-column = column;
+                root.sort-ascending = false;
+            }
+        }
+        Text {
+            text: @tr("A click on a header sorts by its column; the arrows move the selected row.");
+            color: Theme.c.text-secondary;
+            wrap: word-wrap;
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Dialogs and menu");
+    }
+    Panel {
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            // @bodyshell-example dialog
+            open-dialog := Button {
+                text: @tr("Open the dialog");
+                clicked => {
+                    GalleryState.dialog-open = true;
+                }
+            }
+            // @bodyshell-example-end
+            Text {
+                text: GalleryState.dialog-answer == 1 ? @tr("The draft was published.") : GalleryState.dialog-answer == 2 ? @tr("The draft stays private.") : "";
+                color: Theme.c.text-secondary;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            // @bodyshell-example confirm-dialog
+            open-confirm := Button {
+                text: @tr("Delete the report…");
+                kind: ButtonKind.danger;
+                clicked => {
+                    GalleryState.confirm-open = true;
+                }
+            }
+            // @bodyshell-example-end
+            Text {
+                text: GalleryState.confirm-answer == 1 ? @tr("The report was deleted.") : GalleryState.confirm-answer == 2 ? @tr("The report was kept.") : "";
+                color: Theme.c.text-secondary;
+                vertical-alignment: center;
+            }
+        }
+        // @bodyshell-example dropdown-menu
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            DropdownMenu {
+                text: @tr("File");
+                entries: [
+                    { text: @tr("New"), shortcut: @tr("Ctrl+N") },
+                    { text: @tr("Open…"), shortcut: @tr("Ctrl+O") },
+                    { separator: true },
+                    { text: @tr("Word wrap"), checkable: true, checked: root.wrap },
+                    { separator: true },
+                    { text: @tr("Print…"), shortcut: @tr("Ctrl+P"), disabled: true },
+                ];
+                activated(index) => {
+                    if (index == 3) {
+                        root.wrap = !root.wrap;
+                    }
+                    root.chosen = index == 0 ? @tr("New") : index == 1 ? @tr("Open…") : @tr("Word wrap");
+                }
+            }
+            Text {
+                text: root.chosen == "" ? @tr("Open the menu with a click, Enter or Down.") : @tr("Chosen: {}", root.chosen);
+                color: Theme.c.text-secondary;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Messages");
+    }
+    Panel {
+        // @bodyshell-example toast
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Button {
+                text: @tr("Information");
+                clicked => {
+                    ToastState.show(Severity.info, @tr("Sync is on"), @tr("Your files are kept up to date."), "");
+                }
+            }
+            Button {
+                text: @tr("Success");
+                clicked => {
+                    root.undone = false;
+                    ToastState.show(Severity.success, @tr("Message archived"), "", @tr("Undo"));
+                }
+            }
+            Button {
+                text: @tr("Warning");
+                clicked => {
+                    ToastState.show(Severity.warning, @tr("Low disk space"), @tr("Less than 1 GB is left."), "");
+                }
+            }
+            Button {
+                text: @tr("Error");
+                clicked => {
+                    ToastState.show(Severity.error, @tr("Upload failed"), @tr("The connection was lost."), "");
+                }
+            }
+        }
+        Text {
+            text: root.undone ? @tr("The message is back in the inbox.") : @tr("A toast goes away after five seconds; it stays while the pointer is over it.");
+            color: Theme.c.text-secondary;
+            wrap: word-wrap;
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example alert
+        Alert {
+            severity: Severity.info;
+            title: @tr("A new version is ready");
+            text: @tr("It installs at the next start.");
+            action-text: @tr("Restart now");
+        }
+        Alert {
+            severity: Severity.success;
+            title: @tr("Saved");
+            text: @tr("Your changes are on the server.");
+        }
+        Alert {
+            severity: Severity.warning;
+            title: @tr("Battery low");
+            text: @tr("Plug in the computer to keep working.");
+        }
+        Alert {
+            severity: Severity.error;
+            title: @tr("No connection");
+            text: @tr("Check the network, then try again.");
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example badge
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            Badge {
+                text: @tr("Draft");
+            }
+            Badge {
+                text: "3";
+                kind: BadgeKind.accent;
+            }
+            Badge {
+                text: @tr("Done");
+                kind: BadgeKind.success;
+            }
+            Badge {
+                text: @tr("Pending");
+                kind: BadgeKind.warning;
+            }
+            Badge {
+                text: @tr("Failed");
+                kind: BadgeKind.danger;
+            }
+        }
+        // @bodyshell-example-end
+    }
+
+    SectionTitle {
+        text: @tr("Arranging");
+    }
+    Panel {
+        // @bodyshell-example empty-state
+        EmptyState {
+            icon: @image-url("../icons/inbox.svg");
+            title: @tr("No messages yet");
+            text: @tr("The messages you receive show up here.");
+            action-text: @tr("Refresh");
+        }
+        // @bodyshell-example-end
+        // @bodyshell-example separator
+        Separator { }
+        HorizontalLayout {
+            spacing: 12px;
+            alignment: start;
+            height: 20px;
+            Text {
+                text: @tr("Edit");
+                color: Theme.c.text;
+                vertical-alignment: center;
+            }
+            Separator {
+                orientation: Orientation.vertical;
+            }
+            Text {
+                text: @tr("View");
+                color: Theme.c.text;
+                vertical-alignment: center;
+            }
+            Separator {
+                orientation: Orientation.vertical;
+            }
+            Text {
+                text: @tr("Help");
+                color: Theme.c.text;
+                vertical-alignment: center;
+            }
+        }
+        // @bodyshell-example-end
+    }
+    // @bodyshell-example collapsible
+    Collapsible {
+        title: @tr("Advanced options");
+        description: @tr("A click, Enter or Space shows or hides them.");
+        CheckBox {
+            text: @tr("Keep a copy on this computer");
+        }
+        CheckBox {
+            text: @tr("Send anonymous usage data");
+        }
+    }
+    // @bodyshell-example-end
+}

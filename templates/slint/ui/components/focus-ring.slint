@@ -1,0 +1,11 @@
+import { Theme } from "../theme.slint";
+
+// The outline drawn around a control that has the keyboard focus. Give it the control's geometry, 3px larger on
+// each side, and show it only when the focus came from the keyboard (a click does not draw it).
+export component FocusRing inherits Rectangle {
+    in property <bool> shown;
+    in property <length> radius: Theme.radius-sm;
+    border-radius: root.radius + 3px;
+    border-width: root.shown ? 2px : 0px;
+    border-color: Theme.c.text;
+}

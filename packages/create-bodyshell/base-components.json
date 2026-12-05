@@ -1,0 +1,31 @@
+{
+  "$schema": "./schema/base-components.schema.json",
+  "description": "The base components every windowed template offers, under these names (docs/gui-components.md). check wants each declared, by its name or an alias, and shown in the gallery (item L8 of docs/template-checklist.md).",
+  "missing": "error",
+  "components": [
+    { "name": "button", "group": "Acting and typing" },
+    { "name": "text-field", "group": "Acting and typing" },
+    { "name": "textarea", "group": "Acting and typing" },
+    { "name": "checkbox", "group": "Choosing" },
+    { "name": "switch", "group": "Choosing" },
+    { "name": "radio-group", "group": "Choosing" },
+    { "name": "select", "group": "Choosing" },
+    { "name": "slider", "group": "Choosing" },
+    { "name": "tabs", "group": "Choosing" },
+    { "name": "list", "group": "Choosing" },
+    { "name": "table", "group": "Choosing" },
+    { "name": "dialog", "group": "On top of the page" },
+    { "name": "confirm-dialog", "group": "On top of the page" },
+    { "name": "dropdown-menu", "group": "On top of the page" },
+    { "name": "tooltip", "group": "On top of the page" },
+    { "name": "progress-bar", "group": "Telling what happens" },
+    { "name": "spinner", "group": "Telling what happens" },
+    { "name": "toast", "group": "Telling what happens" },
+    { "name": "alert", "group": "Telling what happens" },
+    { "name": "badge", "group": "Telling what happens" },
+    { "name": "empty-state", "group": "Telling what happens" },
+    { "name": "card", "group": "Arranging" },
+    { "name": "separator", "group": "Arranging" },
+    { "name": "collapsible", "group": "Arranging" }
+  ]
+}

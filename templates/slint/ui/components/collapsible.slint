@@ -1,0 +1,141 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// A header that shows or hides what is under it, as Windows' expander: a click on the header, Enter or Space
+// opens and closes it, and screen readers hear whether it is open. The content goes in as children.
+export component Collapsible {
+    in property <string> title;
+    in property <string> description;
+    in-out property <bool> open;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    property <bool> keyboard-focus;
+    function toggle() {
+        if (!root.enabled) {
+            return;
+        }
+        root.open = !root.open;
+        root.toggled(root.open);
+    }
+
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    forward-focus: fs;
+
+    VerticalLayout {
+        header := Rectangle {
+            min-height: Math.max(52px, row.min-height);
+            background: !root.enabled ? Theme.c.tile-bg : ta.pressed ? Theme.c.control-bg : ta.has-hover ? Theme.c.tile-hover : Theme.c.tile-bg;
+            border-top-left-radius: Theme.radius;
+            border-top-right-radius: Theme.radius;
+            border-bottom-left-radius: root.open ? 0px : Theme.radius;
+            border-bottom-right-radius: root.open ? 0px : Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+            accessible-role: button;
+            accessible-label: root.title;
+            accessible-description: root.description;
+            accessible-enabled: root.enabled;
+            accessible-expandable: true;
+            accessible-expanded: root.open;
+            accessible-action-default => {
+                root.toggle();
+            }
+            accessible-action-expand => {
+                root.toggle();
+            }
+
+            row := HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                spacing: 16px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 2px;
+                    horizontal-stretch: 1;
+                    Text {
+                        text: root.title;
+                        color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+                        wrap: word-wrap;
+                        accessible-role: none;
+                    }
+                    if root.description != "": Text {
+                        text: root.description;
+                        color: Theme.c.text-secondary;
+                        font-size: Theme.caption;
+                        wrap: word-wrap;
+                        accessible-role: none;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        source: @image-url("../icons/chevron-down.svg");
+                        colorize: root.enabled ? Theme.c.text-secondary : Theme.c.text-tertiary;
+                        width: 12px;
+                        height: 12px;
+                        transform-rotation: root.open ? 180deg : 0deg;
+                        animate transform-rotation { duration: Theme.slow; }
+                        accessible-role: none;
+                    }
+                }
+            }
+
+            fs := FocusScope {
+                enabled: root.enabled;
+                focus-gained(reason) => {
+                    root.keyboard-focus = reason != FocusReason.pointer-click;
+                }
+                key-pressed(event) => {
+                    if (event.text == Key.Space || event.text == Key.Return) {
+                        root.keyboard-focus = true;
+                        root.toggle();
+                        return accept;
+                    }
+                    return reject;
+                }
+                ta := TouchArea {
+                    enabled: root.enabled;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                            fs.focus();
+                            root.keyboard-focus = false;
+                        }
+                    }
+                    clicked => {
+                        root.toggle();
+                    }
+                }
+            }
+
+            FocusRing {
+                x: -3px;
+                y: -3px;
+                width: parent.width + 6px;
+                height: parent.height + 6px;
+                radius: Theme.radius;
+                shown: fs.has-focus && root.keyboard-focus;
+            }
+        }
+
+        // the content: under the header, shown only while open
+        Rectangle {
+            visible: root.open;
+            height: root.open ? body.preferred-height : 0px;
+            background: Theme.c.tile-bg;
+            border-bottom-left-radius: Theme.radius;
+            border-bottom-right-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+            clip: true;
+            body := VerticalLayout {
+                padding: 16px;
+                spacing: 8px;
+                @children
+            }
+        }
+    }
+}

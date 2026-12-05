@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team budget</title>
+<style>
+  /* The cells live in the JSON block below; runtime/sheet.js turns the element data-sheet="budget" into the sheet.
+     Each change made in the sheet comes back into the block (Ctrl+S keeps it as a version). */
+  :root { color-scheme: light dark; --bg: #f5f5f8; --panel: #ffffff; --ink: #1c1b22; --muted: #6c6a78; --line: #e6e5ec; --accent: #2f9e6b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #131317; --panel: #1c1c22; --ink: #ecebf2; --muted: #9d9aab; --line: #2b2a33; --accent: #4cc38a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 32px 28px 56px; display: grid; gap: 16px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Team budget</h1>
+    <p>First quarter of 2027, in dollars. Type in a cell to fill it, double-click to edit it.</p>
+  </header>
+
+  <div data-sheet="budget"></div>
+
+  <footer>Demonstration figures, made up. The totals come from SUM and AVERAGE; the gap says whether the quarter stays within the budget.</footer>
+</div>
+
+<script type="application/json" id="budget">
+{
+  "cells": [
+    ["Item", "January", "February", "March", "Q1 total", "Average"],
+    ["Salaries", 18400, 18400, 19200, "=SUM(B2:D2)", "=AVERAGE(B2:D2)"],
+    ["Rent", 2600, 2600, 2600, "=SUM(B3:D3)", "=AVERAGE(B3:D3)"],
+    ["Software", 840, 860, 910, "=SUM(B4:D4)", "=AVERAGE(B4:D4)"],
+    ["Hardware", 1200, 0, 450, "=SUM(B5:D5)", "=AVERAGE(B5:D5)"],
+    ["Travel", 380, 720, 540, "=SUM(B6:D6)", "=AVERAGE(B6:D6)"],
+    ["Training", 0, 1500, 0, "=SUM(B7:D7)", "=AVERAGE(B7:D7)"],
+    ["Total", "=SUM(B2:B7)", "=SUM(C2:C7)", "=SUM(D2:D7)", "=SUM(E2:E7)", "=AVERAGE(B8:D8)"],
+    ["", "", "", "", "", ""],
+    ["Planned budget", "", "", "", 75000, ""],
+    ["Gap", "", "", "", "=E10-E8", "=IF(E11>=0,\"Within budget\",\"Over budget\")"]
+  ],
+  "widths": {"A": 180, "F": 150}
+}
+</script>
+<script src="runtime/sheet.js"></script>
+</body>
+</html>

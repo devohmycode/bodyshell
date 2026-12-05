@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home screen mock-up</title>
+<style>
+  /* An .artboard is a screen of the mock-up, drawn at its size (data-width × data-height) and framed, scaled and
+     zoomed by runtime/design.js. Its "Phone" size adds the class .phone: the CSS below lays the screen out again. */
+  .artboard { --bg: #f6f5fb; --panel: #ffffff; --ink: #1d1b26; --muted: #6e6a80; --line: #e8e5f0; --accent: #7a55c4; --accent-soft: #efe9fb;
+    background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; display: grid; grid-template-columns: 232px 1fr; }
+  .artboard * { box-sizing: border-box; }
+  .side { background: var(--panel); border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin: 0 8px 24px; }
+  .brand i { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #7a55c4, #ff8a5b); }
+  .nav { padding: 8px 10px; border-radius: 8px; color: var(--muted); }
+  .nav.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .main { padding: 28px 36px; display: flex; flex-direction: column; gap: 24px; overflow: hidden; }
+  .top { display: flex; align-items: center; gap: 16px; }
+  .top h1 { font-size: 24px; margin: 0; flex: 1; }
+  .search { width: 280px; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); padding: 8px 12px; }
+  .button { height: 38px; padding: 8px 16px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card small { color: var(--muted); }
+  .card b { display: block; font-size: 26px; margin-top: 6px; }
+  .card em { font-style: normal; color: #2f9e5b; font-size: 12px; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }
+  .bars { flex: 1; display: flex; align-items: flex-end; gap: 14px; padding-top: 18px; }
+  .bars span { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #a98bf0, #7a55c4); }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .item { display: flex; align-items: center; gap: 12px; }
+  .item i { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); }
+  .item div { flex: 1; } .item small { display: block; color: var(--muted); }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e7f6ec; color: #2f9e5b; }
+  .demo { color: var(--muted); font-size: 12px; }
+  /* the phone: the side bar goes, the cards stack */
+  .artboard.phone { grid-template-columns: 1fr; }
+  .phone .side { display: none; }
+  .phone .main { padding: 20px 18px; gap: 16px; }
+  .phone .top { flex-wrap: wrap; } .phone .search { width: 100%; order: 3; }
+  .phone .cards { grid-template-columns: 1fr 1fr; }
+  .phone .row { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+
+<div class="artboard" data-name="Home" data-width="1440" data-height="900" data-phone-width="390" data-phone-height="844">
+  <aside class="side">
+    <div class="brand"><i></i>Shop</div>
+    <div class="nav on">Home</div>
+    <div class="nav">Orders</div>
+    <div class="nav">Products</div>
+    <div class="nav">Customers</div>
+    <div class="nav">Settings</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1>Hello, Camille</h1>
+      <div class="search">Search for an order…</div>
+      <div class="button">New product</div>
+    </div>
+    <div class="cards">
+      <div class="card"><small>Today's sales</small><b>€4,280</b><em>▲ 8%</em></div>
+      <div class="card"><small>Orders</small><b>36</b><em>▲ 3</em></div>
+      <div class="card"><small>Average basket</small><b>€118</b><em>▲ 2%</em></div>
+      <div class="card"><small>Visitors</small><b>1,912</b><em>▲ 11%</em></div>
+    </div>
+    <div class="row">
+      <div class="chart"><strong>This week's sales</strong>
+        <div class="bars"><span style="height:42%"></span><span style="height:58%"></span><span style="height:51%"></span><span style="height:74%"></span><span style="height:66%"></span><span style="height:88%"></span><span style="height:63%"></span></div>
+      </div>
+      <div class="list"><strong>Latest orders</strong>
+        <div class="item"><i></i><div>Arc lamp<small>4 min ago</small></div><span class="tag">Paid</span></div>
+        <div class="item"><i></i><div>Pebble vase<small>12 min ago</small></div><span class="tag">Paid</span></div>
+        <div class="item"><i></i><div>Wool throw<small>30 min ago</small></div><span class="tag">Paid</span></div>
+        <div class="demo">Demonstration mock-up: the names and figures are made up.</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="runtime/design.js"></script>
+</body>
+</html>

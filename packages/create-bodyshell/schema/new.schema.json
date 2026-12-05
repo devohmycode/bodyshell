@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/new.schema.json",
+  "title": "create-bodyshell new page|component <name> --json",
+  "description": "The page or component just written in a React or Vue project.",
+  "type": "object",
+  "required": ["ok", "kind", "files", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "kind": { "enum": ["page", "component"] },
+    "files": { "type": "array", "items": { "type": "string" }, "description": "Files written or changed, relative to the project; a new one ends with \" (new)\"." },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "What is left to do, such as a French text to translate." }
+  }
+}

@@ -1,0 +1,52 @@
+<!-- Alert: a message inside the page, info, success, warning or error (Kind), each with its icon and tint, holding a
+     title, a text and optional actions (Actions, buttons on the right). Avalonia has no inline message of its own. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Bodyshell.Controls"
+             x:Class="Bodyshell.Controls.Alert"
+             x:Name="Root">
+  <UserControl.Styles>
+    <Style Selector="c|Alert Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+    </Style>
+    <Style Selector="c|Alert PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Info}" />
+    </Style>
+    <Style Selector="c|Alert:success Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource SuccessFaintBrush}" />
+    </Style>
+    <Style Selector="c|Alert:success PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Success}" />
+    </Style>
+    <Style Selector="c|Alert:warning Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource WarningFaintBrush}" />
+    </Style>
+    <Style Selector="c|Alert:warning PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Warning}" />
+    </Style>
+    <Style Selector="c|Alert:error Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource DangerFaintBrush}" />
+    </Style>
+    <Style Selector="c|Alert:error PathIcon#KindIcon">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="Data" Value="{StaticResource Icon.Error}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border x:Name="Frame" CornerRadius="{DynamicResource SoftRadiusSmall}" Padding="14,12"
+          BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <PathIcon x:Name="KindIcon" Width="18" Height="18" Margin="0,1,12,0" VerticalAlignment="Top" />
+      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding #Root.Title}"
+                   IsVisible="{Binding #Root.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <TextBlock TextWrapping="Wrap" Text="{Binding #Root.Text}"
+                   IsVisible="{Binding #Root.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+      <ContentPresenter Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Content="{Binding #Root.Actions}" />
+    </Grid>
+  </Border>
+</UserControl>

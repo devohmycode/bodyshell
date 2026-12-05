@@ -1,0 +1,213 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "textual",
+  "title": "Textual (Python)",
+  "description": "A terminal app in Python on Textual, styled with TCSS: header, foldable navigation pane, status bar with the keys, light and dark themes with 256- and 16-colour fallbacks, NO_COLOR and ASCII symbols, settings kept in settings.toml, English and French; an optional Agent page to talk with an AI agent.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Python", "TCSS"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "A terminal app in Python on Textual, styled with TCSS, set up with uv.",
+      "Colour fallbacks down to NO_COLOR, ASCII symbols, settings kept in settings.toml; tested with Textual's Pilot.",
+      "An Agent page in the terminal: streaming answers, reasoning, plan, tool calls with approvals, diffs, played by a demo until a real agent replaces it."
+    ],
+    "cons": [
+      "A terminal interface: text in the terminal's cells, no window of its own. It needs Python 3.12 or newer to run.",
+      "Its CI job is written but has not run yet; components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "uv (0.13 or newer), which brings Python 3.12 or newer when the machine has none"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Header, foldable navigation pane, status bar, Home, Appearance and About pages, help dialog, the base components, the palette's themes and fallbacks, settings, English and French.",
+      "required": true
+    },
+    "agents": {
+      "title": "AI agent page",
+      "description": "The Agent page: conversation, streaming text, reasoning, plan, tool calls, approvals, diffs, code blocks, composer and status line, the events that drive them and a demo agent played on a clock (no model, no network), with their tests.",
+      "files": [
+        "src/bodyshell/agents/**",
+        "src/bodyshell/pages/agent.py",
+        "tests/test_agent_*.py"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the nine base components live, and its tests. Handy while building; remove it before shipping.",
+      "files": [
+        "src/bodyshell/pages/components.py",
+        "tests/test_gallery.py"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and the Agent page: a conversation with an AI agent, with streaming answers, reasoning, a plan, tool calls and their approvals, diffs and code, played by a demo agent.",
+      "modules": [
+        "core",
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, the Agent page and the gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "@bodyshell",
+        "replace": "@bodyshell"
+      },
+      {
+        "find": "APP_MARK = \"B\"",
+        "replace": "APP_MARK = \"{initial}\""
+      },
+      {
+        "find": "module-name = \"bodyshell\"",
+        "replace": "module-name = \"{snake}\""
+      },
+      {
+        "find": "src/bodyshell",
+        "replace": "src/{snake}"
+      },
+      {
+        "find": "from bodyshell",
+        "replace": "from {snake}"
+      },
+      {
+        "find": "import bodyshell",
+        "replace": "import {snake}"
+      },
+      {
+        "find": "-m bodyshell",
+        "replace": "-m {snake}"
+      },
+      {
+        "find": "bodyshell.",
+        "replace": "{snake}."
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "pyproject.toml",
+      "uv.lock",
+      "src/**",
+      "tests/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "src/bodyshell",
+        "to": "src/{snake}"
+      }
+    ]
+  },
+  "install": {
+    "command": "uv sync"
+  },
+  "next": [
+    "uv run {slug}"
+  ],
+  "verify": [
+    "uv run pytest"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "src/bodyshell/palette/light.json",
+      "dark": "src/bodyshell/palette/dark.json"
+    },
+    "root": "colors",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, the selected row of an inactive list",
+      "text": "Text",
+      "text-muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "surface"],
+      ["text-muted", "background"],
+      ["text-muted", "surface"],
+      ["accent", "background"],
+      ["accent", "surface"],
+      ["success", "background"],
+      ["warning", "background"],
+      ["danger", "background"],
+      ["background", "accent"]
+    ]
+  }
+}

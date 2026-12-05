@@ -1,0 +1,192 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "ftxui",
+  "title": "FTXUI (C++, terminal)",
+  "description": "A terminal app in C++20 on FTXUI, built with CMake: header, foldable navigation pane, status bar with the keys, light and dark themes with 256-colour, 16-colour and NO_COLOR fallbacks, ASCII symbols, settings kept in settings.toml, English and French; an Agent page in the agent profile.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["C++"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "A terminal app in C++20 on FTXUI: one small executable; CMake fetches FTXUI by itself, with no package manager and no system library.",
+      "Colour fallbacks down to NO_COLOR; the interface is tested on FTXUI's screen in memory, run by CTest.",
+      "Warnings are errors in the app's own code, with MSVC, GCC and Clang."
+    ],
+    "cons": [
+      "Experimental until CI has run it: built and tested with MSVC on Windows 11 and with GCC 13 on Linux, not yet with Clang or on macOS.",
+      "A terminal interface: text in the terminal's cells, no window of its own. The first configure needs the network and builds FTXUI from source.",
+      "Components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "CMake 3.25 or newer",
+    "A C++20 compiler: Visual Studio 2022, GCC 13 or Clang 17, or newer",
+    "The network at the first configure, which downloads FTXUI and doctest"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Header, foldable navigation pane, status bar, help, Home, Appearance and About pages, the base components, the palette with its colour fallbacks, ASCII symbols, settings.toml, English and French.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the nine base components live (list, table, text field, checkbox, tabs, dialog, progress bar, spinner, notification). Handy while building; remove it before shipping.",
+      "files": [
+        "src/pages/components.cpp",
+        "tests/gallery_test.cpp"
+      ]
+    },
+    "agents": {
+      "title": "Agent page",
+      "description": "The Agent page, second in the pane: a conversation with an AI agent, with streaming text, reasoning, tool calls and their approvals, a plan, diffs and code blocks, and the composer with its status line (eleven components). The conversation is plain data that one pure function changes as events arrive; a demo plays a sample exchange from a script, which an app replaces with its own agent. No network code, no key.",
+      "files": [
+        "src/agent/**",
+        "src/pages/agent.hpp",
+        "src/pages/agent.cpp",
+        "tests/agent_components_test.cpp",
+        "tests/agent_events_test.cpp",
+        "tests/agent_page_test.cpp"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and the Agent page: conversation, streaming answers, reasoning, tool calls with approvals, plan, diffs and code, composer and status line, on a demo that plays a sample exchange.",
+      "modules": [
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module: the Agent page and the gallery.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "CMakeLists.txt",
+      "cmake/**",
+      "src/**",
+      "tests/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md",
+      ".gitignore"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "exclude": [
+    "build",
+    "out",
+    "cmake-build-*",
+    ".cache"
+  ],
+  "install": {
+    "command": "cmake -S . -B build"
+  },
+  "next": [
+    "cmake --build build --config Release --parallel 4",
+    "./build/{slug}"
+  ],
+  "verify": [
+    "cmake -S . -B build",
+    "cmake --build build --config Release --parallel 4",
+    "ctest --test-dir build -C Release --output-on-failure"
+  ],
+  "tokens": {
+    "format": "json",
+    "files": {
+      "light": "src/theme/light.json",
+      "dark": "src/theme/dark.json"
+    },
+    "root": "colors",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text-muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, the selected row of an inactive list",
+      "text": "Text",
+      "text-muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      ["text", "background"],
+      ["text", "surface"],
+      ["text-muted", "background"],
+      ["text-muted", "surface"],
+      ["accent", "background"],
+      ["accent", "surface"],
+      ["success", "background"],
+      ["warning", "background"],
+      ["danger", "background"],
+      ["background", "accent"]
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+// App icon: id 1 is what the window and the taskbar show (src/platform.rs loads it).
+1 ICON "assets/bodyshell.ico"
+
+// The name Windows shows (Open with, Default apps, Task Manager). 0409 is English (US), 04B0 is Unicode.
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Bodyshell"
+      VALUE "ProductName", "Bodyshell"
+      VALUE "FileVersion", "0.1.0"
+      VALUE "ProductVersion", "0.1.0"
+      VALUE "OriginalFilename", "bodyshell.exe"
+      VALUE "InternalName", "bodyshell"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END

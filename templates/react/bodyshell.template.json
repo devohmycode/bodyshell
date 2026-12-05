@@ -1,0 +1,503 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "react",
+  "title": "React 19 + Vite + Tailwind CSS 4 (+ Electron)",
+  "description": "A React app with the Decurion look: OKLCH tokens, 32 themes, a blurred veil, a resizable sidebar, settings in English and French, 90 components, an optional file browser and an optional Electron shell.",
+  "facets": {
+    "platforms": ["web", "windows", "macos", "linux"],
+    "languages": ["TypeScript"],
+    "rendering": ["browser"],
+    "desktopShell": "electron",
+    "maturity": "stable",
+    "pros": [
+      "A large set of components on Base UI and Tailwind CSS 4, the AI agent ones included, also installable in any shadcn project.",
+      "OKLCH themes, and an Electron shell with Windows 11's Mica and Acrylic materials."
+    ],
+    "cons": [
+      "Electron ships Chromium: large installers, more memory.",
+      "The window materials show only on Windows 11 22H2 or newer."
+    ]
+  },
+  "requirements": [
+    "Node.js 22.12 or newer"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and appearance",
+      "description": "Sidebar, home and settings pages, theme tokens and themes, veil, appearance and language settings, English and French translations, and the seven components they use.",
+      "required": true
+    },
+    "desktop": {
+      "title": "Electron desktop shell",
+      "description": "Opens the app in a window without a title bar, with the Mica and Acrylic materials of Windows 11 and an installer built by electron-builder.",
+      "files": [
+        "electron/main.ts",
+        "electron/preload.ts",
+        "electron/tsconfig.json",
+        "scripts/electron-dev.mjs",
+        "build/**",
+        "vite.electron.config.ts"
+      ],
+      "npm": [
+        "electron",
+        "electron-builder"
+      ],
+      "scripts": [
+        "electron:dev",
+        "electron:build",
+        "electron:start",
+        "electron:package"
+      ],
+      "packageFields": [
+        "main",
+        "build"
+      ]
+    },
+    "controls": {
+      "title": "General components",
+      "description": "Dialogs, sheets, fields, choices, menus, tabs, tables, lists, notices, the command palette and the rest of the general-purpose components (50).",
+      "files": [
+        "src/components/ui/accordion.tsx",
+        "src/components/ui/alert.tsx",
+        "src/components/ui/avatar.tsx",
+        "src/components/ui/breadcrumb.tsx",
+        "src/components/ui/calendar.tsx",
+        "src/components/ui/card.tsx",
+        "src/components/ui/checkbox.tsx",
+        "src/components/ui/collapsible.tsx",
+        "src/components/ui/combobox.tsx",
+        "src/components/ui/command-palette.tsx",
+        "src/components/ui/confirm-dialog.tsx",
+        "src/components/ui/context-menu.tsx",
+        "src/components/ui/data-table.tsx",
+        "src/components/ui/date-picker.tsx",
+        "src/components/ui/dialog.tsx",
+        "src/components/ui/dropzone.tsx",
+        "src/components/ui/empty-state.tsx",
+        "src/components/ui/form-field.tsx",
+        "src/components/ui/hover-card.tsx",
+        "src/components/ui/input.tsx",
+        "src/components/ui/kanban.tsx",
+        "src/components/ui/label.tsx",
+        "src/components/ui/list.tsx",
+        "src/components/ui/mini-calendar.tsx",
+        "src/components/ui/notification-center.tsx",
+        "src/components/ui/notification-list.tsx",
+        "src/components/ui/number-field.tsx",
+        "src/components/ui/pagination.tsx",
+        "src/components/ui/pin-input.tsx",
+        "src/components/ui/progress.tsx",
+        "src/components/ui/radio-group.tsx",
+        "src/components/ui/rating.tsx",
+        "src/components/ui/scroll-area.tsx",
+        "src/components/ui/segmented-control.tsx",
+        "src/components/ui/separator.tsx",
+        "src/components/ui/sheet.tsx",
+        "src/components/ui/skeleton.tsx",
+        "src/components/ui/slider.tsx",
+        "src/components/ui/sliding-marker.tsx",
+        "src/components/ui/sortable-list.tsx",
+        "src/components/ui/spinner.tsx",
+        "src/components/ui/stepper.tsx",
+        "src/components/ui/switch.tsx",
+        "src/components/ui/tabs.tsx",
+        "src/components/ui/tags-input.tsx",
+        "src/components/ui/textarea.tsx",
+        "src/components/ui/toast.tsx",
+        "src/components/ui/toggle-button.tsx",
+        "src/components/ui/tooltip.tsx",
+        "src/components/ui/upload-list.tsx",
+        "src/components/ui/lib/dates.ts",
+        "src/components/ui/lib/marker.ts",
+        "src/components/ui/lib/notifications.ts",
+        "src/components/ui/lib/sortable.ts",
+        "src/components/ui/lib/uploads.ts",
+        "src/components/ui/lib/use-uploads.ts"
+      ]
+    },
+    "agents": {
+      "title": "AI and agent components",
+      "description": "Prompt input, messages, streaming, reasoning, tool calls, approvals, code, diffs, terminal and test results (27).",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/components/ui/agent-activity.tsx",
+        "src/promptFrost.css",
+        "src/components/ui/attachments.tsx",
+        "src/components/ui/checkpoint.tsx",
+        "src/components/ui/citations.tsx",
+        "src/components/ui/code-block.tsx",
+        "src/components/ui/context-meter.tsx",
+        "src/components/ui/file-diff.tsx",
+        "src/components/ui/file-tree.tsx",
+        "src/components/ui/message-actions.tsx",
+        "src/components/ui/message-branches.tsx",
+        "src/components/ui/message-queue.tsx",
+        "src/components/ui/message-scroller.tsx",
+        "src/components/ui/message.tsx",
+        "src/components/ui/model-selector.tsx",
+        "src/components/ui/prompt-input.tsx",
+        "src/components/ui/questionnaire.tsx",
+        "src/components/ui/reasoning.tsx",
+        "src/components/ui/response-stream.tsx",
+        "src/components/ui/stack-trace.tsx",
+        "src/components/ui/suggestions.tsx",
+        "src/components/ui/terminal.tsx",
+        "src/components/ui/test-results.tsx",
+        "src/components/ui/thinking-loader.tsx",
+        "src/components/ui/todo-list.tsx",
+        "src/components/ui/tool-approval.tsx",
+        "src/components/ui/tool-call.tsx",
+        "src/components/ui/lib/ansi.ts",
+        "src/components/ui/lib/clipboard.ts",
+        "src/components/ui/lib/highlight.ts",
+        "src/components/ui/provider-icon.tsx",
+        "src/components/ui/lib/providers.ts"
+      ]
+    },
+    "usage": {
+      "title": "Providers and quotas",
+      "description": "Provider icons, usage bars and cards, quota banner.",
+      "files": [
+        "src/components/ui/provider-icon.tsx",
+        "src/components/ui/quota-banner.tsx",
+        "src/components/ui/usage-meter.tsx",
+        "src/components/ui/lib/providers.ts"
+      ]
+    },
+    "files": {
+      "title": "File browser",
+      "description": "A Files page: places and drives, path bar, list or tiles, sorting, filter, preview, opening with the system's app. Reads the disk in the desktop shell, or a folder the user picks in a Chromium browser.",
+      "files": [
+        "src/pages/FilesPage.tsx",
+        "src/files/types.ts",
+        "src/files/kinds.ts",
+        "src/files/browserSource.ts",
+        "src/files/source.ts",
+        "src/files/useFileBrowser.ts",
+        {
+          "path": "src/files/bridge.ts",
+          "when": "desktop"
+        },
+        {
+          "path": "src/files/electronSource.ts",
+          "when": "desktop"
+        },
+        {
+          "path": "src/files/systemPaths.ts",
+          "when": "desktop"
+        },
+        {
+          "path": "electron/files.ts",
+          "when": "desktop"
+        }
+      ]
+    },
+    "media": {
+      "title": "Media",
+      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar and the keyboard shortcuts of a player.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/components/ui/lib/media.ts",
+        "src/components/ui/lib/media-clock.ts",
+        "src/components/ui/lib/media-shortcuts.ts",
+        "src/components/ui/lib/use-media-clock.ts",
+        "src/components/ui/media-shortcuts.tsx",
+        "src/components/ui/transport-bar.tsx"
+      ]
+    },
+    "generate": {
+      "title": "Generation contracts",
+      "description": "Shared generation contracts: the ten states of a job, provider adapters, and the reading of fal and Replicate statuses.",
+      "files": [
+        "src/components/ui/lib/jobs.ts"
+      ]
+    },
+    "editor": {
+      "title": "Rich text editor",
+      "description": "A rich text editor on Tiptap, with Markdown in and out and chips in the line, such as tags and mentions.",
+      "requires": [
+        "controls"
+      ],
+      "npm": [
+        "@tiptap/core",
+        "@tiptap/extensions",
+        "@tiptap/markdown",
+        "@tiptap/pm",
+        "@tiptap/react",
+        "@tiptap/starter-kit"
+      ],
+      "files": [
+        "src/components/ui/lib/rich-text.ts",
+        "src/components/ui/rich-text-editor.tsx"
+      ]
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/pages/ComponentsPage.tsx",
+        "src/pages/gallery/parts.tsx",
+        "src/pages/gallery/MoreSections.tsx",
+        "src/pages/gallery/ControlsMore.tsx",
+        {
+          "path": "src/pages/gallery/AgentsGallery.tsx",
+          "when": "agents"
+        },
+        {
+          "path": "src/pages/gallery/AgentsMore.tsx",
+          "when": "agents"
+        },
+        {
+          "path": "src/pages/gallery/UsageGallery.tsx",
+          "when": "usage"
+        },
+        {
+          "path": "src/pages/gallery/MediaGallery.tsx",
+          "when": "media"
+        },
+        {
+          "path": "src/pages/gallery/EditorGallery.tsx",
+          "when": "editor"
+        }
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the appearance settings and the desktop shell, without extra components.",
+      "modules": [
+        "core",
+        "desktop"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "Everything an AI agent or chat app needs: agent components, provider and quota components, general components.",
+      "modules": [
+        "core",
+        "desktop",
+        "controls",
+        "agents",
+        "usage"
+      ]
+    },
+    "files": {
+      "title": "File browser app",
+      "description": "The shell, the desktop shell and the file browser page.",
+      "modules": [
+        "core",
+        "desktop",
+        "files"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "agent",
+  "identity": {
+    "tokens": [
+      {
+        "find": "com.example.bodyshell-react",
+        "replace": "{id}"
+      },
+      {
+        "find": "Bodyshell React",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell-react",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "index.html",
+      "package.json",
+      "package-lock.json",
+      "README.md",
+      "src/Sidebar.tsx",
+      "src/preferences.ts",
+      "src/theme/theme.ts",
+      "electron/main.ts",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "install": {
+    "command": "npm install"
+  },
+  "next": [
+    "npm run dev",
+    {
+      "text": "npm run electron:dev",
+      "when": "desktop"
+    }
+  ],
+  "verify": [
+    "npm run build",
+    {
+      "text": "npx tsc -p electron",
+      "when": "desktop"
+    }
+  ],
+  "tokens": {
+    "format": "css",
+    "file": "src/index.css",
+    "light": ":root",
+    "dark": ".dark",
+    "common": {
+      "background": "--background",
+      "surface": "--card",
+      "text": "--foreground",
+      "text-muted": "--muted-foreground",
+      "accent": "--primary",
+      "success": "--success",
+      "warning": "--warning",
+      "danger": "--destructive",
+      "border": "--border"
+    },
+    "roles": {
+      "--background": "Page background",
+      "--foreground": "Text",
+      "--card": "Cards",
+      "--card-foreground": "Text on cards",
+      "--popover": "Menus and dialogs",
+      "--popover-foreground": "Text in menus and dialogs",
+      "--primary": "Accent: main buttons, links, selection",
+      "--primary-foreground": "Text on the accent",
+      "--secondary": "Quiet buttons",
+      "--secondary-foreground": "Text on quiet buttons",
+      "--muted": "Quiet backgrounds",
+      "--muted-foreground": "Secondary text",
+      "--accent": "Hover and selected backgrounds",
+      "--accent-foreground": "Text on hover and selected backgrounds",
+      "--destructive": "Errors and deleting",
+      "--warning": "Warnings",
+      "--success": "Success",
+      "--border": "Borders and separators",
+      "--input": "Field borders",
+      "--ring": "Focus ring",
+      "--sidebar": "Sidebar",
+      "--sidebar-foreground": "Text in the sidebar",
+      "--sidebar-accent": "Hovered and selected sidebar items",
+      "--sidebar-accent-foreground": "Text of hovered and selected sidebar items",
+      "--sidebar-border": "Sidebar border",
+      "--chart-1": "Chart series 1",
+      "--chart-2": "Chart series 2",
+      "--chart-3": "Chart series 3",
+      "--chart-4": "Chart series 4",
+      "--chart-5": "Chart series 5",
+      "--chart-6": "Chart series 6",
+      "--chart-7": "Chart series 7"
+    },
+    "pairs": [
+      ["--foreground", "--background"],
+      ["--card-foreground", "--card"],
+      ["--popover-foreground", "--popover"],
+      ["--primary-foreground", "--primary"],
+      ["--secondary-foreground", "--secondary"],
+      ["--muted-foreground", "--background"],
+      ["--muted-foreground", "--muted"],
+      ["--accent-foreground", "--accent"],
+      ["--sidebar-foreground", "--sidebar"],
+      ["--sidebar-accent-foreground", "--sidebar-accent"],
+      ["--primary", "--background"],
+      ["--destructive", "--background"],
+      ["--success", "--background"],
+      ["--warning", "--background"]
+    ]
+  },
+  "components": {
+    "dir": "src/components/ui",
+    "pattern": "*.tsx",
+    "messages": [
+      "src/i18n/en.ts",
+      "src/i18n/fr.ts"
+    ],
+    "examples": [
+      "src/pages/ComponentsPage.tsx",
+      "src/pages/gallery/*.tsx"
+    ],
+    "items": {
+      "form-field": { "aliases": ["text-field"] },
+      "native-select": { "aliases": ["select"] },
+      "progress": { "aliases": ["progress-bar"] },
+      "data-table": { "aliases": ["table"] }
+    },
+    "registry": {
+      "format": "shadcn",
+      "name": "bodyshell-react",
+      "peer": [
+        "react",
+        "react-dom"
+      ],
+      "imports": {
+        "cn": "@/lib/utils"
+      },
+      "dropDependencies": [
+        "cn"
+      ],
+      "sharedDir": "lib",
+      "labels": {
+        "en": "src/i18n/en.ts",
+        "fr": "src/i18n/fr.ts",
+        "section": "ui"
+      },
+      "stylesheet": "src/index.css",
+      "cssVars": {
+        "theme": {
+          "--color-warning": "var(--warning)",
+          "--color-success": "var(--success)",
+          "--color-chart-6": "var(--chart-6)",
+          "--color-chart-7": "var(--chart-7)",
+          "--text-2xs": "0.6875rem",
+          "--text-2xs--line-height": "calc(1 / 0.6875)",
+          "--animate-shimmer": "shimmer 1.8s linear infinite",
+          "--animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+          "--animate-typing": "typing 1.05s ease-in-out infinite",
+          "--animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+        },
+        "light": [
+          "--warning",
+          "--success",
+          "--chart-6",
+          "--chart-7"
+        ],
+        "dark": [
+          "--warning",
+          "--success",
+          "--chart-6",
+          "--chart-7"
+        ]
+      },
+      "keyframes": [
+        "shimmer",
+        "rise",
+        "typing",
+        "indeterminate"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The empty state (EmptyState.xaml.cs): an icon, a title, a text and an optional action, centred. -->
+<UserControl
+    x:Class="Bodyshell.Controls.EmptyState"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel
+        MaxWidth="400"
+        Padding="24"
+        HorizontalAlignment="Center"
+        Spacing="8">
+        <FontIcon
+            HorizontalAlignment="Center"
+            AutomationProperties.AccessibilityView="Raw"
+            FontSize="48"
+            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+            Glyph="{x:Bind Glyph, Mode=OneWay}" />
+        <TextBlock
+            Margin="0,8,0,0"
+            AutomationProperties.HeadingLevel="Level2"
+            Style="{StaticResource SubtitleTextBlockStyle}"
+            Text="{x:Bind Title, Mode=OneWay}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Text, Mode=OneWay}"
+            TextAlignment="Center"
+            TextWrapping="Wrap" />
+        <Button
+            Margin="0,8,0,0"
+            HorizontalAlignment="Center"
+            Click="Action_Click"
+            Content="{x:Bind ActionText, Mode=OneWay}"
+            Style="{StaticResource AccentButtonStyle}"
+            Visibility="{x:Bind VisibleWhen(ActionText), Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

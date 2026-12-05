@@ -1,0 +1,54 @@
+<script setup lang="ts">
+// A switch for a setting that applies at once: a track and a thumb that slides.
+defineProps<{
+  modelValue: boolean
+  label: string
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+}>()
+</script>
+
+<template>
+  <button
+    class="switch"
+    type="button"
+    role="switch"
+    :aria-checked="modelValue"
+    :aria-label="label"
+    @click="emit('update:modelValue', !modelValue)"
+  >
+    <span class="switch__thumb" />
+  </button>
+</template>
+
+<style scoped>
+.switch {
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--line));
+  transition: background 0.15s ease;
+}
+
+.switch[aria-checked="true"] {
+  background: hsl(var(--accent));
+}
+
+.switch__thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);
+  transition: transform 0.15s ease;
+}
+
+.switch[aria-checked="true"] .switch__thumb {
+  transform: translateX(16px);
+}
+</style>

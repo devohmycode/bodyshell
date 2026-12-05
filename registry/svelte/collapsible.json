@@ -1,0 +1,72 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A title that opens or closes the content under it, on a click, Enter or Space; its arrow turns to show which.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0",
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of AppCollapsible: title, bind:open?, disabled?, children?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/collapsible.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppCollapsible",
+          "props": [
+            {
+              "name": "title",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "open",
+              "type": "boolean",
+              "required": false,
+              "default": "false",
+              "model": "bind:open"
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false,
+              "default": "false"
+            },
+            {
+              "name": "children",
+              "type": "Snippet",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryNavigation.svelte",
+        "line": 115,
+        "code": "<AppCollapsible bind:open={detailsOpen} title=\"Technical details\">\n  Svelte 5, Vite and Bits UI, with no Tailwind and no preprocessor.\n</AppCollapsible>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/AppCollapsible.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A title that opens or closes the content under it, on a click, Enter or Space; its arrow turns to show\n  // which.\n  import './shared/bodyshell.css'\n  import { ChevronRight } from '@lucide/svelte'\n  import { Collapsible } from 'bits-ui'\n  import type { Snippet } from 'svelte'\n\n  interface Props {\n    title: string\n    open?: boolean\n    disabled?: boolean\n    children?: Snippet\n  }\n\n  let { title, open = $bindable(false), disabled = false, children }: Props = $props()\n</script>\n\n<Collapsible.Root class=\"collapsible\" bind:open {disabled}>\n  <Collapsible.Trigger class=\"collapsible__trigger\">\n    <ChevronRight class=\"collapsible__chevron\" size={16} aria-hidden=\"true\" />\n    {title}\n  </Collapsible.Trigger>\n  <Collapsible.Content class=\"collapsible__content\">\n    <div class=\"collapsible__body\">\n      {@render children?.()}\n    </div>\n  </Collapsible.Content>\n</Collapsible.Root>\n\n<style>\n  /* Global: the parts are drawn by Bits UI components, outside this component's scope. */\n  :global(.collapsible__trigger) {\n    display: flex;\n    width: 100%;\n    align-items: center;\n    padding: 7px 8px;\n    border: 0;\n    border-radius: var(--bodyshell-radius-sm);\n    background: transparent;\n    color: hsl(var(--bodyshell-fg));\n    font-size: 0.9rem;\n    font-weight: 500;\n    gap: 8px;\n    text-align: start;\n    transition: background 0.15s ease-out;\n  }\n\n  :global(.collapsible__trigger:hover:not(:disabled)) {\n    background: hsl(var(--bodyshell-fg) / 8%);\n  }\n\n  :global(.collapsible__chevron) {\n    flex: 0 0 auto;\n    color: hsl(var(--bodyshell-icon));\n    transition: transform 0.2s ease-out;\n  }\n\n  :global(.collapsible__trigger[data-state=\"open\"] .collapsible__chevron) {\n    transform: rotate(90deg);\n  }\n\n  :global(.collapsible__content) {\n    overflow: hidden;\n  }\n\n  :global(.collapsible__content[data-state=\"open\"]) {\n    animation: collapsible-open 0.2s ease-out;\n  }\n\n  :global(.collapsible__content[data-state=\"closed\"]) {\n    animation: collapsible-close 0.2s ease-out;\n  }\n\n  .collapsible__body {\n    padding: 6px 8px 8px 32px;\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.88rem;\n    line-height: 1.55;\n  }\n\n  @keyframes collapsible-open {\n    from {\n      height: 0;\n    }\n\n    to {\n      height: var(--bits-collapsible-content-height);\n    }\n  }\n\n  @keyframes collapsible-close {\n    from {\n      height: var(--bits-collapsible-content-height);\n    }\n\n    to {\n      height: 0;\n    }\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    :global(.collapsible__content),\n    :global(.collapsible__chevron) {\n      animation: none !important;\n      transition: none;\n    }\n  }\n</style>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

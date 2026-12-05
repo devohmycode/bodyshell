@@ -1,0 +1,129 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sliding-marker",
+  "type": "registry:ui",
+  "title": "Sliding marker",
+  "description": "A marker under the chosen option of a row of tabs or of a switch, an underline or a fill behind the label, which slides to the new option when the choice changes.",
+  "categories": [
+    "controls"
+  ],
+  "docs": "Props of SlidingMarker: chosen, selector?, kind?, className?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/sliding-marker.md",
+  "meta": {
+    "template": "react",
+    "module": "controls",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "SlidingMarker",
+          "props": [
+            {
+              "name": "chosen",
+              "type": "string",
+              "required": true,
+              "description": "The chosen option's key: the marker moves when it changes."
+            },
+            {
+              "name": "selector",
+              "type": "string",
+              "required": false,
+              "default": "\"[aria-selected='true']\"",
+              "description": "Finds the chosen option in its parent."
+            },
+            {
+              "name": "kind",
+              "type": "MarkerKind",
+              "required": false,
+              "default": "\"underline\""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/ComponentsPage.tsx",
+        "line": 416,
+        "code": "<div role=\"tablist\" aria-label=\"View\" className=\"relative flex w-fit gap-1 border-b\">\n  {VIEWS.map((each) => (\n    <button\n      key={each.id}\n      type=\"button\"\n      role=\"tab\"\n      aria-selected={view === each.id}\n      onClick={() => setView(each.id)}\n      className=\"rounded-t-md px-3 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:text-foreground\"\n    >\n      {each.label}\n    </button>\n  ))}\n  <SlidingMarker chosen={view} />\n</div>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/sliding-marker.tsx",
+      "type": "registry:ui",
+      "content": "// A marker under the chosen option of a row of tabs or of a switch, an\n// underline or a fill behind the label, which slides to the new option when\n// the choice changes. It is drawn over the old box, then moves by\n// `transform`. It is decoration: the options say which is chosen (`aria-selected`,\n// `aria-current`). Its parent, which holds the options, must be positioned,\n// and an option that should stand over a fill too. Rewritten for Decurion\n// after the ModeSwitch of the user's Magic Patterns project, in CSS.\nimport { cn } from \"@/lib/utils\";\nimport { useLayoutEffect, useRef } from \"react\";\n\nimport {\n  type Box,\n  fromTransform,\n  type MarkerKind,\n  markerBox,\n  restTransform,\n  sameBox,\n} from \"./lib/marker\";\n\nfunction SlidingMarker({\n  chosen,\n  selector = \"[aria-selected='true']\",\n  kind = \"underline\",\n  className,\n}: {\n  /** The chosen option's key: the marker moves when it changes. */\n  readonly chosen: string;\n  /** Finds the chosen option in its parent. */\n  readonly selector?: string;\n  readonly kind?: MarkerKind;\n  readonly className?: string;\n}) {\n  const marker = useRef<HTMLSpanElement>(null);\n  const last = useRef<Box | null>(null);\n  const shown = useRef<string | null>(null);\n\n  useLayoutEffect(() => {\n    // Its parent holds the options: read here, since a parent's ref is not\n    // set yet when its child's first effect runs.\n    const element = marker.current;\n    const holder = element?.parentElement;\n    if (element === null || holder === null || holder === undefined) return;\n    const place = (slide: boolean) => {\n      const option = holder.querySelector<HTMLElement>(selector);\n      if (option === null) {\n        element.style.opacity = \"0\";\n        last.current = null;\n        return;\n      }\n      const box = markerBox(\n        {\n          x: option.offsetLeft,\n          y: option.offsetTop,\n          width: option.offsetWidth,\n          height: option.offsetHeight,\n        },\n        kind,\n      );\n      const before = last.current;\n      last.current = box;\n      if (before !== null && sameBox(before, box)) return;\n      element.style.width = `${box.width}px`;\n      element.style.height = `${box.height}px`;\n      element.style.opacity = \"1\";\n      if (slide && before !== null) {\n        element.style.transition = \"none\";\n        element.style.transform = fromTransform(before, box);\n        // Read once, so that the start is drawn before the slide.\n        element.getBoundingClientRect();\n        element.style.transition = \"\";\n      }\n      element.style.transform = restTransform(box);\n    };\n    // It slides when the choice changed, and goes there at once otherwise.\n    place(shown.current !== null && shown.current !== chosen);\n    shown.current = chosen;\n    if (typeof ResizeObserver === \"undefined\") return;\n    // A width that changes (a font, a label shown) moves it without sliding.\n    const resized = new ResizeObserver(() => {\n      place(false);\n    });\n    resized.observe(holder);\n    const option = holder.querySelector(selector);\n    if (option !== null) resized.observe(option);\n    return () => {\n      resized.disconnect();\n    };\n  }, [chosen, selector, kind]);\n\n  return (\n    <span\n      ref={marker}\n      aria-hidden\n      className={cn(\n        \"pointer-events-none absolute top-0 left-0 origin-top-left opacity-0 transition-transform duration-200 ease-out\",\n        kind === \"underline\" ? \"bg-primary\" : \"rounded-md bg-accent\",\n        className,\n      )}\n    />\n  );\n}\n\nexport { SlidingMarker };\n"
+    },
+    {
+      "path": "components/ui/bodyshell/lib/marker.ts",
+      "type": "registry:ui",
+      "content": "// Where the marker under a chosen option stands, and how it slides there by\n// `transform` alone: it takes the new box at once, then starts drawn over the\n// old one (a translation and a scale from its top left corner) and moves to\n// the new one. At rest its scale is 1, so its corners stay round.\n\nexport interface Box {\n  readonly x: number;\n  readonly y: number;\n  readonly width: number;\n  readonly height: number;\n}\n\n/** An underline sits at the bottom of the option; a fill covers it. */\nexport type MarkerKind = \"underline\" | \"fill\";\n\n/** The marker's box for an option's box. */\nexport function markerBox(option: Box, kind: MarkerKind, thickness = 2): Box {\n  return kind === \"fill\"\n    ? option\n    : {\n        x: option.x,\n        y: option.y + option.height - thickness,\n        width: option.width,\n        height: thickness,\n      };\n}\n\n/** The marker at rest in its box. */\nexport const restTransform = (box: Box): string => `translate(${box.x}px, ${box.y}px)`;\n\n/** The marker sized to `to`, drawn over `from`: where its slide starts. */\nconst scale = (before: number, after: number) => (after > 0 ? before / after : 1);\n\nexport function fromTransform(from: Box, to: Box): string {\n  return `translate(${from.x}px, ${from.y}px) scale(${scale(from.width, to.width)}, ${scale(from.height, to.height)})`;\n}\n\n/** Whether two boxes are the same, so nothing has to move. */\nexport const sameBox = (a: Box, b: Box): boolean =>\n  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

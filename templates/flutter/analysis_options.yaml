@@ -1,0 +1,10 @@
+# The lints `flutter analyze` applies. Any issue it reports, a hint included, fails `npx create-bodyshell verify`.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_single_quotes: true
+
+# `dart format` keeps lines within 120 characters.
+formatter:
+  page_width: 120

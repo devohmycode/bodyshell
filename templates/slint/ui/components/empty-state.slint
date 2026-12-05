@@ -1,0 +1,60 @@
+import { Theme } from "../theme.slint";
+import { Button, ButtonKind } from "button.slint";
+
+// What a page or a list shows while it has nothing yet: an icon, a title, a text and an optional action, centred.
+export component EmptyState {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    in property <string> action-text;
+    callback action();
+
+    min-height: layout.min-height;
+    accessible-role: groupbox;
+    accessible-label: root.title;
+    accessible-description: root.text;
+
+    layout := VerticalLayout {
+        padding: 24px;
+        spacing: 8px;
+        alignment: center;
+        if root.icon.width > 0: HorizontalLayout {
+            alignment: center;
+            padding-bottom: 4px;
+            Image {
+                source: root.icon;
+                colorize: Theme.c.text-tertiary;
+                width: 48px;
+                height: 48px;
+                accessible-role: none;
+            }
+        }
+        Text {
+            text: root.title;
+            color: Theme.c.text;
+            font-size: Theme.subtitle;
+            font-weight: 600;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: Theme.c.text-secondary;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+        if root.action-text != "": HorizontalLayout {
+            alignment: center;
+            padding-top: 8px;
+            Button {
+                text: root.action-text;
+                kind: ButtonKind.accent;
+                clicked => {
+                    root.action();
+                }
+            }
+        }
+    }
+}

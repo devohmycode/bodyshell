@@ -1,0 +1,708 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English texts: the source of every key. fr-FR/Resources.resw has the same keys. A dot in a key groups texts (home.title); a key cannot also be the group of other keys. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="app.name" xml:space="preserve">
+    <value>Bodyshell</value>
+  </data>
+  <data name="app.tagline" xml:space="preserve">
+    <value>WinUI 3 application template</value>
+  </data>
+  <data name="nav.home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="nav.appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="nav.about" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="home.title" xml:space="preserve">
+    <value>Welcome to Bodyshell</value>
+  </data>
+  <data name="home.subtitle" xml:space="preserve">
+    <value>A WinUI 3 starting point: a window with its own title bar, a navigation pane, an adjustable theme and the WinUI controls.</value>
+  </data>
+  <data name="home.shell.title" xml:space="preserve">
+    <value>App shell</value>
+  </data>
+  <data name="home.shell.text" xml:space="preserve">
+    <value>A title bar drawn by the app, a navigation pane that folds to its icons, pages created on visit.</value>
+  </data>
+  <data name="home.theme.title" xml:space="preserve">
+    <value>Adjustable theme</value>
+  </data>
+  <data name="home.theme.text" xml:space="preserve">
+    <value>Light, dark or system theme, accent colour, Mica, Mica Alt or Acrylic window, English or French.</value>
+  </data>
+  <data name="home.controls.title" xml:space="preserve">
+    <value>WinUI controls</value>
+  </data>
+  <data name="home.controls.text" xml:space="preserve">
+    <value>Buttons, fields, lists, switches, sliders and dialogs take the colours of the theme.</value>
+  </data>
+  <data name="home.open_appearance" xml:space="preserve">
+    <value>Adjust the appearance</value>
+  </data>
+  <data name="home.next.title" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="home.next.step1" xml:space="preserve">
+    <value>Change the name or the icon (see the README, "Renaming the app").</value>
+  </data>
+  <data name="home.next.step2" xml:space="preserve">
+    <value>Add your pages in Views/Pages and list them in MainWindow.xaml.</value>
+  </data>
+  <data name="home.next.step3" xml:space="preserve">
+    <value>Replace this home page with your first screen.</value>
+  </data>
+  <data name="theme.mode.title" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="theme.mode.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="theme.mode.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="theme.mode.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="theme.accent" xml:space="preserve">
+    <value>Accent colour</value>
+  </data>
+  <data name="theme.accent_hint" xml:space="preserve">
+    <value>System follows the accent colour of Windows.</value>
+  </data>
+  <data name="theme.accent_system" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="theme.custom_color" xml:space="preserve">
+    <value>Custom colour</value>
+  </data>
+  <data name="theme.apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="theme.backdrop.title" xml:space="preserve">
+    <value>Window material</value>
+  </data>
+  <data name="theme.backdrop_hint" xml:space="preserve">
+    <value>Mica and Mica Alt need Windows 11; without them the window takes Acrylic, or a plain background.</value>
+  </data>
+  <data name="theme.backdrop.Mica" xml:space="preserve">
+    <value>Mica</value>
+  </data>
+  <data name="theme.backdrop.MicaAlt" xml:space="preserve">
+    <value>Mica Alt</value>
+  </data>
+  <data name="theme.backdrop.Acrylic" xml:space="preserve">
+    <value>Acrylic</value>
+  </data>
+  <data name="theme.backdrop.Solid" xml:space="preserve">
+    <value>Plain</value>
+  </data>
+  <data name="theme.language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="theme.language_hint" xml:space="preserve">
+    <value>System follows the language of Windows. Texts change at once.</value>
+  </data>
+  <data name="theme.language_system" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="theme.reset" xml:space="preserve">
+    <value>Restore the default appearance</value>
+  </data>
+  <data name="about.text" xml:space="preserve">
+    <value>Bodyshell is a WinUI 3 application template: a window, its navigation, its appearance settings and its texts in English and French, ready for your pages.</value>
+  </data>
+  <data name="about.version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="about.runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="about.system" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="about.settings" xml:space="preserve">
+    <value>Settings file</value>
+  </data>
+  <data name="about.licences" xml:space="preserve">
+    <value>Third-party licences</value>
+  </data>
+  <data name="about.licences_hint" xml:space="preserve">
+    <value>Details are in THIRD_PARTY_NOTICES.md, at the root of the project.</value>
+  </data>
+  <!-- @bodyshell:if gallery -->
+  <data name="nav.components" xml:space="preserve">
+    <value>Components</value>
+  </data>
+  <data name="common.cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="common.delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="gallery.lead" xml:space="preserve">
+    <value>The 24 base components of a windowed app, on WinUI's own controls: they follow the theme, the accent colour and the language.</value>
+  </data>
+  <data name="gallery.groups.acting" xml:space="preserve">
+    <value>Acting and typing</value>
+  </data>
+  <data name="gallery.groups.choosing" xml:space="preserve">
+    <value>Choosing</value>
+  </data>
+  <data name="gallery.groups.overlays" xml:space="preserve">
+    <value>On top of the page</value>
+  </data>
+  <data name="gallery.groups.feedback" xml:space="preserve">
+    <value>Telling what happens</value>
+  </data>
+  <data name="gallery.groups.arranging" xml:space="preserve">
+    <value>Arranging</value>
+  </data>
+  <data name="gallery.groups.more" xml:space="preserve">
+    <value>More WinUI controls</value>
+  </data>
+  <data name="gallery.names.button" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="gallery.names.text_field" xml:space="preserve">
+    <value>Text field</value>
+  </data>
+  <data name="gallery.names.textarea" xml:space="preserve">
+    <value>Text area</value>
+  </data>
+  <data name="gallery.names.checkbox" xml:space="preserve">
+    <value>Checkbox</value>
+  </data>
+  <data name="gallery.names.switch" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="gallery.names.radio_group" xml:space="preserve">
+    <value>Radio group</value>
+  </data>
+  <data name="gallery.names.select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="gallery.names.slider" xml:space="preserve">
+    <value>Slider</value>
+  </data>
+  <data name="gallery.names.tabs" xml:space="preserve">
+    <value>Tabs</value>
+  </data>
+  <data name="gallery.names.list" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="gallery.names.table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="gallery.names.dialog" xml:space="preserve">
+    <value>Dialog</value>
+  </data>
+  <data name="gallery.names.confirm_dialog" xml:space="preserve">
+    <value>Confirm dialog</value>
+  </data>
+  <data name="gallery.names.dropdown_menu" xml:space="preserve">
+    <value>Dropdown menu</value>
+  </data>
+  <data name="gallery.names.tooltip" xml:space="preserve">
+    <value>Tooltip</value>
+  </data>
+  <data name="gallery.names.progress_bar" xml:space="preserve">
+    <value>Progress bar</value>
+  </data>
+  <data name="gallery.names.spinner" xml:space="preserve">
+    <value>Spinner</value>
+  </data>
+  <data name="gallery.names.toast" xml:space="preserve">
+    <value>Toast</value>
+  </data>
+  <data name="gallery.names.alert" xml:space="preserve">
+    <value>Alert</value>
+  </data>
+  <data name="gallery.names.badge" xml:space="preserve">
+    <value>Badge</value>
+  </data>
+  <data name="gallery.names.empty_state" xml:space="preserve">
+    <value>Empty state</value>
+  </data>
+  <data name="gallery.names.card" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="gallery.names.separator" xml:space="preserve">
+    <value>Separator</value>
+  </data>
+  <data name="gallery.names.collapsible" xml:space="preserve">
+    <value>Collapsible</value>
+  </data>
+  <data name="gallery.button.primary" xml:space="preserve">
+    <value>Primary</value>
+  </data>
+  <data name="gallery.button.secondary" xml:space="preserve">
+    <value>Secondary</value>
+  </data>
+  <data name="gallery.button.quiet" xml:space="preserve">
+    <value>Quiet</value>
+  </data>
+  <data name="gallery.button.danger" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="gallery.button.disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="gallery.button.with_icon" xml:space="preserve">
+    <value>New project</value>
+  </data>
+  <data name="gallery.button.icon_only" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="gallery.text_field.name" xml:space="preserve">
+    <value>Project name</value>
+  </data>
+  <data name="gallery.text_field.name_placeholder" xml:space="preserve">
+    <value>Untitled project</value>
+  </data>
+  <data name="gallery.text_field.name_hint" xml:space="preserve">
+    <value>Shown in the title bar.</value>
+  </data>
+  <data name="gallery.text_field.email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="gallery.text_field.email_placeholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+  <data name="gallery.text_field.email_value" xml:space="preserve">
+    <value>nobody</value>
+  </data>
+  <data name="gallery.text_field.email_hint" xml:space="preserve">
+    <value>Only for news about your account.</value>
+  </data>
+  <data name="gallery.text_field.email_error" xml:space="preserve">
+    <value>An address needs an @.</value>
+  </data>
+  <data name="gallery.text_field.disabled" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="gallery.text_field.disabled_value" xml:space="preserve">
+    <value>Locked by your organisation</value>
+  </data>
+  <data name="gallery.textarea.label" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="gallery.textarea.placeholder" xml:space="preserve">
+    <value>What the team should know</value>
+  </data>
+  <data name="gallery.textarea.hint" xml:space="preserve">
+    <value>200 characters at most. The field grows with the text, then scrolls.</value>
+  </data>
+  <data name="gallery.textarea.error" xml:space="preserve">
+    <value>Too long: 200 characters at most.</value>
+  </data>
+  <data name="gallery.checkbox.all" xml:space="preserve">
+    <value>All notifications</value>
+  </data>
+  <data name="gallery.checkbox.messages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="gallery.checkbox.mentions" xml:space="preserve">
+    <value>Mentions</value>
+  </data>
+  <data name="gallery.checkbox.disabled" xml:space="preserve">
+    <value>Weekly summary (set by your organisation)</value>
+  </data>
+  <data name="gallery.switch.label" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="gallery.switch.disabled" xml:space="preserve">
+    <value>Automatic updates</value>
+  </data>
+  <data name="gallery.switch.on" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="gallery.switch.off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="gallery.sync.title" xml:space="preserve">
+    <value>Synchronisation</value>
+  </data>
+  <data name="gallery.sync.always" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="gallery.sync.wifi" xml:space="preserve">
+    <value>On Wi-Fi only</value>
+  </data>
+  <data name="gallery.sync.never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="gallery.density.title" xml:space="preserve">
+    <value>Density</value>
+  </data>
+  <data name="gallery.density.compact" xml:space="preserve">
+    <value>Compact</value>
+  </data>
+  <data name="gallery.density.comfortable" xml:space="preserve">
+    <value>Comfortable</value>
+  </data>
+  <data name="gallery.density.spacious" xml:space="preserve">
+    <value>Spacious</value>
+  </data>
+  <data name="gallery.volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="gallery.percent" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="gallery.tabs.recent" xml:space="preserve">
+    <value>Recent</value>
+  </data>
+  <data name="gallery.tabs.shared" xml:space="preserve">
+    <value>Shared</value>
+  </data>
+  <data name="gallery.tabs.favorites" xml:space="preserve">
+    <value>Favourites</value>
+  </data>
+  <data name="gallery.tabs.recent_text" xml:space="preserve">
+    <value>The files you opened lately.</value>
+  </data>
+  <data name="gallery.tabs.shared_text" xml:space="preserve">
+    <value>The files others shared with you.</value>
+  </data>
+  <data name="gallery.tabs.favorites_text" xml:space="preserve">
+    <value>The files you starred.</value>
+  </data>
+  <data name="gallery.list.label" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="gallery.list.inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="gallery.list.drafts" xml:space="preserve">
+    <value>Drafts</value>
+  </data>
+  <data name="gallery.list.sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="gallery.list.archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="gallery.list.junk" xml:space="preserve">
+    <value>Junk</value>
+  </data>
+  <data name="gallery.list.outbox" xml:space="preserve">
+    <value>Outbox</value>
+  </data>
+  <data name="gallery.list.hint" xml:space="preserve">
+    <value>Ctrl and Shift select several folders, Enter or a double click opens one, and typing its first letters goes to it.</value>
+  </data>
+  <data name="gallery.list.opened" xml:space="preserve">
+    <value>Opened: {0}</value>
+  </data>
+  <data name="gallery.table.label" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="gallery.table.name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="gallery.table.kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="gallery.table.size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="gallery.table.modified" xml:space="preserve">
+    <value>Modified</value>
+  </data>
+  <data name="gallery.table.kinds.pdf" xml:space="preserve">
+    <value>PDF document</value>
+  </data>
+  <data name="gallery.table.kinds.image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="gallery.table.kinds.sheet" xml:space="preserve">
+    <value>Spreadsheet</value>
+  </data>
+  <data name="gallery.table.kinds.text" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="gallery.table.size_value" xml:space="preserve">
+    <value>{0:N0} KB</value>
+  </data>
+  <data name="gallery.table.ascending" xml:space="preserve">
+    <value>sorted ascending</value>
+  </data>
+  <data name="gallery.table.descending" xml:space="preserve">
+    <value>sorted descending</value>
+  </data>
+  <data name="gallery.table.selected" xml:space="preserve">
+    <value>Selected: {0}</value>
+  </data>
+  <data name="gallery.table.hint" xml:space="preserve">
+    <value>A header sorts by its column, and again the other way; the arrows move between rows.</value>
+  </data>
+  <data name="gallery.dialog.open" xml:space="preserve">
+    <value>Rename the project…</value>
+  </data>
+  <data name="gallery.dialog.title" xml:space="preserve">
+    <value>Rename the project</value>
+  </data>
+  <data name="gallery.dialog.field" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="gallery.dialog.value" xml:space="preserve">
+    <value>Holiday photos</value>
+  </data>
+  <data name="gallery.dialog.save" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="gallery.dialog.renamed" xml:space="preserve">
+    <value>Renamed to {0}.</value>
+  </data>
+  <data name="gallery.dialog.unchanged" xml:space="preserve">
+    <value>The name was kept.</value>
+  </data>
+  <data name="gallery.confirm.open" xml:space="preserve">
+    <value>Delete the project…</value>
+  </data>
+  <data name="gallery.confirm.title" xml:space="preserve">
+    <value>Delete the project?</value>
+  </data>
+  <data name="gallery.confirm.text" xml:space="preserve">
+    <value>The project and its files will be deleted. This cannot be undone.</value>
+  </data>
+  <data name="gallery.confirm.deleted" xml:space="preserve">
+    <value>Deleted (not really: this is a sample).</value>
+  </data>
+  <data name="gallery.confirm.kept" xml:space="preserve">
+    <value>The project was kept.</value>
+  </data>
+  <data name="gallery.more" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="gallery.menu.rename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="gallery.menu.duplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="gallery.menu.share" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="gallery.menu.pin" xml:space="preserve">
+    <value>Pinned</value>
+  </data>
+  <data name="gallery.menu.chosen" xml:space="preserve">
+    <value>Chose: {0}</value>
+  </data>
+  <data name="gallery.tooltip.button" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="gallery.tooltip.text" xml:space="preserve">
+    <value>Keeps the project at the top of the list</value>
+  </data>
+  <data name="gallery.progress.copying" xml:space="preserve">
+    <value>Copying files</value>
+  </data>
+  <data name="gallery.progress.checking" xml:space="preserve">
+    <value>Looking for updates</value>
+  </data>
+  <data name="gallery.spinner.start" xml:space="preserve">
+    <value>Sync now</value>
+  </data>
+  <data name="gallery.spinner.label" xml:space="preserve">
+    <value>Syncing</value>
+  </data>
+  <data name="gallery.spinner.running" xml:space="preserve">
+    <value>Syncing…</value>
+  </data>
+  <data name="gallery.spinner.done" xml:space="preserve">
+    <value>Up to date.</value>
+  </data>
+  <data name="gallery.toast.info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="gallery.toast.success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="gallery.toast.warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="gallery.toast.error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="gallery.toast.info_title" xml:space="preserve">
+    <value>New version</value>
+  </data>
+  <data name="gallery.toast.info_text" xml:space="preserve">
+    <value>Version 2.4 installs at the next start.</value>
+  </data>
+  <data name="gallery.toast.success_title" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="gallery.toast.success_text" xml:space="preserve">
+    <value>Your changes are saved.</value>
+  </data>
+  <data name="gallery.toast.warning_title" xml:space="preserve">
+    <value>Disk almost full</value>
+  </data>
+  <data name="gallery.toast.warning_text" xml:space="preserve">
+    <value>1.2 GB left on this disk.</value>
+  </data>
+  <data name="gallery.toast.error_title" xml:space="preserve">
+    <value>Upload failed</value>
+  </data>
+  <data name="gallery.toast.error_text" xml:space="preserve">
+    <value>The server did not answer.</value>
+  </data>
+  <data name="gallery.toast.retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="gallery.toast.retried_title" xml:space="preserve">
+    <value>Uploaded</value>
+  </data>
+  <data name="gallery.toast.retried_text" xml:space="preserve">
+    <value>The file is on the server (not really: this is a sample).</value>
+  </data>
+  <data name="gallery.alert.info_title" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="gallery.alert.info_text" xml:space="preserve">
+    <value>Version 2.4 installs at the next start.</value>
+  </data>
+  <data name="gallery.alert.success_title" xml:space="preserve">
+    <value>Backup done</value>
+  </data>
+  <data name="gallery.alert.success_text" xml:space="preserve">
+    <value>Every file was copied.</value>
+  </data>
+  <data name="gallery.alert.warning_title" xml:space="preserve">
+    <value>Disk almost full</value>
+  </data>
+  <data name="gallery.alert.warning_text" xml:space="preserve">
+    <value>1.2 GB left on this disk.</value>
+  </data>
+  <data name="gallery.alert.error_title" xml:space="preserve">
+    <value>Sync stopped</value>
+  </data>
+  <data name="gallery.alert.error_text" xml:space="preserve">
+    <value>The server cannot be reached.</value>
+  </data>
+  <data name="gallery.alert.retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="gallery.badge.drafts" xml:space="preserve">
+    <value>Drafts</value>
+  </data>
+  <data name="gallery.badge.unread" xml:space="preserve">
+    <value>Unread</value>
+  </data>
+  <data name="gallery.badge.passed" xml:space="preserve">
+    <value>Passed</value>
+  </data>
+  <data name="gallery.badge.warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="gallery.badge.errors" xml:space="preserve">
+    <value>Errors</value>
+  </data>
+  <data name="gallery.badge.count" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="gallery.empty.title" xml:space="preserve">
+    <value>No projects yet</value>
+  </data>
+  <data name="gallery.empty.text" xml:space="preserve">
+    <value>The projects you create appear here.</value>
+  </data>
+  <data name="gallery.empty.action" xml:space="preserve">
+    <value>Create a project</value>
+  </data>
+  <data name="gallery.empty.created_title" xml:space="preserve">
+    <value>Project created</value>
+  </data>
+  <data name="gallery.empty.created_text" xml:space="preserve">
+    <value>Nothing was really created: this is a sample.</value>
+  </data>
+  <data name="gallery.card.title" xml:space="preserve">
+    <value>Storage</value>
+  </data>
+  <data name="gallery.card.text" xml:space="preserve">
+    <value>12 GB of 50 GB used. Photos take the most room.</value>
+  </data>
+  <data name="gallery.card.manage" xml:space="preserve">
+    <value>Manage</value>
+  </data>
+  <data name="gallery.card.upgrade" xml:space="preserve">
+    <value>Get more</value>
+  </data>
+  <data name="gallery.separator.account" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="gallery.separator.privacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="gallery.separator.edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="gallery.separator.view" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="gallery.separator.help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="gallery.collapsible.header" xml:space="preserve">
+    <value>Advanced options</value>
+  </data>
+  <data name="gallery.collapsible.log" xml:space="preserve">
+    <value>Keep a log</value>
+  </data>
+  <data name="gallery.collapsible.reports" xml:space="preserve">
+    <value>Send crash reports</value>
+  </data>
+  <data name="gallery.toggle_button" xml:space="preserve">
+    <value>Toggle button</value>
+  </data>
+  <data name="gallery.save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="gallery.save_as" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="gallery.link" xml:space="preserve">
+    <value>Hyperlink</value>
+  </data>
+  <data name="gallery.password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="gallery.copies" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="gallery.date" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="gallery.date_placeholder" xml:space="preserve">
+    <value>Pick a date</value>
+  </data>
+  <data name="gallery.search" xml:space="preserve">
+    <value>Go to a page</value>
+  </data>
+  <data name="gallery.search_placeholder" xml:space="preserve">
+    <value>Type the name of a page</value>
+  </data>
+  <data name="gallery.rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <!-- @bodyshell:end -->
+</root>

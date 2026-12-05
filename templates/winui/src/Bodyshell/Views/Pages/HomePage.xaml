@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home page: a welcome, what the template holds, and the first steps. Replace it with your first screen. -->
+<views:LocalizedPage
+    x:Class="Bodyshell.Views.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:Bodyshell.Views">
+    <ScrollViewer>
+        <StackPanel Style="{StaticResource PageColumnStyle}">
+            <TextBlock Style="{StaticResource TitleLargeTextBlockStyle}" Text="{x:Bind Loc.Get('home.title')}" TextWrapping="Wrap" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="{x:Bind Loc.Get('home.subtitle')}" />
+            <Button
+                Margin="0,8,0,8"
+                Click="OpenAppearance_Click"
+                Content="{x:Bind Loc.Get('home.open_appearance')}"
+                Style="{StaticResource AccentButtonStyle}" />
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="6">
+                        <FontIcon HorizontalAlignment="Left" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE737;" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Loc.Get('home.shell.title')}" />
+                        <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('home.shell.text')}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="6">
+                        <FontIcon HorizontalAlignment="Left" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xE790;" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Loc.Get('home.theme.title')}" />
+                        <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('home.theme.text')}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="6">
+                        <FontIcon HorizontalAlignment="Left" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Glyph="&#xF0E2;" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Loc.Get('home.controls.title')}" />
+                        <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('home.controls.text')}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="{x:Bind Loc.Get('home.next.title')}" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{x:Bind Loc.Get('home.next.step1')}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Loc.Get('home.next.step2')}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind Loc.Get('home.next.step3')}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</views:LocalizedPage>

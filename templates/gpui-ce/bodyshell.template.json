@@ -1,0 +1,489 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "gpui-ce",
+  "title": "GPUI Community Edition (Rust)",
+  "description": "A desktop app in Rust on gpui-ce, which blurs inside the window: tinted glass look, own title bar, appearance settings and theme folders, a user layer an AI agent can change through the app's MCP server, English and French.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Rust"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "stable",
+    "pros": [
+      "Blur inside the window: a tinted glass look.",
+      "A user layer that an AI agent can change through the app's MCP server, and AI agent pages in the agent profile."
+    ],
+    "cons": [
+      "A community edition of GPUI, with a smaller ecosystem than GPUI's.",
+      "Its 24 base components come with every project, in src/controls: none is added on its own."
+    ]
+  },
+  "requirements": [
+    "Rust stable (1.95 or newer)",
+    "On Windows, the Visual Studio C++ build tools",
+    "On Linux, libxkbcommon-dev, libxkbcommon-x11-dev and a Vulkan driver"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell, look and user layer",
+      "description": "Window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, theme folders, the user layer with its MCP server and skill, English and French.",
+      "required": true
+    },
+    "agents": {
+      "title": "AI agents pages",
+      "description": "Conversation and composer, orchestration, comparison, a driven browser, HTML artifacts (web view preview, sheets, whiteboards), providers and plugins on demonstration data, and plugins an AI agent writes for the app (panels, commands and tools in a web view, installed with the person's consent).",
+      "files": [
+        "src/ai/chat.rs",
+        "src/ai/composer.rs",
+        "src/ai/frost.rs",
+        "assets/frost/**",
+        "src/ai/markdown.rs",
+        "src/ai/provider.rs",
+        "src/ai/usage.rs",
+        "src/artifacts/**",
+        "src/pages/agents.rs",
+        "src/pages/artifacts.rs",
+        "src/pages/artifacts/**",
+        "src/pages/browser.rs",
+        "src/pages/chat.rs",
+        "src/pages/compare.rs",
+        "src/pages/orchestration.rs",
+        "src/pages/plugins.rs",
+        "src/pages/providers.rs",
+        "src/plugins/**",
+        "src/custom/plugins.rs",
+        "src/custom/rpc.rs",
+        "src/custom/mcp/**",
+        "examples/plugins/**",
+        "skills/bodyshell-customize/references/plugins.md",
+        "assets/providers/**",
+        "vendor/**"
+      ],
+      "jsonItems": {
+        "skills/bodyshell-customize/assets/schemas/layout.schema.json": [
+          "chat",
+          "orchestration",
+          "compare",
+          "browser",
+          "artifacts",
+          "providers",
+          "plugins",
+          "agents"
+        ],
+        "skills/bodyshell-customize/assets/schemas/keybindings.schema.json": [
+          "page.chat",
+          "page.orchestration",
+          "page.compare",
+          "page.browser",
+          "page.artifacts",
+          "page.providers",
+          "page.plugins"
+        ]
+      }
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components and Frosted glass pages, which show the base controls and both glasses. Handy while building; remove it before shipping.",
+      "files": [
+        "src/pages/components.rs",
+        "src/pages/glass.rs"
+      ],
+      "jsonItems": {
+        "skills/bodyshell-customize/assets/schemas/layout.schema.json": [
+          "components",
+          "glass"
+        ],
+        "skills/bodyshell-customize/assets/schemas/keybindings.schema.json": [
+          "page.components",
+          "page.glass"
+        ]
+      }
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window, the look, the appearance settings and the user layer.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The AI agents pages: conversation, orchestration, comparison, browser, HTML artifacts, providers and plugins.",
+      "modules": [
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module, gallery included.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "agent",
+  "identity": {
+    "tokens": [
+      {
+        "find": "bodyshell-gpui-ce",
+        "replace": "{slug}"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "bodyshell --mcp",
+        "replace": "{slug} --mcp"
+      },
+      {
+        "find": "mcp add bodyshell",
+        "replace": "mcp add {slug}"
+      },
+      {
+        "find": "\"bodyshell\": {",
+        "replace": "\"{slug}\": {"
+      },
+      {
+        "find": "\"bodyshell\".into()",
+        "replace": "\"{slug}\".into()"
+      },
+      {
+        "find": "bodyshell.exe",
+        "replace": "{slug}.exe"
+      },
+      {
+        "find": "bodyshell.rc",
+        "replace": "{slug}.rc"
+      },
+      {
+        "find": "bodyshell.ico",
+        "replace": "{slug}.ico"
+      },
+      {
+        "find": "name = \"bodyshell\"",
+        "replace": "name = \"{slug}\""
+      },
+      {
+        "find": "\"InternalName\", \"bodyshell\"",
+        "replace": "\"InternalName\", \"{slug}\""
+      },
+      {
+        "find": "\"FileDescription\", \"Bodyshell\"",
+        "replace": "\"FileDescription\", \"{name}\""
+      },
+      {
+        "find": "\"ProductName\", \"Bodyshell\"",
+        "replace": "\"ProductName\", \"{name}\""
+      },
+      {
+        "find": "APP_NAME: &str = \"Bodyshell\"",
+        "replace": "APP_NAME: &str = \"{name}\""
+      },
+      {
+        "find": "# Bodyshell\n",
+        "replace": "# {name}\n"
+      }
+    ],
+    "include": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "build.rs",
+      "bodyshell.rc",
+      "src/**",
+      "docs/**",
+      "skills/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      },
+      {
+        "from": "bodyshell.rc",
+        "to": "{slug}.rc"
+      },
+      {
+        "from": "assets/bodyshell.ico",
+        "to": "assets/{slug}.ico"
+      }
+    ]
+  },
+  "install": {
+    "command": "cargo fetch"
+  },
+  "next": [
+    "cargo run"
+  ],
+  "verify": [
+    "cargo test"
+  ],
+  "tokens": {
+    "format": "rust",
+    "file": "src/theme.rs",
+    "light": "light",
+    "dark": "dark",
+    "over": {
+      "light": "window_opaque",
+      "dark": "window_opaque"
+    },
+    "common": {
+      "background": "window_bg",
+      "surface": "card_bg",
+      "text": "text",
+      "text-muted": "text_secondary",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "window_bg": "The window's glass, laid on the material",
+      "window_opaque": "The window when nothing shows through",
+      "titlebar_bg": "Title bar",
+      "sidebar_bg": "Navigation pane",
+      "content_bg": "The page's background",
+      "card_bg": "Opaque background of menus and the dialog, frosted glass off",
+      "bar_bg": "Bars",
+      "tile_bg": "Cards resting on the page",
+      "tile_hover": "A card under the pointer",
+      "border": "Edges",
+      "divider": "Separators",
+      "text": "Main text",
+      "text_secondary": "Secondary text",
+      "text_tertiary": "Hints and disabled text",
+      "hover": "Hover",
+      "pressed": "Press",
+      "selection": "Chosen row",
+      "tab_active": "The open tab",
+      "danger": "Errors",
+      "info": "Information",
+      "success": "What went well",
+      "warning": "What needs care",
+      "secondary_bg": "Standard button",
+      "secondary_hover": "A standard button under the pointer",
+      "destructive_bg": "Button of an action that cannot be undone",
+      "field_bg": "Fields and lists",
+      "field_edge": "Edge of fields and lists",
+      "switch_track": "An off switch's track, a slider's rail",
+      "menu_tint": "The menus' glass",
+      "island_tint": "The islands' glass",
+      "scrim": "The veil under the dialog",
+      "shadow": "Panels' shadow",
+      "island_shadow": "Islands' shadow"
+    },
+    "pairs": [
+      ["text", "window_bg"],
+      ["text", "card_bg"],
+      ["text", "tile_bg"],
+      ["text", "field_bg"],
+      ["text_secondary", "window_bg"],
+      ["text_secondary", "card_bg"],
+      ["danger", "card_bg"],
+      ["info", "card_bg"],
+      ["success", "card_bg"],
+      ["warning", "card_bg"]
+    ]
+  },
+  "components": {
+    "examples": [
+      "src/pages/components.rs"
+    ],
+    "items": {
+      "button": {
+        "title": "Button",
+        "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "text-field": {
+        "title": "Text field",
+        "description": "One line of text round a GPUI Kit `InputState`, in a form field: label that focuses it, placeholder, hint or error under it, disabled (`field`, `text_input`, `text_field`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "textarea": {
+        "title": "Text area",
+        "description": "Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`).",
+        "files": [
+          "src/controls/textarea.rs",
+          "src/controls.rs"
+        ]
+      },
+      "checkbox": {
+        "title": "Check box",
+        "description": "On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "switch": {
+        "title": "Switch",
+        "description": "An on or off applied at once, read as a switch by assistive technology; its label flips it too (`switch`, `switch_labeled`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "radio-group": {
+        "title": "Radio group",
+        "description": "One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "select": {
+        "title": "Drop-down list",
+        "description": "One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`).",
+        "files": [
+          "src/controls.rs"
+        ],
+        "aliases": [
+          "dropdown"
+        ]
+      },
+      "slider": {
+        "title": "Slider",
+        "description": "A value within a range, by steps: the mouse, the arrows, Page Up and Page Down, Home and End (`slider`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "tabs": {
+        "title": "Tabs",
+        "description": "A row that switches between panels: the chosen tab marked, one Tab stop, the arrows move between tabs; with words or icons (`tabs`, `tabs_icons`).",
+        "files": [
+          "src/controls/tabs.rs",
+          "src/controls.rs"
+        ]
+      },
+      "list": {
+        "title": "List",
+        "description": "Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`).",
+        "files": [
+          "src/controls/list.rs",
+          "src/controls.rs"
+        ]
+      },
+      "table": {
+        "title": "Table",
+        "description": "Rows and columns under a header that stays in sight; a header sorts by its column, rows are selected with the mouse and the arrows (`table`, `Column`, `Sort`).",
+        "files": [
+          "src/controls/table.rs",
+          "src/controls.rs"
+        ]
+      },
+      "dialog": {
+        "title": "Dialog",
+        "description": "A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "confirm-dialog": {
+        "title": "Confirm dialog",
+        "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "dropdown-menu": {
+        "title": "Drop-down menu",
+        "description": "A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`).",
+        "files": [
+          "src/controls.rs"
+        ],
+        "aliases": [
+          "menu-button"
+        ]
+      },
+      "tooltip": {
+        "title": "Tooltip",
+        "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "progress-bar": {
+        "title": "Progress bar",
+        "description": "How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "spinner": {
+        "title": "Spinner",
+        "description": "Something is going on: named for assistive technology, it turns, or only breathes where the system asks for less motion (`spinner`).",
+        "files": [
+          "src/controls/spinner.rs",
+          "src/controls.rs"
+        ]
+      },
+      "toast": {
+        "title": "Toast",
+        "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
+        "files": [
+          "src/controls/toast.rs",
+          "src/controls.rs"
+        ]
+      },
+      "alert": {
+        "title": "Alert",
+        "description": "A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`).",
+        "files": [
+          "src/controls.rs"
+        ],
+        "aliases": [
+          "banner",
+          "info-bar"
+        ]
+      },
+      "badge": {
+        "title": "Badge",
+        "description": "A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "empty-state": {
+        "title": "Empty state",
+        "description": "What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`).",
+        "files": [
+          "src/controls/empty_state.rs"
+        ]
+      },
+      "card": {
+        "title": "Card",
+        "description": "A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`).",
+        "files": [
+          "src/controls.rs"
+        ]
+      },
+      "separator": {
+        "title": "Separator",
+        "description": "A hairline between groups, across or down (`separator`, `separator_vertical`).",
+        "files": [
+          "src/controls/separator.rs"
+        ]
+      },
+      "collapsible": {
+        "title": "Collapsible",
+        "description": "A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`).",
+        "files": [
+          "src/controls.rs"
+        ],
+        "aliases": [
+          "expander"
+        ]
+      }
+    }
+  }
+}

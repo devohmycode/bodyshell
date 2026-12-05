@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup>
+    <!-- @bodyshell:if agents -->
+    <PackageReference Include="Chat" />
+    <!-- @bodyshell:end -->
+  </ItemGroup>
+  <RootNamespace>DemoApp</RootNamespace>
+</Project>

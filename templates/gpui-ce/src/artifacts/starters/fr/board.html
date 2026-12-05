@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rétrospective du sprint</title>
+<style>
+  /* The board's elements live in the JSON block below; runtime/board.js turns the element data-board="board" into
+     the whiteboard. Each change made on it comes back into the block (Ctrl+S keeps it as a version). */
+  :root { color-scheme: light dark; --bg: #f6f5fa; --panel: #ffffff; --ink: #1c1b22; --muted: #6c6a78; --line: #e6e5ec; --accent: #d9822b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141418; --panel: #1f1f26; --ink: #ecebf2; --muted: #9d9aab; --line: #2e2d36; --accent: #f0a04b; } }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
+</style>
+</head>
+<body>
+<div data-board="board"></div>
+
+<script type="application/json" id="board">
+{
+  "elements": [
+    {"id": "t1", "type": "text", "x": 40, "y": 20, "text": "Rétrospective du sprint 14", "size": 30},
+    {"id": "t2", "type": "text", "x": 42, "y": 66, "text": "Mardi 1er décembre · l'équipe produit", "size": 15},
+    {"id": "t3", "type": "text", "x": 40, "y": 132, "text": "Ce qui a bien marché", "size": 18},
+    {"id": "t4", "type": "text", "x": 340, "y": 132, "text": "À améliorer", "size": 18},
+    {"id": "t5", "type": "text", "x": 640, "y": 132, "text": "Nos actions", "size": 18},
+    {"id": "n1", "type": "note", "x": 40, "y": 172, "w": 240, "h": 120, "text": "La démo du tableau de bord a convaincu le client", "color": "green"},
+    {"id": "n2", "type": "note", "x": 40, "y": 312, "w": 240, "h": 120, "text": "Revues de code en moins de 24 h, presque toujours", "color": "green"},
+    {"id": "n3", "type": "note", "x": 340, "y": 172, "w": 240, "h": 120, "text": "Trop de réunions le lundi matin", "color": "pink"},
+    {"id": "n4", "type": "note", "x": 340, "y": 312, "w": 240, "h": 120, "text": "Les tests de bout en bout cassent souvent", "color": "pink"},
+    {"id": "n5", "type": "note", "x": 640, "y": 172, "w": 240, "h": 120, "text": "Un seul point le lundi, 20 minutes", "color": "yellow"},
+    {"id": "n6", "type": "note", "x": 640, "y": 312, "w": 240, "h": 120, "text": "Stabiliser les tests : une personne par semaine", "color": "yellow"},
+    {"id": "a1", "type": "arrow", "from": "n3", "to": "n5", "text": ""},
+    {"id": "a2", "type": "arrow", "from": "n4", "to": "n6", "text": ""},
+    {"id": "t6", "type": "text", "x": 40, "y": 476, "text": "Prochaine fonctionnalité", "size": 18},
+    {"id": "b1", "type": "box", "x": 40, "y": 516, "w": 160, "h": 64, "text": "Idée"},
+    {"id": "b2", "type": "box", "x": 270, "y": 516, "w": 160, "h": 64, "text": "Maquette"},
+    {"id": "b3", "type": "box", "x": 500, "y": 516, "w": 160, "h": 64, "text": "Test utilisateurs"},
+    {"id": "b4", "type": "box", "x": 730, "y": 516, "w": 160, "h": 64, "text": "Lancement"},
+    {"id": "a3", "type": "arrow", "from": "b1", "to": "b2", "text": ""},
+    {"id": "a4", "type": "arrow", "from": "b2", "to": "b3", "text": ""},
+    {"id": "a5", "type": "arrow", "from": "b3", "to": "b4", "text": "si validé"}
+  ]
+}
+</script>
+<script src="runtime/board.js"></script>
+</body>
+</html>

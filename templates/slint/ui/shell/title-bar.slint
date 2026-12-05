@@ -1,0 +1,119 @@
+// The title bar the app draws itself (the window has no system frame): the button that folds the navigation pane,
+// the app's mark and name, and the minimize, maximize and close buttons. Dragging the bar anywhere else moves the
+// window (Slint's WindowMoveArea, so Windows' snapping works); a double click maximizes or restores it.
+
+import { Theme } from "../theme.slint";
+import { AppState } from "../state.slint";
+import { Button, ButtonKind } from "../components.slint";
+
+// A caption button, 46px wide as Windows draws them. Like the system's, it does not take the keyboard focus.
+component CaptionButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> close;
+    callback clicked();
+
+    // Windows' own close button: red under the pointer, whatever the theme.
+    property <color> close-red: #C42B1C;
+
+    width: 46px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => {
+        root.clicked();
+    }
+    background: ta.pressed ? (root.close ? root.close-red.with-alpha(0.9) : Theme.c.pressed)
+        : ta.has-hover ? (root.close ? root.close-red : Theme.c.hover) : transparent;
+    animate background { duration: Theme.fast; }
+    Image {
+        source: root.icon;
+        width: 16px;
+        height: 16px;
+        colorize: root.close && (ta.has-hover || ta.pressed) ? #FFFFFF : Theme.c.text;
+    }
+    ta := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component TitleBar inherits Rectangle {
+    in property <bool> maximized;
+    callback minimize();
+    callback toggle-maximize();
+    callback close();
+
+    height: Theme.titlebar-height;
+
+    // the free parts of the bar move the window
+    WindowMoveArea {
+        TouchArea {
+            double-clicked => {
+                root.toggle-maximize();
+            }
+        }
+    }
+
+    HorizontalLayout {
+        padding-left: 4px;
+        spacing: 8px;
+        Button {
+            kind: ButtonKind.subtle;
+            icon: @image-url("../icons/menu.svg");
+            label: AppState.pane-folded ? @tr("Open the navigation pane") : @tr("Fold the navigation pane");
+            width: 40px;
+            height: 32px;
+            y: (parent.height - self.height) / 2;
+            clicked => {
+                AppState.fold-pane(!AppState.pane-folded);
+            }
+        }
+        // the app's mark: its initial on the accent
+        Rectangle {
+            width: 20px;
+            height: 20px;
+            y: (parent.height - self.height) / 2;
+            border-radius: 5px;
+            background: Theme.accent;
+            Text {
+                text: AppState.app-initial;
+                color: Theme.c.accent-text;
+                font-size: 12px;
+                font-weight: 700;
+                accessible-role: none;
+            }
+        }
+        Text {
+            text: AppState.app-name;
+            color: Theme.c.text;
+            font-size: Theme.caption;
+            vertical-alignment: center;
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+        CaptionButton {
+            icon: @image-url("../icons/minimize.svg");
+            label: @tr("Minimize");
+            clicked => {
+                root.minimize();
+            }
+        }
+        CaptionButton {
+            icon: root.maximized ? @image-url("../icons/restore.svg") : @image-url("../icons/maximize.svg");
+            label: root.maximized ? @tr("Restore") : @tr("Maximize");
+            clicked => {
+                root.toggle-maximize();
+            }
+        }
+        CaptionButton {
+            icon: @image-url("../icons/close.svg");
+            label: @tr("Close");
+            close: true;
+            clicked => {
+                root.close();
+            }
+        }
+    }
+}

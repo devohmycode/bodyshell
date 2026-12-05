@@ -1,0 +1,47 @@
+import { Theme } from "../theme.slint";
+
+export enum BadgeKind {
+    // A plain label: a status, a category.
+    neutral,
+    // Something new or to look at: a count of unread items.
+    accent,
+    success,
+    warning,
+    danger,
+}
+
+// A small label or count, such as "New" or "3".
+export component Badge {
+    in property <string> text;
+    in property <BadgeKind> kind: BadgeKind.neutral;
+
+    property <color> fill: root.kind == BadgeKind.accent ? Theme.accent
+        : root.kind == BadgeKind.success ? Theme.c.success
+        : root.kind == BadgeKind.warning ? Theme.c.warning
+        : root.kind == BadgeKind.danger ? Theme.c.danger
+        : Theme.c.pressed;
+
+    height: 20px;
+    min-width: Math.max(20px, label.preferred-width + 14px);
+    preferred-width: self.min-width;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    Rectangle {
+        border-radius: self.height / 2;
+        background: root.fill;
+        border-width: root.kind == BadgeKind.neutral ? 1px : 0px;
+        border-color: Theme.c.border;
+    }
+    label := Text {
+        text: root.text;
+        color: root.kind == BadgeKind.neutral ? Theme.c.text : Theme.c.accent-text;
+        font-size: Theme.caption;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}

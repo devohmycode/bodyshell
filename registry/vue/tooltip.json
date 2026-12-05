@@ -1,0 +1,64 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short hint beside what the pointer or the focus is on, on any of the four sides.",
+  "categories": [
+    "core"
+  ],
+  "dependencies": [
+    "reka-ui@^2.12.0"
+  ],
+  "docs": "Props of AppTooltip: text, side?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/tooltip.md",
+  "meta": {
+    "template": "vue",
+    "module": "core",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "AppTooltip",
+          "props": [
+            {
+              "name": "text",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "side",
+              "type": "'top' | 'right' | 'bottom' | 'left'",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "props": ""
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryControls.vue",
+        "line": 109,
+        "code": "<AppTooltip text=\"More actions\">\n  <AppButton size=\"icon\" aria-label=\"More actions\">\n    <Ellipsis :size=\"16\" />\n  </AppButton>\n</AppTooltip>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/AppTooltip.vue",
+      "type": "registry:ui",
+      "content": "<script setup lang=\"ts\">\n// A short hint beside what the pointer or the focus is on, on any of the four sides.\nimport './shared/bodyshell.css'\nimport { TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from 'reka-ui'\n\ndefineProps<{\n  text: string\n  side?: 'top' | 'right' | 'bottom' | 'left'\n}>()\n</script>\n\n<template>\n  <TooltipRoot>\n    <TooltipTrigger as-child>\n      <slot />\n    </TooltipTrigger>\n    <TooltipPortal>\n      <TooltipContent class=\"tooltip\" :side=\"side ?? 'top'\" :side-offset=\"6\">\n        {{ text }}\n      </TooltipContent>\n    </TooltipPortal>\n  </TooltipRoot>\n</template>\n\n<!-- Not scoped: the tooltip is rendered in a portal. -->\n<style>\n.tooltip {\n  z-index: 90;\n  padding: 5px 9px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius-sm);\n  background: hsl(var(--bodyshell-panel));\n  box-shadow: 0 6px 18px hsl(220 20% 6% / 28%);\n  color: hsl(var(--bodyshell-fg));\n  font-size: 0.78rem;\n}\n</style>\n"
+    },
+    {
+      "path": "components/ui/bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent: 200 16% 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n  --bodyshell-font-mono: ui-monospace, \"Cascadia Mono\", Consolas, monospace;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: 198 14% 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    }
+  ]
+}

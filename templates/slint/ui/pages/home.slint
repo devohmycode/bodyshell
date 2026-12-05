@@ -1,0 +1,48 @@
+import { Theme } from "../theme.slint";
+import { AppState, Page } from "../state.slint";
+import { PageView, SectionTitle, Card, Button, ButtonKind } from "../components.slint";
+
+export component HomePage inherits PageView {
+    title: @tr("Welcome to {}", AppState.app-name);
+
+    Text {
+        text: @tr("A starting point for a desktop application in Rust with Slint: a window with its own title bar and a navigation pane, a Fluent palette in light and dark over the window's material, base components and appearance settings that are kept between runs.");
+        color: Theme.c.text-secondary;
+        wrap: word-wrap;
+    }
+
+    SectionTitle {
+        text: @tr("Getting started");
+    }
+    Card {
+        title: @tr("Run the app");
+        description: @tr("cargo run starts it; cargo test checks the settings, the translations and the components.");
+    }
+    Card {
+        title: @tr("Add a page");
+        description: @tr("A value of Page in ui/state.slint, a row in ui/shell/nav-pane.slint, then its file in ui/pages/.");
+    }
+    Card {
+        title: @tr("Change the look");
+        description: @tr("Theme, accent colour, window material and language, kept in settings.toml.");
+        Button {
+            text: @tr("Customise");
+            clicked => {
+                AppState.page = Page.appearance;
+            }
+        }
+    }
+    // @bodyshell:if gallery
+    Card {
+        title: @tr("Build with the components");
+        description: @tr("The 24 base components, from buttons to tables, menus and toasts, each one live in the gallery.");
+        Button {
+            text: @tr("Open the gallery");
+            kind: ButtonKind.accent;
+            clicked => {
+                AppState.page = Page.components;
+            }
+        }
+    }
+    // @bodyshell:end
+}

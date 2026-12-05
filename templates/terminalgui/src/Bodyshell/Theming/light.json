@@ -1,0 +1,14 @@
+{
+  "$description": "The light palette: the nine colours of the app in 24-bit colours. Theming/Palette.cs reads it; the 16-colour fallback, the same in both themes, lives there. docs/tokens.md lists the colours with their roles and the pairs that must stay readable.",
+  "colors": {
+    "background": "#f4f5f7",
+    "surface": "#ffffff",
+    "text": "#1f2329",
+    "text-muted": "#5b636e",
+    "accent": "#2f6a85",
+    "success": "#1d7350",
+    "warning": "#8a5a00",
+    "danger": "#b02e26",
+    "border": "#c9cdd4"
+  }
+}

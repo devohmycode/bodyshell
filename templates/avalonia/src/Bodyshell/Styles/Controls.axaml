@@ -1,0 +1,23 @@
+<!-- Styles for the app's own controls, kept out of Soft.axaml (the theme itself). -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Bodyshell.Controls">
+
+  <!-- Every ScrollViewer eases a mouse-wheel notch instead of jumping (SmoothScroll.cs). It stands aside when "Reduce
+       animations" is on, and for anything but whole wheel notches on every system: touchpads and smooth wheels send
+       small steps (and their inertia), which already scroll smoothly. -->
+  <Style Selector="ScrollViewer">
+    <Setter Property="c:SmoothScroll.IsEnabled" Value="True" />
+  </Style>
+
+  <!-- Every TableView: each header control is a tab stop, then the rows are one, landing on the selected row
+       (TableKeyboard.cs). Avalonia makes the whole table one stop on its first header. -->
+  <Style Selector="TableView">
+    <Setter Property="c:TableKeyboard.IsEnabled" Value="True" />
+  </Style>
+
+  <!-- A NumericUpDown's focus goes to the text box inside it, which has no name of its own: it takes the control's. -->
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+    <Setter Property="AutomationProperties.Name" Value="{Binding $parent[NumericUpDown].(AutomationProperties.Name)}" />
+  </Style>
+</Styles>

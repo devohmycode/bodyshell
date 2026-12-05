@@ -1,0 +1,25 @@
+{
+  "$description": "The light palette: each colour in truecolor under colors, its nearest of the 256 colours under ansi256. src/theme/palette.ts reads it; the 16-colour fallback is the same in both themes and lives there.",
+  "colors": {
+    "background": "#f4f5f7",
+    "surface": "#ffffff",
+    "text": "#1f2329",
+    "text-muted": "#5b636e",
+    "accent": "#2f6a85",
+    "success": "#1d7350",
+    "warning": "#8a5a00",
+    "danger": "#b02e26",
+    "border": "#c9cdd4"
+  },
+  "ansi256": {
+    "background": 255,
+    "surface": 231,
+    "text": 235,
+    "text-muted": 241,
+    "accent": 24,
+    "success": 23,
+    "warning": 94,
+    "danger": 124,
+    "border": 252
+  }
+}

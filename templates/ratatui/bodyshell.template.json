@@ -1,0 +1,202 @@
+{
+  "$schema": "../../packages/create-bodyshell/schema/bodyshell.template.schema.json",
+  "schema": 1,
+  "stack": "ratatui",
+  "title": "Ratatui (Rust, terminal)",
+  "description": "A terminal app in Rust on Ratatui and crossterm: header, foldable navigation pane, status bar with the keys, light and dark themes with 256-colour, 16-colour and NO_COLOR fallbacks, ASCII symbols, settings kept in settings.toml, English and French; an Agent page in the agent profile.",
+  "facets": {
+    "platforms": ["windows", "macos", "linux"],
+    "languages": ["Rust"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "stable",
+    "pros": [
+      "A terminal app in Rust on Ratatui and crossterm, in the terminals of Windows, Linux and macOS.",
+      "Colour fallbacks down to NO_COLOR; the interface is tested on Ratatui's TestBackend.",
+      "An Agent page in the agent profile: streaming answers, reasoning, tool calls with approvals, diffs and code, on a demo an app replaces with its own agent."
+    ],
+    "cons": [
+      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested on Windows 11 only.",
+      "Components come with modules, not one by one."
+    ]
+  },
+  "requirements": [
+    "Rust stable (1.88 or newer)"
+  ],
+  "modules": {
+    "core": {
+      "title": "Shell and look",
+      "description": "Header, foldable navigation pane, status bar, help, Home, Appearance and About pages, the base components, the palette with its colour fallbacks, ASCII symbols, settings.toml, English and French.",
+      "required": true
+    },
+    "gallery": {
+      "title": "Component gallery",
+      "description": "The Components page, which shows the nine base components live (list, table, text field, checkbox, tabs, dialog, progress bar, spinner, notification). Handy while building; remove it before shipping.",
+      "files": [
+        "src/pages/components.rs"
+      ]
+    },
+    "agents": {
+      "title": "Agent page",
+      "description": "The Agent page, second in the pane: a conversation with an AI agent, with streaming text, reasoning, tool calls and their approvals, a plan, diffs and code blocks, and the composer with its status line (eleven components). The conversation is plain data that one pure function changes as events arrive; a demo plays a sample exchange from a script, which an app replaces with its own agent. No network code, no key.",
+      "files": [
+        "src/agent/**",
+        "src/pages/agent.rs"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The shell, the look and the appearance settings.",
+      "modules": [
+        "core"
+      ]
+    },
+    "agent": {
+      "title": "AI agent app",
+      "description": "The shell and the Agent page: conversation, streaming answers, reasoning, tool calls with approvals, plan, diffs and code, composer and status line, on a demo that plays a sample exchange.",
+      "modules": [
+        "agents"
+      ]
+    },
+    "full": {
+      "title": "Everything",
+      "description": "Every module: the Agent page and the component gallery.",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "create bodyshell@",
+        "replace": "create bodyshell@"
+      },
+      {
+        "find": "create-bodyshell",
+        "replace": "create-bodyshell"
+      },
+      {
+        "find": "devohmycode/bodyshell",
+        "replace": "devohmycode/bodyshell"
+      },
+      {
+        "find": "bodyshell.json",
+        "replace": "bodyshell.json"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "Bodyshell",
+        "replace": "{name}"
+      },
+      {
+        "find": "bodyshell",
+        "replace": "{slug}"
+      }
+    ],
+    "include": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/**",
+      "locales/**",
+      "docs/**",
+      "README.md",
+      "AGENTS.project.md"
+    ],
+    "renames": [
+      {
+        "from": "AGENTS.project.md",
+        "to": "AGENTS.md"
+      },
+      {
+        "from": "CLAUDE.project.md",
+        "to": "CLAUDE.md"
+      }
+    ]
+  },
+  "install": {
+    "command": "cargo fetch"
+  },
+  "next": [
+    "cargo run"
+  ],
+  "verify": [
+    "cargo test"
+  ],
+  "tokens": {
+    "format": "rust",
+    "file": "src/theme.rs",
+    "light": "light",
+    "dark": "dark",
+    "common": {
+      "background": "background",
+      "surface": "surface",
+      "text": "text",
+      "text-muted": "text_muted",
+      "accent": "accent",
+      "success": "success",
+      "warning": "warning",
+      "danger": "danger",
+      "border": "border"
+    },
+    "roles": {
+      "background": "The app's background",
+      "surface": "Cards, dialogs, the selected row of an inactive list",
+      "text": "Text",
+      "text_muted": "Hints, the status bar, inactive tabs",
+      "accent": "The current page, focus, selection, links",
+      "success": "Done, valid",
+      "warning": "Needs a look",
+      "danger": "Errors, deleting",
+      "border": "Borders and rules"
+    },
+    "pairs": [
+      [
+        "text",
+        "background"
+      ],
+      [
+        "text",
+        "surface"
+      ],
+      [
+        "text_muted",
+        "background"
+      ],
+      [
+        "text_muted",
+        "surface"
+      ],
+      [
+        "accent",
+        "background"
+      ],
+      [
+        "accent",
+        "surface"
+      ],
+      [
+        "success",
+        "background"
+      ],
+      [
+        "warning",
+        "background"
+      ],
+      [
+        "danger",
+        "background"
+      ],
+      [
+        "background",
+        "accent"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,715 @@
+# Every profile of every template must generate and build. The tool's tests and
+# `check` run first; then each generated project builds with its own toolchain.
+name: Templates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: templates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cli:
+    name: create-bodyshell
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/create-bodyshell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Generate every profile of every template
+        run: node dist/cli.js check --source ../..
+      - name: The registries match the templates
+        run: node dist/cli.js registry --source ../.. --check
+      # Each template's tokens.json and docs/tokens.md match its theme, whose text pairs stay readable.
+      - name: The token contracts match the themes
+        run: node dist/cli.js tokens --source ../.. --check
+      # The root README's table of stacks is written from the manifests' facets.
+      - name: The table of stacks matches the manifests
+        run: node dist/cli.js docs --source ../.. --check
+      # The texts of the native templates as they stand, every module kept (their projects check theirs with verify).
+      - name: Avalonia, WinUI and zgx messages
+        run: |
+          node ../../templates/avalonia/scripts/check-messages.mjs ../../templates/avalonia
+          node ../../templates/winui/scripts/check-messages.mjs ../../templates/winui
+          node ../../templates/zgx/scripts/check-messages.mjs ../../templates/zgx
+      # The media and generation contracts (docs/media.md), the same tests on the React and Vue copies.
+      - name: Media contracts
+        run: node ../../scripts/test-media-contracts.mjs
+
+  registry:
+    name: registry ${{ matrix.stack }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [react, vue, svelte]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
+      - run: scripts/test-registry.sh ${{ matrix.stack }} ${{ runner.temp }}
+
+  web:
+    name: ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [vue, react]
+        profile: [minimal, agent, files, full]
+        include:
+          # The file browser in a plain browser, without the desktop shell.
+          - stack: vue
+            profile: files
+            without: desktop
+          - stack: react
+            profile: files
+            without: desktop
+          # Svelte has two profiles; the minimal one is also built for a plain browser.
+          - stack: svelte
+            profile: minimal
+          - stack: svelte
+            profile: full
+          - stack: svelte
+            profile: minimal
+            without: desktop
+          # Solid has two profiles; the minimal one is also built for a plain browser.
+          - stack: solid
+            profile: minimal
+          - stack: solid
+            profile: full
+          - stack: solid
+            profile: minimal
+            without: desktop
+          # Angular has two profiles; the minimal one is also built for a plain browser.
+          - stack: angular
+            profile: minimal
+          - stack: angular
+            profile: full
+          - stack: angular
+            profile: minimal
+            without: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
+          node-version: 22
+          check-latest: true
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: >
+          node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }}
+          ${{ matrix.without && format('--without {0}', matrix.without) || '' }} --source . --no-git --yes
+      - name: Install
+        working-directory: out/app
+        run: npm install --no-audit --no-fund
+      # A page and a component made by `create-bodyshell new` must pass the checks below untouched.
+      - name: New page and component
+        if: matrix.stack == 'react' || matrix.stack == 'vue'
+        working-directory: out/app
+        run: |
+          node ../../packages/create-bodyshell/dist/cli.js new page reports --title Reports --title-fr Rapports --icon ChartBar
+          node ../../packages/create-bodyshell/dist/cli.js new component status-note --title "Status note" --title-fr "Note d'état"
+      # The checks the template's manifest lists for these modules: types, build, texts.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  tauri:
+    name: ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stack: vue
+            profile: minimal
+          - stack: vue
+            profile: files
+          - stack: svelte
+            profile: full
+          - stack: solid
+            profile: minimal
+          - stack: solid
+            profile: full
+          - stack: angular
+            profile: minimal
+          - stack: angular
+            profile: full
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
+          node-version: 22
+          check-latest: true
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }} --source . --no-git --yes
+      - name: Build the page
+        working-directory: out/app
+        run: npm install --no-audit --no-fund && npm run build
+      # Not --locked: a profile drops the crates of the modules it leaves out, so Cargo.lock loses their entries.
+      - name: Check the desktop shell
+        working-directory: out/app/src-tauri
+        run: cargo check
+
+  avalonia:
+    name: avalonia ${{ matrix.profile }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, files, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/avalonia/global.json
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack avalonia --profile ${{ matrix.profile }} --source . --no-git --yes
+      # dotnet build, then the texts in English and French.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  winui:
+    name: winui ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/winui/global.json
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack winui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The checks the template's manifest lists: dotnet build (not packaged: it makes the .exe), then the texts.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  slint:
+    name: slint ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    env:
+      # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
+      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
+      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Slint 1.19 needs Rust 1.95.
+      - run: rustup update stable --no-self-update
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack slint --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test (settings, palette, translations, the interface driven headless), then contrast.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  dioxus:
+    name: dioxus ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    env:
+      # Any warning fails: each profile must build and test without one.
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack dioxus --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  egui:
+    name: egui ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    env:
+      # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
+      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
+      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # eframe 0.38 needs Rust 1.95.
+      - run: rustup update stable --no-self-update
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack egui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test (palette, accent, settings, translations, the interface driven without a window), then contrast.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  ink:
+    name: ink ${{ matrix.profile }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack ink --profile ${{ matrix.profile }} --source . --no-git --yes
+      - name: Install
+        working-directory: out/app
+        run: npm install --no-audit --no-fund
+      # tsc strict, the rendering tests (80 x 24, keys, settings, both languages), then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  textual:
+    name: textual ${{ matrix.profile }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, agent, full]
+    env:
+      UV_PYTHON: "3.12"   # the oldest Python the template supports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack textual --profile ${{ matrix.profile }} --source . --no-git --yes
+      # uv.lock must match the renamed pyproject.toml.
+      - name: Install
+        working-directory: out/app
+        run: uv sync --locked
+      # uv run pytest (warnings are errors), then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  ratatui:
+    name: ratatui ${{ matrix.profile }} (${{ matrix.os }})
+    needs: cli
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [minimal, agent, full]
+    env:
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Ratatui 0.30 needs Rust 1.88.
+      - run: rustup update stable --no-self-update
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack ratatui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test: rendering on TestBackend, keys, settings, and every text with its French; then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  bubbletea:
+    name: bubbletea ${{ matrix.profile }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Bubble Tea 2.2 needs Go 1.26.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: templates/bubbletea/go.sum
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack bubbletea --profile ${{ matrix.profile }} --source . --no-git --yes
+      - name: Download modules
+        working-directory: out/app
+        run: go mod download
+      # go build ./..., go test ./... (interface, settings, translations), then the contrast of the palette.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+      - name: Vet and format
+        working-directory: out/app
+        run: test -z "$(gofmt -l .)" && go vet ./...
+
+  terminalgui:
+    name: terminalgui ${{ matrix.profile }} (${{ matrix.os }})
+    needs: cli
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/terminalgui/global.json
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack terminalgui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # dotnet build restores the packages pinned in Directory.Packages.props and stops on any compiler warning; dotnet
+      # test draws the interface on a simulated terminal, presses its keys, reads settings.toml back and checks every
+      # text in English and French; then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  opentui:
+    name: opentui ${{ matrix.profile }} (${{ matrix.os }})
+    needs: cli
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # OpenTUI's native core is called through Bun, which also installs the packages and runs the tests.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack opentui --profile ${{ matrix.profile }} --source . --no-git --yes
+      - name: Install
+        working-directory: out/app
+        run: bun install --frozen-lockfile
+      # tsc strict, the rendering tests on OpenTUI's test renderer (80 x 24, 60 x 20, keys, mouse, settings, colour
+      # depths, both languages), then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  tview:
+    name: tview ${{ matrix.profile }}
+    needs: cli
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # golang.org/x/sys 0.50 needs Go 1.26.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: templates/tview/go.sum
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack tview --profile ${{ matrix.profile }} --source . --no-git --yes
+      - name: Download modules
+        working-directory: out/app
+        run: go mod download
+      # go build ./..., go test ./... (the app on tcell's simulation screen, settings, translations), then the
+      # contrast of the palette.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+      - name: Vet and format
+        working-directory: out/app
+        run: test -z "$(gofmt -l .)" && go vet ./...
+
+  ftxui:
+    name: ftxui ${{ matrix.profile }} (${{ matrix.os }}${{ matrix.cxx && format(', {0}', matrix.cxx) || '' }})
+    needs: cli
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [minimal, agent, full]
+        # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator).
+        cxx: ['']
+        include:
+          # Clang builds the full profile once, on Linux.
+          - os: ubuntu-latest
+            profile: full
+            cxx: clang++
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack ftxui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # CMake (already on the runners) fetches FTXUI and doctest, pinned by hash, and builds with warnings as errors in
+      # the app's own code; ctest draws the interface on FTXUI's screen in memory, presses its keys, reads settings.toml
+      # back and checks every text in English and French; then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  flutter:
+    name: flutter ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The Flutter the template was built with; its pubspec.yaml asks for 3.41 or newer.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.6
+          channel: stable
+          cache: true
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack flutter --profile ${{ matrix.profile }} --source . --no-git --yes
+      # pubspec.lock must match the renamed pubspec.yaml.
+      - name: Install
+        working-directory: out/app
+        run: flutter pub get --enforce-lockfile
+      # flutter gen-l10n, flutter analyze (any issue fails, a hint included), then flutter test: settings, texts,
+      # contrast of the colours, the window driven by mouse and keyboard.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+      # The runner's C++ builds with warnings as errors (/W4 /WX). No plugin: no Developer Mode needed.
+      - name: Build the Windows app
+        working-directory: out/app
+        run: flutter build windows --release
+      - name: Build the web app
+        working-directory: out/app
+        run: flutter build web --release
+
+  pyside:
+    name: pyside ${{ matrix.profile }} (${{ matrix.os }})
+    needs: cli
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        profile: [minimal, full]
+    env:
+      UV_PYTHON: "3.12"            # the oldest Python the template supports
+      QT_QPA_PLATFORM: offscreen   # no screen on the runner (the tests set it too)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      # Qt loads these even without a screen.
+      - name: Libraries Qt needs
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack pyside --profile ${{ matrix.profile }} --source . --no-git --yes
+      # uv.lock must match the renamed pyproject.toml.
+      - name: Install
+        working-directory: out/app
+        run: uv sync --locked
+      # uv run pytest (the window driven without a screen; warnings are errors), then the contrast of tokens.json.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  zgx:
+    name: zgx ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack zgx --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo check, then the texts in English and French.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  gpui-ce:
+    name: gpui-ce ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, agent, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  gpui:
+    name: gpui ${{ matrix.profile }} (Windows)
+    needs: cli
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [minimal, full]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # GPUI 0.3.15 needs Rust 1.100.
+      - run: rustup update stable --no-self-update
+      - name: Build the tool
+        working-directory: packages/create-bodyshell
+        run: npm ci && npm run build
+      - name: Generate
+        run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # cargo test.
+      - name: Verify
+        working-directory: out/app
+        run: node ../../packages/create-bodyshell/dist/cli.js verify

@@ -1,0 +1,31 @@
+/*
+ * The page's wash (VisualEffects.tsx): one layer over the page, blurred and
+ * faint, with a grain. It never takes the pointer. Off, it is not drawn.
+ * `prefers-reduced-motion` already cuts the fade (index.css).
+ */
+[data-visual-wash] {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  background: var(--wash-fill, transparent) var(--wash-image, none) center / cover no-repeat;
+  opacity: var(--wash-opacity, 0);
+  mix-blend-mode: var(--wash-blend, normal);
+  filter: blur(var(--wash-blur, 0)) contrast(var(--wash-contrast, 100%))
+    brightness(var(--wash-brightness, 100%));
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+[data-visual-wash]::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 55%) 0 0.6px, transparent 1px),
+    radial-gradient(circle at 70% 60%, rgb(0 0 0 / 45%) 0 0.6px, transparent 1px),
+    radial-gradient(circle at 40% 80%, rgb(255 255 255 / 35%) 0 0.5px, transparent 0.9px);
+  background-size: calc(9px * var(--wash-grain-scale, 1)) calc(11px * var(--wash-grain-scale, 1));
+  mix-blend-mode: overlay;
+  opacity: var(--wash-grain, 0);
+}

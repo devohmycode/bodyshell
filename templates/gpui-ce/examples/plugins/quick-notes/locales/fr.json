@@ -1,0 +1,6 @@
+{
+  "name": "Notes rapides",
+  "description": "Des notes gardées à côté de votre travail, à copier en un clic. Votre agent peut aussi en ajouter.",
+  "panel.main": "Notes rapides",
+  "command.new": "Nouvelle note rapide"
+}

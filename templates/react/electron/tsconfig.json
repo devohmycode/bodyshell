@@ -1,0 +1,9 @@
+{
+  // The Electron shell: the main process and the windows' preload script.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["."]
+}

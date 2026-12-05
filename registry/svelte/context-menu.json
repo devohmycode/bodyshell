@@ -1,0 +1,77 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context menu",
+  "description": "A menu of actions that opens on a right click, a long press or the Menu key over an area. Arrow keys move, Enter picks, Escape closes; `onselect` hears the id of the action picked.",
+  "categories": [
+    "controls"
+  ],
+  "dependencies": [
+    "@lucide/svelte@^1.87.0",
+    "bits-ui@^2.22.0"
+  ],
+  "docs": "Props of ContextMenu: items, trigger, onselect?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/svelte/docs/context-menu.md",
+  "meta": {
+    "template": "svelte",
+    "module": "controls",
+    "components": [
+      "dropdown-menu"
+    ],
+    "api": {
+      "parts": [
+        {
+          "name": "ContextMenu",
+          "props": [
+            {
+              "name": "items",
+              "type": "MenuItem[]",
+              "required": true
+            },
+            {
+              "name": "trigger",
+              "type": "Snippet<[Record<string, unknown>]>",
+              "required": true,
+              "description": "The area that answers a right click or a long press, drawn with the props it is handed."
+            },
+            {
+              "name": "onselect",
+              "type": "(id: string) => void",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ]
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/GalleryOverlays.svelte",
+        "line": 118,
+        "code": "<ContextMenu items={menuItems} onselect={onMenu}>\n  {#snippet trigger(props)}\n    <!-- Focusable so that the Menu key (or Shift+F10) can open the menu from the keyboard. -->\n    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->\n    <div {...props} class=\"overlays__zone\" tabindex=\"0\">\n      Right click, long press or the Menu key in this area\n    </div>\n  {/snippet}\n</ContextMenu>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "target": "bodyshell/ContextMenu.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\">\n  // A menu of actions that opens on a right click, a long press or the Menu key over an area. Arrow keys move,\n  // Enter picks, Escape closes; `onselect` hears the id of the action picked. The caller writes the area with\n  // the props it is handed: `{#snippet trigger(props)}<div {...props}>…</div>{/snippet}`.\n  import './shared/bodyshell.css'\n  import { ContextMenu } from 'bits-ui'\n  import type { Snippet } from 'svelte'\n  import type { MenuItem } from './DropdownMenu.svelte'\n  import './shared/popup.css'\n\n  interface Props {\n    items: MenuItem[]\n    /** The area that answers a right click or a long press, drawn with the props it is handed. */\n    trigger: Snippet<[Record<string, unknown>]>\n    onselect?: (id: string) => void\n  }\n\n  let { items, trigger, onselect }: Props = $props()\n</script>\n\n<ContextMenu.Root>\n  <ContextMenu.Trigger>\n    {#snippet child({ props })}\n      {@render trigger(props)}\n    {/snippet}\n  </ContextMenu.Trigger>\n  <ContextMenu.Portal>\n    <ContextMenu.Content class=\"popup popup--menu\">\n      {#each items as item (item.id)}\n        {#if item.separated}\n          <ContextMenu.Separator class=\"popup__separator\" />\n        {/if}\n        <ContextMenu.Item\n          class={['popup__item', item.danger && 'popup__item--danger']}\n          disabled={item.disabled}\n          onSelect={() => onselect?.(item.id)}\n        >\n          {#if item.icon}\n            <item.icon size={15} />\n          {/if}\n          {item.label}\n        </ContextMenu.Item>\n      {/each}\n    </ContextMenu.Content>\n  </ContextMenu.Portal>\n</ContextMenu.Root>\n"
+    },
+    {
+      "target": "bodyshell/DropdownMenu.svelte",
+      "type": "registry:ui",
+      "content": "<script lang=\"ts\" module>\n  import type { LucideIcon } from '@lucide/svelte'\n\n  export interface MenuItem {\n    id: string\n    label: string\n    icon?: LucideIcon\n    danger?: boolean\n    /** Draws a separator above the item. */\n    separated?: boolean\n    disabled?: boolean\n  }\n</script>\n\n<script lang=\"ts\">\n  // A menu of actions opened by its trigger (a click, Enter, Space or the down arrow). Arrow keys move, Enter\n  // picks, Escape closes; `onselect` hears the id of the action picked. The caller writes the trigger with the\n  // props it is handed: `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`.\n  import './shared/bodyshell.css'\n  import { DropdownMenu } from 'bits-ui'\n  import type { Snippet } from 'svelte'\n  import './shared/popup.css'\n\n  interface Props {\n    items: MenuItem[]\n    align?: 'start' | 'center' | 'end'\n    /** The element that opens the menu, drawn with the props it is handed. */\n    trigger: Snippet<[Record<string, unknown>]>\n    onselect?: (id: string) => void\n  }\n\n  let { items, align = 'end', trigger, onselect }: Props = $props()\n</script>\n\n<DropdownMenu.Root>\n  <DropdownMenu.Trigger>\n    {#snippet child({ props })}\n      {@render trigger(props)}\n    {/snippet}\n  </DropdownMenu.Trigger>\n  <DropdownMenu.Portal>\n    <DropdownMenu.Content class=\"popup popup--menu\" {align} sideOffset={6}>\n      {#each items as item (item.id)}\n        {#if item.separated}\n          <DropdownMenu.Separator class=\"popup__separator\" />\n        {/if}\n        <DropdownMenu.Item\n          class={['popup__item', item.danger && 'popup__item--danger']}\n          disabled={item.disabled}\n          onSelect={() => onselect?.(item.id)}\n        >\n          {#if item.icon}\n            <item.icon size={15} />\n          {/if}\n          {item.label}\n        </DropdownMenu.Item>\n      {/each}\n    </DropdownMenu.Content>\n  </DropdownMenu.Portal>\n</DropdownMenu.Root>\n"
+    },
+    {
+      "target": "bodyshell/shared/bodyshell.css",
+      "type": "registry:ui",
+      "content": "/*\n * The design tokens of the Bodyshell components, light and dark (`.dark` on <html>), and the few\n * global classes they use. Each component imports this file. Override the --bodyshell-* variables\n * in your own stylesheet to restyle them. Generated from the Bodyshell Vue template (src/styles/theme.css).\n */\n:root {\n  --bodyshell-bg: 220 14% 96%;\n  --bodyshell-bg-deep: 220 16% 93%;\n  --bodyshell-panel: 0 0% 100%;\n  --bodyshell-panel-alpha: 92%;\n  --bodyshell-nested: 220 14% 97%;\n  --bodyshell-fg: 222 14% 16%;\n  --bodyshell-muted: 220 8% 42%;\n  --bodyshell-line: 220 10% 86%;\n  --bodyshell-accent-h: 200;\n  --bodyshell-accent-s: 16%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 36%;\n  --bodyshell-accent-fg: 0 0% 100%;\n  --bodyshell-icon: 220 8% 38%;\n  --bodyshell-input: 220 12% 94%;\n  --bodyshell-danger: 4 62% 46%;\n  --bodyshell-success: 162 48% 32%;\n  --bodyshell-warning: 34 85% 34%;\n  --bodyshell-radius: 8px;\n  --bodyshell-radius-sm: 6px;\n  --bodyshell-radius-lg: 12px;\n  --bodyshell-shadow: 0 18px 50px hsl(220 20% 10% / 18%);\n  --bodyshell-dialog-blur: 8px;\n}\n\n:root.dark {\n  --bodyshell-bg: 225 12% 13%;\n  --bodyshell-bg-deep: 225 14% 11%;\n  --bodyshell-panel: 225 10% 17%;\n  --bodyshell-panel-alpha: 84%;\n  --bodyshell-nested: 225 12% 14.5%;\n  --bodyshell-fg: 0 0% 78%;\n  --bodyshell-muted: 0 0% 62%;\n  --bodyshell-line: 225 8% 24%;\n  --bodyshell-accent: var(--bodyshell-accent-h) var(--bodyshell-accent-s) 56%;\n  --bodyshell-accent-fg: 210 20% 3%;\n  --bodyshell-icon: 210 8% 64%;\n  --bodyshell-input: 225 10% 15%;\n  --bodyshell-danger: 4 68% 65%;\n  --bodyshell-success: 162 42% 52%;\n  --bodyshell-warning: 38 72% 58%;\n}\n\n.card {\n  overflow: hidden;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: var(--bodyshell-radius);\n  background: hsl(var(--bodyshell-panel) / var(--bodyshell-panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--bodyshell-icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 4px 16px 16px;\n  border-top: 1px solid hsl(var(--bodyshell-line));\n  background: hsl(var(--bodyshell-nested));\n  gap: 14px;\n}\n\n.icon-button,\n.menu-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 8px;\n  background: hsl(var(--bodyshell-input) / 70%);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.icon-button {\n  width: 32px;\n  height: 32px;\n  padding: 0;\n}\n\n.menu-button {\n  min-width: 148px;\n  height: 34px;\n  padding: 0 12px;\n  gap: 8px;\n  font-size: 0.88rem;\n  text-decoration: none;\n}\n\n.icon-button:hover,\n.menu-button:hover {\n  background: hsl(var(--bodyshell-panel) / 90%);\n}\n"
+    },
+    {
+      "target": "bodyshell/shared/popup.css",
+      "type": "registry:ui",
+      "content": "/* Floating surfaces: menus, popovers and lists. They are drawn in a portal,\n   outside the component that opens them, so these rules cannot be scoped. */\n.popup {\n  z-index: 80;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 10px;\n  background: hsl(var(--bodyshell-panel));\n  box-shadow: var(--bodyshell-shadow);\n  color: hsl(var(--bodyshell-fg));\n}\n\n.popup[data-state=\"open\"],\n.popup[data-state=\"delayed-open\"] {\n  animation: popup-in 0.12s ease-out;\n}\n\n.popup--menu {\n  min-width: 180px;\n  padding: 6px;\n}\n\n.popup--panel {\n  padding: 14px;\n  font-size: 0.88rem;\n}\n\n.popup__item {\n  display: flex;\n  align-items: center;\n  padding: 7px 10px;\n  border-radius: var(--bodyshell-radius-sm);\n  cursor: pointer;\n  font-size: 0.88rem;\n  gap: 10px;\n  outline: none;\n  user-select: none;\n}\n\n/* An entry that is a link (a folded level of a breadcrumb) looks like the others. */\na.popup__item {\n  color: inherit;\n  text-decoration: none;\n}\n\n.popup__item[data-highlighted] {\n  background: hsl(var(--bodyshell-accent) / 18%);\n}\n\n.popup__item[data-disabled] {\n  cursor: default;\n  opacity: 0.45;\n}\n\n.popup__item--danger {\n  color: hsl(var(--bodyshell-danger));\n}\n\n.popup__item--danger[data-highlighted] {\n  background: hsl(var(--bodyshell-danger) / 16%);\n}\n\n.popup__separator {\n  height: 1px;\n  margin: 6px 0;\n  background: hsl(var(--bodyshell-line));\n}\n\n.popup__label {\n  padding: 6px 10px 4px;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.76rem;\n  font-weight: 600;\n}\n\n.popup__empty {\n  padding: 14px 10px;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.86rem;\n  text-align: center;\n}\n\n@keyframes popup-in {\n  from {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .popup[data-state=\"open\"],\n  .popup[data-state=\"delayed-open\"] {\n    animation: none;\n  }\n}\n"
+    }
+  ]
+}

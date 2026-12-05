@@ -1,0 +1,218 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-tree",
+  "type": "registry:ui",
+  "title": "File tree",
+  "description": "The files a run touched, as a folder tree: folders open and shut, each file says how many lines it gained and lost, and a folder sums up its files. The arrow keys walk the tree as in a file explorer.",
+  "categories": [
+    "agents"
+  ],
+  "dependencies": [
+    "lucide-react@^1.70.0"
+  ],
+  "docs": "Props of FileTree: nodes, labels, defaultExpanded?, selected?, onSelect?, className?\nFile tree takes its texts in its `labels` property: English and French sets are in components/ui/bodyshell/lib/labels-en.ts and labels-fr.ts.\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/react/docs/file-tree.md",
+  "meta": {
+    "template": "react",
+    "module": "agents",
+    "components": [],
+    "api": {
+      "parts": [
+        {
+          "name": "FileTree",
+          "props": [
+            {
+              "name": "nodes",
+              "type": "ReadonlyArray<FileTreeNode>",
+              "required": true
+            },
+            {
+              "name": "defaultExpanded",
+              "type": "ReadonlyArray<string>",
+              "required": false,
+              "description": "The folders open at first, by path (\"src/components\"); by default, all of them."
+            },
+            {
+              "name": "selected",
+              "type": "string",
+              "required": false,
+              "description": "The path of the file in view."
+            },
+            {
+              "name": "onSelect",
+              "type": "(path: string) => void",
+              "required": false,
+              "description": "Called with a file's path; without it, the files cannot be chosen."
+            },
+            {
+              "name": "labels",
+              "type": "FileTreeLabels",
+              "required": true
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "inherits": []
+        }
+      ],
+      "types": [
+        {
+          "name": "FileChange",
+          "type": "\"added\" | \"modified\" | \"deleted\""
+        },
+        {
+          "name": "FileTreeLabels",
+          "fields": [
+            {
+              "name": "tree",
+              "type": "string",
+              "required": true,
+              "description": "What the tree holds: \"Changed files\"."
+            },
+            {
+              "name": "added",
+              "type": "(count: number) => string",
+              "required": true
+            },
+            {
+              "name": "removed",
+              "type": "(count: number) => string",
+              "required": true
+            },
+            {
+              "name": "change",
+              "type": "Readonly<Record<FileChange, string>>",
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "FileTreeNode",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "children",
+              "type": "ReadonlyArray<FileTreeNode>",
+              "required": false,
+              "description": "A folder's content; a node without children is a file."
+            },
+            {
+              "name": "added",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "removed",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "change",
+              "type": "FileChange",
+              "required": false
+            }
+          ]
+        }
+      ],
+      "texts": {
+        "via": "labels",
+        "keys": [
+          "tree",
+          "added",
+          "removed",
+          "change"
+        ]
+      }
+    },
+    "examples": [
+      {
+        "file": "src/pages/gallery/AgentsMore.tsx",
+        "line": 337,
+        "code": "<FileTree\n  nodes={TREE}\n  selected={selected}\n  onSelect={setSelected}\n  labels={fileTreeLabels}\n  className=\"max-w-md\"\n/>"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "components/ui/bodyshell/file-tree.tsx",
+      "type": "registry:ui",
+      "content": "// The files a run touched, as a folder tree: folders open and shut, each\n// file says how many lines it gained and lost, and a folder sums up its\n// files. The arrow keys walk the tree as in a file explorer. After the\n// File Tree of shadcn/ui (MIT) and of assistant-ui (MIT).\nimport { cn } from \"@/lib/utils\";\nimport { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from \"lucide-react\";\nimport { useRef, useState } from \"react\";\n\ntype FileChange = \"added\" | \"modified\" | \"deleted\";\n\ninterface FileTreeNode {\n  readonly name: string;\n  /** A folder's content; a node without children is a file. */\n  readonly children?: ReadonlyArray<FileTreeNode>;\n  readonly added?: number;\n  readonly removed?: number;\n  readonly change?: FileChange;\n}\n\ninterface FileTreeLabels {\n  /** What the tree holds: \"Changed files\". */\n  readonly tree: string;\n  readonly added: (count: number) => string;\n  readonly removed: (count: number) => string;\n  readonly change: Readonly<Record<FileChange, string>>;\n}\n\ninterface Row {\n  readonly node: FileTreeNode;\n  readonly path: string;\n  readonly parent: string | undefined;\n  readonly level: number;\n  readonly position: number;\n  readonly size: number;\n  readonly folder: boolean;\n  readonly open: boolean;\n  readonly added: number;\n  readonly removed: number;\n}\n\nconst isFolder = (node: FileTreeNode): boolean => node.children !== undefined;\n\n// A folder's lines are those of everything under it.\nfunction churn(node: FileTreeNode): { readonly added: number; readonly removed: number } {\n  if (node.children === undefined) return { added: node.added ?? 0, removed: node.removed ?? 0 };\n  let added = 0;\n  let removed = 0;\n  for (const child of node.children) {\n    const sum = churn(child);\n    added += sum.added;\n    removed += sum.removed;\n  }\n  return { added, removed };\n}\n\nfunction folderPaths(nodes: ReadonlyArray<FileTreeNode>, parent = \"\"): Array<string> {\n  return nodes.flatMap((node) => {\n    if (node.children === undefined) return [];\n    const path = `${parent}${node.name}`;\n    return [path, ...folderPaths(node.children, `${path}/`)];\n  });\n}\n\n// The rows in view, from top to bottom: a shut folder hides what is under it.\nfunction visibleRows(\n  nodes: ReadonlyArray<FileTreeNode>,\n  opened: ReadonlySet<string>,\n  parent: string | undefined = undefined,\n  level = 1,\n): Array<Row> {\n  return nodes.flatMap((node, index) => {\n    const path = parent === undefined ? node.name : `${parent}/${node.name}`;\n    const folder = isFolder(node);\n    const open = folder && opened.has(path);\n    const row: Row = {\n      node,\n      path,\n      parent,\n      level,\n      position: index + 1,\n      size: nodes.length,\n      folder,\n      open,\n      ...churn(node),\n    };\n    return open ? [row, ...visibleRows(node.children ?? [], opened, path, level + 1)] : [row];\n  });\n}\n\nconst CHANGE_TEXT: Readonly<Record<FileChange, string>> = {\n  added: \"text-[color-mix(in_oklch,var(--success),var(--foreground)_30%)]\",\n  modified: \"\",\n  deleted: \"text-muted-foreground line-through\",\n};\n\nfunction FileTree({\n  nodes,\n  defaultExpanded,\n  selected,\n  onSelect,\n  labels,\n  className,\n}: {\n  readonly nodes: ReadonlyArray<FileTreeNode>;\n  /** The folders open at first, by path (\"src/components\"); by default, all of them. */\n  readonly defaultExpanded?: ReadonlyArray<string>;\n  /** The path of the file in view. */\n  readonly selected?: string;\n  /** Called with a file's path; without it, the files cannot be chosen. */\n  readonly onSelect?: (path: string) => void;\n  readonly labels: FileTreeLabels;\n  readonly className?: string;\n}) {\n  const [opened, setOpened] = useState<ReadonlySet<string>>(\n    () => new Set(defaultExpanded ?? folderPaths(nodes)),\n  );\n  const rows = visibleRows(nodes, opened);\n  // The row the Tab key lands on; the arrows move it.\n  const [active, setActive] = useState<string | undefined>(undefined);\n  const current = rows.some((row) => row.path === active) ? active : (selected ?? rows[0]?.path);\n  const items = useRef(new Map<string, HTMLLIElement>());\n\n  const toggle = (path: string, open: boolean): void => {\n    setOpened((before) => {\n      const next = new Set(before);\n      if (open) next.add(path);\n      else next.delete(path);\n      return next;\n    });\n  };\n  const focus = (path: string | undefined): void => {\n    if (path === undefined) return;\n    setActive(path);\n    items.current.get(path)?.focus();\n  };\n  const activate = (row: Row): void => {\n    setActive(row.path);\n    if (row.folder) toggle(row.path, !row.open);\n    else onSelect?.(row.path);\n  };\n\n  const onKeyDown = (event: React.KeyboardEvent, row: Row, index: number): void => {\n    let handled = true;\n    if (event.key === \"ArrowDown\") focus(rows[index + 1]?.path);\n    else if (event.key === \"ArrowUp\") focus(rows[index - 1]?.path);\n    else if (event.key === \"Home\") focus(rows[0]?.path);\n    else if (event.key === \"End\") focus(rows.at(-1)?.path);\n    else if (event.key === \"ArrowRight\") {\n      if (row.folder && !row.open) toggle(row.path, true);\n      else if (row.folder) focus(rows[index + 1]?.path);\n    } else if (event.key === \"ArrowLeft\") {\n      if (row.folder && row.open) toggle(row.path, false);\n      else focus(row.parent);\n    } else if (event.key === \"Enter\" || event.key === \" \") activate(row);\n    else handled = false;\n    if (handled) event.preventDefault();\n  };\n\n  return (\n    <ul\n      data-slot=\"file-tree\"\n      role=\"tree\"\n      aria-label={labels.tree}\n      className={cn(\"grid grid-cols-[minmax(0,1fr)] rounded-xl border bg-card p-1 text-sm\", className)}\n    >\n      {rows.map((row, index) => {\n        const Icon = row.folder ? (row.open ? FolderOpenIcon : FolderIcon) : FileIcon;\n        const isSelected = !row.folder && row.path === selected;\n        return (\n          <li\n            key={row.path}\n            ref={(element) => {\n              if (element === null) items.current.delete(row.path);\n              else items.current.set(row.path, element);\n            }}\n            role=\"treeitem\"\n            aria-level={row.level}\n            aria-posinset={row.position}\n            aria-setsize={row.size}\n            {...(row.folder ? { \"aria-expanded\": row.open } : { \"aria-selected\": isSelected })}\n            data-slot=\"file-tree-item\"\n            data-change={row.node.change}\n            tabIndex={row.path === current ? 0 : -1}\n            onClick={() => activate(row)}\n            onKeyDown={(event) => onKeyDown(event, row, index)}\n            style={{ paddingLeft: `${(row.level - 1) * 0.875 + 0.375}rem` }}\n            className={cn(\n              \"flex h-7 cursor-default items-center gap-1.5 rounded-md pr-2 outline-none select-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset\",\n              isSelected && \"bg-accent text-accent-foreground hover:bg-accent\",\n            )}\n          >\n            <ChevronRightIcon\n              aria-hidden\n              className={cn(\n                \"size-3.5 shrink-0 text-muted-foreground transition-transform duration-150\",\n                row.open && \"rotate-90\",\n                !row.folder && \"invisible\",\n              )}\n            />\n            <Icon aria-hidden className=\"size-3.5 shrink-0 text-muted-foreground\" />\n            <span\n              className={cn(\n                \"min-w-0 flex-1 truncate\",\n                row.node.change !== undefined && CHANGE_TEXT[row.node.change],\n              )}\n            >\n              {row.node.name}\n              {row.node.change !== undefined && (\n                <span className=\"sr-only\"> ({labels.change[row.node.change]})</span>\n              )}\n            </span>\n            {(row.added > 0 || row.removed > 0) && (\n              <span\n                className={cn(\n                  \"flex shrink-0 gap-1.5 font-mono text-[0.7rem] tabular-nums\",\n                  row.folder && \"opacity-70\",\n                )}\n              >\n                {row.added > 0 && (\n                  <span className=\"text-[color-mix(in_oklch,var(--success),var(--foreground)_30%)]\">\n                    <span aria-hidden>+{row.added}</span>\n                    <span className=\"sr-only\">{labels.added(row.added)}</span>\n                  </span>\n                )}\n                {row.removed > 0 && (\n                  <span className=\"text-[color-mix(in_oklch,var(--destructive),var(--foreground)_25%)]\">\n                    <span aria-hidden>−{row.removed}</span>\n                    <span className=\"sr-only\">{labels.removed(row.removed)}</span>\n                  </span>\n                )}\n              </span>\n            )}\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n\nexport { type FileChange, FileTree, type FileTreeLabels, type FileTreeNode };\n"
+    },
+    {
+      "path": "components/ui/bodyshell/lib/labels-en.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in English, for their `labels` property:\n//   <CodeBlock code={code} labels={en.code} />\n// labels-fr.ts has the French ones. Generated from the Bodyshell React template (src/i18n/en.ts).\n\n/** A time in seconds as a status line writes it: \"4 s\", \"1 min 15 s\". */\nexport function formatSeconds(seconds: number): string {\n  if (seconds < 60) return `${seconds} s`;\n  const minutes = Math.floor(seconds / 60);\n  const rest = seconds % 60;\n  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;\n}\n\nconst plural = (count: number) => (count === 1 ? \"\" : \"s\");\n\nconst percent = (value: number): string => `${value}%`;\n\nconst copy = { copy: \"Copy\", copied: \"Copied\" };\n\nconst calendar = {\n  previousMonth: \"Previous month\",\n  nextMonth: \"Next month\",\n  today: (date: string) => `${date}, today`,\n};\n\nexport const en = {\n  colorPicker: {\n    hues: {\n      red: \"red\",\n      orange: \"orange\",\n      yellow: \"yellow\",\n      green: \"green\",\n      cyan: \"cyan\",\n      blue: \"blue\",\n      purple: \"purple\",\n      pink: \"pink\",\n    },\n    area: \"Saturation and brightness\",\n    areaValue: (saturation: number, brightness: number) =>\n      `Saturation ${percent(saturation)}, brightness ${percent(brightness)}`,\n    hue: \"Hue\",\n    opacity: \"Opacity\",\n    field: \"Colour in hexadecimal or as rgb()\",\n    presets: \"Suggested colours\",\n  },\n  resizable: {\n    resize: (panel?: string) => (panel === undefined ? \"Resize the panels\" : `Resize ${panel}`),\n    hint: \"Drag, or use the arrow keys. Enter or double-click: fold the panel, or bring back its first size.\",\n  },\n  dialog: { close: \"Close\" },\n  confirm: { cancel: \"Cancel\", close: \"Close\" },\n  spinner: { loading: \"Loading\" },\n  field: { optional: \"(optional)\" },\n  number: { decrease: \"Decrease\", increase: \"Increase\" },\n  pin: {\n    character: (label: string, index: number, length: number) =>\n      `${label}, character ${index} of ${length}`,\n  },\n  tags: { remove: (tag: string) => `Remove ${tag}` },\n  rating: { value: (step: number, max: number) => `${step} of ${max}` },\n  combo: { placeholder: \"Search…\", empty: \"No results\", showChoices: \"Show choices\" },\n  breadcrumb: { label: \"Breadcrumb\", showHidden: \"Show hidden levels\" },\n  pagination: {\n    label: \"Pagination\",\n    previous: \"Previous page\",\n    next: \"Next page\",\n    page: (page: number) => `Page ${page}`,\n  },\n  stepper: { announce: (current: number, total: number) => `Step ${current} of ${total}` },\n  sheet: { close: \"Close\" },\n  commandPalette: {\n    title: \"Command palette\",\n    placeholder: \"Search for a command…\",\n    empty: \"No command matches.\",\n  },\n  table: { empty: \"No data\" },\n  list: { empty: \"No items\" },\n  toast: { close: \"Close\" },\n  notifications: {\n    title: \"Notifications\",\n    open: (unread: number) => (unread === 0 ? \"Notifications\" : `Notifications, ${unread} unread`),\n    markAllRead: \"Mark all as read\",\n    markRead: \"Mark as read\",\n    markUnread: \"Mark as unread\",\n    remove: (title: string) => `Remove ${title}`,\n    unread: \"unread\",\n    empty: \"No notifications\",\n  },\n  calendar,\n  datePicker: {\n    ...calendar,\n    placeholder: \"Pick a date\",\n    rangePlaceholder: \"Pick a period\",\n    clear: \"Clear\",\n    presets: \"Presets\",\n    preset: {\n      today: \"Today\",\n      yesterday: \"Yesterday\",\n      last7Days: \"Last 7 days\",\n      last30Days: \"Last 30 days\",\n      thisWeek: \"This week\",\n      thisMonth: \"This month\",\n      lastMonth: \"Last month\",\n      thisYear: \"This year\",\n    },\n  },\n  miniCalendar: {\n    label: \"Day\",\n    previous: \"Previous days\",\n    next: \"Next days\",\n    today: calendar.today,\n  },\n  sortable: {\n    handle: (name: string) => `Move ${name}`,\n    instructions: \"Press Space to lift it, the arrows to move it, Space again to drop it, Escape to put it back.\",\n    lifted: (name: string, position: number, total: number) => `${name} lifted, at place ${position} of ${total}.`,\n    moved: (name: string, position: number, total: number, column?: string) =>\n      column === undefined ? `${name}: place ${position} of ${total}.` : `${name}: ${column}, place ${position} of ${total}.`,\n    dropped: (name: string, position: number, total: number, column?: string) =>\n      column === undefined\n        ? `${name} dropped at place ${position} of ${total}.`\n        : `${name} dropped in ${column}, at place ${position} of ${total}.`,\n    canceled: (name: string) => `${name} put back where it was.`,\n  },\n  dropzone: {\n    prompt: \"Drop files here, or choose them\",\n    release: \"Release to add the files\",\n  },\n  uploads: {\n    list: \"Uploads\",\n    queued: \"Waiting\",\n    sending: (value: number) => `Uploading: ${percent(value)}`,\n    done: \"Uploaded\",\n    failed: (reason?: string) => (reason === undefined ? \"Failed\" : `Failed: ${reason}`),\n    canceled: \"Cancelled\",\n    refusedType: \"This type of file is not accepted\",\n    refusedSize: (max: string) => `Over ${max}`,\n    refusedCount: (max: number) => `No more than ${max} file${plural(max)}`,\n    cancel: (name: string) => `Cancel ${name}`,\n    retry: (name: string) => `Retry ${name}`,\n    remove: (name: string) => `Remove ${name}`,\n  },\n  richText: {\n    toolbar: \"Formatting\",\n    content: \"Text\",\n    bold: \"Bold\",\n    italic: \"Italic\",\n    strike: \"Strikethrough\",\n    code: \"Code\",\n    heading1: \"Heading 1\",\n    heading2: \"Heading 2\",\n    heading3: \"Heading 3\",\n    bulletList: \"Bulleted list\",\n    orderedList: \"Numbered list\",\n    blockquote: \"Quote\",\n    codeBlock: \"Code block\",\n    link: \"Link\",\n    linkUrl: \"Link address\",\n    linkApply: \"Apply\",\n    linkRemove: \"Remove the link\",\n    undo: \"Undo\",\n    redo: \"Redo\",\n  },\n  transport: {\n    play: \"Play\",\n    pause: \"Pause\",\n    stepBack: \"Step back\",\n    stepForward: \"Step forward\",\n    position: \"Position\",\n    rate: \"Playback speed\",\n    rateValue: (rate: number) => `${rate}×`,\n    loopStart: \"Start the loop here (A)\",\n    loopEnd: \"End the loop here (B)\",\n    clearLoop: \"Clear the loop\",\n    loop: (start: string, end: string) => `Loop from ${start} to ${end}`,\n  },\n  shortcuts: {\n    title: \"Keyboard shortcuts\",\n    close: \"Close\",\n    playPause: \"Play or pause\",\n    back10: \"Back 10 seconds\",\n    forward10: \"Forward 10 seconds\",\n    stepBack: \"Step back\",\n    stepForward: \"Step forward\",\n    back1: \"Back 1 second\",\n    forward1: \"Forward 1 second\",\n    start: \"Go to the start\",\n    end: \"Go to the end\",\n    jump: (value: number) => `Go to ${percent(value)}`,\n    jumpRange: \"Go to a tenth of the length\",\n    loopStart: \"Start the loop here\",\n    loopEnd: \"End the loop here\",\n    clearLoop: \"Clear the loop\",\n    slower: \"Slower\",\n    faster: \"Faster\",\n    mute: \"Mute or unmute\",\n    fullscreen: \"Full screen\",\n    help: \"Show the shortcuts\",\n    keys: { space: \"Space\", shift: \"Shift\", home: \"Home\", end: \"End\" },\n  },\n  copy,\n  thinking: {\n    done: (seconds: number) => `Thought for ${formatSeconds(seconds)}`,\n  },\n  typing: { typing: \"Typing\" },\n  scroller: {\n    transcript: \"Conversation\",\n    latest: \"Go to the latest message\",\n  },\n  prompt: {\n    input: \"Message\",\n    add: \"Add\",\n    model: \"Model\",\n    send: \"Send\",\n    stop: \"Stop\",\n  },\n  feedback: {\n    helpful: \"Helpful answer\",\n    notHelpful: \"Unhelpful answer\",\n  },\n  activity: {\n    working: \"Thinking\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Done thinking\" : `Thought for ${formatSeconds(seconds)}`,\n  },\n  toolCall: {\n    status: { running: \"Running\", success: \"Succeeded\", error: \"Failed\", cancelled: \"Cancelled\" },\n  },\n  toolError: { retry: \"Retry\" },\n  approval: {\n    approve: \"Allow once\",\n    always: \"Always allow\",\n    deny: \"Deny\",\n    details: \"Show details\",\n    approved: \"Allowed\",\n    denied: \"Denied\",\n    risk: { low: \"Low risk\", medium: \"Medium risk\", high: \"High risk\" },\n  },\n  todo: {\n    progress: (completed: number, total: number) => `${completed} of ${total}`,\n    status: {\n      \"pending\": \"to do\",\n      \"in-progress\": \"in progress\",\n      \"completed\": \"done\",\n      \"cancelled\": \"cancelled\",\n    },\n  },\n  code: { ...copy, writing: \"Writing…\" },\n  diff: {\n    added: (count: number) => `${count} line${plural(count)} added`,\n    removed: (count: number) => `${count} line${plural(count)} removed`,\n    addedLine: \"Added:\",\n    removedLine: \"Removed:\",\n    writing: \"Writing…\",\n  },\n  context: {\n    title: \"Context\",\n    used: (value: number) => `Context ${percent(value)} full`,\n    free: \"Free\",\n    compact: \"Compact\",\n    compacting: \"Compacting…\",\n  },\n  attachments: {\n    list: \"Attachments\",\n    remove: (name: string) => `Remove ${name}`,\n    sending: (value: number) => `Uploading: ${percent(value)}`,\n    percent,\n  },\n  model: {\n    model: \"Model\",\n    search: \"Search for a model\",\n    empty: \"No model matches.\",\n    effort: \"Reasoning effort\",\n  },\n  reasoning: {\n    thinking: \"Thinking\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Done thinking\" : `Thought for ${formatSeconds(seconds)}`,\n  },\n  branches: {\n    previous: \"Previous version\",\n    next: \"Next version\",\n    position: (current: number, total: number) => `Version ${current} of ${total}`,\n  },\n  queue: {\n    title: (count: number) => `${count} message${plural(count)} queued`,\n    sendNow: \"Send now\",\n    edit: \"Edit in the prompt\",\n    remove: \"Remove from the queue\",\n    attachments: (count: number) => `${count} attachment${plural(count)}`,\n  },\n  checkpoint: { restore: \"Restore\", restoring: \"Restoring…\" },\n  terminal: {\n    title: \"Terminal\",\n    running: \"Running\",\n    exit: (code: number) => `Exit code ${code}`,\n    ...copy,\n    clear: \"Clear\",\n  },\n  fileTree: {\n    tree: \"Changed files\",\n    added: (count: number) => `${count} line${plural(count)} added`,\n    removed: (count: number) => `${count} line${plural(count)} removed`,\n    change: { added: \"new\", modified: \"modified\", deleted: \"deleted\" },\n  },\n  stack: {\n    frames: (count: number) => `${count} call${plural(count)}`,\n    ...copy,\n  },\n  tests: {\n    bar: (summary: string) => `Test results: ${summary}`,\n    count: {\n      passed: (count: number) => `${count} passed`,\n      failed: (count: number) => `${count} failed`,\n      skipped: (count: number) => `${count} skipped`,\n      running: (count: number) => `${count} running`,\n    },\n    status: { passed: \"Passed\", failed: \"Failed\", skipped: \"Skipped\", running: \"Running\" },\n    score: (passed: number, total: number) => `${passed} of ${total}`,\n  },\n  questions: {\n    submit: \"Answer\",\n    skip: \"Skip\",\n    other: \"Another answer\",\n    answered: \"Answer:\",\n  },\n  usage: {\n    percent,\n    reset: (when: string) => `Resets in ${when}`,\n    pace: (value: number) => `Expected pace: ${percent(value)}`,\n    trend: { up: \"Rising\", down: \"Falling\", steady: \"Stable\" },\n  },\n  quota: {\n    left: (count: number) => `${count} message${plural(count)} left`,\n    used: (used: number, limit: number) => `${used} of ${limit} used`,\n    resets: (when: string) => `Back in ${when}`,\n    meter: \"Messages used\",\n  },\n};\n\nexport type Labels = typeof en;\n"
+    },
+    {
+      "path": "components/ui/bodyshell/lib/labels-fr.ts",
+      "type": "registry:ui",
+      "content": "// The texts of the Bodyshell components in French, for their `labels` property:\n//   <CodeBlock code={code} labels={fr.code} />\n// Generated from the Bodyshell React template (src/i18n/fr.ts).\nimport { formatSeconds, type Labels } from \"./labels-en\";\n\n// French uses the singular up to 1.\nconst plural = (count: number) => (count > 1 ? \"s\" : \"\");\n\n/** A share as French writes it: \"36 %\", with a narrow no-break space. */\nconst percent = (value: number): string => `${value} %`;\n\nconst copy = { copy: \"Copier\", copied: \"Copié\" };\n\nconst calendar = {\n  previousMonth: \"Mois précédent\",\n  nextMonth: \"Mois suivant\",\n  today: (date: string) => `${date}, aujourd'hui`,\n};\n\nexport const fr: Labels = {\n  colorPicker: {\n    hues: {\n      red: \"rouge\",\n      orange: \"orange\",\n      yellow: \"jaune\",\n      green: \"vert\",\n      cyan: \"cyan\",\n      blue: \"bleu\",\n      purple: \"violet\",\n      pink: \"rose\",\n    },\n    area: \"Saturation et luminosité\",\n    areaValue: (saturation: number, brightness: number) =>\n      `Saturation ${percent(saturation)}, luminosité ${percent(brightness)}`,\n    hue: \"Teinte\",\n    opacity: \"Opacité\",\n    field: \"Couleur en hexadécimal ou en rgb()\",\n    presets: \"Couleurs proposées\",\n  },\n  resizable: {\n    resize: (panel?: string) => (panel === undefined ? \"Redimensionner les panneaux\" : `Redimensionner : ${panel}`),\n    hint: \"Faire glisser, ou utiliser les flèches. Entrée ou double clic : replier le panneau, ou lui rendre sa taille de départ.\",\n  },\n  dialog: { close: \"Fermer\" },\n  confirm: { cancel: \"Annuler\", close: \"Fermer\" },\n  spinner: { loading: \"Chargement\" },\n  field: { optional: \"(facultatif)\" },\n  number: { decrease: \"Diminuer\", increase: \"Augmenter\" },\n  pin: {\n    character: (label: string, index: number, length: number) =>\n      `${label}, caractère ${index} sur ${length}`,\n  },\n  tags: { remove: (tag: string) => `Retirer ${tag}` },\n  rating: { value: (step: number, max: number) => `${step} sur ${max}` },\n  combo: { placeholder: \"Rechercher…\", empty: \"Aucun résultat\", showChoices: \"Afficher les choix\" },\n  breadcrumb: { label: \"Fil d'Ariane\", showHidden: \"Afficher les niveaux masqués\" },\n  pagination: {\n    label: \"Pagination\",\n    previous: \"Page précédente\",\n    next: \"Page suivante\",\n    page: (page: number) => `Page ${page}`,\n  },\n  stepper: { announce: (current: number, total: number) => `Étape ${current} sur ${total}` },\n  sheet: { close: \"Fermer\" },\n  commandPalette: {\n    title: \"Palette de commandes\",\n    placeholder: \"Rechercher une commande…\",\n    empty: \"Aucune commande ne correspond.\",\n  },\n  table: { empty: \"Aucune donnée\" },\n  list: { empty: \"Aucun élément\" },\n  toast: { close: \"Fermer\" },\n  notifications: {\n    title: \"Notifications\",\n    open: (unread: number) => (unread === 0 ? \"Notifications\" : `Notifications, ${unread} non lue${plural(unread)}`),\n    markAllRead: \"Tout marquer comme lu\",\n    markRead: \"Marquer comme lue\",\n    markUnread: \"Marquer comme non lue\",\n    remove: (title: string) => `Retirer ${title}`,\n    unread: \"non lue\",\n    empty: \"Aucune notification\",\n  },\n  calendar,\n  datePicker: {\n    ...calendar,\n    placeholder: \"Choisir une date\",\n    rangePlaceholder: \"Choisir une période\",\n    clear: \"Effacer\",\n    presets: \"Préréglages\",\n    preset: {\n      today: \"Aujourd'hui\",\n      yesterday: \"Hier\",\n      last7Days: \"7 derniers jours\",\n      last30Days: \"30 derniers jours\",\n      thisWeek: \"Cette semaine\",\n      thisMonth: \"Ce mois-ci\",\n      lastMonth: \"Le mois dernier\",\n      thisYear: \"Cette année\",\n    },\n  },\n  miniCalendar: {\n    label: \"Jour\",\n    previous: \"Jours précédents\",\n    next: \"Jours suivants\",\n    today: calendar.today,\n  },\n  sortable: {\n    handle: (name: string) => `Déplacer ${name}`,\n    instructions:\n      \"Espace pour commencer le déplacement, les flèches pour déplacer, Espace pour déposer, Échap pour annuler.\",\n    lifted: (name: string, position: number, total: number) =>\n      `Déplacement de ${name} commencé, place ${position} sur ${total}.`,\n    moved: (name: string, position: number, total: number, column?: string) =>\n      column === undefined ? `${name} : place ${position} sur ${total}.` : `${name} : ${column}, place ${position} sur ${total}.`,\n    dropped: (name: string, position: number, total: number, column?: string) =>\n      column === undefined\n        ? `Déplacement de ${name} terminé, place ${position} sur ${total}.`\n        : `Déplacement de ${name} terminé : ${column}, place ${position} sur ${total}.`,\n    canceled: (name: string) => `Déplacement de ${name} annulé.`,\n  },\n  dropzone: {\n    prompt: \"Déposez des fichiers ici, ou choisissez-les\",\n    release: \"Relâchez pour ajouter les fichiers\",\n  },\n  uploads: {\n    list: \"Envois\",\n    queued: \"En attente\",\n    sending: (value: number) => `Envoi : ${percent(value)}`,\n    done: \"Envoyé\",\n    failed: (reason?: string) => (reason === undefined ? \"Échec\" : `Échec : ${reason}`),\n    canceled: \"Annulé\",\n    refusedType: \"Ce type de fichier n'est pas accepté\",\n    refusedSize: (max: string) => `Plus de ${max}`,\n    refusedCount: (max: number) => `Pas plus de ${max} fichier${plural(max)}`,\n    cancel: (name: string) => `Annuler ${name}`,\n    retry: (name: string) => `Relancer ${name}`,\n    remove: (name: string) => `Retirer ${name}`,\n  },\n  richText: {\n    toolbar: \"Mise en forme\",\n    content: \"Texte\",\n    bold: \"Gras\",\n    italic: \"Italique\",\n    strike: \"Barré\",\n    code: \"Code\",\n    heading1: \"Titre 1\",\n    heading2: \"Titre 2\",\n    heading3: \"Titre 3\",\n    bulletList: \"Liste à puces\",\n    orderedList: \"Liste numérotée\",\n    blockquote: \"Citation\",\n    codeBlock: \"Bloc de code\",\n    link: \"Lien\",\n    linkUrl: \"Adresse du lien\",\n    linkApply: \"Appliquer\",\n    linkRemove: \"Retirer le lien\",\n    undo: \"Annuler\",\n    redo: \"Rétablir\",\n  },\n  transport: {\n    play: \"Lire\",\n    pause: \"Mettre en pause\",\n    stepBack: \"Reculer d'un pas\",\n    stepForward: \"Avancer d'un pas\",\n    position: \"Position\",\n    rate: \"Vitesse de lecture\",\n    rateValue: (rate: number) => `${String(rate).replace(\".\", \",\")}×`,\n    loopStart: \"Commencer la boucle ici (A)\",\n    loopEnd: \"Finir la boucle ici (B)\",\n    clearLoop: \"Effacer la boucle\",\n    loop: (start: string, end: string) => `Boucle de ${start} à ${end}`,\n  },\n  shortcuts: {\n    title: \"Raccourcis clavier\",\n    close: \"Fermer\",\n    playPause: \"Lire ou mettre en pause\",\n    back10: \"Reculer de 10 secondes\",\n    forward10: \"Avancer de 10 secondes\",\n    stepBack: \"Reculer d'un pas\",\n    stepForward: \"Avancer d'un pas\",\n    back1: \"Reculer d'une seconde\",\n    forward1: \"Avancer d'une seconde\",\n    start: \"Aller au début\",\n    end: \"Aller à la fin\",\n    jump: (value: number) => `Aller à ${percent(value)}`,\n    jumpRange: \"Aller à un dixième de la durée\",\n    loopStart: \"Commencer la boucle ici\",\n    loopEnd: \"Finir la boucle ici\",\n    clearLoop: \"Effacer la boucle\",\n    slower: \"Plus lent\",\n    faster: \"Plus rapide\",\n    mute: \"Couper ou rétablir le son\",\n    fullscreen: \"Plein écran\",\n    help: \"Afficher les raccourcis\",\n    keys: { space: \"Espace\", shift: \"Maj\", home: \"Début\", end: \"Fin\" },\n  },\n  copy,\n  thinking: {\n    done: (seconds: number) => `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  typing: { typing: \"Écriture en cours\" },\n  scroller: {\n    transcript: \"Conversation\",\n    latest: \"Aller au dernier message\",\n  },\n  prompt: {\n    input: \"Message\",\n    add: \"Ajouter\",\n    model: \"Modèle\",\n    send: \"Envoyer\",\n    stop: \"Arrêter\",\n  },\n  feedback: {\n    helpful: \"Réponse utile\",\n    notHelpful: \"Réponse peu utile\",\n  },\n  activity: {\n    working: \"Réflexion en cours\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Réflexion terminée\" : `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  toolCall: {\n    status: { running: \"En cours\", success: \"Réussi\", error: \"Échec\", cancelled: \"Annulé\" },\n  },\n  toolError: { retry: \"Réessayer\" },\n  approval: {\n    approve: \"Autoriser une fois\",\n    always: \"Toujours autoriser\",\n    deny: \"Refuser\",\n    details: \"Voir les détails\",\n    approved: \"Autorisé\",\n    denied: \"Refusé\",\n    risk: { low: \"Risque faible\", medium: \"Risque moyen\", high: \"Risque élevé\" },\n  },\n  todo: {\n    progress: (completed: number, total: number) => `${completed} sur ${total}`,\n    status: {\n      \"pending\": \"à faire\",\n      \"in-progress\": \"en cours\",\n      \"completed\": \"terminée\",\n      \"cancelled\": \"abandonnée\",\n    },\n  },\n  code: { ...copy, writing: \"Écriture…\" },\n  diff: {\n    added: (count: number) => `${count} ligne${plural(count)} ajoutée${plural(count)}`,\n    removed: (count: number) => `${count} ligne${plural(count)} supprimée${plural(count)}`,\n    addedLine: \"Ajoutée :\",\n    removedLine: \"Supprimée :\",\n    writing: \"Écriture…\",\n  },\n  context: {\n    title: \"Contexte\",\n    used: (value: number) => `Contexte rempli à ${percent(value)}`,\n    free: \"Libre\",\n    compact: \"Compacter\",\n    compacting: \"Compactage…\",\n  },\n  attachments: {\n    list: \"Pièces jointes\",\n    remove: (name: string) => `Retirer ${name}`,\n    sending: (value: number) => `Envoi : ${percent(value)}`,\n    percent,\n  },\n  model: {\n    model: \"Modèle\",\n    search: \"Chercher un modèle\",\n    empty: \"Aucun modèle ne correspond.\",\n    effort: \"Effort de réflexion\",\n  },\n  reasoning: {\n    thinking: \"Réflexion en cours\",\n    done: (seconds: number | undefined) =>\n      seconds === undefined ? \"Réflexion terminée\" : `Réflexion pendant ${formatSeconds(seconds)}`,\n  },\n  branches: {\n    previous: \"Version précédente\",\n    next: \"Version suivante\",\n    position: (current: number, total: number) => `Version ${current} sur ${total}`,\n  },\n  queue: {\n    title: (count: number) => `${count} message${plural(count)} en attente`,\n    sendNow: \"Envoyer maintenant\",\n    edit: \"Reprendre dans la saisie\",\n    remove: \"Retirer de la file\",\n    attachments: (count: number) => `${count} pièce${plural(count)} jointe${plural(count)}`,\n  },\n  checkpoint: { restore: \"Restaurer\", restoring: \"Restauration…\" },\n  terminal: {\n    title: \"Terminal\",\n    running: \"En cours\",\n    exit: (code: number) => `Code de sortie ${code}`,\n    ...copy,\n    clear: \"Effacer\",\n  },\n  fileTree: {\n    tree: \"Fichiers modifiés\",\n    added: (count: number) => `${count} ligne${plural(count)} ajoutée${plural(count)}`,\n    removed: (count: number) => `${count} ligne${plural(count)} supprimée${plural(count)}`,\n    change: { added: \"nouveau\", modified: \"modifié\", deleted: \"supprimé\" },\n  },\n  stack: {\n    frames: (count: number) => `${count} appel${plural(count)}`,\n    ...copy,\n  },\n  tests: {\n    bar: (summary: string) => `Résultats des tests : ${summary}`,\n    count: {\n      passed: (count: number) => `${count} réussi${plural(count)}`,\n      failed: (count: number) => `${count} échoué${plural(count)}`,\n      skipped: (count: number) => `${count} ignoré${plural(count)}`,\n      running: (count: number) => `${count} en cours`,\n    },\n    status: { passed: \"Réussi\", failed: \"Échoué\", skipped: \"Ignoré\", running: \"En cours\" },\n    score: (passed: number, total: number) => `${passed} sur ${total}`,\n  },\n  questions: {\n    submit: \"Répondre\",\n    skip: \"Passer\",\n    other: \"Autre réponse\",\n    answered: \"Réponse :\",\n  },\n  usage: {\n    percent,\n    reset: (when: string) => `Réinitialisation dans ${when}`,\n    pace: (value: number) => `Rythme attendu : ${percent(value)}`,\n    trend: { up: \"En hausse\", down: \"En baisse\", steady: \"Stable\" },\n  },\n  quota: {\n    left: (count: number) => `${count} message${plural(count)} restant${plural(count)}`,\n    used: (used: number, limit: number) => `${used} sur ${limit} utilisés`,\n    resets: (when: string) => `Retour dans ${when}`,\n    meter: \"Messages utilisés\",\n  },\n};\n"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "color-warning": "var(--warning)",
+      "color-success": "var(--success)",
+      "color-chart-6": "var(--chart-6)",
+      "color-chart-7": "var(--chart-7)",
+      "text-2xs": "0.6875rem",
+      "text-2xs--line-height": "calc(1 / 0.6875)",
+      "animate-shimmer": "shimmer 1.8s linear infinite",
+      "animate-rise": "rise 240ms cubic-bezier(0.16, 1, 0.3, 1) both",
+      "animate-typing": "typing 1.05s ease-in-out infinite",
+      "animate-indeterminate": "indeterminate 1.4s ease-in-out infinite"
+    },
+    "light": {
+      "warning": "oklch(0.555 0.163 48.998)",
+      "success": "oklch(0.508 0.118 165.612)",
+      "chart-6": "#008300",
+      "chart-7": "#7a5ad1"
+    },
+    "dark": {
+      "warning": "oklch(0.769 0.188 70.08)",
+      "success": "oklch(0.696 0.17 162.48)",
+      "chart-6": "#0ca30c",
+      "chart-7": "#9278e6"
+    }
+  },
+  "css": {
+    "@keyframes shimmer": {
+      "from": {
+        "background-position": "100% 0"
+      },
+      "to": {
+        "background-position": "-100% 0"
+      }
+    },
+    "@keyframes rise": {
+      "from": {
+        "opacity": "0",
+        "transform": "translateY(8px) scale(0.98)"
+      }
+    },
+    "@keyframes typing": {
+      "0%, 100%": {
+        "opacity": "0.3",
+        "transform": "none"
+      },
+      "40%": {
+        "opacity": "0.9",
+        "transform": "translateY(-2px)"
+      }
+    },
+    "@keyframes indeterminate": {
+      "from": {
+        "transform": "translateX(-100%)"
+      },
+      "to": {
+        "transform": "translateX(250%)"
+      }
+    }
+  }
+}

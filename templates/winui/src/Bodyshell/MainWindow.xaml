@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The window: its own title bar (with the back and pane buttons), the navigation pane and the page on screen. -->
+<Window
+    x:Class="Bodyshell.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Bodyshell">
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Shown when the window has no material (the Plain choice, or a system without Mica nor Acrylic). -->
+        <Border
+            x:Name="SolidBackground"
+            Grid.RowSpan="2"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Collapsed" />
+
+        <TitleBar
+            x:Name="AppTitleBar"
+            Title="{x:Bind Loc.Get('app.name')}"
+            IsBackButtonVisible="True"
+            IsBackButtonEnabled="False"
+            IsPaneToggleButtonVisible="True"
+            BackRequested="TitleBar_BackRequested"
+            PaneToggleRequested="TitleBar_PaneToggleRequested">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="ms-appx:///Assets/Icons/bodyshell.png" />
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            OpenPaneLength="240"
+            SelectionChanged="Nav_SelectionChanged">
+            <!-- Add a page here, with a Tag the code-behind maps to its type (MainWindow.xaml.cs, Pages). -->
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="{x:Bind Loc.Get('nav.home')}" Tag="home">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <!-- @bodyshell:if gallery -->
+                <NavigationViewItem Content="{x:Bind Loc.Get('nav.components')}" Tag="components">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xF0E2;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <!-- @bodyshell:end -->
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="{x:Bind Loc.Get('nav.appearance')}" Tag="appearance">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE790;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{x:Bind Loc.Get('nav.about')}" Tag="about">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
+        </NavigationView>
+    </Grid>
+</Window>
