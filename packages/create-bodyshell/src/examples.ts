@@ -92,7 +92,8 @@ export function readExamples(manifest: Manifest, templateDir: string): Map<strin
   if (!globs.length || !existsSync(templateDir)) return all;
   const modules = new Set(Object.keys(manifest.modules));
   for (const file of walk(templateDir).filter((f) => globs.some((g) => matches(g, f))).sort()) {
-    const text = readFileSync(join(templateDir, file), 'utf8');
+    // Line feeds only, as in the registry: a checkout on Windows may give CRLF.
+    const text = readFileSync(join(templateDir, file), 'utf8').replace(/\r\n/g, '\n');
     for (const [name, list] of examplesOf(text, file, keptLines(text, modules, file))) all.set(name, [...(all.get(name) ?? []), ...list]);
   }
   return all;
