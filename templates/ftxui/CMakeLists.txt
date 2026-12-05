@@ -52,7 +52,9 @@ function(strict target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
   else()
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    # GCC's maybe-uninitialized gives false positives in optimised code (an std::optional of strings reset inside an
+    # std::variant visitor, GCC 12 to 15): off for GCC only; Clang and MSVC keep their own checks.
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic $<$<CXX_COMPILER_ID:GNU>:-Wno-maybe-uninitialized>)
   endif()
   set_target_properties(${target} PROPERTIES COMPILE_WARNING_AS_ERROR ON CXX_EXTENSIONS OFF)
 endfunction()

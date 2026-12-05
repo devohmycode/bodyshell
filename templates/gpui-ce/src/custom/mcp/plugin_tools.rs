@@ -493,6 +493,9 @@ mod tests {
     /// The app's side of a consent, as `Shell::allow_consent` does it: beats, takes the first install waiting, and
     /// allows it (or not).
     fn app_answers(base: std::path::PathBuf, allow: bool) -> std::thread::JoinHandle<()> {
+        // A running app has beaten already: without this first beat, the install called right after could look
+        // before the thread's first beat and answer that the app is not running.
+        rpc::beat(&base);
         std::thread::spawn(move || {
             for _ in 0..200 {
                 rpc::beat(&base);
