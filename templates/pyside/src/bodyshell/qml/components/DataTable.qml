@@ -42,8 +42,10 @@ Frame {
         return String(first).localeCompare(String(second))
     }
 
-    // Sorts the rows by a column, the other way when it is sorted already; the selected row stays selected.
-    function sortBy(column) {
+    // Sorts the rows by a column, the other way when it is sorted already; the selected row stays selected. From the
+    // keys (`keys`), the column's header keeps the focus: new rows make the header's cells again, and the cell that
+    // had the focus is gone.
+    function sortBy(column, keys) {
         const order = column === sortColumn && sortOrder === Qt.AscendingOrder ? Qt.DescendingOrder : Qt.AscendingOrder
         const key = model.columns[column].display
         const selected = view.currentRow >= 0 ? JSON.stringify(model.getRow(view.currentRow)) : ""
@@ -55,6 +57,16 @@ Frame {
         const row = rows.findIndex(entry => JSON.stringify(entry) === selected)
         if (row >= 0)
             selectRow(row)
+        if (keys)
+            Qt.callLater(focusHeader, column)
+    }
+
+    // Gives the focus to a column's header, once the header has made its cells.
+    function focusHeader(column) {
+        header.forceLayout()
+        const cell = header.itemAtCell(Qt.point(column, 0))
+        if (cell)
+            cell.forceActiveFocus(Qt.TabFocusReason)
     }
 
     function selectRow(row) {
@@ -95,11 +107,11 @@ Frame {
                 Accessible.role: Accessible.ColumnHeader
                 Accessible.name: title
                 Accessible.description: sorted ? (table?.sortOrder === Qt.AscendingOrder ? table?.ascendingText : table?.descendingText) ?? "" : ""
-                Accessible.onPressAction: table.sortBy(column)
+                Accessible.onPressAction: table.sortBy(column, true)
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        table.sortBy(column)
+                        table.sortBy(column, true)
                         event.accepted = true
                     }
                 }
