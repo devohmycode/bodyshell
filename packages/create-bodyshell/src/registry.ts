@@ -284,7 +284,8 @@ class RegistryBuilder {
   read(file: string): string {
     let text = this.cache.get(file);
     if (text === undefined) {
-      const raw = readFileSync(join(this.templateDir, file), 'utf8');
+      // Line feeds only: a checkout on Windows may give CRLF, and the registry must be the same on every system.
+      const raw = readFileSync(join(this.templateDir, file), 'utf8').replace(/\r\n/g, '\n');
       text = applyMarkers(raw, this.allModules, file) ?? raw;
       this.cache.set(file, text);
     }

@@ -256,7 +256,8 @@ def test_a_text_area_grows_then_scrolls_and_tab_leaves_it(gallery: Running) -> N
         press(gallery.window, Qt.Key.Key_Return)
     settle(gallery.window)
     highest = box.height()
-    assert highest == pytest.approx(box.property("highest"))
+    # Within a pixel: layouts may round the height to whole pixels (they do on Linux).
+    assert highest == pytest.approx(box.property("highest"), abs=1)
     press(gallery.window, Qt.Key.Key_Return)
     settle(gallery.window)
     assert box.height() == highest, "past its last line the area scrolls"

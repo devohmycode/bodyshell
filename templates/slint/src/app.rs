@@ -663,7 +663,9 @@ mod tests {
         click(ui, &find(ui, AccessibleRole::Tab, "Components"));
         let copying = || find(ui, AccessibleRole::ProgressIndicator, "Copying the files");
         let runner = || copying().query_descendants().match_id("ProgressBar::segment").find_first().unwrap().absolute_position().x;
-        // no value to tell, and a bar that moves
+        // no value to tell, and a bar that moves (motion on, whatever the machine's setting: CI runners turn
+        // animations off)
+        ui.global::<Theme>().set_reduced_motion(false);
         assert_eq!(copying().accessible_value().unwrap_or_default(), "");
         let before = runner();
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(400));

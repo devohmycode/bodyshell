@@ -29,8 +29,7 @@ In Claude Code, the repository is also a plugin marketplace that carries the ski
 ```
 
 On a Claude Code older than 2.1.275: `/plugin marketplace add devohmycode/bodyshell`, then
-`/plugin install bodyshell@bodyshell`. While the repository is private, both ways need access to it (`GITHUB_TOKEN`
-or a signed-in GitHub CLI). The plugin also declares the tool's MCP server, which assistants without a terminal
+`/plugin install bodyshell@bodyshell`. The plugin also declares the tool's MCP server, which assistants without a terminal
 (Claude Desktop and others) can use on their own: `npx create-bodyshell mcp`
 ([its tools](packages/create-bodyshell/README.md#for-assistants-without-a-terminal-the-mcp-server)).
 
@@ -127,8 +126,8 @@ npx shadcn-svelte@latest add <url>/registry/svelte/button.json  # in any shadcn-
 npx create-bodyshell show code-block --stack react        # its page: props, events, slots, texts (--json for a machine)
 ```
 
-The 89 React, 89 Vue and 43 Svelte components are published as registries in [`registry/`](registry/README.md), which also
-explains the address to use while the repository is private.
+The 90 React, 91 Vue and 45 Svelte components are published as registries in [`registry/`](registry/README.md), which also
+gives their addresses on GitHub.
 
 In a React or Vue project, a new page or component is written the way the template writes its own, texts in both
 languages, route, link or gallery section included:
