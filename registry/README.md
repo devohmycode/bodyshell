@@ -5,9 +5,9 @@ The components of the React, Vue and Svelte templates, one by one, for projects 
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
-| [`react/`](react/registry.json) | 89 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
-| [`vue/`](vue/registry.json) | 89 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
-| [`svelte/`](svelte/registry.json) | 43 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
+| [`react/`](react/registry.json) | 90 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
+| [`vue/`](vue/registry.json) | 91 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
+| [`svelte/`](svelte/registry.json) | 45 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -33,35 +33,9 @@ npx shadcn-vue@latest add ../bodyshell/registry/vue/code-block.json
 shadcn-svelte takes an item only by its URL, not by a file path: serve the folder (`npx serve ../bodyshell/registry/svelte`
 or any static server), then `npx shadcn-svelte@latest add http://localhost:3000/button.json`.
 
-### From GitHub, while the repository is private
+### From GitHub
 
-Name the registry once in the project's `components.json`, with a GitHub token that can read the repository
-(a fine-grained token with "Contents: read" on `devohmycode/bodyshell` is enough):
-
-```json
-{
-  "registries": {
-    "@bodyshell": {
-      "url": "https://api.github.com/repos/devohmycode/bodyshell/contents/registry/react/{name}.json",
-      "headers": {
-        "Authorization": "Bearer ${GITHUB_TOKEN}",
-        "Accept": "application/vnd.github.raw+json"
-      }
-    }
-  }
-}
-```
-
-For Vue, the same with `registry/vue/`. shadcn-svelte has no named registries and sends no headers: a Svelte
-project installs from a clone (above) until the repository is public. Then, with `GITHUB_TOKEN` set in the
-environment:
-
-```bash
-npx shadcn@latest add @bodyshell/code-block @bodyshell/prompt-input
-npx shadcn-vue@latest add @bodyshell/code-block
-```
-
-### From GitHub, once the repository is public
+The repository is public, so every item has a raw address on GitHub:
 
 ```bash
 npx shadcn@latest add https://raw.githubusercontent.com/devohmycode/bodyshell/main/registry/react/code-block.json
@@ -69,7 +43,24 @@ npx shadcn-vue@latest add https://raw.githubusercontent.com/devohmycode/bodyshel
 npx shadcn-svelte@latest add https://raw.githubusercontent.com/devohmycode/bodyshell/main/registry/svelte/button.json
 ```
 
-The `@bodyshell` namespace then works without the headers (shadcn and shadcn-vue).
+To install by name, declare the registry once in the project's `components.json`:
+
+```json
+{
+  "registries": {
+    "@bodyshell": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/registry/react/{name}.json"
+  }
+}
+```
+
+For Vue, the same address with `registry/vue/`. Then:
+
+```bash
+npx shadcn@latest add @bodyshell/code-block @bodyshell/prompt-input
+npx shadcn-vue@latest add @bodyshell/code-block
+```
+
+shadcn-svelte has no named registries: a Svelte project installs by address.
 
 ### For a coding agent: the shadcn MCP server
 
@@ -93,11 +84,10 @@ showed with its files and dependencies, and its command installed it with the co
 held with shadcn-vue 2.9.0 in a new Vue project (`CodeBlock.vue` and its shared files), except that its server gives
 the command as `npm shadcn-vue add @bodyshell/code-block`, which npm does not run: run
 `npx shadcn-vue@latest add @bodyshell/code-block`. **Both servers send the registry's `headers` on every request**,
-with `${GITHUB_TOKEN}` taken from their environment: while the repository is private, they work as long as the
-variable is set where the client starts the server.
+with variables such as `${GITHUB_TOKEN}` taken from their environment, which a private copy of the registry needs.
 
-Once the repository is public, `@bodyshell` can be put forward for shadcn's index of registries, so that projects find
-it without naming it in `components.json`.
+`@bodyshell` can be put forward for shadcn's index of registries, so that projects find it without naming it in
+`components.json`.
 
 ## What an item brings
 
