@@ -9,14 +9,14 @@
     "languages": ["C++"],
     "rendering": ["terminal"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "A terminal app in C++20 on FTXUI: one small executable; CMake fetches FTXUI by itself, with no package manager and no system library.",
       "Colour fallbacks down to NO_COLOR; the interface is tested on FTXUI's screen in memory, run by CTest.",
       "Warnings are errors in the app's own code, with MSVC, GCC and Clang."
     ],
     "cons": [
-      "Experimental until CI has run it: built and tested with MSVC on Windows 11 and with GCC 13 on Linux, not yet with Clang or on macOS.",
+      "Built and tested in CI with GCC and Clang on Linux and with MSVC on Windows; macOS is untried.",
       "A terminal interface: text in the terminal's cells, no window of its own. The first configure needs the network and builds FTXUI from source.",
       "Components come with modules, not one by one."
     ]

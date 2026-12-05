@@ -9,7 +9,7 @@
     "languages": ["TypeScript"],
     "rendering": ["terminal"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "A terminal app in React and TypeScript on OpenTUI, whose native core lays out with flexbox, reads the mouse and brings a scroll box and a text field of its own.",
       "Colour fallbacks down to none, ASCII symbols, settings kept in settings.toml; the tests draw the interface on OpenTUI's test renderer, with a clock they move by hand.",
@@ -17,7 +17,7 @@
     ],
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. It needs Bun to run, not Node.js.",
-      "Experimental: not built in CI yet, run on Windows 11 only so far, and OpenTUI is young (0.9), so its API still moves.",
+      "OpenTUI is young (0.9), so its API still moves; built and tested in CI on Windows and Linux, macOS is untried.",
       "Components come with modules, not one by one."
     ]
   },

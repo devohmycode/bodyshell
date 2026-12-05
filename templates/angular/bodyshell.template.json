@@ -9,13 +9,12 @@
     "languages": ["TypeScript"],
     "rendering": ["browser", "webview"],
     "desktopShell": "tauri",
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "Angular's standalone components and signals, without zone.js; components on the Angular CDK.",
       "The Solid template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri."
     ],
     "cons": [
-      "Not built in CI yet: no job of the Templates workflow names it.",
       "The heaviest first load of the web templates, about 500 kB before compression; no components for AI agents, no registry.",
       "The desktop shell needs Rust and Tauri's prerequisites to build."
     ]

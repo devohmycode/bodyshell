@@ -88,7 +88,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 <!-- create-bodyshell docs: stacks -->
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
-| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | experimental |
+| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
 | `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes | experimental |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
@@ -96,21 +96,21 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
 | `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes | stable |
 | `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes | stable |
-| `egui` | Windows, macOS, Linux | Rust | native | — | yes | experimental |
+| `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes | stable |
-| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes | experimental |
+| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes | stable |
 | `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes | stable |
 | `winui` | Windows | C#, XAML | native | — | yes | experimental |
 | `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes | stable |
 | `bubbletea` | Windows, macOS, Linux | Go | terminal | — | no | stable |
-| `ftxui` | Windows, macOS, Linux | C++ | terminal | — | no | experimental |
+| `ftxui` | Windows, macOS, Linux | C++ | terminal | — | no | stable |
 | `ink` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
-| `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | no | experimental |
+| `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
 | `ratatui` | Windows, macOS, Linux | Rust | terminal | — | no | stable |
-| `terminalgui` | Windows, macOS, Linux | C# | terminal | — | no | experimental |
+| `terminalgui` | Windows, macOS, Linux | C# | terminal | — | no | stable |
 | `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | experimental |
-| `tview` | Windows, macOS, Linux | Go | terminal | — | no | experimental |
+| `tview` | Windows, macOS, Linux | Go | terminal | — | no | stable |
 <!-- /create-bodyshell docs: stacks -->
 
 ## Single components

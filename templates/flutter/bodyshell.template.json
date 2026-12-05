@@ -16,7 +16,7 @@
       "No plugin: nothing to link on Windows, and no Developer Mode needed to build."
     ],
     "cons": [
-      "Not built in CI yet, and its macOS and Linux folders were never built.",
+      "Built and tested in CI for Windows and the web; its macOS and Linux folders were never built.",
       "No contract of its colours (tokens.json): Material computes them from the accent while the app runs, so a test of the project checks their contrast, not verify.",
       "The title bar is the system's."
     ]

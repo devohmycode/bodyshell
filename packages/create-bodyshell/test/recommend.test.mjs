@@ -32,18 +32,18 @@ const CASES = [
   ['app-agent', ['gpui-ce']],
   ['files,csharp', ['avalonia']],
   ['desktop,c#,linux', ['avalonia']],
-  ['no-webview,windows', ['avalonia', 'gpui', 'gpui-ce', 'slint', 'zgx']],
-  ['macos,native,rust', ['gpui', 'gpui-ce', 'slint', 'zgx']],
-  ['desktop,typescript', ['react', 'solid', 'svelte', 'vue']],
-  ['terminal,go', ['bubbletea']],
+  ['no-webview,windows', ['avalonia', 'egui', 'gpui', 'gpui-ce', 'pyside', 'slint', 'zgx']],
+  ['macos,native,rust', ['egui', 'gpui', 'gpui-ce', 'slint', 'zgx']],
+  ['desktop,typescript', ['angular', 'react', 'solid', 'svelte', 'vue']],
+  ['desktop,python', ['pyside']],
+  ['terminal,go', ['bubbletea', 'tview']],
   ['tui,python', ['textual']],
   ['terminal,rust', ['ratatui']],
-  ['terminal,ts', ['ink']],
-  // Needs that only an experimental template meets.
-  ['desktop,python', ['pyside']],
-  ['dart', ['flutter']],
+  ['terminal,ts', ['ink', 'opentui']],
   ['terminal,c#', ['terminalgui']],
   ['terminal,cpp', ['ftxui']],
+  // A need that only an experimental template meets.
+  ['dart', ['flutter']],
 ];
 
 for (const [needs, expected] of CASES) {

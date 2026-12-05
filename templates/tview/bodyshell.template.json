@@ -21,14 +21,14 @@
       "terminal"
     ],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "A terminal app in Go built from widgets: tview's table, list, text field, checkbox, dropdown and button, each with its own keys.",
       "The mouse works on every control: a click opens a page, presses a button or takes a choice, the wheel scrolls.",
       "One executable, no runtime to install; go test drives the whole app on tcell's simulation screen, without a terminal."
     ],
     "cons": [
-      "Experimental: its job has not run in CI yet.",
+      "Built and tested in CI on Linux; macOS is untried.",
       "A terminal interface: text cells, no images; colours depend on the terminal (256 or 16 colours, NO_COLOR).",
       "tview has no tabs, progress bar, spinner nor scrolling column: the template writes its own; components come with modules, not one by one."
     ]

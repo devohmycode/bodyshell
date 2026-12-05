@@ -434,7 +434,8 @@ The eight added on 2026-12-05:
 - The checklist's README section is `Translations`; gpui (and bubbletea, dioxus, gpui-ce, ink, slint, winui) call it
   `Languages`. `check` accepts both (`README_SECTIONS` in `src/check.ts`), as it accepts `Renaming the application`
   and `What the template holds`.
-- textual `facets.cons`: "Not built in CI yet", but `templates.yml` has a `textual` job (`minimal`, `full`).
+- textual `facets.cons`: "Not built in CI yet", but `templates.yml` has a `textual` job (`minimal`, `full`). Fixed
+  on 2026-12-05, once the job had run.
 - textual README: on Windows "the app counts on truecolor"; `src/bodyshell/terminal.py` follows `WT_SESSION` and
   gives 16 colours otherwise.
 - ratatui README: Windows Terminal "gets the 16 colours of the terminal"; `src/terminal.rs:83` gives truecolor when
@@ -500,8 +501,8 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - ftxui reads only `COLORFGBG` for "System": FTXUI 7.0.3 cannot ask the terminal for its background (it asks only for
   the cursor's position and shape, and hands other replies over as raw events); README:266 says so, and T6 allows it.
 - flutter's and pyside's system title bar: a choice their README and `cons` state (A1 partial, as for avalonia).
-- "Not built in CI yet" in the `cons` of flutter, pyside, egui, terminalgui and opentui: true, their jobs exist but
-  have never run (unlike angular's, which says no job names it).
+- "Not built in CI yet" in the `cons` of flutter, pyside, egui, terminalgui and opentui: fixed on 2026-12-05, when the
+  first run of the Templates workflow built every profile of every template.
 - A generated `tokens.json` keeps `dev.bodyshell` and the template's theme paths: the tool writes it for every template,
   and `verify` finds the renamed theme file by the last two parts of its path (`src/tokens.ts:363-379`).
 - `CLAUDE.project.md` outside `identity.include` in the eight: it holds only `@AGENTS.md`.
@@ -520,7 +521,8 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - `ink`: no mouse (library). `ratatui`: README on Windows Terminal colours out of date.
 - `textual`: experimental, with outdated `cons` and README on colour depth; terminal restore not read.
 - `bubbletea`: mouse on the pane and scrolling only; asks the terminal for its background.
-- The eight added on 2026-12-05: experimental, never run in CI, no macOS job (gap 17).
+- The eight added on 2026-12-05: built in CI since that day and stable, except flutter (no `tokens`); no macOS job
+  (gap 17).
 - `angular`: `cons` says no job names it; `ng build` and `cargo check` warnings pass; waiting buttons rely on their
   handlers for the keyboard; 3 low pairs.
 - `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; no tokens

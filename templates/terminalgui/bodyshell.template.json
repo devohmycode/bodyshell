@@ -9,13 +9,13 @@
     "languages": ["C#"],
     "rendering": ["terminal"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "A terminal app in C# on Terminal.Gui 2 and .NET 10, with the library's own views (list, table, text field, tabs, dialog, progress bar) in the template's theme.",
       "The interface is tested on a simulated terminal: dotnet test draws it, reads the screen back and presses its keys."
     ],
     "cons": [
-      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested on Windows 11 only, and not built in CI yet.",
+      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested in CI on Windows and Linux; macOS is untried.",
       "No 256-colour palette: Terminal.Gui writes 24-bit colours or the terminal's 16, so a 256-colour terminal gets the 16.",
       "Components come with modules, not one by one."
     ]
