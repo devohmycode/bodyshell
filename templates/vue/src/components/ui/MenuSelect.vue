@@ -128,8 +128,9 @@ function onPanelKeydown(event: KeyboardEvent) {
   }
 }
 
-/** Closes the list where the focus is, as a scroll does. */
-function closeQuietly() {
+/** A scroll of the page closes the list; one of the list itself, as the arrows move in it, does not. */
+function closeOnScroll(event: Event) {
+  if (event.target instanceof Node && panel.value?.contains(event.target)) return
   close()
 }
 
@@ -138,18 +139,18 @@ function watchScroll() {
   while (node) {
     const style = getComputedStyle(node)
     if (/(auto|scroll)/.test(`${style.overflow}${style.overflowY}`)) {
-      node.addEventListener('scroll', closeQuietly, { passive: true })
+      node.addEventListener('scroll', closeOnScroll, { passive: true })
       scrollers.push(node)
     }
     node = node.parentElement
   }
-  window.addEventListener('scroll', closeQuietly, true)
+  window.addEventListener('scroll', closeOnScroll, true)
 }
 
 function unwatchScroll() {
-  for (const node of scrollers) node.removeEventListener('scroll', closeQuietly)
+  for (const node of scrollers) node.removeEventListener('scroll', closeOnScroll)
   scrollers.length = 0
-  window.removeEventListener('scroll', closeQuietly, true)
+  window.removeEventListener('scroll', closeOnScroll, true)
 }
 
 /** Closes the list; `refocus` gives the focus back to the button. */
