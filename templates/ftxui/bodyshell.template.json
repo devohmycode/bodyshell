@@ -16,7 +16,7 @@
       "Warnings are errors in the app's own code, with MSVC, GCC and Clang."
     ],
     "cons": [
-      "Built and tested in CI with GCC and Clang on Linux and with MSVC on Windows; macOS is untried.",
+      "Built and tested in CI with GCC and Clang on Linux, MSVC on Windows and Apple Clang on macOS.",
       "A terminal interface: text in the terminal's cells, no window of its own. The first configure needs the network and builds FTXUI from source.",
       "Components come with modules, not one by one."
     ]

@@ -54,8 +54,9 @@ cargo build --release     # makes target/release/bodyshell, which runs on its ow
 ```
 
 It runs in any terminal of Windows, Linux and macOS that crossterm supports: Windows Terminal, the Windows console,
-GNOME Terminal, Konsole, iTerm2, WezTerm, Alacritty, kitty… It was built and tested on Windows 11 with Rust 1.100; the
-interface is tested by drawing it on Ratatui's `TestBackend`, not by eye in every terminal.
+GNOME Terminal, Konsole, iTerm2, WezTerm, Alacritty, kitty… It was built and tested on Windows 11 with Rust 1.100, and
+CI builds and tests it on Windows, Linux and macOS; the interface is tested by drawing it on Ratatui's `TestBackend`,
+not by eye in every terminal.
 
 Environment variables that change it:
 

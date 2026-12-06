@@ -66,12 +66,14 @@ jobs:
       - run: scripts/test-registry.sh ${{ matrix.stack }} ${{ runner.temp }}
 
   web:
-    name: ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}
+    name: ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}${{ matrix.os == 'macos-latest' && ' (macos-latest)' || '' }}
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
+        # The include rows below without `os` run on Ubuntu; an `os` here keeps the macOS rows from merging into them.
+        os: [ubuntu-latest]
         stack: [vue, react]
         profile: [minimal, agent, files, full]
         include:
@@ -106,6 +108,21 @@ jobs:
           - stack: angular
             profile: minimal
             without: desktop
+          # On macOS, every profile with its desktop shell.
+          - { os: macos-latest, stack: vue, profile: minimal }
+          - { os: macos-latest, stack: vue, profile: agent }
+          - { os: macos-latest, stack: vue, profile: files }
+          - { os: macos-latest, stack: vue, profile: full }
+          - { os: macos-latest, stack: react, profile: minimal }
+          - { os: macos-latest, stack: react, profile: agent }
+          - { os: macos-latest, stack: react, profile: files }
+          - { os: macos-latest, stack: react, profile: full }
+          - { os: macos-latest, stack: svelte, profile: minimal }
+          - { os: macos-latest, stack: svelte, profile: full }
+          - { os: macos-latest, stack: solid, profile: minimal }
+          - { os: macos-latest, stack: solid, profile: full }
+          - { os: macos-latest, stack: angular, profile: minimal }
+          - { os: macos-latest, stack: angular, profile: full }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -136,27 +153,22 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   tauri:
-    name: ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, Windows)
+    name: ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, ${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - stack: vue
-            profile: minimal
-          - stack: vue
-            profile: files
-          - stack: svelte
-            profile: full
-          - stack: solid
-            profile: minimal
-          - stack: solid
-            profile: full
-          - stack: angular
-            profile: minimal
-          - stack: angular
-            profile: full
+        os: [windows-latest, macos-latest]
+        # Built: vue minimal and files, svelte full, solid and angular minimal and full.
+        stack: [vue, svelte, solid, angular]
+        profile: [minimal, files, full]
+        exclude:
+          - { stack: vue, profile: full }
+          - { stack: svelte, profile: minimal }
+          - { stack: svelte, profile: files }
+          - { stack: solid, profile: files }
+          - { stack: angular, profile: files }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -178,12 +190,13 @@ jobs:
         run: cargo check
 
   avalonia:
-    name: avalonia ${{ matrix.profile }}
+    name: avalonia ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         profile: [minimal, files, full]
     steps:
       - uses: actions/checkout@v4
@@ -230,17 +243,19 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   slint:
-    name: slint ${{ matrix.profile }} (Windows)
+    name: slint ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
-      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
-      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+      # template's `.cargo/config.toml` flags rather than adding to them, so on Windows it repeats `+crt-static`
+      # from there.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-D warnings -C target-feature=+crt-static' || '-D warnings' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -259,12 +274,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   dioxus:
-    name: dioxus ${{ matrix.profile }} (Windows)
+    name: dioxus ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, full]
     env:
       # Any warning fails: each profile must build and test without one.
@@ -285,17 +301,19 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   egui:
-    name: egui ${{ matrix.profile }} (Windows)
+    name: egui ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
-      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
-      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+      # template's `.cargo/config.toml` flags rather than adding to them, so on Windows it repeats `+crt-static`
+      # from there.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-D warnings -C target-feature=+crt-static' || '-D warnings' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -314,12 +332,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   ink:
-    name: ink ${{ matrix.profile }}
+    name: ink ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -340,12 +359,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   textual:
-    name: textual ${{ matrix.profile }}
+    name: textual ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         profile: [minimal, agent, full]
     env:
       UV_PYTHON: "3.12"   # the oldest Python the template supports
@@ -378,7 +398,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         profile: [minimal, agent, full]
     env:
       RUSTFLAGS: -D warnings
@@ -400,12 +420,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   bubbletea:
-    name: bubbletea ${{ matrix.profile }}
+    name: bubbletea ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -440,7 +461,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -469,7 +490,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -495,12 +516,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   tview:
-    name: tview ${{ matrix.profile }}
+    name: tview ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -536,9 +558,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         profile: [minimal, agent, full]
-        # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator).
+        # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator), Apple Clang
+        # on macOS.
         cxx: ['']
         include:
           # Clang builds the full profile once, on Linux.
@@ -612,7 +635,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         profile: [minimal, full]
     env:
       UV_PYTHON: "3.12"            # the oldest Python the template supports
@@ -644,12 +667,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   zgx:
-    name: zgx ${{ matrix.profile }} (Windows)
+    name: zgx ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4
@@ -667,12 +691,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   gpui-ce:
-    name: gpui-ce ${{ matrix.profile }} (Windows)
+    name: gpui-ce ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -690,12 +715,13 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   gpui:
-    name: gpui ${{ matrix.profile }} (Windows)
+    name: gpui ${{ matrix.profile }} (${{ matrix.os }})
     needs: cli
-    runs-on: windows-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [windows-latest, macos-latest]
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4

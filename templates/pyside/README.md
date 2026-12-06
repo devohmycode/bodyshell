@@ -53,8 +53,8 @@ There is nothing to compile: Python and the QML are read as they are, so stop th
 change. Qt prints what is wrong with a QML file in the terminal, with the file and the line.
 
 Qt for Python has wheels for Windows (x64, ARM64), macOS 14 and later, and Linux (x86-64 with glibc 2.34, ARM64 with
-glibc 2.39). The template was built and run on Windows 11 with Python 3.12 and 3.14, and its tests pass on Ubuntu
-24.04 without a screen; its window on Linux, and macOS altogether, are still to be tried. On Linux, Qt loads
+glibc 2.39). The template was built and run on Windows 11 with Python 3.12 and 3.14, and its tests pass without a
+screen on Ubuntu 24.04 and on macOS; its window on Linux and on macOS is still to be tried. On Linux, Qt loads
 libraries of the system (libEGL, libGL, libxkbcommon, fontconfig, D-Bus), and an X11 session needs `libxcb-cursor0`
 too.
 

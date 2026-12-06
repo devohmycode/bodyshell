@@ -171,7 +171,9 @@ mixed `checkbox` says "Mixed" as its value. The slint template's README says so.
 
 - **Screen readers.** No template was tried with a real screen reader.
 - **By eye.** egui and gpui were not looked at; dioxus's light theme and reduced motion were not checked by hand.
-- **Linux and macOS.** No template was tried on either.
+- **Linux and macOS.** Since 2026-12-06, CI generates and verifies on macOS every windowed template but flutter and
+  winui, every profile, without opening a window; on Linux it does so for avalonia, pyside and the web pages. No
+  window was looked at on macOS, and on Linux only gpui's.
 - **Automatic tests.**
   - The native templates drive their interface in tests, gpui and avalonia included (Avalonia's headless
     platform).

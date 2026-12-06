@@ -16,7 +16,7 @@
       "An Agent page in the agent profile: streaming answers, reasoning, tool calls with approvals, diffs and code, on a demo an app replaces with its own agent."
     ],
     "cons": [
-      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested on Windows 11 only.",
+      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested in CI on Windows, Linux and macOS.",
       "Components come with modules, not one by one."
     ]
   },

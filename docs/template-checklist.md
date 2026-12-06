@@ -284,7 +284,7 @@ the first reading of the six original templates. L3 "6 of 9": `tokens.common` la
 Notes on the four added on 2026-12-05. A1 for `flutter` and `pyside` is a choice (README, `cons`); `angular` draws its
 bar under Tauri (`decorations: false`, `src/title-bar.ts`), `egui` with `with_decorations(false)` (`src/app.rs`, drag
 by `StartDrag`, eight resize zones). A4: angular's `web` job builds `minimal` `--without desktop`
-(`templates.yml:105-107`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
+(`templates.yml:108-110`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
 say they have none (README, `cons`), flutter does not say (gap 14). D1: pyside's text-field menu (gap 16). D2:
 angular, flutter, pyside follow the device, English otherwise; egui defaults to English and has no "System". E6:
 flutter's one component is `confirm-dialog`, declared by `items`, so no L5 note. G1: angular's `{id}` is only in
@@ -308,7 +308,7 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | T1 shell, keys | ✓, no mouse | ✓ | ✓ | ✓, mouse on the pane | ✓, mouse | ✓, mouse | ✓, mouse | ✓, mouse |
 | T3 terminal given back | ✓ | not checked | ✓ | ✓ library's | ✓ | ✓ | ✓ library's | ✓ |
 | T6 fallbacks, "System" | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ asks the terminal | partial: no 256; asks, then `COLORFGBG` | ✓ asks, then `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` |
-| T8 settings file | ✓ | ✓ | ✓ | ✓ | partial: macOS folder | ✓ | ✓ | ✓ |
+| T8 settings file | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | F3 README markers | ✓ | ✓ | ✓ | ✓ | partial: gallery files named | ✓ | ✓ | ✓ |
 | D4 D5 text check, in CI | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests |
 | H3 licence texts | ✓ | ✓ | ✓ | ✓ | partial: two BSD-2 texts | ✓ | ✓ | ✓ |
@@ -397,10 +397,9 @@ The eight added on 2026-12-05:
     `qtbase_fr` and `qtdeclarative_fr`, but Qt 6.12's French catalogues lack the texts of Qt Quick's text-field menu
     (Cut, Copy, Paste, Undo…), and the app has no menu of its own. It hits `core` (the accent field of Appearance) and
     the gallery's fields. README:214 and `i18n.py:70-71` say so.
-17. **None of the eight has run in CI, and none runs on macOS.** All eight are `experimental` and list `macos` in
-    `facets.platforms`; no job of `templates.yml` runs on macOS. flutter and egui run on Windows only, tview on Ubuntu
-    only, so its `internal/i18n/locale_windows.go` is never compiled; pyside, terminalgui, opentui and ftxui on
-    Ubuntu and Windows; angular's `web` job on Ubuntu, its `tauri` job on Windows.
+17. **Partly fixed on 2026-12-06 (see "Fixed"): CI on macOS.** Every template that lists `macos` in
+    `facets.platforms` now has a `macos-latest` leg, except flutter, which runs on Windows only. egui runs on Windows
+    and macOS, not Linux; tview on Ubuntu and macOS, so its `internal/i18n/locale_windows.go` is never compiled.
 18. **`angular`: some warnings pass (J2).** `ng build` fails on template diagnostics (`tsconfig.json:33-35`) and
     budgets (`angular.json:62-71`), not on its other warnings; the `tauri` job's `cargo check` has no `RUSTFLAGS: -D
     warnings` (as for vue, svelte and solid, gap 3).
@@ -414,20 +413,17 @@ The eight added on 2026-12-05:
     terminalgui: the notices name Markdig and Oniguruma (BSD-2-Clause, `THIRD_PARTY_NOTICES.md:21, 26`) but carry
     only Tomlyn's BSD-2 text. (egui's README left out rustyfiles: fixed, see "Fixed".)
 21. **Fixed on 2026-12-05 (see "Fixed"): egui's and slint's CI dropped the static C runtime.**
-22. **`terminalgui`: the macOS settings folder is probably not the documented one (T8).** `SettingsStore.cs:27` uses
-    `SpecialFolder.ApplicationData`, which .NET maps to `~/.config` on macOS (only `LocalApplicationData` moved to
-    `~/Library/Application Support`, in .NET 8). README:157-159, the comment at `SettingsStore.cs:8` and
-    `docs/tui-shell.md` say `~/Library/Application Support`. Not run on a Mac.
+22. **Fixed on 2026-12-06 (see "Fixed"): `terminalgui`'s macOS settings folder was not the documented one (T8).**
 23. **`terminalgui`: no 256-colour palette (T6).** Terminal.Gui writes 24-bit colours or the terminal's 16, so a
     256-colour terminal gets the 16 (`Palette.cs:49-58`); `cons` and README:144-146 say so. The colour the terminal
     reports for "System" has no test (`TerminalEnvTests.cs` covers `COLORFGBG` and the dark default).
 24. **`terminalgui`: the minimal README names the gallery's catalogues (F3).** `README.md:183-184` ("one pair per
     module (`gallery.en.json`, `gallery.fr.json`)") is outside markers and stays in a `minimal` project.
 25. **`tview`: `go vet` and `gofmt` run in CI, not in `verify`.** `verify` is `go build ./...` and `go test ./...`
-    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:526-528`): an agent that runs `verify` can pass
+    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:550-552`): an agent that runs `verify` can pass
     code CI rejects. bubbletea's `verify` is the same.
 26. **`opentui`: the Bun floor is never tried.** README, manifest and `engines` say Bun 1.3.14 (1.4 on Windows arm64);
-    CI pins 1.4.5 (`templates.yml:479`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
+    CI pins 1.4.5 (`templates.yml:503`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
 27. **Crash restore partly untested.** opentui's crash path (`src/main.tsx:56-81`) was tried by hand only; its tests
     cover q and Ctrl+C. ftxui on Windows: after SIGSEGV, SIGILL or SIGFPE, FTXUI 7.0.3's `RestoreTerminalEmergency`
     resets the console modes but sends no escape sequence, so the alternate screen may stay. Not run.
@@ -492,6 +488,15 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
   an `.exe` that needs the Visual C++ runtime. Both jobs now set `RUSTFLAGS: -D warnings -C
   target-feature=+crt-static`. gpui and gpui-ce have the same config but no `RUSTFLAGS`; dioxus and ratatui have
   `RUSTFLAGS` but no config.
+- Fixed on 2026-12-06 (gap 17): every template that lists `macos`, flutter aside, is generated and verified on
+  `macos-latest`, every profile. Jobs with a `matrix.os` gained it, the others became two-system matrices, the `web`
+  job has macOS rows and the `tauri` job checks the shells on macOS too; slint and egui keep `+crt-static` on Windows
+  only. What failed there first: dioxus's window builder (`unused_mut` under `-D warnings`, the shadow being Windows
+  only), egui's tests of the window buttons and edges (macOS keeps the system's), pyside's test of a menu's shortcuts
+  (macOS writes ⌘D).
+- Fixed on 2026-12-06 (gap 22): terminalgui and avalonia kept their settings in `~/.config` on macOS, where .NET maps
+  `ApplicationData`; they take `LocalApplicationData` there, `~/Library/Application Support`, as their READMEs say,
+  and a test checks it on the macOS runner.
 
 ### Not a gap
 
@@ -526,19 +531,18 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - `ink`: no mouse (library). `ratatui`: README on Windows Terminal colours out of date.
 - `textual`: experimental, with outdated `cons` and README on colour depth; terminal restore not read.
 - `bubbletea`: mouse on the pane and scrolling only; asks the terminal for its background.
-- The eight added on 2026-12-05: built in CI since that day and stable, flutter since 2026-12-06 (`tokens`); no
-  macOS job (gap 17).
+- The eight added on 2026-12-05: built in CI since that day and stable, flutter since 2026-12-06 (`tokens`); on
+  macOS too since 2026-12-06, except flutter (gap 17).
 - `angular`: `cons` says no job names it; `ng build` and `cargo check` warnings pass; waiting buttons rely on their
   handlers for the keyboard; 3 low pairs.
 - `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; tokens of
   the default accent (other accents tested); CI on Windows only; no BSD-3 text.
 - `pyside`: system title bar (by design); no material (said); text-field menu English in French; the renaming search
   line fits one-word names only.
-- `egui`: CI on Windows only; no material (said); no `{id}`.
-- `terminalgui`: no 256 colours (library); macOS settings folder doubtful; gallery catalogues named in a minimal
-  README; two BSD-2 texts missing.
+- `egui`: CI on Windows and macOS; no material (said); no `{id}`.
+- `terminalgui`: no 256 colours (library); gallery catalogues named in a minimal README; two BSD-2 texts missing.
 - `opentui`: asks the terminal for its background; Bun floor untried; crash restore tried by hand only; README names
   `LC_MESSAGES` for UTF-8.
-- `tview`: CI on Ubuntu only; `go vet` and `gofmt` in CI, not in `verify`; "(LANG)" hint.
+- `tview`: CI on Ubuntu and macOS; `go vet` and `gofmt` in CI, not in `verify`; "(LANG)" hint.
 - `ftxui`: `COLORFGBG` only (library); a crash on Windows may leave the alternate screen; README names `LC_MESSAGES`
   for UTF-8; "(LANG)" hint.
