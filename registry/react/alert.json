@@ -69,7 +69,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 263,
+        "line": 269,
         "code": "<Alert>\n  <InfoIcon />\n  <AlertTitle>Settings stay in this browser</AlertTitle>\n  <AlertDescription>\n    Nothing is sent anywhere: the appearance is kept in local storage.\n  </AlertDescription>\n</Alert>\n<Alert variant=\"success\">\n  <CircleCheckIcon aria-hidden />\n  <AlertTitle>Changes saved</AlertTitle>\n  <AlertDescription>The project is up to date on every device.</AlertDescription>\n</Alert>\n<Alert variant=\"warning\">\n  <TriangleAlertIcon aria-hidden />\n  <AlertTitle>Storage almost full</AlertTitle>\n  <AlertDescription>\n    Nine tenths of the space is used: the oldest versions go first.\n  </AlertDescription>\n</Alert>\n<Alert variant=\"destructive\">\n  <CircleAlertIcon />\n  <AlertTitle>Saving failed</AlertTitle>\n  <AlertDescription>The file is open in another application.</AlertDescription>\n</Alert>"
       }
     ]

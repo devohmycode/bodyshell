@@ -15,7 +15,7 @@ The bar that drives a player, video or sound. It plays and pauses, steps back an
 <TransportBar clock={clock} labels={t.ui.transport} />
 ```
 
-From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L70), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L126), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TransportBar
 

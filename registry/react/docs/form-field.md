@@ -27,7 +27,7 @@ A field of a form: its label or legend, "(optional)" when it may stay empty, a d
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L168), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L174), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Example 2
 
@@ -48,7 +48,7 @@ From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmy
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L211), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L217), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

@@ -65,6 +65,9 @@ import { EditorGallery } from "./gallery/EditorGallery.tsx";
 // @bodyshell:if media
 import { MediaGallery } from "./gallery/MediaGallery.tsx";
 // @bodyshell:end
+// @bodyshell:if generate
+import { GenerateGallery } from "./gallery/GenerateGallery.tsx";
+// @bodyshell:end
 import { MoreSections } from "./gallery/MoreSections.tsx";
 import { Row, Section } from "./gallery/parts.tsx";
 // @bodyshell:if usage
@@ -82,6 +85,9 @@ const FAMILIES = [
   // @bodyshell:end
   // @bodyshell:if media
   "media",
+  // @bodyshell:end
+  // @bodyshell:if generate
+  "generate",
   // @bodyshell:end
 ] as const;
 
@@ -539,6 +545,11 @@ export function ComponentsPage() {
           {/* @bodyshell:if media */}
           <TabsPanel value="media" className="grid grid-cols-[minmax(0,1fr)] gap-8">
             <MediaGallery />
+          </TabsPanel>
+          {/* @bodyshell:end */}
+          {/* @bodyshell:if generate */}
+          <TabsPanel value="generate" className="grid grid-cols-[minmax(0,1fr)] gap-8">
+            <GenerateGallery />
           </TabsPanel>
           {/* @bodyshell:end */}
         </Tabs>

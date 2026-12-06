@@ -1,14 +1,22 @@
 // The gallery's media sections: the transport bar over a short melody made in
 // the page (no media file needed), the same bar before any media has loaded,
-// and the keyboard shortcuts with their sheet and their commands in the
-// palette.
+// the keyboard shortcuts with their sheet and their commands in the palette,
+// and the timeline over the same melody, then with a hundred clips.
 import { useMemo, useState } from "react";
 
 import { Button } from "../../components/ui/button.tsx";
 import { type CommandGroup, CommandPalette } from "../../components/ui/command-palette.tsx";
 import { mediaShortcuts } from "../../components/ui/lib/media-shortcuts.ts";
+import {
+  applyProposal,
+  createTimelineStore,
+  insertClips,
+  type TimelineProject,
+  type TimelineProposal,
+} from "../../components/ui/lib/timeline.ts";
 import { useElementClock } from "../../components/ui/lib/use-media-clock.ts";
 import { MediaShortcuts } from "../../components/ui/media-shortcuts.tsx";
+import { Timeline } from "../../components/ui/timeline.tsx";
 import { TransportBar } from "../../components/ui/transport-bar.tsx";
 import { useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
@@ -52,6 +60,51 @@ function melodyUrl(): string {
   return melody;
 }
 
+/** Three tracks over the twelve seconds of the melody. */
+function demoProject(): TimelineProject {
+  return {
+    tracks: [
+      { id: "titles", label: "Titles", kind: "text" },
+      { id: "video", label: "Video", kind: "video" },
+      { id: "music", label: "Music", kind: "audio" },
+    ],
+    clips: [
+      { id: "title", trackId: "titles", label: "Title", startMs: 0, durationMs: 2500 },
+      { id: "credits", trackId: "titles", label: "Credits", startMs: 9500, durationMs: 2500 },
+      { id: "wide", trackId: "video", label: "Wide shot", startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
+      { id: "close", trackId: "video", label: "Close-up", startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
+      { id: "melody", trackId: "music", label: "Melody", startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
+    ],
+  };
+}
+
+/** What an agent could propose: a shorter close-up, a logo over it, and no credits. */
+const TIGHTEN: TimelineProposal = {
+  id: "tighten",
+  label: "Tighten the cut",
+  clips: [
+    { id: "close", trackId: "video", label: "Close-up", startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
+    { id: "logo", trackId: "titles", label: "Logo", startMs: 4000, durationMs: 2000 },
+  ],
+  removed: ["credits"],
+};
+
+/** A hundred clips on four tracks, to try zoom and scrolling under load. */
+function crowdedProject(): TimelineProject {
+  const kinds = ["video", "video", "audio", "text"] as const;
+  const tracks = kinds.map((kind, row) => ({ id: `t${row + 1}`, label: `Track ${row + 1}`, kind }));
+  const clips = tracks.flatMap((track, row) =>
+    Array.from({ length: 25 }, (_, index) => ({
+      id: `${track.id}-${index + 1}`,
+      trackId: track.id,
+      label: `Clip ${row + 1}.${index + 1}`,
+      startMs: index * 4000 + row * 500,
+      durationMs: 3000 + ((index * 7 + row) % 4) * 250,
+    })),
+  );
+  return { tracks, clips };
+}
+
 export function MediaGallery() {
   const { t } = useI18n();
   const [element, setElement] = useState<HTMLAudioElement | null>(null);
@@ -59,6 +112,9 @@ export function MediaGallery() {
   const [sheet, setSheet] = useState(false);
   const [palette, setPalette] = useState(false);
   const clock = useElementClock(element);
+  const [timeline] = useState(() => createTimelineStore(demoProject()));
+  const [crowded] = useState(() => createTimelineStore(crowdedProject()));
+  const [proposal, setProposal] = useState<TimelineProposal | null>(null);
   const shortcuts = useMemo(() => (clock === null ? [] : mediaShortcuts(clock, t.ui.shortcuts)), [clock, t]);
   const commands: CommandGroup[] = [
     { label: t.gallery.media, items: shortcuts.map(({ id, label, keys }) => ({ id, label, shortcut: keys })) },
@@ -105,6 +161,46 @@ export function MediaGallery() {
           />
         </div>
         {/* @bodyshell-example-end */}
+      </Section>
+      <Section title="Timeline">
+        {/* @bodyshell-example timeline */}
+        {/* Drag, trim at the edges, split with S; Ctrl and the wheel zoom. Files dropped on a track become clips. */}
+        <TransportBar clock={clock} labels={t.ui.transport} />
+        <Timeline
+          store={timeline}
+          clock={clock}
+          labels={t.ui.timeline}
+          proposal={proposal}
+          onDropFiles={(files, at) =>
+            timeline.apply(
+              insertClips(
+                timeline.getState().project,
+                files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 })),
+              ),
+              "Insert",
+            )
+          }
+        />
+        <Row>
+          <Button variant="outline" disabled={proposal !== null} onClick={() => setProposal(TIGHTEN)}>
+            Propose an edit
+          </Button>
+          <Button
+            variant="outline"
+            disabled={proposal === null}
+            onClick={() => {
+              if (proposal !== null && timeline.apply(applyProposal(timeline.getState().project, proposal), proposal.label).ok) setProposal(null);
+            }}
+          >
+            Accept
+          </Button>
+          <Button variant="outline" disabled={proposal === null} onClick={() => setProposal(null)}>
+            Discard
+          </Button>
+        </Row>
+        {/* @bodyshell-example-end */}
+        <Caption>A hundred clips on four tracks, to zoom and scroll</Caption>
+        <Timeline store={crowded} labels={t.ui.timeline} />
       </Section>
     </>
   );

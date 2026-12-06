@@ -824,6 +824,274 @@
       ]
     },
     {
+      "name": "generation-composer",
+      "type": "registry:ui",
+      "title": "Generation composer",
+      "description": "The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/generation-composer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/generation-params.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/model-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/number-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/segmented-control.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/spinner.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-params",
+      "type": "registry:ui",
+      "title": "Generation params",
+      "description": "The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/generation-params.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/number-field.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-presets",
+      "type": "registry:ui",
+      "title": "Generation presets",
+      "description": "Presets of a generation: camera moves, and styles that each carry a weight.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/generation-presets.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/sortable.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-queue",
+      "type": "registry:ui",
+      "title": "Generation queue",
+      "description": "The generation jobs in progress and done, shown the same for every provider.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/generation-queue.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/job-queue.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/provider-adapters.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover card",
@@ -1195,6 +1463,58 @@
         },
         {
           "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "type": "registry:ui",
+      "title": "Model picker",
+      "description": "The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/model-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
           "type": "registry:ui"
         }
       ]
@@ -1653,6 +1973,62 @@
         },
         {
           "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reference-slots",
+      "type": "registry:ui",
+      "title": "Reference slots",
+      "description": "The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/reference-slots.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/dropdown-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/segmented-control.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/spinner.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2189,6 +2565,54 @@
         },
         {
           "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/timeline.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media-shortcuts.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/media.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/timeline.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/toggle-button.tsx",
           "type": "registry:ui"
         }
       ]

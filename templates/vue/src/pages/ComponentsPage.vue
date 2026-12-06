@@ -14,6 +14,9 @@ import GalleryDisplay from './gallery/GalleryDisplay.vue'
 import GalleryEditor from './gallery/GalleryEditor.vue'
 // @bodyshell:end
 import GalleryFields from './gallery/GalleryFields.vue'
+// @bodyshell:if generate
+import GalleryGenerate from './gallery/GalleryGenerate.vue'
+// @bodyshell:end
 // @bodyshell:if media
 import GalleryMedia from './gallery/GalleryMedia.vue'
 // @bodyshell:end
@@ -42,6 +45,9 @@ const FAMILIES = [
   // @bodyshell:end
   // @bodyshell:if media
   'media',
+  // @bodyshell:end
+  // @bodyshell:if generate
+  'generate',
   // @bodyshell:end
 ] as const
 const families = computed(() => FAMILIES.map(value => ({ value, label: t(`gallery.families.${value}`) })))
@@ -106,6 +112,11 @@ const family = computed({
         <!-- @bodyshell:if media -->
         <template #media>
           <GalleryMedia />
+        </template>
+        <!-- @bodyshell:end -->
+        <!-- @bodyshell:if generate -->
+        <template #generate>
+          <GalleryGenerate />
         </template>
         <!-- @bodyshell:end -->
       </AppTabs>

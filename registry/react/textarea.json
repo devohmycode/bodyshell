@@ -29,7 +29,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 205,
+        "line": 211,
         "code": "<div className=\"grid gap-1.5 sm:col-span-2\">\n  <Label htmlFor=\"sample-notes\">Notes</Label>\n  <Textarea id=\"sample-notes\" placeholder=\"A few lines: it grows to about nine, then scrolls\" />\n</div>"
       }
     ]

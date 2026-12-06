@@ -1,7 +1,9 @@
 // Runs the reference tests of the code the React and Vue templates share: the media contracts (docs/media.md),
-// the sizes of resizable panels, the queue of uploads, the days of calendars, the order of sortable lists and
-// the store of notifications. Both copies are tested, templates/react/src/components/ui/lib and
-// templates/vue/src/components/ui/shared: each follows its template's style, and they must behave alike.
+// the sizes of resizable panels, the queue of uploads, the days of calendars, the order of sortable lists,
+// the store of notifications, the edits of a timeline, the generation queue with its provider adapters, and
+// the settings and the reference slots of a generation request.
+// Both copies are tested, templates/react/src/components/ui/lib and templates/vue/src/components/ui/shared: each
+// follows its template's style, and they must behave alike.
 // Node strips the TypeScript types itself (Node 22.18 or later).
 // Usage: node scripts/test-media-contracts.mjs
 
@@ -145,6 +147,11 @@ for (const [stack, folder] of Object.entries(copies)) {
   const dates = await import(new URL('dates.ts', folder))
   const sortable = await import(new URL('sortable.ts', folder))
   const notices = await import(new URL('notifications.ts', folder))
+  const timeline = await import(new URL('timeline.ts', folder))
+  const queue = await import(new URL('job-queue.ts', folder))
+  const adapters = await import(new URL('provider-adapters.ts', folder))
+  const generation = await import(new URL('generation.ts', folder))
+  const references = await import(new URL('references.ts', folder))
 
   describe(`${stack}: frames and timecodes`, () => {
     it('keeps the time of a frame on that frame', () => {
@@ -1024,6 +1031,752 @@ for (const [stack, folder] of Object.entries(copies)) {
       leave()
       store.clear()
       assert.equal(heard, 2)
+    })
+  })
+
+  describe(`${stack}: timeline edits`, () => {
+    const project = () => ({
+      tracks: [
+        { id: 'v1', label: 'Video', kind: 'video' },
+        { id: 'a1', label: 'Voice', kind: 'audio' },
+        { id: 'a2', label: 'Music', kind: 'audio' },
+      ],
+      clips: [
+        { id: 'intro', trackId: 'v1', label: 'Intro', startMs: 0, durationMs: 2000 },
+        { id: 'shot', trackId: 'v1', label: 'Shot', startMs: 3000, durationMs: 4000, sourceStartMs: 1000, sourceDurationMs: 10_000 },
+        { id: 'voice', trackId: 'a1', label: 'Voice', startMs: 500, durationMs: 3000 },
+        { id: 'song', trackId: 'a2', label: 'Song', startMs: 0, durationMs: 8000, sourceDurationMs: 8000 },
+      ],
+    })
+    const place = (edit, id) => {
+      assert.equal(edit.ok, true, `refused: ${edit.reason}`)
+      const clip = edit.project.clips.find((candidate) => candidate.id === id)
+      return [clip.trackId, clip.startMs, clip.durationMs]
+    }
+    const locked = (id) => {
+      const start = project()
+      return { ...start, tracks: start.tracks.map((track) => (track.id === id ? { ...track, locked: true } : track)) }
+    }
+
+    it('moves clips in time and across tracks, within the timeline', () => {
+      const start = project()
+      const moved = timeline.moveClips(start, ['voice'], 1000)
+      assert.deepEqual(place(moved, 'voice'), ['a1', 1500, 3000])
+      assert.deepEqual(moved.selection, ['voice'])
+      assert.deepEqual(place(timeline.moveClips(start, ['voice'], -2000), 'voice'), ['a1', 0, 3000])
+      assert.deepEqual(place(timeline.moveClips(start, ['voice'], 7000, -1), 'voice'), ['v1', 7500, 3000])
+      const both = timeline.moveClips(start, ['intro', 'voice'], 1000)
+      assert.deepEqual([place(both, 'intro'), place(both, 'voice')], [['v1', 1000, 2000], ['a1', 1500, 3000]])
+      assert.equal(timeline.moveClips(start, ['intro'], -500).project, start)
+    })
+
+    it('refuses a move onto another clip, onto or from a locked track, or of nothing', () => {
+      const start = project()
+      assert.deepEqual(timeline.moveClips(start, ['voice'], 0, 5), { ok: false, reason: 'overlap', clipId: 'song' })
+      assert.deepEqual(timeline.moveClips(start, ['voice'], 4000, -1), { ok: false, reason: 'overlap', clipId: 'shot' })
+      assert.deepEqual(timeline.moveClips(locked('a2'), ['voice'], 0, 1), { ok: false, reason: 'locked', clipId: 'voice' })
+      assert.deepEqual(timeline.moveClips(locked('a1'), ['voice'], 100), { ok: false, reason: 'locked', clipId: 'voice' })
+      assert.deepEqual(timeline.moveClips(start, ['ghost'], 100), { ok: false, reason: 'missing' })
+    })
+
+    it('trims an edge up to the clips beside, the source and the shortest clip', () => {
+      const start = project()
+      assert.deepEqual(place(timeline.trimClip(start, 'voice', 'end', 5000), 'voice'), ['a1', 500, 4500])
+      assert.deepEqual(place(timeline.trimClip(start, 'intro', 'end', 9000), 'intro'), ['v1', 0, 3000])
+      const opened = timeline.trimClip(start, 'shot', 'start', 0)
+      assert.deepEqual(place(opened, 'shot'), ['v1', 2000, 5000])
+      assert.equal(opened.project.clips.find((clip) => clip.id === 'shot').sourceStartMs, 0)
+      assert.deepEqual(place(timeline.trimClip(start, 'shot', 'end', 20_000), 'shot'), ['v1', 3000, 9000])
+      const short = timeline.trimClip(start, 'shot', 'start', 6950)
+      assert.deepEqual(place(short, 'shot'), ['v1', 6900, 100])
+      assert.equal(short.project.clips.find((clip) => clip.id === 'shot').sourceStartMs, 4900)
+      assert.equal(timeline.trimClip(start, 'song', 'end', 9000).project, start)
+      assert.deepEqual(timeline.trimClip(locked('a1'), 'voice', 'end', 5000), { ok: false, reason: 'locked', clipId: 'voice' })
+    })
+
+    it('splits the clips under a time, keeps their sources and selects the second halves', () => {
+      const start = project()
+      const cut = timeline.splitClips(start, 1000)
+      assert.deepEqual(cut.selection, ['intro-2', 'voice-2', 'song-2'])
+      assert.deepEqual([place(cut, 'voice'), place(cut, 'voice-2')], [['a1', 500, 500], ['a1', 1000, 2500]])
+      assert.equal(cut.project.clips.find((clip) => clip.id === 'song-2').sourceStartMs, 1000)
+      assert.equal('sourceStartMs' in cut.project.clips.find((clip) => clip.id === 'intro-2'), false)
+      assert.deepEqual(timeline.splitClips(start, 1000, ['voice']).selection, ['voice-2'])
+      assert.equal(timeline.splitClips(start, 4000, ['shot']).project.clips.find((clip) => clip.id === 'shot-2').sourceStartMs, 2000)
+      assert.deepEqual(timeline.splitClips(locked('a2'), 1000).selection, ['intro-2', 'voice-2'])
+      assert.deepEqual(timeline.splitClips(locked('a2'), 1000, ['song']), { ok: false, reason: 'locked', clipId: 'song' })
+      assert.deepEqual(timeline.splitClips(start, 50), { ok: false, reason: 'missing' })
+    })
+
+    it('removes, inserts, copies and pastes', () => {
+      const start = project()
+      const removed = timeline.removeClips(start, ['intro', 'ghost'])
+      assert.deepEqual([removed.project.clips.length, removed.selection], [3, []])
+      assert.deepEqual(timeline.removeClips(start, ['ghost']), { ok: false, reason: 'missing' })
+      const logo = { id: 'intro', trackId: 'v1', label: 'Logo', startMs: 7000, durationMs: 1000 }
+      assert.deepEqual(timeline.insertClips(start, [logo]).selection, ['intro-2'])
+      assert.deepEqual(timeline.insertClips(start, [{ ...logo, startMs: 6000 }]), { ok: false, reason: 'overlap', clipId: 'shot' })
+      const board = timeline.copyClips(start, ['shot', 'voice'])
+      assert.deepEqual(board.clips.map(({ clip, row }) => [clip.id, clip.startMs, row]), [['shot', 2500, 0], ['voice', 0, 1]])
+      const pasted = timeline.pasteClips(start, board, 8000, 'v1')
+      assert.deepEqual(pasted.selection, ['shot-2', 'voice-2'])
+      assert.deepEqual([place(pasted, 'shot-2'), place(pasted, 'voice-2')], [['v1', 10_500, 4000], ['a1', 8000, 3000]])
+      const low = timeline.pasteClips(start, board, 8000, 'a2')
+      assert.deepEqual([place(low, 'shot-2'), place(low, 'voice-2')], [['a1', 10_500, 4000], ['a2', 8000, 3000]])
+      assert.equal(timeline.pasteClips(start, board, 0, 'v1').reason, 'overlap')
+      assert.equal(timeline.copyClips(start, ['ghost']), null)
+    })
+
+    it('mutes, solos and locks tracks', () => {
+      const start = project()
+      assert.equal(timeline.isAudible(start, 'a1'), true)
+      const solo = timeline.setTrack(start, 'a2', { solo: true }).project
+      assert.deepEqual([timeline.isAudible(solo, 'a1'), timeline.isAudible(solo, 'a2')], [false, true])
+      assert.equal(timeline.isAudible(timeline.setTrack(solo, 'a2', { muted: true }).project, 'a2'), false)
+      assert.equal(timeline.setTrack(start, 'a1', { locked: undefined }).project, start)
+      assert.equal(timeline.isLocked(timeline.setTrack(start, 'a1', { locked: true }).project, 'a1'), true)
+      assert.deepEqual(timeline.setTrack(start, 'ghost', { muted: true }), { ok: false, reason: 'missing' })
+    })
+
+    it('leads the keys from clip to clip', () => {
+      const start = project()
+      const beside = (id, step) => timeline.clipBeside(start, id, step)
+      assert.deepEqual(
+        [beside('intro', 'next'), beside('shot', 'previous'), beside('intro', 'previous'), beside('shot', 'first')],
+        ['shot', 'intro', null, 'intro'],
+      )
+      assert.deepEqual([beside('shot', 'down'), beside('song', 'up'), beside('song', 'down'), beside('voice', 'up')], ['voice', 'voice', null, 'intro'])
+      const gap = { ...start, tracks: [start.tracks[0], { id: 'empty', label: 'Empty' }, ...start.tracks.slice(1)] }
+      assert.equal(timeline.clipBeside(gap, 'voice', 'up'), 'intro')
+    })
+
+    it('snaps to the edges of the other clips and the times given', () => {
+      const points = timeline.snapPoints(project(), new Set(['voice']), [4200])
+      assert.deepEqual(points, [0, 2000, 3000, 4200, 7000, 8000])
+      assert.deepEqual(timeline.snapShift(points, [2100, 4100], 150), { shiftMs: -100, atMs: 2000 })
+      assert.deepEqual(timeline.snapShift(points, [4150], 150), { shiftMs: 50, atMs: 4200 })
+      assert.equal(timeline.snapShift(points, [5000], 150), null)
+    })
+
+    it('zooms around a point and spaces the ruler', () => {
+      assert.deepEqual([timeline.clampScale(1), timeline.clampScale(5000)], [timeline.MIN_SCALE, timeline.MAX_SCALE])
+      assert.deepEqual([timeline.zoomBy(100, 1), timeline.zoomBy(100, -1)], [125, 80])
+      assert.deepEqual([timeline.scrollForZoom(0, 200, 100, 200), timeline.scrollForZoom(500, 100, 100, 50)], [200, 200])
+      assert.deepEqual([timeline.fitScale(10_000, 1000), timeline.fitScale(0, 1000)], [100, 100])
+      assert.deepEqual(timeline.rulerStep(100), { majorMs: 1000, minorMs: 200 })
+      assert.deepEqual(timeline.rulerStep(2000), { majorMs: 50, minorMs: 10 })
+      assert.deepEqual(timeline.rulerStep(2), { majorMs: 60_000, minorMs: 10_000 })
+      const ticks = timeline.rulerTicks(900, 2000, { majorMs: 1000, minorMs: 200 })
+      assert.deepEqual(ticks.map((tick) => `${tick.timeMs}${tick.major ? '!' : ''}`), ['1000!', '1200', '1400', '1600', '1800', '2000!'])
+      assert.deepEqual(
+        [timeline.rulerLabel(65_000, 1000), timeline.rulerLabel(1500, 500), timeline.rulerLabel(3_725_000, 60_000), timeline.rulerLabel(1230, 50)],
+        ['1:05', '0:01.5', '1:02:05', '0:01.23'],
+      )
+      assert.deepEqual([timeline.edgeScroll(10, 0, 500), timeline.edgeScroll(250, 0, 500), timeline.edgeScroll(520, 0, 500)], [-16, 0, 20])
+    })
+
+    it('shows a proposal as ghosts, and accepts it under the rules of every edit', () => {
+      const start = project()
+      const shot = start.clips[1]
+      const proposal = {
+        id: 'p1',
+        label: 'Tighten',
+        clips: [{ ...shot, startMs: 2000 }, { id: 'logo', trackId: 'v1', label: 'Logo', startMs: 7000, durationMs: 1000 }],
+        removed: ['voice', 'ghost'],
+      }
+      assert.deepEqual(timeline.ghostsOf(start, proposal).map((ghost) => [ghost.clip.id, ghost.change]), [['shot', 'changed'], ['logo', 'added'], ['voice', 'removed']])
+      const accepted = timeline.applyProposal(start, proposal)
+      assert.deepEqual(accepted.selection, ['shot', 'logo'])
+      assert.deepEqual(accepted.project.clips.map((clip) => `${clip.id}@${clip.startMs}`), ['intro@0', 'shot@2000', 'song@0', 'logo@7000'])
+      assert.deepEqual(timeline.applyProposal(locked('v1'), proposal), { ok: false, reason: 'locked', clipId: 'shot' })
+      assert.deepEqual(timeline.applyProposal(start, { ...proposal, clips: [{ ...shot, startMs: 1000 }] }), { ok: false, reason: 'overlap', clipId: 'intro' })
+      assert.deepEqual(timeline.applyProposal(start, { id: 'p2', label: 'Nothing' }), { ok: false, reason: 'missing' })
+    })
+
+    it('keeps a history to undo and redo, with labels, and tells its listeners', () => {
+      const start = project()
+      const store = timeline.createTimelineStore(start)
+      let heard = 0
+      const leave = store.subscribe(() => {
+        heard += 1
+      })
+      store.apply(timeline.moveClips(start, ['voice'], 1000), 'Move')
+      assert.deepEqual([store.getState().undoLabel, store.getState().redoLabel, store.getState().selection], ['Move', null, ['voice']])
+      const refused = store.apply(timeline.moveClips(store.getState().project, ['voice'], 0, 1), 'Move')
+      assert.equal(refused.reason, 'overlap')
+      store.apply({ ok: true, project: store.getState().project }, 'Nothing')
+      assert.equal(heard, 1)
+      assert.equal(store.undo(), 'Move')
+      assert.equal(store.getState().project, start)
+      assert.deepEqual([store.getState().undoLabel, store.getState().redoLabel], [null, 'Move'])
+      assert.equal(store.redo(), 'Move')
+      assert.equal(store.redo(), null)
+      store.apply(timeline.splitClips(store.getState().project, 2000), 'Split')
+      assert.deepEqual(store.getState().selection, ['voice-2', 'song-2'])
+      store.undo()
+      assert.deepEqual(store.getState().selection, [])
+      store.apply(timeline.removeClips(store.getState().project, ['intro']), 'Remove')
+      assert.equal(store.getState().redoLabel, null)
+      store.select(['shot'])
+      store.select(['shot'])
+      assert.equal(heard, 7)
+      leave()
+      store.load(start)
+      assert.deepEqual([store.getState().undoLabel, store.getState().selection, heard], [null, [], 7])
+    })
+
+    it('forgets the oldest edits past its limit', () => {
+      const start = project()
+      const store = timeline.createTimelineStore(start, 2)
+      for (const delta of [100, 200, 300]) store.apply(timeline.moveClips(store.getState().project, ['voice'], delta), `Move ${delta}`)
+      assert.deepEqual([store.undo(), store.undo(), store.undo()], ['Move 300', 'Move 200', null])
+      assert.equal(store.getState().project.clips.find((clip) => clip.id === 'voice').startMs, 600)
+    })
+  })
+
+  describe(`${stack}: generation queue`, () => {
+    // A clock and timers that move only when a test says so; promises settle between timers.
+    const settle = async () => {
+      for (let round = 0; round < 4; round++) await new Promise((resolve) => setImmediate(resolve))
+    }
+    const fakeTime = () => {
+      let time = 1_000_000
+      const tasks = []
+      return {
+        now: () => time,
+        schedule(run, ms) {
+          const task = { at: time + ms, run, done: false }
+          tasks.push(task)
+          return () => {
+            task.done = true
+          }
+        },
+        async advance(ms) {
+          const end = time + ms
+          for (;;) {
+            const next = tasks.filter((task) => !task.done && task.at <= end).sort((a, b) => a.at - b.at)[0]
+            if (next === undefined) break
+            time = Math.max(time, next.at)
+            next.done = true
+            next.run()
+            await settle()
+          }
+          time = end
+          await settle()
+        },
+      }
+    }
+    const memory = () => {
+      const items = new Map()
+      return { getItem: (key) => items.get(key) ?? null, setItem: (key, value) => items.set(key, value), items }
+    }
+    let ids = 0
+    const setup = (extra = {}) => {
+      const time = fakeTime()
+      const offline = adapters.offlineAdapter({ now: time.now })
+      const made = queue.createJobQueue({
+        adapters: [offline],
+        now: time.now,
+        schedule: time.schedule,
+        pollMs: 500,
+        newId: () => `j${(ids += 1)}`,
+        ...extra,
+        ...(extra.adapters === undefined ? {} : { adapters: extra.adapters(offline, time) }),
+      })
+      return { time, offline, queue: made }
+    }
+    const stateOf = (made, id) => made.getJobs().find((job) => job.id === id)?.snapshot.state
+    const image = { kind: 'image', modelId: 'offline-image', prompt: 'A lighthouse', params: { aspect_ratio: '16:9' } }
+
+    it('takes an offline job through every state of a success, with progress, logs and a file', async () => {
+      const { time, queue: made } = setup()
+      const seen = []
+      made.subscribe(() => {
+        const state = made.getJobs()[0]?.snapshot.state
+        if (state !== seen[seen.length - 1]) seen.push(state)
+      })
+      const id = made.submit(image, 'offline')
+      await settle()
+      await time.advance(3000)
+      const running = made.getJobs()[0]
+      assert.equal(running.snapshot.state, 'running')
+      assert.ok(running.snapshot.progress > 0 && running.snapshot.progress < 1)
+      assert.ok(running.snapshot.logs.includes('Worker starting'))
+      assert.equal(running.startedAt !== undefined, true)
+      await time.advance(5000)
+      const done = made.getJobs()[0]
+      assert.deepEqual(seen, ['draft', 'submitted', 'queued', 'starting', 'running', 'finalizing', 'succeeded'])
+      assert.equal(done.id, id)
+      assert.equal(done.snapshot.outputs[0].mediaType, 'image/svg+xml')
+      assert.ok(done.finishedAt > done.startedAt)
+      assert.deepEqual([done.cost, done.expectedMs], [{ amount: 1, unit: 'credits' }, 5000])
+    })
+
+    it('ends offline jobs failed, blocked or canceled, the last at the provider too', async () => {
+      const { time, offline, queue: made } = setup()
+      const failed = made.submit({ ...image, params: { outcome: 'failed' } }, 'offline')
+      const blocked = made.submit({ ...image, params: { outcome: 'blocked' } }, 'offline')
+      const canceled = made.submit(image, 'offline')
+      await settle()
+      await time.advance(3000)
+      const requestId = made.getJobs().find((job) => job.id === canceled).requestId
+      await made.cancel(canceled)
+      await time.advance(5000)
+      assert.deepEqual([stateOf(made, failed), stateOf(made, blocked), stateOf(made, canceled)], ['failed', 'blocked', 'canceled'])
+      const refused = made.getJobs().find((job) => job.id === blocked).snapshot
+      assert.deepEqual([refused.blockedReason, refused.error.code], ['content_policy', 'content_policy'])
+      assert.equal(made.getJobs().find((job) => job.id === failed).snapshot.error.code, 'offline_failure')
+      assert.equal((await offline.status(requestId)).state, 'canceled')
+    })
+
+    it('keeps drafts until they are sent, and retries a failed or canceled job as a new one', async () => {
+      const { time, queue: made } = setup()
+      const draft = made.create(image, 'offline')
+      await time.advance(2000)
+      assert.equal(stateOf(made, draft), 'draft')
+      made.send(draft)
+      await settle()
+      assert.equal(stateOf(made, draft), 'queued')
+      const failed = made.submit({ ...image, params: { outcome: 'failed' } }, 'offline')
+      const blocked = made.submit({ ...image, params: { outcome: 'blocked' } }, 'offline')
+      await settle()
+      await time.advance(5000)
+      const again = made.retry(failed)
+      assert.equal(made.retry(blocked), null)
+      assert.equal(made.retry(draft), null)
+      const copy = made.getJobs().find((job) => job.id === again)
+      assert.deepEqual([copy.retryOf, copy.request, made.getJobs()[0].id], [failed, made.getJobs().find((job) => job.id === failed).request, again])
+      made.remove(again)
+      assert.notEqual(made.getJobs().find((job) => job.id === again), undefined)
+      made.remove(failed)
+      assert.equal(made.getJobs().find((job) => job.id === failed), undefined)
+    })
+
+    it('finds its jobs again after a reload, and asks where they stand', async () => {
+      const storage = memory()
+      const first = setup({ storage, key: 'jobs' })
+      const id = first.queue.submit(image, 'offline')
+      await settle()
+      await first.time.advance(3000)
+      first.queue.dispose()
+      assert.equal(JSON.parse(storage.items.get('jobs'))[0].snapshot.state, 'running')
+      // A new page: a new queue and a new adapter, on the same clock.
+      const time = first.time
+      const offline = adapters.offlineAdapter({ now: time.now })
+      const second = queue.createJobQueue({ adapters: [offline], storage, key: 'jobs', now: time.now, schedule: time.schedule, pollMs: 500 })
+      assert.equal(stateOf(second, id), 'running')
+      second.resume()
+      await time.advance(6000)
+      assert.equal(stateOf(second, id), 'succeeded')
+    })
+
+    it('fails a job the page left before its provider answered, and reads nothing from a bad storage', async () => {
+      const storage = memory()
+      storage.setItem('jobs', JSON.stringify([{ id: 'lost', kind: 'image', provider: 'offline', modelId: 'm', snapshot: { state: 'submitted' }, createdAt: 1, updatedAt: 1 }, { nope: true }]))
+      const { queue: made } = setup({ storage, key: 'jobs' })
+      assert.equal(made.getJobs().length, 1)
+      made.resume()
+      assert.deepEqual(made.getJobs()[0].snapshot.error.code, queue.INTERRUPTED)
+      storage.setItem('broken', '{')
+      assert.deepEqual(queue.readJobs(storage, 'broken'), [])
+    })
+
+    it('cancels at the provider a job canceled while it was being sent', async () => {
+      const calls = []
+      let answer
+      const slow = {
+        id: 'slow',
+        submit: () => new Promise((resolve) => {
+          answer = resolve
+        }),
+        status: async () => ({ state: 'running' }),
+        cancel: async (requestId) => {
+          calls.push(requestId)
+        },
+      }
+      const { queue: made } = setup({ adapters: () => [slow] })
+      const id = made.submit(image, 'slow')
+      await made.cancel(id)
+      answer({ requestId: 'r9', snapshot: { state: 'queued' } })
+      await settle()
+      assert.deepEqual([stateOf(made, id), calls, made.getJobs()[0].requestId], ['canceled', ['r9'], 'r9'])
+    })
+
+    it('fails a job without an adapter, maps a refused request, and asks again a provider out of reach', async () => {
+      let polls = 0
+      const flaky = {
+        id: 'flaky',
+        submit: async () => ({ requestId: 'f1', snapshot: { state: 'queued' } }),
+        status: async () => {
+          polls += 1
+          if (polls === 1) throw new Error('offline')
+          return { state: 'running' }
+        },
+        cancel: async () => undefined,
+      }
+      const refusing = {
+        id: 'refusing',
+        submit: async () => {
+          throw Object.assign(new Error('Flagged by the safety checker'), { code: 'content_policy_violation' })
+        },
+        status: async () => ({ state: 'running' }),
+        cancel: async () => undefined,
+      }
+      const { time, queue: made } = setup({ adapters: () => [flaky, refusing] })
+      const missing = made.submit(image, 'nobody')
+      const refused = made.submit(image, 'refusing')
+      const followed = made.submit(image, 'flaky')
+      await settle()
+      await time.advance(500)
+      assert.equal(stateOf(made, followed), 'queued')
+      await time.advance(1000)
+      assert.deepEqual([stateOf(made, missing), stateOf(made, refused), stateOf(made, followed), polls], ['failed', 'blocked', 'running', 2])
+    })
+
+    it('keeps the newest ended jobs only', async () => {
+      const { time, queue: made } = setup({ keep: 2 })
+      for (let index = 0; index < 3; index++) made.submit({ ...image, params: { outcome: 'failed' } }, 'offline')
+      const active = made.submit(image, 'offline')
+      await settle()
+      await time.advance(4500)
+      assert.deepEqual(made.getJobs().map((job) => job.snapshot.state), ['running', 'failed', 'failed'])
+      assert.equal(made.getJobs()[0].id, active)
+    })
+
+    it('tells the elapsed time, the progress and the shape of a job', () => {
+      const job = { id: 'x', kind: 'video', provider: 'p', modelId: 'm', snapshot: { state: 'running' }, createdAt: 0, updatedAt: 0, startedAt: 1000, expectedMs: 10_000 }
+      assert.equal(queue.elapsedMs(job, 6000), 5000)
+      assert.equal(queue.jobProgress(job, 6000), 0.5)
+      assert.equal(queue.jobProgress(job, 60_000), 0.95)
+      assert.equal(queue.jobProgress({ ...job, snapshot: { state: 'running', progress: 0.3 } }, 6000), 0.3)
+      assert.equal(queue.jobProgress({ ...job, snapshot: { state: 'queued' } }, 6000), null)
+      assert.equal(queue.elapsedMs({ ...job, finishedAt: 4000 }, 60_000), 3000)
+      assert.deepEqual([queue.formatDuration(65_400), queue.formatDuration(3_725_000), queue.formatDuration(-5)], ['1:05', '1:02:05', '0:00'])
+      assert.equal(queue.jobAspect(job), 16 / 9)
+      assert.equal(queue.jobAspect({ ...job, request: { kind: 'video', modelId: 'm', params: { aspect_ratio: '9:16' } } }), 9 / 16)
+      assert.equal(queue.jobAspect({ ...job, kind: 'image', request: { kind: 'image', modelId: 'm', params: { aspectRatio: 'wide' } } }), 1)
+    })
+  })
+
+  describe(`${stack}: provider adapters`, () => {
+    const settle = async () => {
+      for (let round = 0; round < 4; round++) await new Promise((resolve) => setImmediate(resolve))
+    }
+    // A fetch that answers from a table of `METHOD url` and records the calls.
+    const fakeFetch = (routes) => {
+      const calls = []
+      const fetcher = async (url, init = {}) => {
+        const method = init.method ?? 'GET'
+        calls.push({ method, url, headers: init.headers, body: init.body === undefined ? undefined : JSON.parse(init.body) })
+        const route = routes[`${method} ${url}`]
+        if (route === undefined) return new Response('not found', { status: 404 })
+        const { status = 200, body = {}, headers = {} } = typeof route === 'function' ? route() : route
+        return new Response(JSON.stringify(body), { status, headers })
+      }
+      return { fetcher, calls }
+    }
+
+    it('fal: submits to the queue, follows the request by its own path, fetches the result and cancels', async () => {
+      const base = 'https://queue.fal.run'
+      let status = { status: 'IN_PROGRESS', logs: [{ message: 'step 1' }] }
+      const { fetcher, calls } = fakeFetch({
+        [`POST ${base}/fal-ai/flux/dev`]: { body: { request_id: 'r1', status_url: `${base}/fal-ai/flux/requests/r1/status`, queue_position: 3 } },
+        [`GET ${base}/fal-ai/flux/requests/r1/status?logs=1`]: () => ({ body: status }),
+        [`GET ${base}/fal-ai/flux/requests/r1`]: { body: { images: [{ url: 'https://v3.fal.media/a.png', content_type: 'image/png' }] } },
+        [`PUT ${base}/fal-ai/flux/requests/r1/cancel`]: { body: { status: 'CANCELLATION_REQUESTED' }, status: 202 },
+      })
+      const fal = adapters.falAdapter({ key: 'k', fetch: fetcher, keep: async (output) => ({ ...output, url: `kept:${output.url}` }) })
+      const sent = await fal.submit({ kind: 'image', modelId: 'fal-ai/flux/dev', prompt: 'A fox', params: { image_size: 'square' } })
+      assert.deepEqual(sent, { requestId: 'fal-ai/flux/requests/r1', snapshot: { state: 'queued', queuePosition: 3 } })
+      assert.deepEqual([calls[0].headers.Authorization, calls[0].body], ['Key k', { image_size: 'square', prompt: 'A fox' }])
+      assert.deepEqual(await fal.status(sent.requestId), { state: 'running', logs: ['step 1'] })
+      status = { status: 'COMPLETED', logs: [] }
+      assert.deepEqual(await fal.status(sent.requestId), { state: 'succeeded', outputs: [{ url: 'kept:https://v3.fal.media/a.png', mediaType: 'image/png' }], logs: [] })
+      status = { status: 'COMPLETED', error: 'Flagged', error_type: 'content_policy_violation' }
+      assert.equal((await fal.status(sent.requestId)).state, 'blocked')
+      status = { status: 'SOMETHING_NEW' }
+      assert.equal((await fal.status(sent.requestId)).state, 'submitted')
+      await fal.cancel(sent.requestId)
+      assert.equal(calls[calls.length - 1].method, 'PUT')
+    })
+
+    it('fal: builds the path from the app when the answer has no status URL, and throws the kind of a refusal', async () => {
+      const base = 'https://queue.fal.run'
+      const { fetcher } = fakeFetch({
+        [`POST ${base}/fal-ai/flux/schnell`]: { body: { request_id: 'r2' } },
+        [`POST ${base}/fal-ai/veo3`]: { status: 422, body: { detail: [{ msg: 'Unsafe prompt', type: 'content_policy_violation' }] } },
+      })
+      const fal = adapters.falAdapter({ key: 'k', fetch: fetcher })
+      assert.equal((await fal.submit({ kind: 'image', modelId: 'fal-ai/flux/schnell' })).requestId, 'fal-ai/flux/requests/r2')
+      await assert.rejects(fal.submit({ kind: 'video', modelId: 'fal-ai/veo3' }), (error) => error.code === 'content_policy_violation' && error.message === 'Unsafe prompt')
+    })
+
+    it('Replicate: runs a model or a version, reads its output and cancels', async () => {
+      const base = 'https://api.replicate.com/v1'
+      let prediction = { id: 'p1', status: 'processing', logs: 'a\nb\n' }
+      const { fetcher, calls } = fakeFetch({
+        [`POST ${base}/models/black-forest-labs/flux-schnell/predictions`]: { status: 201, body: { id: 'p1', status: 'starting' } },
+        [`POST ${base}/predictions`]: { status: 201, body: { id: 'p2', status: 'starting' } },
+        [`GET ${base}/predictions/p1`]: () => ({ body: prediction }),
+        [`POST ${base}/predictions/p1/cancel`]: { body: { id: 'p1', status: 'canceled' } },
+      })
+      const replicate = adapters.replicateAdapter({ token: 't', fetch: fetcher })
+      const sent = await replicate.submit({ kind: 'image', modelId: 'black-forest-labs/flux-schnell', prompt: 'A fox' })
+      assert.deepEqual(sent, { requestId: 'p1', snapshot: { state: 'starting' } })
+      assert.deepEqual([calls[0].headers.Authorization, calls[0].body], ['Bearer t', { input: { prompt: 'A fox' } }])
+      await replicate.submit({ kind: 'image', modelId: 'owner/model:abc', prompt: 'A fox' })
+      assert.deepEqual(calls[1].body, { version: 'abc', input: { prompt: 'A fox' } })
+      assert.deepEqual(await replicate.status('p1'), { state: 'running', logs: ['a', 'b'] })
+      prediction = { id: 'p1', status: 'succeeded', output: ['https://replicate.delivery/x.webp'] }
+      assert.deepEqual(await replicate.status('p1'), { state: 'succeeded', outputs: [{ url: 'https://replicate.delivery/x.webp', mediaType: 'image/webp' }] })
+      prediction = { id: 'p1', status: 'succeeded', output: null }
+      assert.equal((await replicate.status('p1')).error.code, 'no_output')
+      await replicate.cancel('p1')
+      assert.equal(calls[calls.length - 1].url, `${base}/predictions/p1/cancel`)
+    })
+
+    it('ElevenLabs: speaks with timestamps, has the audio kept, then succeeds', async () => {
+      const base = 'https://api.elevenlabs.io'
+      const alignment = { characters: ['H', 'i'], character_start_times_seconds: [0, 0.1], character_end_times_seconds: [0.1, 0.2] }
+      const { fetcher, calls } = fakeFetch({
+        [`POST ${base}/v1/text-to-speech/v1d/with-timestamps?output_format=mp3_44100_128`]: { body: { audio_base64: btoa('ID3'), alignment }, headers: { 'request-id': 'el1' } },
+      })
+      const stored = []
+      const eleven = adapters.elevenLabsAdapter({
+        key: 'x',
+        fetch: fetcher,
+        store: async (speech) => {
+          stored.push(speech)
+          return { url: '/audio/el1.mp3', mediaType: speech.mediaType }
+        },
+      })
+      const sent = await eleven.submit({ kind: 'speech', modelId: 'eleven_multilingual_v2', prompt: 'Hi', params: { voiceId: 'v1d', language_code: 'en' } })
+      assert.deepEqual(sent, { requestId: 'el1', snapshot: { state: 'finalizing' } })
+      assert.deepEqual([calls[0].headers['xi-api-key'], calls[0].body], ['x', { language_code: 'en', text: 'Hi', model_id: 'eleven_multilingual_v2' }])
+      await settle()
+      assert.deepEqual([[...stored[0].audio], stored[0].alignment, stored[0].mediaType], [[73, 68, 51], alignment, 'audio/mpeg'])
+      assert.deepEqual(await eleven.status('el1'), { state: 'succeeded', outputs: [{ url: '/audio/el1.mp3', mediaType: 'audio/mpeg' }] })
+      assert.equal((await eleven.status('gone')).error.code, 'lost')
+      await assert.rejects(eleven.submit({ kind: 'speech', modelId: 'm', prompt: 'Hi' }), (error) => error.code === 'no_voice')
+    })
+
+    it('passes calls from the page to the adapters where the keys are, and refuses the bad ones', async () => {
+      let time = 0
+      const offline = adapters.offlineAdapter({ now: () => time })
+      // The call crosses as JSON, as it would to a server or a desktop shell.
+      const bridge = adapters.bridgeAdapter('offline', (call) => adapters.answerAdapterCall([offline], JSON.parse(JSON.stringify(call))))
+      const sent = await bridge.submit({ kind: 'speech', modelId: 'offline-voice', prompt: 'Hello' })
+      assert.equal(sent.snapshot.state, 'queued')
+      time = 8000
+      const done = await bridge.status(sent.requestId)
+      assert.deepEqual([done.state, done.outputs[0].mediaType], ['succeeded', 'audio/wav'])
+      await bridge.cancel(sent.requestId)
+      assert.equal((await offline.status(sent.requestId)).state, 'canceled')
+      await assert.rejects(adapters.answerAdapterCall([offline], { provider: 'fal', op: 'status', requestId: 'r' }), (error) => error.code === 'no_adapter')
+      await assert.rejects(adapters.answerAdapterCall([offline], { provider: 'offline', op: 'submit' }), (error) => error.code === 'bad_call')
+      await assert.rejects(adapters.answerAdapterCall([offline], 'nothing'), (error) => error.code === 'bad_call')
+    })
+  })
+
+  describe(`${stack}: generation settings`, () => {
+    const veo = {
+      id: 'veo',
+      label: 'Veo',
+      provider: 'google',
+      adapter: 'fal',
+      modes: ['text-to-video', 'image-to-video'],
+      aspectRatios: ['16:9', '9:16'],
+      resolutions: ['720p', '1080p'],
+      durations: [4, 6, 8],
+      seed: true,
+      frameRates: [24],
+      camera: true,
+      maxPromptLength: 20,
+      pricing: { amount: 12, unit: 'credits', per: 'second', resolutionFactors: { '1080p': 2 } },
+    }
+    const flux = {
+      id: 'flux',
+      label: 'Flux',
+      provider: 'bfl',
+      adapter: 'replicate',
+      modes: ['text-to-image', 'image-to-image'],
+      aspectRatios: ['1:1', '16:9', '3:4'],
+      maxCount: 4,
+      seed: true,
+      styles: true,
+      pricing: { amount: 1, unit: 'credits', per: 'output' },
+    }
+    const voice = { id: 'voice', label: 'Voice', provider: 'elevenlabs', adapter: 'elevenlabs', modes: ['text-to-speech'], status: 'deprecated' }
+    const old = { id: 'old', label: 'Old', provider: 'x', adapter: 'x', modes: ['text-to-video'], status: 'unavailable' }
+    const pro = { id: 'pro', label: 'Pro', provider: 'x', adapter: 'x', modes: ['text-to-video'], status: 'paid' }
+    const catalog = [old, veo, flux, voice, pro]
+
+    it('knows what each model takes, and the values it takes', () => {
+      assert.deepEqual(generation.untaken(veo), ['count', 'styles'])
+      assert.deepEqual(generation.untaken(voice), generation.SETTING_KEYS)
+      assert.deepEqual([generation.takesValue(veo, 'duration', 8), generation.takesValue(veo, 'duration', 5)], [true, false])
+      assert.deepEqual([generation.takesValue(flux, 'count', 4), generation.takesValue(flux, 'count', 5), generation.takesValue(veo, 'count', 1)], [true, false, false])
+      assert.deepEqual([generation.isChoosable(voice), generation.isChoosable(old), generation.isChoosable(pro)], [true, false, false])
+      assert.deepEqual(generation.modesOf(catalog), ['text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'text-to-speech'])
+      assert.deepEqual(generation.modelsFor(catalog, 'text-to-video').map((model) => model.id), ['old', 'veo', 'pro'])
+      assert.deepEqual([generation.resolutionLines('4k'), generation.resolutionLines('1080p'), generation.resolutionLines('any')], [2160, 1080, 0])
+      assert.deepEqual([generation.longest(veo), generation.longest(flux), generation.highest(veo), generation.highest(flux)], [8, null, '1080p', null])
+    })
+
+    it('starts from the first values a model takes', () => {
+      const start = generation.defaultSettings(veo)
+      assert.deepEqual(
+        [start.modelId, start.mode, start.aspectRatio, start.resolution, start.duration, start.count, start.seed, start.fps, start.camera, start.styles],
+        ['veo', 'text-to-video', '16:9', '720p', 4, 1, null, 24, null, []],
+      )
+      assert.equal(generation.defaultSettings(flux).mode, 'text-to-image')
+    })
+
+    it('brings settings to another model, and keeps the ones it does not take for the way back', () => {
+      const onVeo = { ...generation.defaultSettings(veo), aspectRatio: '9:16', resolution: '1080p', duration: 8, count: 3, camera: { move: 'orbit', intensity: 0.5 } }
+      const toFlux = generation.fitSettings(onVeo, flux)
+      assert.deepEqual(toFlux.changed, ['model', 'mode', 'aspectRatio'])
+      assert.deepEqual([toFlux.settings.mode, toFlux.settings.aspectRatio, toFlux.settings.duration, toFlux.settings.count, toFlux.settings.camera], ['text-to-image', '16:9', 8, 3, onVeo.camera])
+      const back = generation.fitSettings(toFlux.settings, veo)
+      assert.deepEqual([back.changed, back.settings.duration, back.settings.resolution], [['model', 'mode'], 8, '1080p'])
+      assert.equal(generation.fitSettings(onVeo, veo).settings, onVeo)
+      const far = generation.fitSettings({ ...onVeo, resolution: '4k', duration: 15, fps: 60 }, veo)
+      assert.deepEqual([far.settings.resolution, far.settings.duration, far.settings.fps, far.changed], ['1080p', 8, 24, ['resolution', 'duration', 'fps']])
+      assert.equal(generation.fitSettings({ ...toFlux.settings, count: 9 }, flux).settings.count, 4)
+    })
+
+    it('changes mode with the first model that can be chosen for it', () => {
+      const onFlux = generation.defaultSettings(flux)
+      const video = generation.chooseMode(onFlux, catalog, 'text-to-video')
+      assert.deepEqual([video.modelId, video.mode, video.aspectRatio], ['veo', 'text-to-video', '16:9'])
+      assert.equal(generation.chooseMode(onFlux, catalog, 'image-to-image').modelId, 'flux')
+      assert.equal(generation.chooseMode(onFlux, [flux], 'text-to-speech'), onFlux)
+    })
+
+    it('prices a request by output or by second, with the settings the model takes', () => {
+      const onVeo = { ...generation.defaultSettings(veo), duration: 8, count: 3 }
+      assert.deepEqual(generation.estimateCost(veo, onVeo), { amount: 96, unit: 'credits', rate: 12, per: 'second', seconds: 8, count: 1 })
+      assert.equal(generation.estimateCost(veo, { ...onVeo, resolution: '1080p' }).amount, 192)
+      assert.deepEqual(generation.estimateCost(flux, { ...generation.defaultSettings(flux), count: 3 }), { amount: 3, unit: 'credits', rate: 1, per: 'output', seconds: null, count: 3 })
+      assert.equal(generation.estimateCost(voice, generation.defaultSettings(voice)), null)
+    })
+
+    it('says why Generate is unavailable', () => {
+      const ready = { ...generation.defaultSettings(veo), prompt: 'A fox' }
+      const issue = (settings, model, balance) => generation.composerIssue(settings, model, balance)
+      assert.deepEqual(
+        [
+          issue(ready, undefined),
+          issue(ready, old),
+          issue(ready, pro),
+          issue({ ...ready, prompt: '  ' }, veo),
+          issue({ ...ready, prompt: 'A fox running through a field' }, veo),
+          issue(ready, veo, { amount: 50, unit: 'credits' }),
+          issue(ready, veo, { amount: 50, unit: 'USD' }),
+          issue(ready, veo, { amount: 40, unit: 'credits' }),
+          issue(ready, veo),
+        ],
+        ['model', 'unavailable', 'paid', 'empty', 'too-long', null, null, 'balance', null],
+      )
+    })
+
+    it('makes the request the queue sends, with the settings the model takes', () => {
+      const onVeo = { ...generation.defaultSettings(veo), prompt: '  A fox  ', camera: { move: 'dolly-in', intensity: 0.4 }, styles: [{ id: 'noir', weight: 1 }] }
+      assert.deepEqual(generation.toRequest(onVeo, veo, () => 0.5), {
+        kind: 'video',
+        modelId: 'veo',
+        prompt: 'A fox',
+        params: { aspect_ratio: '16:9', resolution: '720p', duration: 4, seed: 1_073_741_823, fps: 24, camera: { move: 'dolly-in', intensity: 0.4 } },
+      })
+      const onFlux = { ...generation.defaultSettings(flux), prompt: 'A fox', count: 2, seed: 42, styles: [{ id: 'noir', weight: 0.5 }] }
+      assert.deepEqual(generation.toRequest(onFlux, flux), {
+        kind: 'image',
+        modelId: 'flux',
+        prompt: 'A fox',
+        params: { aspect_ratio: '16:9', num_outputs: 2, seed: 42, styles: [{ id: 'noir', weight: 0.5 }] },
+      })
+      assert.equal(generation.randomSeed(() => 0), 0)
+    })
+
+    it('adds, weighs, moves and removes styles', () => {
+      let styles = generation.addStyle([], 'noir')
+      styles = generation.addStyle(styles, 'watercolour', 0.3)
+      assert.equal(generation.addStyle(styles, 'noir'), styles)
+      styles = generation.addStyle(styles, 'grain')
+      assert.deepEqual(styles.map((style) => `${style.id}:${style.weight}`), ['noir:0.6', 'watercolour:0.3', 'grain:0.6'])
+      assert.deepEqual(generation.weighStyle(styles, 'grain', 3).map((style) => style.weight), [0.6, 0.3, 1])
+      assert.deepEqual(generation.moveStyle(styles, 'grain', 0).map((style) => style.id), ['grain', 'noir', 'watercolour'])
+      assert.deepEqual(generation.moveStyle(styles, 'noir', 9).map((style) => style.id), ['watercolour', 'grain', 'noir'])
+      assert.equal(generation.moveStyle(styles, 'noir', 0), styles)
+      assert.equal(generation.moveStyle(styles, 'ghost', 1), styles)
+      assert.deepEqual(generation.removeStyle(styles, 'watercolour').map((style) => style.id), ['noir', 'grain'])
+    })
+  })
+
+  describe(`${stack}: reference slots`, () => {
+    const png = { name: 'frame.png', size: 2000, type: 'image/png' }
+    const ref = (id, role, extra = {}) => ({ id, role, name: `${id}.png`, type: 'image/png', size: 2000, url: `blob:${id}`, state: 'ready', origin: 'file', ...extra })
+
+    it('proposes the slots of each mode', () => {
+      assert.deepEqual(references.REFERENCE_MODES.map((mode) => references.slotsFor(mode)), [[], ['start', 'end'], ['character', 'style', 'subject']])
+      assert.deepEqual([references.modeOf('end'), references.modeOf('style')], ['images', 'ingredients'])
+    })
+
+    it('reads the media type of an image address', () => {
+      assert.deepEqual(
+        ['data:image/svg+xml,%3Csvg', 'https://cdn.example/a/b.JPG?w=2', '/samples/frame.webp#x', 'https://cdn.example/file'].map(references.mediaTypeOf),
+        ['image/svg+xml', 'image/jpeg', 'image/webp', ''],
+      )
+    })
+
+    it('refuses a file for its type, its size or a face where none is taken', () => {
+      const rules = { maxSize: 5000, noFaces: ['start', 'end'] }
+      assert.equal(references.refusalOf(png, 'start', rules), null)
+      assert.equal(references.refusalOf({ ...png, name: 'notes.pdf', type: 'application/pdf' }, 'start', rules), 'type')
+      assert.equal(references.refusalOf({ ...png, size: 9000 }, 'start', rules), 'size')
+      assert.deepEqual([references.refusalOf(png, 'start', rules, true), references.refusalOf(png, 'character', rules, true)], ['face', null])
+      assert.equal(references.refusalOf({ ...png, name: 'clip.gif', type: 'image/gif' }, 'style'), 'type')
+      assert.equal(references.refusalOf({ ...png, name: 'clip.gif', type: 'image/gif' }, 'style', { accept: ['image/*'] }), null)
+    })
+
+    it('puts, changes, moves and removes references', () => {
+      let set = references.putReference([], ref('a', 'start'))
+      set = references.putReference(set, ref('b', 'end'))
+      set = references.putReference(set, ref('c', 'start'))
+      assert.deepEqual(set.map((item) => `${item.id}:${item.role}`), ['b:end', 'c:start'])
+      assert.equal(references.inSlot(set, 'start').id, 'c')
+      const swapped = references.assignRole(set, 'c', 'end')
+      assert.deepEqual(swapped.map((item) => `${item.id}:${item.role}`), ['b:start', 'c:end'])
+      assert.equal(references.assignRole(set, 'c', 'start'), set)
+      assert.deepEqual(references.assignRole(set, 'c', 'subject').map((item) => `${item.id}:${item.role}`), ['b:end', 'c:subject'])
+      assert.equal(references.changeReference(set, 'c', { state: 'refused', refusal: 'face' })[1].refusal, 'face')
+      assert.equal(references.changeReference(set, 'ghost', { state: 'ready' }), set)
+      assert.deepEqual(references.removeReference(set, 'b').map((item) => item.id), ['c'])
+    })
+
+    it('finds the first free slot of a mode among the roles a model takes', () => {
+      const set = [ref('a', 'character')]
+      assert.equal(references.firstFree(set, 'ingredients'), 'style')
+      assert.equal(references.firstFree(set, 'ingredients', ['character', 'subject']), 'subject')
+      assert.equal(references.firstFree([ref('a', 'start'), ref('b', 'end')], 'images'), null)
+      assert.equal(references.firstFree([], 'text'), null)
+    })
+
+    it('sends the ready references of the mode with the request', () => {
+      const set = [ref('s', 'start'), ref('e', 'end', { state: 'sending' }), ref('c', 'character')]
+      assert.deepEqual(references.readyReferences(set, 'images').map((item) => item.id), ['s'])
+      assert.deepEqual([references.isSending(set, 'images'), references.isSending(set, 'ingredients')], [true, false])
+      const request = { kind: 'video', modelId: 'm', prompt: 'A fox', params: { duration: 4 } }
+      assert.deepEqual(references.withReferences(request, set, 'images'), {
+        kind: 'video',
+        modelId: 'm',
+        prompt: 'A fox',
+        params: { duration: 4, reference_mode: 'images', references: [{ role: 'start', url: 'blob:s' }] },
+      })
+      assert.equal(references.withReferences(request, set, 'text'), request)
+      assert.equal(references.withReferences(request, set, 'images', ['end']), request)
+      assert.deepEqual(references.readyReferences([ref('c', 'character'), ref('t', 'subject')], 'ingredients', ['subject']).map((item) => item.id), ['t'])
+      assert.equal(references.withReferences(request, [ref('e', 'end', { state: 'refused' })], 'images'), request)
     })
   })
 }
