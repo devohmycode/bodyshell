@@ -109,7 +109,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
 | `ratatui` | Windows, macOS, Linux | Rust | terminal | — | no | stable |
 | `terminalgui` | Windows, macOS, Linux | C# | terminal | — | no | stable |
-| `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | experimental |
+| `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | stable |
 | `tview` | Windows, macOS, Linux | Go | terminal | — | no | stable |
 <!-- /create-bodyshell docs: stacks -->
 

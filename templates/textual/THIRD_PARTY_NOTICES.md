@@ -10,7 +10,8 @@ made with a freezer), ship these notices with it.
 |---|---|---|
 | Textual 8.2 | MIT, Copyright (c) 2021 Will McGugan | https://github.com/Textualize/textual |
 | Rich 15 | MIT, Copyright (c) 2020 Will McGugan | https://github.com/Textualize/rich |
-| markdown-it-py, mdit-py-plugins, mdurl, linkify-it-py (through Textual) | MIT | https://github.com/executablebooks |
+| markdown-it-py, mdit-py-plugins, mdurl (through Textual) | MIT | https://github.com/executablebooks |
+| linkify-it-py (through Textual) | MIT | https://github.com/tsutsu3/linkify-it-py |
 | platformdirs (through Textual) | MIT | https://github.com/tox-dev/platformdirs |
 | Pygments (through Textual and Rich) | BSD-2-Clause | https://pygments.org |
 | typing-extensions (through Textual) | PSF-2.0 | https://github.com/python/typing_extensions |

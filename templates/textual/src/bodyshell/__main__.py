@@ -15,8 +15,10 @@ def main() -> int:
 
     from .app import ShellApp
 
-    ShellApp(depth=depth).run()
-    return 0
+    app = ShellApp(depth=depth)
+    app.run()
+    # 1 after an unhandled error: Textual gives the terminal back, prints the error, and the shell sees the failure.
+    return app.return_code or 0
 
 
 if __name__ == "__main__":
