@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { apiPage, loadApiParser, readApi } from '../dist/api.js';
 import { leadingComment, loadCatalog } from '../dist/components.js';
 import { examplesOf } from '../dist/examples.js';
-import { contrast, parseColor, toHex } from '../dist/tokens.js';
+import { buildContract, contrast, parseColor, toHex } from '../dist/tokens.js';
 import { evaluate } from '../dist/expr.js';
 import { copyTemplate } from '../dist/generate.js';
 import { matches } from '../dist/glob.js';
@@ -546,6 +546,79 @@ test('colours as the themes write them, and their contrast', () => {
   assert.equal(toHex(parseColor('rgb(255 0 0 / 50%)')), '#ff000080');
   assert.equal(parseColor('color-mix(in oklch, red, blue)'), null);
   assert.equal(Math.round(contrast(parseColor('#000'), parseColor('#fff'))), 21);
+});
+
+/** The contract of a theme file written in a new folder: its tokens by name, with their light and dark hex, and its pairs. */
+function contractOf(file, text, tokens) {
+  const dir = tmp();
+  writeFileSync(join(dir, file), text);
+  const { json, report } = buildContract({ stack: 'demo', tokens: { file, ...tokens } }, dir);
+  rmSync(dir, { recursive: true, force: true });
+  const contract = JSON.parse(json);
+  const colors = Object.values(contract.color).map((c) => [c.$extensions['dev.bodyshell'].name, c.$value.hex, c.$extensions['dev.bodyshell'].dark.value?.hex]);
+  return { colors, report, contract };
+}
+
+test('tokens: Dart constants, as a Flutter theme writes them', () => {
+  const dart = [
+    'abstract final class AppColors {',
+    '  static const ColorScheme light = ColorScheme(',
+    '    brightness: Brightness.light,',
+    '    primary: Color(0xFF3541BB),',
+    '    onPrimary: Color(0xFFFFFFFF),',
+    '  );',
+    '  static const ColorScheme dark = ColorScheme(brightness: Brightness.dark, primary: Color(0xFFBDC2FF), onPrimary: Color(0xFF07159D));',
+    '}',
+    'class StatusColors {',
+    '  static const StatusColors light = StatusColors(success: Color(0xFF1B6B3A), warning: Color(0x801B6B3A));',
+    '  static const StatusColors dark = StatusColors(success: Color(0xFF7FD99A), warning: Color(0xFFFFB95C));',
+    '  // Not a mode: left out.',
+    '  static const StatusColors lighter = StatusColors(success: Color(0xFF000000), warning: Color(0xFF000000));',
+    '}',
+  ].join('\n');
+  const { colors, report, contract } = contractOf('theme.dart', dart, { format: 'dart', pairs: [['onPrimary', 'primary']] });
+  assert.deepEqual(colors, [
+    ['primary', '#3541bb', '#bdc2ff'],
+    ['onPrimary', '#ffffff', '#07159d'],
+    ['success', '#1b6b3a', '#7fd99a'],
+    ['warning', '#1b6b3a', '#ffb95c'],
+  ]);
+  assert.equal(contract.color.warning.$value.alpha, 0.502);
+  assert.equal(report[0].light, 8);
+});
+
+test('tokens: WinUI XAML, with theme references, attributes in any order and a high-contrast dictionary left out', () => {
+  const xaml = [
+    '<ResourceDictionary>',
+    '  <ResourceDictionary.ThemeDictionaries>',
+    '    <ResourceDictionary x:Key="Default">',
+    '      <Color x:Key="Critical">#FF99A4</Color>',
+    '      <SolidColorBrush x:Key="Danger" Color="{ThemeResource Critical}" />',
+    '      <SolidColorBrush x:Key="DangerOver" Opacity="0.5" Color="{ThemeResource Critical}" />',
+    '      <SolidColorBrush x:Key="Fill" Color="{ThemeResource AccentDark}" />',
+    '    </ResourceDictionary>',
+    '    <ResourceDictionary x:Key="Light">',
+    '      <Color x:Key="Critical">#C42B1C</Color>',
+    '      <SolidColorBrush x:Key="Danger" Color="{ThemeResource Critical}" />',
+    '      <SolidColorBrush x:Key="DangerOver" Opacity="0.5" Color="{ThemeResource Critical}" />',
+    '      <SolidColorBrush x:Key="Fill" Color="{ThemeResource AccentDark}" />',
+    '    </ResourceDictionary>',
+    '    <ResourceDictionary x:Key="HighContrast">',
+    '      <SolidColorBrush x:Key="Danger" Color="{ThemeResource SystemColorButtonFaceColor}" />',
+    '    </ResourceDictionary>',
+    '  </ResourceDictionary.ThemeDictionaries>',
+    '  <Color x:Key="AccentDark">#005FB8</Color>',
+    '</ResourceDictionary>',
+  ].join('\n');
+  const { colors, contract } = contractOf('App.xaml', xaml, { format: 'axaml', light: 'Light', dark: 'Default' });
+  assert.deepEqual(colors, [
+    ['Critical', '#c42b1c', '#ff99a4'],
+    ['Danger', '#c42b1c', '#ff99a4'],
+    ['DangerOver', '#c42b1c', '#ff99a4'],
+    ['Fill', '#005fb8', '#005fb8'],
+    ['AccentDark', '#005fb8', '#005fb8'],
+  ]);
+  assert.equal(contract.color.DangerOver.$value.alpha, 0.5);
 });
 
 test('tokens: the contract of a template, and the contrast verify checks in a project', () => {

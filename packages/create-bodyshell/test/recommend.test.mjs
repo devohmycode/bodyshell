@@ -32,7 +32,7 @@ const CASES = [
   ['app-agent', ['gpui-ce']],
   ['files,csharp', ['avalonia']],
   ['desktop,c#,linux', ['avalonia']],
-  ['no-webview,windows', ['avalonia', 'egui', 'gpui', 'gpui-ce', 'pyside', 'slint', 'zgx']],
+  ['no-webview,windows', ['avalonia', 'egui', 'flutter', 'gpui', 'gpui-ce', 'pyside', 'slint', 'winui', 'zgx']],
   ['macos,native,rust', ['egui', 'gpui', 'gpui-ce', 'slint', 'zgx']],
   ['desktop,typescript', ['angular', 'react', 'solid', 'svelte', 'vue']],
   ['desktop,python', ['pyside']],
@@ -42,7 +42,6 @@ const CASES = [
   ['terminal,ts', ['ink', 'opentui']],
   ['terminal,c#', ['terminalgui']],
   ['terminal,cpp', ['ftxui']],
-  // A need that only an experimental template meets.
   ['dart', ['flutter']],
 ];
 
@@ -61,9 +60,9 @@ test('recommend: a need no template meets, words for the same need, the order of
   const same = recommend(manifests, ['rust', 'Rust', 'terminal', 'tui']);
   assert.deepEqual(same.needs.map((n) => [n.id, n.asked]), [['rust', 'rust'], ['terminal', 'terminal']]);
   // The most needs met first, then the stable templates, then by name; the reason says what is met and what is not.
-  const desktop = recommend(manifests, ['desktop', 'windows']);
-  const ranks = desktop.ranking.map((r) => r.stack);
-  assert.ok(ranks.indexOf('winui') > ranks.indexOf('zgx'), 'an experimental template comes after the stable ones it ties with');
+  const terminal = recommend(manifests, ['terminal']);
+  const ranks = terminal.ranking.map((r) => r.stack);
+  assert.ok(ranks.indexOf('textual') > ranks.indexOf('tview'), 'an experimental template comes after the stable ones it ties with');
   const avalonia = recommend(manifests, ['files', 'rust']).ranking.find((r) => r.stack === 'avalonia');
   assert.equal(avalonia.reason, '1 of 2 needs: a file browser page; not: code in Rust');
   assert.deepEqual([avalonia.covers, avalonia.misses], [['files'], ['rust']]);

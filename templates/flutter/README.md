@@ -118,9 +118,10 @@ library (the settings are a `ChangeNotifier`, given to the pages by an `Inherite
 
 ## Theme
 
-Material 3 draws every colour from one seed, the accent. `buildTheme`, in `lib/theme/app_theme.dart`, calls
-`ColorScheme.fromSeed` for light and for dark; the app takes one or the other from the "Theme" setting, or follows
-the system.
+Material 3 draws every colour from one seed, the accent. `buildTheme`, in `lib/theme/app_theme.dart`, gives the
+default accent the scheme of `AppColors`, which is what `ColorScheme.fromSeed` draws from it, written out so that you
+can change a colour there; any other accent goes through `ColorScheme.fromSeed`. The app takes light or dark from the
+"Theme" setting, or follows the system.
 
 - Colours come from `Theme.of(context).colorScheme` (`primary`, `surface`, `onSurface`…), never from a written
   colour: a page then follows the theme and the accent.
@@ -143,9 +144,10 @@ The names that the create-bodyshell templates share, and what each one is here:
 | danger | `colorScheme.error` |
 | border | `colorScheme.outlineVariant` |
 
-There is no `tokens.json`: the colours are computed while the app runs, so no file lists them. Instead,
-`test/theme_test.dart` builds the theme of every swatch and of a few extreme accents, in light and in dark, and fails
-when a text has less than 4.5:1 of contrast on what it stands on.
+`docs/tokens.md` lists the colours of `AppColors` and `StatusColors`, with the texts that must stay readable on each;
+`tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs. As any other accent is
+computed while the app runs, `test/theme_test.dart` also builds the theme of every swatch and of a few extreme
+accents, in light and in dark, and fails when a text has less than 4.5:1 of contrast on what it stands on.
 
 ## Appearance settings
 

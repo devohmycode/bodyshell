@@ -15,15 +15,15 @@ import { localStacks } from './source.js';
 // ---------------------------------------------------------------- the manifest's description
 
 export interface TokensDef {
-  /** How the theme is written: CSS custom properties, XAML resources, JSON with comments, or Rust palette functions. */
-  format: 'css' | 'axaml' | 'json' | 'rust';
-  /** The theme file (css, axaml, rust). */
+  /** How the theme is written: CSS custom properties, XAML resources (Avalonia or WinUI), JSON with comments, Rust palette functions, or Dart constants. */
+  format: 'css' | 'axaml' | 'json' | 'rust' | 'dart';
+  /** The theme file (css, axaml, rust, dart). */
   file?: string;
   /** One file per mode (json). */
   files?: { light: string; dark: string };
   /** json: the group that holds the tokens ("tokens"); names and `{references}` are relative to it. */
   root?: string;
-  /** css: the light and dark rules (":root", ".dark"); axaml: the theme dictionaries' keys ("Light", "Dark"); rust: the palette functions ("light", "dark"). */
+  /** css: the light and dark rules (":root", ".dark"); axaml: the theme dictionaries' keys ("Light", "Dark"; WinUI's dark one is "Default"); rust: the palette functions ("light", "dark"); dart: the names of the constants ("light", "dark"). */
   light?: string;
   dark?: string;
   /** What a token is for, by name; tokens without one are listed too. */
@@ -195,14 +195,13 @@ function readCss(text: string, lightSel: string, darkSel: string): Read {
   };
 }
 
-/** Brushes and colours of a XAML file: those of the Light and Dark theme dictionaries, and those around them for both. */
+/**
+ * Brushes and colours of a XAML file, Avalonia's or WinUI's: those of the light and dark theme dictionaries, and those
+ * outside any theme dictionary for both. Another theme's dictionary (WinUI's HighContrast) is left out.
+ */
 function readAxaml(text: string, lightKey: string, darkKey: string): Read {
-  const block = (key: string) => {
-    const open = text.search(new RegExp(`<ResourceDictionary\\s+x:Key="${key}"\\s*>`));
-    return open < 0 ? null : { start: open, end: text.indexOf('</ResourceDictionary>', open) };
-  };
-  const lb = block(lightKey);
-  const db = block(darkKey);
+  const themes = [...text.matchAll(/<ResourceDictionary\s+x:Key="([\w.]+)"\s*>/g)].map((m) => ({ key: m[1]!, start: m.index!, end: text.indexOf('</ResourceDictionary>', m.index!) }));
+  const themeAt = (at: number) => themes.find((t) => at > t.start && at < t.end)?.key;
   const light = new Map<string, Written>();
   const dark = new Map<string, Written>();
   const names: string[] = [];
@@ -210,20 +209,20 @@ function readAxaml(text: string, lightKey: string, darkKey: string): Read {
     map.set(name, w);
     if (!names.includes(name)) names.push(name);
   };
+  const attr = (attrs: string, name: string) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1];
   const resources = [
-    ...text.matchAll(/<SolidColorBrush\s+x:Key="([\w.]+)"\s+Color="([^"]+)"(?:\s+Opacity="([\d.]+)")?[^>]*\/>/g),
-    ...text.matchAll(/<Color\s+x:Key="([\w.]+)"\s*>\s*([^<\s]+)\s*<\/Color>/g),
-  ].sort((a, b) => a.index! - b.index!);
-  for (const m of resources) {
-    const at = m.index!;
-    const w = { text: m[3] ? `${m[2]} @${m[3]}` : m[2]!, line: lineAt(text, at) };
-    const inLight = lb && at > lb.start && at < lb.end;
-    const inDark = db && at > db.start && at < db.end;
-    if (inLight) add(light, m[1]!, w);
-    else if (inDark) add(dark, m[1]!, w);
-    else {
-      add(light, m[1]!, w);
-      if (!dark.has(m[1]!)) dark.set(m[1]!, w);
+    ...[...text.matchAll(/<SolidColorBrush\b([^>]*?)\/>/g)].map((m) => ({ at: m.index!, key: attr(m[1]!, 'x:Key'), color: attr(m[1]!, 'Color'), opacity: attr(m[1]!, 'Opacity') })),
+    ...[...text.matchAll(/<Color\s+x:Key="([\w.]+)"\s*>\s*([^<\s]+)\s*<\/Color>/g)].map((m) => ({ at: m.index!, key: m[1], color: m[2], opacity: undefined })),
+  ].sort((a, b) => a.at - b.at);
+  for (const { at, key, color, opacity } of resources) {
+    if (!key || !color) continue;
+    const w = { text: opacity ? `${color} @${opacity}` : color, line: lineAt(text, at) };
+    const theme = themeAt(at);
+    if (theme === lightKey) add(light, key, w);
+    else if (theme === darkKey) add(dark, key, w);
+    else if (theme === undefined) {
+      add(light, key, w);
+      if (!dark.has(key)) dark.set(key, w);
     }
   }
   const color = (mode: 'light' | 'dark', name: string, seen = new Set<string>()): Rgba | null => {
@@ -231,7 +230,7 @@ function readAxaml(text: string, lightKey: string, darkKey: string): Read {
     if (!w || seen.has(name)) return null;
     seen.add(name);
     const [value, opacity] = w.text.split(' @');
-    const ref = /^\{(?:Static|Dynamic)Resource\s+([\w.]+)\}$/.exec(value!.trim());
+    const ref = /^\{(?:Static|Dynamic|Theme)Resource\s+([\w.]+)\}$/.exec(value!.trim());
     const c = ref ? color(mode, ref[1]!, seen) : parseColor(value!, { argb: true });
     return c && opacity ? { ...c, a: c.a * Number(opacity) } : c;
   };
@@ -358,6 +357,39 @@ function readRust(text: string, lightFn: string, darkFn: string): Read {
   return { names: [...new Set([...light.keys(), ...dark.keys()])], light, dark, color };
 }
 
+/**
+ * The `name: Color(0xAARRGGBB)` arguments of every Dart constant named after a mode, such as
+ * `static const ColorScheme light = ColorScheme(…)` and `static const StatusColors light = StatusColors(…)`.
+ */
+function readDart(text: string, lightName: string, darkName: string): Read {
+  const fields = (name: string) => {
+    const map = new Map<string, Written>();
+    for (const m of text.matchAll(new RegExp(`\\bconst\\s+(?:[\\w<>]+\\s+)?${name}\\s*=\\s*(?:const\\s+)?[\\w.]+\\s*\\(`, 'g'))) {
+      const open = m.index! + m[0].length - 1;
+      let depth = 0;
+      let end = text.length;
+      for (let j = open; j < text.length; j++) {
+        if (text[j] === '(') depth++;
+        else if (text[j] === ')' && --depth === 0) {
+          end = j;
+          break;
+        }
+      }
+      for (const f of text.slice(open, end).matchAll(/\b(\w+):\s*(?:const\s+)?Color\(\s*(0x[0-9A-Fa-f]{8})\s*\)/g)) {
+        map.set(f[1]!, { text: `Color(${f[2]!})`, line: lineAt(text, open + f.index!) });
+      }
+    }
+    return map;
+  };
+  const light = fields(lightName);
+  const dark = fields(darkName);
+  const color = (mode: 'light' | 'dark', name: string): Rgba | null => {
+    const m = /^Color\((0x[0-9A-Fa-f]{8})\)$/.exec((mode === 'dark' ? dark : light).get(name)?.text ?? '');
+    return m ? hexColor(m[1]!, true) : null;
+  };
+  return { names: [...new Set([...light.keys(), ...dark.keys()])], light, dark, color };
+}
+
 const SKIPPED = new Set(['node_modules', 'dist', 'target', 'bin', 'obj', '.git']);
 
 /** A theme file of a project: where the template has it, or a file of the same name and folder elsewhere (a renamed project folder). */
@@ -393,6 +425,8 @@ function readTheme(def: TokensDef, root: string): Read {
       return readJson(load(def.files?.light), load(def.files?.dark), def.root);
     case 'rust':
       return readRust(load(def.file), def.light ?? 'light', def.dark ?? 'dark');
+    case 'dart':
+      return readDart(load(def.file), def.light ?? 'light', def.dark ?? 'dark');
     default:
       throw new TokensError(`unknown theme format "${String(def.format)}"`);
   }

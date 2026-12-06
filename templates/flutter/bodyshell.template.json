@@ -9,7 +9,7 @@
     "languages": ["Dart"],
     "rendering": ["native", "browser"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "One Dart code base for Windows, macOS, Linux and the web, drawn by Flutter's own engine.",
       "Material 3 components in a colour scheme drawn from one accent colour, with widget tests that drive them by mouse and by keyboard.",
@@ -17,7 +17,7 @@
     ],
     "cons": [
       "Built and tested in CI for Windows and the web; its macOS and Linux folders were never built.",
-      "No contract of its colours (tokens.json): Material computes them from the accent while the app runs, so a test of the project checks their contrast, not verify.",
+      "Its colour contract (tokens.json) is the scheme of the default accent: Material computes any other accent while the app runs, so only a test of the project checks its contrast.",
       "The title bar is the system's."
     ]
   },
@@ -295,6 +295,58 @@
     "flutter analyze",
     "flutter test"
   ],
+  "tokens": {
+    "format": "dart",
+    "file": "lib/theme/app_theme.dart",
+    "light": "light",
+    "dark": "dark",
+    "common": {
+      "background": "surface",
+      "surface": "surfaceContainerLow",
+      "text": "onSurface",
+      "text-muted": "onSurfaceVariant",
+      "accent": "primary",
+      "success": "success",
+      "warning": "warning",
+      "danger": "error",
+      "border": "outlineVariant"
+    },
+    "roles": {
+      "primary": "The accent when none is chosen: filled buttons, switches, links (the Appearance page can replace it)",
+      "onPrimary": "Text on the accent",
+      "secondaryContainer": "The selected item of the navigation pane, selected chips",
+      "onSecondaryContainer": "Text on a selected item",
+      "error": "Errors, actions that cannot be undone",
+      "onError": "Text on the error colour",
+      "surface": "The window",
+      "onSurface": "Text",
+      "surfaceContainerLow": "Cards, the navigation pane",
+      "onSurfaceVariant": "Secondary text, hints",
+      "outline": "Outlines of text fields",
+      "outlineVariant": "Outlines of cards, separators",
+      "success": "Done, valid (StatusColors)",
+      "warning": "Needs a look (StatusColors)"
+    },
+    "pairs": [
+      ["onSurface", "surface"],
+      ["onSurface", "surfaceContainerLow"],
+      ["onSurfaceVariant", "surface"],
+      ["onSurfaceVariant", "surfaceContainerLow"],
+      ["primary", "surface"],
+      ["primary", "surfaceContainerLow"],
+      ["onPrimary", "primary"],
+      ["onSecondaryContainer", "secondaryContainer"],
+      ["error", "surface"],
+      ["error", "surfaceContainerLow"],
+      ["onError", "error"],
+      ["success", "surface"],
+      ["success", "surfaceContainerLow"],
+      ["warning", "surface"],
+      ["warning", "surfaceContainerLow"],
+      ["surface", "success"],
+      ["surface", "warning"]
+    ]
+  },
   "components": {
     "examples": [
       "lib/pages/components_page.dart"

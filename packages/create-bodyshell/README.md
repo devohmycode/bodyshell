@@ -369,7 +369,8 @@ builds with every profile that keeps it, the examples always compile.
 Commit the registry with the template change that alters it; CI runs both checks.
 
 The manifest's `tokens` says where the theme's colours are (`format`: CSS custom properties, XAML resources, JSON
-themes or Rust palette functions; the file; the light and dark rule, dictionary or function), what each colour is for
+themes, Rust palette functions or Dart constants; the file; the light and dark rule, dictionary, function or
+constant), what each colour is for
 (`roles`), which of them are the names every template shares (`common`: background, surface, text, text-muted, accent,
 success, warning, danger, border) and which text stands on which background (`pairs`).
 

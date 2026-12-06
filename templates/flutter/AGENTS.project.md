@@ -26,7 +26,9 @@ Dart 3.11.4).
   (`lib/widgets/app_page.dart`).
 - Every text, in English and French: `lib/l10n/app_en.arb` (the reference) and `lib/l10n/app_fr.arb`.
   `lib/l10n/app_localizations*.dart` is generated: never edit it.
-- Theme: `lib/theme/app_theme.dart` (`buildTheme`, `StatusColors`, `accentSwatches`).
+- Theme: `lib/theme/app_theme.dart` (`buildTheme`, `AppColors`, `StatusColors`, `accentSwatches`). `docs/tokens.md`
+  lists each colour of the default accent with its role and the pairs that must stay readable; `tokens.json` holds
+  the same for tools.
 - Settings: `lib/settings/` (`settings.json` in the app's folder, or in `BODYSHELL_CONFIG_DIR`; `localStorage` on the
   web).
 - Tests: `test/`. `test/support.dart` opens the app in a test and presses a key on a control.
@@ -42,7 +44,7 @@ Dart 3.11.4).
 1. Every text the interface shows is a key of both `.arb` files, read with `AppLocalizations.of(context)`; never a
    literal. Run `flutter gen-l10n` after adding one.
 2. Colours come from `Theme.of(context).colorScheme`, or from `StatusColors` for success and warning, so that they
-   follow the theme and the accent; never a written colour.
+   follow the theme and the accent; never a written colour outside `lib/theme/app_theme.dart`.
 3. A control works with the keyboard as with the mouse: use Material's widgets, and cover a new page with a widget
    test (`pressOn` in `test/support.dart`).
 4. A new setting goes through `AppSettings` and `SettingsController`, which save it. No plugin without need: the app
