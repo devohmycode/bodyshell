@@ -76,7 +76,9 @@ Never edit these by hand: run the command again.
    `AGENTS.project.md` and `CLAUDE.project.md`.
 2. **Add its rows.** Add a row to the Templates table of the root README and to the Stacks table of
    `packages/create-bodyshell/README.md`.
-3. **Add a CI job.** Add a job for it to `.github/workflows/templates.yml`.
+3. **Add a CI job.** Add a job for it to `.github/workflows/templates.yml`. Copy an existing one: it needs `cli` and
+   `changes`, runs only `if` its stack is in `changes`'s list, and goes into the `needs` of the last job,
+   `templates passed`.
 4. **Regenerate the docs.** Run `node dist/cli.js docs --source ../..`.
 5. **Mark it experimental.** Set `facets.maturity` to `experimental` until the workflow has passed.
 

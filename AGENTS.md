@@ -17,7 +17,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `agent-scenarios.mjs`. |
-| `.github/workflows/templates.yml` | CI: the tool's tests, then each template generated and verified per profile. |
+| `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile. A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool, the workflow, `scripts/` or `docs/*.md` change. A push to main and a run started by hand build everything. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
 
 ## Commands
 
@@ -92,7 +92,9 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
    `AGENTS.project.md` and `CLAUDE.project.md`.
 2. **Add its rows.** Add a row to the Templates table of the root README and to the Stacks table of
    `packages/create-bodyshell/README.md` (items K1 and K2).
-3. **Add a CI job.** Add a job to `.github/workflows/templates.yml` (item J1).
+3. **Add a CI job.** Add a job to `.github/workflows/templates.yml` (item J1). Copy an existing one: it needs `cli`
+   and `changes`, runs only `if` its stack is in `changes`'s list, and goes into the `needs` of the last job,
+   `templates passed`.
 4. **Regenerate the docs.** Run `docs`.
 5. **Mark it experimental.** Keep `facets.maturity` at `experimental` until the workflow has passed.
 

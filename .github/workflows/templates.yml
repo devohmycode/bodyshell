@@ -1,5 +1,11 @@
 # Every profile of every template must generate and build. The tool's tests and
 # `check` run first; then each generated project builds with its own toolchain.
+#
+# A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
+# or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Everything is
+# built when shared code changes (the tool, this workflow, `scripts/`, `docs/*.md`), on a push to main and on a run
+# started by hand. The `cli` job always runs. A job skipped this way counts as passed; the last job, `templates
+# passed`, fails when any job failed or was cancelled, so it and `create-bodyshell` are the checks to require.
 name: Templates
 
 on:
@@ -49,81 +55,110 @@ jobs:
       - name: Media contracts
         run: node ../../scripts/test-media-contracts.mjs
 
-  registry:
-    name: registry ${{ matrix.stack }}
-    needs: cli
+  # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches.
+  changes:
+    name: changed stacks
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        stack: [react, vue, svelte]
+    outputs:
+      stacks: ${{ steps.list.outputs.stacks }}
     steps:
+      # Two commits: a pull request's merge commit and the base it was merged into, or a pushed commit and its parent.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: list
+        name: List the stacks to build
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          every=$(find templates -mindepth 2 -maxdepth 2 -name bodyshell.template.json | cut -d/ -f2 | sort)
+          changed=$(git diff --name-only HEAD^1 HEAD) || unset changed
+          if [ "$EVENT" = workflow_dispatch ]; then
+            reason='started by hand'
+            stacks=$every
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            reason='a push to main'
+            stacks=$every
+          elif [ -z "${changed+set}" ]; then
+            reason='no parent commit to compare with'
+            stacks=$every
+          elif grep -qE '^(packages/create-bodyshell/|\.github/workflows/|scripts/|docs/[^/]+\.md$)' <<< "$changed"; then
+            reason='shared code changed'
+            stacks=$every
+          else
+            reason='the stacks the change touches'
+            stacks=$(sed -nE 's#^(templates|registry)/([^/]+)/.*#\2#p' <<< "$changed" | sort -u)
+          fi
+          json=$(jq -Rnc '[inputs | select(length > 0)]' <<< "$stacks")
+          echo "stacks=$json" >> "$GITHUB_OUTPUT"
+          {
+            echo "Builds $reason: \`$json\`"
+            echo
+            echo '```'
+            echo "${changed:-}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$reason: $json"
+
+  # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
+  registry-react:
+    name: registry react
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: ubuntu-latest
+    env:
+      STACK: react
+    steps: &registry-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
-      - run: scripts/test-registry.sh ${{ matrix.stack }} ${{ runner.temp }}
+      - run: scripts/test-registry.sh "$STACK" "$RUNNER_TEMP"
 
-  web:
-    name: ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}${{ matrix.os == 'macos-latest' && ' (macos-latest)' || '' }}
-    needs: cli
-    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
+  registry-vue:
+    name: registry vue
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: ubuntu-latest
+    env:
+      STACK: vue
+    steps: *registry-steps
+
+  registry-svelte:
+    name: registry svelte
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ubuntu-latest
+    env:
+      STACK: svelte
+    steps: *registry-steps
+
+  # The web templates, one job per stack so that each runs only when its stack changes. Rows without `os` run on
+  # Ubuntu.
+  web-vue:
+    name: &web-name ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}${{ matrix.os == 'macos-latest' && ' (macos-latest)' || '' }}
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: &web-runner ${{ matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        # The include rows below without `os` run on Ubuntu; an `os` here keeps the macOS rows from merging into them.
+        # An `os` here keeps the macOS rows from merging into the Ubuntu ones.
         os: [ubuntu-latest]
-        stack: [vue, react]
+        stack: [vue]
         profile: [minimal, agent, files, full]
         include:
           # The file browser in a plain browser, without the desktop shell.
           - stack: vue
             profile: files
             without: desktop
-          - stack: react
-            profile: files
-            without: desktop
-          # Svelte has two profiles; the minimal one is also built for a plain browser.
-          - stack: svelte
-            profile: minimal
-          - stack: svelte
-            profile: full
-          - stack: svelte
-            profile: minimal
-            without: desktop
-          # Solid has two profiles; the minimal one is also built for a plain browser.
-          - stack: solid
-            profile: minimal
-          - stack: solid
-            profile: full
-          - stack: solid
-            profile: minimal
-            without: desktop
-          # Angular has two profiles; the minimal one is also built for a plain browser.
-          - stack: angular
-            profile: minimal
-          - stack: angular
-            profile: full
-          - stack: angular
-            profile: minimal
-            without: desktop
           # On macOS, every profile with its desktop shell.
           - { os: macos-latest, stack: vue, profile: minimal }
           - { os: macos-latest, stack: vue, profile: agent }
           - { os: macos-latest, stack: vue, profile: files }
           - { os: macos-latest, stack: vue, profile: full }
-          - { os: macos-latest, stack: react, profile: minimal }
-          - { os: macos-latest, stack: react, profile: agent }
-          - { os: macos-latest, stack: react, profile: files }
-          - { os: macos-latest, stack: react, profile: full }
-          - { os: macos-latest, stack: svelte, profile: minimal }
-          - { os: macos-latest, stack: svelte, profile: full }
-          - { os: macos-latest, stack: solid, profile: minimal }
-          - { os: macos-latest, stack: solid, profile: full }
-          - { os: macos-latest, stack: angular, profile: minimal }
-          - { os: macos-latest, stack: angular, profile: full }
-    steps:
+    steps: &web-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -152,24 +187,90 @@ jobs:
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
-  tauri:
-    name: ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, ${{ matrix.os }})
-    needs: cli
+  web-react:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        stack: [react]
+        profile: [minimal, agent, files, full]
+        include:
+          - stack: react
+            profile: files
+            without: desktop
+          - { os: macos-latest, stack: react, profile: minimal }
+          - { os: macos-latest, stack: react, profile: agent }
+          - { os: macos-latest, stack: react, profile: files }
+          - { os: macos-latest, stack: react, profile: full }
+    steps: *web-steps
+
+  # Svelte, Solid and Angular have two profiles; the minimal one is also built for a plain browser.
+  web-svelte:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: svelte, profile: minimal }
+          - { stack: svelte, profile: full }
+          - { stack: svelte, profile: minimal, without: desktop }
+          - { os: macos-latest, stack: svelte, profile: minimal }
+          - { os: macos-latest, stack: svelte, profile: full }
+    steps: *web-steps
+
+  web-solid:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: solid, profile: minimal }
+          - { stack: solid, profile: full }
+          - { stack: solid, profile: minimal, without: desktop }
+          - { os: macos-latest, stack: solid, profile: minimal }
+          - { os: macos-latest, stack: solid, profile: full }
+    steps: *web-steps
+
+  web-angular:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: angular, profile: minimal }
+          - { stack: angular, profile: full }
+          - { stack: angular, profile: minimal, without: desktop }
+          - { os: macos-latest, stack: angular, profile: minimal }
+          - { os: macos-latest, stack: angular, profile: full }
+    steps: *web-steps
+
+  # The desktop shell of the Tauri templates, one job per stack. Built: vue minimal and files, svelte full, solid and
+  # angular minimal and full.
+  tauri-vue:
+    name: &tauri-name ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, ${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
-        # Built: vue minimal and files, svelte full, solid and angular minimal and full.
-        stack: [vue, svelte, solid, angular]
-        profile: [minimal, files, full]
-        exclude:
-          - { stack: vue, profile: full }
-          - { stack: svelte, profile: minimal }
-          - { stack: svelte, profile: files }
-          - { stack: solid, profile: files }
-          - { stack: angular, profile: files }
-    steps:
+        stack: [vue]
+        profile: [minimal, files]
+    steps: &tauri-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -189,9 +290,49 @@ jobs:
         working-directory: out/app/src-tauri
         run: cargo check
 
+  tauri-svelte:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        stack: [svelte]
+        profile: [full]
+    steps: *tauri-steps
+
+  tauri-solid:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        stack: [solid]
+        profile: [minimal, full]
+    steps: *tauri-steps
+
+  tauri-angular:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        stack: [angular]
+        profile: [minimal, full]
+    steps: *tauri-steps
+
   avalonia:
     name: avalonia ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'avalonia')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -218,7 +359,8 @@ jobs:
 
   winui:
     name: winui ${{ matrix.profile }} (Windows)
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'winui')
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -244,7 +386,8 @@ jobs:
 
   slint:
     name: slint ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'slint')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -275,7 +418,8 @@ jobs:
 
   dioxus:
     name: dioxus ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'dioxus')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -302,7 +446,8 @@ jobs:
 
   egui:
     name: egui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'egui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -333,7 +478,8 @@ jobs:
 
   ink:
     name: ink ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ink')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -360,7 +506,8 @@ jobs:
 
   textual:
     name: textual ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'textual')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -393,7 +540,8 @@ jobs:
 
   ratatui:
     name: ratatui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ratatui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -421,7 +569,8 @@ jobs:
 
   bubbletea:
     name: bubbletea ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'bubbletea')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -456,7 +605,8 @@ jobs:
 
   terminalgui:
     name: terminalgui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'terminalgui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -485,7 +635,8 @@ jobs:
 
   opentui:
     name: opentui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'opentui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -517,7 +668,8 @@ jobs:
 
   tview:
     name: tview ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'tview')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -553,7 +705,8 @@ jobs:
 
   ftxui:
     name: ftxui ${{ matrix.profile }} (${{ matrix.os }}${{ matrix.cxx && format(', {0}', matrix.cxx) || '' }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ftxui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -589,7 +742,8 @@ jobs:
 
   flutter:
     name: flutter ${{ matrix.profile }} (Windows)
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'flutter')
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -630,7 +784,8 @@ jobs:
 
   pyside:
     name: pyside ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'pyside')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -668,7 +823,8 @@ jobs:
 
   zgx:
     name: zgx ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'zgx')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -692,7 +848,8 @@ jobs:
 
   gpui-ce:
     name: gpui-ce ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui-ce')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -716,7 +873,8 @@ jobs:
 
   gpui:
     name: gpui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -739,3 +897,51 @@ jobs:
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  # The check to require in branch protection, with `create-bodyshell`: a matrix job skipped as a whole reports no
+  # check under its rows' names, so those names cannot be required. It runs even when a job failed or the run was
+  # cancelled, and fails then. A new job must be added to its `needs`.
+  passed:
+    name: templates passed
+    if: always()
+    needs:
+      - cli
+      - changes
+      - registry-react
+      - registry-vue
+      - registry-svelte
+      - web-vue
+      - web-react
+      - web-svelte
+      - web-solid
+      - web-angular
+      - tauri-vue
+      - tauri-svelte
+      - tauri-solid
+      - tauri-angular
+      - avalonia
+      - winui
+      - slint
+      - dioxus
+      - egui
+      - ink
+      - textual
+      - ratatui
+      - bubbletea
+      - terminalgui
+      - opentui
+      - tview
+      - ftxui
+      - flutter
+      - pyside
+      - zgx
+      - gpui-ce
+      - gpui
+    runs-on: ubuntu-latest
+    steps:
+      - name: No job failed or was cancelled
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          ! jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<< "$NEEDS" > /dev/null
