@@ -35,7 +35,7 @@ executable reads the one in the source folder.
 | `ZGX_CHECK=1` | Type-checks the Luau code on every reload (needs `luau-lsp`) |
 
 The template targets Windows 11, where it was built and run (Rust 1.100, Visual Studio 2022 build tools), and keeps
-what Zeron has for macOS and Linux, where it has not been tried.
+what Zeron has for macOS and Linux. CI compiles it on macOS too (`cargo check`); it was not run there, nor on Linux.
 
 In a debug build (`cargo run`), zgx checks the design on every load and shows a "zgx lint: 5 findings" strip at the
 bottom of the window. These five notes come from the design system as Zeron publishes it (three `ui.show` in

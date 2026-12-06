@@ -66,8 +66,8 @@ Leave out the tests with `-DBODYSHELL_BUILD_TESTS=OFF`. With Ninja and Makefiles
 
 It runs in the terminals of Windows, Linux and macOS that FTXUI supports: Windows Terminal, the Windows console, GNOME
 Terminal, Konsole, iTerm2, WezTerm, Alacritty, kitty… It was built and tested on Windows 11 with MSVC 19.44 (Visual
-Studio 2022 Build Tools) and CMake 3.31, and its tests pass with GCC 13.3 on Linux; not yet with Clang or on macOS.
-The interface is tested by drawing it on FTXUI's `Screen` in memory, not by eye in every terminal.
+Studio 2022 Build Tools) and CMake 3.31, and its tests pass in CI with GCC and Clang on Linux and with Apple Clang on
+macOS. The interface is tested by drawing it on FTXUI's `Screen` in memory, not by eye in every terminal.
 
 Environment variables that change it:
 

@@ -49,10 +49,10 @@ cargo build --release     # makes target\release\bodyshell.exe, which runs on it
 
 The first build downloads and compiles Slint (a few minutes); the next ones take seconds.
 
-The template targets Windows 11, where it was built, tested and run. Slint and winit also run on Linux and macOS, so
-the template should too, with a solid window (materials are Windows 11's), but that was not tried: on Linux it needs
-X11 or Wayland and an OpenGL driver. The look of the materials is still to be judged by eye on a Windows 11 PC;
-`docs/window-trial.md` says what was measured.
+The template targets Windows 11, where it was built, tested and run. Slint and winit also run on Linux and macOS,
+with a solid window (materials are Windows 11's). CI builds the template and runs its tests on macOS too, without a
+window; Linux was not tried: there it needs X11 or Wayland and an OpenGL driver. The look of the materials is still to
+be judged by eye on a Windows 11 PC; `docs/window-trial.md` says what was measured.
 
 Environment variables that help while developing:
 

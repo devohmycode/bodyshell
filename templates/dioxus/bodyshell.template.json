@@ -15,7 +15,7 @@
       "The system's web view keeps the app small; the Vue template's CSS tokens."
     ],
     "cons": [
-      "Built and run on Windows 11 only: Linux and macOS are untested.",
+      "Run on Windows 11 only; built and tested in CI on Windows and macOS, without a window. Linux is untested.",
       "Needs the system's web view: WebView2 on Windows, WebKitGTK on Linux."
     ]
   },

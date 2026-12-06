@@ -51,7 +51,7 @@ seconds. There is no live reload with plain `cargo`: run `cargo run` again after
 install the Dioxus CLI (`cargo install dioxus-cli`).
 
 The template was built and run on Windows 11 (window, title bar buttons, every page, the keyboard and the settings
-file checked there). Linux and macOS are not tested yet.
+file checked there). CI builds it and runs its tests on macOS too, without a window; Linux is not tested yet.
 
 Environment variables that help while developing:
 

@@ -15,7 +15,7 @@
       "Zeron's design system in a frosted glass window."
     ],
     "cons": [
-      "Built and run on Windows 11 only: macOS and Linux are untried.",
+      "Run on Windows 11 only; compiled in CI (`cargo check`) on Windows and macOS. Linux is untried.",
       "zgx is young and pinned to a commit; components come with modules, not one by one."
     ]
   },
