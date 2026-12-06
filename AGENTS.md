@@ -16,7 +16,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries. Generated. |
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
-| `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `agent-scenarios.mjs`. |
+| `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
 | `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile. A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool, the workflow, `scripts/` or `docs/*.md` change. A push to main and a run started by hand build everything. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
 
 ## Commands
@@ -83,6 +83,11 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   - never quote the marker text in a comment: `check` reads it anywhere in a gallery file, and the generator drops
     every line that holds it;
   - `check` fails on a missing one (item L8).
+- **Tests of the web templates' base components.** `vue`, `react`, `solid` and `angular` drive their gallery in
+  Chromium (`tests/components`, module `gallery`, run by `verify`):
+  - `checks.ts`, `base-components.spec.ts` and `warm-up.setup.ts` are the same file in all four: change react's,
+    then copy it; `scripts/check-component-tests.mjs` compares them;
+  - `gallery.ts` is each template's own: where every sample is on its Components page.
 - **Terminal templates.** They follow `docs/tui-shell.md` (shell, keys, palette, nine base components). Their `agent`
   profile follows `docs/tui-agent.md`.
 

@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -p .",
     "check:messages": "node scripts/check-messages.mjs",
+    "test:components": "playwright install --only-shell chromium && playwright test",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
@@ -26,7 +27,9 @@
     "solid-js": "1.9.20"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@babel/parser": "8.1.5",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@tauri-apps/cli": "2.13.0",
     "@types/node": "26.6.11",

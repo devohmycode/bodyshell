@@ -56,7 +56,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 148,
+        "line": 149,
         "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Slider: {{ volume }}%</span>\n  <SliderControl v-model=\"volume\" :min=\"0\" :max=\"100\" :step=\"1\" label=\"Volume\" />\n</div>"
       }
     ]

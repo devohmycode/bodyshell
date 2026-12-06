@@ -19,11 +19,14 @@ A labelled field for one line of text: text, search, email, password or url, wit
   v-model="email"
   label="Email address"
   type="email"
-  :error="email.includes('.') ? undefined : 'Incomplete address.'"
+  placeholder="name@example.com"
+  hint="Receipts are sent there."
+  :error="email === '' || email.includes('.') ? undefined : 'Incomplete address.'"
 />
+<TextField v-model="projectId" label="Project ID" disabled />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L96), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L98), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

@@ -820,6 +820,10 @@
         {
           "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/textarea.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -2621,7 +2625,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "The short notices that appear over the page to say something happened: information, success or an error, each with an icon and a close button. They stack, slide in and vanish after a few seconds.",
+      "description": "The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button.",
       "categories": [
         "controls"
       ],

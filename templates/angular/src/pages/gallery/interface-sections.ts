@@ -54,7 +54,6 @@ import {
 import { Separator } from "../../components/ui/separator";
 import { SlidingMarker } from "../../components/ui/sliding-marker";
 import { Spinner } from "../../components/ui/spinner";
-import { Textarea } from "../../components/ui/textarea";
 import { t } from "../../i18n/index";
 import { Row, Section } from "./parts";
 
@@ -166,7 +165,7 @@ class Buttons {
 
 @Component({
   selector: "app-gallery-fields",
-  imports: [ChoiceField, Input, Label, NativeSelect, Section, Textarea, TextField],
+  imports: [ChoiceField, Input, Label, NativeSelect, Section, TextField],
   host: { class: "contents" },
   template: `
     <app-gallery-section [heading]="t().gallery.sections.fields">
@@ -213,13 +212,25 @@ class Buttons {
         </div>
         <!-- @bodyshell-example-end -->
         <!-- @bodyshell-example textarea -->
-        <div class="grid gap-1.5 sm:col-span-2">
-          <label appLabel for="sample-notes">{{ t().gallery.fields.notes }}</label>
-          <textarea
-            appTextarea
-            id="sample-notes"
+        <div class="grid gap-4 sm:col-span-2">
+          <app-text-field
+            multiline
+            [label]="t().gallery.fields.notes"
+            optional
+            [description]="t().gallery.fields.notesHint"
+            [error]="notes().length > 280 ? t().gallery.fields.notesTooLong : undefined"
+            [(value)]="notes"
             [placeholder]="t().gallery.fields.notesPlaceholder"
-          ></textarea>
+            [labels]="t().ui.field"
+          />
+          <app-text-field
+            multiline
+            [label]="t().gallery.fields.archivedNotes"
+            optional
+            [value]="t().gallery.fields.archivedNotesValue"
+            disabled
+            [labels]="t().ui.field"
+          />
         </div>
         <!-- @bodyshell-example-end -->
         <!-- @bodyshell-example form-field -->
@@ -247,6 +258,7 @@ class Fields {
   protected readonly name = signal("");
   protected readonly plan = signal("team");
   protected readonly language = signal<string>("en");
+  protected readonly notes = signal("");
   private readonly notify = signal<ReadonlyArray<string>>(["mail"]);
 
   protected readonly tooShort = computed(() => this.name() !== "" && this.name().trim().length < 3);
@@ -328,6 +340,13 @@ class Fields {
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example separator -->
       <hr appSeparator />
+      <div class="flex h-5 items-center gap-3 text-sm">
+        <span>{{ t().gallery.signs.draft }}</span>
+        <div appSeparator orientation="vertical"></div>
+        <span>{{ t().gallery.signs.online }}</span>
+        <div appSeparator orientation="vertical"></div>
+        <span>{{ t().gallery.signs.archived }}</span>
+      </div>
       <!-- @bodyshell-example-end -->
       <div appGalleryRow>
         <span class="text-sm text-success">{{ t().gallery.signs.success }}</span>
@@ -453,6 +472,7 @@ class Signs {
             <button appDropdownMenuCheckboxItem [(checked)]="hidden">
               {{ t().gallery.overlays.showHidden }}
             </button>
+            <button appDropdownMenuItem disabled>{{ t().gallery.overlays.moveItem }}</button>
             <hr appDropdownMenuSeparator />
             <button appDropdownMenuItem class="text-destructive focus:text-destructive">
               <svg [appIcon]="icons.trash"></svg>

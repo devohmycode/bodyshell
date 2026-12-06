@@ -21,7 +21,7 @@ A floating card that opens beside its trigger, for more than a hint: a short for
 </Popover>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L390), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L416), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Popover
 

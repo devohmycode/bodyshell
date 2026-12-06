@@ -17,6 +17,12 @@ npx create-bodyshell verify    # after every change: types, build, colour contra
 
 `verify` runs the checks that `bodyshell.json` lists, then checks that every text stays readable on what it stands
 on. A change is done when it passes; `--json` gives its result to a program.
+<!-- @bodyshell:if gallery -->
+
+With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
+driven in Chromium, and an accessibility audit in both themes. A change to a base component or to its sample in the
+gallery keeps them passing; `tests/components/gallery.ts` says where each sample is.
+<!-- @bodyshell:end -->
 
 ## Where things are
 

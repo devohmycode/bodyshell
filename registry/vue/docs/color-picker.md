@@ -13,7 +13,7 @@ A colour chosen from a swatch button that opens a card: an area for saturation a
 <ColorPicker v-model="tint" label="Tint with opacity" alpha />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L212), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L218), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ColorPicker
 

@@ -28,9 +28,7 @@ function Thumb(props: { readonly index: number; readonly format: ((value: number
       data-slot="slider-thumb"
       aria-valuetext={text()}
       class="top-1/2 block size-4 -translate-y-1/2 rounded-full border-2 border-primary bg-background shadow-sm transition-shadow outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:cursor-not-allowed"
-    >
-      <SliderPrimitive.Input />
-    </SliderPrimitive.Thumb>
+    />
   );
 }
 

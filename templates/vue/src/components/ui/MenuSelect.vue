@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // A button that shows the current choice and opens a short list to pick another, in one list or in
 // groups. The list floats over the page and closes on a pick, a press outside or a scroll; moving
-// over an option previews it.
+// over an option previews it. At the keyboard, Enter, Space or the arrows open it on the current
+// choice; the arrows, Home, End and the first letters move; Enter picks; Escape closes it without
+// a change and Tab leaves it.
 import { ChevronDown } from '@lucide/vue'
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue'
 
 export interface MenuOption<T extends string> {
   value: T
@@ -23,6 +25,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
+const id = useId()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
@@ -54,6 +57,80 @@ function place() {
 
 function choose(value: string) {
   emit('update:modelValue', value)
+  close(true)
+}
+
+function trigger() {
+  return root.value?.querySelector<HTMLButtonElement>('.menu__trigger') ?? null
+}
+
+function optionButtons() {
+  return [...(panel.value?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? [])]
+}
+
+/** Puts the focus on an option, by its place in the list, kept within the list. */
+function focusOption(index: number) {
+  const all = optionButtons()
+  all[Math.min(Math.max(index, 0), all.length - 1)]?.focus()
+}
+
+function focusedIndex() {
+  return optionButtons().findIndex(option => option === document.activeElement)
+}
+
+// The letters typed in a row, to reach an option by its first letters.
+let typed = ''
+let typedAt = 0
+
+function typeAhead(letter: string) {
+  const now = Date.now()
+  typed = now - typedAt > 700 ? letter : typed + letter
+  typedAt = now
+  const all = optionButtons()
+  const labels = all.map(option => option.textContent?.trim().toLowerCase() ?? '')
+  // One letter again moves to the next option it starts; more letters narrow the search.
+  const from = typed.length === 1 ? focusedIndex() + 1 : Math.max(focusedIndex(), 0)
+  const order = [...all.keys()].map(step => (from + step) % all.length)
+  const found = order.find(index => labels[index]?.startsWith(typed.toLowerCase()))
+  if (found !== undefined) focusOption(found)
+}
+
+function onTriggerKeydown(event: KeyboardEvent) {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  event.preventDefault()
+  if (!open.value) void toggle()
+}
+
+function onPanelKeydown(event: KeyboardEvent) {
+  const moves: Record<string, () => number> = {
+    ArrowDown: () => focusedIndex() + 1,
+    ArrowUp: () => focusedIndex() - 1,
+    Home: () => 0,
+    End: () => optionButtons().length - 1,
+  }
+  const move = moves[event.key]
+  if (move) {
+    event.preventDefault()
+    focusOption(move())
+  }
+  else if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    close(true)
+  }
+  else if (event.key === 'Tab') {
+    // Back on the button, the browser moves the focus on from there.
+    close(true)
+  }
+  else if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault()
+    typeAhead(event.key)
+  }
+}
+
+/** A scroll of the page closes the list; one of the list itself, as the arrows move in it, does not. */
+function closeOnScroll(event: Event) {
+  if (event.target instanceof Node && panel.value?.contains(event.target)) return
   close()
 }
 
@@ -62,23 +139,25 @@ function watchScroll() {
   while (node) {
     const style = getComputedStyle(node)
     if (/(auto|scroll)/.test(`${style.overflow}${style.overflowY}`)) {
-      node.addEventListener('scroll', close, { passive: true })
+      node.addEventListener('scroll', closeOnScroll, { passive: true })
       scrollers.push(node)
     }
     node = node.parentElement
   }
-  window.addEventListener('scroll', close, true)
+  window.addEventListener('scroll', closeOnScroll, true)
 }
 
 function unwatchScroll() {
-  for (const node of scrollers) node.removeEventListener('scroll', close)
+  for (const node of scrollers) node.removeEventListener('scroll', closeOnScroll)
   scrollers.length = 0
-  window.removeEventListener('scroll', close, true)
+  window.removeEventListener('scroll', closeOnScroll, true)
 }
 
-function close() {
+/** Closes the list; `refocus` gives the focus back to the button. */
+function close(refocus = false) {
   if (!open.value) return
   open.value = false
+  if (refocus) trigger()?.focus()
   window.removeEventListener('pointerdown', onPointerDown, true)
   window.removeEventListener('resize', place)
   unwatchScroll()
@@ -100,12 +179,15 @@ async function toggle() {
   open.value = true
   await nextTick()
   place()
+  // The list opens on the current choice, or on its first option.
+  const all = optionButtons()
+  focusOption(Math.max(all.findIndex(option => option.getAttribute('aria-selected') === 'true'), 0))
   window.addEventListener('pointerdown', onPointerDown, true)
   window.addEventListener('resize', place)
   watchScroll()
 }
 
-onBeforeUnmount(close)
+onBeforeUnmount(() => close())
 </script>
 
 <template>
@@ -113,21 +195,27 @@ onBeforeUnmount(close)
     <button
       class="menu-button menu__trigger"
       type="button"
-      :aria-label="label"
+      :aria-labelledby="`${id}-label ${id}-value`"
       aria-haspopup="listbox"
       :aria-expanded="open"
+      :aria-controls="open ? `${id}-list` : undefined"
       @click="toggle"
+      @keydown="onTriggerKeydown"
     >
-      <span>{{ currentLabel }}</span>
+      <span :id="`${id}-label`" class="visually-hidden">{{ label }}</span>
+      <span :id="`${id}-value`">{{ currentLabel }}</span>
       <ChevronDown :size="15" />
     </button>
     <Teleport to="body">
       <div
         v-if="open"
+        :id="`${id}-list`"
         ref="panel"
         class="menu__panel"
         role="listbox"
+        :aria-labelledby="`${id}-label`"
         :style="panelStyle"
+        @keydown="onPanelKeydown"
       >
       <template v-if="groups">
         <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="menu__group">

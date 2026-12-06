@@ -21,6 +21,14 @@ Windows, the C++ build tools and WebView2).
 
 `npx create-bodyshell verify` runs the checks of this project (`npm run build`, then `npm run check:messages`) and
 the contrast of the colour pairs in `tokens.json`.
+<!-- @bodyshell:if gallery -->
+
+`npm run test:components` opens the Components page in Chromium and tests its 24 base components
+(`tests/components`): the keyboard and the focus, their roles and names, Escape on what floats over the page, the
+disabled states, and an accessibility audit (axe) in the light and the dark theme. The first run downloads
+Playwright's Chromium, about 100 MB; on Linux, `npx playwright install --with-deps --only-shell chromium` adds the
+libraries it needs. `npx create-bodyshell verify` runs these tests too.
+<!-- @bodyshell:end -->
 
 A build either passes clean or fails: a template's warnings (an import it does not use, a signal it forgets to
 call) are errors (`extendedDiagnostics` in `tsconfig.json`), and the size budget of `angular.json` has one level,
@@ -98,6 +106,10 @@ The Tauri 2 desktop shell is in `src-tauri/`; the page talks to its window throu
 | class-variance-authority, cn | 0.7.1, 0.5.2 |
 | Atkinson Hyperlegible Next and Mono (Fontsource) | 5.3.0 |
 | RxJS, which the router and the CDK need | 7.8.2 |
+<!-- @bodyshell:if gallery -->
+
+The tests of `tests/components` use Playwright (`@playwright/test`) 1.65.2 and axe (`@axe-core/playwright`) 4.14.1.
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 
 The desktop shell uses Tauri 2: the `tauri` crate 2, `@tauri-apps/api` 2.13.0 and `@tauri-apps/cli` 2.13.0.
@@ -275,7 +287,7 @@ files are the examples to copy from.
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if controls -->
 
-The template has no test runner, so the behaviour the base components promise was checked by hand in the gallery,
+The behaviour the base components promise was checked by hand in the gallery,
 with the keyboard and the pointer, in Chromium: the list (arrow keys, Home, End, typing, a disabled item skipped,
 Enter and a double click to open, Space and Shift in a list of several), the table (sticky header, sorting from a
 header by click or Enter, a row chosen by click or the arrow keys, Home and End, the focused row kept below the
@@ -285,7 +297,8 @@ pointer or the focus is on them, the action from the keyboard and the focus give
 at once, the focus never taken), the textarea (reached by Tab or a click on its label, grows with its lines up to
 its limit, then scrolls with the caret kept in sight, shrinks back when lines go), the disabled text field (skipped
 by Tab, its label dimmed, not focused by a click on its label), and the alerts and badges in each of
-their looks, in both themes, with the contrast of every text measured at 4.5:1 or more.
+their looks, in both themes, with the contrast of every text measured at 4.5:1 or more. With the gallery,
+`npm run test:components` now checks it in Chromium.
 <!-- @bodyshell:end -->
 
 ## Translations

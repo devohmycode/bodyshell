@@ -12,7 +12,7 @@ A field that picks one option from a list: a labelled box where typing filters t
 <ComboBox v-model="language" :options="languages" label="Language" placeholder="Choose a language…" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L131), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L145), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ComboBox
 

@@ -18,7 +18,7 @@ An area to drop files on, which also opens the file picker with a click, Enter o
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L619), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L633), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Dropzone
 

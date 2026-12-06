@@ -266,7 +266,7 @@
     },
     "gallery": {
       "title": "Component gallery",
-      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "description": "A Components page that shows every kept component in the current theme, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
       "requires": [
         "controls"
       ],
@@ -306,7 +306,16 @@
         {
           "path": "src/pages/gallery/GalleryEditor.vue",
           "when": "editor"
-        }
+        },
+        "playwright.config.ts",
+        "tests/components/**"
+      ],
+      "npm": [
+        "@playwright/test",
+        "@axe-core/playwright"
+      ],
+      "scripts": [
+        "test:components"
       ]
     }
   },
@@ -404,7 +413,8 @@
     ]
   },
   "exclude": [
-    "src-tauri/gen"
+    "src-tauri/gen",
+    "test-results"
   ],
   "install": {
     "command": "npm install"
@@ -418,7 +428,11 @@
   ],
   "verify": [
     "npm run build",
-    "npm run check:messages"
+    "npm run check:messages",
+    {
+      "text": "npm run test:components",
+      "when": "gallery"
+    }
   ],
   "tokens": {
     "format": "css",

@@ -14,7 +14,7 @@ A bell that counts the unread notifications and opens their list beside it. The 
 <NotificationCenter store={notificationStore} onAction={act} locale={language} labels={t.ui.notifications} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L772), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L786), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NotificationCenter
 

@@ -10,9 +10,16 @@ A thin line between two parts of a screen, across or down (`orientation`).
 
 ```tsx
 <Separator />
+<div className="flex h-5 items-center gap-3 text-sm">
+  <span>Draft</span>
+  <Separator orientation="vertical" />
+  <span>Review</span>
+  <Separator orientation="vertical" />
+  <span>Published</span>
+</div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L295), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L311), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Separator
 

@@ -1,12 +1,13 @@
 // A field of a form: its label or legend, "(optional)" when it may stay
 // empty, a description, and what is wrong with its answer. Both notes are
 // tied to the field by `aria-describedby`, the error by `aria-invalid` too.
-// A text in a native field; choices, one or several, as radio buttons or
-// boxes.
+// A text in a native field, or several lines in a text area; choices, one or
+// several, as radio buttons or boxes.
 import { booleanAttribute, Component, computed, input, model, output } from "@angular/core";
 import { cn } from "cn";
 
 import { inputClass } from "./input";
+import { textareaClass } from "./textarea";
 import { uniqueId } from "./lib/id";
 
 export interface FieldLabels {
@@ -14,7 +15,10 @@ export interface FieldLabels {
   readonly optional: string;
 }
 
-/** A text: its label, its field and its notes. `[(value)]` holds the text. */
+/**
+ * A text: its label, its field (an area that grows with several lines, with
+ * `multiline`) and its notes. `[(value)]` holds the text.
+ */
 @Component({
   selector: "app-text-field",
   host: { class: "grid gap-1" },
@@ -30,20 +34,35 @@ export interface FieldLabels {
         <span class="font-normal text-muted-foreground">{{ labels().optional }}</span>
       }
     </label>
-    <input
-      [id]="id"
-      [class]="field()"
-      autocomplete="off"
-      [attr.name]="name()"
-      [attr.placeholder]="placeholder()"
-      [type]="type()"
-      [value]="value()"
-      [required]="!optional()"
-      [disabled]="disabled()"
-      [attr.aria-invalid]="error() === undefined ? null : 'true'"
-      [attr.aria-describedby]="about()"
-      (input)="write($event)"
-    />
+    @if (multiline()) {
+      <textarea
+        [id]="id"
+        [class]="area()"
+        [attr.name]="name()"
+        [attr.placeholder]="placeholder()"
+        [value]="value()"
+        [required]="!optional()"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="error() === undefined ? null : 'true'"
+        [attr.aria-describedby]="about()"
+        (input)="write($event)"
+      ></textarea>
+    } @else {
+      <input
+        [id]="id"
+        [class]="field()"
+        autocomplete="off"
+        [attr.name]="name()"
+        [attr.placeholder]="placeholder()"
+        [type]="type()"
+        [value]="value()"
+        [required]="!optional()"
+        [disabled]="disabled()"
+        [attr.aria-invalid]="error() === undefined ? null : 'true'"
+        [attr.aria-describedby]="about()"
+        (input)="write($event)"
+      />
+    }
     @if (description(); as note) {
       <p [id]="id + '-description'" class="text-xs wrap-anywhere text-muted-foreground">
         {{ note }}
@@ -67,6 +86,8 @@ class TextField {
   readonly type = input("text");
   readonly name = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Several lines, in an area that grows with them up to a height. */
+  readonly multiline = input(false, { transform: booleanAttribute });
   readonly labels = input.required<FieldLabels>();
   /** For the field itself. */
   readonly userClass = input("", { alias: "class" });
@@ -76,6 +97,8 @@ class TextField {
   protected readonly field = computed(() =>
     cn(inputClass, this.size() === "xs" ? "h-7 text-xs" : "h-8 text-sm", this.userClass()),
   );
+
+  protected readonly area = computed(() => cn(textareaClass, this.userClass()));
 
   /** The notes that describe the field, by their ids. */
   protected readonly about = computed(() => {
@@ -87,7 +110,7 @@ class TextField {
   });
 
   protected write(event: Event): void {
-    this.value.set((event.target as HTMLInputElement).value);
+    this.value.set((event.target as HTMLInputElement | HTMLTextAreaElement).value);
   }
 }
 

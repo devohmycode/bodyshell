@@ -2670,7 +2670,7 @@
       "name": "switch-control",
       "type": "registry:ui",
       "title": "Switch control",
-      "description": "A switch for a setting that applies at once: a track and a thumb that slides.",
+      "description": "A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click.",
       "categories": [
         "core"
       ],

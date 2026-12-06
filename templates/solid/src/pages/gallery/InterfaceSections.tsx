@@ -52,7 +52,6 @@ import {
 import { Separator } from "../../components/ui/separator.tsx";
 import { SlidingMarker } from "../../components/ui/sliding-marker.tsx";
 import { Spinner } from "../../components/ui/spinner.tsx";
-import { Textarea } from "../../components/ui/textarea.tsx";
 import { notify, type ToastTone } from "../../components/ui/toast.tsx";
 import { t } from "../../i18n/index.ts";
 import { Row, Section } from "./parts.tsx";
@@ -156,6 +155,7 @@ function Fields() {
   const [notify, setNotify] = createSignal<ReadonlyArray<string>>(["mail"]);
   const [plan, setPlan] = createSignal("team");
   const [language, setLanguage] = createSignal<string>("en");
+  const [notes, setNotes] = createSignal("");
   const tooShort = () => name() !== "" && name().trim().length < 3;
   return (
     <Section title={t().gallery.sections.fields}>
@@ -208,8 +208,25 @@ function Fields() {
         {/* @bodyshell-example-end */}
         {/* @bodyshell-example textarea */}
         <div class="grid gap-1.5 sm:col-span-2">
-          <Label for="sample-notes">{t().gallery.fields.notes}</Label>
-          <Textarea id="sample-notes" placeholder={t().gallery.fields.notesPlaceholder} />
+          <TextField
+            multiline
+            label={t().gallery.fields.notes}
+            optional
+            description={t().gallery.fields.notesHint}
+            error={notes().length > 280 ? t().gallery.fields.notesTooLong : undefined}
+            value={notes()}
+            onChange={setNotes}
+            placeholder={t().gallery.fields.notesPlaceholder}
+            labels={t().ui.field}
+          />
+          <TextField
+            multiline
+            label={t().gallery.fields.archivedNotes}
+            optional
+            value={t().gallery.fields.archivedNotesValue}
+            disabled
+            labels={t().ui.field}
+          />
         </div>
         {/* @bodyshell-example-end */}
         {/* @bodyshell-example form-field */}
@@ -296,6 +313,13 @@ function Signs() {
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example separator */}
       <Separator />
+      <div class="flex h-5 items-center gap-3 text-sm">
+        <span>{t().gallery.signs.draft}</span>
+        <Separator orientation="vertical" />
+        <span>{t().gallery.signs.pending}</span>
+        <Separator orientation="vertical" />
+        <span>{t().gallery.signs.published}</span>
+      </div>
       {/* @bodyshell-example-end */}
       <Row>
         <span class="text-sm text-success">{t().gallery.signs.success}</span>
@@ -390,6 +414,7 @@ function Overlays() {
             <DropdownMenuCheckboxItem checked={hidden()} onChange={setHidden}>
               {t().gallery.overlays.showHidden}
             </DropdownMenuCheckboxItem>
+            <DropdownMenuItem disabled>{t().gallery.overlays.moveItem}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem class="text-destructive focus:text-destructive">
               <Trash2Icon aria-hidden="true" />

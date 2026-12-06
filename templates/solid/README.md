@@ -21,6 +21,14 @@ Windows, the C++ build tools and WebView2).
 
 `npx create-bodyshell verify` runs the checks of this project (`npm run build`, then `npm run check:messages`) and
 the contrast of the colour pairs in `tokens.json`.
+<!-- @bodyshell:if gallery -->
+
+`npm run test:components` opens the Components page in Chromium and tests its 24 base components
+(`tests/components`): the keyboard and the focus, their roles and names, Escape on what floats over the page, the
+disabled states, and an accessibility audit (axe) in the light and the dark theme. The first run downloads
+Playwright's Chromium, about 100 MB; on Linux, `npx playwright install --with-deps --only-shell chromium` adds the
+libraries it needs. `npx create-bodyshell verify` runs these tests too.
+<!-- @bodyshell:end -->
 
 ## Created from a template
 
@@ -92,6 +100,10 @@ The Tauri 2 desktop shell is in `src-tauri/`; the page talks to its window throu
 | class-variance-authority, cn | 0.7.1, 0.5.2 |
 | Atkinson Hyperlegible Next and Mono (Fontsource) | 5.3.0 |
 | @babel/parser (for `check:messages` only) | 8.1.5 |
+<!-- @bodyshell:if gallery -->
+
+The tests of `tests/components` use Playwright (`@playwright/test`) 1.65.2 and axe (`@axe-core/playwright`) 4.14.1.
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 
 The desktop shell uses Tauri 2: the `tauri` crate 2, `@tauri-apps/api` 2.13.0 and `@tauri-apps/cli` 2.13.0.

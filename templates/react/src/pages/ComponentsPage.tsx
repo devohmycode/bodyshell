@@ -42,7 +42,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "../components/ui/dropdown-menu.tsx";
-import { ChoiceField, TextField } from "../components/ui/form-field.tsx";
+import { ChoiceField, TextAreaField, TextField } from "../components/ui/form-field.tsx";
 import { Input } from "../components/ui/input.tsx";
 import { Kbd } from "../components/ui/kbd.tsx";
 import { Label } from "../components/ui/label.tsx";
@@ -52,7 +52,6 @@ import { Separator } from "../components/ui/separator.tsx";
 import { SlidingMarker } from "../components/ui/sliding-marker.tsx";
 import { Spinner } from "../components/ui/spinner.tsx";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../components/ui/tabs.tsx";
-import { Textarea } from "../components/ui/textarea.tsx";
 import { useI18n } from "../i18n/index.ts";
 // @bodyshell:if agents
 import { AgentsGallery } from "./gallery/AgentsGallery.tsx";
@@ -166,6 +165,7 @@ function Fields() {
   const [notify, setNotify] = useState<ReadonlyArray<string>>(["mail"]);
   const [plan, setPlan] = useState("team");
   const [language, setLanguage] = useState("en");
+  const [notes, setNotes] = useState("");
   const tooShort = name !== "" && name.trim().length < 3;
   return (
     <Section title="Fields">
@@ -186,6 +186,7 @@ function Fields() {
           placeholder="https://example.com/repo.git"
           labels={fieldLabels}
         />
+        <TextField label="Project ID" value="prj-2041" disabled readOnly labels={fieldLabels} />
         {/* @bodyshell-example-end */}
         {/* @bodyshell-example label input */}
         <div className="grid gap-1.5">
@@ -208,9 +209,24 @@ function Fields() {
         </div>
         {/* @bodyshell-example-end */}
         {/* @bodyshell-example textarea */}
-        <div className="grid gap-1.5 sm:col-span-2">
-          <Label htmlFor="sample-notes">Notes</Label>
-          <Textarea id="sample-notes" placeholder="A few lines: it grows to about nine, then scrolls" />
+        <div className="grid gap-4 sm:col-span-2">
+          <TextAreaField
+            label="Notes"
+            optional
+            description="Shown to everyone on the project."
+            error={notes.length > 280 ? "Keep the notes under 280 characters." : undefined}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder="A few lines: it grows to about nine, then scrolls"
+            labels={fieldLabels}
+          />
+          <TextAreaField
+            label="Archived notes"
+            optional
+            defaultValue="Moved to the 2026 archive."
+            disabled
+            labels={fieldLabels}
+          />
         </div>
         {/* @bodyshell-example-end */}
         {/* @bodyshell-example form-field */}
@@ -293,6 +309,13 @@ function Signs() {
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example separator */}
       <Separator />
+      <div className="flex h-5 items-center gap-3 text-sm">
+        <span>Draft</span>
+        <Separator orientation="vertical" />
+        <span>Review</span>
+        <Separator orientation="vertical" />
+        <span>Published</span>
+      </div>
       {/* @bodyshell-example-end */}
       <Row>
         <span className="text-sm text-success">Success</span>
@@ -377,6 +400,9 @@ function Overlays() {
             <DropdownMenuCheckboxItem checked={hidden} onCheckedChange={setHidden}>
               Show hidden files
             </DropdownMenuCheckboxItem>
+            <DropdownMenuItem disabled>
+              Move to another team
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive focus:text-destructive">
               <Trash2Icon />

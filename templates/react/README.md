@@ -16,6 +16,14 @@ npm run build      # type-checks, then builds into dist/
 ```
 
 Node 22.12 or newer.
+<!-- @bodyshell:if gallery -->
+
+`npm run test:components` opens the Components page in Chromium and tests its 24 base components
+(`tests/components`): the keyboard and the focus, their roles and names, Escape on what floats over the page, the
+disabled states, and an accessibility audit (axe) in the light and the dark theme. The first run downloads
+Playwright's Chromium, about 100 MB; on Linux, `npx playwright install --with-deps --only-shell chromium` adds the
+libraries it needs. `npx create-bodyshell verify` runs these tests too.
+<!-- @bodyshell:end -->
 
 ## Created from a template
 
@@ -188,10 +196,11 @@ section there.
   that height. Growing needs `field-sizing`, which Chromium has (so Electron); elsewhere the field keeps its
   height and scrolls.
 
-The template has no test runner, so these were checked by hand in Chromium, with the keyboard and the mouse, in
-both themes: the header stays while the rows scroll, a row moved to with the arrows is not hidden under it,
-sorting goes up then down by text and by number, one tab stop leads into the table and back to the row last
-selected, and the text area stops growing at its height and scrolls with the wheel.
+With the gallery, `npm run test:components` checks in Chromium that the header stays while the rows scroll, that
+a header sorts up then down, that a click and the arrows select a row, and that the text area stops growing at its
+height and scrolls. The rest was checked by hand, with the keyboard and the mouse, in both themes: a row moved to
+with the arrows is not hidden under the header, sorting by number, and one tab stop leads into the table and back
+to the row last selected.
 <!-- @bodyshell:end -->
 
 <!-- @bodyshell:if agents -->

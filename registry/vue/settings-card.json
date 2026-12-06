@@ -51,7 +51,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 218,
+        "line": 224,
         "code": "<SettingsCard title=\"Settings card\" :icon=\"LayoutGrid\">\n  <template #actions>\n    <SwitchControl v-model=\"notifications\" label=\"Turn on\" />\n  </template>\n  <div class=\"setting-row\">\n    <span class=\"setting-row__label\">A settings row, as in Settings</span>\n    <MenuSelect v-model=\"density\" :options=\"densityOptions\" label=\"Density\" />\n  </div>\n</SettingsCard>"
       }
     ]

@@ -28,7 +28,7 @@ A checkbox with its label: a box that shows a check once ticked, a dash when mix
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L166), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CheckboxControl
 

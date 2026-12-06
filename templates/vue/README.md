@@ -19,6 +19,14 @@ npm run check:messages   # every text key the code reads exists, and every key i
 ```
 
 `npx create-bodyshell verify` runs both checks, as CI does.
+<!-- @bodyshell:if gallery -->
+
+`npm run test:components` opens the Components page in Chromium and tests its 24 base components
+(`tests/components`): the keyboard and the focus, their roles and names, Escape on what floats over the page, the
+disabled states, and an accessibility audit (axe) in the light and the dark theme. The first run downloads
+Playwright's Chromium, about 100 MB; on Linux, `npx playwright install --with-deps --only-shell chromium` adds the
+libraries it needs. `npx create-bodyshell verify` runs these tests too.
+<!-- @bodyshell:end -->
 
 Node 22.12 or newer.
 
@@ -203,8 +211,9 @@ How to use them:
   flip the value), and `shortcut` shows its keys at the end of the row. The menu does not set the shortcut.
 <!-- @bodyshell:end -->
 
-The template has no test runner: the behaviours above were checked by hand in a browser on 2026-12-05, with the
-mouse and the keyboard, in the light and the dark theme.
+The behaviours above were checked by hand in a browser on 2026-12-05, with the mouse and the keyboard, in the
+light and the dark theme. With the gallery, `npm run test:components` now checks those of the 24 base components
+in Chromium.
 
 A component's style is scoped to its file (`<style scoped>`). Two cases step out of that: what renders in a
 portal (menus, dialogs) has a `<style>` block without `scoped`, and parts that a Reka UI primitive draws deep

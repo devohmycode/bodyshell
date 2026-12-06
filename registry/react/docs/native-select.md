@@ -23,7 +23,7 @@ The system's own select, styled like the fields: a box with a chevron, as wide a
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L197), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L198), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NativeSelect
 

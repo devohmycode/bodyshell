@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 165,
+        "line": 179,
         "code": "<UploadList :items=\"uploadItems\" @cancel=\"uploads.cancel\" @retry=\"uploads.retry\" @remove=\"uploads.remove\" />"
       }
     ]

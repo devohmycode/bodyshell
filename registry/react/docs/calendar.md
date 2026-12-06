@@ -15,7 +15,7 @@ A month of days to pick one from, or a range with two picks. The names, the firs
 <Calendar mode="range" value={period} onValueChange={setPeriod} locale={language} labels={t.ui.calendar} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L663), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L677), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Calendar
 

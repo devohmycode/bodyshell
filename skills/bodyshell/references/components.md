@@ -183,7 +183,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | controls | A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height. |
 | `thinking-loader` | agents | "The model is working", in one line: a spinner and a label under a sweeping light, which walks through phases (Thinking, Searching, …) and settles on a check and the time it took. |
 | `timeline` | media | A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges. |
-| `toast` | controls | The short notices that appear over the page to say something happened: information, success or an error, each with an icon and a close button. They stack, slide in and vanish after a few seconds. |
+| `toast` | controls | The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button. |
 | `todo-list` | agents | An agent's plan as a list of tasks: waiting, under way, done or dropped. A ring in the header fills as tasks are done, and the list folds once they all are. |
 | `toggle-button` | controls | A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off, by a ring as well as a tint. After the ToggleButton of the Bodyshell Vue template, on Base UI. |
 | `tool-approval` | agents | An agent asks before it acts: what it wants to do, with which tool and which values, and three answers: once, always, no. Answered, the card folds to one line that stays in the conversation. |
@@ -226,7 +226,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `switch` | controls | A switch for a setting that applies at once, with its label before it. After the Switch of affectUI (MIT), on Kobalte's Switch: Space turns it, a click on its label too. |
 | `table` | controls | Rows and columns under a header that stays in sight while the rows scroll. A click on a column's header sorts the rows by it, a second click the other way. |
 | `tabs` | controls | Tabs over panels, with a marker that slides to the chosen one: a line under it, or a fill behind it. |
-| `textarea` | controls | A field for several lines of text, which grows with what is written, styled like the one-line field. |
+| `textarea` | controls | A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height. |
 | `toast` | controls | Notifications that go away by themselves after a few seconds: information, success, a warning or an error, with an icon, a title, a text and an action if need be. |
 | `tooltip` | controls | A short hint beside what the pointer or the focus is on. After the Tooltip of affectUI and of beUI (MIT), on Kobalte's Tooltip: it opens on hover and on keyboard focus, and Escape closes it. |
 
@@ -364,7 +364,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `stepper` | controls | The steps of a task in order: numbered markers joined by lines, each with a title and a line of detail, and a check on the steps done. |
 | `style-presets` | generate | Styles for a generation, in chips that each carry a weight and can be reordered by the keyboard or the pointer, added from a menu or removed. |
 | `suggestion-chips` | agents | What to ask next, as a row of chips: a press on one hands its text back to be sent. After the AI components of affectUI and beUI (MIT). |
-| `switch-control` | core | A switch for a setting that applies at once: a track and a thumb that slides. |
+| `switch-control` | core | A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click. |
 | `tabs` | controls | Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the panel of the chosen one below. Drawn as a line under the tab or as a pill behind it. |
 | `tags-input` | controls | A field that turns what is typed into tags: Enter or a comma adds one, leaving the field or pasting does too, and each tag has a button to remove it. |
 | `terminal-block` | agents | A command the agent runs and what it prints: the output keeps its colours, the view follows it while the reader stays at the bottom, and the heading ends on the exit code. |
