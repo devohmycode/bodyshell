@@ -493,7 +493,9 @@ mod tests {
             (Role::Tab, "Appearance"),
             (Role::Tab, "About"),
         ];
-        for (role, name) in order {
+        // (macOS keeps the system's own window buttons, which are not the app's to focus)
+        let systems = |name: &str| cfg!(target_os = "macos") && ["Minimize", "Maximize", "Close"].contains(&name);
+        for (role, name) in order.into_iter().filter(|(_, name)| !systems(*name)) {
             press(&mut harness, Key::Tab);
             assert!(harness.get_by_role_and_label(role, name).is_focused(), "Tab did not reach {name}");
         }
@@ -512,8 +514,13 @@ mod tests {
     fn the_title_bar_moves_and_sizes_the_window() {
         let dir = settings::temp_dir("window");
         let mut harness = launch(&dir);
-        // the window's buttons ask the window (the harness has none, so nothing happens next)
+        // the window's buttons ask the window (the harness has none, so nothing happens next); macOS keeps its own
+        let mac = cfg!(target_os = "macos");
         for (name, command) in [("Minimize", "Minimized(true)"), ("Maximize", "Maximized(true)"), ("Close", "Close")] {
+            if mac {
+                assert!(harness.query_by_role_and_label(Role::Button, name).is_none(), "{name}");
+                continue;
+            }
             harness.get_by_role_and_label(Role::Button, name).click();
             harness.step();
             assert_eq!(asked(&harness), [command], "{name}");
@@ -534,10 +541,15 @@ mod tests {
         harness.step();
         assert_eq!(asked(&harness), ["Maximized(true)"]);
 
-        // near an edge the pointer becomes an arrow, and a press starts resizing
+        // near an edge the pointer becomes an arrow, and a press starts resizing; on macOS the system's frame does it
         let east = pos2(WINDOW.x - 2.0, 600.0);
         harness.hover_at(east);
         harness.run();
+        if mac {
+            assert_ne!(harness.output().platform_output.cursor_icon, CursorIcon::ResizeEast);
+            let _ = std::fs::remove_dir_all(&dir);
+            return;
+        }
         assert_eq!(harness.output().platform_output.cursor_icon, CursorIcon::ResizeEast);
         button(&harness, east, true);
         harness.step();
