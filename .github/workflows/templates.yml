@@ -54,6 +54,9 @@ jobs:
       # The media and generation contracts (docs/media.md), the same tests on the React and Vue copies.
       - name: Media contracts
         run: node ../../scripts/test-media-contracts.mjs
+      # The web templates' tests of their base components share one list of checks.
+      - name: Shared component checks
+        run: node ../../scripts/check-component-tests.mjs
 
   # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches.
   changes:
@@ -182,10 +185,24 @@ jobs:
         run: |
           node ../../packages/create-bodyshell/dist/cli.js new page reports --title Reports --title-fr Rapports --icon ChartBar
           node ../../packages/create-bodyshell/dist/cli.js new component status-note --title "Status note" --title-fr "Note d'état"
-      # The checks the template's manifest lists for these modules: types, build, texts.
+      # With the gallery, verify drives the Components page in Chromium (tests/components): the browser and, on
+      # Linux, the libraries it needs.
+      - name: Browser for the component tests
+        if: matrix.profile == 'full' && contains(fromJSON('["react", "vue", "solid", "angular"]'), matrix.stack)
+        working-directory: out/app
+        run: npx playwright install --with-deps --only-shell chromium
+      # The checks the template's manifest lists for these modules: types, build, texts, component tests.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
+      # What a failed component test saw: its trace, to open with `npx playwright show-trace`.
+      - name: Keep the failed component tests
+        if: failure() && matrix.profile == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-tests-${{ matrix.stack }}-${{ matrix.os || 'ubuntu-latest' }}
+          path: out/app/test-results
+          if-no-files-found: ignore
 
   web-react:
     name: *web-name

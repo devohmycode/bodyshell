@@ -45,7 +45,15 @@ Status: validated on 2026-12-05.
      shared styles (`lib/theme/app_theme.dart` in flutter, `App.xaml` in winui).
 6. **Tested.** The behaviour in the table is covered by a test wherever the stack can drive its interface in a test
    (web, Flutter, Qt Quick, egui, WinUI through UI Automation…). Where it cannot, the README says what was checked by
-   hand.
+   hand. The web templates `vue`, `react`, `solid` and `angular` drive their Components page in Chromium:
+   - their tests are in `tests/components`, in the `gallery` module, and `verify` runs them when a project has it
+     (`npm run test:components`);
+   - the four share one list of checks, `checks.ts`, `base-components.spec.ts` and `warm-up.setup.ts`, the same file
+     in each (`scripts/check-component-tests.mjs` compares them, in CI); `gallery.ts`, each template's own, says
+     where every sample is on its page;
+   - besides the keyboard, the focus, the roles and names, Escape and the disabled states the tables ask for, an
+     accessibility audit (axe) of each part of the page that shows a base component must find nothing, in the light
+     and the dark theme.
 7. **Like the rest of the app.** Every text is a key in English and French, every colour comes from the theme's
    tokens, the contrasts of `tokens.json` hold, and every control has an accessible name.
 8. **Where the code lives.** A component the template writes itself follows the template's own layout:
@@ -164,6 +172,24 @@ tooltip already answered the keyboard, and gpui already had gpui-component's `Ro
 One limit remains, and it comes from a toolkit: Slint 1.19 has no "mixed" state for assistive technology, so a
 mixed `checkbox` says "Mixed" as its value. The slint template's README says so.
 
+On 2026-12-06, the first automatic tests of the four web templates found gaps that the hand checks had missed. All
+are closed:
+- **Every one.** No gallery showed a text area with a hint, an error or a disabled state, and react's and vue's
+  showed no disabled text field. A text area now takes the same label, hint and error as a text field
+  (`TextAreaField` in react, `multiline` in solid and angular; vue's `text-area` had them).
+- **react, solid and angular.** The `destructive` button's text read at 4:1 on its pale ground in the light theme:
+  it now leans toward the page's text there. Their gallery gained a vertical separator and a disabled menu item.
+- **react.** Separators had no thickness: their classes waited for `data-horizontal` and `data-vertical`, and Base UI
+  writes `data-orientation`. Toasts gained the warning look and an action (`notify(…, action)`).
+- **vue.** `menu-select` (`select`) did not answer the keyboard at all: Enter, Space and the arrows now open it on
+  the current choice, the arrows, Home, End and the first letters move, Escape closes it without a change and Tab
+  leaves it. Its name now holds the value it shows. An empty `list` is a paragraph, no longer a list box without
+  options. `switch-control` has a disabled state.
+- **solid.** Kobalte named the dialogs' close buttons "Dismiss", in English, whatever their text: they now take
+  their own words. The slider's thumb held a second, hidden slider (axe: nested controls). A vertical separator had
+  no height, a text area no maximum height, and a tooltip stayed open on Escape when the focus came from another
+  one. The gallery's list stopped telling which item was opened after the first.
+
 **Contrast.** Every colour pair in the fifteen templates' `tokens` contracts reaches 4.5:1 (`tokens --check`,
 2026-12-05).
 
@@ -177,4 +203,7 @@ mixed `checkbox` says "Mixed" as its value. The slint template's README says so.
 - **Automatic tests.**
   - The native templates drive their interface in tests, gpui and avalonia included (Avalonia's headless
     platform).
-  - vue, react, solid and angular have no test runner, so their components were checked by hand in a browser.
+  - vue, react, solid and angular drive their Components page in Chromium only (Playwright): not in Firefox nor
+    Safari, nor in their desktop shells (Electron, Tauri). A native `<select>` (react, solid, angular) is checked for
+    its name and its first letters only: its list is the browser's own.
+  - svelte has no test runner: its components were checked by hand in a browser.

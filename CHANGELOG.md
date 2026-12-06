@@ -84,3 +84,17 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `registry/<stack>/`), and all of them when it changes the tool, the workflow, `scripts/` or `docs/*.md`; the tool's
   own job runs every time. A push to main and a run started by hand build everything. The `templates passed` job
   fails when any job failed, so it and `create-bodyshell` are the checks to require.
+- **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
+  Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the
+  disabled states, and an axe audit of the page in the light and the dark theme. The tests are in
+  `tests/components`, in the `gallery` module; `verify` runs them (`npm run test:components`), and so does CI on the
+  `full` profiles. The four templates share one list of checks, which `scripts/check-component-tests.mjs` compares.
+  What the tests found is fixed:
+  - the `destructive` button's text read at 4:1 in the light theme (react, solid, angular);
+  - react's separators had no thickness, and its toasts no warning look and no action;
+  - vue's `menu-select` did not answer the keyboard and its name hid its value; an empty `list` was an empty list
+    box; `switch-control` had no disabled state;
+  - solid's dialogs named their close buttons "Dismiss" in English, its slider held a hidden second slider, its
+    vertical separator and text area did not keep their size, and a tooltip could stay open on Escape;
+  - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
+    states, the vertical separator and the disabled menu item the base components promise.
