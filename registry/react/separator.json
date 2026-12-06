@@ -39,7 +39,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 289,
+        "line": 295,
         "code": "<Separator />"
       }
     ]
