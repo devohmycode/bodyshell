@@ -17,7 +17,7 @@
     ],
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. It needs Python 3.12 or newer to run.",
-      "Its CI job is written but has not run yet; components come with modules, not one by one."
+      "Components come with modules, not one by one."
     ]
   },
   "requirements": [

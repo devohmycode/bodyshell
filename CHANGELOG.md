@@ -59,6 +59,11 @@ Twenty-three templates, each a working app in English and French.
   (a file browser page).
 - **Colours.** Every template's colours are described in `tokens.json`, and their contrasts reach 4.5:1.
 
+#### Maturity
+
+The Templates workflow builds and tests every profile of every template. All are `stable` except `flutter` and `winui`,
+which have no colour contract (`tokens.json`), and `textual`.
+
 #### Registries, skill and CI
 
 - **Registries.** The React, Vue and Svelte components install one by one in any shadcn, shadcn-vue or shadcn-svelte

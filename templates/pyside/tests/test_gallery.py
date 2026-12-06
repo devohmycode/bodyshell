@@ -478,6 +478,8 @@ def test_a_table_sorts_by_a_column_from_its_header(gallery: Running) -> None:
     focus(find(table, "gallery-table-header-0"))
     press(gallery.window, Qt.Key.Key_Return)
     wait_until(lambda: first_names(gallery) == ["archive.zip", "budget.ods", "cover.png"], "Enter sorts by name")
+    # the rows made the header's cells again: the column's header has the focus back
+    wait_until(lambda: find(table, "gallery-table-header-0").property("activeFocus"), "the header to keep the focus")
     press(gallery.window, Qt.Key.Key_Space)
     wait_until(lambda: first_names(gallery, 1) == ["todo.txt"], "Space sorts the other way")
 

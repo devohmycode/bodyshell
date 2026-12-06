@@ -9,13 +9,13 @@
     "languages": ["Rust"],
     "rendering": ["native"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "Rust and egui's immediate mode: the interface is plain code, drawn again at each frame, with no state to keep in step.",
       "The whole app is driven in cargo test without a window (egui_kittest): mouse, keyboard and the names assistive technology reads."
     ],
     "cons": [
-      "Not built in CI yet, and built and run on Windows 11 only: Linux and macOS are untried.",
+      "Built and tested in CI on Windows only: Linux and macOS are untried.",
       "A solid window, with no material (Mica, Acrylic) and no veil; egui's own fonts rather than the system's."
     ]
   },
