@@ -393,3 +393,4 @@ its own: the terminal's is shown.
 The template is under the MIT licence (`LICENSE`). The packages it runs with keep their licence: Ink, React, Yoga and
 almost all of Ink's dependencies (MIT), signal-exit (ISC), smol-toml (BSD-3-Clause, whose text must travel with the
 app). The details are in `THIRD_PARTY_NOTICES.md`, to ship with what you distribute.
+
