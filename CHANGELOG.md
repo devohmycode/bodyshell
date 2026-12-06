@@ -71,3 +71,5 @@ which have no colour contract (`tokens.json`), and `textual`.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template.
+- **Release.** A second workflow publishes `create-bodyshell` to npm, with provenance, when the repository is tagged
+  `create-bodyshell-v<version>`.

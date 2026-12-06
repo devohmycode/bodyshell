@@ -62,6 +62,10 @@
     "ui"
   ],
   "license": "MIT",
+  "homepage": "https://github.com/devohmycode/bodyshell/tree/main/packages/create-bodyshell#readme",
+  "bugs": {
+    "url": "https://github.com/devohmycode/bodyshell/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/devohmycode/bodyshell.git",

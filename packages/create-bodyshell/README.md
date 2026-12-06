@@ -62,8 +62,8 @@ template meets. The needs are where the app runs (`web`, `desktop`, `terminal`, 
 (`components`, `shadcn`), the language (`typescript`, `csharp`, `rust`, `go`, `python`) and `stable`, each with a few
 other words for it (`tui`, `c#`, `chat`…).
 
-What a need means is data, not code: [`needs.json`](needs.json) tests each one against the templates' facets, modules
-or components ([`schema/needs.schema.json`](schema/needs.schema.json)), and `npm test` holds a table of needs and
+What a need means is data, not code: [`needs.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/needs.json) tests each one against the templates' facets, modules
+or components ([`schema/needs.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/needs.schema.json)), and `npm test` holds a table of needs and
 the templates expected first.
 
 ## Options
@@ -144,7 +144,7 @@ confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates ke
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
-[the registry](../../registry/README.md).
+[the registry](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md).
 
 ## Making a page or a component
 
@@ -230,17 +230,17 @@ no question: a missing option is an error, as with `--yes`. Each answer has its 
 
 | Command | Answer |
 | --- | --- |
-| `recommend --needs <needs>` | [`recommend.schema.json`](schema/recommend.schema.json): the templates ranked, what each meets and misses, the reason, the command; the needs no template meets; the vocabulary |
-| `list` | [`list.schema.json`](schema/list.schema.json): the templates, their facets, profiles with every module each keeps, modules, requirements, registry and releases |
-| `list --stack <stack> --components` | [`components.schema.json`](schema/components.schema.json) |
-| `<folder> --stack <stack> …` | [`create.schema.json`](schema/create.schema.json): the folder, the modules, the app's names, git, the commands to run next, the checks |
-| `add <name…>` | [`add.schema.json`](schema/add.schema.json): the modules and components added, those already there, the files changed |
-| `show <component>` | [`show.schema.json`](schema/show.schema.json) |
-| `verify` | [`verify.schema.json`](schema/verify.schema.json): every check, with the end of a failed one's output |
-| `new page\|component <name>` | [`new.schema.json`](schema/new.schema.json) |
+| `recommend --needs <needs>` | [`recommend.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/recommend.schema.json): the templates ranked, what each meets and misses, the reason, the command; the needs no template meets; the vocabulary |
+| `list` | [`list.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/list.schema.json): the templates, their facets, profiles with every module each keeps, modules, requirements, registry and releases |
+| `list --stack <stack> --components` | [`components.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/components.schema.json) |
+| `<folder> --stack <stack> …` | [`create.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/create.schema.json): the folder, the modules, the app's names, git, the commands to run next, the checks |
+| `add <name…>` | [`add.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/add.schema.json): the modules and components added, those already there, the files changed |
+| `show <component>` | [`show.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/show.schema.json) |
+| `verify` | [`verify.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/verify.schema.json): every check, with the end of a failed one's output |
+| `new page\|component <name>` | [`new.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/new.schema.json) |
 
 A success has `"ok": true`. A failure exits with code 1 and prints `{ "ok": false, "error": { "code", "message",
-"hint", "details" } }` ([`error.schema.json`](schema/error.schema.json)); `details`, when there is one, holds what to
+"hint", "details" } }` ([`error.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/error.schema.json)); `details`, when there is one, holds what to
 act on, such as the names that exist next to an unknown one. Without `--json`, the message, its code and the hint go to
 standard error. The codes are stable (this table is written from `src/errors.ts` by `create-bodyshell docs`):
 
@@ -279,14 +279,14 @@ for its API. The commands for template authors (`check`, `registry`, `tokens`) w
 Each template has an `bodyshell.template.json` next to its sources: modules (the files, npm packages, scripts,
 package fields, JSON keys and JSON array items each one owns), profiles, identity tokens, requirements, next steps and
 the commands that check a project once installed (`verify`, conditional by module like `next`). Its format is
-described by [`schema/bodyshell.template.schema.json`](schema/bodyshell.template.schema.json).
+described by [`schema/bodyshell.template.schema.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/schema/bodyshell.template.schema.json).
 
 ```bash
 npx create-bodyshell check --source <repository>                 # every profile of every template
 npx create-bodyshell check --source <repository> --stack vue --out out/   # keep the generated projects
 ```
 
-`check` holds each template to the checklist of [`docs/template-checklist.md`](../../docs/template-checklist.md), as
+`check` holds each template to the checklist of [`docs/template-checklist.md`](https://github.com/devohmycode/bodyshell/blob/main/docs/template-checklist.md), as
 far as files can tell, and names each item it finds missing by its number: `✗ E2 …` fails, `! J1 …` is a note. It
 generates every profile and reports a file rule, JSON key or array item, npm package, script or package field that
 matches nothing, a marker that names an unknown module, and a marker left in a generated project; it wants the
@@ -298,11 +298,11 @@ without a description or with one cut short). Adding a stack is done when `check
 checked by hand hold.
 
 A windowed template (one whose `facets.rendering` is not only `terminal`) offers the 24 base components of
-[`docs/gui-components.md`](../../docs/gui-components.md) under the same names. `check` wants each one declared, by its
+[`docs/gui-components.md`](https://github.com/devohmycode/bodyshell/blob/main/docs/gui-components.md) under the same names. `check` wants each one declared, by its
 name or by an alias in `components.items.<name>.aliases` (`"checkbox-control": { "aliases": ["checkbox"] }`), and
 shown in the files of `components.examples` between `@bodyshell-example <name>` and `@bodyshell-example-end`, under
 the component's name. Item L8 fails the check (`✗ L8 …`) and names the ones a template lacks, then the declared ones
-without an example. The names are data, not code: [`base-components.json`](base-components.json), whose `missing`
+without an example. The names are data, not code: [`base-components.json`](https://github.com/devohmycode/bodyshell/blob/main/packages/create-bodyshell/base-components.json), whose `missing`
 says what a gap is: `error` (`✗`) now that every windowed template has them; `note` (`!`) would let a template that
 catches up pass.
 

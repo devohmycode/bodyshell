@@ -1,0 +1,57 @@
+# Publishes create-bodyshell to npm when the repository is tagged `create-bodyshell-v<version>`, the version of
+# packages/create-bodyshell/package.json. Run by hand, it builds, tests and packs without publishing.
+#
+# npm accepts the publish from either:
+# - a trusted publisher set for this workflow on npmjs.com (no secret; the package's settings, once it exists);
+# - an automation token stored as the repository secret NPM_TOKEN.
+# Both give the package a provenance statement that links it to this workflow run.
+name: Release
+
+on:
+  push:
+    tags: ['create-bodyshell-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    name: create-bodyshell to npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/create-bodyshell
+    steps:
+      - uses: actions/checkout@v4
+      # Node 24 ships npm 11, which publishes through a trusted publisher.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: The tag names the package's version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "create-bodyshell-v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match package.json ($version)."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - name: Every template still generates
+        run: node dist/cli.js check --source ../..
+      - name: Pack
+        run: npm pack --dry-run
+      - name: Publish
+        if: github.ref_type == 'tag'
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

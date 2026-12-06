@@ -18,6 +18,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `agent-scenarios.mjs`. |
 | `.github/workflows/templates.yml` | CI: the tool's tests, then each template generated and verified per profile. |
+| `.github/workflows/release.yml` | Publishes the tool to npm on a `create-bodyshell-v<version>` tag. |
 
 ## Commands
 
@@ -116,4 +117,5 @@ Several agents or sessions often work in this repository at once.
   default.
 - **Dependencies.** Pin today's stable versions. Ask before adding a new library dependency to a template.
 - **Releases.** A template is released by tagging the repository `<stack>-v<version>`. Until then, the tool takes
-  the default branch.
+  the default branch. The tool itself is published to npm by tagging `create-bodyshell-v<version>`, the version
+  of its `package.json` (`.github/workflows/release.yml`). Only the maintainer tags.
