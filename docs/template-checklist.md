@@ -368,7 +368,8 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
    `bodyshell.ico`. Its README offers Soft and Material You palettes, no Mica, Acrylic, blur or veil (A5).
 8. **`winui`: no colour contract.** No `tokens` in the manifest, no `tokens.json` (`check` note L3, `facets.cons`
    says so), so `verify` checks no contrast; `experimental`. Windows only, and not packaged: the job's `dotnet build`
-   makes the `.exe`.
+   makes the `.exe`. Fixed on 2026-12-06: `src/Bodyshell/App.xaml` writes out, under WinUI's names and with its
+   values, the Fluent colours the texts use, which the `axaml` format reads; the template is `stable`.
 9. **Registries out of date, in progress at the time of writing.** `registry --check`: react and vue
    `media-shortcuts`, `transport-bar` and `registry.json` out of date (vue also `docs/transport-bar.md`), components
    another session was adding.
@@ -404,7 +405,9 @@ The eight added on 2026-12-05:
     warnings` (as for vue, svelte and solid, gap 3).
 19. **`flutter`: no colour contract either (L3).** No `tokens` (`check` note L3): Material computes the colours from
     the accent while the app runs. `test/theme_test.dart:31` checks the contrast instead (4.5:1, every swatch, light
-    and dark), and `cons` says so.
+    and dark), and `cons` says so. Fixed on 2026-12-06: `lib/theme/app_theme.dart` writes out the scheme of the
+    default accent (`AppColors`), which the new `dart` format reads; other accents are still computed, and tested;
+    the template is `stable`.
 20. **Licence texts.** flutter: Flutter, Dart and `intl` go into the app under BSD-3-Clause, and
     `THIRD_PARTY_NOTICES.md:10-12` keeps only their copyright lines (tview and bubbletea keep the BSD text).
     terminalgui: the notices name Markdig and Oniguruma (BSD-2-Clause, `THIRD_PARTY_NOTICES.md:21, 26`) but carry
@@ -509,7 +512,9 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - "Not built in CI yet" in the `cons` of flutter, pyside, egui, terminalgui and opentui: fixed on 2026-12-05, when the
   first run of the Templates workflow built every profile of every template.
 - A generated `tokens.json` keeps `dev.bodyshell` and the template's theme paths: the tool writes it for every template,
-  and `verify` finds the renamed theme file by the last two parts of its path (`src/tokens.ts:363-379`).
+  and `verify` finds the renamed theme file by the last two parts of its path (`src/tokens.ts:395-411`). winui's
+  theme file sits right in the renamed folder (`src/Bodyshell/App.xaml`), so its `tokens.json` and `docs/` are in
+  `identity.include` and name the project's folder.
 - `CLAUDE.project.md` outside `identity.include` in the eight: it holds only `@AGENTS.md`.
 - The licence section in prose in pyside, terminalgui, opentui, tview and ftxui: the tables are in the notices, as in
   ink and ratatui.
@@ -521,17 +526,17 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - `react`: About a section; one reset; type-only text check; Electron only type-checked; registry stale; 3 low pairs.
 - `solid`: Vite warnings pass; 3 low pairs. `dioxus`: 4 low pairs. `slint`: six common token names.
 - `avalonia`: system title bar (by design); icon not renamed; no material or veil; warnings pass.
-- `winui`: experimental: no tokens, Windows only, not packaged; warnings pass.
+- `winui`: stable since 2026-12-06, when its colours got a contract; Windows only, not packaged; warnings pass.
 - `gpui`, `gpui-ce`: warnings pass; six common token names. `zgx`: no reset; `cargo check` only; warnings pass.
 - `ink`: no mouse (library). `ratatui`: README on Windows Terminal colours out of date.
 - `textual`: experimental, with outdated `cons` and README on colour depth; terminal restore not read.
 - `bubbletea`: mouse on the pane and scrolling only; asks the terminal for its background.
-- The eight added on 2026-12-05: built in CI since that day and stable, except flutter (no `tokens`); on macOS too
-  since 2026-12-06, except flutter (gap 17).
+- The eight added on 2026-12-05: built in CI since that day and stable, flutter since 2026-12-06 (`tokens`); on
+  macOS too since 2026-12-06, except flutter (gap 17).
 - `angular`: `cons` says no job names it; `ng build` and `cargo check` warnings pass; waiting buttons rely on their
   handlers for the keyboard; 3 low pairs.
-- `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; no tokens
-  (contrast tested); CI on Windows only; no BSD-3 text.
+- `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; tokens of
+  the default accent (other accents tested); CI on Windows only; no BSD-3 text.
 - `pyside`: system title bar (by design); no material (said); text-field menu English in French; the renaming search
   line fits one-word names only.
 - `egui`: CI on Windows and macOS; no material (said); no `{id}`.

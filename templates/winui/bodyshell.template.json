@@ -9,14 +9,14 @@
     "languages": ["C#", "XAML"],
     "rendering": ["native"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "Windows' own controls and Fluent design, in a Mica, Mica Alt or Acrylic window.",
       "An unpackaged .NET 10 app: no MSIX to sign or install."
     ],
     "cons": [
       "Windows only.",
-      "No contract of its colours yet (tokens.json), so verify checks no contrast."
+      "Its colours are WinUI's own, written out in App.xaml: WinUI's controls keep copies of their own, so a colour changed there does not reach all of them."
     ]
   },
   "requirements": [
@@ -99,7 +99,9 @@
       "src/**",
       "Bodyshell.slnx",
       "README.md",
-      "AGENTS.project.md"
+      "AGENTS.project.md",
+      "docs/**",
+      "tokens.json"
     ],
     "renames": [
       {
@@ -295,5 +297,68 @@
   "verify": [
     "dotnet build",
     "node scripts/check-messages.mjs"
-  ]
+  ],
+  "tokens": {
+    "format": "axaml",
+    "file": "src/Bodyshell/App.xaml",
+    "light": "Light",
+    "dark": "Default",
+    "over": {
+      "light": "SolidBackgroundFillColorBaseBrush",
+      "dark": "SolidBackgroundFillColorBaseBrush"
+    },
+    "common": {
+      "background": "SolidBackgroundFillColorBaseBrush",
+      "surface": "CardBackgroundFillColorDefaultBrush",
+      "text": "TextFillColorPrimaryBrush",
+      "text-muted": "TextFillColorSecondaryBrush",
+      "accent": "AccentFillColorDefaultBrush",
+      "success": "SystemFillColorSuccessBrush",
+      "warning": "SystemFillColorCautionBrush",
+      "danger": "SystemFillColorCriticalBrush",
+      "border": "CardStrokeColorDefaultBrush"
+    },
+    "roles": {
+      "SystemFillColorCritical": "The critical colour, which errors and the danger button take",
+      "TextOnAccentFillColorPrimary": "Text on the accent and on the danger button",
+      "TextOnAccentFillColorSecondary": "Text on a pressed danger button",
+      "SolidBackgroundFillColorBaseBrush": "The window: what Mica and Acrylic are close to, and the Plain choice shows",
+      "SolidBackgroundFillColorTertiaryBrush": "Under a toast",
+      "CardBackgroundFillColorDefaultBrush": "Cards",
+      "CardBackgroundFillColorSecondaryBrush": "The header of a table",
+      "CardStrokeColorDefaultBrush": "Outlines of cards",
+      "TextFillColorPrimaryBrush": "Text",
+      "TextFillColorSecondaryBrush": "Secondary text, hints",
+      "AccentFillColorDefaultBrush": "The accent: main buttons, selection (Windows' own, or the one the Appearance page picks)",
+      "AccentTextFillColorPrimaryBrush": "Links, accent icons",
+      "TextOnAccentFillColorPrimaryBrush": "Text on the accent",
+      "SystemFillColorCriticalBrush": "Errors",
+      "SystemFillColorSuccessBrush": "Done, valid",
+      "SystemFillColorCautionBrush": "Needs a look",
+      "DangerButtonBackground": "The button of an action that cannot be undone",
+      "DangerButtonBackgroundPointerOver": "That button under the pointer",
+      "DangerButtonBackgroundPressed": "That button pressed",
+      "DangerButtonForeground": "Its text",
+      "DangerButtonForegroundPointerOver": "Its text under the pointer",
+      "DangerButtonForegroundPressed": "Its text pressed",
+      "SystemAccentColorDark2": "A shade of the accent: Windows 11's default blue, replaced at startup",
+      "SystemAccentColorDark1": "A shade of the accent: Windows 11's default blue, replaced at startup",
+      "SystemAccentColorLight2": "A shade of the accent: Windows 11's default blue, replaced at startup",
+      "SystemAccentColorLight3": "A shade of the accent: Windows 11's default blue, replaced at startup"
+    },
+    "pairs": [
+      ["TextFillColorPrimaryBrush", "SolidBackgroundFillColorBaseBrush"],
+      ["TextFillColorPrimaryBrush", "CardBackgroundFillColorDefaultBrush"],
+      ["TextFillColorPrimaryBrush", "CardBackgroundFillColorSecondaryBrush"],
+      ["TextFillColorPrimaryBrush", "SolidBackgroundFillColorTertiaryBrush"],
+      ["TextFillColorSecondaryBrush", "SolidBackgroundFillColorBaseBrush"],
+      ["TextFillColorSecondaryBrush", "CardBackgroundFillColorDefaultBrush"],
+      ["AccentTextFillColorPrimaryBrush", "CardBackgroundFillColorDefaultBrush"],
+      ["TextOnAccentFillColorPrimaryBrush", "AccentFillColorDefaultBrush"],
+      ["DangerButtonForeground", "DangerButtonBackground"],
+      ["SystemFillColorCriticalBrush", "CardBackgroundFillColorDefaultBrush"],
+      ["SystemFillColorSuccessBrush", "CardBackgroundFillColorDefaultBrush"],
+      ["SystemFillColorCautionBrush", "CardBackgroundFillColorDefaultBrush"]
+    ]
+  }
 }

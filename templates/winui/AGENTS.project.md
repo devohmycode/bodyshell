@@ -23,7 +23,8 @@ needed; Visual Studio is not.
 - Every text, in English and French: `src/Bodyshell/Strings/en-US/Resources.resw` (the reference) and
   `src/Bodyshell/Strings/fr-FR/Resources.resw`, read by `src/Bodyshell/Services/Localizer.cs`.
 - Theme, accent colour and window material: `src/Bodyshell/Services/ThemeService.cs`; the controls keep WinUI's own
-  theme. Shared styles: `src/Bodyshell/App.xaml`.
+  theme. Shared styles, and the WinUI colours the texts use, written out: `src/Bodyshell/App.xaml`. `docs/tokens.md`
+  lists those colours with the pairs that must stay readable; `tokens.json` holds the same for tools.
 - Settings: `src/Bodyshell/Settings/` (`settings.json` in `%APPDATA%\Bodyshell`, or `BODYSHELL_DATA_DIR`).
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows the 24 base components in the theme: `src/Bodyshell/Views/Pages/ComponentsPage.xaml`;
@@ -38,7 +39,7 @@ needed; Visual Studio is not.
 2. A page reads its texts again when the language changes: derive it from `LocalizedPage` and override
    `UpdateTexts()` with `Bindings.Update()`.
 3. Colours come from WinUI's theme resources (`{ThemeResource …Brush}`), so that they follow the theme and the
-   accent; never a written colour.
+   accent; never a written colour outside `App.xaml`.
 4. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 5. Run `npx create-bodyshell verify` before saying a change is done.
 

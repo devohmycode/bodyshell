@@ -116,8 +116,8 @@
       "required": ["format"],
       "additionalProperties": false,
       "properties": {
-        "format": { "enum": ["css", "axaml", "json", "rust"], "description": "CSS custom properties, XAML resources, JSON with comments (one file per mode), or Rust functions that build a palette." },
-        "file": { "type": "string", "description": "The theme file (css, axaml, rust)." },
+        "format": { "enum": ["css", "axaml", "json", "rust", "dart"], "description": "CSS custom properties, XAML resources (Avalonia or WinUI), JSON with comments (one file per mode), Rust functions that build a palette, or Dart constants of Color(0xAARRGGBB) arguments." },
+        "file": { "type": "string", "description": "The theme file (css, axaml, rust, dart)." },
         "files": {
           "type": "object",
           "required": ["light", "dark"],
@@ -126,8 +126,8 @@
           "description": "One file per mode (json)."
         },
         "root": { "type": "string", "description": "json: the group that holds the tokens; names and {references} are relative to it." },
-        "light": { "type": "string", "description": "css: the light rule (\":root\"); axaml: the light theme dictionary's key (\"Light\"); rust: the light palette function (\"light\")." },
-        "dark": { "type": "string", "description": "css: the dark rule (\".dark\"); axaml: \"Dark\"; rust: \"dark\"." },
+        "light": { "type": "string", "description": "css: the light rule (\":root\"); axaml: the light theme dictionary's key (\"Light\"); rust: the light palette function (\"light\"); dart: the light constants' name (\"light\")." },
+        "dark": { "type": "string", "description": "css: the dark rule (\".dark\"); axaml: \"Dark\" (WinUI: \"Default\"); rust and dart: \"dark\"." },
         "roles": { "type": "object", "additionalProperties": { "type": "string" }, "description": "What a token is for, by name." },
         "common": {
           "type": "object",

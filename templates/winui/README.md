@@ -84,6 +84,18 @@ three. `App.xaml` adds the styles the pages share: `PageColumnStyle`, `CardStyle
 `DangerButtonStyle` (a button that destroys, in WinUI's critical colour), `HorizontalSeparatorStyle` and
 `VerticalSeparatorStyle`.
 
+### Colours
+
+`App.xaml` also writes out, in its theme dictionaries ("Light", and "Default" for dark), the WinUI colours that the
+app's texts are drawn in and stand on: the window, cards, text, the accent, the critical, success and caution colours.
+They keep WinUI's names and values, so the app looks the same, and `docs/tokens.md` lists them with the pairs of a
+text and its background that must stay readable; `tokens.json` holds the same for tools, and
+`npx create-bodyshell verify` checks those pairs. The accent there is Windows 11's default blue: `ThemeService` writes
+the accent in use over it before the window opens.
+
+A colour changed in `App.xaml` reaches what reads its name (`{ThemeResource TextFillColorPrimaryBrush}` in a page,
+some controls); WinUI's controls keep copies of their own (`ButtonForeground`…), which you override by their own names.
+
 ## Components
 
 The app offers the 24 base components of a windowed app, under the names every bodyshell template gives them

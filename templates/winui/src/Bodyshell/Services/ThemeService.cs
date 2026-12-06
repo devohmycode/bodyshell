@@ -117,16 +117,19 @@ public static class ThemeService
             shade => chosen ? Shade(accent, shade.Lightness) : system.GetColorValue(SystemShades[shade.Key]));
         foreach (var (key, _) in AccentShades) resources[key] = shades[key];
 
-        // WinUI's own dictionaries: "Default" holds the dark theme.
+        // The app's theme dictionaries (App.xaml) and WinUI's own: "Default" holds the dark theme.
         var controls = resources.MergedDictionaries.OfType<XamlControlsResources>().FirstOrDefault();
-        if (controls is null) return;
-        foreach (var (theme, dark) in new[] { ("Light", false), ("Default", true) })
+        ResourceDictionary[] owners = controls is null ? [resources] : [resources, controls];
+        foreach (var owner in owners)
         {
-            if (!controls.ThemeDictionaries.TryGetValue(theme, out var found) || found is not ResourceDictionary dictionary) continue;
-            foreach (var (key, light, darkShade) in AccentBrushes)
+            foreach (var (theme, dark) in new[] { ("Light", false), ("Default", true) })
             {
-                if (dictionary.TryGetValue(key, out var brush) && brush is SolidColorBrush solid)
-                    solid.Color = shades[dark ? darkShade : light];
+                if (!owner.ThemeDictionaries.TryGetValue(theme, out var found) || found is not ResourceDictionary dictionary) continue;
+                foreach (var (key, light, darkShade) in AccentBrushes)
+                {
+                    if (dictionary.TryGetValue(key, out var brush) && brush is SolidColorBrush solid)
+                        solid.Color = shades[dark ? darkShade : light];
+                }
             }
         }
     }

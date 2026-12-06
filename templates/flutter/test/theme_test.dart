@@ -1,6 +1,7 @@
-// The colours: Material draws them from the accent while the app runs, so no file lists them. This test builds
-// the theme of every accent the Appearance page offers, in light and in dark, and checks that each text stays
-// readable on what it stands on (4.5:1, the WCAG AA contrast).
+// The colours: the default accent has the written scheme of AppColors (docs/tokens.md lists its pairs), and Material
+// draws any other one from the accent while the app runs. This test builds the theme of every accent the Appearance
+// page offers, in light and in dark, and checks that each text stays readable on what it stands on (4.5:1, the WCAG
+// AA contrast).
 
 import 'dart:math' as math;
 
@@ -66,6 +67,18 @@ void main() {
 
   test('the first swatch is the accent of a first launch', () {
     expect(colorToHex(accentSwatches.first.color), colorToHex(AppSettings.defaultAccent));
+  });
+
+  test('the default accent takes the written scheme, any other one the scheme Material draws', () {
+    for (final brightness in Brightness.values) {
+      final written = brightness == Brightness.dark ? AppColors.dark : AppColors.light;
+      expect(buildTheme(seed: AppSettings.defaultAccent, brightness: brightness).colorScheme, written);
+      final teal = accentSwatches[2].color;
+      expect(
+        buildTheme(seed: teal, brightness: brightness).colorScheme,
+        ColorScheme.fromSeed(seedColor: teal, brightness: brightness, dynamicSchemeVariant: schemeVariant),
+      );
+    }
   });
 
   test('the theme is Material 3, in the brightness asked for, with the status colours', () {

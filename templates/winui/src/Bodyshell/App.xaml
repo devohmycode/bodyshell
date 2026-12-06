@@ -9,9 +9,29 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- The colours of DangerButtonStyle, from WinUI's critical colour: one set per theme. -->
+            <!-- The colours of the app, one set per theme ("Default" is the dark one). Those that texts stand on or are
+                 drawn in are WinUI's own Fluent colours, written out under WinUI's names so that docs/tokens.md lists
+                 them and the contrast of each text is checked: they replace WinUI's brushes of the same name. WinUI's
+                 controls keep copies of their own (ButtonForeground…), so a colour changed here changes what reads
+                 this name. DangerButtonStyle's colours come from the critical colour. -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Default">
+                    <Color x:Key="SystemFillColorCritical">#FF99A4</Color>
+                    <Color x:Key="TextOnAccentFillColorPrimary">#000000</Color>
+                    <Color x:Key="TextOnAccentFillColorSecondary">#80000000</Color>
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="#282828" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#0DFFFFFF" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#08FFFFFF" />
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#19000000" />
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C5FFFFFF" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{ThemeResource SystemAccentColorLight2}" />
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{ThemeResource SystemAccentColorLight3}" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#6CCB5F" />
+                    <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#FCE100" />
                     <SolidColorBrush x:Key="DangerButtonBackground" Color="{ThemeResource SystemFillColorCritical}" />
                     <SolidColorBrush x:Key="DangerButtonBackgroundPointerOver" Opacity="0.9" Color="{ThemeResource SystemFillColorCritical}" />
                     <SolidColorBrush x:Key="DangerButtonBackgroundPressed" Opacity="0.8" Color="{ThemeResource SystemFillColorCritical}" />
@@ -20,6 +40,22 @@
                     <SolidColorBrush x:Key="DangerButtonForegroundPressed" Color="{ThemeResource TextOnAccentFillColorSecondary}" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
+                    <Color x:Key="SystemFillColorCritical">#C42B1C</Color>
+                    <Color x:Key="TextOnAccentFillColorPrimary">#FFFFFF</Color>
+                    <Color x:Key="TextOnAccentFillColorSecondary">#B3FFFFFF</Color>
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="#F9F9F9" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#B3FFFFFF" />
+                    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#80F6F6F6" />
+                    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#0F000000" />
+                    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#E4000000" />
+                    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#9E000000" />
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{ThemeResource SystemAccentColorDark1}" />
+                    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{ThemeResource SystemAccentColorDark2}" />
+                    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    <SolidColorBrush x:Key="SystemFillColorCriticalBrush" Color="{ThemeResource SystemFillColorCritical}" />
+                    <SolidColorBrush x:Key="SystemFillColorSuccessBrush" Color="#0F7B0F" />
+                    <SolidColorBrush x:Key="SystemFillColorCautionBrush" Color="#9D5D00" />
                     <SolidColorBrush x:Key="DangerButtonBackground" Color="{ThemeResource SystemFillColorCritical}" />
                     <SolidColorBrush x:Key="DangerButtonBackgroundPointerOver" Opacity="0.9" Color="{ThemeResource SystemFillColorCritical}" />
                     <SolidColorBrush x:Key="DangerButtonBackgroundPressed" Opacity="0.8" Color="{ThemeResource SystemFillColorCritical}" />
@@ -36,6 +72,13 @@
                     <SolidColorBrush x:Key="DangerButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+
+            <!-- The accent of a first launch, Windows 11's default blue, in the shades the theme reads. ThemeService
+                 writes the accent in use (Windows' own, or the one picked) over them before any control reads them. -->
+            <Color x:Key="SystemAccentColorDark2">#003E92</Color>
+            <Color x:Key="SystemAccentColorDark1">#005FB8</Color>
+            <Color x:Key="SystemAccentColorLight2">#60CDFF</Color>
+            <Color x:Key="SystemAccentColorLight3">#99EBFF</Color>
 
             <!-- A page's column: centred, at most 1000 px wide. -->
             <Style x:Key="PageColumnStyle" TargetType="StackPanel">
