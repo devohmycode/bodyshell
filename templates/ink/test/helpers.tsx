@@ -43,6 +43,15 @@ export const ENV: Environment = { depth: 'none', depthSource: 'NO_COLOR', unicod
 
 export const wait = (ms = 25): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Waits until `ready` holds, looking every 5 ms for `ms` at most: a busy machine draws late. It never throws, so the
+ * assertion that follows says what is wrong when the time runs out.
+ */
+export async function until(ready: () => boolean, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!ready() && Date.now() < end) await wait(5);
+}
+
 /** Colour and style codes taken away. */
 export const strip = (text: string | undefined): string => (text ?? '').replace(/\u001B\[[\d;?]*[A-Za-z]/g, '');
 
