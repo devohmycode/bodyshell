@@ -17,7 +17,7 @@ import { StatusLine } from '../src/agent/components/status-line.js';
 import { StreamingText } from '../src/agent/components/streaming-text.js';
 import { ToolCall } from '../src/agent/components/tool-call.js';
 import { applyEvent, emptyConversation, type AgentEvent, type Conversation as Data, type Decision, type DiffData, type Task, type Turn } from '../src/agent/events.js';
-import { KEY, lines, press, renderUi, wait } from './helpers.js';
+import { KEY, lines, press, renderUi, until } from './helpers.js';
 
 afterEach(cleanup);
 
@@ -217,7 +217,7 @@ describe('composer', () => {
     stdin.write('h');
     stdin.write('e');
     stdin.write('y');
-    await wait(30);
+    await until(() => /^> hey/.test(frame()));
     assert.match(frame(), /^> hey/);
   });
 });
@@ -291,24 +291,26 @@ describe('conversation', () => {
 
   it('follows the latest line', async () => {
     const { frame } = setup(5);
-    await wait(60);
+    await until(() => /message 5/.test(frame()));
     assert.deepEqual(lines(frame()), ['message 3', '', 'You', '  message 4', '', 'You', '  message 5'].slice(-6));
   });
 
   it('lets go when scrolled up, says when something new arrives, and comes back with End', async () => {
     for (const ascii of both) {
       const { frame, stdin, push } = setup(5, ascii);
-      await wait(60);
+      // The content is measured after the first frame: only then does the conversation follow the latest line.
+      await until(() => /message 5/.test(frame()));
       await press(stdin, KEY.pageUp);
+      await until(() => /message 3/.test(frame()) && !/message 5/.test(frame()));
       assert.match(frame(), /message 3/);
       assert.doesNotMatch(frame(), /message 5/);
       assert.doesNotMatch(frame(), /new/);
       push({ type: 'message', who: 'user', text: 'message 6' });
-      await wait(60);
+      await until(() => (ascii ? / v new$/ : / ↓ new$/).test(lines(frame()).at(-1) ?? ''));
       assert.doesNotMatch(frame(), /message 6/, 'it stays where the reader is');
       assert.match(lines(frame()).at(-1)!, ascii ? / v new$/ : / ↓ new$/);
       await press(stdin, KEY.end);
-      await wait(30);
+      await until(() => /message 6/.test(frame()) && !/new/.test(frame()));
       assert.match(frame(), /message 6/);
       assert.doesNotMatch(frame(), /new/);
       cleanup();
@@ -332,10 +334,12 @@ describe('conversation', () => {
       return <Conversation conversation={start} width={40} height={10} focused open={open} onToggle={toggle} />;
     }
     const { frame, stdin } = renderUi(<Harness />);
-    await wait(30);
+    await until(() => /run_tests/.test(frame()));
     await press(stdin, KEY.enter);
+    await until(() => /run_tests {2}cargo test[\s\S]*\n {6}ok/.test(frame()));
     assert.match(frame(), /run_tests {2}cargo test[\s\S]*\n {6}ok/, 'the last block is chosen first');
     await press(stdin, KEY.up, KEY.space);
+    await until(() => /▾ Thought for 0 s\n {4}Hm\./.test(frame().replace(/ +\n/g, '\n')));
     assert.match(frame().replace(/ +\n/g, '\n'), /▾ Thought for 0 s\n {4}Hm\./);
   });
 });

@@ -70,7 +70,8 @@ a crash it now also ends with code 1.
 Every template that lists macOS among its platforms is also built and tested on macOS, `flutter` aside. Building
 there brought fixes: the `dioxus` window builder (a warning on macOS), tests of `egui` and `pyside` that expected
 Windows's title bar or shortcut keys, and the settings folder of `avalonia` and `terminalgui`, now
-`~/Library/Application Support` on macOS as their READMEs said.
+`~/Library/Application Support` on macOS as their READMEs said. Tests of the `ink` conversation read the screen after
+fixed delays and sometimes found it not yet drawn on a slow runner; they now wait until it shows what they check.
 
 #### Registries, skill and CI
 
