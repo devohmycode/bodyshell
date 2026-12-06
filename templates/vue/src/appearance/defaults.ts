@@ -9,6 +9,10 @@ import type {
 export const STORAGE_KEY = 'bodyshell-ui.appearance'
 /** A group of panels keeps its layout under this key, followed by its own name (components/ui/ResizablePanels.vue). */
 export const PANELS_KEY = 'bodyshell-ui.panels'
+// @bodyshell:if generate
+/** The generation queue keeps its jobs under this key, so that a reload resumes them (components/ui/shared/job-queue.ts). */
+export const JOBS_KEY = 'bodyshell-ui.jobs'
+// @bodyshell:end
 
 /** Pages of the app. Each one can carry its own overlay settings. */
 export const PAGE_IDS: PageId[] = [

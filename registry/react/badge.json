@@ -40,7 +40,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 267,
+        "line": 273,
         "code": "<Row>\n  <Badge>New</Badge>\n  <Badge variant=\"secondary\">Draft</Badge>\n  <Badge variant=\"outline\">Archived</Badge>\n  <Badge variant=\"success\">Published</Badge>\n  <Badge variant=\"warning\">Pending</Badge>\n  <Badge variant=\"destructive\">Error</Badge>\n  <Kbd className=\"px-1.5 text-xs max-sm:inline\">Ctrl+B</Kbd>\n  <Spinner labels={spinnerLabels} />\n</Row>"
       }
     ]

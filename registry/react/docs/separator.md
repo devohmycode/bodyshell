@@ -19,7 +19,7 @@ A thin line between two parts of a screen, across or down (`orientation`).
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L305), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L311), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Separator
 

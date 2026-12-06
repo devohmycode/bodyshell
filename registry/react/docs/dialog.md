@@ -26,7 +26,7 @@ A window over the dimmed and blurred page: a title, a description, the content a
 </Dialog>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L334), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L340), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Dialog
 

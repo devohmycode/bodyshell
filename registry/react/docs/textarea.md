@@ -30,7 +30,7 @@ A field for several lines of text, styled like the one-line field. It grows with
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L206), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L212), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Textarea
 

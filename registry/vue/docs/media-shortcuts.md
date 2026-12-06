@@ -22,7 +22,7 @@ The keyboard shortcuts of a player, and the sheet that lists them. Space or K pl
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L83), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MediaShortcuts
 

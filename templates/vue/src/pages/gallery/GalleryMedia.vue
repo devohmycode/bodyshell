@@ -1,13 +1,21 @@
 <script setup lang="ts">
 // The gallery's media sections: the transport bar over a short melody made in the page (no media file
-// needed), the same bar before any media has loaded, and the keyboard shortcuts with their sheet and
-// their commands in the palette.
+// needed), the same bar before any media has loaded, the keyboard shortcuts with their sheet and their
+// commands in the palette, and the timeline over the same melody, then with a hundred clips.
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import CommandPalette, { type CommandGroup } from '@/components/ui/CommandPalette.vue'
 import MediaShortcuts from '@/components/ui/MediaShortcuts.vue'
+import MediaTimeline, { type TimelineDrop } from '@/components/ui/MediaTimeline.vue'
 import TransportBar from '@/components/ui/TransportBar.vue'
+import {
+  applyProposal,
+  createTimelineStore,
+  insertClips,
+  type TimelineProject,
+  type TimelineProposal,
+} from '@/components/ui/shared/timeline'
 import { useElementClock } from '@/components/ui/shared/use-media-clock'
 import GallerySection from './GallerySection.vue'
 
@@ -46,8 +54,65 @@ function melodyUrl(): string {
   return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
 }
 
+/** Three tracks over the twelve seconds of the melody. */
+function demoProject(): TimelineProject {
+  return {
+    tracks: [
+      { id: 'titles', label: 'Titles', kind: 'text' },
+      { id: 'video', label: 'Video', kind: 'video' },
+      { id: 'music', label: 'Music', kind: 'audio' },
+    ],
+    clips: [
+      { id: 'title', trackId: 'titles', label: 'Title', startMs: 0, durationMs: 2500 },
+      { id: 'credits', trackId: 'titles', label: 'Credits', startMs: 9500, durationMs: 2500 },
+      { id: 'wide', trackId: 'video', label: 'Wide shot', startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
+      { id: 'close', trackId: 'video', label: 'Close-up', startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
+      { id: 'melody', trackId: 'music', label: 'Melody', startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
+    ],
+  }
+}
+
+/** What an agent could propose: a shorter close-up, a logo over it, and no credits. */
+const TIGHTEN: TimelineProposal = {
+  id: 'tighten',
+  label: 'Tighten the cut',
+  clips: [
+    { id: 'close', trackId: 'video', label: 'Close-up', startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
+    { id: 'logo', trackId: 'titles', label: 'Logo', startMs: 4000, durationMs: 2000 },
+  ],
+  removed: ['credits'],
+}
+
+/** A hundred clips on four tracks, to try zoom and scrolling under load. */
+function crowdedProject(): TimelineProject {
+  const kinds = ['video', 'video', 'audio', 'text'] as const
+  const tracks = kinds.map((kind, row) => ({ id: `t${row + 1}`, label: `Track ${row + 1}`, kind }))
+  const clips = tracks.flatMap((track, row) =>
+    Array.from({ length: 25 }, (_, index) => ({
+      id: `${track.id}-${index + 1}`,
+      trackId: track.id,
+      label: `Clip ${row + 1}.${index + 1}`,
+      startMs: index * 4000 + row * 500,
+      durationMs: 3000 + ((index * 7 + row) % 4) * 250,
+    })),
+  )
+  return { tracks, clips }
+}
+
 const { t } = useI18n()
 const melody = melodyUrl()
+const timeline = createTimelineStore(demoProject())
+const crowded = createTimelineStore(crowdedProject())
+const proposal = ref<TimelineProposal | null>(null)
+
+function addFiles(files: File[], at: TimelineDrop) {
+  const clips = files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 }))
+  timeline.apply(insertClips(timeline.getState().project, clips), 'Insert')
+}
+
+function accept() {
+  if (proposal.value !== null && timeline.apply(applyProposal(timeline.getState().project, proposal.value), proposal.value.label).ok) proposal.value = null
+}
 const element = ref<HTMLMediaElement | null>(null)
 const area = ref<HTMLElement | null>(null)
 const sheetRef = ref<InstanceType<typeof MediaShortcuts> | null>(null)
@@ -91,6 +156,21 @@ function run(id: string) {
         <CommandPalette v-model:open="palette" :groups="commands" @select="run" />
       </div>
       <!-- @bodyshell-example-end -->
+    </GallerySection>
+
+    <GallerySection title="Timeline" files="MediaTimeline">
+      <!-- @bodyshell-example media-timeline -->
+      <!-- Drag, trim at the edges, split with S; Ctrl and the wheel zoom. Files dropped on a track become clips. -->
+      <TransportBar :clock="clock" />
+      <MediaTimeline :store="timeline" :clock="clock" :proposal="proposal" @drop-files="addFiles" />
+      <div class="gallery-row">
+        <AppButton :disabled="proposal !== null" @click="proposal = TIGHTEN">Propose an edit</AppButton>
+        <AppButton :disabled="proposal === null" @click="accept">Accept</AppButton>
+        <AppButton :disabled="proposal === null" @click="proposal = null">Discard</AppButton>
+      </div>
+      <!-- @bodyshell-example-end -->
+      <p class="gallery-note">A hundred clips on four tracks, to zoom and scroll</p>
+      <MediaTimeline :store="crowded" />
     </GallerySection>
   </div>
 </template>

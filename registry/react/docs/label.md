@@ -15,7 +15,7 @@ The name of a field, on one line with an icon or a control when it holds one, di
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L186), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L192), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Label
 

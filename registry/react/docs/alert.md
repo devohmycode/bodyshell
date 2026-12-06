@@ -35,7 +35,7 @@ A notice set apart in the page that informs or reports a success, a warning or a
 </Alert>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L279), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L285), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Alert
 

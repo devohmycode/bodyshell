@@ -125,6 +125,10 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `file-diff` | agents | A change to a file: its name, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file says how many lines it gained and lost, and a folder sums up its files. The arrow keys walk the tree as in a file explorer. |
 | `form-field` | controls | A field of a form: its label or legend, "(optional)" when it may stay empty, a description, and what is wrong with its answer. |
+| `generation-composer` | generate | The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending. |
+| `generation-params` | generate | The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate. |
+| `generation-presets` | generate | Presets of a generation: camera moves, and styles that each carry a weight. |
+| `generation-queue` | generate | The generation jobs in progress and done, shown the same for every provider. |
 | `hover-card` | controls | A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay, on the side chosen. |
 | `input` | controls | A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. |
 | `kanban` | controls | A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard. |
@@ -138,6 +142,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `message-queue` | agents | The messages typed while a reply was still being written: they wait in a stack over the input, in the order they will be sent, and each can be sent at once, taken back into the input or dropped. |
 | `message-scroller` | agents | The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT). |
 | `mini-calendar` | controls | A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days. |
+| `model-picker` | generate | The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution. |
 | `model-selector` | agents | Two controls side by side: one picks the model, in a list that a field filters and that groups the models by provider under their marks; the other picks how hard the model thinks. |
 | `native-select` | core | The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered. Its options can be grouped. |
 | `notification-center` | controls | A bell that counts the unread notifications and opens their list beside it. |
@@ -154,6 +159,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `radio-group` | controls | A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the RadioGroup of the Bodyshell Vue template, on Base UI. |
 | `rating` | controls | A row of stars to rate with, five by default, by pointer or arrow keys; the stars up to the one pointed at light up. Choosing the current rating again clears it (with `clearable`). |
 | `reasoning` | agents | The model's reasoning, folded under one line. |
+| `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
 | `resizable` | core | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, in paragraphs, with the newest words fading in and a caret at the end while it streams. A screen reader hears it once, when it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
@@ -176,6 +182,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `test-results` | agents | A test run by the agent: how many tests passed, failed and were skipped, a bar in the same shares, then each suite with its tests. |
 | `textarea` | controls | A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height. |
 | `thinking-loader` | agents | "The model is working", in one line: a spinner and a label under a sweeping light, which walks through phases (Thinking, Searching, …) and settles on a check and the time it took. |
+| `timeline` | media | A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges. |
 | `toast` | controls | The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button. |
 | `todo-list` | agents | An agent's plan as a list of tasks: waiting, under way, done or dropped. A ring in the header fills as tasks are done, and the list folds once they all are. |
 | `toggle-button` | controls | A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off, by a ring as well as a tint. After the ToggleButton of the Bodyshell Vue template, on Base UI. |
@@ -286,6 +293,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `breadcrumb` | controls | Where the page sits in the site: the path from the root as links separated by arrows, the last one being the page on screen. With `max`, the middle levels fold into a menu behind an ellipsis. |
 | `button` | controls | A button in four looks (primary, outline, ghost, danger) and three sizes, the last for an icon alone. It can be a submit or a reset button. |
 | `calendar` | controls | A month of days to pick one from, or a range with two picks. The names, the first day of the week and the heading follow the language. |
+| `camera-presets` | generate | Camera moves for a generation, in tiles that play the move under the pointer or the focus, with an intensity. The moves come from shared/generation.ts; when the model takes none, the tiles are greyed. |
 | `card` | controls | A framed group on the theme's surface: a title, with an icon and a line under it if wished, then the content, and the actions at its foot (slot `actions`). |
 | `chat-message` | agents | A turn of a conversation: who it is from sets its side, a bubble or plain text holds what was said, with an avatar, a name and time, and a footer around it. |
 | `checkbox-control` | controls | A checkbox with its label: a box that shows a check once ticked, a dash when mixed (some of what it stands for is ticked), and a label that ticks it too. A mixed box becomes ticked when clicked. |
@@ -307,17 +315,22 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: an icon, a title, a line and what to do next. After the catalogue of SIGMA-UI (MIT). |
 | `file-diff` | agents | A change to a file: its path, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file shows the lines it gained and lost, and a folder sums up its files. |
+| `generation-composer` | generate | The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending. |
+| `generation-params` | generate | The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate. |
+| `generation-queue` | generate | The generation jobs in progress and done, shown the same for every provider. |
 | `hover-card` | controls | A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay (`openDelay`), on the side chosen. |
 | `kanban-board` | controls | A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard. |
 | `kbd-key` | controls | A key of the keyboard, drawn as a small keycap, for a command's row or a line of text. After the catalogue of SIGMA-UI (MIT). |
 | `list` | controls | A list of items to pick from, one at a time or several (with `multiple`): each item has a label, and an icon and a line under it if wished, and the selection is drawn in the accent colour. |
 | `media-shortcuts` | media | The keyboard shortcuts of a player, and the sheet that lists them. |
+| `media-timeline` | media | A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges. |
 | `menu-select` | core | A button that shows the current choice and opens a short list to pick another, in one list or in groups. |
 | `message-actions` | agents | What can be done with an answer, in a quiet row under it: copy, ask again, and say whether it helped with a thumb up or down. Each shows only when it is wanted, and more buttons can be added. |
 | `message-branches` | agents | A reply that was asked again has several versions: two arrows step through them, around the place of the one in view ("2 / 3"). Nothing is drawn while there is a single version. |
 | `message-queue` | agents | The messages typed while a reply was still being written, waiting in the order they will be sent: each can be sent at once, taken back into the input or dropped. |
 | `message-scroller` | agents | The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT). |
 | `mini-calendar` | controls | A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days. |
+| `model-picker` | generate | The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution. |
 | `model-selector` | agents | Two controls side by side: a model picker, in a list that a field filters and groups by provider, and a picker for how hard the model thinks (only with `efforts`). |
 | `notification-center` | controls | A bell that counts the unread notifications and opens their list beside it. |
 | `notification-list` | controls | The notifications received, grouped by day with the newest first: each with its icon, its time, its text and its actions. |
@@ -333,6 +346,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `radio-group` | controls | A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the catalogue of SIGMA-UI (MIT). |
 | `rating-control` | controls | A row of stars to rate with, five by default, by pointer or keyboard. Choosing the current rating again clears it (with `clearable`). After the catalogue of SIGMA-UI (MIT). |
 | `reasoning-block` | agents | The model's reasoning, folded under one line that shimmers while it streams and then says how long it took. |
+| `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
 | `resizable-panels` | controls | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, the newest words fading in and a caret at the end while it streams. It is marked busy to a screen reader until it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
@@ -348,6 +362,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `spinner` | controls | A small spinning ring that says something is loading, with a label for a screen reader and a size of your choice. After the catalogue of SIGMA-UI (MIT). |
 | `stack-trace` | agents | A failure and where it happened: the kind of error and its message, then the calls that led to it, read from a raw trace and folded under a count. |
 | `stepper` | controls | The steps of a task in order: numbered markers joined by lines, each with a title and a line of detail, and a check on the steps done. |
+| `style-presets` | generate | Styles for a generation, in chips that each carry a weight and can be reordered by the keyboard or the pointer, added from a menu or removed. |
 | `suggestion-chips` | agents | What to ask next, as a row of chips: a press on one hands its text back to be sent. After the AI components of affectUI and beUI (MIT). |
 | `switch-control` | core | A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click. |
 | `tabs` | controls | Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the panel of the chosen one below. Drawn as a line under the tab or as a pill behind it. |

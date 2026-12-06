@@ -66,7 +66,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 192,
+        "line": 198,
         "code": "<div className=\"grid gap-1.5\">\n  <Label htmlFor=\"sample-language\">Language</Label>\n  <NativeSelect\n    id=\"sample-language\"\n    value={language}\n    onChange={(event) => setLanguage(event.target.value)}\n  >\n    <NativeSelectOption value=\"en\">English</NativeSelectOption>\n    <NativeSelectOption value=\"fr\">Français</NativeSelectOption>\n    <NativeSelectOption value=\"de\">Deutsch</NativeSelectOption>\n  </NativeSelect>\n</div>"
       }
     ]
