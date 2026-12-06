@@ -15,7 +15,7 @@
       "The whole app is driven in cargo test without a window (egui_kittest): mouse, keyboard and the names assistive technology reads."
     ],
     "cons": [
-      "Built and tested in CI on Windows only: Linux and macOS are untried.",
+      "Built and tested in CI on Windows and macOS, without a window; Linux is untried.",
       "A solid window, with no material (Mica, Acrylic) and no veil; egui's own fonts rather than the system's."
     ]
   },

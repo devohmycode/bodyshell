@@ -64,10 +64,16 @@ Twenty-three templates, each a working app in English and French.
 The Templates workflow builds and tests every profile of every template. All are `stable` except `flutter` and `winui`,
 which have no colour contract (`tokens.json`), and `textual`.
 
+Every template that lists macOS among its platforms is also built and tested on macOS, `flutter` aside. Building
+there brought fixes: the `dioxus` window builder (a warning on macOS), tests of `egui` and `pyside` that expected
+Windows's title bar or shortcut keys, and the settings folder of `avalonia` and `terminalgui`, now
+`~/Library/Application Support` on macOS as their READMEs said.
+
 #### Registries, skill and CI
 
 - **Registries.** The React, Vue and Svelte components install one by one in any shadcn, shadcn-vue or shadcn-svelte
   project (`registry/`).
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
-- **CI.** A GitHub Actions workflow builds and verifies every profile of every template.
+- **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
+  template that lists it, `flutter` aside.

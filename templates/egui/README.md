@@ -54,9 +54,10 @@ The template was built, tested and run on Windows 11: the window opens, its own 
 it, and a changed setting is found at the next launch. Its look was judged on pictures drawn off screen by the same
 renderer, not on the window itself, and moving or resizing the window with the mouse was tested through the test
 harness only (the requests the app sends to the window): check both by hand on your screen. eframe also runs on Linux
-and macOS, so the template should too, but that was not tried: on Linux it needs the packages eframe's README lists
-(`libxcb-render0-dev`, `libxcb-shape0-dev`, `libxcb-xfixes0-dev`, `libxkbcommon-dev`, `libssl-dev`) and a Vulkan or
-OpenGL driver; on macOS the window keeps the system's own buttons, at the left of the title bar.
+and macOS. CI builds the template and runs its tests on macOS too, without a window; Linux was not tried: there it
+needs the packages eframe's README lists (`libxcb-render0-dev`, `libxcb-shape0-dev`, `libxcb-xfixes0-dev`,
+`libxkbcommon-dev`, `libssl-dev`) and a Vulkan or OpenGL driver. On macOS the window keeps the system's own buttons, at
+the left of the title bar.
 
 Environment variables that help while developing:
 

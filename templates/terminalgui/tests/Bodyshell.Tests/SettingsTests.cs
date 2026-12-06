@@ -55,8 +55,11 @@ public class SettingsTests
         string elsewhere = Path.Combine(Path.GetTempPath(), "elsewhere");
         Assert.Equal(elsewhere, SettingsStore.Folder(elsewhere));
 
-        // empty or unset: the app's folder in the user's configuration folder
-        string home = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+        // empty or unset: the app's folder in the user's configuration folder (%APPDATA% on Windows, ~/.config on
+        // Linux, ~/Library/Application Support on macOS)
+        string home = OperatingSystem.IsMacOS()
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support")
+            : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify);
         string? expected = home.Length == 0 ? null : Path.Combine(home, AppInfo.ConfigFolder);
         Assert.Equal(expected, SettingsStore.Folder(string.Empty));
         Assert.Equal(expected, SettingsStore.Folder(null));

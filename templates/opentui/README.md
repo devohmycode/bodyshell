@@ -60,9 +60,9 @@ it says so and stops.
 
 OpenTUI publishes its native library for Windows (x64, arm64), macOS (x64, arm64) and Linux (x64, arm64, with glibc
 or musl), and tests it itself on Windows x64, macOS arm64 and Linux x64. This template was built and tested on
-Windows 11 x64 with Bun 1.4.5 only: its tests on OpenTUI's test renderer, and the app itself, also as a single
-executable, in a pseudo-terminal (start, keys, a saved setting, q, Ctrl+C, a crash). It was not run on macOS or
-Linux, nor looked at by eye in every terminal.
+Windows 11 x64 with Bun 1.4.5: its tests on OpenTUI's test renderer, and the app itself, also as a single executable,
+in a pseudo-terminal (start, keys, a saved setting, q, Ctrl+C, a crash). CI runs its tests on Linux and macOS too; the
+app was not run there, nor looked at by eye in every terminal.
 
 Environment variables that change it:
 

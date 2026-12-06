@@ -15,7 +15,7 @@
       "A Fluent palette over Windows 11's materials, both languages bundled in."
     ],
     "cons": [
-      "Built and run on Windows 11 only: Linux and macOS are untried.",
+      "Run on Windows 11 only; built and tested in CI on Windows and macOS, without a window. Linux is untried.",
       "Whoever distributes the app chooses Slint's licence: GPL 3, royalty-free with conditions, or paid."
     ]
   },
