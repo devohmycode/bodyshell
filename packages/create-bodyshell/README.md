@@ -386,3 +386,4 @@ pair. A pair below 3:1 in the template itself fails the command. Both files ship
 ## Licence
 
 MIT. The templates carry their own licences and third-party notices.
+
