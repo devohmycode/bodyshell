@@ -201,7 +201,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 447,
+        "line": 461,
         "code": "<Caption>\n  A header sorts the rows, up then down. A click, the arrows, Home or End select a row; Enter or a double\n  click opens it; up from the first row reaches the headers. Selected: {name(member) ?? \"none\"}.\n  {opened === undefined ? \"\" : ` Opened: ${name(opened)}.`}\n</Caption>\n<DataTable\n  columns={COLUMNS}\n  rows={MEMBERS}\n  rowKey=\"id\"\n  caption=\"The members of the team\"\n  labels={t.ui.table}\n  selectable\n  selectedKey={member}\n  onSelectedKeyChange={setMember}\n  onOpen={setOpened}\n  className=\"max-h-64\"\n/>\n<DataTable columns={COLUMNS.slice(0, 3)} rows={MEMBERS.slice(0, 3)} rowKey=\"id\" labels={t.ui.table} />\n<DataTable columns={COLUMNS} rows={[]} rowKey=\"id\" labels={t.ui.table} />"
       }
     ]

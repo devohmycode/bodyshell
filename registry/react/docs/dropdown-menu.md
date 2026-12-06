@@ -35,6 +35,9 @@ A menu that drops from a button: items, check boxes and radio choices, groups un
     <DropdownMenuCheckboxItem checked={hidden} onCheckedChange={setHidden}>
       Show hidden files
     </DropdownMenuCheckboxItem>
+    <DropdownMenuItem disabled>
+      Move to another team
+    </DropdownMenuItem>
     <DropdownMenuSeparator />
     <DropdownMenuItem className="text-destructive focus:text-destructive">
       <Trash2Icon />
@@ -44,7 +47,7 @@ A menu that drops from a button: items, check boxes and radio choices, groups un
 </DropdownMenu>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L348), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L371), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 

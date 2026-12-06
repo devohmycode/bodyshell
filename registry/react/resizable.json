@@ -193,7 +193,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 547,
+        "line": 561,
         "code": "{/* A panel with no size shares the room the sized ones leave; a group in a panel splits it the other way. */}\n<ResizablePanels\n  direction=\"vertical\"\n  storageKey={`${PANELS_KEY}.gallery`}\n  labels={t.ui.resizable}\n  className=\"h-72 rounded-lg border\"\n  panels={[\n    {\n      id: \"top\",\n      min: 96,\n      content: (\n        <ResizablePanels\n          storageKey={`${PANELS_KEY}.gallery.top`}\n          labels={t.ui.resizable}\n          className=\"h-full\"\n          panels={[\n            { id: \"library\", name: \"Library\", size: 160, min: 120, max: 320, collapsible: true, content: <Pane>Library</Pane> },\n            { id: \"preview\", name: \"Preview\", min: 160, content: <Pane>Preview</Pane> },\n            { id: \"inspector\", name: \"Inspector\", size: 180, min: 140, max: 280, content: <Pane>Inspector</Pane> },\n          ]}\n        />\n      ),\n    },\n    { id: \"timeline\", name: \"Timeline\", size: 96, min: 64, max: 200, collapsible: true, content: <Pane>Timeline</Pane> },\n  ]}\n/>"
       }
     ]

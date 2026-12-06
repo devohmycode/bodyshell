@@ -13,7 +13,7 @@ A board of columns whose cards the user moves, within a column and from one to a
 <Kanban columns={board} onColumnsChange={setBoard} labels={t.ui.sortable} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L727), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L741), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Kanban
 

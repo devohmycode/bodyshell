@@ -1,6 +1,6 @@
 # Toast
 
-The short notices that appear over the page to say something happened: information, success or an error, each with an icon and a close button. They stack, slide in and vanish after a few seconds. `notify` shows one from anywhere in the app; `ToastHost`, placed once, draws them. After the ToastHost of the Bodyshell Vue template, on Base UI.
+The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button. They stack, slide in and vanish after a few seconds, unless the pointer rests on them. `notify` shows one from anywhere in the app; `ToastHost`, placed once, draws them. After the ToastHost of the Bodyshell Vue template, on Base UI.
 
 - **Module:** `controls` of the React template
 - **Install:** `npx shadcn@latest add @bodyshell/toast`, or `npx create-bodyshell add toast` in a project made by create-bodyshell
@@ -17,8 +17,22 @@ The short notices that appear over the page to say something happened: informati
   <Button variant="outline" onClick={() => notify("A new version is ready")}>
     Information
   </Button>
+  <Button variant="outline" onClick={() => notify("The disk is almost full", "warning")}>
+    Warning
+  </Button>
   <Button variant="outline" onClick={() => notify("The file could not be saved", "danger")}>
     Error
+  </Button>
+  <Button
+    variant="outline"
+    onClick={() =>
+      notify("The draft was deleted", "info", 6000, {
+        label: "Undo",
+        onClick: () => notify("The draft is back", "success"),
+      })
+    }
+  >
+    With an action
   </Button>
 </Row>
 ```
@@ -37,7 +51,16 @@ The same file exports them.
 
 ### ToastTone
 
-`"info" | "success" | "danger"`
+`"info" | "success" | "warning" | "danger"`
+
+### ToastAction
+
+A button in a notice, such as "Undo".
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `label` | `string` |  |
+| `onClick` | `() => void` |  |
 
 ### ToastLabels
 

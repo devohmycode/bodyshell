@@ -216,7 +216,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 717,
+        "line": 731,
         "code": "{/* Each item has an id and a label, which names its handle and what is said of its moves. */}\n<SortableList\n  items={chapters}\n  onItemsChange={setChapters}\n  label=\"Chapters\"\n  labels={t.ui.sortable}\n  className=\"max-w-sm\"\n/>"
       }
     ]

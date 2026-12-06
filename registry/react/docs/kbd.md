@@ -21,7 +21,7 @@ A key of the keyboard, as a list's foot or a line names it; hidden on a small sc
 </Row>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L251), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L267), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Kbd
 

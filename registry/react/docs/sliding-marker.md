@@ -26,7 +26,7 @@ A marker under the chosen option of a row of tabs or of a switch, an underline o
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L416), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L442), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SlidingMarker
 

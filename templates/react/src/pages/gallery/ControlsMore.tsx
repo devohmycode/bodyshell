@@ -389,8 +389,22 @@ function Surfaces() {
         <Button variant="outline" onClick={() => notify("A new version is ready")}>
           Information
         </Button>
+        <Button variant="outline" onClick={() => notify("The disk is almost full", "warning")}>
+          Warning
+        </Button>
         <Button variant="outline" onClick={() => notify("The file could not be saved", "danger")}>
           Error
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            notify("The draft was deleted", "info", 6000, {
+              label: "Undo",
+              onClick: () => notify("The draft is back", "success"),
+            })
+          }
+        >
+          With an action
         </Button>
       </Row>
       {/* @bodyshell-example-end */}

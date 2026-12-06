@@ -30,7 +30,7 @@ A table of rows and columns under a header row: columns aligned to the start, ce
 <DataTable columns={COLUMNS} rows={[]} rowKey="id" labels={t.ui.table} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L447), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L461), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DataTable
 
