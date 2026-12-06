@@ -16,8 +16,15 @@ const Dialog = DialogPrimitive.Root;
 /** Takes a button's look from `buttonVariants`: `class={buttonVariants({ variant: "outline" })}`. */
 const DialogTrigger = DialogPrimitive.Trigger;
 
-/** Closes the dialog; takes a button's look from `buttonVariants`. */
-const DialogClose = DialogPrimitive.CloseButton;
+/**
+ * Closes the dialog, named by what it shows; takes a button's look from
+ * `buttonVariants`. Kobalte's own close button would be named "Dismiss",
+ * in English, whatever its text.
+ */
+function DialogClose(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">) {
+  const dialog = DialogPrimitive.useDialogContext();
+  return <button type="button" {...props} onClick={() => dialog.close()} />;
+}
 
 type OverlayProps<T extends ValidComponent = "div"> = DialogPrimitive.DialogOverlayProps<T> & {
   readonly class?: string | undefined;
@@ -67,6 +74,7 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
         <Show when={local.showCloseButton !== false}>
           <DialogPrimitive.CloseButton
             data-slot="dialog-close"
+            aria-label={local.labels.close}
             class={buttonVariants({
               variant: "ghost",
               size: "icon-sm",
@@ -74,7 +82,6 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
             })}
           >
             <XIcon aria-hidden="true" />
-            <span class="sr-only">{local.labels.close}</span>
           </DialogPrimitive.CloseButton>
         </Show>
       </DialogPrimitive.Content>

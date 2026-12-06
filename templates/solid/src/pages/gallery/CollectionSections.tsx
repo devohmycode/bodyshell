@@ -82,7 +82,7 @@ function Lists() {
         />
         <p role="status" class="min-h-4 text-xs text-muted-foreground">
           <Show when={opened()} fallback={t().gallery.collections.openHint}>
-            {(folder) => t().gallery.collections.opened(t().gallery.collections.folderNames[folder()])}
+            {(folder) => <>{t().gallery.collections.opened(t().gallery.collections.folderNames[folder()])}</>}
           </Show>
         </p>
         {/* @bodyshell-example-end */}

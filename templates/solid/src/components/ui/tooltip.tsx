@@ -19,8 +19,24 @@ function Tooltip(props: TooltipPrimitive.TooltipRootProps) {
   );
 }
 
-/** Takes a button's look from `buttonVariants`. */
-const TooltipTrigger = TooltipPrimitive.Trigger;
+/**
+ * Takes a button's look from `buttonVariants`. Escape on it closes the
+ * tooltip itself: Kobalte's layer would leave it open while the tooltip the
+ * focus just left is still closing.
+ */
+function TooltipTrigger<T extends ValidComponent = "button">(
+  props: PolymorphicProps<T, TooltipPrimitive.TooltipTriggerProps<T>>,
+) {
+  const tooltip = TooltipPrimitive.useTooltipContext();
+  return (
+    <TooltipPrimitive.Trigger
+      {...props}
+      onKeyDown={(event: KeyboardEvent) => {
+        if (event.key === "Escape") tooltip.hideTooltip(true);
+      }}
+    />
+  );
+}
 
 type ContentProps<T extends ValidComponent = "div"> = TooltipPrimitive.TooltipContentProps<T> & {
   readonly class?: string | undefined;
