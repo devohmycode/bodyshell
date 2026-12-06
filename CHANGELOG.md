@@ -77,4 +77,7 @@ Windows's title bar or shortcut keys, and the settings folder of `avalonia` and 
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
-  template that lists it, `flutter` aside.
+  template that lists it, `flutter` aside. A pull request builds only the templates it changes (`templates/<stack>/`,
+  `registry/<stack>/`), and all of them when it changes the tool, the workflow, `scripts/` or `docs/*.md`; the tool's
+  own job runs every time. A push to main and a run started by hand build everything. The `templates passed` job
+  fails when any job failed, so it and `create-bodyshell` are the checks to require.

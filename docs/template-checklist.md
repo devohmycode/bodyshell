@@ -35,7 +35,7 @@ apply to terminal apps. Section T applies to terminal apps only.
 - A3. (windowed) Minimize, maximize and close (own buttons, or the system's drawn over the bar), and the bar moves
   the window. Check: run the desktop shell; the bar's code (`titleBarOverlay`, `SetTitleBar`, the kit's `TitleBar`).
 - A4. (windowed) Templates with an optional desktop shell (`vue`, `react`, `svelte`, `solid`, `angular`) still run
-  in a browser: `--without desktop` builds (CI's `web` job).
+  in a browser: `--without desktop` builds (CI's `web-<stack>` jobs).
 - A5. (windowed) The window's surface: the system's material (Mica, Acrylic) or a frosted veil drawn by the app, with
   a setting that turns it off or makes it solid. Check: the README's settings table.
 
@@ -283,15 +283,15 @@ the first reading of the six original templates. L3 "6 of 9": `tokens.common` la
 
 Notes on the four added on 2026-12-05. A1 for `flutter` and `pyside` is a choice (README, `cons`); `angular` draws its
 bar under Tauri (`decorations: false`, `src/title-bar.ts`), `egui` with `with_decorations(false)` (`src/app.rs`, drag
-by `StartDrag`, eight resize zones). A4: angular's `web` job builds `minimal` `--without desktop`
-(`templates.yml:108-110`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
+by `StartDrag`, eight resize zones). A4: angular's `web-angular` job builds `minimal` `--without desktop`
+(`templates.yml:255`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
 say they have none (README, `cons`), flutter does not say (gap 14). D1: pyside's text-field menu (gap 16). D2:
 angular, flutter, pyside follow the device, English otherwise; egui defaults to English and has no "System". E6:
 flutter's one component is `confirm-dialog`, declared by `items`, so no L5 note. G1: angular's `{id}` is only in
 `src-tauri/tauri.conf.json`; flutter's is the bundle and application id; pyside's the AppUserModelID and desktop file
 name. H3 "no BSD-3 text": Flutter, Dart and `intl` go into the app under BSD-3-Clause, and the notices keep only their
 copyright lines. H4: egui's settings code follows the gpui template, from rustyfiles (notices and README). J2: angular
-fails on template diagnostics and budgets only, and its `tauri` job's `cargo check` has no `-D warnings`; flutter runs
+fails on template diagnostics and budgets only, and its `tauri-angular` job's `cargo check` has no `-D warnings`; flutter runs
 `flutter analyze` (infos and warnings fatal by default) and builds its runner with `/W4 /WX`; pyside's pytest also
 fails on a QML warning (`tests/conftest.py`). D4: angular `scripts/check-messages.mjs`, flutter `test/l10n_test.dart`,
 pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (`src/i18n.rs`).
@@ -356,7 +356,7 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
 4. **`react`: the text check is the type only.** `fr.ts` is typed `Messages`, so a missing text fails `tsc`; an
    orphan does not. `react/scripts/` holds only `electron-dev.mjs`, and `verify` is `npm run build` (and `npx tsc -p
    electron` with `desktop`); vue, svelte and solid run `npm run check:messages`.
-5. **Desktop shells partly built.** The `tauri` job checks vue `minimal` and `files` (not `agent`, `full`), svelte
+5. **Desktop shells partly built.** The `tauri-<stack>` jobs check vue `minimal` and `files` (not `agent`, `full`), svelte
    `full`, solid `minimal` and `full`. react's Electron shell is only type-checked (`npx tsc -p electron`). zgx's
    `verify` is `cargo check`, so its two `#[test]` never run in CI.
 6. **`--id` acts on eight templates of 23.** Only vue, react, svelte, solid, dioxus, angular (in its desktop shell),
@@ -401,7 +401,7 @@ The eight added on 2026-12-05:
     `facets.platforms` now has a `macos-latest` leg, except flutter, which runs on Windows only. egui runs on Windows
     and macOS, not Linux; tview on Ubuntu and macOS, so its `internal/i18n/locale_windows.go` is never compiled.
 18. **`angular`: some warnings pass (J2).** `ng build` fails on template diagnostics (`tsconfig.json:33-35`) and
-    budgets (`angular.json:62-71`), not on its other warnings; the `tauri` job's `cargo check` has no `RUSTFLAGS: -D
+    budgets (`angular.json:62-71`), not on its other warnings; the `tauri-angular` job's `cargo check` has no `RUSTFLAGS: -D
     warnings` (as for vue, svelte and solid, gap 3).
 19. **`flutter`: no colour contract either (L3).** No `tokens` (`check` note L3): Material computes the colours from
     the accent while the app runs. `test/theme_test.dart:31` checks the contrast instead (4.5:1, every swatch, light
@@ -420,10 +420,10 @@ The eight added on 2026-12-05:
 24. **`terminalgui`: the minimal README names the gallery's catalogues (F3).** `README.md:183-184` ("one pair per
     module (`gallery.en.json`, `gallery.fr.json`)") is outside markers and stays in a `minimal` project.
 25. **`tview`: `go vet` and `gofmt` run in CI, not in `verify`.** `verify` is `go build ./...` and `go test ./...`
-    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:550-552`): an agent that runs `verify` can pass
+    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:702-704`): an agent that runs `verify` can pass
     code CI rejects. bubbletea's `verify` is the same.
 26. **`opentui`: the Bun floor is never tried.** README, manifest and `engines` say Bun 1.3.14 (1.4 on Windows arm64);
-    CI pins 1.4.5 (`templates.yml:503`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
+    CI pins 1.4.5 (`templates.yml:654`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
 27. **Crash restore partly untested.** opentui's crash path (`src/main.tsx:56-81`) was tried by hand only; its tests
     cover q and Ctrl+C. ftxui on Windows: after SIGSEGV, SIGILL or SIGFPE, FTXUI 7.0.3's `RestoreTerminalEmergency`
     resets the console modes but sends no escape sequence, so the alternate screen may stay. Not run.
@@ -446,8 +446,8 @@ The eight added on 2026-12-05:
 
 The eight added on 2026-12-05 (flutter and egui also call the section `Languages`):
 
-- angular `facets.cons`: "no job of the Templates workflow names it", but `templates.yml` has angular in `web`
-  (`minimal`, `full`, `minimal` without `desktop`) and `tauri` (`minimal`, `full`).
+- angular `facets.cons`: "no job of the Templates workflow names it", but `templates.yml` has angular in `web-angular`
+  (`minimal`, `full`, `minimal` without `desktop`) and `tauri-angular` (`minimal`, `full`).
 - angular README:25, "A build either passes clean or fails": only template diagnostics and budgets fail (gap 18).
 - angular README:338-340: a waiting button keeps the focus with `aria-disabled` and "ignores presses". The class
   `aria-disabled:pointer-events-none` (`src/components/ui/button.ts:11`) stops the mouse only; Enter and Space are
