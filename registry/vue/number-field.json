@@ -91,7 +91,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 116,
+        "line": 130,
         "code": "<NumberField v-model=\"copies\" label=\"Copies\" :min=\"1\" :max=\"99\" />\n<NumberField\n  v-model=\"zoom\"\n  label=\"Zoom\"\n  :min=\"0.25\"\n  :max=\"4\"\n  :step=\"0.25\"\n  :format-options=\"{ style: 'percent' }\"\n  hint=\"The up and down arrows change the value.\"\n/>"
       }
     ]

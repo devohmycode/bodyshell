@@ -17,7 +17,7 @@ A field that turns what is typed into tags: Enter or a comma adds one, leaving t
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L137), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L151), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TagsInput
 

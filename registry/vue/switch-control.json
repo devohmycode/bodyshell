@@ -3,11 +3,11 @@
   "name": "switch-control",
   "type": "registry:ui",
   "title": "Switch control",
-  "description": "A switch for a setting that applies at once: a track and a thumb that slides.",
+  "description": "A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click.",
   "categories": [
     "core"
   ],
-  "docs": "Props of SwitchControl: modelValue, label\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/switch-control.md",
+  "docs": "Props of SwitchControl: modelValue, label, disabled?\nIts API: https://github.com/devohmycode/bodyshell/blob/main/registry/vue/docs/switch-control.md",
   "meta": {
     "template": "vue",
     "module": "core",
@@ -26,6 +26,11 @@
               "name": "label",
               "type": "string",
               "required": true
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
             }
           ],
           "inherits": []
@@ -41,8 +46,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 154,
-        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Switch</span>\n  <SwitchControl v-model=\"notifications\" label=\"Notifications\" />\n</div>"
+        "line": 155,
+        "code": "<!-- In a label, a click on its text toggles the switch too. -->\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">Notifications</span>\n  <SwitchControl v-model=\"notifications\" label=\"Notifications\" />\n</label>\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">Sync over mobile data</span>\n  <SwitchControl v-model=\"mobileSync\" label=\"Sync over mobile data\" disabled />\n</label>"
       }
     ]
   },
@@ -50,7 +55,7 @@
     {
       "path": "components/ui/bodyshell/SwitchControl.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// A switch for a setting that applies at once: a track and a thumb that slides.\nimport './shared/bodyshell.css'\ndefineProps<{\n  modelValue: boolean\n  label: string\n}>()\n\nconst emit = defineEmits<{\n  'update:modelValue': [value: boolean]\n}>()\n</script>\n\n<template>\n  <button\n    class=\"switch\"\n    type=\"button\"\n    role=\"switch\"\n    :aria-checked=\"modelValue\"\n    :aria-label=\"label\"\n    @click=\"emit('update:modelValue', !modelValue)\"\n  >\n    <span class=\"switch__thumb\" />\n  </button>\n</template>\n\n<style scoped>\n.switch {\n  width: 38px;\n  height: 22px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  background: hsl(var(--bodyshell-line));\n  transition: background 0.15s ease;\n}\n\n.switch[aria-checked=\"true\"] {\n  background: hsl(var(--bodyshell-accent));\n}\n\n.switch__thumb {\n  display: block;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: white;\n  box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);\n  transition: transform 0.15s ease;\n}\n\n.switch[aria-checked=\"true\"] .switch__thumb {\n  transform: translateX(16px);\n}\n</style>\n"
+      "content": "<script setup lang=\"ts\">\n// A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it\n// fades and takes no click.\nimport './shared/bodyshell.css'\ndefineProps<{\n  modelValue: boolean\n  label: string\n  disabled?: boolean\n}>()\n\nconst emit = defineEmits<{\n  'update:modelValue': [value: boolean]\n}>()\n</script>\n\n<template>\n  <button\n    class=\"switch\"\n    type=\"button\"\n    role=\"switch\"\n    :aria-checked=\"modelValue\"\n    :aria-label=\"label\"\n    :disabled=\"disabled\"\n    @click=\"emit('update:modelValue', !modelValue)\"\n  >\n    <span class=\"switch__thumb\" />\n  </button>\n</template>\n\n<style scoped>\n.switch {\n  width: 38px;\n  height: 22px;\n  padding: 2px;\n  border: 0;\n  border-radius: 999px;\n  background: hsl(var(--bodyshell-line));\n  transition: background 0.15s ease;\n}\n\n.switch[aria-checked=\"true\"] {\n  background: hsl(var(--bodyshell-accent));\n}\n\n.switch:disabled {\n  cursor: not-allowed;\n  opacity: 0.5;\n}\n\n.switch__thumb {\n  display: block;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: white;\n  box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);\n  transition: transform 0.15s ease;\n}\n\n.switch[aria-checked=\"true\"] .switch__thumb {\n  transform: translateX(16px);\n}\n</style>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

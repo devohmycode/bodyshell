@@ -19,6 +19,7 @@ import GallerySection from './GallerySection.vue'
 const density = ref('comfortable')
 const layout = ref('grid')
 const volume = ref(40)
+const mobileSync = ref(false)
 const notifications = ref(true)
 const remember = ref(true)
 const formats = ref([
@@ -151,10 +152,15 @@ const syncOptions = [
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example switch-control -->
-      <div class="setting-row">
-        <span class="setting-row__label">Switch</span>
+      <!-- In a label, a click on its text toggles the switch too. -->
+      <label class="setting-row">
+        <span class="setting-row__label">Notifications</span>
         <SwitchControl v-model="notifications" label="Notifications" />
-      </div>
+      </label>
+      <label class="setting-row">
+        <span class="setting-row__label">Sync over mobile data</span>
+        <SwitchControl v-model="mobileSync" label="Sync over mobile data" disabled />
+      </label>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example checkbox-control -->
       <div class="setting-row">

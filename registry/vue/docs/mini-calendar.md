@@ -13,7 +13,7 @@ A strip of a few days to pick one from, a week by default, under the name of the
 <MiniCalendar v-model="day" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L190), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L204), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MiniCalendar
 

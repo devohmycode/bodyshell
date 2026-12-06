@@ -23,8 +23,10 @@ const { notify } = useToasts()
 
 const name = ref('Untitled project')
 const query = ref('')
-const email = ref('nom@')
+const email = ref('')
+const projectId = ref('prj-2041')
 const notes = ref('A text area grows with its text, up to six lines here, then scrolls.')
+const archivedNotes = ref('Moved to the 2026 archive.')
 const copies = ref(2)
 const zoom = ref(1)
 const code = ref('')
@@ -103,11 +105,23 @@ const stay = ref<DateRange | null>(presetRange('last7Days', today(), 1))
         v-model="email"
         label="Email address"
         type="email"
-        :error="email.includes('.') ? undefined : 'Incomplete address.'"
+        placeholder="name@example.com"
+        hint="Receipts are sent there."
+        :error="email === '' || email.includes('.') ? undefined : 'Incomplete address.'"
       />
+      <TextField v-model="projectId" label="Project ID" disabled />
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example text-area -->
-      <TextArea v-model="notes" label="Notes" :rows="2" :max-rows="6" :maxlength="400" />
+      <TextArea
+        v-model="notes"
+        label="Notes"
+        :rows="2"
+        :max-rows="6"
+        :maxlength="400"
+        hint="Shown to everyone on the project."
+        :error="notes.length > 300 ? 'Keep the notes under 300 characters.' : undefined"
+      />
+      <TextArea v-model="archivedNotes" label="Archived notes" :rows="2" disabled />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 

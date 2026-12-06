@@ -82,7 +82,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 149,
+        "line": 163,
         "code": "<PinInput v-model=\"code\" label=\"Verification code\" @complete=\"notify(`Code entered: ${$event}`, 'success')\" />"
       }
     ]

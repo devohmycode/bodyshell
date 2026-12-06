@@ -12,7 +12,7 @@ A code typed one character per cell: six cells by default, digits only by defaul
 <PinInput v-model="code" label="Verification code" @complete="notify(`Code entered: ${$event}`, 'success')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L149), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L163), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PinInput
 

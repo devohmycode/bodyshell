@@ -106,7 +106,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 172,
+        "line": 186,
         "code": "<!-- A day is written \"2026-12-04\"; with mode=\"range\", two picks make a range. -->\n<AppCalendar v-model=\"day\" />\n<AppCalendar v-model:range=\"period\" mode=\"range\" />"
       }
     ]

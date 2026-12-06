@@ -15,7 +15,7 @@ A strip of side-by-side choices where exactly one is on, to switch a view or a m
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L142), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L143), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SegmentedControl
 

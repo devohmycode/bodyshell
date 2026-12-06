@@ -50,7 +50,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 142,
+        "line": 143,
         "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Segmented control</span>\n  <SegmentedControl v-model=\"layout\" :options=\"layoutOptions\" label=\"Layout\" />\n</div>"
       }
     ]

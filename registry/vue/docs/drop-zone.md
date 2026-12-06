@@ -13,7 +13,7 @@ An area to drop files on, which also opens the file picker with a click, Enter o
 <DropZone :accept="uploadAccept" hint="Pictures or PDF, up to 2 MB each" @files="uploads.add" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L157), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L171), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropZone
 

@@ -82,8 +82,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 110,
-        "code": "<TextArea v-model=\"notes\" label=\"Notes\" :rows=\"2\" :max-rows=\"6\" :maxlength=\"400\" />"
+        "line": 115,
+        "code": "<TextArea\n  v-model=\"notes\"\n  label=\"Notes\"\n  :rows=\"2\"\n  :max-rows=\"6\"\n  :maxlength=\"400\"\n  hint=\"Shown to everyone on the project.\"\n  :error=\"notes.length > 300 ? 'Keep the notes under 300 characters.' : undefined\"\n/>\n<TextArea v-model=\"archivedNotes\" label=\"Archived notes\" :rows=\"2\" disabled />"
       }
     ]
   },

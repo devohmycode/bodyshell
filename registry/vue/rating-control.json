@@ -71,7 +71,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 179,
+        "line": 185,
         "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Rating: {{ rating }} of 5</span>\n  <RatingControl v-model=\"rating\" label=\"Rating\" clearable />\n</div>"
       }
     ]

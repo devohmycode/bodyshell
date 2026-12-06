@@ -1,6 +1,6 @@
 # List
 
-A list of items to pick from, one at a time or several (with `multiple`): each item has a label, and an icon and a line under it if wished, and the selection is drawn in the accent colour. The arrows, Home and End and the first letters of a label move through it, Space selects, and Enter or a double click opens an item. Past `maxHeight`, the list scrolls.
+A list of items to pick from, one at a time or several (with `multiple`): each item has a label, and an icon and a line under it if wished, and the selection is drawn in the accent colour. The arrows, Home and End and the first letters of a label move through it, Space selects, and Enter or a double click opens an item. Past `maxHeight`, the list scrolls. Empty, it says so, as a paragraph: a list box with no option would puzzle a screen reader.
 
 - **Module:** `controls` of the Vue template
 - **Install:** `npx shadcn-vue@latest add @bodyshell/list`, or `npx create-bodyshell add list` in a project made by create-bodyshell
@@ -24,7 +24,7 @@ A list of items to pick from, one at a time or several (with `multiple`): each i
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L194), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L200), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppList
 

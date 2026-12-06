@@ -1,8 +1,10 @@
 <script setup lang="ts">
-// A switch for a setting that applies at once: a track and a thumb that slides.
+// A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it
+// fades and takes no click.
 defineProps<{
   modelValue: boolean
   label: string
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -17,6 +19,7 @@ const emit = defineEmits<{
     role="switch"
     :aria-checked="modelValue"
     :aria-label="label"
+    :disabled="disabled"
     @click="emit('update:modelValue', !modelValue)"
   >
     <span class="switch__thumb" />
@@ -36,6 +39,11 @@ const emit = defineEmits<{
 
 .switch[aria-checked="true"] {
   background: hsl(var(--accent));
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .switch__thumb {

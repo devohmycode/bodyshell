@@ -64,7 +64,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 119,
+        "line": 120,
         "code": "<ToggleButton v-model=\"bold\" size=\"icon\" label=\"Bold\">\n  <Bold :size=\"16\" />\n</ToggleButton>\n<ToggleButton v-model=\"italic\" size=\"icon\" label=\"Italic\">\n  <Italic :size=\"16\" />\n</ToggleButton>\n<ToggleButton v-model=\"underline\" size=\"icon\" label=\"Underline\">\n  <Underline :size=\"16\" />\n</ToggleButton>\n<ToggleButton v-model=\"pinned\">\n  <Pin :size=\"15\" /> Pin\n</ToggleButton>"
       }
     ]
