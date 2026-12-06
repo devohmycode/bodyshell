@@ -24,7 +24,12 @@ public static class SettingsStore
             return variable;
         }
 
-        string home = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+        // .NET maps ApplicationData to ~/.config on macOS as on Linux; a Mac app's settings belong in
+        // ~/Library/Application Support, which is LocalApplicationData there.
+        Environment.SpecialFolder folder = OperatingSystem.IsMacOS()
+            ? Environment.SpecialFolder.LocalApplicationData
+            : Environment.SpecialFolder.ApplicationData;
+        string home = Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
         return home.Length == 0 ? null : Path.Combine(home, AppInfo.ConfigFolder);
     }
 
