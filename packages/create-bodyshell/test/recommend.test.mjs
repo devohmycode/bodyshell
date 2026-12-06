@@ -60,9 +60,12 @@ test('recommend: a need no template meets, words for the same need, the order of
   const same = recommend(manifests, ['rust', 'Rust', 'terminal', 'tui']);
   assert.deepEqual(same.needs.map((n) => [n.id, n.asked]), [['rust', 'rust'], ['terminal', 'terminal']]);
   // The most needs met first, then the stable templates, then by name; the reason says what is met and what is not.
-  const terminal = recommend(manifests, ['terminal']);
-  const ranks = terminal.ranking.map((r) => r.stack);
-  assert.ok(ranks.indexOf('textual') > ranks.indexOf('tview'), 'an experimental template comes after the stable ones it ties with');
+  const ranks = recommend(manifests, ['terminal']).ranking.map((r) => r.stack);
+  assert.deepEqual(ranks, [...ranks].sort(), 'templates that tie, all stable, come by name');
+  const oneExperimental = manifests.map((m) => (m.stack === 'bubbletea' ? { ...m, facets: { ...m.facets, maturity: 'experimental' } } : m));
+  const last = recommend(oneExperimental, ['terminal']).ranking.at(-1);
+  assert.equal(last.stack, 'bubbletea', 'an experimental template comes after the stable ones it ties with');
+  assert.match(last.reason, / \(experimental template\)$/);
   const avalonia = recommend(manifests, ['files', 'rust']).ranking.find((r) => r.stack === 'avalonia');
   assert.equal(avalonia.reason, '1 of 2 needs: a file browser page; not: code in Rust');
   assert.deepEqual([avalonia.covers, avalonia.misses], [['files'], ['rust']]);

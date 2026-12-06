@@ -306,21 +306,24 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | B4 E1–E6 F1 F2 G1 G5 H1 J1 K1 K2 L1 L2 L4 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | T2 T4 T5 T7 T9, B1–B3, C1–C3, D1–D3, D6, G2–G4, H2, J3, J4, K3, L3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | T1 shell, keys | ✓, no mouse | ✓ | ✓ | ✓, mouse on the pane | ✓, mouse | ✓, mouse | ✓, mouse | ✓, mouse |
-| T3 terminal given back | ✓ | not checked | ✓ | ✓ library's | ✓ | ✓ | ✓ library's | ✓ |
+| T3 terminal given back | ✓ | ✓ library's, tested | ✓ | ✓ library's | ✓ | ✓ | ✓ library's | ✓ |
 | T6 fallbacks, "System" | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ asks the terminal | partial: no 256; asks, then `COLORFGBG` | ✓ asks, then `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` |
 | T8 settings file | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | F3 README markers | ✓ | ✓ | ✓ | ✓ | partial: gallery files named | ✓ | ✓ | ✓ |
 | D4 D5 text check, in CI | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests |
 | H3 licence texts | ✓ | ✓ | ✓ | ✓ | partial: two BSD-2 texts | ✓ | ✓ | ✓ |
-| H4 sources in notices | not checked | not checked | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
+| H4 sources in notices | not checked | ✓ | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | ✓ `tsc` only | ✓ pytest | ✓ `-D warnings` | ✓ `go vet` | ✓ `TreatWarningsAsErrors` | ✓ `tsc` only | ✓ `go vet` | ✓ `-Werror` |
 | A1, A3–A5, I1, K4, L5, L6 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 Notes on cells. T1: Ink drops the mouse reports (README "Where this template differs"); Bubble Tea's mouse opens a
 page of the pane and scrolls, a click on a control does nothing (README). T3: ink `src/main.tsx` restores on
 `uncaughtException` and `unhandledRejection`; ratatui `src/terminal.rs` sets a panic hook; bubbletea relies on Bubble
-Tea catching panics (`main.go` does not opt out), not run; textual leaves it to Textual, not read. T5: textual also
-lets `TEXTUAL_COLOR_SYSTEM` win. T6: bubbletea sends `tea.RequestBackgroundColor` (`internal/ui/app.go:72`) and
+Tea catching panics (`main.go` does not opt out), not run; textual leaves it to Textual's driver, and
+`tests/test_restore.py` runs the app in a pseudo-terminal (Linux and macOS) on q, Ctrl+C, a crash on a key and a
+crash while starting (checked on 2026-12-06, see "Fixed"). H4: textual takes no code from another project, and
+its notices name every package of `uv.lock` (checked on 2026-12-06). T5: textual also lets `TEXTUAL_COLOR_SYSTEM`
+win. T6: bubbletea sends `tea.RequestBackgroundColor` (`internal/ui/app.go:72`) and
 waits 300 ms. T9: ink `src/components/`, textual `components/` (`lists.py`, `fields.py`, `tabs.py`, `progress.py`,
 `dialog.py`), ratatui `src/components/`, bubbletea `internal/components/`.
 
@@ -382,6 +385,8 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
 12. **`gpui`, `gpui-ce`, `slint`: six of the nine common names.** Their `tokens.common` lacks `accent`, `success` and
     `warning`, so the "Common names" table of their `docs/tokens.md` cannot be compared with the other stacks'.
 13. **Notices of nine of the first fifteen templates not checked** (H4), nor the terminal restore of `textual` (T3).
+    Partly fixed on 2026-12-06: textual's notices and its terminal restore are checked (see "Fixed"); the notices
+    of eight templates are left.
 
 The eight added on 2026-12-05:
 
@@ -436,7 +441,7 @@ The eight added on 2026-12-05:
 - textual `facets.cons`: "Not built in CI yet", but `templates.yml` has a `textual` job (`minimal`, `full`). Fixed
   on 2026-12-05, once the job had run.
 - textual README: on Windows "the app counts on truecolor"; `src/bodyshell/terminal.py` follows `WT_SESSION` and
-  gives 16 colours otherwise.
+  gives 16 colours otherwise. Fixed by 2026-12-06: the README's table of variables gives the code's rule.
 - ratatui README: Windows Terminal "gets the 16 colours of the terminal"; `src/terminal.rs:83` gives truecolor when
   `WT_SESSION` is set.
 - "System" theme: bubbletea asks the terminal for its background (T6) and reads no `COLORFGBG`; terminalgui and
@@ -497,6 +502,14 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - Fixed on 2026-12-06 (gap 22): terminalgui and avalonia kept their settings in `~/.config` on macOS, where .NET maps
   `ApplicationData`; they take `LocalApplicationData` there, `~/Library/Application Support`, as their READMEs say,
   and a test checks it on the macOS runner.
+- Fixed on 2026-12-06 (gap 13): `textual`'s terminal restore (T3) and notices (H4). `tests/test_restore.py` runs the
+  app in an 80 × 24 pseudo-terminal on Linux and macOS, presses q, Ctrl+C, or F12 bound to an error, or fails it
+  while starting, then checks that the line settings are those from before, that every DEC private mode it set is
+  back to a terminal's default (main screen, cursor shown, mouse, focus reports and bracketed paste off, line wrap
+  on), that the kitty keyboard protocol is popped, and that colours end reset. Textual 8.2.8 passed as is; one fix:
+  after a crash the app ended with code 0, now 1 (`src/bodyshell/__main__.py`). The notices name every package of
+  `uv.lock` under its licence; linkify-it-py's project address was wrong (tsutsu3, not executablebooks). The
+  template is `stable`.
 
 ### Not a gap
 
@@ -529,7 +542,7 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - `winui`: stable since 2026-12-06, when its colours got a contract; Windows only, not packaged; warnings pass.
 - `gpui`, `gpui-ce`: warnings pass; six common token names. `zgx`: no reset; `cargo check` only; warnings pass.
 - `ink`: no mouse (library). `ratatui`: README on Windows Terminal colours out of date.
-- `textual`: experimental, with outdated `cons` and README on colour depth; terminal restore not read.
+- `textual`: stable since 2026-12-06, once its terminal restore was tested; CI on Linux and macOS, not Windows.
 - `bubbletea`: mouse on the pane and scrolling only; asks the terminal for its background.
 - The eight added on 2026-12-05: built in CI since that day and stable, flutter since 2026-12-06 (`tokens`); on
   macOS too since 2026-12-06, except flutter (gap 17).

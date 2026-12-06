@@ -61,9 +61,11 @@ Twenty-three templates, each a working app in English and French.
 
 #### Maturity
 
-The Templates workflow builds and tests every profile of every template. All are `stable` except `textual`. `flutter`
+The Templates workflow builds and tests every profile of every template, and every template is `stable`. `flutter`
 and `winui` became `stable` once their colours had a contract (`tokens.json`): `tokens` reads Dart constants
-(`dart` format) and WinUI's theme dictionaries (`axaml` format).
+(`dart` format) and WinUI's theme dictionaries (`axaml` format). `textual` became `stable` once a test, run in a
+pseudo-terminal on Linux and macOS, showed that it gives the terminal back on q, on Ctrl+C and after a crash; after
+a crash it now also ends with code 1.
 
 Every template that lists macOS among its platforms is also built and tested on macOS, `flutter` aside. Building
 there brought fixes: the `dioxus` window builder (a warning on macOS), tests of `egui` and `pyside` that expected

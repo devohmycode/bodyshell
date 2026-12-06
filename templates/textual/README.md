@@ -55,8 +55,10 @@ uv run pytest            # the tests: shell at 80 x 24 and 120 x 40, keys, setti
 ```
 
 The app runs in the terminals of Windows (Windows Terminal, the console of Windows 10 and later), Linux and macOS. It
-was built and tested on Windows 11 with Python 3.12 and 3.14, through Textual's test harness (`App.run_test` and its
-Pilot); its look in a real terminal, and on Linux and macOS, is still to be checked by eye.
+was built and tested on Windows 11 with Python 3.12 and 3.14, and is tested in CI on Linux and macOS, through Textual's
+test harness (`App.run_test` and its Pilot). On Linux and macOS, `tests/test_restore.py` also runs the app in a
+pseudo-terminal and checks that leaving gives the terminal back. Its look in a real terminal is still to be checked by
+eye.
 
 Environment variables that help while developing:
 
@@ -178,7 +180,8 @@ Good to know:
 
 A click opens a page or presses a control, the wheel scrolls the content. Below 60 × 20 the app shows only a notice
 and comes back as soon as there is room. On leaving, even after an error or on Ctrl+C, Textual gives the terminal back
-as it was.
+as it was: main screen, cursor, line mode, colours, mouse and keyboard modes off. After an error it then prints the
+error, and the app ends with code 1. `tests/test_restore.py` checks all of it in a pseudo-terminal (Linux and macOS).
 
 ## Translations
 
