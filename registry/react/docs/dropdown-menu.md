@@ -47,7 +47,7 @@ A menu that drops from a button: items, check boxes and radio choices, groups un
 </DropdownMenu>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L377), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L383), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 

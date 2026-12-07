@@ -212,12 +212,12 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 174,
+        "line": 180,
         "code": "<TextField\n  label=\"Project name\"\n  description=\"At least three characters.\"\n  error={tooShort ? \"This name is too short.\" : undefined}\n  value={name}\n  onChange={(event) => setName(event.target.value)}\n  placeholder=\"Bodyshell\"\n  labels={fieldLabels}\n/>\n<TextField\n  label=\"Repository address\"\n  optional\n  placeholder=\"https://example.com/repo.git\"\n  labels={fieldLabels}\n/>\n<TextField label=\"Project ID\" value=\"prj-2041\" disabled readOnly labels={fieldLabels} />"
       },
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 233,
+        "line": 239,
         "code": "<ChoiceField\n  legend=\"Plan\"\n  options={[\n    { id: \"solo\", label: \"Solo\", description: \"One seat.\", checked: plan === \"solo\" },\n    {\n      id: \"team\",\n      label: \"Team\",\n      description: \"Up to ten seats.\",\n      checked: plan === \"team\",\n    },\n  ]}\n  onChoose={setPlan}\n  labels={fieldLabels}\n/>"
       }
     ]

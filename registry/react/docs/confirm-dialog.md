@@ -29,7 +29,7 @@ A dialog that asks before an action that changes things for good, and closes onc
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L357), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L363), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ConfirmDialog
 

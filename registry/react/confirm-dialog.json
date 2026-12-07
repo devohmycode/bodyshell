@@ -106,7 +106,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 357,
+        "line": 363,
         "code": "<ConfirmDialog\n  trigger={<Button variant=\"destructive\">Delete the project</Button>}\n  title=\"Delete this project?\"\n  description=\"This cannot be undone.\"\n  confirm=\"Delete\"\n  destructive\n  pending={pending}\n  error={undefined}\n  onConfirm={async () => {\n    setPending(true);\n    await new Promise((resolve) => window.setTimeout(resolve, 600));\n    setPending(false);\n    setRemoved(true);\n    return true;\n  }}\n  labels={confirmLabels}\n/>"
       }
     ]

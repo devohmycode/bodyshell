@@ -175,7 +175,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 495,
+        "line": 501,
         "code": "<Row>\n  <ColorPicker\n    label=\"Accent\"\n    labels={colorPickerLabels}\n    value={accent}\n    onValueChange={setAccent}\n    presets={PRESETS}\n  />\n  <ColorPicker\n    label=\"Tint with opacity\"\n    labels={colorPickerLabels}\n    value={tint}\n    onValueChange={setTint}\n    alpha\n  />\n</Row>"
       }
     ]

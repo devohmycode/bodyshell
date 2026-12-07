@@ -49,6 +49,7 @@ npm create bodyshell@latest my-app -- --stack react --profile agent
 | `agents` | 27 AI and agent components (needs `controls`) |
 | `usage` | provider icons, usage bars and cards, quota banner |
 | `files` | the Files page: a file browser that reads the disk in the desktop shell, or a picked folder in a browser |
+| `glass` | 23 liquid glass components drawn in WebGL2: a stage, and buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep on it |
 | `gallery` | the Components page that shows every kept component (needs `controls`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -269,6 +270,31 @@ transcription), flow canvases, the conversation list, image generation and the c
 
 Provider marks belong to their owners: they name a service, they do not dress the app. No component reads an
 account: the figures come from the app.
+<!-- @bodyshell:end -->
+
+<!-- @bodyshell:if glass -->
+### Liquid glass components
+
+`glass-stage.tsx` is a stage: its children are what the glass lies over, and the glass components inside it
+draw on one canvas over a picture of them, in WebGL2 (one context for the whole page). The glass bends,
+magnifies, splits and frosts that picture, and lights where it is pressed. On the stage: `glass-button.tsx`
+(two buttons pulled together melt into one), `glass-action-button.tsx`, `glass-button-group.tsx`,
+`glass-slide-to-confirm.tsx`, `glass-tabs.tsx`, `glass-switch.tsx`, `glass-checkbox.tsx`, `glass-slider.tsx`,
+`glass-card.tsx`, `glass-badge.tsx`, `glass-input.tsx` (its clear button pinches off as a droplet),
+`glass-dialog.tsx`, `glass-select.tsx` (its list swells out of the button, held by a neck),
+`glass-dropdown-menu.tsx`, `glass-popover.tsx`, `glass-menu.tsx` (with a submenu), `glass-search.tsx` (its layers
+bud off as droplets), `glass-accordion.tsx` (pills that grow into cards), `glass-accordion-tiles.tsx`,
+`glass-toast.tsx` (the stage leans in and ripples as a toast arrives) and `glass-sweep.tsx` (a wave of colour
+turns the stage to its new page); `glass-swap.tsx` changes a label letter by letter. The dialog, the toasts and
+the pill accordion cover or stand in the corner of their stage: put them straight in their `GlassStage`. The
+popups and the dialog open inside their stage, which clips them. The engine is plain TypeScript in `lib/glass/`.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image, with the page's fonts;
+images and anything loaded from another address do not show in it. It is taken again when the stage changes
+size, when what lies under the glass changes and when the theme changes. The glass is tinted white in a light
+theme and black in a dark one, and the accents come from the theme's tokens. Without WebGL2 the stage sets
+`data-glass="css"` and the components fall back on CSS blur. The motion values are those of the liquid-glass
+kit and Glass HQ's liquid-glass, and the sweep's wave follows Distortion Waves (see `THIRD_PARTY_NOTICES.md`).
 <!-- @bodyshell:end -->
 
 <!-- @bodyshell:if gallery -->
