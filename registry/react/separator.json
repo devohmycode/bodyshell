@@ -39,7 +39,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 311,
+        "line": 317,
         "code": "<Separator />\n<div className=\"flex h-5 items-center gap-3 text-sm\">\n  <span>Draft</span>\n  <Separator orientation=\"vertical\" />\n  <span>Review</span>\n  <Separator orientation=\"vertical\" />\n  <span>Published</span>\n</div>"
       }
     ]

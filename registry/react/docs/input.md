@@ -15,7 +15,7 @@ A one-line text field: outlined, ringed while it has the focus, and edged in red
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L192), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L198), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Input
 

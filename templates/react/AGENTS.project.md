@@ -39,6 +39,10 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 <!-- @bodyshell:if files -->
 - The file browser: `src/pages/FilesPage.tsx`, `src/files/`.
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.tsx`, each inside a `GlassStage`; the WebGL2 engine in
+  `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 - The desktop shell: `electron/`, `scripts/electron-dev.mjs`.
 <!-- @bodyshell:end -->

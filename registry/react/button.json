@@ -46,7 +46,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 119,
+        "line": 125,
         "code": "<Row>\n  <Button>Save</Button>\n  <Button variant=\"outline\">Cancel</Button>\n  <Button variant=\"secondary\">Secondary</Button>\n  <Button variant=\"ghost\">Ghost</Button>\n  <Button variant=\"destructive\">Delete</Button>\n  <Button variant=\"link\">Link</Button>\n</Row>"
       }
     ]
