@@ -30,7 +30,7 @@ Toasts of liquid glass on a GlassStage: news that arrives on the stage. The stag
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L511), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L519), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassToaster
 

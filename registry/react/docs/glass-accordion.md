@@ -32,7 +32,7 @@ An accordion of liquid glass on a GlassStage: glass pills that each grow into a 
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L778), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1049), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordion
 

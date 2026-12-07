@@ -253,7 +253,7 @@ export abstract class Popup implements Part {
     this.tw = r.w;
     this.th = r.h;
     this.trest = [r.x + r.w / 2, r.y + r.h / 2];
-    if (this.pr.step(dt, this.tw, this.th, this.trest[0], this.trest[1], !this.isOpen)) m = true;
+    if (this.pr.step(dt, this.tw, this.th, this.trest[0], this.trest[1], this.stage.pull && !this.isOpen)) m = true;
     if (stepLight(this.light, this.held, dt)) m = true;
     if (stepChoice(this.fl, dt, this.held)) m = true;
     return m;

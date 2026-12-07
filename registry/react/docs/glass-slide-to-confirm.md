@@ -18,7 +18,7 @@ Slide to confirm: a glass thumb dragged to the end of its track runs an action, 
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L654), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L925), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSlideToConfirm
 

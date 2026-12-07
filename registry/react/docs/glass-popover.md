@@ -43,7 +43,7 @@ A popover of liquid glass on a GlassStage: its button lets go of its label and i
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L393), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L401), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassPopover
 

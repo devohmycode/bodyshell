@@ -1184,6 +1184,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1274,6 +1282,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1312,6 +1328,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1352,6 +1376,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1390,6 +1422,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1430,6 +1470,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1468,6 +1516,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1512,6 +1568,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1553,6 +1617,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1600,6 +1672,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1642,6 +1722,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1689,6 +1777,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1734,6 +1830,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1825,6 +1929,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1856,6 +1968,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1873,11 +1993,31 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/bodyshell/glass-stage.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/bodyshell/lib/glass/lens.ts",
           "type": "registry:ui"
         },
         {
           "path": "components/ui/bodyshell/lib/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]
@@ -1922,6 +2062,14 @@
         {
           "path": "components/ui/bodyshell/lib/glass/sweep.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -1960,6 +2108,14 @@
         },
         {
           "path": "components/ui/bodyshell/lib/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
         }
       ]

@@ -19,7 +19,7 @@ A glass button that runs an action: its arrow floats apart as a droplet, melts b
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L610), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L881), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassActionButton
 

@@ -289,6 +289,11 @@ turns the stage to its new page); `glass-swap.tsx` changes a label letter by let
 the pill accordion cover or stand in the corner of their stage: put them straight in their `GlassStage`. The
 popups and the dialog open inside their stage, which clips them. The engine is plain TypeScript in `lib/glass/`.
 
+A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of its six settings (bend
+at the rim, magnify, colour split, frost, tint, bevel width); `pull={false}` keeps held glass in place.
+`GlassConfig`, from `glass-stage.tsx`, gives every stage and label inside it these defaults and the tempo of
+label changes. The gallery's Glass tab opens on a panel of these settings, as the kit's demo does.
+
 The picture is the stage's markup and the app's stylesheets painted as an SVG image, with the page's fonts;
 images and anything loaded from another address do not show in it. It is taken again when the stage changes
 size, when what lies under the glass changes and when the theme changes. The glass is tinted white in a light

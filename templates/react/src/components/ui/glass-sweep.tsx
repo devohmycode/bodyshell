@@ -223,7 +223,7 @@ class SweepPart implements Part {
     this.bw = r.w;
     this.bh = r.h;
     this.brest = [r.x + r.w / 2, r.y + r.h / 2];
-    if (this.pr.step(dt, this.bw, this.bh, this.brest[0], this.brest[1], this.phase === "idle")) m = true;
+    if (this.pr.step(dt, this.bw, this.bh, this.brest[0], this.brest[1], this.stage.pull && this.phase === "idle")) m = true;
     return m;
   }
 

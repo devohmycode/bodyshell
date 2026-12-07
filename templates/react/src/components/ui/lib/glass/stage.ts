@@ -152,6 +152,8 @@ export class Stage {
   readonly parts: Part[] = [];
   /** The look of glass where a part does not say otherwise. */
   lens: LensSettings = LENS_PRESETS.clear;
+  /** Whether a held glass follows the pointer a little and swings back when let go (the kit's pull). */
+  pull = true;
   /** How far the looks of two glasses blend across a bridge. */
   kc: number = COHESION.reachMax;
   state: StageState = "wait";
@@ -257,9 +259,13 @@ export class Stage {
     if (stages.size === 0) watchTheme(false);
   }
 
-  /** Puts a part on the stage; the function returned takes it off. */
-  add(part: Part): () => void {
-    this.parts.push(part);
+  /**
+   * Puts a part on the stage; the function returned takes it off. A part that moves others (`first`) steps
+   * before them, so they measure where it has put them in the same frame.
+   */
+  add(part: Part, first = false): () => void {
+    if (first) this.parts.unshift(part);
+    else this.parts.push(part);
     if (this.host) part.resize?.(this.width, this.height);
     this.repaint = true;
     this.mark();

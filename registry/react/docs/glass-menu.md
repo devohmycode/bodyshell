@@ -34,7 +34,7 @@ A menu of liquid glass on a GlassStage: the button's own glass pours down into t
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L437), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L445), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassMenu
 

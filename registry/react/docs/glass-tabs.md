@@ -21,7 +21,7 @@ A segmented control whose selection travels as a glass lens: at rest the lens is
 />
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L135), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L143), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassTabs
 

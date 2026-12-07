@@ -39,7 +39,7 @@ A toolbar of glass buttons: related actions share one body of glass that swells 
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L622), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L893), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassButtonGroup
 

@@ -4,12 +4,13 @@
 import { cn } from "cn";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { useGlassConfig } from "./glass-stage.tsx";
 import { enterLabel, type SwapTempo } from "./lib/glass/motion.ts";
 
 function GlassSwap({
   children,
   swapKey,
-  tempo = "default",
+  tempo,
   whole = false,
   className,
 }: {
@@ -17,6 +18,7 @@ function GlassSwap({
   readonly children: ReactNode;
   /** What tells one label from the next when it is not text (an icon's name). */
   readonly swapKey?: string;
+  /** The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms. */
   readonly tempo?: SwapTempo;
   /** Text rises in as one piece too, as an icon does. */
   readonly whole?: boolean;
@@ -25,14 +27,16 @@ function GlassSwap({
   const plain = typeof children === "string" || typeof children === "number" ? String(children) : null;
   const text = whole ? null : plain;
   const key = swapKey ?? plain ?? "";
+  const config = useGlassConfig();
+  const pace = tempo ?? config.tempo ?? "default";
   const element = useRef<HTMLSpanElement>(null);
   const shown = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     const before = shown.current;
     shown.current = key;
-    if (before !== null && before !== key && element.current !== null) enterLabel(element.current, tempo);
-  }, [key, tempo]);
+    if (before !== null && before !== key && element.current !== null) enterLabel(element.current, pace);
+  }, [key, pace]);
 
   return (
     <span key={key} ref={element} data-slot="glass-swap" className={cn("inline-flex items-center", className)}>

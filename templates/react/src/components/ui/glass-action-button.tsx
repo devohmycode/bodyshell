@@ -107,7 +107,7 @@ class ActionPart implements Part {
     const rect = this.stage.rectOf(this.element);
     this.rest = [rect.x + rect.w / 2 - this.applied[0], rect.y + rect.h / 2 - this.applied[1]];
     const idle = this.state === "idle";
-    if (this.pr.step(dt, width, this.height, this.rest[0], this.rest[1], idle)) moving = true;
+    if (this.pr.step(dt, width, this.height, this.rest[0], this.rest[1], this.stage.pull && idle)) moving = true;
     // Apart while idle and on screen; a press melts it in for as long as it is held.
     const apart = idle && this.stage.visible && !this.pr.pressed && !this.pr.key;
     if (idle !== this.wasIdle) {

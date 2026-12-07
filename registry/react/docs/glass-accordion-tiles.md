@@ -22,7 +22,7 @@ An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. 
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L803), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1074), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordionTiles
 

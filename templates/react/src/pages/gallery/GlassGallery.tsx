@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { Button } from "../../components/ui/button.tsx";
 import { GlassAccordion } from "../../components/ui/glass-accordion.tsx";
 import { GlassAccordionTiles } from "../../components/ui/glass-accordion-tiles.tsx";
 import { GlassActionButton } from "../../components/ui/glass-action-button.tsx";
@@ -47,12 +48,17 @@ import { GlassSearch, type GlassSearchLayer } from "../../components/ui/glass-se
 import { GlassSelect } from "../../components/ui/glass-select.tsx";
 import { GlassSlideToConfirm } from "../../components/ui/glass-slide-to-confirm.tsx";
 import { GlassSlider } from "../../components/ui/glass-slider.tsx";
-import { GlassStage } from "../../components/ui/glass-stage.tsx";
+import { GlassConfig, GlassStage, useGlassStage } from "../../components/ui/glass-stage.tsx";
 import { GlassSwap } from "../../components/ui/glass-swap.tsx";
 import { GlassSweep, type GlassSweepColors, type GlassSweepHandle } from "../../components/ui/glass-sweep.tsx";
 import { GlassSwitch } from "../../components/ui/glass-switch.tsx";
 import { GlassTabs } from "../../components/ui/glass-tabs.tsx";
 import { GlassToaster, type GlassToasterHandle } from "../../components/ui/glass-toast.tsx";
+import { type LensPreset, type LensSettings, LENS_PRESETS } from "../../components/ui/lib/glass/lens.ts";
+import { clamp, SPR, spring, step, type SwapTempo } from "../../components/ui/lib/glass/motion.ts";
+import type { Part, Stage } from "../../components/ui/lib/glass/stage.ts";
+import { type SegmentedOption, SegmentedControl } from "../../components/ui/segmented-control.tsx";
+import { Slider } from "../../components/ui/slider.tsx";
 import { useI18n } from "../../i18n/index.ts";
 import { Caption, Section } from "./parts.tsx";
 
@@ -72,7 +78,7 @@ function Backdrop({ children }: { readonly children?: ReactNode }) {
 }
 
 /** The two glass buttons: the wide one's label and the round one's icon change when pressed, then come back. */
-function ButtonDemo() {
+function ButtonDemo({ move, home }: { readonly move: boolean; readonly home: number }) {
   const { t } = useI18n();
   const texts = t.gallery.glassDemo.button;
   const [count, setCount] = useState(0);
@@ -87,8 +93,7 @@ function ButtonDemo() {
   };
   return (
     <>
-      {/* @bodyshell-example glass-stage glass-button glass-swap */}
-      <GlassStage className="flex h-80 items-center justify-center gap-2.5 rounded-lg border">
+      <GlassStage className="flex h-80 items-center justify-center rounded-lg border">
         <Backdrop>
           <div className="absolute top-[12%] left-[8%] size-28 rounded-full bg-chart-1" />
           <div className="absolute top-[52%] left-[30%] h-24 w-40 -rotate-12 rounded-2xl bg-chart-2" />
@@ -96,14 +101,17 @@ function ButtonDemo() {
           <div className="absolute right-[22%] bottom-[10%] size-20 rounded-full bg-chart-4" />
           <div className="absolute bottom-[8%] left-[6%] h-10 w-24 rounded-md bg-foreground" />
         </Backdrop>
-        <GlassButton className="h-16 w-50" onClick={() => answer(0)}>
-          <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
-        </GlassButton>
-        <GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
-          <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
-        </GlassButton>
+        <PairMover move={move} home={home}>
+          {/* @bodyshell-example glass-button glass-swap */}
+          <GlassButton className="h-16 w-50" onClick={() => answer(0)}>
+            <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
+          </GlassButton>
+          <GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
+            <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
+          </GlassButton>
+          {/* @bodyshell-example-end */}
+        </PairMover>
       </GlassStage>
-      {/* @bodyshell-example-end */}
       <Caption>
         {texts.caption} {texts.count(count)}
       </Caption>
@@ -595,18 +603,281 @@ function SweepDemo() {
   );
 }
 
+/**
+ * Carries the pair of buttons over its stage, on a spring, as the kit's demo does: dragged when "Move the
+ * pair" is on, or sent by the arrow keys (Shift for longer steps). It steps before the buttons, so their
+ * glass follows them in the same frame.
+ */
+class PairPart implements Part {
+  readonly stage: Stage;
+  element: HTMLElement | null = null;
+  readonly x = spring();
+  readonly y = spring();
+  /** Where the pair goes: how far from where the layout puts it. */
+  goal: [number, number] = [0, 0];
+
+  constructor(stage: Stage) {
+    this.stage = stage;
+  }
+
+  /** Sends the pair towards an offset from its place in the layout, kept inside the stage. */
+  aim(x: number, y: number): void {
+    const element = this.element;
+    if (element === null) return;
+    const rect = this.stage.rectOf(element);
+    const left = rect.x - this.x.v;
+    const middle = rect.y - this.y.v + rect.h / 2;
+    this.goal = [clamp(x, 12 - left, this.stage.width - 12 - left - rect.w), clamp(y, 48 - middle, this.stage.height - 48 - middle)];
+    this.stage.mark();
+  }
+
+  step(dt: number): boolean {
+    const across = step(this.x, this.goal[0], ...SPR.move, dt, 0.02);
+    const down = step(this.y, this.goal[1], ...SPR.move, dt, 0.02);
+    if (this.element) this.element.style.translate = `${this.x.v.toFixed(2)}px ${this.y.v.toFixed(2)}px`;
+    return across || down;
+  }
+
+  place(): void {}
+
+  shapes(): void {}
+
+  resize(): void {
+    this.aim(...this.goal);
+  }
+}
+
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/** The pair's holder on its stage: see PairPart. `home` counts the presses of "Put the buttons back". */
+function PairMover({ move, home, children }: { readonly move: boolean; readonly home: number; readonly children: ReactNode }) {
+  const stage = useGlassStage();
+  const element = useRef<HTMLDivElement>(null);
+  const [part] = useState(() => new PairPart(stage));
+  const moving = useRef(move);
+
+  useEffect(() => {
+    moving.current = move;
+  }, [move]);
+
+  useEffect(() => {
+    const root = element.current;
+    if (root === null) return;
+    part.element = root;
+    const remove = stage.add(part, true);
+    let grab: { id: number; x: number; y: number; from: readonly [number, number]; dragged: boolean } | null = null;
+    let swallow = false;
+    const down = (event: PointerEvent) => {
+      if (event.button !== 0 || !(event.target instanceof Element) || event.target.closest("button") === null) return;
+      grab = { id: event.pointerId, x: event.clientX, y: event.clientY, from: [...part.goal], dragged: false };
+      swallow = false;
+    };
+    const drag = (event: PointerEvent) => {
+      if (grab === null || event.pointerId !== grab.id || !moving.current) return;
+      const dx = event.clientX - grab.x;
+      const dy = event.clientY - grab.y;
+      if (!grab.dragged && Math.hypot(dx, dy) > 5) grab.dragged = true;
+      if (grab.dragged) part.aim(grab.from[0] + dx, grab.from[1] + dy);
+    };
+    const up = (event: PointerEvent) => {
+      if (grab === null || event.pointerId !== grab.id) return;
+      swallow = grab.dragged;
+      grab = null;
+    };
+    // A button carried along is not pressed when let go.
+    const click = (event: MouseEvent) => {
+      if (!swallow) return;
+      swallow = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const keys = (event: KeyboardEvent) => {
+      const way = ARROWS[event.key];
+      if (way === undefined) return;
+      event.preventDefault();
+      const by = event.shiftKey ? 72 : 24;
+      part.aim(part.goal[0] + way[0] * by, part.goal[1] + way[1] * by);
+    };
+    root.addEventListener("pointerdown", down);
+    root.addEventListener("pointermove", drag);
+    root.addEventListener("pointerup", up);
+    root.addEventListener("pointercancel", up);
+    root.addEventListener("click", click, true);
+    root.addEventListener("keydown", keys);
+    return () => {
+      remove();
+      root.removeEventListener("pointerdown", down);
+      root.removeEventListener("pointermove", drag);
+      root.removeEventListener("pointerup", up);
+      root.removeEventListener("pointercancel", up);
+      root.removeEventListener("click", click, true);
+      root.removeEventListener("keydown", keys);
+      root.style.translate = "";
+      part.element = null;
+    };
+  }, [stage, part]);
+
+  useEffect(() => {
+    if (home > 0) part.aim(0, 0);
+  }, [part, home]);
+
+  return (
+    <div ref={element} data-glass-skip="" className="relative z-2 flex items-center gap-2.5">
+      {children}
+    </div>
+  );
+}
+
+type Drag = "pull" | "move";
+
+/** The lens settings the panel offers, with their bounds and steps. */
+const LENS_SLIDERS = [
+  ["bend", 0, 48, 1],
+  ["mag", 0, 0.6, 0.01],
+  ["disp", 0, 1, 0.01],
+  ["frost", 0, 14, 0.5],
+  ["tint", 0, 0.8, 0.01],
+  ["bevel", 4, 34, 1],
+] as const satisfies ReadonlyArray<readonly [keyof LensSettings, number, number, number]>;
+
+const PRESETS = ["clear", "frosted", "thick"] as const satisfies ReadonlyArray<LensPreset>;
+
+/** The settings of every stage of the gallery: the lens, what a held glass does, the tempo of labels. */
+function SettingsPanel({
+  preset,
+  lens,
+  drag,
+  tempo,
+  onLook,
+  onDrag,
+  onHome,
+  onTempo,
+}: {
+  readonly preset: LensPreset | null;
+  readonly lens: LensSettings;
+  readonly drag: Drag;
+  readonly tempo: SwapTempo;
+  readonly onLook: (preset: LensPreset | null, lens: LensSettings) => void;
+  readonly onDrag: (drag: Drag) => void;
+  readonly onHome: () => void;
+  readonly onTempo: (tempo: SwapTempo) => void;
+}) {
+  const { t } = useI18n();
+  const texts = t.gallery.glassDemo.settings;
+  const shown = (key: keyof LensSettings, value: number): string => {
+    if (key === "mag") return texts.times(value);
+    if (key === "disp" || key === "tint") return texts.percent(value);
+    if (key === "frost" && value === 0) return texts.off;
+    return texts.pixels(value);
+  };
+  const presets: SegmentedOption[] = PRESETS.map((value) => ({ value, label: texts.presets[value] }));
+  const drags: SegmentedOption[] = [
+    { value: "pull", label: texts.pull },
+    { value: "move", label: texts.move },
+  ];
+  const tempos: SegmentedOption[] = [
+    { value: "default", label: texts.tempos.default },
+    { value: "quick", label: texts.tempos.quick },
+  ];
+  return (
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-sm font-semibold">{texts.lens}</h3>
+        <SegmentedControl
+          label={texts.lens}
+          options={presets}
+          value={preset ?? ""}
+          onValueChange={(value) => {
+            const chosen = PRESETS.find((key) => key === value);
+            if (chosen !== undefined) onLook(chosen, LENS_PRESETS[chosen]);
+          }}
+        />
+      </div>
+      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        {LENS_SLIDERS.map(([key, min, max, by]) => (
+          <div key={key} className="grid gap-2">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span>{texts[key]}</span>
+              <output className="text-muted-foreground tabular-nums">{shown(key, lens[key])}</output>
+            </div>
+            <Slider
+              className="w-full"
+              label={texts[key]}
+              value={lens[key]}
+              min={min}
+              max={max}
+              step={by}
+              onValueChange={(value) => onLook(null, { ...lens, [key]: value })}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <h3 className="text-sm font-semibold">{texts.drag}</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            label={texts.drag}
+            options={drags}
+            value={drag}
+            onValueChange={(value) => onDrag(value === "move" ? "move" : "pull")}
+          />
+          <Button variant="outline" size="sm" onClick={onHome}>
+            {texts.home}
+          </Button>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <div className="grid max-w-prose gap-1">
+          <h3 className="text-sm font-semibold">{texts.tempo}</h3>
+          <p className="text-xs text-muted-foreground">{texts.tempoHint}</p>
+        </div>
+        <SegmentedControl
+          label={texts.tempo}
+          options={tempos}
+          value={tempo}
+          onValueChange={(value) => onTempo(value === "quick" ? "quick" : "default")}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function GlassGallery() {
   const { t } = useI18n();
   const texts = t.gallery.glassDemo;
   const [brightness, setBrightness] = useState(40);
+  const [look, setLook] = useState<{ readonly preset: LensPreset | null; readonly lens: LensSettings }>({
+    preset: "clear",
+    lens: LENS_PRESETS.clear,
+  });
+  const [drag, setDrag] = useState<Drag>("pull");
+  const [home, setHome] = useState(0);
+  const [tempo, setTempo] = useState<SwapTempo>("default");
   return (
-    <>
+    <GlassConfig lens={look.lens} pull={drag === "pull"} tempo={tempo}>
+      <Section title={texts.settings.title}>
+        <SettingsPanel
+          preset={look.preset}
+          lens={look.lens}
+          drag={drag}
+          tempo={tempo}
+          onLook={(preset, lens) => setLook({ preset, lens })}
+          onDrag={setDrag}
+          onHome={() => setHome((count) => count + 1)}
+          onTempo={setTempo}
+        />
+      </Section>
       <Section title="Button">
         <Caption>{texts.stage}</Caption>
-        <ButtonDemo />
+        <ButtonDemo move={drag === "move"} home={home} />
       </Section>
       <Section title="Action button">
-        {/* @bodyshell-example glass-action-button */}
+        {/* @bodyshell-example glass-stage glass-action-button */}
         <GlassStage className="flex h-[270px] items-center justify-center rounded-lg border">
           <Backdrop>
             <div className="absolute top-[10%] right-[8%] size-24 rounded-full bg-chart-2" />
@@ -819,6 +1090,6 @@ export function GlassGallery() {
       <Section title="Sweep">
         <SweepDemo />
       </Section>
-    </>
+    </GlassConfig>
   );
 }

@@ -102,7 +102,7 @@ class GroupPart implements Part {
       const rect = this.stage.rectOf(b.element);
       b.x = rect.x + rect.w / 2 - b.applied[0];
       b.y = rect.y + rect.h / 2 - b.applied[1];
-      if (b.pr.step(dt, b.w, b.h, b.x, b.y, true)) moving = true;
+      if (b.pr.step(dt, b.w, b.h, b.x, b.y, this.stage.pull)) moving = true;
     }
     return moving;
   }

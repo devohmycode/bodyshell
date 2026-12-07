@@ -5,28 +5,20 @@ A label that changes as the liquid-glass kit's GlassSwap does: text comes in let
 - **Module:** `glass` of the React template
 - **Install:** `npx shadcn@latest add @bodyshell/glass-swap`, or `npx create-bodyshell add glass-swap` in a project made by create-bodyshell
 - **Import:** `import { GlassSwap } from "@/components/ui/bodyshell/glass-swap"`
+- **Brings along:** `glass-stage`
 
 ## Example
 
 ```tsx
-<GlassStage className="flex h-80 items-center justify-center gap-2.5 rounded-lg border">
-  <Backdrop>
-    <div className="absolute top-[12%] left-[8%] size-28 rounded-full bg-chart-1" />
-    <div className="absolute top-[52%] left-[30%] h-24 w-40 -rotate-12 rounded-2xl bg-chart-2" />
-    <div className="absolute top-[14%] right-[10%] size-32 rounded-3xl bg-chart-3" />
-    <div className="absolute right-[22%] bottom-[10%] size-20 rounded-full bg-chart-4" />
-    <div className="absolute bottom-[8%] left-[6%] h-10 w-24 rounded-md bg-foreground" />
-  </Backdrop>
-  <GlassButton className="h-16 w-50" onClick={() => answer(0)}>
-    <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
-  </GlassButton>
-  <GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
-    <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
-  </GlassButton>
-</GlassStage>
+<GlassButton className="h-16 w-50" onClick={() => answer(0)}>
+  <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
+</GlassButton>
+<GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
+  <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
+</GlassButton>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L91), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L106), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSwap
 
@@ -34,6 +26,6 @@ From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/d
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | required | The label: text comes in letter by letter, anything else as one piece. |
 | `swapKey` | `string` |  | What tells one label from the next when it is not text (an icon's name). |
-| `tempo` | `SwapTempo` | `"default"` |  |
+| `tempo` | `SwapTempo` |  | The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms. |
 | `whole` | `boolean` | `false` | Text rises in as one piece too, as an icon does. |
 | `className` | `string` |  |  |
