@@ -1,0 +1,173 @@
+// A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed,
+// and the check draws itself in from its short arm to its tip. Space toggles it, square or round.
+// Sizes and optics are the liquid-glass kit's (controls/glass: physics.ts, Checkbox.tsx).
+// GlassCheckbox.vue puts this part on its stage and keeps it in step with its properties.
+
+import type { Prim } from "../lens";
+import { clamp, LIGHT, lerp, light, spring, step, stepLight } from "../motion";
+import { listen } from "../press";
+import { ask, type Part, type Rect, type Stage } from "../stage";
+
+export class CheckboxPart implements Part {
+  readonly stage: Stage;
+  readonly element: HTMLButtonElement;
+  on = false;
+  circle = false;
+  color = "hsl(var(--accent))";
+  onToggle: (on: boolean) => void = () => {};
+  private readonly group: number;
+  private readonly fill = spring();
+  private readonly press = spring();
+  private readonly light = light();
+  private lit = false;
+  private key = false;
+  private held = false;
+  private r: Rect = { x: 0, y: 0, w: 1, h: 1 };
+  private readonly g = { cx: 0, cy: 0, hx: 1, hy: 1 };
+  private readonly off: () => void;
+
+  constructor(stage: Stage, element: HTMLButtonElement, on: boolean) {
+    this.stage = stage;
+    this.element = element;
+    this.on = on;
+    this.fill.v = on ? 1 : 0;
+    this.group = stage.group();
+    const { on: listenTo, off } = listen(element);
+    this.off = off;
+    listenTo("pointerdown", (e) => {
+      if (e.button !== 0 || element.disabled) return;
+      const p = stage.toBox(e);
+      this.held = true;
+      this.lit = Math.abs(p[0] - this.g.cx) <= this.g.hx && Math.abs(p[1] - this.g.cy) <= this.g.hy;
+      if (this.lit) this.light.liAt = [p[0] - this.g.cx, p[1] - this.g.cy];
+      ask();
+    });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"] as const) {
+      listenTo(type, () => {
+        this.held = false;
+        ask();
+      });
+    }
+    listenTo("click", () => {
+      if (element.disabled) return;
+      this.on = !this.on;
+      this.stage.repaint = true;
+      this.onToggle(this.on);
+      ask();
+    });
+    // A checkbox toggles with Space only; the key lights the cap at its centre.
+    listenTo("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        return;
+      }
+      if (e.key === " " && !e.repeat) {
+        this.key = true;
+        this.light.liAt = [0, 0];
+        ask();
+      }
+    });
+    listenTo("keyup", (e) => {
+      if (e.key === " ") {
+        this.key = false;
+        ask();
+      }
+    });
+    listenTo("blur", () => {
+      this.key = false;
+      ask();
+    });
+  }
+
+  dispose(): void {
+    this.off();
+  }
+
+  step(dt: number): boolean {
+    let m = false;
+    if (step(this.fill, this.on ? 1 : 0, 18, 1, dt, 5e-4)) m = true;
+    if (step(this.press, this.held ? 1 : 0, 16, 0.6, dt, 5e-4)) m = true;
+    if (stepLight(this.light, (this.held && this.lit) || this.key, dt)) m = true;
+    if (m) this.stage.repaint = true;
+    return m;
+  }
+
+  place(): void {
+    this.r = this.stage.rectOf(this.element);
+    const p = clamp(this.press.v, -0.12, 1.15);
+    const half = 0.6 * this.r.w * (1 + 0.18 * p);
+    const g = this.g;
+    g.cx = this.r.x + this.r.w / 2;
+    g.cy = this.r.y + this.r.h / 2;
+    g.hx = g.hy = half;
+  }
+
+  /** Under the cap: the well, the accent box and the check, which draws itself from its short arm to its tip. */
+  paint(context: CanvasRenderingContext2D): void {
+    const r = this.r;
+    const B = r.w;
+    const radius = this.circle ? B / 2 : 0.3 * B;
+    const q = clamp(this.fill.v);
+    const boxPath = () => {
+      context.beginPath();
+      context.roundRect(r.x, r.y, B, B, radius);
+    };
+    context.save();
+    context.globalAlpha = 0.055;
+    context.fillStyle = this.stage.color("hsl(var(--fg))").css;
+    boxPath();
+    context.fill();
+    context.restore();
+    if (q <= 0) return;
+    context.save();
+    context.globalAlpha = q;
+    context.fillStyle = this.stage.color(this.color).css;
+    boxPath();
+    context.fill();
+    if (q > 0.02) {
+      const cx = r.x + B / 2;
+      const cy = r.y + B / 2;
+      const p0 = [cx - 0.27 * B, cy + 0.02 * B] as const;
+      const p1 = [cx - 0.08 * B, cy + 0.2 * B] as const;
+      const p2 = [cx + 0.29 * B, cy - 0.2 * B] as const;
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      context.strokeStyle = this.stage.color("hsl(var(--accent-fg))").css;
+      context.lineWidth = 0.13 * B;
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.setLineDash([L, L]);
+      context.lineDashOffset = L * (1 - q);
+      context.beginPath();
+      context.moveTo(p0[0], p0[1]);
+      context.lineTo(p1[0], p1[1]);
+      context.lineTo(p2[0], p2[1]);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  shapes(list: Prim[]): void {
+    const c = clamp(this.press.v);
+    const g = this.g;
+    const u = this.r.w / 100;
+    list.push(
+      this.stage.prim(g, {
+        group: this.group,
+        r: this.circle ? g.hx : 0.6 * g.hx,
+        bevel: lerp(50.4, 73.16, c) * u,
+        bend: lerp(24, 43.66, c) * u,
+        mag: 0,
+        disp: 0.12,
+        frost: 0,
+        tint: this.stage.tint(0),
+        shadow: lerp(0.55, 1, c),
+        light: [
+          g.cx + this.light.liAt[0],
+          g.cy + this.light.liAt[1],
+          clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),
+          LIGHT.strength * Math.max(0, this.light.li.v),
+        ],
+      }),
+    );
+  }
+}
