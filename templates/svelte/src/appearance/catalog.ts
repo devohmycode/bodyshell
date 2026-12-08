@@ -57,6 +57,9 @@ export const TINTS = [
   '#857f8d',
 ]
 
+/** The face of the swatch that opens the colour picker: a wheel of tints. */
+export const CUSTOM_SWATCH = `conic-gradient(${[TINTS[0], TINTS[2], TINTS[1], TINTS[4], TINTS[0]].join(', ')})`
+
 /** Built-in backgrounds; `name` is kept with a choice, the shown name is a message under `media.names`. */
 export const BUILTIN_MEDIA: { id: BuiltinMediaId, name: string, kind: MediaKind }[] = [
   { id: 'brume', name: 'Mist', kind: 'image' },

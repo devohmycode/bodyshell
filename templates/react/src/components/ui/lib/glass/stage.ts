@@ -167,6 +167,8 @@ export class Stage {
   texSize: [number, number] = [1, 1];
   private context: CanvasRenderingContext2D | null = null;
   private ready = false;
+  /** Whether the stage had no size when it last meant to take its picture: it takes it once it has one. */
+  private sizeless = false;
   private dirty = true;
   private moving = false;
   private fresh = false;
@@ -250,6 +252,7 @@ export class Stage {
     this.texture = null;
     this.backdrop = null;
     this.ready = false;
+    this.sizeless = false;
     if (this.host) delete this.host.dataset["glass"];
     if (this.canvas) this.canvas.style.display = "";
     this.host = null;
@@ -388,7 +391,7 @@ export class Stage {
     canvas.width = Math.max(1, Math.round(this.width * scale));
     canvas.height = Math.max(1, Math.round(this.height * scale));
     for (const part of this.parts) part.resize?.(this.width, this.height);
-    if (this.ready && this.state !== "css") this.schedule(160);
+    if ((this.ready || this.sizeless) && this.state !== "css") this.schedule(160);
     this.mark();
   }
 
@@ -418,6 +421,10 @@ export class Stage {
   private async snapshot(): Promise<void> {
     const host = this.host;
     if (!host) return;
+    // A stage with no size (hidden, or in a closed panel) takes no picture: it keeps the one it has, or stays
+    // "wait", until the size watcher sees it get a size again.
+    this.sizeless = host.clientWidth === 0 || host.clientHeight === 0;
+    if (this.sizeless) return;
     const job = ++this.job;
     const picture = await takePicture(host);
     if (job !== this.job || this.host !== host) return;

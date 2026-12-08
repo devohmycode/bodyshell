@@ -9,10 +9,10 @@ A labelled text field over several lines, stretched by its corner, with a hint o
 ## Example
 
 ```svelte
-<TextArea bind:value={notes} label="Notes" rows={3} maxlength={160} />
+<TextArea bind:value={notes} label={t('gallery.fields.text.notes')} rows={3} maxlength={160} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L52), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L54), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextArea
 

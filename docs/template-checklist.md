@@ -13,7 +13,7 @@ Commands run from `packages/create-bodyshell` unless said otherwise (build the t
 node dist/cli.js check --source ../.. --stack <name>   # one template against the checklist, and all its profiles generated
 node dist/cli.js check --source ../..                  # all templates (what CI runs); --out <dir> keeps the projects
 node dist/cli.js tokens --source ../.. --check         # tokens.json and docs/tokens.md match the themes; contrast
-node dist/cli.js registry --source ../.. --check       # React and Vue registries still match
+node dist/cli.js registry --source ../.. --check       # React, Vue and Svelte registries still match
 node dist/cli.js docs --source ../.. --check           # the root README's table of stacks matches the facets
 npx create-bodyshell verify                            # in a generated project: the manifest's verify, then contrast
 ```
@@ -149,7 +149,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K2. **[check]** `packages/create-bodyshell/README.md`: row in the Stacks and profiles table.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
-- K4. Registries (`registry/`) for React and Vue only: `registry --check` passes and `test-registry.sh` runs in CI.
+- K4. Registries (`registry/`) for React, Vue and Svelte only: `registry --check` passes and `test-registry.sh` runs
+  in CI.
 
 ### L. For coding agents
 

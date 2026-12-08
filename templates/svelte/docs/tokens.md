@@ -35,6 +35,8 @@ As `src/styles/theme.css` sets them, light then dark: find a token there by its 
 | `--line` | Borders and separators | `#d8dadf` (`220 10% 86%`) | `#383b42` (`225 8% 24%`) |
 | `--accent` | Accent | `#4d616a` (`var(--accent-h) var(--accent-s) 36%`) | `#7d95a1` (`var(--accent-h) var(--accent-s) 56%`) |
 | `--accent-fg` | Text on the accent | `#ffffff` (`0 0% 100%`) | `#060809` (`210 20% 3%`) |
+| `--on-colour` | What is drawn over a colour: a switch's thumb, a swatch's tick, the app mark's letter, the close button's cross | `#ffffff` (`0 0% 100%`) | `#ffffff` (`0 0% 100%`) |
+| `--title` | The page's title | `#23272f` (`var(--fg)`) | `#f5f5f5` (`0 0% 96%`) |
 | `--icon` | Icons | `#595e69` (`220 8% 38%`) | `#9ca3ab` (`210 8% 64%`) |
 | `--input` | Background of fields and buttons | `#eeeff2` (`220 12% 94%`) | `#22242a` (`225 10% 15%`) |
 | `--danger` | Errors and deleting | `#be362d` (`4 62% 46%`) | `#e27169` (`4 68% 65%`) |

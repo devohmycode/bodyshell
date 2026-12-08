@@ -9,10 +9,10 @@ A slider over a range of numbers; the part before the thumb takes the accent col
 ## Example
 
 ```svelte
-<SliderControl bind:value={volume} min={0} max={100} step={1} label="Volume" />
+<SliderControl bind:value={volume} min={0} max={100} step={1} label={t('gallery.controls.choices.volume')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L137), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L149), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SliderControl
 

@@ -34,6 +34,7 @@ npm create bodyshell@latest my-app -- --stack svelte --profile full
 | `core` | title bar, navigation rail, home and settings pages, theme tokens, accent color, frosted overlay, appearance settings, English and French (always there) |
 | `desktop` | the Tauri 2 desktop shell in `src-tauri/` |
 | `controls` | 38 general components: buttons, fields, lists, menus, dialogs, tabs, tables, cards… |
+| `glass` | 26 liquid glass components drawn in WebGL2: a stage and its settings, and on it buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep |
 | `gallery` | the Components page that shows every kept component (needs `controls`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -142,6 +143,15 @@ The Components page shows them by family, in the current theme, and keeps the fa
 - **Navigation**: `AppTabs`, `AppBreadcrumb`, `AppPagination`, `AppAccordion`, `AppCollapsible`, `AppStepper`
 - **Overlays**: `ConfirmDialog`, `AppSheet`, `DropdownMenu`, `ContextMenu`, `AppPopover`, `HoverCard`,
   `CommandPalette`
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- **Glass**: `GlassStage`, `GlassConfig`, `GlassSwap`, `GlassButton`, `GlassActionButton`, `GlassButtonGroup`,
+  `GlassButtonGroupBody`, `GlassButtonGroupItem`, `GlassSlideToConfirm`, `GlassTabs`, `GlassSwitch`,
+  `GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput`, `GlassDialog`, `GlassSelect`,
+  `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch`, `GlassAccordion`, `GlassAccordionTiles`,
+  `GlassToast`, `GlassSweep`
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if controls -->
 
 They include the 24 base components every windowed template offers (`docs/gui-components.md` in the Bodyshell
 repository). Where a component has another name here, `create-bodyshell add`, `show` and `list --components` find
@@ -179,6 +189,58 @@ Bits UI primitive draws take `:global(…)` rules, as in `MenuSelect`.
 
 `src/styles/theme.css` declares global classes (`.stack`, `.card`, `.panel`, `.shell`). A component that names
 its block the same way inherits them: pick another name.
+
+<!-- @bodyshell:if glass -->
+### Liquid glass components
+
+`GlassStage` is a stage: what it holds is what the glass lies over, and the glass components inside it draw on
+one canvas over a picture of it, in WebGL2 (one context for the whole page). The glass bends, magnifies, splits
+and frosts that picture, and lights where it is pressed. On the stage: `GlassButton` (two buttons pulled
+together melt into one), `GlassActionButton`, `GlassButtonGroup` with its bodies (`GlassButtonGroupBody`) and
+items (`GlassButtonGroupItem`), `GlassSlideToConfirm`, `GlassTabs`, `GlassSwitch`, `GlassCheckbox`,
+`GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput` (its clear button pinches off as a droplet),
+`GlassDialog`, `GlassSelect` (its list swells out of the button, held by a neck), `GlassDropdownMenu`,
+`GlassPopover`, `GlassMenu` (with a submenu), `GlassSearch` (its layers bud off as droplets), `GlassAccordion`
+(pills that grow into cards), `GlassAccordionTiles`, `GlassToast` (the stage leans in and ripples as a toast
+arrives) and `GlassSweep` (a wave of colour turns the stage to its new page). `GlassSwap` changes a label letter
+by letter (`text`), or as one piece (its children, an icon for instance, told apart by `swapKey`). The dialog,
+the toasts and the pill accordion cover or stand in the corner of their stage: put them straight in their
+`GlassStage`. The popups and the dialog open inside their stage, which clips them. The engine is plain
+TypeScript in `src/components/ui/shared/glass/`, and so is what each component puts on its stage
+(`shared/glass/parts/`).
+
+- A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of its six settings (bend
+  at the rim, magnify, colour split, frost, tint, bevel width); `pull={false}` keeps held glass in place.
+  `GlassConfig` gives every stage and label inside it these defaults and the tempo of label changes. The
+  gallery's Glass tab opens on a panel of these settings, as the kit's demo does.
+- `GlassTabs`, `GlassSlider`, `GlassInput`, `GlassSelect` and both accordions take `bind:value`, `GlassSwitch`
+  and `GlassCheckbox` take `bind:checked`, each with an `onchange` callback (`GlassInput` hears its input's own
+  `oninput`); left unbound, they hold their own value from `defaultValue` or `defaultChecked`. `GlassDialog` takes `bind:open`; the popover and the menus tell
+  `onopenchange`. `GlassActionButton` runs `onaction`, `GlassSlideToConfirm` runs `onconfirm` and `GlassSweep`
+  runs `onaction`: each stays busy until the promise it returns settles. Their texts are props (`label`,
+  `labels`, `text`, `title`); a menu's items carry their label, icon and `onselect`.
+- `GlassButtonGroupItem` takes its icon in its `icon` snippet, `GlassSlider` its icons in `start` and `end`,
+  `GlassInput` its icon in `icon`; the dialog, the popover and the dropdown menu draw their button from their
+  `trigger` snippet. The accordions draw each item's content with their `panel(value)` snippet. `GlassButton`,
+  `GlassActionButton`, `GlassButtonGroupItem` and `GlassSweep` pass any attribute of a `<button>` on to it
+  (`onclick`, `aria-label`…), and `GlassInput` any attribute of an `<input>`.
+- `GlassToast` shows news through its `notify()`, and `GlassSweep` turns the stage from a side through its
+  `turn()`, both reached with `bind:this`; `GlassSweep` calls `onturn` when the page should change under the
+  wave.
+- The colours come from the theme's tokens: `color`, `ink` and `dot` take any CSS colour, `hsl(var(--accent))`
+  by default.
+- A glass component outside a `GlassStage` throws. What a component puts on its stage is a plain object, never
+  `$state`: the stage moves it on every frame.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image; images and anything loaded
+from another address do not show in it. It is taken again when the stage changes size, when what lies under the
+glass changes and when the theme or the accent changes; a stage with no size (hidden, or in a closed panel) waits
+until it has one. The glass is tinted white in a light theme and black in a dark one. Without WebGL2, or when the
+picture cannot be read back (WebKit, the web view of the desktop shell on macOS and Linux, may refuse a canvas
+that drew an SVG image), the stage sets `data-glass="css"` and the components fall back on CSS blur. The motion
+values are those of the liquid-glass kit and Glass HQ's liquid-glass, and the sweep's wave follows Distortion
+Waves (see `THIRD_PARTY_NOTICES.md`).
+<!-- @bodyshell:end -->
 
 ## Translations
 
@@ -244,3 +306,8 @@ The template is under the MIT licence (`LICENSE`). Details and the notices to ke
 | Bits UI | MIT |
 | Lucide | ISC |
 | Tauri | MIT or Apache-2.0 |
+<!-- @bodyshell:if glass -->
+
+The liquid glass components port the liquid-glass kit and Glass HQ's liquid-glass, and the engine's sweep
+follows Distortion Waves; all three are under the MIT licence.
+<!-- @bodyshell:end -->

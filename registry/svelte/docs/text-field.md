@@ -9,21 +9,26 @@ A labelled one-line text field, with an optional icon before the text, a hint an
 ## Example
 
 ```svelte
-<TextField bind:value={name} label="Name" hint="Shown in the title bar." />
-<TextField bind:value={query} label="Search" type="search" placeholder="Search…">
+<TextField bind:value={name} label={t('gallery.fields.text.name')} hint={t('gallery.fields.text.nameHint')} />
+<TextField
+  bind:value={query}
+  label={t('gallery.fields.text.search')}
+  type="search"
+  placeholder={t('gallery.fields.text.searchPlaceholder')}
+>
   {#snippet leading()}
     <Search size={15} />
   {/snippet}
 </TextField>
 <TextField
   bind:value={email}
-  label="Email address"
+  label={t('gallery.fields.text.email')}
   type="email"
-  error={email.includes('.') ? undefined : 'Incomplete address.'}
+  error={email.includes('.') ? undefined : t('gallery.fields.text.emailError')}
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L38), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L35), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

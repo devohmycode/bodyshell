@@ -7,90 +7,101 @@
   import TagsInput from '@/components/ui/TagsInput.svelte'
   import TextArea from '@/components/ui/TextArea.svelte'
   import TextField from '@/components/ui/TextField.svelte'
+  import { t } from '@/i18n/index.svelte'
   import { notify } from '@/lib/toasts.svelte'
   import GallerySection from './GallerySection.svelte'
 
-  let name = $state('Untitled project')
+  // The fields start with sample values in the language of the moment; after that, they are what was typed.
+  let name = $state(t('gallery.fields.text.nameValue'))
   let query = $state('')
-  let email = $state('nom@')
-  let notes = $state('A text area you stretch by its corner.')
+  let email = $state(t('gallery.fields.text.emailValue'))
+  let notes = $state(t('gallery.fields.text.notesValue'))
   let copies = $state(2)
   let zoom = $state(1)
   let code = $state('')
-  let tags = $state(['design', 'vue'])
+  let tags = $state([t('gallery.fields.tags.values.design'), t('gallery.fields.tags.values.vue')])
   let language = $state<string | undefined>('en')
 
-  const languages = [
-    { value: 'de', label: 'German' },
-    { value: 'en', label: 'English' },
-    { value: 'es', label: 'Spanish' },
-    { value: 'fr', label: 'French' },
-    { value: 'it', label: 'Italian' },
-    { value: 'ja', label: 'Japanese' },
-    { value: 'nl', label: 'Dutch' },
-    { value: 'pt', label: 'Portuguese' },
-  ]
+  const LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pt'] as const
+  const languages = $derived(LANGUAGES.map(value => ({ value, label: t(`gallery.languages.${value}`) })))
+
+  /** The boxes of the one-time code. */
+  const CODE_LENGTH = 6
 </script>
 
 <div class="stack">
-  <GallerySection title="Text fields" files="TextField · TextArea" layout="grid">
+  <GallerySection title={t('gallery.fields.sections.text')} files="TextField · TextArea" layout="grid">
     <!-- @bodyshell-example text-field -->
-    <TextField bind:value={name} label="Name" hint="Shown in the title bar." />
-    <TextField bind:value={query} label="Search" type="search" placeholder="Search…">
+    <TextField bind:value={name} label={t('gallery.fields.text.name')} hint={t('gallery.fields.text.nameHint')} />
+    <TextField
+      bind:value={query}
+      label={t('gallery.fields.text.search')}
+      type="search"
+      placeholder={t('gallery.fields.text.searchPlaceholder')}
+    >
       {#snippet leading()}
         <Search size={15} />
       {/snippet}
     </TextField>
     <TextField
       bind:value={email}
-      label="Email address"
+      label={t('gallery.fields.text.email')}
       type="email"
-      error={email.includes('.') ? undefined : 'Incomplete address.'}
+      error={email.includes('.') ? undefined : t('gallery.fields.text.emailError')}
     />
     <!-- @bodyshell-example-end -->
     <!-- @bodyshell-example text-area -->
-    <TextArea bind:value={notes} label="Notes" rows={3} maxlength={160} />
+    <TextArea bind:value={notes} label={t('gallery.fields.text.notes')} rows={3} maxlength={160} />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Numbers" files="NumberField" layout="grid">
+  <GallerySection title={t('gallery.fields.sections.numbers')} files="NumberField" layout="grid">
     <!-- @bodyshell-example number-field -->
-    <NumberField bind:value={copies} label="Copies" min={1} max={99} />
+    <NumberField bind:value={copies} label={t('gallery.fields.numbers.copies')} min={1} max={99} />
     <NumberField
       bind:value={zoom}
-      label="Zoom"
+      label={t('gallery.fields.numbers.zoom')}
       min={0.25}
       max={4}
       step={0.25}
       formatOptions={{ style: 'percent' }}
-      hint="The up and down arrows change the value."
+      hint={t('gallery.fields.numbers.zoomHint')}
     />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Searching a list" files="ComboBox" layout="grid">
+  <GallerySection title={t('gallery.fields.sections.combo')} files="ComboBox" layout="grid">
     <!-- @bodyshell-example combo-box -->
-    <ComboBox bind:value={language} options={languages} label="Language" placeholder="Choose a language…" />
+    <ComboBox
+      bind:value={language}
+      options={languages}
+      label={t('gallery.fields.combo.language')}
+      placeholder={t('gallery.fields.combo.placeholder')}
+    />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Tags" files="TagsInput">
+  <GallerySection title={t('gallery.fields.sections.tags')} files="TagsInput">
     <!-- @bodyshell-example tags-input -->
     <TagsInput
       bind:value={tags}
-      label="Keywords"
-      placeholder="Add…"
-      hint="Enter or a comma adds the word; Backspace removes the last one."
+      label={t('gallery.fields.tags.label')}
+      placeholder={t('gallery.fields.tags.placeholder')}
+      hint={t('gallery.fields.tags.hint')}
     />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="One-time code" files="PinInput">
+  <GallerySection title={t('gallery.fields.sections.code')} files="PinInput">
     <div class="gallery-row">
       <!-- @bodyshell-example pin-input -->
-      <PinInput bind:value={code} label="Verification code" oncomplete={value => notify(`Code entered: ${value}`, 'success')} />
+      <PinInput
+        bind:value={code}
+        label={t('gallery.fields.code.label')}
+        oncomplete={value => notify(t('gallery.fields.code.entered', { code: value }), 'success')}
+      />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">{code.length} of 6 digits. A pasted code fills every box.</p>
+      <p class="gallery-note">{t('gallery.fields.code.progress', { n: code.length, length: CODE_LENGTH })}</p>
     </div>
   </GallerySection>
 </div>

@@ -9,10 +9,10 @@ A row of exclusive choices in a tray, the one chosen raised in it (Grid, List, C
 ## Example
 
 ```svelte
-<SegmentedControl bind:value={layout} options={layoutOptions} label="Layout" />
+<SegmentedControl bind:value={layout} options={layoutOptions} label={t('gallery.controls.choices.layout')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L131), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L141), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SegmentedControl
 

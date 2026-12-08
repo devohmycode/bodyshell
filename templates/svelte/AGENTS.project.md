@@ -31,6 +31,11 @@ text stays readable on what it stands on. A change is done when it passes; `--js
 - Shell: `src/layouts/`. Appearance settings: `src/appearance/` (types, defaults, lists),
   `src/stores/appearance.svelte.ts`.
 - Components: `src/components/ui/`, shared styles in `src/components/ui/shared/`.
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/Glass*.svelte`, each inside a `GlassStage`; the WebGL2 engine, and the parts
+  the components put on their stage, in `src/components/ui/shared/glass/`
+  ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every kept component: `src/pages/ComponentsPage.svelte`, `src/pages/gallery/`.
 <!-- @bodyshell:end -->
@@ -54,7 +59,13 @@ text stays readable on what it stands on. A change is done when it passes; `--js
 1. Every text the interface shows is a message of `src/i18n/en.ts` and `src/i18n/fr.ts`, in both languages; never
    a literal in a component.
 2. Colours come from the tokens, as `hsl(var(--fg))` or `hsl(var(--fg) / 50%)`; never a written colour. A new text
-   on a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
+   on a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`. Written colours
+   are kept only where no theme should change them:
+   - `src/appearance/catalog.ts`: the accents and tints the appearance settings offer, and the built-in backgrounds
+     they draw, are choices for the user, not theme colours;
+   - shadows and the dialog's backdrop, a dark colour with some transparency (as `--shadow` is);
+   - the app's mark (its gradient in `WindowBar.svelte` and `theme.css`), and the red of the close button under the
+     pointer, which keep their colours in every theme.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 4. Keep the template's shape: Svelte 5 runes, one component per file in `src/components/ui/`, styled with plain CSS
    in the component (`:global(…)` for what a portal draws), no Tailwind; one page per file in `src/pages/`.

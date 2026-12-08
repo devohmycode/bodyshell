@@ -9,10 +9,10 @@ An on/off switch. `label` names it for screen readers; show a visible label next
 ## Example
 
 ```svelte
-<SwitchControl bind:checked={notifications} label="Notifications" />
+<SwitchControl bind:checked={notifications} label={t('gallery.controls.choices.notifications')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L143), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L155), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SwitchControl
 

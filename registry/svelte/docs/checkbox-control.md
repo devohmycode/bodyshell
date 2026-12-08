@@ -9,10 +9,10 @@ A checkbox with its label to the right; a click on the label or Space ticks it.
 ## Example
 
 ```svelte
-<CheckboxControl bind:checked={remember} label="Remember this choice" />
+<CheckboxControl bind:checked={remember} label={t('gallery.controls.choices.remember')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L149), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L161), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CheckboxControl
 

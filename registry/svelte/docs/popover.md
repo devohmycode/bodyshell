@@ -11,19 +11,19 @@ A floating panel opened by a click on its trigger, for a short form or some deta
 ```svelte
 <AppPopover align="start" width="260px">
   {#snippet trigger(props)}
-    <AppButton {...props}>Dimensions…</AppButton>
+    <AppButton {...props}>{t('gallery.overlays.popovers.dimensions')}</AppButton>
   {/snippet}
   {#snippet children(close)}
     <div class="gallery-stack">
-      <TextField bind:value={width} label="Width" />
-      <TextField bind:value={height} label="Height" />
-      <AppButton variant="primary" size="sm" onclick={close}>Apply</AppButton>
+      <TextField bind:value={width} label={t('gallery.overlays.popovers.width')} />
+      <TextField bind:value={height} label={t('gallery.overlays.popovers.height')} />
+      <AppButton variant="primary" size="sm" onclick={close}>{t('gallery.overlays.popovers.apply')}</AppButton>
     </div>
   {/snippet}
 </AppPopover>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L132), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L160), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPopover
 

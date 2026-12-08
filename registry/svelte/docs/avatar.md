@@ -9,16 +9,16 @@ A picture of a person or a thing, with their initials (or a figure) while it loa
 ## Example
 
 ```svelte
-<AppAvatar src={portrait} name="Camille Durand" size="lg" glow />
-<AppAvatar src={portrait} name="Camille Durand" />
-<AppAvatar src={portrait} name="Camille Durand" shape="rounded" />
-<AppAvatar name="Léa Martin" />
-<AppAvatar name="Noé" size="sm" />
+<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} size="lg" glow />
+<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} />
+<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} shape="rounded" />
+<AppAvatar name={t('gallery.display.avatars.lea')} />
+<AppAvatar name={t('gallery.display.avatars.noe')} size="sm" />
 <AppAvatar size="sm" />
-<AppAvatar name="Inès Roy" size="xs" />
+<AppAvatar name={t('gallery.display.avatars.ines')} size="xs" />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L127), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L143), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAvatar
 

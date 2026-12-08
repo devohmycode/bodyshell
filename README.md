@@ -37,9 +37,9 @@ On a Claude Code older than 2.1.275: `/plugin marketplace add devohmycode/bodysh
 
 | Stack | Template | Profiles |
 | --- | --- | --- |
-| `vue` | Vue 3 + Vite, frosted overlay, 99 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
-| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 97 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
-| `svelte` | Svelte 5 + Vite, the Vue template's look with an accent color, 45 components, optional Tauri 2 desktop shell | `minimal`, `full` |
+| `vue` | Vue 3 + Vite, frosted overlay, 125 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
+| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 120 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
+| `svelte` | Svelte 5 + Vite, the Vue template's look with an accent color, 71 components, optional Tauri 2 desktop shell | `minimal`, `full` |
 | `solid` | SolidJS 1.9 + Vite + Tailwind CSS 4, the React template's OKLCH themes, 32 components on Kobalte, optional Tauri 2 desktop shell | `minimal`, `full` |
 | `angular` | Angular 22 + Tailwind CSS 4, the Solid template's OKLCH themes, 33 components on the Angular CDK, optional Tauri 2 desktop shell | `minimal`, `full` |
 | `avalonia` | Avalonia 12 + .NET 10, Soft or Material You theme | `minimal`, `files`, `full` |
@@ -126,7 +126,7 @@ npx shadcn-svelte@latest add <url>/registry/svelte/button.json  # in any shadcn-
 npx create-bodyshell show code-block --stack react        # its page: props, events, slots, texts (--json for a machine)
 ```
 
-The 90 React, 91 Vue and 45 Svelte components are published as registries in [`registry/`](registry/README.md), which also
+The 120 React, 125 Vue and 71 Svelte components are published as registries in [`registry/`](registry/README.md), which also
 gives their addresses on GitHub.
 
 In a React or Vue project, a new page or component is written the way the template writes its own, texts in both

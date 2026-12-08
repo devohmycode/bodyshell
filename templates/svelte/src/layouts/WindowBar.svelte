@@ -52,7 +52,7 @@
     flex: 0 0 auto;
     border-radius: var(--radius-sm);
     background: linear-gradient(160deg, hsl(200 10% 62%), hsl(220 12% 34%));
-    color: white;
+    color: hsl(var(--on-colour));
     font-size: 0.82rem;
     font-weight: 650;
     place-items: center;
@@ -95,7 +95,7 @@
 
   .window-bar__controls .window-bar__close:hover {
     background: hsl(4 72% 48%);
-    color: white;
+    color: hsl(var(--on-colour));
   }
   /* @bodyshell:end */
 </style>

@@ -48,7 +48,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | `solid` | `minimal` (default) | core, desktop |
 | `solid` | `full` | core, desktop, controls, gallery |
 | `svelte` | `minimal` (default) | core, desktop |
-| `svelte` | `full` | core, desktop, controls, gallery |
+| `svelte` | `full` | core, desktop, controls, glass, gallery |
 | `vue` | `minimal` | core, desktop |
 | `vue` | `agent` (default) | core, desktop, controls, agents, usage |
 | `vue` | `files` | core, desktop, files |
