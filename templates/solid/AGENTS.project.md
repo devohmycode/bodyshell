@@ -35,6 +35,10 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 - Shell: `src/Layout.tsx`, `src/TitleBar.tsx`, `src/Sidebar.tsx`. Settings: `src/settings/`. Preferences:
   `src/preferences.ts`. The app's name and storage prefix: `src/app.ts`.
 - Components: `src/components/ui/`, on Kobalte (`@kobalte/core`).
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.tsx`, each inside a `GlassStage`; the WebGL2 engine in
+  `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every component: `src/pages/ComponentsPage.tsx`, `src/pages/gallery/`.
 <!-- @bodyshell:end -->
