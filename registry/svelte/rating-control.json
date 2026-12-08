@@ -71,8 +71,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 155,
-        "code": "<RatingControl bind:value={rating} label=\"Rating\" clearable />"
+        "line": 167,
+        "code": "<RatingControl bind:value={rating} label={t('gallery.controls.choices.ratingLabel')} clearable />"
       }
     ]
   },

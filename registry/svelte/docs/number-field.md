@@ -9,19 +9,19 @@ A labelled number field with − and + buttons, written in the format of the lan
 ## Example
 
 ```svelte
-<NumberField bind:value={copies} label="Copies" min={1} max={99} />
+<NumberField bind:value={copies} label={t('gallery.fields.numbers.copies')} min={1} max={99} />
 <NumberField
   bind:value={zoom}
-  label="Zoom"
+  label={t('gallery.fields.numbers.zoom')}
   min={0.25}
   max={4}
   step={0.25}
   formatOptions={{ style: 'percent' }}
-  hint="The up and down arrows change the value."
+  hint={t('gallery.fields.numbers.zoomHint')}
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L58), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L60), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

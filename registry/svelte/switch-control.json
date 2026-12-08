@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 143,
-        "code": "<SwitchControl bind:checked={notifications} label=\"Notifications\" />"
+        "line": 155,
+        "code": "<SwitchControl bind:checked={notifications} label={t('gallery.controls.choices.notifications')} />"
       }
     ]
   },

@@ -58,8 +58,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 254,
-        "code": "<ScrollArea class=\"display__scroll\" maxHeight=\"150px\" label=\"Version history\">\n  <ul class=\"display__changes\">\n    {#each changes as change (change)}\n      <li>{change}</li>\n    {/each}\n  </ul>\n</ScrollArea>"
+        "line": 285,
+        "code": "<ScrollArea class=\"display__scroll\" maxHeight=\"150px\" label={t('gallery.display.scroll.label')}>\n  <ul class=\"display__changes\">\n    {#each changes as change (change)}\n      <li>{change}</li>\n    {/each}\n  </ul>\n</ScrollArea>"
       }
     ]
   },

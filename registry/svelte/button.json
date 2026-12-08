@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 84,
-        "code": "<AppButton variant=\"primary\">\n  <Plus size={15} /> New\n</AppButton>\n<AppButton>Outline</AppButton>\n<AppButton variant=\"ghost\">Subtle</AppButton>\n<AppButton variant=\"danger\">\n  <Trash size={15} /> Delete\n</AppButton>\n<AppButton size=\"sm\">Small</AppButton>\n<AppButton disabled>Disabled</AppButton>"
+        "line": 94,
+        "code": "<AppButton variant=\"primary\">\n  <Plus size={15} /> {t('gallery.controls.buttons.new')}\n</AppButton>\n<AppButton>{t('gallery.controls.buttons.outline')}</AppButton>\n<AppButton variant=\"ghost\">{t('gallery.controls.buttons.subtle')}</AppButton>\n<AppButton variant=\"danger\">\n  <Trash size={15} /> {t('gallery.controls.buttons.delete')}\n</AppButton>\n<AppButton size=\"sm\">{t('gallery.controls.buttons.small')}</AppButton>\n<AppButton disabled>{t('gallery.controls.buttons.disabled')}</AppButton>"
       }
     ]
   },

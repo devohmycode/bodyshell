@@ -75,8 +75,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 206,
-        "code": "<AppSheet\n  bind:open={sheetOpen}\n  title=\"Notifications\"\n  description=\"A panel that slides in from an edge of the window.\"\n>\n  <div class=\"gallery-stack\">\n    <div class=\"setting-row\">\n      <span class=\"setting-row__label\">Desktop alerts</span>\n      <SwitchControl bind:checked={alerts} label=\"Desktop alerts\" />\n    </div>\n    <div class=\"setting-row\">\n      <span class=\"setting-row__label\">Sounds</span>\n      <SwitchControl bind:checked={sounds} label=\"Sounds\" />\n    </div>\n  </div>\n  {#snippet footer()}\n    <AppButton variant=\"primary\" onclick={() => (sheetOpen = false)}>Done</AppButton>\n  {/snippet}\n</AppSheet>"
+        "line": 234,
+        "code": "<AppSheet\n  bind:open={sheetOpen}\n  title={t('gallery.overlays.sheet.title')}\n  description={t('gallery.overlays.sheet.description')}\n>\n  <div class=\"gallery-stack\">\n    <div class=\"setting-row\">\n      <span class=\"setting-row__label\">{t('gallery.overlays.sheet.alerts')}</span>\n      <SwitchControl bind:checked={alerts} label={t('gallery.overlays.sheet.alerts')} />\n    </div>\n    <div class=\"setting-row\">\n      <span class=\"setting-row__label\">{t('gallery.overlays.sheet.sounds')}</span>\n      <SwitchControl bind:checked={sounds} label={t('gallery.overlays.sheet.sounds')} />\n    </div>\n  </div>\n  {#snippet footer()}\n    <AppButton variant=\"primary\" onclick={() => (sheetOpen = false)}>{t('gallery.overlays.sheet.done')}</AppButton>\n  {/snippet}\n</AppSheet>"
       }
     ]
   },

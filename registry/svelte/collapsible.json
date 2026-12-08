@@ -52,8 +52,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 115,
-        "code": "<AppCollapsible bind:open={detailsOpen} title=\"Technical details\">\n  Svelte 5, Vite and Bits UI, with no Tailwind and no preprocessor.\n</AppCollapsible>"
+        "line": 136,
+        "code": "<AppCollapsible bind:open={detailsOpen} title={t('gallery.navigation.accordion.collapsible')}>\n  {t('gallery.navigation.accordion.details')}\n</AppCollapsible>"
       }
     ]
   },

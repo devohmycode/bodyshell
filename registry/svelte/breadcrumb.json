@@ -77,8 +77,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 87,
-        "code": "<AppBreadcrumb items={crumbs} onselect={chosen} />\n<AppBreadcrumb items={crumbs} max={3} label=\"Collapsed breadcrumb\" onselect={chosen} />"
+        "line": 110,
+        "code": "<AppBreadcrumb items={crumbs} onselect={chosen} />\n<AppBreadcrumb items={crumbs} max={3} label={t('gallery.navigation.breadcrumb.collapsed')} onselect={chosen} />"
       }
     ]
   },

@@ -68,8 +68,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 219,
-        "code": "<AppCard title=\"Storage\" description=\"12.4 GB of 20 GB used\" icon={HardDrive}>\n  {#snippet extra()}\n    <AppBadge variant=\"warning\">62%</AppBadge>\n  {/snippet}\n  <ProgressBar value={62} label=\"Storage used\" />\n  {#snippet actions()}\n    <AppButton variant=\"ghost\">Details</AppButton>\n    <AppButton variant=\"primary\">Free up space</AppButton>\n  {/snippet}\n</AppCard>\n<AppCard title=\"Release notes\" description=\"Version 1.14\">\n  Fixes the sync of large folders and makes the search faster.\n</AppCard>\n<AppCard>A card without a title holds its content alone.</AppCard>"
+        "line": 243,
+        "code": "<AppCard\n  title={t('gallery.display.cards.storage.title')}\n  description={t('gallery.display.cards.storage.description')}\n  icon={HardDrive}\n>\n  {#snippet extra()}\n    <AppBadge variant=\"warning\">{formatPercent(0.62)}</AppBadge>\n  {/snippet}\n  <ProgressBar value={62} label={t('gallery.display.cards.storage.label')} />\n  {#snippet actions()}\n    <AppButton variant=\"ghost\">{t('gallery.display.cards.details')}</AppButton>\n    <AppButton variant=\"primary\">{t('gallery.display.cards.free')}</AppButton>\n  {/snippet}\n</AppCard>\n<AppCard\n  title={t('gallery.display.cards.release.title')}\n  description={t('gallery.display.cards.release.description')}\n>\n  {t('gallery.display.cards.release.text')}\n</AppCard>\n<AppCard>{t('gallery.display.cards.plain')}</AppCard>"
       }
     ]
   },

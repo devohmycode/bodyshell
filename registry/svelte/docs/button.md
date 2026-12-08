@@ -10,18 +10,18 @@ A button in four looks (primary, outline, ghost, danger) and three sizes; any at
 
 ```svelte
 <AppButton variant="primary">
-  <Plus size={15} /> New
+  <Plus size={15} /> {t('gallery.controls.buttons.new')}
 </AppButton>
-<AppButton>Outline</AppButton>
-<AppButton variant="ghost">Subtle</AppButton>
+<AppButton>{t('gallery.controls.buttons.outline')}</AppButton>
+<AppButton variant="ghost">{t('gallery.controls.buttons.subtle')}</AppButton>
 <AppButton variant="danger">
-  <Trash size={15} /> Delete
+  <Trash size={15} /> {t('gallery.controls.buttons.delete')}
 </AppButton>
-<AppButton size="sm">Small</AppButton>
-<AppButton disabled>Disabled</AppButton>
+<AppButton size="sm">{t('gallery.controls.buttons.small')}</AppButton>
+<AppButton disabled>{t('gallery.controls.buttons.disabled')}</AppButton>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L84), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L94), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppButton
 

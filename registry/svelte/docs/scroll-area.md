@@ -9,7 +9,7 @@ A box whose content scrolls past a height, with thin scrollbars drawn in the the
 ## Example
 
 ```svelte
-<ScrollArea class="display__scroll" maxHeight="150px" label="Version history">
+<ScrollArea class="display__scroll" maxHeight="150px" label={t('gallery.display.scroll.label')}>
   <ul class="display__changes">
     {#each changes as change (change)}
       <li>{change}</li>
@@ -18,7 +18,7 @@ A box whose content scrolls past a height, with thin scrollbars drawn in the the
 </ScrollArea>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L254), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L285), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ScrollArea
 

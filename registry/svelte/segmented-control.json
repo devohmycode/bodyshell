@@ -49,8 +49,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 131,
-        "code": "<SegmentedControl bind:value={layout} options={layoutOptions} label=\"Layout\" />"
+        "line": 141,
+        "code": "<SegmentedControl bind:value={layout} options={layoutOptions} label={t('gallery.controls.choices.layout')} />"
       }
     ]
   },

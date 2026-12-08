@@ -88,8 +88,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 162,
-        "code": "<RadioGroup bind:value={sync} options={syncOptions} label=\"Sync\" />"
+        "line": 174,
+        "code": "<RadioGroup bind:value={sync} options={syncOptions} label={t('gallery.controls.radios.label')} />"
       }
     ]
   },

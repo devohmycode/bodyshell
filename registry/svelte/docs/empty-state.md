@@ -10,18 +10,18 @@ What a list or a page shows while it has nothing in it: an icon, a title, a line
 
 ```svelte
 <EmptyState
-  title="No projects"
-  description="Projects you create or open show up here."
+  title={t('gallery.display.empty.title')}
+  description={t('gallery.display.empty.description')}
   icon={FolderOpen}
 >
   <AppButton variant="primary">
-    <Plus size={15} /> New project
+    <Plus size={15} /> {t('gallery.display.empty.create')}
   </AppButton>
-  <AppButton>Open…</AppButton>
+  <AppButton>{t('gallery.display.empty.open')}</AppButton>
 </EmptyState>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L238), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L269), where it builds and runs; the names it uses without defining them come from that page.
 
 ## EmptyState
 

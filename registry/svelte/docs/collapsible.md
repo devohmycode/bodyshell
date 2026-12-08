@@ -9,12 +9,12 @@ A title that opens or closes the content under it, on a click, Enter or Space; i
 ## Example
 
 ```svelte
-<AppCollapsible bind:open={detailsOpen} title="Technical details">
-  Svelte 5, Vite and Bits UI, with no Tailwind and no preprocessor.
+<AppCollapsible bind:open={detailsOpen} title={t('gallery.navigation.accordion.collapsible')}>
+  {t('gallery.navigation.accordion.details')}
 </AppCollapsible>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L115), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L136), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCollapsible
 

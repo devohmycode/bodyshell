@@ -81,8 +81,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 101,
-        "code": "<AppAccordion bind:value={openEntry} items={questions}>\n  {#snippet panel(value)}\n    {#if value === 'install'}\n      <code>npm install</code>, then <code>npm run dev</code>.\n    {:else if value === 'theme'}\n      By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under\n      <code>:root</code> and under <code>:root.dark</code>.\n    {:else if value === 'desktop'}\n      No: without the <code>src-tauri</code> folder, the template stays a web app.\n    {/if}\n  {/snippet}\n</AppAccordion>"
+        "line": 126,
+        "code": "<AppAccordion bind:value={openEntry} items={questions}>\n  {#snippet panel(value)}\n    {@const answer = QUESTIONS.find(key => key === value)}\n    {#if answer}\n      {#each answers[answer] as piece, index (index)}{#if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}{/each}\n    {/if}\n  {/snippet}\n</AppAccordion>"
       }
     ]
   },

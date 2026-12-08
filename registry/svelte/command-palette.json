@@ -126,7 +126,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 228,
+        "line": 256,
         "code": "<CommandPalette bind:open={paletteOpen} groups={commands} onselect={onCommand} />"
       }
     ]

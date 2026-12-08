@@ -9,10 +9,10 @@ The steps of a task in order, the one in progress marked and the ones done ticke
 ## Example
 
 ```svelte
-<AppStepper bind:value={step} {steps} label="Creating the workspace" />
+<AppStepper bind:value={step} {steps} label={t('gallery.navigation.steps.label')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L123), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L144), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppStepper
 

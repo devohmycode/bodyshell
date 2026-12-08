@@ -77,8 +77,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.svelte",
-        "line": 91,
-        "code": "<PinInput bind:value={code} label=\"Verification code\" oncomplete={value => notify(`Code entered: ${value}`, 'success')} />"
+        "line": 98,
+        "code": "<PinInput\n  bind:value={code}\n  label={t('gallery.fields.code.label')}\n  oncomplete={value => notify(t('gallery.fields.code.entered', { code: value }), 'success')}\n/>"
       }
     ]
   },

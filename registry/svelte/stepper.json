@@ -86,8 +86,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 123,
-        "code": "<AppStepper bind:value={step} {steps} label=\"Creating the workspace\" />"
+        "line": 144,
+        "code": "<AppStepper bind:value={step} {steps} label={t('gallery.navigation.steps.label')} />"
       }
     ]
   },

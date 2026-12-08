@@ -9,14 +9,14 @@ A short label that shows on hover or keyboard focus. The element it describes is
 ## Example
 
 ```svelte
-<AppTooltip text="A tooltip on hover or focus" side="bottom">
+<AppTooltip text={t('gallery.overlays.popovers.tooltip')} side="bottom">
   {#snippet trigger(props)}
-    <AppButton {...props}>Tooltip</AppButton>
+    <AppButton {...props}>{t('gallery.overlays.popovers.tooltipButton')}</AppButton>
   {/snippet}
 </AppTooltip>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L188), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTooltip
 

@@ -90,8 +90,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.svelte",
-        "line": 58,
-        "code": "<NumberField bind:value={copies} label=\"Copies\" min={1} max={99} />\n<NumberField\n  bind:value={zoom}\n  label=\"Zoom\"\n  min={0.25}\n  max={4}\n  step={0.25}\n  formatOptions={{ style: 'percent' }}\n  hint=\"The up and down arrows change the value.\"\n/>"
+        "line": 60,
+        "code": "<NumberField bind:value={copies} label={t('gallery.fields.numbers.copies')} min={1} max={99} />\n<NumberField\n  bind:value={zoom}\n  label={t('gallery.fields.numbers.zoom')}\n  min={0.25}\n  max={4}\n  step={0.25}\n  formatOptions={{ style: 'percent' }}\n  hint={t('gallery.fields.numbers.zoomHint')}\n/>"
       }
     ]
   },

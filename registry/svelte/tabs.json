@@ -89,8 +89,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 60,
-        "code": "<AppTabs bind:value={tab} {tabs} label=\"Project sections\">\n  {#snippet panel(value)}\n    {#if value === 'activity'}\n      <p class=\"gallery-note\">Three changes this week. The arrow keys move from tab to tab.</p>\n    {:else if value === 'members'}\n      <p class=\"gallery-note\">Five members, two of them guests.</p>\n    {:else if value === 'settings'}\n      <p class=\"gallery-note\">The project settings.</p>\n    {/if}\n  {/snippet}\n</AppTabs>"
+        "line": 83,
+        "code": "<AppTabs bind:value={tab} {tabs} label={t('gallery.navigation.tabs.label')}>\n  {#snippet panel(value)}\n    {#if value === 'activity'}\n      <p class=\"gallery-note\">{t('gallery.navigation.tabs.panels.activity')}</p>\n    {:else if value === 'members'}\n      <p class=\"gallery-note\">{t('gallery.navigation.tabs.panels.members')}</p>\n    {:else if value === 'settings'}\n      <p class=\"gallery-note\">{t('gallery.navigation.tabs.panels.settings')}</p>\n    {/if}\n  {/snippet}\n</AppTabs>"
       }
     ]
   },

@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.svelte",
-        "line": 94,
+        "line": 117,
         "code": "<AppPagination bind:page total={240} pageSize={10} />"
       }
     ]

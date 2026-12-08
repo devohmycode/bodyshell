@@ -55,8 +55,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 192,
-        "code": "<SettingsCard title=\"Settings card\" icon={LayoutGrid}>\n  {#snippet actions()}\n    <SwitchControl bind:checked={notifications} label=\"Turn on\" />\n  {/snippet}\n  <div class=\"setting-row\">\n    <span class=\"setting-row__label\">A settings row, as in Settings</span>\n    <MenuSelect bind:value={density} options={densityOptions} label=\"Density\" />\n  </div>\n</SettingsCard>"
+        "line": 213,
+        "code": "<SettingsCard title={t('gallery.controls.settingsCard.title')} icon={LayoutGrid}>\n  {#snippet actions()}\n    <SwitchControl bind:checked={notifications} label={t('gallery.controls.settingsCard.turnOn')} />\n  {/snippet}\n  <div class=\"setting-row\">\n    <span class=\"setting-row__label\">{t('gallery.controls.settingsCard.row')}</span>\n    <MenuSelect bind:value={density} options={densityOptions} label={t('gallery.controls.choices.density')} />\n  </div>\n</SettingsCard>"
       }
     ]
   },

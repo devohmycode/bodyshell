@@ -30,7 +30,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 171,
+        "line": 195,
         "code": "<KbdKey>Ctrl</KbdKey>\n<KbdKey>K</KbdKey>"
       }
     ]

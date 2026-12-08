@@ -85,8 +85,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 195,
-        "code": "<ConfirmDialog\n  bind:open={confirmOpen}\n  title=\"Delete “Bodyshell”?\"\n  description=\"The project and its 128 files will be deleted. This cannot be undone.\"\n  confirmLabel=\"Delete\"\n  danger\n  onconfirm={() => notify('Project deleted', 'danger')}\n/>"
+        "line": 223,
+        "code": "<ConfirmDialog\n  bind:open={confirmOpen}\n  title={t('gallery.overlays.confirm.title')}\n  description={t('gallery.overlays.confirm.description')}\n  confirmLabel={t('gallery.overlays.confirm.confirm')}\n  danger\n  onconfirm={() => notify(t('gallery.overlays.confirm.deleted'), 'danger')}\n/>"
       }
     ]
   },

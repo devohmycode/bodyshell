@@ -59,8 +59,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 146,
-        "code": "<HoverCard align=\"start\">\n  {#snippet trigger(props)}\n    <a {...props} class=\"overlays__link\" href=\"#/settings/about\">@camille</a>\n  {/snippet}\n  <div class=\"overlays__profile\">\n    <AppAvatar name=\"Camille Durand\" size=\"sm\" />\n    <div>\n      <p class=\"overlays__name\">Camille Durand</p>\n      <p class=\"gallery-note\">Designs the interface. Member since 2024.</p>\n    </div>\n  </div>\n</HoverCard>"
+        "line": 174,
+        "code": "<HoverCard align=\"start\">\n  {#snippet trigger(props)}\n    <a {...props} class=\"overlays__link\" href=\"#/settings/about\">{t('gallery.overlays.popovers.handle')}</a>\n  {/snippet}\n  <div class=\"overlays__profile\">\n    <AppAvatar name={t('gallery.overlays.popovers.name')} size=\"sm\" />\n    <div>\n      <p class=\"overlays__name\">{t('gallery.overlays.popovers.name')}</p>\n      <p class=\"gallery-note\">{t('gallery.overlays.popovers.bio')}</p>\n    </div>\n  </div>\n</HoverCard>"
       }
     ]
   },

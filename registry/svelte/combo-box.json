@@ -98,8 +98,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.svelte",
-        "line": 73,
-        "code": "<ComboBox bind:value={language} options={languages} label=\"Language\" placeholder=\"Choose a language…\" />"
+        "line": 75,
+        "code": "<ComboBox\n  bind:value={language}\n  options={languages}\n  label={t('gallery.fields.combo.language')}\n  placeholder={t('gallery.fields.combo.placeholder')}\n/>"
       }
     ]
   },

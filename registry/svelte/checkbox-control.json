@@ -51,8 +51,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 149,
-        "code": "<CheckboxControl bind:checked={remember} label=\"Remember this choice\" />"
+        "line": 161,
+        "code": "<CheckboxControl bind:checked={remember} label={t('gallery.controls.choices.remember')} />"
       }
     ]
   },

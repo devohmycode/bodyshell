@@ -46,8 +46,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 149,
-        "code": "<AppSpinner />\n<AppSpinner size={22} label=\"Sending\" />\n<AppButton disabled>\n  <AppSpinner size={15} /> Sending…\n</AppButton>"
+        "line": 173,
+        "code": "<AppSpinner />\n<AppSpinner size={22} label={t('gallery.display.waiting.sending')} />\n<AppButton disabled>\n  <AppSpinner size={15} /> {t('gallery.display.waiting.sendingButton')}\n</AppButton>"
       }
     ]
   },

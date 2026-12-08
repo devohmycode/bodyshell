@@ -82,8 +82,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 125,
-        "code": "<MenuSelect bind:value={density} options={densityOptions} label=\"Density\" />"
+        "line": 135,
+        "code": "<MenuSelect bind:value={density} options={densityOptions} label={t('gallery.controls.choices.density')} />"
       }
     ]
   },

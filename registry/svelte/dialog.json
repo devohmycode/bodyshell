@@ -67,8 +67,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 181,
-        "code": "<AppDialog\n  bind:open={dialogOpen}\n  title=\"Rename the project\"\n  description=\"The blur behind the dialog follows the Settings › Appearance setting.\"\n>\n  <TextField bind:value={name} label=\"Name\" />\n  {#snippet footer()}\n    <AppButton variant=\"ghost\" onclick={() => (dialogOpen = false)}>Cancel</AppButton>\n    <AppButton variant=\"primary\" onclick={saveDialog}>Save</AppButton>\n  {/snippet}\n</AppDialog>"
+        "line": 209,
+        "code": "<AppDialog\n  bind:open={dialogOpen}\n  title={t('gallery.overlays.dialog.title')}\n  description={t('gallery.overlays.dialog.description')}\n>\n  <TextField bind:value={name} label={t('gallery.overlays.dialog.name')} />\n  {#snippet footer()}\n    <AppButton variant=\"ghost\" onclick={() => (dialogOpen = false)}>{t('gallery.overlays.dialog.cancel')}</AppButton>\n    <AppButton variant=\"primary\" onclick={saveDialog}>{t('gallery.overlays.dialog.save')}</AppButton>\n  {/snippet}\n</AppDialog>"
       }
     ]
   },

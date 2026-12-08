@@ -187,8 +187,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 187,
-        "code": "<DataTable\n  {columns}\n  rows={files}\n  rowKey=\"id\"\n  caption=\"Twelve files: a header sorts them, a click or the arrow keys select one.\"\n  maxHeight=\"236px\"\n  selectable\n  bind:selected={selectedFile}\n>\n  {#snippet cell({ key, row, value })}\n    {#if key === 'name'}\n      <span class=\"display__file\">\n        <row.icon size={15} aria-hidden=\"true\" />\n        {row.name}\n      </span>\n    {:else if key === 'state'}\n      <AppBadge variant={STATES[row.state].variant}>\n        {STATES[row.state].label}\n      </AppBadge>\n    {:else if key === 'size'}\n      {formatSize(row.size)}\n    {:else}\n      {value}\n    {/if}\n  {/snippet}\n</DataTable>"
+        "line": 211,
+        "code": "<DataTable\n  {columns}\n  rows={files}\n  rowKey=\"id\"\n  caption={t('gallery.display.table.caption')}\n  maxHeight=\"236px\"\n  selectable\n  bind:selected={selectedFile}\n>\n  {#snippet cell({ key, row, value })}\n    {#if key === 'name'}\n      <span class=\"display__file\">\n        <row.icon size={15} aria-hidden=\"true\" />\n        {row.name}\n      </span>\n    {:else if key === 'state'}\n      <AppBadge variant={VARIANTS[row.state]}>\n        {t(`gallery.display.table.states.${row.state}`)}\n      </AppBadge>\n    {:else if key === 'size'}\n      {formatSize(row.size)}\n    {:else}\n      {value}\n    {/if}\n  {/snippet}\n</DataTable>"
       }
     ]
   },

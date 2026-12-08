@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 118,
-        "code": "<ContextMenu items={menuItems} onselect={onMenu}>\n  {#snippet trigger(props)}\n    <!-- Focusable so that the Menu key (or Shift+F10) can open the menu from the keyboard. -->\n    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->\n    <div {...props} class=\"overlays__zone\" tabindex=\"0\">\n      Right click, long press or the Menu key in this area\n    </div>\n  {/snippet}\n</ContextMenu>"
+        "line": 146,
+        "code": "<ContextMenu items={menuItems} onselect={onMenu}>\n  {#snippet trigger(props)}\n    <!-- Focusable so that the Menu key (or Shift+F10) can open the menu from the keyboard. -->\n    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->\n    <div {...props} class=\"overlays__zone\" tabindex=\"0\">\n      {t('gallery.overlays.menus.zone')}\n    </div>\n  {/snippet}\n</ContextMenu>"
       }
     ]
   },

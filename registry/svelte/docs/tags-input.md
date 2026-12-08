@@ -11,13 +11,13 @@ A labelled field of words (tags). Enter, a comma, a paste or leaving the field a
 ```svelte
 <TagsInput
   bind:value={tags}
-  label="Keywords"
-  placeholder="Add…"
-  hint="Enter or a comma adds the word; Backspace removes the last one."
+  label={t('gallery.fields.tags.label')}
+  placeholder={t('gallery.fields.tags.placeholder')}
+  hint={t('gallery.fields.tags.hint')}
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L79), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L86), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TagsInput
 

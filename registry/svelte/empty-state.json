@@ -49,8 +49,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 238,
-        "code": "<EmptyState\n  title=\"No projects\"\n  description=\"Projects you create or open show up here.\"\n  icon={FolderOpen}\n>\n  <AppButton variant=\"primary\">\n    <Plus size={15} /> New project\n  </AppButton>\n  <AppButton>Open…</AppButton>\n</EmptyState>"
+        "line": 269,
+        "code": "<EmptyState\n  title={t('gallery.display.empty.title')}\n  description={t('gallery.display.empty.description')}\n  icon={FolderOpen}\n>\n  <AppButton variant=\"primary\">\n    <Plus size={15} /> {t('gallery.display.empty.create')}\n  </AppButton>\n  <AppButton>{t('gallery.display.empty.open')}</AppButton>\n</EmptyState>"
       }
     ]
   },

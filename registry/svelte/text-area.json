@@ -69,8 +69,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.svelte",
-        "line": 52,
-        "code": "<TextArea bind:value={notes} label=\"Notes\" rows={3} maxlength={160} />"
+        "line": 54,
+        "code": "<TextArea bind:value={notes} label={t('gallery.fields.text.notes')} rows={3} maxlength={160} />"
       }
     ]
   },

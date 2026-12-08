@@ -9,18 +9,18 @@ A card of the Settings page: an icon, a title, actions on the right and, under t
 ## Example
 
 ```svelte
-<SettingsCard title="Settings card" icon={LayoutGrid}>
+<SettingsCard title={t('gallery.controls.settingsCard.title')} icon={LayoutGrid}>
   {#snippet actions()}
-    <SwitchControl bind:checked={notifications} label="Turn on" />
+    <SwitchControl bind:checked={notifications} label={t('gallery.controls.settingsCard.turnOn')} />
   {/snippet}
   <div class="setting-row">
-    <span class="setting-row__label">A settings row, as in Settings</span>
-    <MenuSelect bind:value={density} options={densityOptions} label="Density" />
+    <span class="setting-row__label">{t('gallery.controls.settingsCard.row')}</span>
+    <MenuSelect bind:value={density} options={densityOptions} label={t('gallery.controls.choices.density')} />
   </div>
 </SettingsCard>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L192), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L213), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SettingsCard
 

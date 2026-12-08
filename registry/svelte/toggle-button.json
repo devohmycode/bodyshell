@@ -63,8 +63,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 106,
-        "code": "<ToggleButton bind:checked={bold} size=\"icon\" label=\"Bold\">\n  <Bold size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={italic} size=\"icon\" label=\"Italic\">\n  <Italic size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={underline} size=\"icon\" label=\"Underline\">\n  <Underline size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={pinned}>\n  <Pin size={15} /> Pin\n</ToggleButton>"
+        "line": 116,
+        "code": "<ToggleButton bind:checked={bold} size=\"icon\" label={t('gallery.controls.toggles.bold')}>\n  <Bold size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={italic} size=\"icon\" label={t('gallery.controls.toggles.italic')}>\n  <Italic size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={underline} size=\"icon\" label={t('gallery.controls.toggles.underline')}>\n  <Underline size={16} />\n</ToggleButton>\n<ToggleButton bind:checked={pinned}>\n  <Pin size={15} /> {t('gallery.controls.toggles.pin')}\n</ToggleButton>"
       }
     ]
   },

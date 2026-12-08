@@ -64,8 +64,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 127,
-        "code": "<AppAvatar src={portrait} name=\"Camille Durand\" size=\"lg\" glow />\n<AppAvatar src={portrait} name=\"Camille Durand\" />\n<AppAvatar src={portrait} name=\"Camille Durand\" shape=\"rounded\" />\n<AppAvatar name=\"Léa Martin\" />\n<AppAvatar name=\"Noé\" size=\"sm\" />\n<AppAvatar size=\"sm\" />\n<AppAvatar name=\"Inès Roy\" size=\"xs\" />"
+        "line": 143,
+        "code": "<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} size=\"lg\" glow />\n<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} />\n<AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} shape=\"rounded\" />\n<AppAvatar name={t('gallery.display.avatars.lea')} />\n<AppAvatar name={t('gallery.display.avatars.noe')} size=\"sm\" />\n<AppAvatar size=\"sm\" />\n<AppAvatar name={t('gallery.display.avatars.ines')} size=\"xs\" />"
       }
     ]
   },
