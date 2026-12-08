@@ -293,6 +293,8 @@
       "--line": "Borders and separators",
       "--accent": "Accent",
       "--accent-fg": "Text on the accent",
+      "--on-colour": "What is drawn over a colour: a switch's thumb, a swatch's tick, the app mark's letter, the close button's cross",
+      "--title": "The page's title",
       "--input": "Background of fields and buttons",
       "--danger": "Errors and deleting",
       "--success": "Success",

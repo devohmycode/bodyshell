@@ -1,7 +1,7 @@
 <script lang="ts">
   // The appearance settings: theme, accent colour, font, banner, the frosted veil and the style filters.
   import { Check, Image, Palette, RotateCcw, SlidersHorizontal, Sparkles, SunMoon, Type } from '@lucide/svelte'
-  import { ACCENTS, BLEND_GROUPS, FONT_CHOICES, TINTS } from '@/appearance/catalog'
+  import { ACCENTS, BLEND_GROUPS, CUSTOM_SWATCH, FONT_CHOICES, TINTS } from '@/appearance/catalog'
   import { PAGE_IDS } from '@/appearance/defaults'
   import type { BlendMode, ThemeMode } from '@/appearance/types'
   import { formatNumber, formatPercent, t } from '@/i18n/index.svelte'
@@ -61,7 +61,7 @@
             {#if state.accent === accent}<Check size={13} />{/if}
           </button>
         {/each}
-        <label class="swatch swatch--custom">
+        <label class="swatch swatch--custom" style:background={CUSTOM_SWATCH}>
           <input bind:value={state.accent} type="color" aria-label={t('appearance.customAccent')} />
         </label>
       </div>
@@ -206,7 +206,7 @@
                 {#if overlay.tint === tint}<Check size={13} />{/if}
               </button>
             {/each}
-            <label class="swatch swatch--custom">
+            <label class="swatch swatch--custom" style:background={CUSTOM_SWATCH}>
               <input bind:value={overlay.tint} type="color" aria-label={t('appearance.customTint')} />
             </label>
           </div>
@@ -278,18 +278,14 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 1px solid hsl(0 0% 100% / 24%);
+    border: 1px solid hsl(var(--on-colour) / 24%);
     border-radius: 50%;
-    color: white;
+    color: hsl(var(--on-colour));
     place-items: center;
   }
 
   .swatch[aria-pressed="true"] {
     box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--fg));
-  }
-
-  .swatch--custom {
-    background: conic-gradient(#7f97a3, #8d7f6a, #6f8f86, #6e8aa0, #7f97a3);
   }
 
   .swatch--custom:focus-within {

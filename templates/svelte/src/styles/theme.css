@@ -13,6 +13,11 @@
   --accent-s: 16%;
   --accent: var(--accent-h) var(--accent-s) 36%;
   --accent-fg: 0 0% 100%;
+  /* What is drawn over a colour (a switch's thumb, a swatch's tick, the app mark's letter, the close button's
+     cross): white in both themes. */
+  --on-colour: 0 0% 100%;
+  /* The page's title: the text colour in a light theme, brighter than the text in a dark one. */
+  --title: var(--fg);
   --icon: 220 8% 38%;
   --input: 220 12% 94%;
   --danger: 4 62% 46%;
@@ -44,6 +49,8 @@
   /* Light enough to read on the panels, so the text on it is dark. */
   --accent: var(--accent-h) var(--accent-s) 56%;
   --accent-fg: 210 20% 3%;
+  --on-colour: 0 0% 100%;
+  --title: 0 0% 96%;
   --icon: 210 8% 64%;
   --input: 225 10% 15%;
   --danger: 4 68% 65%;
@@ -116,14 +123,10 @@ textarea:focus-visible {
 
 .shell__title {
   margin: 0;
-  color: hsl(0 0% 96%);
+  color: hsl(var(--title));
   font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-}
-
-:root:not(.dark) .shell__title {
-  color: hsl(var(--fg));
 }
 
 .brand {
@@ -141,7 +144,7 @@ textarea:focus-visible {
   place-items: center;
   border-radius: 8px;
   background: linear-gradient(160deg, hsl(200 10% 62%), hsl(220 12% 34%));
-  color: white;
+  color: hsl(var(--on-colour));
   font-size: 1.15rem;
   font-weight: 650;
 }
