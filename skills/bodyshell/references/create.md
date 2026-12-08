@@ -52,7 +52,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | `vue` | `minimal` | core, desktop |
 | `vue` | `agent` (default) | core, desktop, controls, agents, usage |
 | `vue` | `files` | core, desktop, files |
-| `vue` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, gallery |
+| `vue` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, glass, gallery |
 | `avalonia` | `minimal` | core |
 | `avalonia` | `files` (default) | core, files |
 | `avalonia` | `full` | core, files, gallery |

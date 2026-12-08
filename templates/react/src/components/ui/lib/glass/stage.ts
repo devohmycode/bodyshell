@@ -393,11 +393,17 @@ export class Stage {
   }
 
   private fallback(): void {
+    // A picture still being taken would mark the stage ready again.
+    clearTimeout(this.timer);
+    this.job++;
     this.setState("css");
     if (this.canvas) this.canvas.style.display = "none";
   }
 
   private schedule(delay: number): void {
+    // A stage on CSS glass takes no picture: what changes under it (a toast's words for a screen reader, a
+    // page turned by a sweep) would otherwise mark it ready with no glass to draw.
+    if (this.state === "css") return;
     clearTimeout(this.timer);
     this.timer = window.setTimeout(() => this.snap(), delay);
   }

@@ -42,6 +42,11 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 <!-- @bodyshell:if files -->
 - The file browser: `src/pages/FilesPage.vue`, `src/files/`.
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/Glass*.vue`, each inside a `GlassStage`; the WebGL2 engine, and the parts the
+  components put on their stage, in `src/components/ui/shared/glass/`
+  ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 - The desktop shell: `src-tauri/`, `src/platform/window.ts`.
 <!-- @bodyshell:end -->

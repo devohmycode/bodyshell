@@ -54,6 +54,7 @@ npm create bodyshell@latest my-app -- --stack vue --profile agent
 | `agents` | 27 AI and agent components (needs `controls`) |
 | `usage` | provider icons, usage bars and cards, quota banner (needs `controls`) |
 | `files` | a Files page: places and drives, path bar, list or tiles, sorting, filter, preview, opening with the system's app |
+| `glass` | 26 liquid glass components drawn in WebGL2: a stage and its settings, and on it buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep |
 | `gallery` | the Components page that shows every kept component (`--demo`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -176,6 +177,13 @@ The Components page shows them by family, in the current theme, and keeps the fa
 <!-- @bodyshell:if usage -->
 - **Providers and quotas**: `ProviderIcon`, `UsageBar`, `UsageCard`, `UsageGroup`, `QuotaBanner`
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- **Glass**: `GlassStage`, `GlassConfig`, `GlassSwap`, `GlassButton`, `GlassActionButton`, `GlassButtonGroup`,
+  `GlassButtonGroupBody`, `GlassButtonGroupItem`, `GlassSlideToConfirm`, `GlassTabs`, `GlassSwitch`,
+  `GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput`, `GlassDialog`, `GlassSelect`,
+  `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch`, `GlassAccordion`, `GlassAccordionTiles`,
+  `GlassToast`, `GlassSweep`
+<!-- @bodyshell:end -->
 
 How to use them:
 
@@ -290,6 +298,49 @@ Provider marks belong to their owners: they name a service and are not there to 
 reads an account: the figures come from the app.
 <!-- @bodyshell:end -->
 
+<!-- @bodyshell:if glass -->
+### Liquid glass components
+
+`GlassStage` is a stage: what its slot holds is what the glass lies over, and the glass components inside it
+draw on one canvas over a picture of it, in WebGL2 (one context for the whole page). The glass bends,
+magnifies, splits and frosts that picture, and lights where it is pressed. On the stage: `GlassButton` (two
+buttons pulled together melt into one), `GlassActionButton`, `GlassButtonGroup` with its bodies
+(`GlassButtonGroupBody`) and items (`GlassButtonGroupItem`), `GlassSlideToConfirm`, `GlassTabs`,
+`GlassSwitch`, `GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput` (its clear button pinches
+off as a droplet), `GlassDialog`, `GlassSelect` (its list swells out of the button, held by a neck),
+`GlassDropdownMenu`, `GlassPopover`, `GlassMenu` (with a submenu), `GlassSearch` (its layers bud off as
+droplets), `GlassAccordion` (pills that grow into cards), `GlassAccordionTiles`, `GlassToast` (the stage leans in
+and ripples as a toast arrives) and `GlassSweep` (a wave of colour turns the stage to its new page). `GlassSwap`
+changes a label letter by letter (`text`), or as one piece (what its slot holds, an icon for instance, told apart
+by `swapKey`). The dialog, the toasts and the pill accordion cover or stand in the corner of their stage: put
+them straight in their `GlassStage`. The popups and the dialog open inside their stage, which clips them. The
+engine is plain TypeScript in `src/components/ui/shared/glass/`, and so is what each component puts on its stage
+(`shared/glass/parts/`).
+
+- A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of its six settings (bend
+  at the rim, magnify, colour split, frost, tint, bevel width); `:pull="false"` keeps held glass in place.
+  `GlassConfig` gives every stage and label inside it these defaults and the tempo of label changes. The
+  gallery's Glass tab opens on a panel of these settings, as the kit's demo does.
+- `GlassTabs`, `GlassSwitch`, `GlassCheckbox`, `GlassSlider`, `GlassInput`, `GlassSelect` and both accordions
+  take `v-model`, or hold their own value from `defaultValue` or `defaultChecked`; `GlassDialog` takes
+  `v-model:open`. `GlassActionButton` runs `onAction`, `GlassSlideToConfirm` runs `onConfirm` and `GlassSweep`
+  runs `onAction`: each stays busy until the promise they return settles. Their texts are props (`label`,
+  `labels`, `text`, `title`); a menu's items carry their label, icon and `onSelect`.
+- The accordions take each item's content in the slot named after its value. `GlassToast` shows news through
+  `notify()` on a template ref; `GlassSweep` emits `turn` when the page should change under the wave, and its
+  template ref's `turn()` sweeps the stage from a side.
+- The colours come from the theme's tokens: `color`, `ink` and `dot` take any CSS colour, `hsl(var(--accent))`
+  by default.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image; images and anything loaded
+from another address do not show in it. It is taken again when the stage changes size, when what lies under the
+glass changes and when the theme changes. The glass is tinted white in a light theme and black in a dark one.
+Without WebGL2, or when the picture cannot be read back (WebKit, the web view of the desktop shell on macOS and
+Linux, may refuse a canvas that drew an SVG image), the stage sets `data-glass="css"` and the components fall
+back on CSS blur. The motion values are those of the liquid-glass kit and Glass HQ's liquid-glass, and the
+sweep's wave follows Distortion Waves (see `THIRD_PARTY_NOTICES.md`).
+<!-- @bodyshell:end -->
+
 ## Translations
 
 The app speaks English and French, with [vue-i18n](https://vue-i18n.intlify.dev/). Settings › General ›
@@ -396,4 +447,8 @@ The template is under the MIT licence (`LICENSE`). Details and the notices to ke
 
 <!-- @bodyshell:if files && desktop -->
 The file browser's Rust commands also use the sysinfo and open crates (MIT).
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+The liquid glass components port the liquid-glass kit and Glass HQ's liquid-glass, and the engine's sweep
+follows Distortion Waves; all three are under the MIT licence.
 <!-- @bodyshell:end -->

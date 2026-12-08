@@ -104,6 +104,38 @@ here to name its service. Using them in a product follows each owner's rules.
 open (opening a path with the system's app, https://github.com/Byron/open-rs, MIT).
 
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+## liquid-glass and Glass HQ's liquid-glass
+
+Files: in `src/components/ui/`, the `Glass*.vue` components and `shared/glass/` (module `glass`).
+
+These files port a prototype of liquid glass built on two libraries: the lens shader draws their glass as
+formulas, and the motion values (springs, press, pull, hover, flash and press light, the droplet of the action
+button, the button group, slide to confirm, the controls, the tabs, the card, the badge, the input, the dialog,
+the popups and menus, the search, the accordions, the toasts and the sweep) are theirs.
+Adaptation: one shared WebGL2 context, a picture of the page taken as an SVG `foreignObject`, Vue components on
+the HSL tokens of `src/styles/theme.css`, texts passed through properties.
+
+Sources:
+
+- liquid-glass, https://github.com/bilalgursen/liquid-glass (`engine.ts`, `glass-layer.tsx`, the components
+  and `controls/glass`). Copyright (c) 2026 Bilal Abdullah Gürşen. MIT licence.
+- liquid-glass 0.0.2 by Glass HQ, https://github.com/Glass-HQ/liquid-glass (the pull and the press light).
+  Copyright (c) 2026 Glass HQ. MIT licence.
+
+## Distortion Waves
+
+File: `src/components/ui/shared/glass/sweep.ts`, the wave of a sweep (module `glass`).
+
+Its timeline, constants and shader port Distortion Waves 0.1.0 as formulas. Adaptation: drawn into a texture
+that the stage's lens bends, its colours taken from the theme or from properties.
+
+Source: Distortion Waves by Jakub Antalik, https://libraries.dev/waves,
+https://github.com/Jakubantalik/Libraries.dev.
+
+Copyright (c) 2026 Jakub Antalik. MIT licence.
+
+<!-- @bodyshell:end -->
 ## MIT licence text
 
 ```
