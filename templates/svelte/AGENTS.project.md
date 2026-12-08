@@ -31,6 +31,11 @@ text stays readable on what it stands on. A change is done when it passes; `--js
 - Shell: `src/layouts/`. Appearance settings: `src/appearance/` (types, defaults, lists),
   `src/stores/appearance.svelte.ts`.
 - Components: `src/components/ui/`, shared styles in `src/components/ui/shared/`.
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/Glass*.svelte`, each inside a `GlassStage`; the WebGL2 engine, and the parts
+  the components put on their stage, in `src/components/ui/shared/glass/`
+  ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every kept component: `src/pages/ComponentsPage.svelte`, `src/pages/gallery/`.
 <!-- @bodyshell:end -->
