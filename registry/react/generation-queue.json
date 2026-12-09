@@ -192,8 +192,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 294,
-        "code": "<Row>\n  <Button variant=\"outline\" onClick={() => queue.submit(IMAGE, \"offline\")}>\n    Image\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit(VIDEO, \"offline\")}>\n    Video\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit(SPEECH, \"offline\")}>\n    Speech\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit({ ...VIDEO, params: { ...VIDEO.params, outcome: \"failed\" } }, \"offline\")}>\n    One that fails\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit({ ...IMAGE, params: { ...IMAGE.params, outcome: \"blocked\" } }, \"offline\")}>\n    One that is blocked\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.create(IMAGE, \"offline\")}>\n    A draft\n  </Button>\n</Row>\n<GenerationQueue queue={queue} labels={t.ui.generationQueue} />"
+        "line": 303,
+        "code": "<Row>\n  <Button variant=\"outline\" onClick={() => queue.submit(imageJob, \"offline\")}>\n    {texts.jobs.image}\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit(videoJob, \"offline\")}>\n    {texts.jobs.video}\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit(speechOf(texts.prompts), \"offline\")}>\n    {texts.jobs.speech}\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: \"failed\" } }, \"offline\")}>\n    {texts.jobs.fails}\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: \"blocked\" } }, \"offline\")}>\n    {texts.jobs.blocked}\n  </Button>\n  <Button variant=\"outline\" onClick={() => queue.create(imageJob, \"offline\")}>\n    {texts.jobs.draft}\n  </Button>\n</Row>\n<GenerationQueue queue={queue} labels={t.ui.generationQueue} />"
       }
     ]
   },

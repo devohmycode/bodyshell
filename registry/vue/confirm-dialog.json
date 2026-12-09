@@ -90,8 +90,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 276,
-        "code": "<ConfirmDialog\n  v-model:open=\"confirmOpen\"\n  title=\"Delete “Bodyshell”?\"\n  description=\"The project and its 128 files will be deleted. This cannot be undone.\"\n  confirm-label=\"Delete\"\n  danger\n  @confirm=\"notify('Project deleted', 'danger')\"\n/>"
+        "line": 305,
+        "code": "<ConfirmDialog\n  v-model:open=\"confirmOpen\"\n  :title=\"t('gallery.overlays.confirm.title')\"\n  :description=\"t('gallery.overlays.confirm.description')\"\n  :confirm-label=\"t('gallery.overlays.confirm.confirm')\"\n  danger\n  @confirm=\"notify(t('gallery.overlays.confirm.deleted'), 'danger')\"\n/>"
       }
     ]
   },

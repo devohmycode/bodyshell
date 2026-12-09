@@ -162,8 +162,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 218,
-        "code": "<DataTable\n  v-model:sort=\"fileSort\"\n  v-model:selected=\"selectedFile\"\n  :columns=\"columns\"\n  :rows=\"files\"\n  row-key=\"id\"\n  max-height=\"230px\"\n  selectable\n  caption=\"Eight files, one of them failed. The header stays while the rows scroll.\"\n>\n  <template #cell-name=\"{ row }\">\n    <span class=\"display__file\">\n      <component :is=\"row.icon\" :size=\"15\" aria-hidden=\"true\" />\n      {{ row.name }}\n    </span>\n  </template>\n  <template #cell-state=\"{ row }\">\n    <AppBadge :variant=\"STATES[row.state as keyof typeof STATES].variant\">\n      {{ STATES[row.state as keyof typeof STATES].label }}\n    </AppBadge>\n  </template>\n</DataTable>\n<p class=\"gallery-note\">\n  Selected: {{ selectedName }}. Click a row or use the arrows, Home and End; a column header sorts.\n</p>"
+        "line": 252,
+        "code": "<DataTable\n  v-model:sort=\"fileSort\"\n  v-model:selected=\"selectedFile\"\n  :columns=\"columns\"\n  :rows=\"files\"\n  row-key=\"id\"\n  max-height=\"230px\"\n  selectable\n  :caption=\"t('gallery.display.table.caption')\"\n>\n  <template #cell-name=\"{ row }\">\n    <span class=\"display__file\">\n      <component :is=\"row.icon\" :size=\"15\" aria-hidden=\"true\" />\n      {{ row.name }}\n    </span>\n  </template>\n  <template #cell-state=\"{ row }\">\n    <AppBadge :variant=\"STATES[row.state as keyof typeof STATES]\">\n      {{ t(`gallery.display.table.states.${row.state}`) }}\n    </AppBadge>\n  </template>\n</DataTable>\n<p class=\"gallery-note\">\n  {{ t('gallery.display.table.selected', { name: selectedName }) }}\n</p>"
       }
     ]
   },

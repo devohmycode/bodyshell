@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 250,
+        "line": 279,
         "code": "<NotificationList\n  class=\"overlays__notifications\"\n  :items=\"notificationItems\"\n  @mark-read=\"notifications.markRead\"\n  @mark-all-read=\"notifications.markAllRead\"\n  @remove=\"notifications.remove\"\n  @action=\"onNotificationAction\"\n/>"
       }
     ]

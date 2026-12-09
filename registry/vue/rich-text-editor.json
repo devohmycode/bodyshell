@@ -75,8 +75,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryEditor.vue",
-        "line": 26,
-        "code": "<!-- The value is Markdown; a chip is put in from outside, through the editor's ref. -->\n<RichTextEditor ref=\"editor\" v-model=\"text\" placeholder=\"Write something…\" />\n<div class=\"gallery-row\">\n  <AppButton @click=\"editor?.insertChip({ kind: 'tag', id: 'urgent', label: 'Urgent' })\">\n    Insert a tag\n  </AppButton>\n  <AppButton @click=\"editor?.insertChip({ kind: 'mention', id: 'ada', label: '@Ada Martin' })\">\n    Insert a mention\n  </AppButton>\n</div>"
+        "line": 28,
+        "code": "<!-- The value is Markdown; a chip is put in from outside, through the editor's ref. -->\n<RichTextEditor ref=\"editor\" v-model=\"text\" :placeholder=\"t('gallery.editor.placeholder')\" />\n<div class=\"gallery-row\">\n  <AppButton @click=\"editor?.insertChip({ kind: 'tag', id: 'urgent', label: t('gallery.editor.tag') })\">\n    {{ t('gallery.editor.insertTag') }}\n  </AppButton>\n  <AppButton @click=\"editor?.insertChip({ kind: 'mention', id: 'ada', label: t('gallery.editor.mention') })\">\n    {{ t('gallery.editor.insertMention') }}\n  </AppButton>\n</div>"
       }
     ]
   },

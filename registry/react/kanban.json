@@ -80,8 +80,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 741,
-        "code": "<Kanban columns={board} onColumnsChange={setBoard} labels={t.ui.sortable} />"
+        "line": 776,
+        "code": "<Kanban columns={named} onColumnsChange={setBoard} labels={t.ui.sortable} />"
       }
     ]
   },

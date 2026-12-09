@@ -73,8 +73,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 384,
-        "code": "{/* ToastHost is placed once, in Layout.tsx; notify() shows a notice from anywhere. */}\n<Row>\n  <Button variant=\"outline\" onClick={() => notify(\"Settings saved\", \"success\")}>\n    Success\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(\"A new version is ready\")}>\n    Information\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(\"The disk is almost full\", \"warning\")}>\n    Warning\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(\"The file could not be saved\", \"danger\")}>\n    Error\n  </Button>\n  <Button\n    variant=\"outline\"\n    onClick={() =>\n      notify(\"The draft was deleted\", \"info\", 6000, {\n        label: \"Undo\",\n        onClick: () => notify(\"The draft is back\", \"success\"),\n      })\n    }\n  >\n    With an action\n  </Button>\n</Row>"
+        "line": 388,
+        "code": "{/* ToastHost is placed once, in Layout.tsx; notify() shows a notice from anywhere. */}\n<Row>\n  <Button variant=\"outline\" onClick={() => notify(texts.toasts.saved, \"success\")}>\n    {texts.toasts.success}\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(texts.toasts.ready)}>\n    {texts.toasts.info}\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(texts.toasts.full, \"warning\")}>\n    {texts.toasts.warning}\n  </Button>\n  <Button variant=\"outline\" onClick={() => notify(texts.toasts.failed, \"danger\")}>\n    {texts.toasts.error}\n  </Button>\n  <Button\n    variant=\"outline\"\n    onClick={() =>\n      notify(texts.toasts.draftDeleted, \"info\", 6000, {\n        label: texts.toasts.undo,\n        onClick: () => notify(texts.toasts.draftBack, \"success\"),\n      })\n    }\n  >\n    {texts.toasts.withAction}\n  </Button>\n</Row>"
       }
     ]
   },

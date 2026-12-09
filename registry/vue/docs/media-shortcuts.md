@@ -10,19 +10,19 @@ The keyboard shortcuts of a player, and the sheet that lists them. Space or K pl
 ## Example
 
 ```vue
-<div ref="area" class="player" role="group" aria-label="Player" tabindex="0">
-  <p class="gallery-note">Click here, then: Space plays, J and L move ten seconds, I and O set a loop, ? lists every key.</p>
+<div ref="area" class="player" role="group" :aria-label="t('gallery.media.player')" tabindex="0">
+  <p class="gallery-note">{{ t('gallery.media.playerHint') }}</p>
   <TransportBar :clock="clock" />
   <div class="gallery-row">
-    <AppButton @click="sheet = true">Shortcuts</AppButton>
-    <AppButton @click="palette = true">Commands</AppButton>
+    <AppButton @click="sheet = true">{{ t('gallery.media.shortcuts') }}</AppButton>
+    <AppButton @click="palette = true">{{ t('gallery.media.commands') }}</AppButton>
   </div>
   <MediaShortcuts ref="sheetRef" v-model:open="sheet" :clock="clock" :target="area" />
   <CommandPalette v-model:open="palette" :groups="commands" @select="run" />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L152), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MediaShortcuts
 

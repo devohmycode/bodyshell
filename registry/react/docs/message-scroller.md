@@ -15,7 +15,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
     <div key={turn.id} className="flex flex-col gap-4">
       <Message from="user" animateIn={turn.seconds === undefined}>
         <MessageBody>
-          <MessageContent>{turn.question}</MessageContent>
+          <MessageContent>{turn.question ?? texts.conversation.question}</MessageContent>
         </MessageBody>
       </Message>
       <AssistantTurn
@@ -35,7 +35,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L227), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L226), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 

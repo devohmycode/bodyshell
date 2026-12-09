@@ -11,31 +11,27 @@ A notice set apart in the page that informs or reports a success, a warning or a
 ```tsx
 <Alert>
   <InfoIcon />
-  <AlertTitle>Settings stay in this browser</AlertTitle>
-  <AlertDescription>
-    Nothing is sent anywhere: the appearance is kept in local storage.
-  </AlertDescription>
+  <AlertTitle>{texts.info.title}</AlertTitle>
+  <AlertDescription>{texts.info.text}</AlertDescription>
 </Alert>
 <Alert variant="success">
   <CircleCheckIcon aria-hidden />
-  <AlertTitle>Changes saved</AlertTitle>
-  <AlertDescription>The project is up to date on every device.</AlertDescription>
+  <AlertTitle>{texts.success.title}</AlertTitle>
+  <AlertDescription>{texts.success.text}</AlertDescription>
 </Alert>
 <Alert variant="warning">
   <TriangleAlertIcon aria-hidden />
-  <AlertTitle>Storage almost full</AlertTitle>
-  <AlertDescription>
-    Nine tenths of the space is used: the oldest versions go first.
-  </AlertDescription>
+  <AlertTitle>{texts.warning.title}</AlertTitle>
+  <AlertDescription>{texts.warning.text}</AlertDescription>
 </Alert>
 <Alert variant="destructive">
   <CircleAlertIcon />
-  <AlertTitle>Saving failed</AlertTitle>
-  <AlertDescription>The file is open in another application.</AlertDescription>
+  <AlertTitle>{texts.failure.title}</AlertTitle>
+  <AlertDescription>{texts.failure.text}</AlertDescription>
 </Alert>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L291), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L288), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Alert
 

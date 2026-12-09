@@ -88,8 +88,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryUsage.vue",
-        "line": 102,
-        "code": "<UsageCard\n  v-for=\"allowance in account.allowances\"\n  :key=\"allowance.label\"\n  :label=\"allowance.label\"\n  :value=\"allowance.value\"\n  :reset=\"allowance.reset\"\n  :marker=\"allowance.marker\"\n  :trend=\"allowance.trend\"\n/>"
+        "line": 124,
+        "code": "<UsageCard\n  v-for=\"allowance in account.allowances\"\n  :key=\"allowance.kind\"\n  :label=\"allowance.label\"\n  :value=\"allowance.value\"\n  :reset=\"allowance.reset\"\n  :marker=\"allowance.marker\"\n  :trend=\"allowance.trend\"\n/>"
       }
     ]
   },

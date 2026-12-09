@@ -237,8 +237,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 183,
-        "code": "<GenerationComposer\n  models={MODELS}\n  settings={settings}\n  onSettingsChange={setSettings}\n  onGenerate={(request, chosen) => {\n    const guided = withReferences(request, references, referenceMode, chosen.references ?? []);\n    const sentRequest = refuse ? { ...guided, params: { ...guided.params, outcome: \"blocked\" } } : guided;\n    setSent(queue.submit(sentRequest, chosen.adapter, chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs }));\n  }}\n  busy={isSending(references, referenceMode)}\n  onImprove={async (prompt) => {\n    await wait(600);\n    return `${prompt.trim()}, golden light, shallow depth of field, 35 mm lens`;\n  }}\n  blocked={blocked}\n  balance={{ amount: 150, unit: \"credits\" }}\n  labels={t.ui.generationComposer}\n  modelLabels={t.ui.modelPicker}\n  paramLabels={paramLabels}\n/>"
+        "line": 192,
+        "code": "<GenerationComposer\n  models={models}\n  settings={settings}\n  onSettingsChange={setSettings}\n  onGenerate={(request, chosen) => {\n    const guided = withReferences(request, references, referenceMode, chosen.references ?? []);\n    const sentRequest = refuse ? { ...guided, params: { ...guided.params, outcome: \"blocked\" } } : guided;\n    setSent(queue.submit(sentRequest, chosen.adapter, chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs }));\n  }}\n  busy={isSending(references, referenceMode)}\n  onImprove={async (prompt) => {\n    await wait(600);\n    return texts.improve(prompt.trim());\n  }}\n  blocked={blocked}\n  balance={{ amount: 150, unit: \"credits\" }}\n  labels={t.ui.generationComposer}\n  modelLabels={t.ui.modelPicker}\n  paramLabels={paramLabels}\n/>"
       }
     ]
   },

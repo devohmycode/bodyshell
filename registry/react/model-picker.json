@@ -116,8 +116,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 251,
-        "code": "<ModelPicker\n  models={MODELS}\n  value={settings.modelId}\n  onValueChange={(id) => {\n    const chosen = MODELS.find((candidate) => candidate.id === id);\n    if (chosen !== undefined) setSettings((current) => fitSettings(current, chosen).settings);\n  }}\n  labels={t.ui.modelPicker}\n/>"
+        "line": 260,
+        "code": "<ModelPicker\n  models={models}\n  value={settings.modelId}\n  onValueChange={(id) => {\n    const chosen = models.find((candidate) => candidate.id === id);\n    if (chosen !== undefined) setSettings((current) => fitSettings(current, chosen).settings);\n  }}\n  labels={t.ui.modelPicker}\n/>"
       }
     ]
   },

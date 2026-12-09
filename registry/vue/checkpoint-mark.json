@@ -69,8 +69,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 336,
-        "code": "<CheckpointMark detail=\"2:32 pm, 3 files\" restorable :restoring=\"restoring\" @restore=\"restore\" />"
+        "line": 363,
+        "code": "<CheckpointMark :detail=\"t('gallery.agents.reasoning.checkpoint')\" restorable :restoring=\"restoring\" @restore=\"restore\" />"
       }
     ]
   },

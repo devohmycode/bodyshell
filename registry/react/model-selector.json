@@ -168,8 +168,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 89,
-        "code": "<ModelSelector\n  models={MODELS}\n  value={model}\n  onValueChange={setModel}\n  efforts={EFFORTS}\n  effort={effort}\n  onEffortChange={setEffort}\n  labels={modelLabels}\n/>"
+        "line": 104,
+        "code": "<ModelSelector\n  models={modelsOf(texts)}\n  value={model}\n  onValueChange={setModel}\n  efforts={effortsOf(texts.efforts)}\n  effort={effort}\n  onEffortChange={setEffort}\n  labels={modelLabels}\n/>"
       }
     ]
   },

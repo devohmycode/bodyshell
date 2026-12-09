@@ -22,7 +22,7 @@ import {
   SettingsIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Accordion,
@@ -84,33 +84,42 @@ import { TagsInput } from "../../components/ui/tags-input.tsx";
 import { notify } from "../../components/ui/toast.tsx";
 import { ToggleButton } from "../../components/ui/toggle-button.tsx";
 import { UploadList } from "../../components/ui/upload-list.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { PANELS_KEY } from "../../preferences.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
-const LAYOUTS: ReadonlyArray<SegmentedOption> = [
-  { value: "grid", label: "Grid" },
-  { value: "list", label: "List" },
-  { value: "columns", label: "Columns" },
-];
+type Texts = Messages["gallery"]["interfaceDemo"];
 
-const SYNC: ReadonlyArray<RadioOption> = [
-  { value: "always", label: "Always", description: "Also on a metered connection." },
-  { value: "wifi", label: "On Wi-Fi only" },
-  { value: "never", label: "Never", description: "Sync is started by hand." },
-];
-
-const LANGUAGES: ReadonlyArray<ComboOption> = [
-  { value: "fr", label: "French" },
-  { value: "en", label: "English" },
-  { value: "de", label: "German" },
-  { value: "es", label: "Spanish" },
-  { value: "it", label: "Italian" },
-  { value: "ja", label: "Japanese", disabled: true },
-];
+/** Items whose labels come from the messages, by id; an id the messages do not know keeps its label. */
+function relabel<Item extends { readonly id: string; readonly label: string }>(
+  items: ReadonlyArray<Item>,
+  names: object,
+): Array<Item> {
+  const known = names as Readonly<Record<string, string>>;
+  return items.map((item) => ({ ...item, label: known[item.id] ?? item.label }));
+}
 
 function FormControls() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.formControls;
+  const layouts: ReadonlyArray<SegmentedOption> = [
+    { value: "grid", label: texts.layouts.grid },
+    { value: "list", label: texts.layouts.list },
+    { value: "columns", label: texts.layouts.columns },
+  ];
+  const syncs: ReadonlyArray<RadioOption> = [
+    { value: "always", label: texts.syncs.always, description: texts.syncs.alwaysHint },
+    { value: "wifi", label: texts.syncs.wifi },
+    { value: "never", label: texts.syncs.never, description: texts.syncs.neverHint },
+  ];
+  const languages: ReadonlyArray<ComboOption> = [
+    { value: "fr", label: texts.languages.fr },
+    { value: "en", label: texts.languages.en },
+    { value: "de", label: texts.languages.de },
+    { value: "es", label: texts.languages.es },
+    { value: "it", label: texts.languages.it },
+    { value: "ja", label: texts.languages.ja, disabled: true },
+  ];
   const [quantity, setQuantity] = useState<number | null>(3);
   const [share, setShare] = useState<number | null>(0.25);
   const [volume, setVolume] = useState(40);
@@ -124,112 +133,104 @@ function FormControls() {
   const [rating, setRating] = useState(3);
   const [language, setLanguage] = useState<string | undefined>("fr");
   return (
-    <Section title="Form controls">
+    <Section title={t.gallery.interfaceDemo.sections.formControls}>
       {/* @bodyshell-example number-field */}
       <Row>
-        <NumberField label="Quantity" value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
+        <NumberField label={texts.quantity} value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
         <NumberField
-          label="Share"
+          label={texts.share}
           value={share}
           onValueChange={setShare}
           min={0}
           max={1}
           step={0.05}
           format={{ style: "percent" }}
-          hint="From 0 to 100%."
+          hint={texts.shareHint}
           labels={t.ui.number}
         />
       </Row>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example slider */}
       <div className="grid gap-1.5">
-        <Caption>Volume: {volume}%</Caption>
-        <Slider label="Volume" value={volume} onValueChange={setVolume} min={0} max={100} step={1} />
+        <Caption>{texts.volume(volume)}</Caption>
+        <Slider label={texts.volumeLabel} value={volume} onValueChange={setVolume} min={0} max={100} step={1} />
       </div>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example segmented-control */}
-      <SegmentedControl label="Layout" options={LAYOUTS} value={layout} onValueChange={setLayout} />
+      <SegmentedControl label={texts.layout} options={layouts} value={layout} onValueChange={setLayout} />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example radio-group */}
-      <RadioGroup label="Sync" options={SYNC} value={sync} onValueChange={setSync} />
+      <RadioGroup label={texts.sync} options={syncs} value={sync} onValueChange={setSync} />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example toggle-button */}
       <Row>
-        <ToggleButton size="icon" label="Bold" pressed={bold} onPressedChange={setBold}>
+        <ToggleButton size="icon" label={texts.bold} pressed={bold} onPressedChange={setBold}>
           <BoldIcon />
         </ToggleButton>
-        <ToggleButton size="icon" label="Italic" pressed={italic} onPressedChange={setItalic}>
+        <ToggleButton size="icon" label={texts.italic} pressed={italic} onPressedChange={setItalic}>
           <ItalicIcon />
         </ToggleButton>
         <ToggleButton pressed={pinned} onPressedChange={setPinned}>
           <PinIcon />
-          {pinned ? "Pinned" : "Pin"}
+          {pinned ? texts.pinned : texts.pin}
         </ToggleButton>
       </Row>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example tags-input */}
       <TagsInput
-        label="Topics"
+        label={texts.topics}
         value={topics}
         onValueChange={setTopics}
-        placeholder="Add a topic"
-        hint="Enter or a comma adds one; five at most."
+        placeholder={texts.addTopic}
+        hint={texts.topicsHint}
         max={5}
         labels={t.ui.tags}
       />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example pin-input */}
       <div className="grid gap-1.5">
-        <Caption>Verification code{code.length === 6 ? ": complete" : ""}</Caption>
+        <Caption>{code.length === 6 ? texts.codeComplete : texts.code}</Caption>
         <PinInput
-          label="Verification code"
+          label={texts.code}
           value={code}
           onValueChange={setCode}
-          onComplete={(value) => notify(`Code ${value} entered`, "success")}
+          onComplete={(value) => notify(texts.codeEntered(value), "success")}
           labels={t.ui.pin}
         />
       </div>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example rating */}
       <div className="grid gap-1.5">
-        <Caption>Rating: {rating} of 5</Caption>
-        <Rating label="Rating" value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />
+        <Caption>{texts.rating(rating, 5)}</Caption>
+        <Rating label={texts.ratingLabel} value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />
       </div>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example combobox */}
-      <Combobox label="Language" options={LANGUAGES} value={language} onValueChange={setLanguage} labels={t.ui.combo} />
+      <Combobox label={texts.language} options={languages} value={language} onValueChange={setLanguage} labels={t.ui.combo} />
       {/* @bodyshell-example-end */}
     </Section>
   );
 }
 
-const TRAIL: ReadonlyArray<Crumb> = [
-  { label: "Home" },
-  { label: "Projects" },
-  { label: "Bodyshell" },
-  { label: "Templates" },
-  { label: "React" },
-  { label: "Components" },
-];
-
-const STEPS: ReadonlyArray<StepEntry> = [
-  { title: "Account", description: "Name and email" },
-  { title: "Workspace", description: "Its name and members" },
-  { title: "Billing" },
-  { title: "Done" },
-];
-
 function Navigation() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.navigation;
+  const trail: ReadonlyArray<Crumb> = texts.trail.map((label) => ({ label }));
+  const steps: ReadonlyArray<StepEntry> = [
+    { title: texts.steps.account, description: texts.steps.accountHint },
+    { title: texts.steps.workspace, description: texts.steps.workspaceHint },
+    { title: texts.steps.billing },
+    { title: texts.steps.done },
+  ];
   const [page, setPage] = useState(4);
   const [step, setStep] = useState(2);
   return (
-    <Section title="Navigation">
+    <Section title={t.gallery.interfaceDemo.sections.navigation}>
       {/* @bodyshell-example breadcrumb */}
       <Breadcrumb
-        items={TRAIL}
+        items={trail}
         max={4}
-        onSelect={(index) => notify(`Go to ${TRAIL[index]?.label ?? ""}`)}
+        onSelect={(index) => notify(texts.goTo(trail[index]?.label ?? ""))}
         labels={t.ui.breadcrumb}
       />
       {/* @bodyshell-example-end */}
@@ -237,21 +238,21 @@ function Navigation() {
       <Pagination total={230} page={page} onPageChange={setPage} labels={t.ui.pagination} />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example stepper */}
-      <Stepper label="Set-up" steps={STEPS} value={step} onValueChange={setStep} labels={t.ui.stepper} />
+      <Stepper label={texts.setup} steps={steps} value={step} onValueChange={setStep} labels={t.ui.stepper} />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example accordion */}
       <Accordion defaultValue={["shipping"]}>
         <AccordionItem value="shipping">
-          <AccordionTrigger>Shipping</AccordionTrigger>
-          <AccordionContent>Orders leave within two working days.</AccordionContent>
+          <AccordionTrigger>{texts.shipping}</AccordionTrigger>
+          <AccordionContent>{texts.shippingText}</AccordionContent>
         </AccordionItem>
         <AccordionItem value="returns">
-          <AccordionTrigger>Returns</AccordionTrigger>
-          <AccordionContent>Thirty days to change your mind, free of charge.</AccordionContent>
+          <AccordionTrigger>{texts.returns}</AccordionTrigger>
+          <AccordionContent>{texts.returnsText}</AccordionContent>
         </AccordionItem>
         <AccordionItem value="support" disabled>
-          <AccordionTrigger>Support (soon)</AccordionTrigger>
-          <AccordionContent>Opens next month.</AccordionContent>
+          <AccordionTrigger>{texts.support}</AccordionTrigger>
+          <AccordionContent>{texts.supportText}</AccordionContent>
         </AccordionItem>
       </Accordion>
       {/* @bodyshell-example-end */}
@@ -259,25 +260,28 @@ function Navigation() {
   );
 }
 
-const COMMANDS: ReadonlyArray<CommandGroup> = [
-  {
-    label: "Files",
-    items: [
-      { id: "new-file", label: "New file", icon: <FilePlusIcon />, shortcut: ["Ctrl", "N"] },
-      { id: "copy-path", label: "Copy the path", icon: <CopyIcon />, keywords: "clipboard" },
-    ],
-  },
-  {
-    label: "App",
-    items: [
-      { id: "settings", label: "Settings", icon: <SettingsIcon />, shortcut: ["Ctrl", ","] },
-      { id: "rename", label: "Rename the workspace", icon: <PencilIcon />, disabled: true },
-    ],
-  },
-];
+function commandsOf(texts: Texts["surfaces"]["commands"]): ReadonlyArray<CommandGroup> {
+  return [
+    {
+      label: texts.files,
+      items: [
+        { id: "new-file", label: texts.newFile, icon: <FilePlusIcon />, shortcut: ["Ctrl", "N"] },
+        { id: "copy-path", label: texts.copyPath, icon: <CopyIcon />, keywords: texts.copyKeywords },
+      ],
+    },
+    {
+      label: texts.app,
+      items: [
+        { id: "settings", label: texts.settings, icon: <SettingsIcon />, shortcut: ["Ctrl", ","] },
+        { id: "rename", label: texts.rename, icon: <PencilIcon />, disabled: true },
+      ],
+    },
+  ];
+}
 
 function Surfaces() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.surfaces;
   const [palette, setPalette] = useState(false);
   // Ctrl+K (⌘K on a Mac) opens the palette.
   useEffect(() => {
@@ -291,27 +295,27 @@ function Surfaces() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <Section title="Surfaces">
+    <Section title={t.gallery.interfaceDemo.sections.surfaces}>
       {/* @bodyshell-example sheet */}
       <Row>
         <Sheet>
-          <SheetTrigger render={<Button variant="outline" />}>Open a sheet</SheetTrigger>
+          <SheetTrigger render={<Button variant="outline" />}>{texts.openSheet}</SheetTrigger>
           <SheetContent labels={t.ui.sheet}>
             <SheetHeader>
-              <SheetTitle>Filters</SheetTitle>
-              <SheetDescription>Narrow the list down.</SheetDescription>
+              <SheetTitle>{texts.filters}</SheetTitle>
+              <SheetDescription>{texts.filtersText}</SheetDescription>
             </SheetHeader>
-            <p className="text-muted-foreground">The content of the sheet goes here.</p>
+            <p className="text-muted-foreground">{texts.sheetContent}</p>
             <SheetFooter>
-              <SheetClose render={<Button />}>Apply</SheetClose>
+              <SheetClose render={<Button />}>{texts.apply}</SheetClose>
             </SheetFooter>
           </SheetContent>
         </Sheet>
         <Sheet>
-          <SheetTrigger render={<Button variant="outline" />}>From the bottom</SheetTrigger>
+          <SheetTrigger render={<Button variant="outline" />}>{texts.fromBottom}</SheetTrigger>
           <SheetContent side="bottom" size="40vh" labels={t.ui.sheet}>
             <SheetHeader>
-              <SheetTitle>Details</SheetTitle>
+              <SheetTitle>{texts.details}</SheetTitle>
             </SheetHeader>
           </SheetContent>
         </Sheet>
@@ -319,14 +323,14 @@ function Surfaces() {
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example hover-card */}
       <p className="text-sm">
-        Built on{" "}
+        {texts.builtOn}{" "}
         <HoverCard>
           <HoverCardTrigger href="https://base-ui.com" className="font-medium underline underline-offset-4">
             Base UI
           </HoverCardTrigger>
           <HoverCardContent>
             <p className="font-medium">Base UI</p>
-            <p className="text-muted-foreground">Unstyled components for accessible interfaces.</p>
+            <p className="text-muted-foreground">{texts.baseUi}</p>
           </HoverCardContent>
         </HoverCard>
         .
@@ -335,29 +339,29 @@ function Surfaces() {
       {/* @bodyshell-example context-menu */}
       <ContextMenu>
         <ContextMenuTrigger className="grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground">
-          Right-click here, or press and hold
+          {texts.rightClick}
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuGroup>
-            <ContextMenuLabel>File</ContextMenuLabel>
-            <ContextMenuItem onClick={() => notify("Renamed")}>
+            <ContextMenuLabel>{texts.file}</ContextMenuLabel>
+            <ContextMenuItem onClick={() => notify(texts.renamed)}>
               <PencilIcon />
-              Rename
+              {texts.rename}
               <ContextMenuShortcut>F2</ContextMenuShortcut>
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => notify("Copied")}>
+            <ContextMenuItem onClick={() => notify(texts.copied)}>
               <CopyIcon />
-              Copy
+              {texts.copy}
             </ContextMenuItem>
             <ContextMenuItem disabled>
               <PinIcon />
-              Pin
+              {texts.pin}
             </ContextMenuItem>
           </ContextMenuGroup>
           <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive" onClick={() => notify("Deleted", "danger")}>
+          <ContextMenuItem variant="destructive" onClick={() => notify(texts.deleted, "danger")}>
             <Trash2Icon />
-            Delete
+            {texts.delete}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -365,17 +369,17 @@ function Surfaces() {
       {/* @bodyshell-example command-palette */}
       <Row>
         <Button variant="outline" onClick={() => setPalette(true)}>
-          Open the command palette
+          {texts.openPalette}
         </Button>
         <span className="flex gap-1">
           <Kbd>Ctrl</Kbd>
           <Kbd>K</Kbd>
         </span>
         <CommandPalette
-          groups={COMMANDS}
+          groups={commandsOf(texts.commands)}
           open={palette}
           onOpenChange={setPalette}
-          onSelect={(id) => notify(`Ran ${id}`)}
+          onSelect={(id) => notify(texts.ran(id))}
           labels={t.ui.commandPalette}
         />
       </Row>
@@ -383,28 +387,28 @@ function Surfaces() {
       {/* @bodyshell-example toast */}
       {/* ToastHost is placed once, in Layout.tsx; notify() shows a notice from anywhere. */}
       <Row>
-        <Button variant="outline" onClick={() => notify("Settings saved", "success")}>
-          Success
+        <Button variant="outline" onClick={() => notify(texts.toasts.saved, "success")}>
+          {texts.toasts.success}
         </Button>
-        <Button variant="outline" onClick={() => notify("A new version is ready")}>
-          Information
+        <Button variant="outline" onClick={() => notify(texts.toasts.ready)}>
+          {texts.toasts.info}
         </Button>
-        <Button variant="outline" onClick={() => notify("The disk is almost full", "warning")}>
-          Warning
+        <Button variant="outline" onClick={() => notify(texts.toasts.full, "warning")}>
+          {texts.toasts.warning}
         </Button>
-        <Button variant="outline" onClick={() => notify("The file could not be saved", "danger")}>
-          Error
+        <Button variant="outline" onClick={() => notify(texts.toasts.failed, "danger")}>
+          {texts.toasts.error}
         </Button>
         <Button
           variant="outline"
           onClick={() =>
-            notify("The draft was deleted", "info", 6000, {
-              label: "Undo",
-              onClick: () => notify("The draft is back", "success"),
+            notify(texts.toasts.draftDeleted, "info", 6000, {
+              label: texts.toasts.undo,
+              onClick: () => notify(texts.toasts.draftBack, "success"),
             })
           }
         >
-          With an action
+          {texts.toasts.withAction}
         </Button>
       </Row>
       {/* @bodyshell-example-end */}
@@ -412,62 +416,68 @@ function Surfaces() {
   );
 }
 
+type Role = keyof Texts["data"]["roles"];
+
 interface Member {
   readonly id: string;
   readonly name: string;
-  readonly role: string;
+  readonly role: Role;
   readonly tasks: number;
   readonly active: boolean;
 }
 
 const MEMBERS: ReadonlyArray<Member> = [
-  { id: "1", name: "Ada Martin", role: "Design", tasks: 12, active: true },
-  { id: "2", name: "Louis Petit", role: "Development", tasks: 8, active: true },
-  { id: "3", name: "Chloé Bernard", role: "Research", tasks: 3, active: false },
-  { id: "4", name: "Hugo Laurent", role: "Development", tasks: 21, active: true },
-  { id: "5", name: "Émilie Roux", role: "Support", tasks: 5, active: true },
-  { id: "6", name: "Bruno Garnier", role: "Design", tasks: 0, active: false },
-  { id: "7", name: "Inès Faure", role: "Research", tasks: 9, active: true },
-  { id: "8", name: "Gabriel Morel", role: "Support", tasks: 14, active: false },
-  { id: "9", name: "Diane Lefèvre", role: "Development", tasks: 6, active: true },
-  { id: "10", name: "Jules Mercier", role: "Design", tasks: 2, active: true },
+  { id: "1", name: "Ada Martin", role: "design", tasks: 12, active: true },
+  { id: "2", name: "Louis Petit", role: "development", tasks: 8, active: true },
+  { id: "3", name: "Chloé Bernard", role: "research", tasks: 3, active: false },
+  { id: "4", name: "Hugo Laurent", role: "development", tasks: 21, active: true },
+  { id: "5", name: "Émilie Roux", role: "support", tasks: 5, active: true },
+  { id: "6", name: "Bruno Garnier", role: "design", tasks: 0, active: false },
+  { id: "7", name: "Inès Faure", role: "research", tasks: 9, active: true },
+  { id: "8", name: "Gabriel Morel", role: "support", tasks: 14, active: false },
+  { id: "9", name: "Diane Lefèvre", role: "development", tasks: 6, active: true },
+  { id: "10", name: "Jules Mercier", role: "design", tasks: 2, active: true },
 ];
 
-const COLUMNS: ReadonlyArray<TableColumn<Member>> = [
-  { key: "name", label: "Name", sortable: true },
-  { key: "role", label: "Role", sortable: true },
-  { key: "tasks", label: "Tasks", align: "end", width: "6rem", sortable: true },
-  {
-    key: "active",
-    label: "Status",
-    align: "center",
-    cell: (member) => (
-      <Badge variant={member.active ? "secondary" : "outline"}>{member.active ? "Active" : "Away"}</Badge>
-    ),
-    sortable: true,
-    // Active first, going up.
-    compare: (a, b) => Number(b.active) - Number(a.active),
-  },
-];
+/** A member as the table shows it: the role in the language in use, so that it sorts in that language. */
+type MemberRow = Omit<Member, "role"> & { readonly role: string };
+
+function columnsOf(texts: Texts["data"]): ReadonlyArray<TableColumn<MemberRow>> {
+  return [
+    { key: "name", label: texts.columns.name, sortable: true },
+    { key: "role", label: texts.columns.role, sortable: true },
+    { key: "tasks", label: texts.columns.tasks, align: "end", width: "6rem", sortable: true },
+    {
+      key: "active",
+      label: texts.columns.status,
+      align: "center",
+      cell: (member) => (
+        <Badge variant={member.active ? "secondary" : "outline"}>{member.active ? texts.active : texts.away}</Badge>
+      ),
+      sortable: true,
+      // Active first, going up.
+      compare: (a, b) => Number(b.active) - Number(a.active),
+    },
+  ];
+}
 
 function Data() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.data;
+  const columns = columnsOf(texts);
+  const rows: ReadonlyArray<MemberRow> = MEMBERS.map((member) => ({ ...member, role: texts.roles[member.role] }));
   const [member, setMember] = useState<string | null>("2");
   const [opened, setOpened] = useState<string | undefined>(undefined);
   const name = (id: string | null | undefined) => MEMBERS.find((row) => row.id === id)?.name;
   return (
-    <Section title="Data">
+    <Section title={t.gallery.interfaceDemo.sections.data}>
       {/* @bodyshell-example data-table */}
-      <Caption>
-        A header sorts the rows, up then down. A click, the arrows, Home or End select a row; Enter or a double
-        click opens it; up from the first row reaches the headers. Selected: {name(member) ?? "none"}.
-        {opened === undefined ? "" : ` Opened: ${name(opened)}.`}
-      </Caption>
+      <Caption>{texts.tableHint(name(member), opened === undefined ? undefined : name(opened))}</Caption>
       <DataTable
-        columns={COLUMNS}
-        rows={MEMBERS}
+        columns={columns}
+        rows={rows}
         rowKey="id"
-        caption="The members of the team"
+        caption={texts.caption}
         labels={t.ui.table}
         selectable
         selectedKey={member}
@@ -475,74 +485,77 @@ function Data() {
         onOpen={setOpened}
         className="max-h-64"
       />
-      <DataTable columns={COLUMNS.slice(0, 3)} rows={MEMBERS.slice(0, 3)} rowKey="id" labels={t.ui.table} />
-      <DataTable columns={COLUMNS} rows={[]} rowKey="id" labels={t.ui.table} />
+      <DataTable columns={columns.slice(0, 3)} rows={rows.slice(0, 3)} rowKey="id" labels={t.ui.table} />
+      <DataTable columns={columns} rows={[]} rowKey="id" labels={t.ui.table} />
       {/* @bodyshell-example-end */}
       <Lists />
     </Section>
   );
 }
 
-const DOCUMENTS: ReadonlyArray<ListItem> = [
-  { value: "report", label: "Annual report", description: "PDF · 2.4 MB", icon: <FileTextIcon /> },
-  { value: "brand", label: "Brand guide", description: "PDF · 8.1 MB", icon: <FileTextIcon /> },
-  { value: "budget", label: "Budget 2027", description: "Spreadsheet · 180 KB", icon: <FileSpreadsheetIcon /> },
-  { value: "contracts", label: "Contracts", description: "Folder · 14 items", icon: <FolderIcon /> },
-  { value: "review", label: "Design review", description: "Slides · 5.6 MB", icon: <PresentationIcon /> },
-  { value: "expenses", label: "Expenses", description: "Spreadsheet · 96 KB", icon: <FileSpreadsheetIcon /> },
-  { value: "notes", label: "Meeting notes", description: "Text · 12 KB", icon: <FileTextIcon /> },
-  { value: "old", label: "Old projects", description: "Archive · locked", icon: <FileArchiveIcon />, disabled: true },
-  { value: "photos", label: "Team photos", description: "Folder · 212 items", icon: <ImageIcon /> },
-];
+function documentsOf(texts: Texts["data"]["documentItems"]): ReadonlyArray<ListItem> {
+  return [
+    { value: "report", ...texts.report, icon: <FileTextIcon /> },
+    { value: "brand", ...texts.brand, icon: <FileTextIcon /> },
+    { value: "budget", ...texts.budget, icon: <FileSpreadsheetIcon /> },
+    { value: "contracts", ...texts.contracts, icon: <FolderIcon /> },
+    { value: "review", ...texts.review, icon: <PresentationIcon /> },
+    { value: "expenses", ...texts.expenses, icon: <FileSpreadsheetIcon /> },
+    { value: "notes", ...texts.notes, icon: <FileTextIcon /> },
+    { value: "old", ...texts.old, icon: <FileArchiveIcon />, disabled: true },
+    { value: "photos", ...texts.photos, icon: <ImageIcon /> },
+  ];
+}
 
-const TOPICS: ReadonlyArray<ListItem> = [
-  { value: "mentions", label: "Mentions" },
-  { value: "replies", label: "Replies" },
-  { value: "members", label: "New members" },
-  { value: "releases", label: "Releases" },
-  { value: "security", label: "Security alerts", disabled: true },
-  { value: "digest", label: "Weekly digest" },
-];
+function topicsOf(texts: Texts["data"]["topicItems"]): ReadonlyArray<ListItem> {
+  return [
+    { value: "mentions", label: texts.mentions },
+    { value: "replies", label: texts.replies },
+    { value: "members", label: texts.members },
+    { value: "releases", label: texts.releases },
+    { value: "security", label: texts.security, disabled: true },
+    { value: "digest", label: texts.digest },
+  ];
+}
 
 function Lists() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.data;
+  const documents = documentsOf(texts.documentItems);
   const [picked, setPicked] = useState<Array<string>>(["budget"]);
   const [opened, setOpened] = useState<string | undefined>(undefined);
   const [topics, setTopics] = useState<Array<string>>(["mentions", "replies"]);
-  const name = (value: string | undefined) => DOCUMENTS.find((item) => item.value === value)?.label;
+  const name = (value: string | undefined) => documents.find((item) => item.value === value)?.label;
   return (
     <>
       {/* @bodyshell-example list */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>
-            One at a time: arrows, Home, End or first letters; Enter or a double click opens.
-            {opened === undefined ? "" : ` Opened: ${name(opened)}.`}
-          </Caption>
+          <Caption>{texts.oneHint(opened === undefined ? undefined : name(opened))}</Caption>
           <List
-            items={DOCUMENTS}
+            items={documents}
             value={picked}
             onValueChange={setPicked}
             onOpen={setOpened}
-            label="Documents"
+            label={texts.documents}
             labels={t.ui.list}
             className="max-h-56"
           />
         </div>
         <div className="grid content-start gap-2">
-          <Caption>Several at a time: Space or a click toggles, Shift adds a range, Ctrl+A takes all.</Caption>
+          <Caption>{texts.severalHint}</Caption>
           <List
-            items={TOPICS}
+            items={topicsOf(texts.topicItems)}
             value={topics}
             onValueChange={setTopics}
             multiple
-            label="Notify me about"
+            label={texts.notifyAbout}
             labels={t.ui.list}
           />
-          <Caption>{topics.length} selected</Caption>
+          <Caption>{texts.selected(topics.length)}</Caption>
         </div>
       </div>
-      <List items={[]} value={[]} onValueChange={() => {}} label="Archived documents" labels={t.ui.list} />
+      <List items={[]} value={[]} onValueChange={() => {}} label={texts.archived} labels={t.ui.list} />
       {/* @bodyshell-example-end */}
     </>
   );
@@ -555,8 +568,9 @@ function Pane({ children }: { readonly children: ReactNode }) {
 
 function Panels() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.panels;
   return (
-    <Section title="Panels">
+    <Section title={t.gallery.interfaceDemo.sections.panels}>
       {/* @bodyshell-example resizable */}
       {/* A panel with no size shares the room the sized ones leave; a group in a panel splits it the other way. */}
       <ResizablePanels
@@ -574,14 +588,14 @@ function Panels() {
                 labels={t.ui.resizable}
                 className="h-full"
                 panels={[
-                  { id: "library", name: "Library", size: 160, min: 120, max: 320, collapsible: true, content: <Pane>Library</Pane> },
-                  { id: "preview", name: "Preview", min: 160, content: <Pane>Preview</Pane> },
-                  { id: "inspector", name: "Inspector", size: 180, min: 140, max: 280, content: <Pane>Inspector</Pane> },
+                  { id: "library", name: texts.library, size: 160, min: 120, max: 320, collapsible: true, content: <Pane>{texts.library}</Pane> },
+                  { id: "preview", name: texts.preview, min: 160, content: <Pane>{texts.preview}</Pane> },
+                  { id: "inspector", name: texts.inspector, size: 180, min: 140, max: 280, content: <Pane>{texts.inspector}</Pane> },
                 ]}
               />
             ),
           },
-          { id: "timeline", name: "Timeline", size: 96, min: 64, max: 200, collapsible: true, content: <Pane>Timeline</Pane> },
+          { id: "timeline", name: texts.timeline, size: 96, min: 64, max: 200, collapsible: true, content: <Pane>{texts.timeline}</Pane> },
         ]}
       />
       {/* @bodyshell-example-end */}
@@ -593,15 +607,23 @@ function Panels() {
 const UPLOAD_ACCEPT = ["image/*", ".pdf"];
 const UPLOAD_RULES: UploadRules = { accept: UPLOAD_ACCEPT, maxSize: 2 * 1024 * 1024, maxFiles: 6 };
 
-/** Stands for the application's own upload: it goes on step by step, and a file named with "fail" fails halfway. */
-const pretendSend: SendFile<File> = (file, { onProgress, signal }) =>
+type UploadTexts = Texts["uploads"];
+
+/**
+ * Stands for the application's own upload: it goes on step by step, and a file whose name holds the word for
+ * "fail" of the language in use (`failWord`) fails halfway. The queue reads the function once, so it reads the
+ * texts when a file is sent.
+ */
+const pretendSend =
+  (texts: () => UploadTexts): SendFile<File> =>
+  (file, { onProgress, signal }) =>
   new Promise((resolve, reject) => {
     let sent = 0;
     const timer = setInterval(() => {
       sent += 0.1;
-      if (file.name.includes("fail") && sent > 0.5) {
+      if (file.name.includes(texts().failWord) && sent > 0.5) {
         clearInterval(timer);
-        reject(new Error("The server refused the file"));
+        reject(new Error(texts().refused));
       } else if (sent >= 1) {
         clearInterval(timer);
         resolve();
@@ -616,34 +638,39 @@ const pretendSend: SendFile<File> = (file, { onProgress, signal }) =>
   });
 
 /** Files made here, so that the example needs none of yours: two go through, one fails, the rules refuse two. */
-const sampleFiles = (): File[] => [
-  new File([new Uint8Array(380_000)], "portrait.png", { type: "image/png" }),
-  new File([new Uint8Array(1_200_000)], "contract.pdf", { type: "application/pdf" }),
-  new File([new Uint8Array(640_000)], "scan-fail.pdf", { type: "application/pdf" }),
-  new File([new Uint8Array(3_400_000)], "poster.png", { type: "image/png" }),
-  new File(["A few words."], "notes.txt", { type: "text/plain" }),
+const sampleFiles = (names: UploadTexts["files"]): File[] => [
+  new File([new Uint8Array(380_000)], names.portrait, { type: "image/png" }),
+  new File([new Uint8Array(1_200_000)], names.contract, { type: "application/pdf" }),
+  new File([new Uint8Array(640_000)], names.failing, { type: "application/pdf" }),
+  new File([new Uint8Array(3_400_000)], names.poster, { type: "image/png" }),
+  new File(["A few words."], names.notes, { type: "text/plain" }),
 ];
 
 function Uploads() {
   const { t, language } = useI18n();
-  const uploads = useUploads(pretendSend, { rules: UPLOAD_RULES, concurrent: 2 });
+  const texts = t.gallery.interfaceDemo.uploads;
+  const current = useRef(texts);
+  useEffect(() => {
+    current.current = texts;
+  }, [texts]);
+  const uploads = useUploads(pretendSend(() => current.current), { rules: UPLOAD_RULES, concurrent: 2 });
   return (
-    <Section title="Uploads">
+    <Section title={t.gallery.interfaceDemo.sections.uploads}>
       {/* @bodyshell-example dropzone */}
       {/* Every file goes to the queue of uploads, which applies the rules and sends with the application's function. */}
       <Dropzone
         onFiles={uploads.add}
         accept={UPLOAD_ACCEPT}
-        hint="Pictures or PDF, up to 2 MB each"
+        hint={texts.hint}
         labels={t.ui.dropzone}
       />
       {/* @bodyshell-example-end */}
       <Row>
-        <Button variant="outline" onClick={() => uploads.add(sampleFiles())}>
-          Add sample files
+        <Button variant="outline" onClick={() => uploads.add(sampleFiles(texts.files))}>
+          {texts.addSamples}
         </Button>
         <Button variant="ghost" onClick={uploads.clear}>
-          Clear the list
+          {texts.clear}
         </Button>
       </Row>
       {/* @bodyshell-example upload-list */}
@@ -671,7 +698,7 @@ function Dates() {
   const [due, setDue] = useState<IsoDate | null>(null);
   const [stay, setStay] = useState<DateRange | null>(() => presetRange("last7Days", now, firstDayOfWeek(language)));
   return (
-    <Section title="Dates">
+    <Section title={t.gallery.interfaceDemo.sections.dates}>
       <div className="flex flex-wrap items-start gap-6">
         {/* @bodyshell-example calendar */}
         {/* A day is written "2026-12-04"; with mode="range", two picks make a range. */}
@@ -700,45 +727,53 @@ function Dates() {
   );
 }
 
+// The order is kept by id; the labels come from the messages when the lists are drawn.
 const CHAPTERS: ReadonlyArray<SortableItem> = [
-  { id: "intro", label: "Introduction" },
-  { id: "setup", label: "Setting up" },
-  { id: "project", label: "A first project" },
-  { id: "share", label: "Sharing your work" },
+  { id: "intro", label: "intro" },
+  { id: "setup", label: "setup" },
+  { id: "project", label: "project" },
+  { id: "share", label: "share" },
 ];
 
 const BOARD: ReadonlyArray<KanbanColumn<SortableItem>> = [
   {
     id: "todo",
-    title: "To do",
+    title: "todo",
     items: [
-      { id: "storyboard", label: "Draw the storyboard" },
-      { id: "voice", label: "Record the voice" },
-      { id: "music", label: "Pick the music" },
+      { id: "storyboard", label: "storyboard" },
+      { id: "voice", label: "voice" },
+      { id: "music", label: "music" },
     ],
   },
-  { id: "doing", title: "In progress", items: [{ id: "script", label: "Write the script" }] },
-  { id: "done", title: "Done", items: [{ id: "brief", label: "Agree on the brief" }] },
+  { id: "doing", title: "doing", items: [{ id: "script", label: "script" }] },
+  { id: "done", title: "done", items: [{ id: "brief", label: "brief" }] },
 ];
 
 function Ordering() {
   const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.ordering;
   const [chapters, setChapters] = useState(CHAPTERS);
   const [board, setBoard] = useState(BOARD);
+  const columnNames = texts.columns as Readonly<Record<string, string>>;
+  const named = board.map((column) => ({
+    ...column,
+    title: columnNames[column.id] ?? column.title,
+    items: relabel(column.items, texts.cards),
+  }));
   return (
-    <Section title="Ordering">
+    <Section title={t.gallery.interfaceDemo.sections.ordering}>
       {/* @bodyshell-example sortable-list */}
       {/* Each item has an id and a label, which names its handle and what is said of its moves. */}
       <SortableList
-        items={chapters}
+        items={relabel(chapters, texts.chapterItems)}
         onItemsChange={setChapters}
-        label="Chapters"
+        label={texts.chapters}
         labels={t.ui.sortable}
         className="max-w-sm"
       />
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example kanban */}
-      <Kanban columns={board} onColumnsChange={setBoard} labels={t.ui.sortable} />
+      <Kanban columns={named} onColumnsChange={setBoard} labels={t.ui.sortable} />
       {/* @bodyshell-example-end */}
     </Section>
   );
@@ -747,40 +782,46 @@ function Ordering() {
 const HOUR = 3_600_000;
 
 /** Notifications that came before the page opened: two today, unread, and two older, read. */
-function sampleNotifications(now: number): NewNotification[] {
+type NotificationTexts = Texts["notifications"];
+
+function sampleNotifications(now: number, texts: NotificationTexts): NewNotification[] {
   return [
     {
-      title: "Render finished",
-      body: "intro.mp4 is ready to download.",
+      ...texts.render,
       tone: "success",
       at: now - 0.2 * HOUR,
-      actions: [{ id: "open", label: "Open" }],
+      actions: [{ id: "open", label: texts.actions.open }],
     },
     {
-      title: "Ada Martin mentioned you",
-      body: "“Can you check the voice of scene 3?”",
+      ...texts.mention,
       at: now - 1.5 * HOUR,
-      actions: [{ id: "reply", label: "Reply" }],
+      actions: [{ id: "reply", label: texts.actions.reply }],
     },
-    { title: "Quota at 80%", body: "Your images will slow down at 100%.", tone: "danger", at: now - 26 * HOUR, read: true },
-    { title: "Version 2.4 is out", at: now - 74 * HOUR, read: true },
+    { ...texts.quota, tone: "danger", at: now - 26 * HOUR, read: true },
+    { ...texts.version, at: now - 74 * HOUR, read: true },
   ];
 }
 
-// One store for the page: the bell and the list below show the same notifications. One added with
-// the toast option also shows as a toast.
-const notificationStore = createNotificationStore({
-  toast: (item) => notify(item.title, item.tone),
-  initial: sampleNotifications(Date.now()),
-});
-
 function Notifications() {
   const { t, language } = useI18n();
+  const texts = t.gallery.interfaceDemo.notifications;
+  // One store for the section: the bell and the list below show the same notifications. One added with
+  // the toast option also shows as a toast. The samples are in the language in use: a new language
+  // starts the store over.
+  const notificationStore = useMemo(
+    () =>
+      createNotificationStore({
+        toast: (item) => notify(item.title, item.tone),
+        initial: sampleNotifications(Date.now(), texts),
+      }),
+    [texts],
+  );
   const items = useNotifications(notificationStore);
+  const actions = texts.actions as Readonly<Record<string, string>>;
   const act = (id: string, action: string) =>
-    notify(`${action}: ${items.find((item) => item.id === id)?.title ?? id}`);
+    notify(texts.acted(actions[action] ?? action, items.find((item) => item.id === id)?.title ?? id));
   return (
-    <Section title="Notifications">
+    <Section title={t.gallery.interfaceDemo.sections.notifications}>
       <Row>
         {/* @bodyshell-example notification-center */}
         {/* The store is the application's; the bell counts its unread notifications. */}
@@ -788,17 +829,17 @@ function Notifications() {
         {/* @bodyshell-example-end */}
         <Button
           variant="outline"
-          onClick={() => notificationStore.add({ title: "Export started", body: "The project goes out as a zip." })}
+          onClick={() => notificationStore.add(texts.exported)}
         >
-          Add a notification
+          {texts.add}
         </Button>
         <Button
           variant="outline"
           onClick={() =>
-            notificationStore.add({ title: "Upload failed", body: "The server refused scan.pdf.", tone: "danger" }, { toast: true })
+            notificationStore.add({ ...texts.failed, tone: "danger" }, { toast: true })
           }
         >
-          Add one shown as a toast
+          {texts.addToast}
         </Button>
       </Row>
       {/* @bodyshell-example notification-list */}

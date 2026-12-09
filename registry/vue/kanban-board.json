@@ -85,7 +85,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 301,
+        "line": 335,
         "code": "<KanbanBoard v-model:columns=\"board\" />"
       }
     ]

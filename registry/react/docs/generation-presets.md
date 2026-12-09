@@ -17,7 +17,7 @@ Presets of a generation: camera moves, and styles that each carry a weight. The 
   labels={t.ui.cameraPresets}
 />
 <StylePresets
-  options={STYLES}
+  options={stylesOf(texts.styles)}
   value={settings.styles}
   onValueChange={(styles) => setSettings((current) => ({ ...current, styles }))}
   disabled={!takes(model, "styles")}
@@ -26,7 +26,7 @@ Presets of a generation: camera moves, and styles that each carry a weight. The 
 />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L274), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L283), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CameraPresets
 

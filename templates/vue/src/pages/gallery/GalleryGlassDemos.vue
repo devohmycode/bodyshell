@@ -417,7 +417,7 @@ function backToOrder() {
 
 <template>
   <div class="stack">
-    <GallerySection title="Button" files="GlassButton · GlassSwap">
+    <GallerySection :title="t('gallery.glassDemo.sections.button')" files="GlassButton · GlassSwap">
       <p class="gallery-note">{{ t('gallery.glassDemo.stage') }}</p>
       <GlassStage class="glass-demo glass-demo--tall">
         <div class="glass-backdrop" aria-hidden="true">
@@ -450,7 +450,7 @@ function backToOrder() {
       </p>
     </GallerySection>
 
-    <GallerySection title="Action button" files="GlassActionButton">
+    <GallerySection :title="t('gallery.glassDemo.sections.action')" files="GlassActionButton">
       <!-- @bodyshell-example glass-stage glass-action-button -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
@@ -463,7 +463,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.action.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Button group" files="GlassButtonGroup · GlassButtonGroupBody · GlassButtonGroupItem">
+    <GallerySection :title="t('gallery.glassDemo.sections.group')" files="GlassButtonGroup · GlassButtonGroupBody · GlassButtonGroupItem">
       <!-- @bodyshell-example glass-button-group glass-button-group-body glass-button-group-item -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop glass-columns" aria-hidden="true">
@@ -504,7 +504,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.group.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Slide to confirm" files="GlassSlideToConfirm">
+    <GallerySection :title="t('gallery.glassDemo.sections.slide')" files="GlassSlideToConfirm">
       <!-- @bodyshell-example glass-slide-to-confirm -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
@@ -516,7 +516,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.slide.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Tabs" files="GlassTabs">
+    <GallerySection :title="t('gallery.glassDemo.sections.tabs')" files="GlassTabs">
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
           <div class="glass-shape" style="top: 24px; left: 10%; width: 112px; height: 64px; border-radius: 999px; background: hsl(var(--icon))" />
@@ -543,7 +543,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.tabs.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Switch" files="GlassSwitch">
+    <GallerySection :title="t('gallery.glassDemo.sections.switch')" files="GlassSwitch">
       <!-- @bodyshell-example glass-switch -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
@@ -567,7 +567,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.switches.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Checkbox" files="GlassCheckbox">
+    <GallerySection :title="t('gallery.glassDemo.sections.checkbox')" files="GlassCheckbox">
       <!-- @bodyshell-example glass-checkbox -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
@@ -586,7 +586,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.checkboxes.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Slider" files="GlassSlider">
+    <GallerySection :title="t('gallery.glassDemo.sections.slider')" files="GlassSlider">
       <!-- @bodyshell-example glass-slider -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
@@ -602,7 +602,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.sliders.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Card" files="GlassCard">
+    <GallerySection :title="t('gallery.glassDemo.sections.card')" files="GlassCard">
       <!-- @bodyshell-example glass-card -->
       <GlassStage class="glass-demo glass-demo--cards">
         <div class="glass-backdrop" aria-hidden="true">
@@ -642,7 +642,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.card.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Badge" files="GlassBadge">
+    <GallerySection :title="t('gallery.glassDemo.sections.badge')" files="GlassBadge">
       <!-- @bodyshell-example glass-badge -->
       <GlassStage class="glass-demo glass-demo--free">
         <div class="glass-backdrop" aria-hidden="true" />
@@ -684,7 +684,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.badge.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Input" files="GlassInput">
+    <GallerySection :title="t('gallery.glassDemo.sections.input')" files="GlassInput">
       <!-- @bodyshell-example glass-input -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
@@ -715,7 +715,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.input.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Dialog" files="GlassDialog">
+    <GallerySection :title="t('gallery.glassDemo.sections.dialog')" files="GlassDialog">
       <!-- @bodyshell-example glass-dialog -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
@@ -748,7 +748,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.dialog.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Select" files="GlassSelect">
+    <GallerySection :title="t('gallery.glassDemo.sections.select')" files="GlassSelect">
       <!-- @bodyshell-example glass-select -->
       <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
@@ -765,7 +765,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.select.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Dropdown menu" files="GlassDropdownMenu">
+    <GallerySection :title="t('gallery.glassDemo.sections.dropdown')" files="GlassDropdownMenu">
       <!-- @bodyshell-example glass-dropdown-menu -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
@@ -783,7 +783,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.dropdown.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Popover" files="GlassPopover">
+    <GallerySection :title="t('gallery.glassDemo.sections.popover')" files="GlassPopover">
       <!-- @bodyshell-example glass-popover -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
@@ -814,7 +814,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.popover.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Menu" files="GlassMenu">
+    <GallerySection :title="t('gallery.glassDemo.sections.menu')" files="GlassMenu">
       <!-- @bodyshell-example glass-menu -->
       <GlassStage class="glass-demo glass-demo--taller glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
@@ -829,7 +829,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.menu.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Search" files="GlassSearch">
+    <GallerySection :title="t('gallery.glassDemo.sections.search')" files="GlassSearch">
       <!-- @bodyshell-example glass-search -->
       <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
@@ -849,7 +849,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.search.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Accordion" files="GlassAccordion">
+    <GallerySection :title="t('gallery.glassDemo.sections.accordion')" files="GlassAccordion">
       <!-- @bodyshell-example glass-accordion -->
       <GlassStage class="glass-demo glass-demo--taller">
         <div class="glass-backdrop" aria-hidden="true">
@@ -868,7 +868,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.accordion.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Accordion tiles" files="GlassAccordionTiles">
+    <GallerySection :title="t('gallery.glassDemo.sections.tiles')" files="GlassAccordionTiles">
       <!-- @bodyshell-example glass-accordion-tiles -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
@@ -885,7 +885,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.tiles.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Toast" files="GlassToast">
+    <GallerySection :title="t('gallery.glassDemo.sections.toast')" files="GlassToast">
       <!-- @bodyshell-example glass-toast -->
       <GlassStage class="glass-demo glass-demo--news">
         <div class="glass-backdrop" aria-hidden="true">
@@ -902,7 +902,7 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.toast.caption') }}</p>
     </GallerySection>
 
-    <GallerySection title="Sweep" files="GlassSweep">
+    <GallerySection :title="t('gallery.glassDemo.sections.sweep')" files="GlassSweep">
       <!-- @bodyshell-example glass-sweep -->
       <GlassStage class="glass-demo glass-demo--pay">
         <div class="glass-backdrop" aria-hidden="true" />

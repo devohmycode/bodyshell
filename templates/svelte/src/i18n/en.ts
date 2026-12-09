@@ -432,7 +432,7 @@ export default {
         },
       },
       breadcrumb: {
-        crumbs: { home: 'Home', documents: 'Documents', projects: 'Projects', project: 'Bodyshell', mockups: 'Mockups' },
+        crumbs: { home: 'Home', documents: 'Documents', projects: 'Projects', project: 'Atlas', mockups: 'Mockups' },
         collapsed: 'Collapsed breadcrumb',
         chosen: 'Level chosen: {level}',
       },
@@ -521,7 +521,7 @@ export default {
         saved: 'Changes saved',
       },
       confirm: {
-        title: 'Delete “Bodyshell”?',
+        title: 'Delete “Atlas”?',
         description: 'The project and its 128 files will be deleted. This cannot be undone.',
         confirm: 'Delete',
         deleted: 'Project deleted',

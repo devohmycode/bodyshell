@@ -15,7 +15,7 @@ A month of days to pick one from, or a range with two picks. The names, the firs
 <AppCalendar v-model:range="period" mode="range" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L186), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L194), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCalendar
 

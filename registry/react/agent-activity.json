@@ -128,8 +128,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 387,
-        "code": "<AgentActivity\n  items={STEPS.slice(0, shown)}\n  status={working ? \"working\" : \"complete\"}\n  duration={5}\n  labels={activityLabels}\n/>"
+        "line": 390,
+        "code": "<AgentActivity\n  items={steps.slice(0, shown)}\n  status={working ? \"working\" : \"complete\"}\n  duration={5}\n  labels={activityLabels}\n/>"
       }
     ]
   },

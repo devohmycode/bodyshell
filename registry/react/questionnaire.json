@@ -148,8 +148,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 392,
-        "code": "<Questionnaire\n  question=\"Which database for this project?\"\n  description=\"The choice decides how the data is stored.\"\n  options={DATABASES}\n  allowOther\n  onSubmit={(values, other) => setDatabase([...labelsOf(DATABASES, values), other].filter(Boolean).join(\", \"))}\n  onSkip={() => setDatabase(\"Question skipped\")}\n  labels={questionLabels}\n  className=\"max-w-md\"\n  {...(database === undefined ? {} : { answer: database })}\n/>"
+        "line": 434,
+        "code": "<Questionnaire\n  question={texts.database}\n  description={texts.databaseHint}\n  options={databases}\n  allowOther\n  onSubmit={(values, other) => setDatabase({ values, other })}\n  onSkip={() => setDatabase(\"skipped\")}\n  labels={questionLabels}\n  className=\"max-w-md\"\n  {...(database === undefined ? {} : { answer: database })}\n/>"
       }
     ]
   },

@@ -98,8 +98,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 365,
-        "code": "<TestResults :suites=\"SUITES\" duration=\"1.42 s\" />"
+        "line": 398,
+        "code": "<TestResults :suites=\"suites\" :duration=\"t('gallery.agents.seconds', { value: n(1.42) })\" />"
       }
     ]
   },

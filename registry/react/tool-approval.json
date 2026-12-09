@@ -172,8 +172,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 500,
-        "code": "<ToolApproval\n  tool=\"run_command\"\n  title=\"Run the type check\"\n  description=\"The agent wants to run a command in the project folder.\"\n  parameters={[\n    { label: \"Command\", value: \"npm run typecheck\" },\n    { label: \"Folder\", value: \"~/projects/bodyshell\" },\n  ]}\n  risk=\"low\"\n  status={approval}\n  onApprove={() => setApproval(\"approved\")}\n  onAlwaysAllow={() => setApproval(\"approved\")}\n  onDeny={() => setApproval(\"denied\")}\n  labels={approvalLabels}\n/>"
+        "line": 505,
+        "code": "<ToolApproval\n  tool=\"run_command\"\n  title={texts.tools.approvalTitle}\n  description={texts.tools.approvalText}\n  parameters={[\n    { label: texts.tools.command, value: \"npm run typecheck\" },\n    { label: texts.tools.folder, value: \"~/projects/lighthouse\" },\n  ]}\n  risk=\"low\"\n  status={approval}\n  onApprove={() => setApproval(\"approved\")}\n  onAlwaysAllow={() => setApproval(\"approved\")}\n  onDeny={() => setApproval(\"denied\")}\n  labels={approvalLabels}\n/>"
       }
     ]
   },

@@ -17,7 +17,7 @@ A table of rows and columns: a header row, columns aligned to the start, centre 
   row-key="id"
   max-height="230px"
   selectable
-  caption="Eight files, one of them failed. The header stays while the rows scroll."
+  :caption="t('gallery.display.table.caption')"
 >
   <template #cell-name="{ row }">
     <span class="display__file">
@@ -26,17 +26,17 @@ A table of rows and columns: a header row, columns aligned to the start, centre 
     </span>
   </template>
   <template #cell-state="{ row }">
-    <AppBadge :variant="STATES[row.state as keyof typeof STATES].variant">
-      {{ STATES[row.state as keyof typeof STATES].label }}
+    <AppBadge :variant="STATES[row.state as keyof typeof STATES]">
+      {{ t(`gallery.display.table.states.${row.state}`) }}
     </AppBadge>
   </template>
 </DataTable>
 <p class="gallery-note">
-  Selected: {{ selectedName }}. Click a row or use the arrows, Home and End; a column header sorts.
+  {{ t('gallery.display.table.selected', { name: selectedName }) }}
 </p>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L218), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L252), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DataTable
 

@@ -84,7 +84,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 206,
+        "line": 217,
         "code": "<CodeBlock\n  :code=\"SAMPLE.slice(0, written)\"\n  language=\"ts\"\n  filename=\"src/theme/custom.ts\"\n  line-numbers\n  :highlight-lines=\"[4, 5]\"\n  :status=\"writing ? 'streaming' : 'complete'\"\n/>"
       }
     ]

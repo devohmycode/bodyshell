@@ -133,7 +133,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 337,
+        "line": 360,
         "code": "<FileTree\n  nodes={TREE}\n  selected={selected}\n  onSelect={setSelected}\n  labels={fileTreeLabels}\n  className=\"max-w-md\"\n/>"
       }
     ]

@@ -88,8 +88,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryUsage.vue",
-        "line": 157,
-        "code": "<QuotaBanner\n  class=\"demo-narrow\"\n  :used=\"used\"\n  :limit=\"LIMIT\"\n  resets-in=\"3h 12m\"\n  action=\"Upgrade to Pro\"\n/>"
+        "line": 179,
+        "code": "<QuotaBanner\n  class=\"demo-narrow\"\n  :used=\"used\"\n  :limit=\"LIMIT\"\n  :resets-in=\"left({ h: 3, m: 12 })\"\n  :action=\"t('gallery.usage.upgrade')\"\n/>"
       }
     ]
   },

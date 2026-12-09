@@ -239,8 +239,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/UsageGallery.tsx",
-        "line": 140,
-        "code": "<div className=\"grid gap-2 sm:grid-cols-3\">\n  <UsageBar value={18} color=\"var(--success)\" label=\"Storage\" labels={usageLabels} />\n  <UsageBar value={74} color=\"var(--warning)\" label=\"Bandwidth\" labels={usageLabels} />\n  <UsageBar value={96} color=\"var(--destructive)\" label=\"Tokens\" labels={usageLabels} />\n</div>"
+        "line": 149,
+        "code": "<div className=\"grid gap-2 sm:grid-cols-3\">\n  <UsageBar value={18} color=\"var(--success)\" label={texts.storage} labels={usageLabels} />\n  <UsageBar value={74} color=\"var(--warning)\" label={texts.bandwidth} labels={usageLabels} />\n  <UsageBar value={96} color=\"var(--destructive)\" label={texts.tokens} labels={usageLabels} />\n</div>"
       }
     ]
   },

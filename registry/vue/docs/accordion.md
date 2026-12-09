@@ -11,19 +11,42 @@ A list of headings that each fold open onto their content, one at a time or seve
 ```vue
 <AppAccordion v-model="openEntry" :items="questions">
   <template #install>
-    <code>npm install</code>, then <code>npm run dev</code>.
+    <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.install" tag="span">
+      <template #install>
+        <code>npm install</code>
+      </template>
+      <template #dev>
+        <code>npm run dev</code>
+      </template>
+    </i18n-t>
   </template>
   <template #theme>
-    By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under
-    <code>:root</code> and under <code>:root.dark</code>.
+    <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.theme" tag="span">
+      <template #token>
+        <code>--accent</code>
+      </template>
+      <template #file>
+        <code>src/styles/theme.css</code>
+      </template>
+      <template #light>
+        <code>:root</code>
+      </template>
+      <template #dark>
+        <code>:root.dark</code>
+      </template>
+    </i18n-t>
   </template>
   <template #desktop>
-    No: without the <code>src-tauri</code> folder, the template stays a web app.
+    <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.desktop" tag="span">
+      <template #folder>
+        <code>src-tauri</code>
+      </template>
+    </i18n-t>
   </template>
 </AppAccordion>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L103), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L111), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAccordion
 

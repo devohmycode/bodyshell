@@ -123,8 +123,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 624,
-        "code": "<Citations>\n  <p className=\"text-sm leading-6\">\n    Body text needs a contrast of at least 4.5 to 1\n    <CitationMarker sourceId=\"wcag\" index={1} label={`Source 1: ${SOURCES[0]?.title ?? \"\"}`} />.\n    Colours in OKLCH keep the same perceived lightness from one hue to the next\n    <CitationMarker sourceId=\"oklch\" index={2} label={`Source 2: ${SOURCES[1]?.title ?? \"\"}`} />,\n    and animations fade out when the system asks\n    <CitationMarker sourceId=\"motion\" index={3} label={`Source 3: ${SOURCES[2]?.title ?? \"\"}`} />.\n  </p>\n  <CitationSources title=\"Sources\" sources={SOURCES} />\n</Citations>"
+        "line": 633,
+        "code": "<Citations>\n  <p className=\"text-sm leading-6\">\n    {texts.evidence.contrast}\n    <CitationMarker sourceId=\"wcag\" index={1} label={texts.evidence.source(1, sources[0]?.title ?? \"\")} />.{\" \"}\n    {texts.evidence.oklch}\n    <CitationMarker sourceId=\"oklch\" index={2} label={texts.evidence.source(2, sources[1]?.title ?? \"\")} />,{\" \"}\n    {texts.evidence.motion}\n    <CitationMarker sourceId=\"motion\" index={3} label={texts.evidence.source(3, sources[2]?.title ?? \"\")} />.\n  </p>\n  <CitationSources title={texts.evidence.sourcesTitle} sources={sources} />\n</Citations>"
       }
     ]
   },

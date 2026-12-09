@@ -119,8 +119,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 85,
-        "code": "<Avatar size=\"xs\">\n  <AvatarFallback>{initialsOf(\"Lina Morel\")}</AvatarFallback>\n</Avatar>\n<Avatar size=\"sm\">\n  <AvatarFallback>{initialsOf(\"Hugo Bernard\")}</AvatarFallback>\n</Avatar>\n<Avatar>\n  <AvatarImage src={PORTRAIT} alt=\"Aya Diallo\" />\n  <AvatarFallback>{initialsOf(\"Aya Diallo\")}</AvatarFallback>\n  <AvatarStatus status=\"online\" label=\"Online\" />\n</Avatar>\n<Avatar size=\"lg\">\n  <AvatarFallback>{initialsOf(\"Noah Fabre\")}</AvatarFallback>\n  <AvatarStatus status=\"away\" label=\"Away\" />\n</Avatar>\n<Avatar size=\"lg\" shape=\"square\">\n  <AvatarFallback className=\"bg-primary/15 text-foreground\">\n    <SparklesIcon aria-hidden />\n  </AvatarFallback>\n  <AvatarStatus status=\"busy\" label=\"Busy\" />\n</Avatar>"
+        "line": 73,
+        "code": "<Avatar size=\"xs\">\n  <AvatarFallback>{initialsOf(\"Lina Morel\")}</AvatarFallback>\n</Avatar>\n<Avatar size=\"sm\">\n  <AvatarFallback>{initialsOf(\"Hugo Bernard\")}</AvatarFallback>\n</Avatar>\n<Avatar>\n  <AvatarImage src={PORTRAIT} alt=\"Aya Diallo\" />\n  <AvatarFallback>{initialsOf(\"Aya Diallo\")}</AvatarFallback>\n  <AvatarStatus status=\"online\" label={texts.online} />\n</Avatar>\n<Avatar size=\"lg\">\n  <AvatarFallback>{initialsOf(\"Noah Fabre\")}</AvatarFallback>\n  <AvatarStatus status=\"away\" label={texts.away} />\n</Avatar>\n<Avatar size=\"lg\" shape=\"square\">\n  <AvatarFallback className=\"bg-primary/15 text-foreground\">\n    <SparklesIcon aria-hidden />\n  </AvatarFallback>\n  <AvatarStatus status=\"busy\" label={texts.busy} />\n</Avatar>"
       }
     ]
   },

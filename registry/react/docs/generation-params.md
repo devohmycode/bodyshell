@@ -13,7 +13,7 @@ The parameters of a generation in compact chips: aspect ratio, resolution, durat
 <GenerationParams model={model} settings={settings} onChange={(change) => setSettings((current) => ({ ...current, ...change }))} labels={paramLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L266), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L275), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationParams
 

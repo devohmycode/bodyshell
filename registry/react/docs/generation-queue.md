@@ -11,29 +11,29 @@ The generation jobs in progress and done, shown the same for every provider. Eac
 
 ```tsx
 <Row>
-  <Button variant="outline" onClick={() => queue.submit(IMAGE, "offline")}>
-    Image
+  <Button variant="outline" onClick={() => queue.submit(imageJob, "offline")}>
+    {texts.jobs.image}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit(VIDEO, "offline")}>
-    Video
+  <Button variant="outline" onClick={() => queue.submit(videoJob, "offline")}>
+    {texts.jobs.video}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit(SPEECH, "offline")}>
-    Speech
+  <Button variant="outline" onClick={() => queue.submit(speechOf(texts.prompts), "offline")}>
+    {texts.jobs.speech}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit({ ...VIDEO, params: { ...VIDEO.params, outcome: "failed" } }, "offline")}>
-    One that fails
+  <Button variant="outline" onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}>
+    {texts.jobs.fails}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit({ ...IMAGE, params: { ...IMAGE.params, outcome: "blocked" } }, "offline")}>
-    One that is blocked
+  <Button variant="outline" onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}>
+    {texts.jobs.blocked}
   </Button>
-  <Button variant="outline" onClick={() => queue.create(IMAGE, "offline")}>
-    A draft
+  <Button variant="outline" onClick={() => queue.create(imageJob, "offline")}>
+    {texts.jobs.draft}
   </Button>
 </Row>
 <GenerationQueue queue={queue} labels={t.ui.generationQueue} />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L294), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L303), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationQueue
 

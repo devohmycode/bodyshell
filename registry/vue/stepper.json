@@ -89,8 +89,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 125,
-        "code": "<AppStepper v-model=\"step\" :steps=\"steps\" label=\"Creating the workspace\" />"
+        "line": 156,
+        "code": "<AppStepper v-model=\"step\" :steps=\"steps\" :label=\"t('gallery.navigation.steps.label')\" />"
       }
     ]
   },

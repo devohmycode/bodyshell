@@ -11,7 +11,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 
 ```tsx
 <GenerationComposer
-  models={MODELS}
+  models={models}
   settings={settings}
   onSettingsChange={setSettings}
   onGenerate={(request, chosen) => {
@@ -22,7 +22,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
   busy={isSending(references, referenceMode)}
   onImprove={async (prompt) => {
     await wait(600);
-    return `${prompt.trim()}, golden light, shallow depth of field, 35 mm lens`;
+    return texts.improve(prompt.trim());
   }}
   blocked={blocked}
   balance={{ amount: 150, unit: "credits" }}
@@ -32,7 +32,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L183), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L192), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationComposer
 

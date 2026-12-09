@@ -240,7 +240,9 @@ How to use them:
 <!-- @bodyshell:if gallery -->
 
 The Components page shows every component in the current theme, every text in the language in use; each example is
-marked with `@bodyshell-example <component>`, which `npx create-bodyshell show <component>` prints.
+marked with `@bodyshell-example <component>`, which `npx create-bodyshell check` looks for. The Solid template has no
+registry, so `npx create-bodyshell show <component>` prints a component's description, files and packages, not its
+example: the example is in the gallery file.
 Its families are tabs, and the address keeps the one in view (`#/components?family=interface`).
 <!-- @bodyshell:if glass -->
 The Glass tab (`#/components?family=glass`) is mounted only while it is open: its stages watch what they show and

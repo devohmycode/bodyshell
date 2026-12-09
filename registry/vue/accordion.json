@@ -82,8 +82,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 103,
-        "code": "<AppAccordion v-model=\"openEntry\" :items=\"questions\">\n  <template #install>\n    <code>npm install</code>, then <code>npm run dev</code>.\n  </template>\n  <template #theme>\n    By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under\n    <code>:root</code> and under <code>:root.dark</code>.\n  </template>\n  <template #desktop>\n    No: without the <code>src-tauri</code> folder, the template stays a web app.\n  </template>\n</AppAccordion>"
+        "line": 111,
+        "code": "<AppAccordion v-model=\"openEntry\" :items=\"questions\">\n  <template #install>\n    <i18n-t scope=\"global\" keypath=\"gallery.navigation.accordion.answers.install\" tag=\"span\">\n      <template #install>\n        <code>npm install</code>\n      </template>\n      <template #dev>\n        <code>npm run dev</code>\n      </template>\n    </i18n-t>\n  </template>\n  <template #theme>\n    <i18n-t scope=\"global\" keypath=\"gallery.navigation.accordion.answers.theme\" tag=\"span\">\n      <template #token>\n        <code>--accent</code>\n      </template>\n      <template #file>\n        <code>src/styles/theme.css</code>\n      </template>\n      <template #light>\n        <code>:root</code>\n      </template>\n      <template #dark>\n        <code>:root.dark</code>\n      </template>\n    </i18n-t>\n  </template>\n  <template #desktop>\n    <i18n-t scope=\"global\" keypath=\"gallery.navigation.accordion.answers.desktop\" tag=\"span\">\n      <template #folder>\n        <code>src-tauri</code>\n      </template>\n    </i18n-t>\n  </template>\n</AppAccordion>"
       }
     ]
   },

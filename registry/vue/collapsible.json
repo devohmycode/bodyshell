@@ -58,8 +58,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 117,
-        "code": "<AppCollapsible v-model:open=\"detailsOpen\" title=\"Technical details\">\n  Vue 3.5, Vite, Pinia and Reka UI, with no Tailwind and no preprocessor.\n</AppCollapsible>"
+        "line": 148,
+        "code": "<AppCollapsible v-model:open=\"detailsOpen\" :title=\"t('gallery.navigation.accordion.collapsible')\">\n  {{ t('gallery.navigation.accordion.details') }}\n</AppCollapsible>"
       }
     ]
   },

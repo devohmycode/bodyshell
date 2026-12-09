@@ -10,18 +10,18 @@ A small panel that opens beside the element pressed, on any side and aligned to 
 
 ```vue
 <AppPopover align="start" width="260px">
-  <AppButton>Dimensions…</AppButton>
+  <AppButton>{{ t('gallery.overlays.popovers.dimensions') }}</AppButton>
   <template #content="{ close }">
     <div class="gallery-stack">
-      <TextField v-model="width" label="Width" />
-      <TextField v-model="height" label="Height" />
-      <AppButton variant="primary" size="sm" @click="close">Apply</AppButton>
+      <TextField v-model="width" :label="t('gallery.overlays.popovers.width')" />
+      <TextField v-model="height" :label="t('gallery.overlays.popovers.height')" />
+      <AppButton variant="primary" size="sm" @click="close">{{ t('gallery.overlays.popovers.apply') }}</AppButton>
     </div>
   </template>
 </AppPopover>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L186), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L217), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPopover
 

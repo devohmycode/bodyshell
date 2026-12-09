@@ -154,8 +154,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 276,
-        "code": "<ModelSelector v-model=\"model\" v-model:effort=\"effort\" :models=\"MODELS\" :efforts=\"EFFORTS\" />"
+        "line": 301,
+        "code": "<ModelSelector v-model=\"model\" v-model:effort=\"effort\" :models=\"models\" :efforts=\"efforts\" />"
       }
     ]
   },

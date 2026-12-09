@@ -90,8 +90,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 57,
-        "code": "<AppTabs v-model=\"tab\" :tabs=\"tabs\" label=\"Project sections\">\n  <template #activity>\n    <p class=\"gallery-note\">Three changes this week. The arrow keys move from tab to tab.</p>\n  </template>\n  <template #members>\n    <p class=\"gallery-note\">Five members, two of them guests.</p>\n  </template>\n  <template #settings>\n    <p class=\"gallery-note\">The project settings.</p>\n  </template>\n</AppTabs>"
+        "line": 63,
+        "code": "<AppTabs v-model=\"tab\" :tabs=\"tabs\" :label=\"t('gallery.navigation.tabs.label')\">\n  <template #activity>\n    <p class=\"gallery-note\">{{ t('gallery.navigation.tabs.panels.activity') }}</p>\n  </template>\n  <template #members>\n    <p class=\"gallery-note\">{{ t('gallery.navigation.tabs.panels.members') }}</p>\n  </template>\n  <template #settings>\n    <p class=\"gallery-note\">{{ t('gallery.navigation.tabs.panels.settings') }}</p>\n  </template>\n</AppTabs>"
       }
     ]
   },

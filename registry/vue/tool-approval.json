@@ -110,8 +110,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 183,
-        "code": "<ToolApproval\n  tool=\"run_command\"\n  title=\"Run the type check\"\n  description=\"The agent wants to run a command in the project folder.\"\n  :parameters=\"COMMAND\"\n  risk=\"low\"\n  :status=\"approval\"\n  allow-always\n  @approve=\"approval = 'approved'\"\n  @always=\"approval = 'approved'\"\n  @deny=\"approval = 'denied'\"\n/>"
+        "line": 194,
+        "code": "<ToolApproval\n  tool=\"run_command\"\n  :title=\"t('gallery.agents.tools.approvalTitle')\"\n  :description=\"t('gallery.agents.tools.approvalDescription')\"\n  :parameters=\"COMMAND\"\n  risk=\"low\"\n  :status=\"approval\"\n  allow-always\n  @approve=\"approval = 'approved'\"\n  @always=\"approval = 'approved'\"\n  @deny=\"approval = 'denied'\"\n/>"
       }
     ]
   },

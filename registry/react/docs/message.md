@@ -11,7 +11,7 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 ```tsx
 <Message from="user">
   <MessageBody>
-    <MessageContent variant="solid">Can you sum up this morning's meeting?</MessageContent>
+    <MessageContent variant="solid">{texts.messages.question}</MessageContent>
     <MessageFooter>10:41</MessageFooter>
   </MessageBody>
 </Message>
@@ -23,17 +23,17 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
   </MessageAvatar>
   <MessageBody>
     <MessageHeader>
-      <strong>Bodyshell</strong>
+      <strong>{texts.messages.assistant}</strong>
       <span>10:42</span>
     </MessageHeader>
-    <MessageContent>Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.</MessageContent>
-    <MessageContent variant="outline">A bordered bubble, for a note or a quote.</MessageContent>
-    <MessageContent variant="destructive">The answer could not be generated. Try again in a moment.</MessageContent>
+    <MessageContent>{texts.messages.summary}</MessageContent>
+    <MessageContent variant="outline">{texts.messages.outline}</MessageContent>
+    <MessageContent variant="destructive">{texts.messages.failed}</MessageContent>
   </MessageBody>
 </Message>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L291), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L292), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Message
 

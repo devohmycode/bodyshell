@@ -61,8 +61,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 178,
-        "code": "<AppCard title=\"Spring campaign\" description=\"Edited two hours ago\" :icon=\"FolderOpen\">\n  Twelve files, three of them waiting for a review.\n  <template #actions>\n    <AppButton variant=\"ghost\">Share</AppButton>\n    <AppButton variant=\"primary\">Open</AppButton>\n  </template>\n</AppCard>\n<AppCard title=\"Storage\">\n  <template #aside>\n    <AppBadge variant=\"warning\">82%</AppBadge>\n  </template>\n  <ProgressBar :model-value=\"82\" label=\"Storage used\" />\n  <p class=\"gallery-note display__card-note\">8.2 GB of 10 GB used.</p>\n</AppCard>\n<AppCard>\n  A card can hold its content alone, without a title or actions.\n</AppCard>"
+        "line": 208,
+        "code": "<AppCard\n  :title=\"t('gallery.display.cards.campaign.title')\"\n  :description=\"t('gallery.display.cards.campaign.description')\"\n  :icon=\"FolderOpen\"\n>\n  {{ t('gallery.display.cards.campaign.text') }}\n  <template #actions>\n    <AppButton variant=\"ghost\">{{ t('gallery.display.cards.share') }}</AppButton>\n    <AppButton variant=\"primary\">{{ t('gallery.display.cards.open') }}</AppButton>\n  </template>\n</AppCard>\n<AppCard :title=\"t('gallery.display.cards.storage.title')\">\n  <template #aside>\n    <AppBadge variant=\"warning\">{{ n(0.82, 'percent') }}</AppBadge>\n  </template>\n  <ProgressBar :model-value=\"82\" :label=\"t('gallery.display.cards.storage.label')\" />\n  <p class=\"gallery-note display__card-note\">{{ t('gallery.display.cards.storage.used') }}</p>\n</AppCard>\n<AppCard>\n  {{ t('gallery.display.cards.plain') }}\n</AppCard>"
       }
     ]
   },

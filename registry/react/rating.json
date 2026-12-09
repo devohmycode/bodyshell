@@ -94,8 +94,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 194,
-        "code": "<div className=\"grid gap-1.5\">\n  <Caption>Rating: {rating} of 5</Caption>\n  <Rating label=\"Rating\" value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />\n</div>"
+        "line": 203,
+        "code": "<div className=\"grid gap-1.5\">\n  <Caption>{texts.rating(rating, 5)}</Caption>\n  <Rating label={texts.ratingLabel} value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />\n</div>"
       }
     ]
   },

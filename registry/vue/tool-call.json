@@ -126,8 +126,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 146,
-        "code": "<ToolCall\n  name=\"search_web\"\n  summary=\"Search for “WCAG text contrast”\"\n  status=\"success\"\n  duration=\"1.5 s\"\n  :input=\"pretty({ query: 'WCAG text contrast' })\"\n  :output=\"PAGES\"\n>\n  <template #icon>\n    <Search :size=\"14\" aria-hidden=\"true\" />\n  </template>\n</ToolCall>\n<ToolCall\n  v-model:open=\"fetchOpen\"\n  name=\"fetch_page\"\n  summary=\"Reading example.org/contrast\"\n  :status=\"fetchStatus\"\n  :duration=\"fetchStatus === 'running' ? undefined : fetchStatus === 'error' ? '8 s' : '1.4 s'\"\n  :input=\"PAGE\"\n  :error=\"fetchStatus === 'error' ? 'The page did not answer after 8 seconds.' : undefined\"\n  retryable\n  @retry=\"retryFetch\"\n>\n  <template #icon>\n    <Globe :size=\"14\" aria-hidden=\"true\" />\n  </template>\n</ToolCall>"
+        "line": 157,
+        "code": "<ToolCall\n  name=\"search_web\"\n  :summary=\"t('gallery.agents.tools.search', { query: t('gallery.agents.tools.query') })\"\n  status=\"success\"\n  :duration=\"seconds(1.5)\"\n  :input=\"query\"\n  :output=\"pages\"\n>\n  <template #icon>\n    <Search :size=\"14\" aria-hidden=\"true\" />\n  </template>\n</ToolCall>\n<ToolCall\n  v-model:open=\"fetchOpen\"\n  name=\"fetch_page\"\n  :summary=\"t('gallery.agents.tools.reading')\"\n  :status=\"fetchStatus\"\n  :duration=\"fetchStatus === 'running' ? undefined : seconds(fetchStatus === 'error' ? 8 : 1.4)\"\n  :input=\"PAGE\"\n  :error=\"fetchStatus === 'error' ? t('gallery.agents.tools.timeout') : undefined\"\n  retryable\n  @retry=\"retryFetch\"\n>\n  <template #icon>\n    <Globe :size=\"14\" aria-hidden=\"true\" />\n  </template>\n</ToolCall>"
       }
     ]
   },

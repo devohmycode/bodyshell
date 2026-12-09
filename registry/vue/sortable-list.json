@@ -66,8 +66,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 298,
-        "code": "<SortableList v-model:items=\"chapters\" class=\"display__chapters\" label=\"Chapters\" />"
+        "line": 332,
+        "code": "<SortableList v-model:items=\"chapters\" class=\"display__chapters\" :label=\"t('gallery.display.ordering.chapters')\" />"
       }
     ]
   },

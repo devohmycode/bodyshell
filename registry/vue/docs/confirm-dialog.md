@@ -12,15 +12,15 @@ A dialog that asks before an action that cannot be undone: a title, a line, any 
 ```vue
 <ConfirmDialog
   v-model:open="confirmOpen"
-  title="Delete “Bodyshell”?"
-  description="The project and its 128 files will be deleted. This cannot be undone."
-  confirm-label="Delete"
+  :title="t('gallery.overlays.confirm.title')"
+  :description="t('gallery.overlays.confirm.description')"
+  :confirm-label="t('gallery.overlays.confirm.confirm')"
   danger
-  @confirm="notify('Project deleted', 'danger')"
+  @confirm="notify(t('gallery.overlays.confirm.deleted'), 'danger')"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L276), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L305), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ConfirmDialog
 

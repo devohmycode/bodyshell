@@ -10,27 +10,27 @@ Tabs over panels, with a marker that slides to the chosen one: a line under it, 
 
 ```tsx
 <Tabs defaultValue="summary">
-  <TabsList aria-label="Project views">
-    <TabsTab value="summary">Summary</TabsTab>
-    <TabsTab value="activity">Activity</TabsTab>
-    <TabsTab value="files">Files</TabsTab>
+  <TabsList aria-label={texts.projectViews}>
+    <TabsTab value="summary">{texts.views.summary}</TabsTab>
+    <TabsTab value="activity">{texts.views.activity}</TabsTab>
+    <TabsTab value="files">{texts.views.files}</TabsTab>
     <TabsTab value="archive" disabled>
-      Archive
+      {texts.views.archive}
     </TabsTab>
   </TabsList>
   <TabsPanel value="summary" className="text-sm text-muted-foreground">
-    An overview of the project and its deadlines.
+    {texts.panels.summary}
   </TabsPanel>
   <TabsPanel value="activity" className="text-sm text-muted-foreground">
-    What changed since your last visit.
+    {texts.panels.activity}
   </TabsPanel>
   <TabsPanel value="files" className="text-sm text-muted-foreground">
-    Documents attached to the project.
+    {texts.panels.files}
   </TabsPanel>
 </Tabs>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L281), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L267), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Tabs
 

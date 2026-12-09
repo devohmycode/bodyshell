@@ -57,44 +57,31 @@ import {
   ToolCallSection,
   type ToolCallStatus,
 } from "../../components/ui/tool-call.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
-const MODELS: ReadonlyArray<PromptModel> = [
-  { value: "balanced", label: "Balanced", description: "Fast, for everyday work" },
-  { value: "thorough", label: "Thorough", description: "Slower, reasons more" },
-];
+type Texts = Messages["gallery"]["agentsDemo"];
 
-const ACTIONS: ReadonlyArray<PromptAction> = [
-  { value: "file", label: "Attach a file", icon: <PaperclipIcon /> },
-  { value: "image", label: "Add an image", icon: <ImageIcon /> },
-  { value: "web", label: "Search the web", icon: <GlobeIcon /> },
-];
+// What the scripted tools search for and read: code and addresses, the same in every language.
+const PALETTE_QUERY = "derivePalette";
+const WEB_QUERY = "WCAG text contrast";
+const PAGE = "example.org/contrast";
 
-const QUESTION = "How do I add a dark theme to the app?";
+/** The context in use, by kind: the labels come from the messages. */
+const TOKENS = { system: 6_200, files: 41_000, messages: 28_500, tools: 12_300 } as const;
 
-const ANSWER = `A theme fits in two colours: the background and the accent. The derivePalette function derives every other one from them and keeps text readable on each surface.
-
-Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Settings, Appearance. The change fades in, unless the system asks to reduce motion.`;
-
-const FOLLOW_UPS = ["Change the font", "Turn on the veil", "Rename the app"] as const;
-
-const PHASES = ["Thinking", "Reading the project", "Writing the answer"] as const;
-
-const CONTEXT: ReadonlyArray<ContextSegment> = [
-  { key: "system", label: "Instructions", tokens: 6_200 },
-  { key: "files", label: "Attached files", tokens: 41_000 },
-  { key: "messages", label: "Conversation", tokens: 28_500 },
-  { key: "tools", label: "Tool results", tokens: 12_300 },
-];
+function contextOf(texts: Texts["context"], tokens: Readonly<Record<keyof typeof TOKENS, number>>): Array<ContextSegment> {
+  return (Object.keys(TOKENS) as Array<keyof typeof TOKENS>).map((key) => ({ key, label: texts[key], tokens: tokens[key] }));
+}
 
 type Stage = "thinking" | "tool" | "streaming" | "complete";
 
 interface Turn {
   readonly id: number;
-  readonly question: string;
+  /** What was asked; null for the sample question, which follows the language in use. */
+  readonly question: string | null;
   readonly stage: Stage;
-  /** How much of the answer has arrived, in characters. */
+  /** How much of the answer has arrived, in characters: all of it at Infinity. */
   readonly shown: number;
   /** Seconds of thought, for a turn that was over before the page opened. */
   readonly seconds?: number;
@@ -107,7 +94,10 @@ function AssistantTurn({
   readonly turn: Turn;
   readonly onRetry: () => void;
 }) {
-  const { copy: copyLabels, feedback: feedbackLabels, thinking: thinkingLabels, toolCall: toolCallLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { copy: copyLabels, feedback: feedbackLabels, thinking: thinkingLabels, toolCall: toolCallLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
+  const answer = texts.conversation.answer.slice(0, turn.shown);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const answered = turn.stage === "streaming" || turn.stage === "complete";
   return (
@@ -122,7 +112,7 @@ function AssistantTurn({
       <MessageBody className="gap-2">
         <ThinkingLoader
           variant="plain"
-          phases={PHASES}
+          phases={texts.phases}
           interval={800}
           done={turn.stage !== "thinking"}
           {...(turn.seconds === undefined ? {} : { duration: turn.seconds })}
@@ -131,21 +121,21 @@ function AssistantTurn({
         {turn.stage !== "thinking" && (
           <ToolCall
             name="search_files"
-            summary="Searching for “derivePalette” in src/theme"
+            summary={texts.conversation.searchingIn(PALETTE_QUERY, "src/theme")}
             icon={<SearchIcon />}
             status={turn.stage === "tool" ? "running" : "success"}
-            {...(turn.stage === "tool" ? {} : { duration: "1.4 s" })}
+            {...(turn.stage === "tool" ? {} : { duration: texts.seconds(1.4) })}
             labels={toolCallLabels}
             className="animate-rise"
           >
             <ToolCallSection
-              title="Arguments"
+              title={texts.arguments}
               copyText={'{ "query": "derivePalette", "path": "src/theme" }'}
               labels={copyLabels}
             >
               {'{\n  "query": "derivePalette",\n  "path": "src/theme"\n}'}
             </ToolCallSection>
-            <ToolCallSection title="Result" labels={copyLabels}>
+            <ToolCallSection title={texts.result} labels={copyLabels}>
               {"src/theme/palette.ts:42\nsrc/theme/bundledThemes.ts:18"}
             </ToolCallSection>
           </ToolCall>
@@ -154,7 +144,7 @@ function AssistantTurn({
           <MessageContent variant="plain">
             {/* @bodyshell-example response-stream */}
             <ResponseStream
-              text={ANSWER.slice(0, turn.shown)}
+              text={answer}
               status={turn.stage === "streaming" ? "streaming" : "complete"}
             />
             {/* @bodyshell-example-end */}
@@ -163,9 +153,9 @@ function AssistantTurn({
         {turn.stage === "complete" && (
           <MessageFooter className="duration-300 animate-in fade-in">
             {/* @bodyshell-example message-actions */}
-            <MessageActions label="Answer actions">
-              <MessageCopyAction text={ANSWER.slice(0, turn.shown)} labels={copyLabels} />
-              <MessageAction label="Regenerate" onClick={onRetry}>
+            <MessageActions label={texts.conversation.answerActions}>
+              <MessageCopyAction text={answer} labels={copyLabels} />
+              <MessageAction label={texts.conversation.regenerate} onClick={onRetry}>
                 <RotateCwIcon />
               </MessageAction>
               <MessageFeedback value={feedback} onValueChange={setFeedback} labels={feedbackLabels} />
@@ -179,9 +169,21 @@ function AssistantTurn({
 }
 
 function Conversation() {
-  const { context: contextLabels, prompt: promptLabels, scroller: scrollerLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { context: contextLabels, prompt: promptLabels, scroller: scrollerLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
+  const length = texts.conversation.answer.length;
+  const models: ReadonlyArray<PromptModel> = [
+    { value: "balanced", label: texts.conversation.models.balanced, description: texts.conversation.models.balancedHint },
+    { value: "thorough", label: texts.conversation.models.thorough, description: texts.conversation.models.thoroughHint },
+  ];
+  const actions: ReadonlyArray<PromptAction> = [
+    { value: "file", label: texts.conversation.actions.file, icon: <PaperclipIcon /> },
+    { value: "image", label: texts.conversation.actions.image, icon: <ImageIcon /> },
+    { value: "web", label: texts.conversation.actions.web, icon: <GlobeIcon /> },
+  ];
   const [turns, setTurns] = useState<ReadonlyArray<Turn>>([
-    { id: 0, question: QUESTION, stage: "complete", shown: ANSWER.length, seconds: 2 },
+    { id: 0, question: null, stage: "complete", shown: Number.POSITIVE_INFINITY, seconds: 2 },
   ]);
   const live = turns[turns.length - 1];
   const liveId = live?.id;
@@ -197,8 +199,8 @@ function Conversation() {
       const id = window.setInterval(
         () =>
           patch((turn) =>
-            turn.shown + 4 >= ANSWER.length
-              ? { ...turn, shown: ANSWER.length, stage: "complete" }
+            turn.shown + 4 >= length
+              ? { ...turn, shown: Number.POSITIVE_INFINITY, stage: "complete" }
               : { ...turn, shown: turn.shown + 4 },
           ),
         40,
@@ -211,17 +213,14 @@ function Conversation() {
       stage === "thinking" ? 2400 : 1400,
     );
     return () => window.clearTimeout(id);
-  }, [liveId, stage]);
+  }, [liveId, stage, length]);
 
   const ask = (question: string) =>
     setTurns((all) => [...all, { id: all.length, question, stage: "thinking", shown: 0 }]);
 
   return (
-    <Section title="Conversation">
-      <p className="text-sm text-muted-foreground">
-        A conversation played by a script: no model is called. Send a message to see the
-        thinking, the tool call and then the answer arrive.
-      </p>
+    <Section title={texts.sections.conversation}>
+      <p className="text-sm text-muted-foreground">{texts.conversation.intro}</p>
       <div className="flex h-[34rem] flex-col overflow-hidden rounded-xl border bg-background">
         {/* @bodyshell-example message-scroller */}
         <MessageScroller labels={scrollerLabels} className="flex-1">
@@ -229,7 +228,7 @@ function Conversation() {
             <div key={turn.id} className="flex flex-col gap-4">
               <Message from="user" animateIn={turn.seconds === undefined}>
                 <MessageBody>
-                  <MessageContent>{turn.question}</MessageContent>
+                  <MessageContent>{turn.question ?? texts.conversation.question}</MessageContent>
                 </MessageBody>
               </Message>
               <AssistantTurn
@@ -251,8 +250,8 @@ function Conversation() {
         <div className="grid gap-2 border-t p-3">
           {/* @bodyshell-example suggestions */}
           {!busy && (
-            <Suggestions label="Suggested questions" className="duration-300 animate-in fade-in">
-              {FOLLOW_UPS.map((text) => (
+            <Suggestions label={texts.conversation.suggested} className="duration-300 animate-in fade-in">
+              {texts.conversation.followUps.map((text) => (
                 <Suggestion key={text} onClick={() => ask(text)}>
                   {text}
                 </Suggestion>
@@ -262,9 +261,9 @@ function Conversation() {
           {/* @bodyshell-example-end */}
           {/* @bodyshell-example prompt-input */}
           <PromptInput
-            placeholder="Ask a question…"
-            models={MODELS}
-            actions={ACTIONS}
+            placeholder={texts.conversation.placeholder}
+            models={models}
+            actions={actions}
             loading={busy}
             onSubmit={ask}
             onStop={() =>
@@ -272,7 +271,7 @@ function Conversation() {
                 all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)),
               )
             }
-            toolbar={<ContextMeter segments={CONTEXT} limit={200_000} labels={contextLabels} />}
+            toolbar={<ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />}
             labels={promptLabels}
           />
           {/* @bodyshell-example-end */}
@@ -283,14 +282,16 @@ function Conversation() {
 }
 
 function Messages() {
-  const { typing: typingLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const typingLabels = t.ui.typing;
+  const texts = t.gallery.agentsDemo;
   return (
-    <Section title="Messages">
+    <Section title={texts.sections.messages}>
       <div className="grid gap-3">
         {/* @bodyshell-example message */}
         <Message from="user">
           <MessageBody>
-            <MessageContent variant="solid">Can you sum up this morning's meeting?</MessageContent>
+            <MessageContent variant="solid">{texts.messages.question}</MessageContent>
             <MessageFooter>10:41</MessageFooter>
           </MessageBody>
         </Message>
@@ -302,12 +303,12 @@ function Messages() {
           </MessageAvatar>
           <MessageBody>
             <MessageHeader>
-              <strong>Bodyshell</strong>
+              <strong>{texts.messages.assistant}</strong>
               <span>10:42</span>
             </MessageHeader>
-            <MessageContent>Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.</MessageContent>
-            <MessageContent variant="outline">A bordered bubble, for a note or a quote.</MessageContent>
-            <MessageContent variant="destructive">The answer could not be generated. Try again in a moment.</MessageContent>
+            <MessageContent>{texts.messages.summary}</MessageContent>
+            <MessageContent variant="outline">{texts.messages.outline}</MessageContent>
+            <MessageContent variant="destructive">{texts.messages.failed}</MessageContent>
           </MessageBody>
         </Message>
         {/* @bodyshell-example-end */}
@@ -328,28 +329,30 @@ function Messages() {
   );
 }
 
-const STEPS: ReadonlyArray<ActivityItem> = [
-  { id: "plan", kind: "thought", title: "The theme is set in src/theme." },
-  { id: "search", kind: "search", title: "Searching for “derivePalette”", detail: "2 files found" },
-  { id: "read", kind: "read", title: "Reading palette.ts", detail: "src/theme/palette.ts" },
-  { id: "edit", kind: "edit", title: "Adding the theme to SPECS", detail: "src/theme/bundledThemes.ts" },
-  { id: "check", kind: "tool", title: "Checking types", detail: "npm run typecheck" },
-];
+function stepsOf(texts: Texts): ReadonlyArray<ActivityItem> {
+  const steps = texts.progression.steps;
+  return [
+    { id: "plan", kind: "thought", title: steps.plan },
+    { id: "search", kind: "search", title: texts.searching(PALETTE_QUERY), detail: steps.searchDetail },
+    { id: "read", kind: "read", title: steps.read, detail: "src/theme/palette.ts" },
+    { id: "edit", kind: "edit", title: steps.edit, detail: "src/theme/bundledThemes.ts" },
+    { id: "check", kind: "tool", title: steps.check, detail: "npm run typecheck" },
+  ];
+}
 
-const PLAN = [
-  "Read the theme tokens",
-  "Derive the dark palette",
-  "Add the theme to the list",
-  "Check the contrasts",
-  "Document it in the README",
-] as const;
+/** How many rows the activity log has. */
+const STEP_COUNT = 5;
 
 function Progression() {
-  const { activity: activityLabels, thinking: thinkingLabels, todo: todoLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { activity: activityLabels, thinking: thinkingLabels, todo: todoLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
+  const steps = stepsOf(texts);
+  const plan = texts.progression.plan;
   const [done, setDone] = useState(false);
-  const [shown, setShown] = useState(STEPS.length);
+  const [shown, setShown] = useState(STEP_COUNT);
   const [at, setAt] = useState(2);
-  const working = shown < STEPS.length;
+  const working = shown < STEP_COUNT;
 
   // The log replays: one more row every 900 ms, then it folds.
   useEffect(() => {
@@ -358,34 +361,34 @@ function Progression() {
     return () => window.clearTimeout(id);
   }, [working, shown]);
 
-  const todos: ReadonlyArray<TodoItem> = PLAN.map((title, index) => {
+  const todos: ReadonlyArray<TodoItem> = plan.map((title, index) => {
     const status: TodoStatus =
       index === 3 && at > 3 ? "cancelled" : index < at ? "completed" : index === at ? "in-progress" : "pending";
-    return { id: title, title, status, detail: "Running for a few seconds" };
+    return { id: String(index), title, status, detail: texts.progression.running };
   });
 
   return (
-    <Section title="Thinking and plan">
+    <Section title={texts.sections.progression}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-3">
-          <Caption>Thinking indicator</Caption>
+          <Caption>{texts.progression.thinking}</Caption>
           <Row>
             {/* @bodyshell-example thinking-loader */}
-            <ThinkingLoader phases={PHASES} loop done={done} labels={thinkingLabels} />
+            <ThinkingLoader phases={texts.phases} loop done={done} labels={thinkingLabels} />
             {/* @bodyshell-example-end */}
             <Button size="xs" variant="ghost" onClick={() => setDone((now) => !now)}>
-              {done ? "Restart" : "Finish"}
+              {done ? texts.progression.restart : texts.progression.finish}
             </Button>
           </Row>
           <div className="flex items-center justify-between gap-2">
-            <Caption>Agent activity</Caption>
+            <Caption>{texts.progression.activity}</Caption>
             <Button size="xs" variant="ghost" disabled={working} onClick={() => setShown(0)}>
-              Replay
+              {texts.progression.replay}
             </Button>
           </div>
           {/* @bodyshell-example agent-activity */}
           <AgentActivity
-            items={STEPS.slice(0, shown)}
+            items={steps.slice(0, shown)}
             status={working ? "working" : "complete"}
             duration={5}
             labels={activityLabels}
@@ -394,17 +397,17 @@ function Progression() {
         </div>
         <div className="grid content-start gap-3">
           <div className="flex items-center justify-between gap-2">
-            <Caption>Task plan</Caption>
+            <Caption>{texts.progression.taskPlan}</Caption>
             <Button
               size="xs"
               variant="ghost"
-              onClick={() => setAt((now) => (now >= PLAN.length ? 0 : now + 1))}
+              onClick={() => setAt((now) => (now >= plan.length ? 0 : now + 1))}
             >
-              {at >= PLAN.length ? "Start over" : "Next task"}
+              {at >= plan.length ? texts.progression.startOver : texts.progression.nextTask}
             </Button>
           </div>
           {/* @bodyshell-example todo-list */}
-          <TodoList title="Add a dark theme" items={todos} labels={todoLabels} />
+          <TodoList title={texts.progression.planTitle} items={todos} labels={todoLabels} />
           {/* @bodyshell-example-end */}
         </div>
       </div>
@@ -413,7 +416,9 @@ function Progression() {
 }
 
 function Tools() {
-  const { approval: approvalLabels, copy: copyLabels, toolCall: toolCallLabels, toolError: toolErrorLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { approval: approvalLabels, copy: copyLabels, toolCall: toolCallLabels, toolError: toolErrorLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
   const [fetchStatus, setFetchStatus] = useState<ToolCallStatus>("error");
   const [approval, setApproval] = useState<ApprovalStatus>("pending");
 
@@ -426,56 +431,56 @@ function Tools() {
 
   const failed = fetchStatus === "error";
   return (
-    <Section title="Tools and permissions">
+    <Section title={texts.sections.tools}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Caption>Tool calls</Caption>
+            <Caption>{texts.tools.calls}</Caption>
             <Button size="xs" variant="ghost" disabled={failed} onClick={() => setFetchStatus("error")}>
-              Fail again
+              {texts.tools.failAgain}
             </Button>
           </div>
           <ToolCallGroup
-            title="2 tools used"
-            meta={failed ? "· 1 failed · 9.5 s" : "· 2.9 s"}
+            title={texts.tools.used}
+            meta={failed ? texts.tools.metaFailed : texts.tools.metaDone}
           >
             {/* @bodyshell-example tool-call */}
             <ToolCall
               name="search_web"
-              summary="Searching for “WCAG text contrast”"
+              summary={texts.searching(WEB_QUERY)}
               icon={<SearchIcon />}
               status="success"
-              duration="1.5 s"
+              duration={texts.seconds(1.5)}
               labels={toolCallLabels}
             >
               <ToolCallSection
-                title="Arguments"
+                title={texts.arguments}
                 copyText={'{ "query": "WCAG text contrast" }'}
                 labels={copyLabels}
               >
                 {'{\n  "query": "WCAG text contrast"\n}'}
               </ToolCallSection>
-              <ToolCallSection title="Result" labels={copyLabels}>
-                {"3 pages found\n1. Understanding success criterion 1.4.3\n2. Computing a contrast ratio"}
+              <ToolCallSection title={texts.result} labels={copyLabels}>
+                {texts.tools.webResult}
               </ToolCallSection>
             </ToolCall>
             {/* @bodyshell-example-end */}
             <ToolCall
               name="fetch_page"
-              summary="Reading example.org/contrast"
+              summary={texts.tools.reading(PAGE)}
               icon={<GlobeIcon />}
               status={fetchStatus}
-              {...(fetchStatus === "running" ? {} : { duration: failed ? "8 s" : "1.4 s" })}
+              {...(fetchStatus === "running" ? {} : { duration: texts.seconds(failed ? 8 : 1.4) })}
               defaultOpen
               labels={toolCallLabels}
             >
               {failed && (
                 <ToolCallError onRetry={() => setFetchStatus("running")} labels={toolErrorLabels}>
-                  The page did not answer after 8 seconds.
+                  {texts.tools.timeout}
                 </ToolCallError>
               )}
               <ToolCallSection
-                title="Arguments"
+                title={texts.arguments}
                 copyText={'{ "url": "https://example.org/contrast" }'}
                 labels={copyLabels}
               >
@@ -486,24 +491,24 @@ function Tools() {
         </div>
         <div className="grid content-start gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Caption>Permission request</Caption>
+            <Caption>{texts.tools.permission}</Caption>
             <Button
               size="xs"
               variant="ghost"
               disabled={approval === "pending"}
               onClick={() => setApproval("pending")}
             >
-              Ask again
+              {texts.tools.askAgain}
             </Button>
           </div>
           {/* @bodyshell-example tool-approval */}
           <ToolApproval
             tool="run_command"
-            title="Run the type check"
-            description="The agent wants to run a command in the project folder."
+            title={texts.tools.approvalTitle}
+            description={texts.tools.approvalText}
             parameters={[
-              { label: "Command", value: "npm run typecheck" },
-              { label: "Folder", value: "~/projects/bodyshell" },
+              { label: texts.tools.command, value: "npm run typecheck" },
+              { label: texts.tools.folder, value: "~/projects/lighthouse" },
             ]}
             risk="low"
             status={approval}
@@ -541,7 +546,9 @@ const DIFF: ReadonlyArray<DiffLine> = [
 ];
 
 function Code() {
-  const { code: codeLabels, diff: diffLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { code: codeLabels, diff: diffLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
   const [written, setWritten] = useState(SAMPLE.length);
   const writing = written < SAMPLE.length;
 
@@ -553,13 +560,13 @@ function Code() {
   }, [writing, written]);
 
   return (
-    <Section title="Code and changes">
+    <Section title={texts.sections.code}>
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="grid min-w-0 content-start gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Caption>Code block</Caption>
+            <Caption>{texts.code.block}</Caption>
             <Button size="xs" variant="ghost" disabled={writing} onClick={() => setWritten(0)}>
-              Replay the writing
+              {texts.code.replay}
             </Button>
           </div>
           {/* @bodyshell-example code-block */}
@@ -574,12 +581,12 @@ function Code() {
           {/* @bodyshell-example-end */}
         </div>
         <div className="grid min-w-0 content-start gap-2">
-          <Caption>A file change</Caption>
+          <Caption>{texts.code.change}</Caption>
           {/* @bodyshell-example file-diff */}
           <FileDiff file="src/theme/bundledThemes.ts" lines={DIFF} labels={diffLabels} />
           {/* @bodyshell-example-end */}
           <CodeBlock
-            code={'{\n  "name": "bodyshell-react",\n  "private": true,\n  "port": 5173\n}'}
+            code={'{\n  "name": "lighthouse",\n  "private": true,\n  "port": 5173\n}'}
             language="json"
             showLineNumbers={false}
             labels={codeLabels}
@@ -590,55 +597,57 @@ function Code() {
   );
 }
 
-const SOURCES: ReadonlyArray<CitationSource> = [
-  { id: "wcag", title: "Understanding the minimum contrast criterion", url: "https://example.org/wcag/contrast" },
-  { id: "oklch", title: "OKLCH, a colour space for interfaces", url: "https://example.org/colours/oklch" },
-  { id: "motion", title: "Reducing motion when the system asks", url: "https://example.org/motion" },
-];
+function sourcesOf(texts: Texts["evidence"]["sources"]): ReadonlyArray<CitationSource> {
+  return [
+    { id: "wcag", title: texts.wcag, url: "https://example.org/wcag/contrast" },
+    { id: "oklch", title: texts.oklch, url: "https://example.org/colours/oklch" },
+    { id: "motion", title: texts.motion, url: "https://example.org/motion" },
+  ];
+}
 
 function Evidence() {
-  const { context: contextLabels } = useI18n().t.ui;
-  const [segments, setSegments] = useState(CONTEXT);
+  const { t } = useI18n();
+  const contextLabels = t.ui.context;
+  const texts = t.gallery.agentsDemo;
+  const sources = sourcesOf(texts.evidence.sources);
+  const [tokens, setTokens] = useState<Readonly<Record<keyof typeof TOKENS, number>>>(TOKENS);
+  const segments = contextOf(texts.context, tokens);
   const [compacting, setCompacting] = useState(false);
 
   // Compacting takes a moment, then the conversation's share shrinks.
   useEffect(() => {
     if (!compacting) return;
     const id = window.setTimeout(() => {
-      setSegments((all) =>
-        all.map((segment) =>
-          segment.key === "messages" ? { ...segment, tokens: 6_000 } : segment,
-        ),
-      );
+      setTokens((all) => ({ ...all, messages: 6_000 }));
       setCompacting(false);
     }, 1400);
     return () => window.clearTimeout(id);
   }, [compacting]);
 
   return (
-    <Section title="Sources and context">
+    <Section title={texts.sections.evidence}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>Citations</Caption>
+          <Caption>{texts.evidence.citations}</Caption>
           {/* @bodyshell-example citations */}
           <Citations>
             <p className="text-sm leading-6">
-              Body text needs a contrast of at least 4.5 to 1
-              <CitationMarker sourceId="wcag" index={1} label={`Source 1: ${SOURCES[0]?.title ?? ""}`} />.
-              Colours in OKLCH keep the same perceived lightness from one hue to the next
-              <CitationMarker sourceId="oklch" index={2} label={`Source 2: ${SOURCES[1]?.title ?? ""}`} />,
-              and animations fade out when the system asks
-              <CitationMarker sourceId="motion" index={3} label={`Source 3: ${SOURCES[2]?.title ?? ""}`} />.
+              {texts.evidence.contrast}
+              <CitationMarker sourceId="wcag" index={1} label={texts.evidence.source(1, sources[0]?.title ?? "")} />.{" "}
+              {texts.evidence.oklch}
+              <CitationMarker sourceId="oklch" index={2} label={texts.evidence.source(2, sources[1]?.title ?? "")} />,{" "}
+              {texts.evidence.motion}
+              <CitationMarker sourceId="motion" index={3} label={texts.evidence.source(3, sources[2]?.title ?? "")} />.
             </p>
-            <CitationSources title="Sources" sources={SOURCES} />
+            <CitationSources title={texts.evidence.sourcesTitle} sources={sources} />
           </Citations>
           {/* @bodyshell-example-end */}
         </div>
         <div className="grid content-start gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Caption>Context meter</Caption>
-            <Button size="xs" variant="ghost" onClick={() => setSegments(CONTEXT)}>
-              Reset
+            <Caption>{texts.evidence.meter}</Caption>
+            <Button size="xs" variant="ghost" onClick={() => setTokens(TOKENS)}>
+              {texts.evidence.reset}
             </Button>
           </div>
           <Row>
@@ -654,10 +663,7 @@ function Evidence() {
             <ContextMeter segments={segments} limit={90_000} labels={contextLabels} />
             {/* @bodyshell-example-end */}
           </Row>
-          <p className="text-sm text-muted-foreground">
-            The same conversation against three limits: the ring warns at 80%, then alerts at
-            95%. A press opens the details.
-          </p>
+          <p className="text-sm text-muted-foreground">{texts.evidence.limits}</p>
         </div>
       </div>
     </Section>

@@ -11,13 +11,13 @@ A field that turns what is typed into tags: Enter or a comma adds one, leaving t
 ```vue
 <TagsInput
   v-model="tags"
-  label="Keywords"
-  placeholder="Add…"
-  hint="Enter or a comma adds the word; Backspace removes the last one."
+  :label="t('gallery.fields.tags.label')"
+  :placeholder="t('gallery.fields.tags.placeholder')"
+  :hint="t('gallery.fields.tags.hint')"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L151), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L155), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TagsInput
 

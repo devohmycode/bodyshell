@@ -124,8 +124,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 200,
-        "code": "<div class=\"gallery-column\">\n  <AppList v-model=\"file\" :items=\"fileItems\" label=\"Files\" max-height=\"188px\" @open=\"opened = $event.label\" />\n  <p class=\"gallery-note\" aria-live=\"polite\">\n    {{ opened ? `Opened ${opened}.` : 'Enter or a double click opens an item.' }}\n  </p>\n</div>\n<div class=\"gallery-column\">\n  <AppList v-model=\"channels\" :items=\"channelItems\" label=\"Channels\" multiple />\n  <p class=\"gallery-note\">Several at once: Space or a click adds or removes one.</p>\n</div>\n<div class=\"gallery-column\">\n  <AppList :items=\"[]\" label=\"Recent files\" />\n</div>"
+        "line": 225,
+        "code": "<div class=\"gallery-column\">\n  <AppList\n    v-model=\"file\"\n    :items=\"fileItems\"\n    :label=\"t('gallery.controls.lists.files')\"\n    max-height=\"188px\"\n    @open=\"opened = $event.value\"\n  />\n  <p class=\"gallery-note\" aria-live=\"polite\">\n    {{ opened ? t('gallery.controls.lists.opened', { name: openedName }) : t('gallery.controls.lists.openHint') }}\n  </p>\n</div>\n<div class=\"gallery-column\">\n  <AppList v-model=\"channels\" :items=\"channelItems\" :label=\"t('gallery.controls.lists.channels')\" multiple />\n  <p class=\"gallery-note\">{{ t('gallery.controls.lists.several') }}</p>\n</div>\n<div class=\"gallery-column\">\n  <AppList :items=\"[]\" :label=\"t('gallery.controls.lists.recent')\" />\n</div>"
       }
     ]
   },

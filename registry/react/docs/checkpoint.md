@@ -11,15 +11,15 @@ A point of the conversation that can be gone back to: a line across the thread w
 
 ```tsx
 <Checkpoint
-  label="Checkpoint"
-  detail="2:32 pm, 3 files"
+  label={texts.checkpoint}
+  detail={texts.checkpointDetail}
   restoring={restoring}
   onRestore={() => setRestoring(true)}
   labels={checkpointLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L216), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L230), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Checkpoint
 

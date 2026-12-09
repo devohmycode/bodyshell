@@ -151,8 +151,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 116,
-        "code": "<Attachments items={FILES.slice(0, 3)} variant=\"inline\" labels={attachmentsLabels} />"
+        "line": 131,
+        "code": "<Attachments items={allFiles.slice(0, 3)} variant=\"inline\" labels={attachmentsLabels} />"
       }
     ]
   },

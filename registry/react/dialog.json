@@ -158,8 +158,8 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 346,
-        "code": "<Dialog>\n  <DialogTrigger render={<Button variant=\"outline\" />}>Open a dialog</DialogTrigger>\n  <DialogContent labels={dialogLabels}>\n    <DialogHeader>\n      <DialogTitle>Rename the project</DialogTitle>\n      <DialogDescription>The new name shows in the sidebar.</DialogDescription>\n    </DialogHeader>\n    <TextField label=\"Name\" defaultValue=\"Bodyshell\" labels={fieldLabels} />\n    <DialogFooter>\n      <DialogClose render={<Button variant=\"outline\" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Rename</DialogClose>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>"
+        "line": 341,
+        "code": "<Dialog>\n  <DialogTrigger render={<Button variant=\"outline\" />}>{texts.openDialog}</DialogTrigger>\n  <DialogContent labels={dialogLabels}>\n    <DialogHeader>\n      <DialogTitle>{texts.renameTitle}</DialogTitle>\n      <DialogDescription>{texts.renameText}</DialogDescription>\n    </DialogHeader>\n    <TextField label={texts.name} defaultValue={texts.nameValue} labels={fieldLabels} />\n    <DialogFooter>\n      <DialogClose render={<Button variant=\"outline\" />}>{texts.cancel}</DialogClose>\n      <DialogClose render={<Button />}>{texts.rename}</DialogClose>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>"
       }
     ]
   },

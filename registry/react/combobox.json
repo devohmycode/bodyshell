@@ -130,8 +130,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 200,
-        "code": "<Combobox label=\"Language\" options={LANGUAGES} value={language} onValueChange={setLanguage} labels={t.ui.combo} />"
+        "line": 209,
+        "code": "<Combobox label={texts.language} options={languages} value={language} onValueChange={setLanguage} labels={t.ui.combo} />"
       }
     ]
   },

@@ -12,14 +12,14 @@ A colour chosen from a swatch button that opens a card: an area for saturation a
 ```tsx
 <Row>
   <ColorPicker
-    label="Accent"
+    label={texts.accent}
     labels={colorPickerLabels}
     value={accent}
     onValueChange={setAccent}
-    presets={PRESETS}
+    presets={presets}
   />
   <ColorPicker
-    label="Tint with opacity"
+    label={texts.tint}
     labels={colorPickerLabels}
     value={tint}
     onValueChange={setTint}

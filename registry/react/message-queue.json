@@ -136,8 +136,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 130,
-        "code": "<MessageQueue\n  items={queue}\n  onSendNow={(id) => setQueue((all) => all.filter((item) => item.id !== id))}\n  onEdit={(id) => setQueue((all) => all.filter((item) => item.id !== id))}\n  onRemove={(id) => setQueue((all) => all.filter((item) => item.id !== id))}\n  labels={queueLabels}\n  className=\"max-w-md\"\n/>"
+        "line": 145,
+        "code": "<MessageQueue\n  items={queue}\n  onSendNow={(id) => setQueued((all) => all.filter((each) => each !== id))}\n  onEdit={(id) => setQueued((all) => all.filter((each) => each !== id))}\n  onRemove={(id) => setQueued((all) => all.filter((each) => each !== id))}\n  labels={queueLabels}\n  className=\"max-w-md\"\n/>"
       }
     ]
   },

@@ -86,7 +86,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 786,
+        "line": 827,
         "code": "{/* The store is the application's; the bell counts its unread notifications. */}\n<NotificationCenter store={notificationStore} onAction={act} locale={language} labels={t.ui.notifications} />"
       }
     ]

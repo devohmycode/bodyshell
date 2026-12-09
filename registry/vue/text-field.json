@@ -73,8 +73,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 98,
-        "code": "<TextField v-model=\"name\" label=\"Name\" hint=\"Shown in the title bar.\" />\n<TextField v-model=\"query\" label=\"Search\" type=\"search\" placeholder=\"Search…\">\n  <template #leading>\n    <Search :size=\"15\" />\n  </template>\n</TextField>\n<TextField\n  v-model=\"email\"\n  label=\"Email address\"\n  type=\"email\"\n  placeholder=\"name@example.com\"\n  hint=\"Receipts are sent there.\"\n  :error=\"email === '' || email.includes('.') ? undefined : 'Incomplete address.'\"\n/>\n<TextField v-model=\"projectId\" label=\"Project ID\" disabled />"
+        "line": 92,
+        "code": "<TextField v-model=\"name\" :label=\"t('gallery.fields.text.name')\" :hint=\"t('gallery.fields.text.nameHint')\" />\n<TextField\n  v-model=\"query\"\n  :label=\"t('gallery.fields.text.search')\"\n  type=\"search\"\n  :placeholder=\"t('gallery.fields.text.searchPlaceholder')\"\n>\n  <template #leading>\n    <Search :size=\"15\" />\n  </template>\n</TextField>\n<TextField\n  v-model=\"email\"\n  :label=\"t('gallery.fields.text.email')\"\n  type=\"email\"\n  :placeholder=\"t('gallery.fields.text.emailPlaceholder')\"\n  :hint=\"t('gallery.fields.text.emailHint')\"\n  :error=\"email === '' || email.includes('.') ? undefined : t('gallery.fields.text.emailError')\"\n/>\n<TextField v-model=\"projectId\" :label=\"t('gallery.fields.text.projectId')\" disabled />"
       }
     ]
   },

@@ -78,8 +78,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryUsage.vue",
-        "line": 129,
-        "code": "<div class=\"gallery-grid\">\n  <UsageBar :value=\"18\" color=\"hsl(var(--success))\" label=\"Storage\" />\n  <UsageBar :value=\"74\" color=\"hsl(var(--warning))\" label=\"Bandwidth\" />\n  <UsageBar :value=\"96\" color=\"hsl(var(--danger))\" label=\"Tokens\" />\n</div>"
+        "line": 151,
+        "code": "<div class=\"gallery-grid\">\n  <UsageBar :value=\"18\" color=\"hsl(var(--success))\" :label=\"t('gallery.usage.storage')\" />\n  <UsageBar :value=\"74\" color=\"hsl(var(--warning))\" :label=\"t('gallery.usage.bandwidth')\" />\n  <UsageBar :value=\"96\" color=\"hsl(var(--danger))\" :label=\"t('gallery.usage.tokens')\" />\n</div>"
       }
     ]
   },

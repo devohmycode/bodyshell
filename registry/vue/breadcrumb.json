@@ -81,8 +81,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 84,
-        "code": "<AppBreadcrumb :items=\"crumbs\" @select=\"notify(`Level chosen: ${crumbs[$event]?.label}`)\" />\n<AppBreadcrumb\n  :items=\"crumbs\"\n  :max=\"3\"\n  label=\"Collapsed breadcrumb\"\n  @select=\"notify(`Level chosen: ${crumbs[$event]?.label}`)\"\n/>"
+        "line": 90,
+        "code": "<AppBreadcrumb :items=\"crumbs\" @select=\"chosen\" />\n<AppBreadcrumb\n  :items=\"crumbs\"\n  :max=\"3\"\n  :label=\"t('gallery.navigation.breadcrumb.collapsed')\"\n  @select=\"chosen\"\n/>"
       }
     ]
   },

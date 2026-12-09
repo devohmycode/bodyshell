@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 261,
+        "line": 272,
         "code": "<GenerationParams :model=\"model\" :settings=\"settings\" @change=\"settings = { ...settings, ...$event }\" />"
       }
     ]

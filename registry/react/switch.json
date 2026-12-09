@@ -32,8 +32,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 246,
-        "code": "<label className=\"flex items-center justify-between gap-3 text-sm\">\n  Interface sounds\n  <Switch checked={sounds} onCheckedChange={setSounds} />\n</label>"
+        "line": 232,
+        "code": "<label className=\"flex items-center justify-between gap-3 text-sm\">\n  {texts.sounds}\n  <Switch checked={sounds} onCheckedChange={setSounds} />\n</label>"
       }
     ]
   },

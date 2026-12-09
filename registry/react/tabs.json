@@ -76,8 +76,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 281,
-        "code": "<Tabs defaultValue=\"summary\">\n  <TabsList aria-label=\"Project views\">\n    <TabsTab value=\"summary\">Summary</TabsTab>\n    <TabsTab value=\"activity\">Activity</TabsTab>\n    <TabsTab value=\"files\">Files</TabsTab>\n    <TabsTab value=\"archive\" disabled>\n      Archive\n    </TabsTab>\n  </TabsList>\n  <TabsPanel value=\"summary\" className=\"text-sm text-muted-foreground\">\n    An overview of the project and its deadlines.\n  </TabsPanel>\n  <TabsPanel value=\"activity\" className=\"text-sm text-muted-foreground\">\n    What changed since your last visit.\n  </TabsPanel>\n  <TabsPanel value=\"files\" className=\"text-sm text-muted-foreground\">\n    Documents attached to the project.\n  </TabsPanel>\n</Tabs>"
+        "line": 267,
+        "code": "<Tabs defaultValue=\"summary\">\n  <TabsList aria-label={texts.projectViews}>\n    <TabsTab value=\"summary\">{texts.views.summary}</TabsTab>\n    <TabsTab value=\"activity\">{texts.views.activity}</TabsTab>\n    <TabsTab value=\"files\">{texts.views.files}</TabsTab>\n    <TabsTab value=\"archive\" disabled>\n      {texts.views.archive}\n    </TabsTab>\n  </TabsList>\n  <TabsPanel value=\"summary\" className=\"text-sm text-muted-foreground\">\n    {texts.panels.summary}\n  </TabsPanel>\n  <TabsPanel value=\"activity\" className=\"text-sm text-muted-foreground\">\n    {texts.panels.activity}\n  </TabsPanel>\n  <TabsPanel value=\"files\" className=\"text-sm text-muted-foreground\">\n    {texts.panels.files}\n  </TabsPanel>\n</Tabs>"
       }
     ]
   },

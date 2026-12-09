@@ -103,8 +103,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MediaGallery.tsx",
-        "line": 135,
-        "code": "<div\n  ref={setArea}\n  role=\"group\"\n  aria-label=\"Player\"\n  tabIndex={0}\n  className=\"grid gap-3 rounded-lg border border-dashed p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50\"\n>\n  <p className=\"text-sm text-muted-foreground\">\n    Click here, then: Space plays, J and L move ten seconds, I and O set a loop, ? lists every key.\n  </p>\n  <TransportBar clock={clock} labels={t.ui.transport} />\n  <Row>\n    <Button variant=\"outline\" onClick={() => setSheet(true)}>\n      Shortcuts\n    </Button>\n    <Button variant=\"outline\" onClick={() => setPalette(true)}>\n      Commands\n    </Button>\n  </Row>\n  <MediaShortcuts clock={clock} target={area} labels={t.ui.shortcuts} open={sheet} onOpenChange={setSheet} />\n  <CommandPalette\n    groups={commands}\n    open={palette}\n    onOpenChange={setPalette}\n    onSelect={(id) => shortcuts.find((entry) => entry.id === id)?.run()}\n    labels={t.ui.commandPalette}\n  />\n</div>"
+        "line": 142,
+        "code": "<div\n  ref={setArea}\n  role=\"group\"\n  aria-label={texts.player}\n  tabIndex={0}\n  className=\"grid gap-3 rounded-lg border border-dashed p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50\"\n>\n  <p className=\"text-sm text-muted-foreground\">{texts.keysHint}</p>\n  <TransportBar clock={clock} labels={t.ui.transport} />\n  <Row>\n    <Button variant=\"outline\" onClick={() => setSheet(true)}>\n      {texts.shortcuts}\n    </Button>\n    <Button variant=\"outline\" onClick={() => setPalette(true)}>\n      {texts.commands}\n    </Button>\n  </Row>\n  <MediaShortcuts clock={clock} target={area} labels={t.ui.shortcuts} open={sheet} onOpenChange={setSheet} />\n  <CommandPalette\n    groups={commands}\n    open={palette}\n    onOpenChange={setPalette}\n    onSelect={(id) => shortcuts.find((entry) => entry.id === id)?.run()}\n    labels={t.ui.commandPalette}\n  />\n</div>"
       }
     ]
   },

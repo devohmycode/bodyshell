@@ -9,10 +9,10 @@ The steps of a task in order: numbered markers joined by lines, each with a titl
 ## Example
 
 ```vue
-<AppStepper v-model="step" :steps="steps" label="Creating the workspace" />
+<AppStepper v-model="step" :steps="steps" :label="t('gallery.navigation.steps.label')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L125), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L156), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppStepper
 

@@ -16,17 +16,19 @@ import { isSending, type ReferenceMode, type ReferenceRole, type ReferenceSet, w
 import { ModelPicker } from "../../components/ui/model-picker.tsx";
 import { REFERENCE_DRAG_TYPE, type ReferenceImage, ReferenceSlots } from "../../components/ui/reference-slots.tsx";
 import { Switch } from "../../components/ui/switch.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { JOBS_KEY } from "../../preferences.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
-/** A catalogue of made-up models, all run by the offline adapter. */
-const STUDIO_VIDEO: GenerationModel = {
+type Texts = Messages["gallery"]["generateDemo"];
+
+/** A catalogue of made-up models, all run by the offline adapter; their names stay as they are in every language. */
+const studioVideo = (texts: Texts): GenerationModel => ({
   id: "studio-video",
   label: "Studio Video",
-  provider: "Offline",
+  provider: texts.provider,
   adapter: "offline",
-  description: "Camera moves, up to 1080p",
+  description: texts.models.studioVideo,
   modes: ["text-to-video", "image-to-video"],
   aspectRatios: ["16:9", "9:16", "1:1"],
   resolutions: ["720p", "1080p"],
@@ -37,16 +39,16 @@ const STUDIO_VIDEO: GenerationModel = {
   references: ["start", "end", "character", "style", "subject"],
   maxPromptLength: 400,
   pricing: { amount: 12, unit: "credits", per: "second", resolutionFactors: { "1080p": 2 } },
-};
+});
 
-const MODELS: ReadonlyArray<GenerationModel> = [
-  STUDIO_VIDEO,
+const modelsOf = (texts: Texts): ReadonlyArray<GenerationModel> => [
+  studioVideo(texts),
   {
     id: "studio-video-fast",
     label: "Studio Video Fast",
-    provider: "Offline",
+    provider: texts.provider,
     adapter: "offline",
-    description: "Quick drafts",
+    description: texts.models.fast,
     modes: ["text-to-video"],
     aspectRatios: ["16:9", "9:16"],
     resolutions: ["480p", "720p"],
@@ -57,7 +59,7 @@ const MODELS: ReadonlyArray<GenerationModel> = [
   {
     id: "legacy-video",
     label: "Legacy Video",
-    provider: "Offline",
+    provider: texts.provider,
     adapter: "offline",
     status: "deprecated",
     modes: ["text-to-video"],
@@ -65,14 +67,14 @@ const MODELS: ReadonlyArray<GenerationModel> = [
     durations: [5, 10],
     pricing: { amount: 8, unit: "credits", per: "second" },
   },
-  { id: "cinema-video", label: "Cinema Video", provider: "Offline", adapter: "offline", status: "paid", modes: ["text-to-video"], durations: [8, 15] },
-  { id: "retired-video", label: "Retired Video", provider: "Offline", adapter: "offline", status: "unavailable", modes: ["text-to-video"] },
+  { id: "cinema-video", label: "Cinema Video", provider: texts.provider, adapter: "offline", status: "paid", modes: ["text-to-video"], durations: [8, 15] },
+  { id: "retired-video", label: "Retired Video", provider: texts.provider, adapter: "offline", status: "unavailable", modes: ["text-to-video"] },
   {
     id: "studio-image",
     label: "Studio Image",
-    provider: "Offline",
+    provider: texts.provider,
     adapter: "offline",
-    description: "Styles, up to four at once",
+    description: texts.models.studioImage,
     modes: ["text-to-image", "image-to-image"],
     aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
     maxCount: 4,
@@ -84,34 +86,34 @@ const MODELS: ReadonlyArray<GenerationModel> = [
   {
     id: "studio-voice",
     label: "Studio Voice",
-    provider: "Offline",
+    provider: texts.provider,
     adapter: "offline",
     modes: ["text-to-speech"],
     pricing: { amount: 0.5, unit: "credits", per: "output" },
   },
 ];
 
-const STYLES: ReadonlyArray<StyleOption> = [
-  { id: "watercolour", label: "Watercolour" },
-  { id: "film-noir", label: "Film noir" },
-  { id: "grain", label: "Film grain" },
-  { id: "pastel", label: "Pastel" },
-  { id: "neon", label: "Neon" },
+const stylesOf = (texts: Texts["styles"]): ReadonlyArray<StyleOption> => [
+  { id: "watercolour", label: texts.watercolour },
+  { id: "film-noir", label: texts.filmNoir },
+  { id: "grain", label: texts.grain },
+  { id: "pastel", label: texts.pastel },
+  { id: "neon", label: texts.neon },
 ];
 
-const IMAGE: GenerationRequest = {
+const imageOf = (texts: Texts["prompts"]): GenerationRequest => ({
   kind: "image",
   modelId: "offline-image",
-  prompt: "A lighthouse at dusk, in watercolour",
+  prompt: texts.image,
   params: { aspect_ratio: "1:1" },
-};
-const VIDEO: GenerationRequest = {
+});
+const videoOf = (texts: Texts["prompts"]): GenerationRequest => ({
   kind: "video",
   modelId: "offline-video",
-  prompt: "A slow pan over a harbour at dawn",
+  prompt: texts.video,
   params: { aspect_ratio: "16:9" },
-};
-const SPEECH: GenerationRequest = { kind: "speech", modelId: "offline-voice", prompt: "Welcome to the studio." };
+});
+const speechOf = (texts: Texts["prompts"]): GenerationRequest => ({ kind: "speech", modelId: "offline-voice", prompt: texts.speech });
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -124,14 +126,21 @@ function sample(hue: number, wide: boolean): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const SAMPLES: ReadonlyArray<ReferenceImage> = [
-  { url: sample(200, true), name: "harbour.svg", type: "image/svg+xml" },
-  { url: sample(20, false), name: "lantern.svg", type: "image/svg+xml" },
-  { url: sample(280, false), name: "portrait.svg", type: "image/svg+xml" },
+const PICTURES = { harbour: sample(200, true), lantern: sample(20, false), portrait: sample(280, false) } as const;
+
+// The face check below looks for "portrait" in a name: the portrait's name holds it in every language.
+const samplesOf = (names: Texts["samples"]): ReadonlyArray<ReferenceImage> => [
+  { url: PICTURES.harbour, name: names.harbour, type: "image/svg+xml" },
+  { url: PICTURES.lantern, name: names.lantern, type: "image/svg+xml" },
+  { url: PICTURES.portrait, name: names.portrait, type: "image/svg+xml" },
 ];
 
 export function GenerateGallery() {
   const { t } = useI18n();
+  const texts = t.gallery.generateDemo;
+  const models = modelsOf(texts);
+  const imageJob = imageOf(texts.prompts);
+  const videoJob = videoOf(texts.prompts);
   // In an app, the adapters of fal, Replicate or ElevenLabs run where the keys are; the page
   // reaches them with bridgeAdapter.
   const [queue] = useState(() =>
@@ -143,14 +152,14 @@ export function GenerateGallery() {
   }, [queue]);
   const jobs = useJobs(queue);
   const [settings, setSettings] = useState<GenerationSettings>(() => ({
-    ...defaultSettings(STUDIO_VIDEO),
-    prompt: "A slow dolly toward a lighthouse at dusk, waves below",
+    ...defaultSettings(studioVideo(texts)),
+    prompt: texts.prompts.start,
   }));
   const [refuse, setRefuse] = useState(false);
   const [references, setReferences] = useState<ReferenceSet>([]);
   const [referenceMode, setReferenceMode] = useState<ReferenceMode>("images");
   const [sent, setSent] = useState<string | null>(null);
-  const model = MODELS.find((candidate) => candidate.id === settings.modelId);
+  const model = models.find((candidate) => candidate.id === settings.modelId);
   const last = jobs.find((job) => job.id === sent);
   const refusal = last?.snapshot.state === "blocked" ? last.snapshot.error : undefined;
   const errors: Readonly<Partial<Record<string, string>>> = t.ui.generationQueue.errors;
@@ -178,10 +187,10 @@ export function GenerateGallery() {
 
   return (
     <>
-      <Section title="Generation composer">
+      <Section title={texts.sections.composer}>
         {/* @bodyshell-example generation-composer */}
         <GenerationComposer
-          models={MODELS}
+          models={models}
           settings={settings}
           onSettingsChange={setSettings}
           onGenerate={(request, chosen) => {
@@ -192,7 +201,7 @@ export function GenerateGallery() {
           busy={isSending(references, referenceMode)}
           onImprove={async (prompt) => {
             await wait(600);
-            return `${prompt.trim()}, golden light, shallow depth of field, 35 mm lens`;
+            return texts.improve(prompt.trim());
           }}
           blocked={blocked}
           balance={{ amount: 150, unit: "credits" }}
@@ -204,12 +213,12 @@ export function GenerateGallery() {
         <Row>
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={refuse} onCheckedChange={setRefuse} />
-            Moderation refuses the next request
+            {texts.refuse}
           </label>
         </Row>
-        <Caption>A balance of 150 credits: 1080p for 8 seconds costs more. Ctrl+Enter generates.</Caption>
+        <Caption>{texts.balance}</Caption>
       </Section>
-      <Section title="Reference slots">
+      <Section title={texts.sections.references}>
         {/* @bodyshell-example reference-slots */}
         <ReferenceSlots
           value={references}
@@ -227,9 +236,9 @@ export function GenerateGallery() {
           labels={t.ui.referenceSlots}
         />
         {/* @bodyshell-example-end */}
-        <Caption>Drag one of these into a slot; the portrait is refused in the frames, where faces are not taken</Caption>
+        <Caption>{texts.drag}</Caption>
         <Row>
-          {SAMPLES.map((image) => (
+          {samplesOf(texts.samples).map((image) => (
             <img
               key={image.name}
               src={image.url}
@@ -244,32 +253,32 @@ export function GenerateGallery() {
             />
           ))}
         </Row>
-        <Caption>The ready references of the mode go with the composer's next request</Caption>
+        <Caption>{texts.ready}</Caption>
       </Section>
-      <Section title="Models by capability">
+      <Section title={texts.sections.models}>
         {/* @bodyshell-example model-picker */}
         <ModelPicker
-          models={MODELS}
+          models={models}
           value={settings.modelId}
           onValueChange={(id) => {
-            const chosen = MODELS.find((candidate) => candidate.id === id);
+            const chosen = models.find((candidate) => candidate.id === id);
             if (chosen !== undefined) setSettings((current) => fitSettings(current, chosen).settings);
           }}
           labels={t.ui.modelPicker}
         />
         {/* @bodyshell-example-end */}
-        <Caption>Every model of the catalogue, whatever the mode; the composer lists those of its mode</Caption>
+        <Caption>{texts.catalogue}</Caption>
       </Section>
       {model !== undefined && (
-        <Section title="Parameter bar">
+        <Section title={texts.sections.params}>
           {/* @bodyshell-example generation-params */}
           <GenerationParams model={model} settings={settings} onChange={(change) => setSettings((current) => ({ ...current, ...change }))} labels={paramLabels} />
           {/* @bodyshell-example-end */}
-          <Caption>Greyed: what {model.label} does not take</Caption>
+          <Caption>{texts.greyed(model.label)}</Caption>
         </Section>
       )}
       {model !== undefined && (
-        <Section title="Camera and style presets">
+        <Section title={texts.sections.presets}>
           {/* @bodyshell-example generation-presets */}
           <CameraPresets
             value={settings.camera}
@@ -278,7 +287,7 @@ export function GenerateGallery() {
             labels={t.ui.cameraPresets}
           />
           <StylePresets
-            options={STYLES}
+            options={stylesOf(texts.styles)}
             value={settings.styles}
             onValueChange={(styles) => setSettings((current) => ({ ...current, styles }))}
             disabled={!takes(model, "styles")}
@@ -286,34 +295,34 @@ export function GenerateGallery() {
             sortLabels={t.ui.sortable}
           />
           {/* @bodyshell-example-end */}
-          <Caption>Camera moves go with Studio Video, styles with Studio Image</Caption>
+          <Caption>{texts.pairs}</Caption>
         </Section>
       )}
-      <Section title="Generation queue">
+      <Section title={texts.sections.queue}>
         {/* @bodyshell-example generation-queue */}
         <Row>
-          <Button variant="outline" onClick={() => queue.submit(IMAGE, "offline")}>
-            Image
+          <Button variant="outline" onClick={() => queue.submit(imageJob, "offline")}>
+            {texts.jobs.image}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit(VIDEO, "offline")}>
-            Video
+          <Button variant="outline" onClick={() => queue.submit(videoJob, "offline")}>
+            {texts.jobs.video}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit(SPEECH, "offline")}>
-            Speech
+          <Button variant="outline" onClick={() => queue.submit(speechOf(texts.prompts), "offline")}>
+            {texts.jobs.speech}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit({ ...VIDEO, params: { ...VIDEO.params, outcome: "failed" } }, "offline")}>
-            One that fails
+          <Button variant="outline" onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}>
+            {texts.jobs.fails}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit({ ...IMAGE, params: { ...IMAGE.params, outcome: "blocked" } }, "offline")}>
-            One that is blocked
+          <Button variant="outline" onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}>
+            {texts.jobs.blocked}
           </Button>
-          <Button variant="outline" onClick={() => queue.create(IMAGE, "offline")}>
-            A draft
+          <Button variant="outline" onClick={() => queue.create(imageJob, "offline")}>
+            {texts.jobs.draft}
           </Button>
         </Row>
         <GenerationQueue queue={queue} labels={t.ui.generationQueue} />
         {/* @bodyshell-example-end */}
-        <Caption>Reload the page while a job runs: it picks up where it was</Caption>
+        <Caption>{texts.reload}</Caption>
       </Section>
     </>
   );

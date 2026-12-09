@@ -40,8 +40,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 211,
-        "code": "<AppSeparator />\n<AppSeparator label=\"or\" />"
+        "line": 245,
+        "code": "<AppSeparator />\n<AppSeparator :label=\"t('gallery.display.keys.or')\" />"
       }
     ]
   },

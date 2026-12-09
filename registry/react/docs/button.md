@@ -10,16 +10,16 @@ A button in six looks (filled, outlined, quiet, bare, danger, link) and four siz
 
 ```tsx
 <Row>
-  <Button>Save</Button>
-  <Button variant="outline">Cancel</Button>
-  <Button variant="secondary">Secondary</Button>
-  <Button variant="ghost">Ghost</Button>
-  <Button variant="destructive">Delete</Button>
-  <Button variant="link">Link</Button>
+  <Button>{texts.save}</Button>
+  <Button variant="outline">{texts.cancel}</Button>
+  <Button variant="secondary">{texts.secondary}</Button>
+  <Button variant="ghost">{texts.ghost}</Button>
+  <Button variant="destructive">{texts.delete}</Button>
+  <Button variant="link">{texts.link}</Button>
 </Row>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L125), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L121), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Button
 

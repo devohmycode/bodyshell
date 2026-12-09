@@ -9,26 +9,30 @@ A framed group on the theme's surface: a title, with an icon and a line under it
 ## Example
 
 ```vue
-<AppCard title="Spring campaign" description="Edited two hours ago" :icon="FolderOpen">
-  Twelve files, three of them waiting for a review.
+<AppCard
+  :title="t('gallery.display.cards.campaign.title')"
+  :description="t('gallery.display.cards.campaign.description')"
+  :icon="FolderOpen"
+>
+  {{ t('gallery.display.cards.campaign.text') }}
   <template #actions>
-    <AppButton variant="ghost">Share</AppButton>
-    <AppButton variant="primary">Open</AppButton>
+    <AppButton variant="ghost">{{ t('gallery.display.cards.share') }}</AppButton>
+    <AppButton variant="primary">{{ t('gallery.display.cards.open') }}</AppButton>
   </template>
 </AppCard>
-<AppCard title="Storage">
+<AppCard :title="t('gallery.display.cards.storage.title')">
   <template #aside>
-    <AppBadge variant="warning">82%</AppBadge>
+    <AppBadge variant="warning">{{ n(0.82, 'percent') }}</AppBadge>
   </template>
-  <ProgressBar :model-value="82" label="Storage used" />
-  <p class="gallery-note display__card-note">8.2 GB of 10 GB used.</p>
+  <ProgressBar :model-value="82" :label="t('gallery.display.cards.storage.label')" />
+  <p class="gallery-note display__card-note">{{ t('gallery.display.cards.storage.used') }}</p>
 </AppCard>
 <AppCard>
-  A card can hold its content alone, without a title or actions.
+  {{ t('gallery.display.cards.plain') }}
 </AppCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L178), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L208), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCard
 

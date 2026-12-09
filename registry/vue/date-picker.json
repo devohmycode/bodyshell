@@ -142,7 +142,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 193,
+        "line": 201,
         "code": "<!-- A usual range is offered by its name; the picker names it and counts its days. -->\n<DatePicker v-model=\"due\" clearable />\n<DatePicker\n  v-model:range=\"stay\"\n  mode=\"range\"\n  :presets=\"['today', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth']\"\n  clearable\n/>"
       }
     ]

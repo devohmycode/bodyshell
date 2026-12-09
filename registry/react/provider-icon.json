@@ -56,7 +56,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/UsageGallery.tsx",
-        "line": 165,
+        "line": 175,
         "code": "<Row>\n  {ids\n    .filter((id) => PROVIDERS[id].color !== null)\n    .map((id) => (\n      <ProviderIcon key={id} provider={id} size={22} colored label={PROVIDERS[id].name} />\n    ))}\n  <ProviderIcon provider=\"Droid\" size={22} label=\"Droid\" />\n  <ProviderIcon provider=\"Zed\" size={22} label=\"Zed\" />\n</Row>"
       }
     ]

@@ -12,12 +12,12 @@ A menu opened by a right click or a long press on an area: entries with icons, s
 ```vue
 <ContextMenu :items="menuItems" @select="onMenu">
   <div class="overlays__zone" tabindex="0">
-    Right click, long press or the Menu key in this area
+    {{ t('gallery.overlays.menus.zone') }}
   </div>
 </ContextMenu>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L176), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L207), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMenu
 

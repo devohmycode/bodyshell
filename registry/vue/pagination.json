@@ -75,7 +75,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryNavigation.vue",
-        "line": 96,
+        "line": 102,
         "code": "<AppPagination v-model:page=\"page\" :total=\"240\" :page-size=\"10\" />"
       }
     ]

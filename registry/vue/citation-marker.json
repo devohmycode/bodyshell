@@ -44,8 +44,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 229,
-        "code": "<p class=\"demo-prose\">\n  Body text needs a contrast of at least 4.5 to 1<CitationMarker :index=\"1\" :source=\"SOURCES[0]\" />.\n  Two colours are enough to derive a whole palette<CitationMarker :index=\"2\" :source=\"SOURCES[1]\" />,\n  and animations fade out when the system asks for it<CitationMarker :index=\"3\" :source=\"SOURCES[2]\" />.\n</p>"
+        "line": 240,
+        "code": "<i18n-t scope=\"global\" keypath=\"gallery.agents.sources.prose\" tag=\"p\" class=\"demo-prose\">\n  <template #first>\n    <CitationMarker :index=\"1\" :source=\"sources[0]\" />\n  </template>\n  <template #second>\n    <CitationMarker :index=\"2\" :source=\"sources[1]\" />\n  </template>\n  <template #third>\n    <CitationMarker :index=\"3\" :source=\"sources[2]\" />\n  </template>\n</i18n-t>"
       }
     ]
   },

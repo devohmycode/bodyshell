@@ -137,8 +137,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 321,
-        "code": "<Terminal\n  command=\"npm test\"\n  output={OUTPUT.slice(0, lines).map((line) => `${line}\\n`).join(\"\")}\n  status={status}\n  exitCode={1}\n  labels={terminalLabels}\n/>"
+        "line": 344,
+        "code": "<Terminal\n  command=\"npm test\"\n  output={output.slice(0, lines).map((line) => `${line}\\n`).join(\"\")}\n  status={status}\n  exitCode={1}\n  labels={terminalLabels}\n/>"
       }
     ]
   },

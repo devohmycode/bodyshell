@@ -55,8 +55,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 116,
-        "code": "<AppAlert title=\"Update available\">\n  Version 2.4 installs at the next start.\n  <template #actions>\n    <AppButton size=\"sm\">Restart</AppButton>\n  </template>\n</AppAlert>\n<AppAlert variant=\"success\" title=\"Backup complete\">\n  All 128 files are safe.\n</AppAlert>\n<AppAlert variant=\"warning\" title=\"Disk almost full\">\n  1.2 GB left on this disk.\n</AppAlert>\n<AppAlert variant=\"danger\" title=\"Connection lost\">\n  Changes will be sent when the network is back.\n</AppAlert>"
+        "line": 138,
+        "code": "<AppAlert :title=\"t('gallery.display.alerts.update.title')\">\n  {{ t('gallery.display.alerts.update.text') }}\n  <template #actions>\n    <AppButton size=\"sm\">{{ t('gallery.display.alerts.restart') }}</AppButton>\n  </template>\n</AppAlert>\n<AppAlert variant=\"success\" :title=\"t('gallery.display.alerts.backup.title')\">\n  {{ t('gallery.display.alerts.backup.text') }}\n</AppAlert>\n<AppAlert variant=\"warning\" :title=\"t('gallery.display.alerts.disk.title')\">\n  {{ t('gallery.display.alerts.disk.text') }}\n</AppAlert>\n<AppAlert variant=\"danger\" :title=\"t('gallery.display.alerts.offline.title')\">\n  {{ t('gallery.display.alerts.offline.text') }}\n</AppAlert>"
       }
     ]
   },

@@ -76,8 +76,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 317,
-        "code": "<ReasoningBlock :streaming=\"thinking\">{{ THOUGHTS.slice(0, thought) }}</ReasoningBlock>"
+        "line": 344,
+        "code": "<ReasoningBlock :streaming=\"thinking\">{{ thoughts.slice(0, thought) }}</ReasoningBlock>"
       }
     ]
   },

@@ -10,21 +10,21 @@ A card of richer content that opens beside an element, most often a link, when t
 
 ```tsx
 <p className="text-sm">
-  Built on{" "}
+  {texts.builtOn}{" "}
   <HoverCard>
     <HoverCardTrigger href="https://base-ui.com" className="font-medium underline underline-offset-4">
       Base UI
     </HoverCardTrigger>
     <HoverCardContent>
       <p className="font-medium">Base UI</p>
-      <p className="text-muted-foreground">Unstyled components for accessible interfaces.</p>
+      <p className="text-muted-foreground">{texts.baseUi}</p>
     </HoverCardContent>
   </HoverCard>
   .
 </p>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L321), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L325), where it builds and runs; the names it uses without defining them come from that page.
 
 ## HoverCard
 

@@ -23,13 +23,13 @@ A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim,
         timeline.getState().project,
         files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 })),
       ),
-      "Insert",
+      texts.insert,
     )
   }
 />
 <Row>
-  <Button variant="outline" disabled={proposal !== null} onClick={() => setProposal(TIGHTEN)}>
-    Propose an edit
+  <Button variant="outline" disabled={proposal !== null} onClick={() => setProposal(tighten(texts))}>
+    {texts.propose}
   </Button>
   <Button
     variant="outline"
@@ -38,15 +38,15 @@ A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim,
       if (proposal !== null && timeline.apply(applyProposal(timeline.getState().project, proposal), proposal.label).ok) setProposal(null);
     }}
   >
-    Accept
+    {texts.accept}
   </Button>
   <Button variant="outline" disabled={proposal === null} onClick={() => setProposal(null)}>
-    Discard
+    {texts.discard}
   </Button>
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L167), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L172), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Timeline
 

@@ -9,24 +9,24 @@ A message set in the page: an icon, a title, a line of text and actions, in four
 ## Example
 
 ```vue
-<AppAlert title="Update available">
-  Version 2.4 installs at the next start.
+<AppAlert :title="t('gallery.display.alerts.update.title')">
+  {{ t('gallery.display.alerts.update.text') }}
   <template #actions>
-    <AppButton size="sm">Restart</AppButton>
+    <AppButton size="sm">{{ t('gallery.display.alerts.restart') }}</AppButton>
   </template>
 </AppAlert>
-<AppAlert variant="success" title="Backup complete">
-  All 128 files are safe.
+<AppAlert variant="success" :title="t('gallery.display.alerts.backup.title')">
+  {{ t('gallery.display.alerts.backup.text') }}
 </AppAlert>
-<AppAlert variant="warning" title="Disk almost full">
-  1.2 GB left on this disk.
+<AppAlert variant="warning" :title="t('gallery.display.alerts.disk.title')">
+  {{ t('gallery.display.alerts.disk.text') }}
 </AppAlert>
-<AppAlert variant="danger" title="Connection lost">
-  Changes will be sent when the network is back.
+<AppAlert variant="danger" :title="t('gallery.display.alerts.offline.title')">
+  {{ t('gallery.display.alerts.offline.text') }}
 </AppAlert>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L116), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L138), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAlert
 

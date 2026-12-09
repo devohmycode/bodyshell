@@ -9,10 +9,10 @@ What to ask next, as a row of chips: a press on one hands its text back to be se
 ## Example
 
 ```vue
-<SuggestionChips v-if="!busy" :items="FOLLOW_UPS" label="Suggested questions" @select="ask" />
+<SuggestionChips v-if="!busy" :items="followUps" :label="t('gallery.agents.suggested')" @select="ask" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L227), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L242), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SuggestionChips
 

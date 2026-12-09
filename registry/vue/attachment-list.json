@@ -118,8 +118,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 289,
-        "code": "<p class=\"gallery-note\">Inline, in a message</p>\n<AttachmentList :items=\"FILES.slice(0, 3)\" variant=\"inline\" />\n<p class=\"gallery-note\">As a list, with an upload and a failure</p>\n<AttachmentList class=\"demo-narrow\" :items=\"ROWS\" variant=\"list\" removable />"
+        "line": 314,
+        "code": "<p class=\"gallery-note\">{{ t('gallery.agents.around.inline') }}</p>\n<AttachmentList :items=\"FILES.slice(0, 3)\" variant=\"inline\" />\n<p class=\"gallery-note\">{{ t('gallery.agents.around.list') }}</p>\n<AttachmentList class=\"demo-narrow\" :items=\"rows\" variant=\"list\" removable />"
       }
     ]
   },

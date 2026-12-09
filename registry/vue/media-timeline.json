@@ -107,8 +107,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryMedia.vue",
-        "line": 163,
-        "code": "<!-- Drag, trim at the edges, split with S; Ctrl and the wheel zoom. Files dropped on a track become clips. -->\n<TransportBar :clock=\"clock\" />\n<MediaTimeline :store=\"timeline\" :clock=\"clock\" :proposal=\"proposal\" @drop-files=\"addFiles\" />\n<div class=\"gallery-row\">\n  <AppButton :disabled=\"proposal !== null\" @click=\"proposal = TIGHTEN\">Propose an edit</AppButton>\n  <AppButton :disabled=\"proposal === null\" @click=\"accept\">Accept</AppButton>\n  <AppButton :disabled=\"proposal === null\" @click=\"proposal = null\">Discard</AppButton>\n</div>"
+        "line": 167,
+        "code": "<!-- Drag, trim at the edges, split with S; Ctrl and the wheel zoom. Files dropped on a track become clips. -->\n<TransportBar :clock=\"clock\" />\n<MediaTimeline :store=\"timeline\" :clock=\"clock\" :proposal=\"proposal\" @drop-files=\"addFiles\" />\n<div class=\"gallery-row\">\n  <AppButton :disabled=\"proposal !== null\" @click=\"proposal = tighten()\">{{ t('gallery.media.propose') }}</AppButton>\n  <AppButton :disabled=\"proposal === null\" @click=\"accept\">{{ t('gallery.media.accept') }}</AppButton>\n  <AppButton :disabled=\"proposal === null\" @click=\"proposal = null\">{{ t('gallery.media.discard') }}</AppButton>\n</div>"
       }
     ]
   },

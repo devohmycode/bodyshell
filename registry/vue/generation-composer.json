@@ -121,8 +121,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 208,
-        "code": "<GenerationComposer\n  v-model=\"settings\"\n  :models=\"MODELS\"\n  :improve=\"improve\"\n  :blocked=\"blocked\"\n  :balance=\"{ amount: 150, unit: 'credits' }\"\n  :busy=\"isSending(references, referenceMode)\"\n  @generate=\"generate\"\n/>"
+        "line": 219,
+        "code": "<GenerationComposer\n  v-model=\"settings\"\n  :models=\"models\"\n  :improve=\"improve\"\n  :blocked=\"blocked\"\n  :balance=\"{ amount: 150, unit: 'credits' }\"\n  :busy=\"isSending(references, referenceMode)\"\n  @generate=\"generate\"\n/>"
       }
     ]
   },

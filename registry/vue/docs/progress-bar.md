@@ -9,11 +9,11 @@ How far something is: a bar that fills from side to side, or runs on without end
 ## Example
 
 ```vue
-<ProgressBar :model-value="progress" label="Progress" />
-<ProgressBar :model-value="null" label="Unknown duration" />
+<ProgressBar :model-value="progress" :label="t('gallery.display.waiting.progressLabel')" />
+<ProgressBar :model-value="null" :label="t('gallery.display.waiting.unknown')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L153), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L183), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProgressBar
 

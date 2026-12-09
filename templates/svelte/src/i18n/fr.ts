@@ -432,7 +432,7 @@ const fr: MessageSchema = {
         },
       },
       breadcrumb: {
-        crumbs: { home: 'Accueil', documents: 'Documents', projects: 'Projets', project: 'Bodyshell', mockups: 'Maquettes' },
+        crumbs: { home: 'Accueil', documents: 'Documents', projects: 'Projets', project: 'Atlas', mockups: 'Maquettes' },
         collapsed: 'Fil d\'Ariane replié',
         chosen: 'Niveau choisi : {level}',
       },
@@ -521,7 +521,7 @@ const fr: MessageSchema = {
         saved: 'Modifications enregistrées',
       },
       confirm: {
-        title: 'Supprimer « Bodyshell » ?',
+        title: 'Supprimer « Atlas » ?',
         description: 'Le projet et ses 128 fichiers seront supprimés. Cette action est irréversible.',
         confirm: 'Supprimer',
         deleted: 'Projet supprimé',

@@ -88,8 +88,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 258,
-        "code": "<Tooltip>\n  <TooltipTrigger render={<Button variant=\"outline\" size=\"sm\" />}>Hover</TooltipTrigger>\n  <TooltipContent>Saves the draft</TooltipContent>\n</Tooltip>\n<Tooltip>\n  <TooltipTrigger\n    render={<Button variant=\"outline\" size=\"icon-sm\" aria-label=\"New\" />}\n  >\n    <PlusIcon />\n  </TooltipTrigger>\n  <TooltipContent side=\"right\">\n    New\n    <Kbd className=\"border-background/30 bg-background/15 text-background\">Ctrl N</Kbd>\n  </TooltipContent>\n</Tooltip>"
+        "line": 244,
+        "code": "<Tooltip>\n  <TooltipTrigger render={<Button variant=\"outline\" size=\"sm\" />}>{texts.hover}</TooltipTrigger>\n  <TooltipContent>{texts.savesDraft}</TooltipContent>\n</Tooltip>\n<Tooltip>\n  <TooltipTrigger\n    render={<Button variant=\"outline\" size=\"icon-sm\" aria-label={texts.new} />}\n  >\n    <PlusIcon />\n  </TooltipTrigger>\n  <TooltipContent side=\"right\">\n    {texts.new}\n    <Kbd className=\"border-background/30 bg-background/15 text-background\">Ctrl N</Kbd>\n  </TooltipContent>\n</Tooltip>"
       }
     ]
   },

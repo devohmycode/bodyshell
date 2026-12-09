@@ -93,8 +93,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 154,
-        "code": "<RadioGroup label=\"Sync\" options={SYNC} value={sync} onValueChange={setSync} />"
+        "line": 163,
+        "code": "<RadioGroup label={texts.sync} options={syncs} value={sync} onValueChange={setSync} />"
       }
     ]
   },

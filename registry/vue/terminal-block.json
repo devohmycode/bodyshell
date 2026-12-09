@@ -93,7 +93,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 343,
+        "line": 370,
         "code": "<TerminalBlock command=\"npm test\" :output=\"output\" :status=\"running ? 'running' : 'error'\" :exit-code=\"1\" />"
       }
     ]

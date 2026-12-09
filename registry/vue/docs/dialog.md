@@ -11,18 +11,18 @@ A dialog over the page: a title with a close button, an optional line under it, 
 ```vue
 <AppDialog
   v-model:open="dialogOpen"
-  title="Rename the project"
-  description="The blur behind the dialog follows the Settings › Appearance setting."
+  :title="t('gallery.overlays.dialog.title')"
+  :description="t('gallery.overlays.dialog.description')"
 >
-  <TextField v-model="name" label="Name" />
+  <TextField v-model="name" :label="t('gallery.overlays.dialog.name')" />
   <template #footer>
-    <AppButton variant="ghost" @click="dialogOpen = false">Cancel</AppButton>
-    <AppButton variant="primary" @click="saveDialog">Save</AppButton>
+    <AppButton variant="ghost" @click="dialogOpen = false">{{ t('gallery.overlays.dialog.cancel') }}</AppButton>
+    <AppButton variant="primary" @click="saveDialog">{{ t('gallery.overlays.dialog.save') }}</AppButton>
   </template>
 </AppDialog>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L262), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L291), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppDialog
 

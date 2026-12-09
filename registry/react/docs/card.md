@@ -11,29 +11,27 @@ The card a screen is built from: a header with a title, a quiet line and an acti
 ```tsx
 <Card>
   <CardHeader>
-    <CardTitle>Weekly report</CardTitle>
-    <CardDescription>Sent every Monday at 9 am.</CardDescription>
+    <CardTitle>{texts.report}</CardTitle>
+    <CardDescription>{texts.reportWhen}</CardDescription>
     <CardAction>
-      <Button variant="ghost" size="icon-sm" aria-label="Actions" title="Actions">
+      <Button variant="ghost" size="icon-sm" aria-label={texts.actions} title={texts.actions}>
         <MoreHorizontalIcon />
       </Button>
     </CardAction>
   </CardHeader>
   <CardContent>
-    <p className="text-muted-foreground">
-      12 tasks closed, 3 overdue. The details go by email to the project members.
-    </p>
+    <p className="text-muted-foreground">{texts.reportText}</p>
   </CardContent>
   <CardFooter>
-    <Button size="sm">Open</Button>
+    <Button size="sm">{texts.open}</Button>
     <Button size="sm" variant="ghost">
-      Pause
+      {texts.pause}
     </Button>
   </CardFooter>
 </Card>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L121), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L109), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Card
 

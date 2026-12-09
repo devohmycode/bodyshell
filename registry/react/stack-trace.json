@@ -136,7 +136,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 350,
+        "line": 373,
         "code": "<StackTrace\n  trace={TRACE}\n  onFrameClick={(frame) => setOpened(`${frame.file ?? \"\"}:${frame.line ?? \"\"}`)}\n  labels={stackLabels}\n/>"
       }
     ]

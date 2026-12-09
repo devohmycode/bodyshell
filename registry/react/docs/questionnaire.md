@@ -11,19 +11,19 @@ The agent stops to ask: a question, a few answers to pick from, and room for ano
 
 ```tsx
 <Questionnaire
-  question="Which database for this project?"
-  description="The choice decides how the data is stored."
-  options={DATABASES}
+  question={texts.database}
+  description={texts.databaseHint}
+  options={databases}
   allowOther
-  onSubmit={(values, other) => setDatabase([...labelsOf(DATABASES, values), other].filter(Boolean).join(", "))}
-  onSkip={() => setDatabase("Question skipped")}
+  onSubmit={(values, other) => setDatabase({ values, other })}
+  onSkip={() => setDatabase("skipped")}
   labels={questionLabels}
   className="max-w-md"
   {...(database === undefined ? {} : { answer: database })}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L392), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L434), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Questionnaire
 

@@ -89,8 +89,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 204,
-        "code": "<MessageBranches\n  index={version}\n  count={VERSIONS.length}\n  onIndexChange={setVersion}\n  labels={branchLabels}\n/>"
+        "line": 218,
+        "code": "<MessageBranches\n  index={version}\n  count={versions.length}\n  onIndexChange={setVersion}\n  labels={branchLabels}\n/>"
       }
     ]
   },

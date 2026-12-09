@@ -11,14 +11,14 @@ A region that scrolls under thin bars of the theme, which show while the pointer
 ```tsx
 <ScrollArea className="h-32 rounded-lg border" viewportClassName="p-3">
   <ul className="grid gap-2 text-sm">
-    {CHANGES.map((change) => (
+    {texts.changes.map((change) => (
       <li key={change}>{change}</li>
     ))}
   </ul>
 </ScrollArea>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L351), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L334), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ScrollArea
 

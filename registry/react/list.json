@@ -126,8 +126,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 516,
-        "code": "<div className=\"grid gap-4 sm:grid-cols-2\">\n  <div className=\"grid content-start gap-2\">\n    <Caption>\n      One at a time: arrows, Home, End or first letters; Enter or a double click opens.\n      {opened === undefined ? \"\" : ` Opened: ${name(opened)}.`}\n    </Caption>\n    <List\n      items={DOCUMENTS}\n      value={picked}\n      onValueChange={setPicked}\n      onOpen={setOpened}\n      label=\"Documents\"\n      labels={t.ui.list}\n      className=\"max-h-56\"\n    />\n  </div>\n  <div className=\"grid content-start gap-2\">\n    <Caption>Several at a time: Space or a click toggles, Shift adds a range, Ctrl+A takes all.</Caption>\n    <List\n      items={TOPICS}\n      value={topics}\n      onValueChange={setTopics}\n      multiple\n      label=\"Notify me about\"\n      labels={t.ui.list}\n    />\n    <Caption>{topics.length} selected</Caption>\n  </div>\n</div>\n<List items={[]} value={[]} onValueChange={() => {}} label=\"Archived documents\" labels={t.ui.list} />"
+        "line": 532,
+        "code": "<div className=\"grid gap-4 sm:grid-cols-2\">\n  <div className=\"grid content-start gap-2\">\n    <Caption>{texts.oneHint(opened === undefined ? undefined : name(opened))}</Caption>\n    <List\n      items={documents}\n      value={picked}\n      onValueChange={setPicked}\n      onOpen={setOpened}\n      label={texts.documents}\n      labels={t.ui.list}\n      className=\"max-h-56\"\n    />\n  </div>\n  <div className=\"grid content-start gap-2\">\n    <Caption>{texts.severalHint}</Caption>\n    <List\n      items={topicsOf(texts.topicItems)}\n      value={topics}\n      onValueChange={setTopics}\n      multiple\n      label={texts.notifyAbout}\n      labels={t.ui.list}\n    />\n    <Caption>{texts.selected(topics.length)}</Caption>\n  </div>\n</div>\n<List items={[]} value={[]} onValueChange={() => {}} label={texts.archived} labels={t.ui.list} />"
       }
     ]
   },

@@ -71,8 +71,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 254,
-        "code": "<ModelPicker :model-value=\"settings.modelId\" :models=\"MODELS\" @update:model-value=\"pickModel\" />"
+        "line": 265,
+        "code": "<ModelPicker :model-value=\"settings.modelId\" :models=\"models\" @update:model-value=\"pickModel\" />"
       }
     ]
   },

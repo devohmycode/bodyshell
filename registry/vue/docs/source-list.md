@@ -9,10 +9,10 @@ The sources an answer leans on, folded under one line that gives their count: ea
 ## Example
 
 ```vue
-<SourceList :sources="SOURCES" />
+<SourceList :sources="sources" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L236), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L253), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SourceList
 

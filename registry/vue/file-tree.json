@@ -105,7 +105,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 353,
+        "line": 380,
         "code": "<FileTree v-model:selected=\"selected\" class=\"demo-narrow\" :nodes=\"TREE\" />"
       }
     ]

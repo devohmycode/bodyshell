@@ -12,13 +12,13 @@ A reply that was asked again has several versions: two arrows step through them,
 ```tsx
 <MessageBranches
   index={version}
-  count={VERSIONS.length}
+  count={versions.length}
   onIndexChange={setVersion}
   labels={branchLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L204), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L218), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageBranches
 

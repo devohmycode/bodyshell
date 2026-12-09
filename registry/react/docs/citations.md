@@ -12,18 +12,18 @@ An answer tied to its sources: small numbered marks in the text, and under it a 
 ```tsx
 <Citations>
   <p className="text-sm leading-6">
-    Body text needs a contrast of at least 4.5 to 1
-    <CitationMarker sourceId="wcag" index={1} label={`Source 1: ${SOURCES[0]?.title ?? ""}`} />.
-    Colours in OKLCH keep the same perceived lightness from one hue to the next
-    <CitationMarker sourceId="oklch" index={2} label={`Source 2: ${SOURCES[1]?.title ?? ""}`} />,
-    and animations fade out when the system asks
-    <CitationMarker sourceId="motion" index={3} label={`Source 3: ${SOURCES[2]?.title ?? ""}`} />.
+    {texts.evidence.contrast}
+    <CitationMarker sourceId="wcag" index={1} label={texts.evidence.source(1, sources[0]?.title ?? "")} />.{" "}
+    {texts.evidence.oklch}
+    <CitationMarker sourceId="oklch" index={2} label={texts.evidence.source(2, sources[1]?.title ?? "")} />,{" "}
+    {texts.evidence.motion}
+    <CitationMarker sourceId="motion" index={3} label={texts.evidence.source(3, sources[2]?.title ?? "")} />.
   </p>
-  <CitationSources title="Sources" sources={SOURCES} />
+  <CitationSources title={texts.evidence.sourcesTitle} sources={sources} />
 </Citations>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L624), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L633), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Citations
 

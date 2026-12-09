@@ -11,26 +11,26 @@ A panel that slides over the page from the right, the left, the top or the botto
 ```vue
 <AppSheet
   v-model:open="sheetOpen"
-  title="Notifications"
-  description="A panel that slides in from an edge of the window."
+  :title="t('gallery.overlays.sheet.title')"
+  :description="t('gallery.overlays.sheet.description')"
 >
   <div class="gallery-stack">
     <div class="setting-row">
-      <span class="setting-row__label">Desktop alerts</span>
-      <SwitchControl v-model="alerts" label="Desktop alerts" />
+      <span class="setting-row__label">{{ t('gallery.overlays.sheet.alerts') }}</span>
+      <SwitchControl v-model="alerts" :label="t('gallery.overlays.sheet.alerts')" />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">Sounds</span>
-      <SwitchControl v-model="sounds" label="Sounds" />
+      <span class="setting-row__label">{{ t('gallery.overlays.sheet.sounds') }}</span>
+      <SwitchControl v-model="sounds" :label="t('gallery.overlays.sheet.sounds')" />
     </div>
   </div>
   <template #footer>
-    <AppButton variant="primary" @click="sheetOpen = false">Done</AppButton>
+    <AppButton variant="primary" @click="sheetOpen = false">{{ t('gallery.overlays.sheet.done') }}</AppButton>
   </template>
 </AppSheet>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L287), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L316), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSheet
 

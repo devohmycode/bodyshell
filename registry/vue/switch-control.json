@@ -46,8 +46,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 155,
-        "code": "<!-- In a label, a click on its text toggles the switch too. -->\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">Notifications</span>\n  <SwitchControl v-model=\"notifications\" label=\"Notifications\" />\n</label>\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">Sync over mobile data</span>\n  <SwitchControl v-model=\"mobileSync\" label=\"Sync over mobile data\" disabled />\n</label>"
+        "line": 180,
+        "code": "<!-- In a label, a click on its text toggles the switch too. -->\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.notifications') }}</span>\n  <SwitchControl v-model=\"notifications\" :label=\"t('gallery.controls.choices.notifications')\" />\n</label>\n<label class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.mobileSync') }}</span>\n  <SwitchControl v-model=\"mobileSync\" :label=\"t('gallery.controls.choices.mobileSync')\" disabled />\n</label>"
       }
     ]
   },

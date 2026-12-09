@@ -226,8 +226,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 264,
-        "code": "<PromptInput\n  placeholder=\"Ask a question…\"\n  models={MODELS}\n  actions={ACTIONS}\n  loading={busy}\n  onSubmit={ask}\n  onStop={() =>\n    setTurns((all) =>\n      all.map((turn) => (turn.id === liveId ? { ...turn, stage: \"complete\" } : turn)),\n    )\n  }\n  toolbar={<ContextMeter segments={CONTEXT} limit={200_000} labels={contextLabels} />}\n  labels={promptLabels}\n/>"
+        "line": 263,
+        "code": "<PromptInput\n  placeholder={texts.conversation.placeholder}\n  models={models}\n  actions={actions}\n  loading={busy}\n  onSubmit={ask}\n  onStop={() =>\n    setTurns((all) =>\n      all.map((turn) => (turn.id === liveId ? { ...turn, stage: \"complete\" } : turn)),\n    )\n  }\n  toolbar={<ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />}\n  labels={promptLabels}\n/>"
       }
     ]
   },

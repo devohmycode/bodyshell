@@ -9,19 +9,19 @@ A number field with its label: minus and plus buttons around the figure, bounds 
 ## Example
 
 ```vue
-<NumberField v-model="copies" label="Copies" :min="1" :max="99" />
+<NumberField v-model="copies" :label="t('gallery.fields.numbers.copies')" :min="1" :max="99" />
 <NumberField
   v-model="zoom"
-  label="Zoom"
+  :label="t('gallery.fields.numbers.zoom')"
   :min="0.25"
   :max="4"
   :step="0.25"
   :format-options="{ style: 'percent' }"
-  hint="The up and down arrows change the value."
+  :hint="t('gallery.fields.numbers.zoomHint')"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L130), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L129), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

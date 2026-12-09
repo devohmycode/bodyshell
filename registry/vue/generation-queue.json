@@ -69,8 +69,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 282,
-        "code": "<div class=\"gallery-row\">\n  <AppButton @click=\"queue.submit(IMAGE, 'offline')\">Image</AppButton>\n  <AppButton @click=\"queue.submit(VIDEO, 'offline')\">Video</AppButton>\n  <AppButton @click=\"queue.submit(SPEECH, 'offline')\">Speech</AppButton>\n  <AppButton @click=\"queue.submit(failing, 'offline')\">One that fails</AppButton>\n  <AppButton @click=\"queue.submit(blockedImage, 'offline')\">One that is blocked</AppButton>\n  <AppButton @click=\"queue.create(IMAGE, 'offline')\">A draft</AppButton>\n</div>\n<GenerationQueue :queue=\"queue\" />"
+        "line": 293,
+        "code": "<div class=\"gallery-row\">\n  <AppButton @click=\"queue.submit(image(), 'offline')\">{{ t('gallery.generate.buttons.image') }}</AppButton>\n  <AppButton @click=\"queue.submit(video(), 'offline')\">{{ t('gallery.generate.buttons.video') }}</AppButton>\n  <AppButton @click=\"queue.submit(speech(), 'offline')\">{{ t('gallery.generate.buttons.speech') }}</AppButton>\n  <AppButton @click=\"queue.submit(failing(), 'offline')\">{{ t('gallery.generate.buttons.fails') }}</AppButton>\n  <AppButton @click=\"queue.submit(blockedImage(), 'offline')\">{{ t('gallery.generate.buttons.blocked') }}</AppButton>\n  <AppButton @click=\"queue.create(image(), 'offline')\">{{ t('gallery.generate.buttons.draft') }}</AppButton>\n</div>\n<GenerationQueue :queue=\"queue\" />"
       }
     ]
   },

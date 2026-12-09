@@ -85,8 +85,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 312,
-        "code": "<Progress value={share}>\n  <div className=\"flex items-baseline justify-between\">\n    <ProgressLabel>Download</ProgressLabel>\n    <ProgressValue />\n  </div>\n</Progress>\n<Progress value={null} aria-label=\"Preparing\" />"
+        "line": 298,
+        "code": "<Progress value={share}>\n  <div className=\"flex items-baseline justify-between\">\n    <ProgressLabel>{texts.download}</ProgressLabel>\n    <ProgressValue />\n  </div>\n</Progress>\n<Progress value={null} aria-label={texts.preparing} />"
       }
     ]
   },

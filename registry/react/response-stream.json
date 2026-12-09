@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 156,
-        "code": "<ResponseStream\n  text={ANSWER.slice(0, turn.shown)}\n  status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"}\n/>"
+        "line": 146,
+        "code": "<ResponseStream\n  text={answer}\n  status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"}\n/>"
       }
     ]
   },

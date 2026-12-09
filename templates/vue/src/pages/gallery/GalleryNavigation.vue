@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Activity, Settings, Users } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppAccordion from '@/components/ui/AppAccordion.vue'
 import AppBreadcrumb from '@/components/ui/AppBreadcrumb.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -11,6 +12,7 @@ import AppTabs from '@/components/ui/AppTabs.vue'
 import { useToasts } from '@/composables/useToasts'
 import GallerySection from './GallerySection.vue'
 
+const { t } = useI18n()
 const { notify } = useToasts()
 
 const tab = ref('activity')
@@ -20,116 +22,145 @@ const openEntry = ref<string | string[] | undefined>('install')
 const detailsOpen = ref(false)
 const step = ref(2)
 
-const tabs = [
-  { value: 'activity', label: 'Activity', icon: Activity },
-  { value: 'members', label: 'Members', icon: Users },
-  { value: 'settings', label: 'Settings', icon: Settings },
-  { value: 'billing', label: 'Billing', disabled: true },
-]
-const views = [
-  { value: 'day', label: 'Day' },
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-]
-const crumbs = [
-  { label: 'Home', to: { name: 'home' } },
-  { label: 'Documents' },
-  { label: 'Projects' },
-  { label: 'Bodyshell' },
-  { label: 'Mockups' },
-]
-const questions = [
-  { value: 'install', title: 'How do I install the template?' },
-  { value: 'theme', title: 'How do I change the accent colour?' },
-  { value: 'desktop', title: 'Is Tauri needed to use it?' },
-]
-const steps = [
-  { title: 'Account', description: 'Name and address' },
-  { title: 'Workspace', description: 'Name and plan' },
-  { title: 'Invitations', description: 'Add the team' },
-]
+const tabs = computed(() => [
+  { value: 'activity', label: t('gallery.navigation.tabs.items.activity'), icon: Activity },
+  { value: 'members', label: t('gallery.navigation.tabs.items.members'), icon: Users },
+  { value: 'settings', label: t('gallery.navigation.tabs.items.settings'), icon: Settings },
+  { value: 'billing', label: t('gallery.navigation.tabs.items.billing'), disabled: true },
+])
+const views = computed(() => [
+  { value: 'day', label: t('gallery.navigation.tabs.views.day') },
+  { value: 'week', label: t('gallery.navigation.tabs.views.week') },
+  { value: 'month', label: t('gallery.navigation.tabs.views.month') },
+])
+const crumbs = computed(() => [
+  { label: t('gallery.navigation.breadcrumb.crumbs.home'), to: { name: 'home' } },
+  { label: t('gallery.navigation.breadcrumb.crumbs.documents') },
+  { label: t('gallery.navigation.breadcrumb.crumbs.projects') },
+  { label: t('gallery.navigation.breadcrumb.crumbs.project') },
+  { label: t('gallery.navigation.breadcrumb.crumbs.mockups') },
+])
+const questions = computed(() => [
+  { value: 'install', title: t('gallery.navigation.accordion.questions.install') },
+  { value: 'theme', title: t('gallery.navigation.accordion.questions.theme') },
+  { value: 'desktop', title: t('gallery.navigation.accordion.questions.desktop') },
+])
+const STEPS = ['account', 'workspace', 'invitations'] as const
+const steps = computed(() => STEPS.map(id => ({
+  title: t(`gallery.navigation.steps.items.${id}.title`),
+  description: t(`gallery.navigation.steps.items.${id}.description`),
+})))
+
+function chosen(index: number) {
+  notify(t('gallery.navigation.breadcrumb.chosen', { level: crumbs.value[index]?.label ?? '' }))
+}
 </script>
 
 <template>
   <div class="stack">
-    <GallerySection title="Tabs" files="AppTabs">
+    <GallerySection :title="t('gallery.navigation.sections.tabs')" files="AppTabs">
       <!-- @bodyshell-example tabs -->
-      <AppTabs v-model="tab" :tabs="tabs" label="Project sections">
+      <AppTabs v-model="tab" :tabs="tabs" :label="t('gallery.navigation.tabs.label')">
         <template #activity>
-          <p class="gallery-note">Three changes this week. The arrow keys move from tab to tab.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.activity') }}</p>
         </template>
         <template #members>
-          <p class="gallery-note">Five members, two of them guests.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.members') }}</p>
         </template>
         <template #settings>
-          <p class="gallery-note">The project settings.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.settings') }}</p>
         </template>
       </AppTabs>
       <!-- @bodyshell-example-end -->
-      <AppTabs v-model="view" :tabs="views" label="Period" variant="pill">
+      <AppTabs v-model="view" :tabs="views" :label="t('gallery.navigation.tabs.period')" variant="pill">
         <template #day>
-          <p class="gallery-note">The “pill” variant: the day view.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.viewPanels.day') }}</p>
         </template>
         <template #week>
-          <p class="gallery-note">The “pill” variant: the week view.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.viewPanels.week') }}</p>
         </template>
         <template #month>
-          <p class="gallery-note">The “pill” variant: the month view.</p>
+          <p class="gallery-note">{{ t('gallery.navigation.tabs.viewPanels.month') }}</p>
         </template>
       </AppTabs>
     </GallerySection>
 
-    <GallerySection title="Breadcrumb" files="AppBreadcrumb">
+    <GallerySection :title="t('gallery.navigation.sections.breadcrumb')" files="AppBreadcrumb">
       <!-- @bodyshell-example breadcrumb -->
-      <AppBreadcrumb :items="crumbs" @select="notify(`Level chosen: ${crumbs[$event]?.label}`)" />
+      <AppBreadcrumb :items="crumbs" @select="chosen" />
       <AppBreadcrumb
         :items="crumbs"
         :max="3"
-        label="Collapsed breadcrumb"
-        @select="notify(`Level chosen: ${crumbs[$event]?.label}`)"
+        :label="t('gallery.navigation.breadcrumb.collapsed')"
+        @select="chosen"
       />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Pagination" files="AppPagination">
+    <GallerySection :title="t('gallery.navigation.sections.pagination')" files="AppPagination">
       <!-- @bodyshell-example pagination -->
       <AppPagination v-model:page="page" :total="240" :page-size="10" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Page {{ page }} of 24: entries {{ (page - 1) * 10 + 1 }} to {{ page * 10 }}.</p>
+      <p class="gallery-note">
+        {{ t('gallery.navigation.pagination.summary', { page, pages: 24, first: (page - 1) * 10 + 1, last: page * 10 }) }}
+      </p>
     </GallerySection>
 
-    <GallerySection title="Accordion and collapsible" files="AppAccordion · AppCollapsible">
+    <GallerySection :title="t('gallery.navigation.sections.accordion')" files="AppAccordion · AppCollapsible">
       <!-- @bodyshell-example accordion -->
       <AppAccordion v-model="openEntry" :items="questions">
         <template #install>
-          <code>npm install</code>, then <code>npm run dev</code>.
+          <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.install" tag="span">
+            <template #install>
+              <code>npm install</code>
+            </template>
+            <template #dev>
+              <code>npm run dev</code>
+            </template>
+          </i18n-t>
         </template>
         <template #theme>
-          By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under
-          <code>:root</code> and under <code>:root.dark</code>.
+          <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.theme" tag="span">
+            <template #token>
+              <code>--accent</code>
+            </template>
+            <template #file>
+              <code>src/styles/theme.css</code>
+            </template>
+            <template #light>
+              <code>:root</code>
+            </template>
+            <template #dark>
+              <code>:root.dark</code>
+            </template>
+          </i18n-t>
         </template>
         <template #desktop>
-          No: without the <code>src-tauri</code> folder, the template stays a web app.
+          <i18n-t scope="global" keypath="gallery.navigation.accordion.answers.desktop" tag="span">
+            <template #folder>
+              <code>src-tauri</code>
+            </template>
+          </i18n-t>
         </template>
       </AppAccordion>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example collapsible -->
-      <AppCollapsible v-model:open="detailsOpen" title="Technical details">
-        Vue 3.5, Vite, Pinia and Reka UI, with no Tailwind and no preprocessor.
+      <AppCollapsible v-model:open="detailsOpen" :title="t('gallery.navigation.accordion.collapsible')">
+        {{ t('gallery.navigation.accordion.details') }}
       </AppCollapsible>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Steps" files="AppStepper">
+    <GallerySection :title="t('gallery.navigation.sections.steps')" files="AppStepper">
       <!-- @bodyshell-example stepper -->
-      <AppStepper v-model="step" :steps="steps" label="Creating the workspace" />
+      <AppStepper v-model="step" :steps="steps" :label="t('gallery.navigation.steps.label')" />
       <!-- @bodyshell-example-end -->
       <div class="gallery-row">
-        <AppButton size="sm" :disabled="step <= 1" @click="step--">Previous</AppButton>
+        <AppButton size="sm" :disabled="step <= 1" @click="step--">{{ t('gallery.navigation.steps.previous') }}</AppButton>
         <AppButton size="sm" variant="primary" :disabled="step >= steps.length" @click="step++">
-          Next
+          {{ t('gallery.navigation.steps.next') }}
         </AppButton>
-        <p class="gallery-note">Step {{ step }} of {{ steps.length }}.</p>
+        <p class="gallery-note">{{ t('gallery.navigation.steps.current', { step, total: steps.length }) }}</p>
       </div>
     </GallerySection>
   </div>

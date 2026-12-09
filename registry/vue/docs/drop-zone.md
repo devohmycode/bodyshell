@@ -10,10 +10,10 @@ An area to drop files on, which also opens the file picker with a click, Enter o
 
 ```vue
 <!-- Every file goes to the queue of uploads, which applies the rules and sends with the application's function. -->
-<DropZone :accept="uploadAccept" hint="Pictures or PDF, up to 2 MB each" @files="uploads.add" />
+<DropZone :accept="uploadAccept" :hint="t('gallery.fields.uploads.hint')" @files="uploads.add" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L171), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L179), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropZone
 

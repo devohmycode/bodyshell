@@ -79,8 +79,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 186,
-        "code": "<AppPopover align=\"start\" width=\"260px\">\n  <AppButton>Dimensions…</AppButton>\n  <template #content=\"{ close }\">\n    <div class=\"gallery-stack\">\n      <TextField v-model=\"width\" label=\"Width\" />\n      <TextField v-model=\"height\" label=\"Height\" />\n      <AppButton variant=\"primary\" size=\"sm\" @click=\"close\">Apply</AppButton>\n    </div>\n  </template>\n</AppPopover>"
+        "line": 217,
+        "code": "<AppPopover align=\"start\" width=\"260px\">\n  <AppButton>{{ t('gallery.overlays.popovers.dimensions') }}</AppButton>\n  <template #content=\"{ close }\">\n    <div class=\"gallery-stack\">\n      <TextField v-model=\"width\" :label=\"t('gallery.overlays.popovers.width')\" />\n      <TextField v-model=\"height\" :label=\"t('gallery.overlays.popovers.height')\" />\n      <AppButton variant=\"primary\" size=\"sm\" @click=\"close\">{{ t('gallery.overlays.popovers.apply') }}</AppButton>\n    </div>\n  </template>\n</AppPopover>"
       }
     ]
   },

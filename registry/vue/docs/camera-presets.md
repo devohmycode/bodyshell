@@ -13,7 +13,7 @@ Camera moves for a generation, in tiles that play the move under the pointer or 
 <CameraPresets v-model="settings.camera" :disabled="!takes(model, 'camera')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L268), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L279), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CameraPresets
 

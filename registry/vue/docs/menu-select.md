@@ -10,12 +10,12 @@ A button that shows the current choice and opens a short list to pick another, i
 
 ```vue
 <div class="setting-row">
-  <span class="setting-row__label">Dropdown list</span>
-  <MenuSelect v-model="density" :options="densityOptions" label="Density" />
+  <span class="setting-row__label">{{ t('gallery.controls.choices.dropdown') }}</span>
+  <MenuSelect v-model="density" :options="densityOptions" :label="t('gallery.controls.choices.density')" />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L137), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L160), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MenuSelect
 

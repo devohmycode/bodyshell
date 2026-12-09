@@ -11,17 +11,17 @@ The generation models of a catalogue, with what each one makes and its price: th
 
 ```tsx
 <ModelPicker
-  models={MODELS}
+  models={models}
   value={settings.modelId}
   onValueChange={(id) => {
-    const chosen = MODELS.find((candidate) => candidate.id === id);
+    const chosen = models.find((candidate) => candidate.id === id);
     if (chosen !== undefined) setSettings((current) => fitSettings(current, chosen).settings);
   }}
   labels={t.ui.modelPicker}
 />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L251), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L260), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ModelPicker
 
