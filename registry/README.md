@@ -172,7 +172,9 @@ The fields shadcn has keep its names and meaning:
 
 - `name`, `title` and `description`;
 - `type`: `registry:ui` for a component, `registry:style` for the base item;
-- `files`, each with its `path` in the template, its `content` and its `target` in the project;
+- `files`, each with its `path` in the template, its `content` and its `target` in the project (`{slug}` in a target
+  stands for the package's name in `Cargo.toml`, as a file named after it needs: Slint reads
+  `locales/fr/LC_MESSAGES/<package>.po`);
 - `registryDependencies`, the items to install first, by name;
 - `docs`, what to do once it is installed.
 
@@ -183,7 +185,8 @@ Four fields are Bodyshell's own:
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), by ecosystem, as the template's
   manifest declares them.
 - **`messages`**: the item's texts in other languages, keyed by their English text, as gpui-ce's `locales/fr.toml`
-  holds them. They are merged into the project's file, and a text already there is not written twice.
+  holds them. They are merged into the project's file in its own format (TOML pairs, or a gettext catalogue for a
+  `.po` file), and a text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line already in the file is not inserted again.
