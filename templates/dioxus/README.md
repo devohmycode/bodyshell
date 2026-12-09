@@ -191,6 +191,10 @@ To add a text: write it in English through `tr`, then add its line to `locales/f
 step: one lists the texts of the code that have no French, the other the lines of the catalogue the code no longer
 uses. To add a language, see the head of `src/i18n.rs`.
 
+As the catalogue is keyed by the English text, one English text has one French text wherever it shows. When the
+same English word needs two French words (the verb "Archive", "Archiver", and the folder, "Archives"), write two
+English texts ("Archive" and "Archives").
+
 ## Components
 
 Each component of `src/components/` is written in `rsx!` and takes its value and a callback; the state stays with the

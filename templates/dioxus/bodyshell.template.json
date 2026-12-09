@@ -56,7 +56,8 @@
   },
   "components": {
     "examples": [
-      "src/pages/gallery.rs"
+      "src/pages/gallery.rs",
+      "src/pages/glass.rs"
     ],
     "items": {
       "button": {
@@ -178,6 +179,143 @@
         "title": "Collapsible",
         "description": "A header button that shows or hides the region under it: a click, Enter or Space opens or closes it, and aria-expanded tells whether it is open.",
         "files": ["src/components/collapsible.rs", "src/components/icons.rs", "src/styles/components.css"]
+      },
+      "glass-stage": {
+        "title": "Glass stage",
+        "description": "A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2, which the glass bends, magnifies and frosts; GlassConfig gives the stages inside it their lens, pull and label tempo; without WebGL2 every component falls back on CSS.",
+        "files": ["src/components/glass/stage.rs", "src/components/glass/mod.rs", "src/components/glass/js/lens.js", "src/components/glass/js/motion.js", "src/components/glass/js/press.js", "src/components/glass/js/snapshot.js", "src/components/glass/js/popup.js", "src/components/glass/js/sweep.js", "src/components/glass/js/stage.js", "src/components/glass/js/api.js", "src/styles/glass.css"]
+      },
+      "glass-swap": {
+        "title": "Glass swap",
+        "description": "A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur.",
+        "files": ["src/components/glass/swap.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-button": {
+        "title": "Glass button",
+        "description": "A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body.",
+        "files": ["src/components/glass/button.rs", "src/components/glass/js/button.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-action-button": {
+        "title": "Glass action button",
+        "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
+        "files": ["src/components/glass/action_button.rs", "src/components/glass/js/action.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-swap"]
+      },
+      "glass-button-group": {
+        "title": "Glass button group",
+        "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused; the arrows move between the items.",
+        "files": ["src/components/glass/button_group.rs", "src/components/glass/js/group.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-slide-to-confirm": {
+        "title": "Glass slide to confirm",
+        "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
+        "files": ["src/components/glass/slide_to_confirm.rs", "src/components/glass/js/slide.js", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-swap"]
+      },
+      "glass-tabs": {
+        "title": "Glass tabs",
+        "description": "A segmented control whose selection travels as a glass lens: a flat highlight under the chosen option at rest, it clears while it travels or is held and frosts back over where it lands.",
+        "files": ["src/components/glass/tabs.rs", "src/components/glass/js/tabs.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-switch": {
+        "title": "Glass switch",
+        "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it.",
+        "files": ["src/components/glass/switch.rs", "src/components/glass/js/switch.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-checkbox": {
+        "title": "Glass checkbox",
+        "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round.",
+        "files": ["src/components/glass/checkbox.rs", "src/components/glass/js/checkbox.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-slider": {
+        "title": "Glass slider",
+        "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
+        "files": ["src/components/glass/slider.rs", "src/components/glass/js/slider.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-card": {
+        "title": "Glass card",
+        "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
+        "files": ["src/components/glass/card.rs", "src/components/glass/js/card.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-badge": {
+        "title": "Glass badge",
+        "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+        "files": ["src/components/glass/badge.rs", "src/components/glass/js/badge.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-input": {
+        "title": "Glass input",
+        "description": "A text field of liquid glass: as you type, its clear button pinches off its end as a droplet; clear it and the droplet melts back; what is wrong shows under it.",
+        "files": ["src/components/glass/input.rs", "src/components/glass/js/input.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-dialog": {
+        "title": "Glass dialog",
+        "description": "A dialog of liquid glass: a glass button opens a pane of frosted glass over the stage; it closes with Escape or a press outside.",
+        "files": ["src/components/glass/dialog.rs", "src/components/glass/js/dialog.js", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-swap"]
+      },
+      "glass-select": {
+        "title": "Glass select",
+        "description": "A select of liquid glass: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
+        "files": ["src/components/glass/select.rs", "src/components/glass/js/select.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-dropdown-menu": {
+        "title": "Glass dropdown menu",
+        "description": "A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled.",
+        "files": ["src/components/glass/dropdown_menu.rs", "src/components/glass/js/morph.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-swap"]
+      },
+      "glass-popover": {
+        "title": "Glass popover",
+        "description": "A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back.",
+        "files": ["src/components/glass/popover.rs", "src/components/glass/js/morph.js", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-swap"]
+      },
+      "glass-menu": {
+        "title": "Glass menu",
+        "description": "A menu of liquid glass: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes; an item can open a submenu.",
+        "files": ["src/components/glass/menu.rs", "src/components/glass/js/menu.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage", "glass-dropdown-menu"]
+      },
+      "glass-search": {
+        "title": "Glass search",
+        "description": "A search field of liquid glass that finds in the layers it is given: its layers bud off as droplets and the results open under it.",
+        "files": ["src/components/glass/search.rs", "src/components/glass/js/search.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-accordion": {
+        "title": "Glass accordion",
+        "description": "An accordion of liquid glass: glass pills that each grow into a card, width and height together, while the others make room.",
+        "files": ["src/components/glass/accordion.rs", "src/components/glass/js/accordion.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-accordion-tiles": {
+        "title": "Glass accordion tiles",
+        "description": "An accordion of liquid glass tiles: a block of tiles that part to open one.",
+        "files": ["src/components/glass/tiles.rs", "src/components/glass/js/tiles.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-toast": {
+        "title": "Glass toast",
+        "description": "Toasts of liquid glass: news that arrives on the stage (use_glass_toasts), stacked, opened into a list and cleared.",
+        "files": ["src/components/glass/toast.rs", "src/components/glass/js/toast.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
+      },
+      "glass-sweep": {
+        "title": "Glass sweep",
+        "description": "A glass button that turns its stage behind a wave of colour (use_glass_sweep).",
+        "files": ["src/components/glass/sweep.rs", "src/components/glass/js/sweeper.js", "src/styles/glass.css"],
+        "requires": ["glass-stage"]
       }
     }
   },

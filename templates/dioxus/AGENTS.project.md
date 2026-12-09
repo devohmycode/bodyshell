@@ -47,7 +47,8 @@ passes; `--json` gives its result to a program.
 ## Rules
 
 1. Every text the interface shows goes through `tr("…")` (or `tr_with` for values) and has its French in
-   `locales/fr.toml`; never a text shown without `tr`. `cargo test` fails when one is missing or left over.
+   `locales/fr.toml`; never a text shown without `tr`. `cargo test` fails when one is missing or left over. One
+   English text has one French text everywhere: when a word needs two, write two English texts.
 2. Colours come from the tokens (`hsl(var(--fg))`, `hsl(var(--panel) / 72%)`…), never a written colour. A new text
    on a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
 3. A control is a native element or carries its ARIA role and its keys: it must work with the keyboard as with the

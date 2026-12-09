@@ -1,6 +1,9 @@
 //! The Glass page (gallery and glass modules): the liquid glass components, each on its own stage over a backdrop of
 //! shapes, after the settings every stage of the page follows (the lens, what a held glass does, the tempo of label
 //! changes). Handy while building; it goes with the gallery.
+//!
+//! Each example sits between two marker comments that name the components it shows: create-bodyshell reads them as
+//! those components' examples.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -290,6 +293,7 @@ fn PairMover(moving: bool, home: u32, children: Element) -> Element {
 }
 
 /// The two glass buttons: the wide one's label and the round one's icon change when pressed, then come back.
+// @bodyshell-example glass-stage glass-button glass-swap
 #[component]
 fn ButtonDemo(moving: bool, home: u32) -> Element {
     let mut count = use_signal(|| 0u32);
@@ -341,7 +345,9 @@ fn ButtonDemo(moving: bool, home: u32) -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-action-button
 #[component]
 fn ActionDemo() -> Element {
     rsx! {
@@ -357,7 +363,9 @@ fn ActionDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-button-group
 #[component]
 fn GroupDemo() -> Element {
     rsx! {
@@ -393,7 +401,9 @@ fn GroupDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-slide-to-confirm
 #[component]
 fn SlideDemo() -> Element {
     rsx! {
@@ -408,6 +418,7 @@ fn SlideDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The ranges of the tabs, each with its figure and the line under it.
 const RANGES: [(&str, &str, &str, &str); 4] = [
@@ -418,6 +429,7 @@ const RANGES: [(&str, &str, &str, &str); 4] = [
 ];
 
 /// The figure over the tabs changes letter by letter with the range chosen.
+// @bodyshell-example glass-tabs
 #[component]
 fn TabsDemo() -> Element {
     let mut range = use_signal(|| "week".to_string());
@@ -445,7 +457,9 @@ fn TabsDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-switch
 #[component]
 fn SwitchDemo() -> Element {
     let mut notifications = use_signal(|| true);
@@ -482,7 +496,9 @@ fn SwitchDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-checkbox
 #[component]
 fn CheckboxDemo() -> Element {
     let mut remember = use_signal(|| true);
@@ -513,7 +529,9 @@ fn CheckboxDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-slider
 #[component]
 fn SliderDemo() -> Element {
     let mut brightness = use_signal(|| 40.0);
@@ -536,6 +554,7 @@ fn SliderDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The days of the week, Monday first.
 const WEEKDAYS: [&str; 7] = [
@@ -568,6 +587,7 @@ fn today() -> (usize, u32) {
 }
 
 /// The two cards: the weather and today's agenda (the second shows on a wide stage only).
+// @bodyshell-example glass-card
 #[component]
 fn CardDemo() -> Element {
     let (weekday, day) = today();
@@ -614,7 +634,9 @@ fn CardDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
+// @bodyshell-example glass-badge
 #[component]
 fn BadgeDemo() -> Element {
     rsx! {
@@ -653,8 +675,10 @@ fn BadgeDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// A field and its button: subscribe with a wrong address and the field shakes.
+// @bodyshell-example glass-input
 #[component]
 fn InputDemo() -> Element {
     let mut email = use_signal(String::new);
@@ -700,8 +724,10 @@ fn InputDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// A board's name, renamed in a dialog.
+// @bodyshell-example glass-dialog
 #[component]
 fn DialogDemo() -> Element {
     let mut open = use_signal(|| false);
@@ -762,8 +788,10 @@ fn DialogDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// A delivery speed, one of them closed today.
+// @bodyshell-example glass-select
 #[component]
 fn SelectDemo() -> Element {
     let mut speed = use_signal(|| None::<String>);
@@ -791,8 +819,10 @@ fn SelectDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// A menu of actions on a board.
+// @bodyshell-example glass-dropdown-menu
 #[component]
 fn DropdownDemo() -> Element {
     rsx! {
@@ -825,12 +855,14 @@ fn DropdownDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The times a reminder can be set for, each with its icon.
 const WHEN: [(IconName, &str); 3] =
     [(IconName::Clock, tr_key("In an hour")), (IconName::Moon, tr_key("Tonight at 8")), (IconName::Sunrise, tr_key("Tomorrow morning"))];
 
 /// A reminder: the time picked becomes the button's label.
+// @bodyshell-example glass-popover
 #[component]
 fn PopoverDemo() -> Element {
     let mut when = use_signal(|| None::<usize>);
@@ -868,8 +900,10 @@ fn PopoverDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// A menu of what to do with a track, with a submenu of where to move it.
+// @bodyshell-example glass-menu
 #[component]
 fn MenuDemo() -> Element {
     rsx! {
@@ -904,6 +938,7 @@ fn MenuDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// What the search finds: apps, files and people (with a line under each), actions.
 const APPS: [&str; 6] = [tr_key("Calendar"), tr_key("Maps"), tr_key("Notes"), tr_key("Photos"), tr_key("Weather"), tr_key("Clock")];
@@ -940,6 +975,7 @@ fn search_layers() -> Vec<GlassSearchLayer> {
 }
 
 /// A search over four layers: apps, files, people and actions.
+// @bodyshell-example glass-search
 #[component]
 fn SearchDemo() -> Element {
     let mut opened = use_signal(|| None::<String>);
@@ -967,6 +1003,7 @@ fn SearchDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The accordion's steps: a title and what to do.
 const STEPS: [(&str, &str); 5] = [
@@ -978,6 +1015,7 @@ const STEPS: [(&str, &str); 5] = [
 ];
 
 /// Glass pills that grow into cards, one step at a time.
+// @bodyshell-example glass-accordion
 #[component]
 fn AccordionDemo() -> Element {
     let mut open = use_signal(|| None::<String>);
@@ -1020,6 +1058,7 @@ fn AccordionDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The tiles: a question and its answer.
 const QUESTIONS: [(&str, &str); 4] = [
@@ -1030,6 +1069,7 @@ const QUESTIONS: [(&str, &str); 4] = [
 ];
 
 /// Questions in tiles of glass, the first one open.
+// @bodyshell-example glass-accordion-tiles
 #[component]
 fn TilesDemo() -> Element {
     let mut open = use_signal(|| Some("0".to_string()));
@@ -1060,6 +1100,7 @@ fn TilesDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The news the toast demo sends, in turn: a title, a line under it, an action.
 const NEWS: [(&str, &str, &str); 4] = [
@@ -1070,6 +1111,7 @@ const NEWS: [(&str, &str, &str); 4] = [
 ];
 
 /// Toasts that arrive on the stage when the button is pressed.
+// @bodyshell-example glass-toast
 #[component]
 fn ToastDemo() -> Element {
     let toasts = use_glass_toasts();
@@ -1110,6 +1152,7 @@ fn ToastDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 /// The wave's colours: the theme's success colour, deep to pale.
 const SUCCESS: [&str; 4] = [
@@ -1128,6 +1171,7 @@ enum Payment {
 }
 
 /// A payment: the stage turns to its receipt, and back to the order from the top.
+// @bodyshell-example glass-sweep
 #[component]
 fn SweepDemo() -> Element {
     let sweep = use_glass_sweep();
@@ -1179,6 +1223,7 @@ fn SweepDemo() -> Element {
         }
     }
 }
+// @bodyshell-example-end
 
 #[cfg(test)]
 mod tests {
