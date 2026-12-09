@@ -3,15 +3,15 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, set up as the registry's base item says), to which the base
-#     item, then every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, set up as the registry's base item says), to which
+#     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 #
-#   scripts/test-native-registry.sh gpui-ce [work-folder]
+#   scripts/test-native-registry.sh gpui-ce|pyside [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
-# alone. Both projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
+# alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
 set -euo pipefail
 
 stack=${1:?usage: test-native-registry.sh <stack> [work-folder]}
@@ -55,8 +55,102 @@ case "$stack" in
       } > "$1/src/main.rs"
     }
     ;;
+  pyside)
+    ecosystem=pip
+    # A Python package as `uv init --package` makes it, depending on the toolkit, with pytest for its tests.
+    fresh_project() { # <folder> <toolkit distribution> <toolkit version>
+      uv init --quiet --package --vcs none --name native-app "$1"
+      printf '.venv/\n__pycache__/\n.pytest_cache/\n' > "$1/.gitignore"
+      (cd "$1" && uv add --quiet "$2$3" && uv add --quiet --dev "pytest>=9.2,<10")
+    }
+    # Nothing calls the items: a test loads every QML file they brought, set up as the base's docs say.
+    declare_modules() { # <folder>
+      write_probe "$1" native_app
+    }
+    # The project made by create-bodyshell gets the same test, beside its own.
+    made_tests() { # <folder>
+      write_probe "$1" made
+    }
+    ;;
   *) echo "no native setup for $stack in $(basename "$0"): add its case" >&2; exit 2 ;;
 esac
+
+# A test of a pyside project: the base set up as its docs say (the style, theme and tr given to the engine), every
+# QML file of the items loads without an error or a warning, and the AppStyle module lists each of its controls.
+write_probe() { # <folder> <package>
+  local qml
+  qml=$(node -e '
+    const fs = require("fs"), path = require("path");
+    const dir = process.argv[1], files = new Set();
+    for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "registry.json")) {
+      for (const file of JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")).files ?? []) {
+        const m = /\/qml\/(.+\.qml)$/.exec(file.target);
+        if (m) files.add(JSON.stringify(m[1]));
+      }
+    }
+    console.log([...files].sort().join(", "));
+  ' "$registry")
+  mkdir -p "$1/tests"
+  cat > "$1/tests/test_registry_items.py" <<EOF
+"""The registry's items: every QML file they brought loads, set up as the base item's docs say."""
+
+import os
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QT_QUICK_BACKEND", "software")
+os.environ.setdefault("QML_DISABLE_DISK_CACHE", "1")
+if sys.platform == "win32":
+    os.environ.setdefault("QT_QPA_FONTDIR", str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"))
+
+import pytest
+from PySide6.QtCore import QtMsgType, QUrl, qInstallMessageHandler
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+
+from $2 import i18n, theme, ui
+
+QML = [$qml]
+WARNINGS: list[str] = []
+
+
+def collect(kind: QtMsgType, _context: object, text: str) -> None:
+    print(text, file=sys.stderr)
+    if kind not in (QtMsgType.QtDebugMsg, QtMsgType.QtInfoMsg) and ".qml" in text:
+        WARNINGS.append(text)
+
+
+@pytest.fixture(scope="module")
+def engine() -> Iterator[QQmlApplicationEngine]:
+    previous = qInstallMessageHandler(collect)
+    ui.use_style()
+    QGuiApplication.instance() or QGuiApplication([])
+    engine = QQmlApplicationEngine()
+    ui.expose(engine, theme.Theme(parent=engine), i18n.text_map("fr", engine))
+    yield engine
+    qInstallMessageHandler(previous)
+
+
+@pytest.mark.parametrize("name", QML)
+def test_every_qml_file_of_the_items_loads(engine: QQmlApplicationEngine, name: str) -> None:
+    WARNINGS.clear()
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(ui.QML_DIR / name)))
+    assert component.isReady(), component.errorString()
+    made = component.create(engine.rootContext())
+    assert made is not None, component.errorString()
+    made.deleteLater()
+    assert WARNINGS == []
+
+
+def test_the_style_lists_each_of_its_controls() -> None:
+    folder = ui.QML_DIR / "AppStyle"
+    lines = (folder / "qmldir").read_text(encoding="utf-8").splitlines()
+    listed = {line.split()[2] for line in lines if line.strip() and not line.startswith(("#", "module"))}
+    assert listed == {path.name for path in folder.glob("*.qml")}
+EOF
+}
 
 case "$ecosystem" in
   cargo)
@@ -72,6 +166,22 @@ case "$ecosystem" in
         cargo test 2>&1 | tee -a "$2"
       )
     }
+    # Where the compiler names a file: ` --> src/controls/slider.rs:12:5`.
+    fault='-->\s+([^\s:]+(?::\\[^\s:]+)?):\d+'
+    ;;
+  pip)
+    lock() { (cd "$1" && uv lock --quiet); }
+    # The environment, every module compiled with warnings as errors, then the tests (warnings fail them too).
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        uv sync --quiet 2>&1 | tee "$2"
+        uv run python -W error -m compileall -q src 2>&1 | tee -a "$2"
+        uv run pytest -q -p no:cacheprovider 2>&1 | tee -a "$2"
+      )
+    }
+    # Where Python or Qt names a file: `File "src/app/theme.py", line 3`, `file:///…/Toast.qml:12:5: …`.
+    fault='([^\s"'"'"'<>]+\.(?:py|qml))(?:", line |:)\d+'
     ;;
 esac
 
@@ -79,16 +189,19 @@ esac
 items_at_fault() { # <log>
   node -e '
     const fs = require("fs"), path = require("path");
-    const [log, dir] = process.argv.slice(1);
-    const files = new Set([...fs.readFileSync(log, "utf8").matchAll(/-->\s+([^\s:]+(?::\\[^\s:]+)?):\d+/g)]
+    const [log, dir, fault] = process.argv.slice(1);
+    const files = new Set([...fs.readFileSync(log, "utf8").matchAll(new RegExp(fault, "g"))]
       .map((m) => m[1].replace(/\\/g, "/")));
+    // A target names the project package by a placeholder (`src/{snake}/theme.py`): any folder stands for it.
+    const pattern = (target) => new RegExp("(^|/)" + target.split(/\{[a-z]+\}/)
+      .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^/]+") + "$");
     for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "registry.json")) {
       const item = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
       for (const file of item.files ?? []) {
-        if ([...files].some((p) => p === file.target || p.endsWith("/" + file.target))) console.log(`${item.name} (${file.target})`);
+        if ([...files].some((p) => pattern(file.target).test(p))) console.log(`${item.name} (${file.target})`);
       }
     }
-  ' "$1" "$registry"
+  ' "$1" "$registry" "$fault"
 }
 
 # Builds and tests a project, or fails naming the items whose files the compiler or the tests point at.
@@ -156,6 +269,7 @@ for item in "${items[@]}"; do
   [ "$item" = "${base[0]}" ] || others+=("$item")
 done
 for item in "${others[@]}"; do add "$made" "$what" "$item"; done
+if declare -F made_tests > /dev/null; then made_tests "$made"; fi
 check_project "$made" "$what"
 (cd "$made" && node "$cli" verify) || fail "$what fails verify, every item added"
 add_again "$made" "$what" "${others[@]}"
