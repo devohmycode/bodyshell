@@ -3,6 +3,7 @@
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
+import { componentFlag, keptComponents, loadCatalog } from './components.js';
 import { evaluate } from './expr.js';
 import { matches, matchesAny } from './glob.js';
 import { applicable, MANIFEST_FILE, type Manifest } from './manifest.js';
@@ -38,6 +39,13 @@ export interface GenerateOptions {
   templateDir: string;
   targetDir: string;
   modules: string[];
+  /** Components kept one by one beyond the modules (`add <component>`): their `component:<name>` blocks stay. */
+  components?: string[];
+  /**
+   * The modules whose components are all kept (default: `modules`). A generation that brings the modules of an
+   * added component, only to take that component's files, keeps the other components of those modules out.
+   */
+  componentModules?: string[];
   profile: string;
   names: AppNames;
   origin: { version: string | null; ref: string; commit: string | null; repo: string | null };
@@ -89,6 +97,43 @@ export function copyTemplate(templateDir: string, targetDir: string, manifest: M
       return rel === '' || !excluded.some((g) => matches(g, rel) || matches(g.replace(/^\*\*\//, ''), rel));
     },
   });
+}
+
+const COMPONENT_MARKER = /@bodyshell:if\s[^\n]*\bcomponent:/;
+
+/** Whether a text marks blocks by component (`@bodyshell:if component:<name>`). */
+export function hasComponentMarkers(text: string): boolean {
+  return COMPONENT_MARKER.test(text);
+}
+
+/** The files of a template that a project may hold, relative and sorted: no build output, no repository-only file. */
+export function templateFiles(templateDir: string, manifest: Manifest): string[] {
+  const excluded = [...ALWAYS_EXCLUDED, ...(manifest.exclude ?? []), MANIFEST_FILE];
+  const skip = (rel: string) => excluded.some((g) => matches(g, rel) || matches(g.replace(/^\*\*\//, ''), rel));
+  const out: string[] = [];
+  const visit = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      const rel = toPosix(relative(templateDir, full));
+      if (skip(rel)) continue;
+      if (entry.isDirectory()) visit(full);
+      else out.push(rel);
+    }
+  };
+  visit(templateDir);
+  return out.sort();
+}
+
+/**
+ * What the markers of a generation test: the modules and, when a file marks blocks by component, `component:<name>`
+ * for each component kept.
+ */
+function markerSelection(o: GenerateOptions, texts: Iterable<string>): Set<string> {
+  const selected = new Set(o.modules);
+  if (!o.manifest.components || ![...texts].some((t) => COMPONENT_MARKER.test(t))) return selected;
+  const catalog = loadCatalog(o.manifest, o.templateDir);
+  for (const c of keptComponents(o.manifest, catalog, o.componentModules ?? o.modules, o.components ?? [])) selected.add(componentFlag(c));
+  return selected;
 }
 
 /** Files of the copy that the selection does not keep. */
@@ -251,12 +296,15 @@ export function generate(o: GenerateOptions): GenerateResult {
   for (const f of removed) rmSync(join(o.targetDir, f), { force: true });
   files = files.filter((f) => !removed.includes(f));
 
+  const texts = new Map<string, string>();
   for (const f of files) {
     const full = join(o.targetDir, f);
-    if (!isText(full)) continue;
-    const text = readFileSync(full, 'utf8');
-    const out = applyMarkers(text, selected, f);
-    if (out !== null) writeFileSync(full, out);
+    if (isText(full)) texts.set(f, readFileSync(full, 'utf8'));
+  }
+  const markers = markerSelection(o, texts.values());
+  for (const [f, text] of texts) {
+    const out = applyMarkers(text, markers, f);
+    if (out !== null) writeFileSync(join(o.targetDir, f), out);
   }
 
   pruneNpm(o.targetDir, o.manifest, selected);

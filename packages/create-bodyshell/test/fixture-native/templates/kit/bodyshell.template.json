@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "stack": "kit",
+  "title": "Kit",
+  "description": "A tiny native template for the CLI's tests",
+  "facets": {
+    "platforms": [
+      "linux"
+    ],
+    "languages": [
+      "Rust"
+    ],
+    "rendering": [
+      "terminal"
+    ],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "Tiny.",
+      "Quick to generate."
+    ],
+    "cons": [
+      "Does nothing.",
+      "Only for the tool's tests."
+    ]
+  },
+  "requirements": [
+    "Rust 1.95 or newer"
+  ],
+  "modules": {
+    "core": {
+      "title": "Core",
+      "description": "The window and the theme",
+      "required": true
+    },
+    "controls": {
+      "title": "Controls",
+      "description": "Buttons, sliders, steppers",
+      "files": [
+        "src/controls/button.rs",
+        "src/controls/slider.rs",
+        "src/controls/stepper.rs"
+      ]
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Every control once",
+      "requires": [
+        "controls"
+      ],
+      "files": [
+        "src/gallery.rs"
+      ]
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "The window alone",
+      "modules": [
+        "core"
+      ]
+    },
+    "full": {
+      "title": "Full",
+      "description": "Everything",
+      "modules": [
+        "*"
+      ]
+    }
+  },
+  "defaultProfile": "full",
+  "identity": {
+    "tokens": [
+      {
+        "find": "kit-app",
+        "replace": "{slug}"
+      },
+      {
+        "find": "Kit App",
+        "replace": "{name}"
+      }
+    ],
+    "exclude": [
+      "LICENSE"
+    ]
+  },
+  "install": {
+    "command": "cargo fetch"
+  },
+  "next": [
+    "cargo run"
+  ],
+  "components": {
+    "messages": [
+      "locales/*.toml"
+    ],
+    "examples": [
+      "src/gallery.rs"
+    ],
+    "items": {
+      "button": {
+        "title": "Button",
+        "description": "A button that runs an action when pressed.",
+        "files": [
+          "src/controls/button.rs"
+        ]
+      },
+      "slider": {
+        "title": "Slider",
+        "description": "A value within a range, by steps.",
+        "files": [
+          "src/controls/slider.rs"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "num-traits",
+              "version": "0.2",
+              "defaultFeatures": false,
+              "features": [
+                "std"
+              ]
+            }
+          ]
+        }
+      },
+      "stepper": {
+        "title": "Stepper",
+        "description": "A number with a minus and a plus button.",
+        "files": [
+          "src/controls/stepper.rs"
+        ],
+        "requires": [
+          "button"
+        ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-kit",
+      "toolkit": {
+        "crate": "gpui_ce_kit",
+        "version": "0.3.0"
+      },
+      "base": {
+        "title": "Kit base",
+        "description": "The theme and the French texts every control reads.",
+        "files": [
+          "src/theme.rs",
+          "locales/fr.toml"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "serde",
+              "version": "1"
+            }
+          ]
+        },
+        "docs": "Declare mod theme; in src/main.rs."
+      }
+    }
+  }
+}

@@ -1,0 +1,358 @@
+// Installs native registry items (schema/registry-item.native.schema.json) into a project of their toolkit that
+// create-bodyshell did not make. An item comes by name (from a registry folder or address), by file or by URL; the
+// items it needs come first, the base item included. Each step leaves what is there alone, so that installing twice
+// changes nothing:
+//
+//   1. the toolkit's version locked in Cargo.lock must be one the items accept;
+//   2. the items they need are installed first, the base item included;
+//   3. files are copied (one already there with other content stops everything, before anything is written);
+//   4. crates are added to Cargo.toml's [dependencies];
+//   5. texts are merged into the translation files, without duplicates;
+//   6. each registration line is inserted once, after its anchor.
+//
+// Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing either.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
+import { addCrates, lockedVersions } from './cargo.js';
+import { BodyshellError } from './errors.js';
+import { accepts, BASE_ITEM, escapeToml, tomlTexts, type NativeItem } from './native.js';
+import { localStacks } from './source.js';
+
+export interface NativeAddResult {
+  /** Items asked for that changed the project. */
+  components: string[];
+  /** Items they needed that changed it (the base item among them). */
+  brought: string[];
+  /** Items asked for that the project already had whole. */
+  present: string[];
+  /** Files written or changed, relative to the project. */
+  files: string[];
+  /** Crates added to Cargo.toml. */
+  crates: string[];
+  /** Texts added to translation files. */
+  texts: number;
+  /** The toolkit and the version the project locks. */
+  toolkit: { crate: string; version: string };
+  /** --dry-run: files that are there with other content, which would stop the install. */
+  conflicts: string[];
+}
+
+interface Located {
+  item: NativeItem;
+  /** Where the items it names live: a folder, or an address ending with "/". */
+  base: string;
+  /** Where it came from, for messages. */
+  from: string;
+}
+
+const isUrl = (s: string) => /^https?:\/\//i.test(s);
+
+/** Whether an argument of "add" names an item by file or address rather than by name. */
+export function isItemReference(arg: string): boolean {
+  return isUrl(arg) || /\.json$/i.test(arg);
+}
+
+function parseItem(text: string, from: string): NativeItem {
+  let item: NativeItem;
+  try {
+    item = JSON.parse(text) as NativeItem;
+  } catch (e) {
+    throw new BodyshellError('E_INVALID_ITEM', `${from} is not JSON: ${(e as Error).message}`);
+  }
+  const ok =
+    item &&
+    typeof item === 'object' &&
+    typeof item.name === 'string' &&
+    Array.isArray(item.files) &&
+    item.files.every((f) => typeof f?.target === 'string' && typeof f.content === 'string') &&
+    typeof item.toolkit?.crate === 'string' &&
+    typeof item.toolkit.version === 'string';
+  if (!ok) {
+    throw new BodyshellError('E_INVALID_ITEM', `${from} is not a native registry item (it needs name, toolkit and files)`, {
+      details: { from },
+    });
+  }
+  return item;
+}
+
+async function fetchText(url: string): Promise<string | null> {
+  let res: Response;
+  try {
+    res = await fetch(url);
+  } catch (e) {
+    throw new BodyshellError('E_NETWORK', `${url} could not be reached: ${(e as Error).message}`, {
+      hint: 'Check the connection, or install from a clone of the repository: --registry <its registry/<stack> folder>.',
+    });
+  }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new BodyshellError('E_NETWORK', `${url} answered ${res.status}`);
+  return res.text();
+}
+
+/** An item by address, by file, or by name in the registry at `registry` (a folder or an address). */
+async function loadItem(ref: string, registry: string | undefined, cwd: string): Promise<Located> {
+  let from: string;
+  if (isUrl(ref)) from = ref;
+  else if (isItemReference(ref) || existsSync(resolve(cwd, ref))) from = resolve(cwd, ref);
+  else {
+    if (!registry) {
+      throw new BodyshellError('E_USAGE', `"${ref}" is a name, and no registry says where to find it`, {
+        hint: 'Give the registry (--registry <folder or address>, or --stack <stack> for the one on GitHub), or the item\'s file or address.',
+      });
+    }
+    from = isUrl(registry) ? `${registry.replace(/\/?$/, '/')}${ref}.json` : join(resolve(cwd, registry), `${ref}.json`);
+  }
+  let text: string | null;
+  if (isUrl(from)) text = await fetchText(from);
+  else text = existsSync(from) ? readFileSync(from, 'utf8') : null;
+  if (text === null) {
+    throw new BodyshellError('E_UNKNOWN_ITEM', `No registry item at ${from}`, {
+      hint: 'Check the name against the registry\'s registry.json, or the file or address.',
+      details: { item: ref, from },
+    });
+  }
+  const base = isUrl(from) ? from.replace(/[^/]*$/, '') : dirname(from);
+  return { item: parseItem(text, from), base, from };
+}
+
+/** The items and those they need, those needed first, each once. */
+async function resolveItems(refs: string[], registry: string | undefined, cwd: string): Promise<{ order: Located[]; asked: Set<string> }> {
+  const order: Located[] = [];
+  const seen = new Set<string>();
+  const asked = new Set<string>();
+  const visit = async (loc: Located, path: string[]) => {
+    if (seen.has(loc.item.name)) return;
+    if (path.includes(loc.item.name)) throw new BodyshellError('E_INVALID_ITEM', `${loc.from}: the items need each other (${[...path, loc.item.name].join(' → ')})`);
+    for (const dep of loc.item.registryDependencies ?? []) {
+      await visit(await loadItem(dep, loc.base, cwd), [...path, loc.item.name]);
+    }
+    seen.add(loc.item.name);
+    order.push(loc);
+  };
+  for (const ref of refs) {
+    const loc = await loadItem(ref, registry, cwd);
+    asked.add(loc.item.name);
+    await visit(loc, []);
+  }
+  return { order, asked };
+}
+
+/** The version of the toolkit the project locks, if the items accept it. */
+function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string; version: string } {
+  const lockPath = join(projectDir, 'Cargo.lock');
+  const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : null;
+  let found: { crate: string; version: string } | null = null;
+  for (const { toolkit } of items) {
+    if (lock === null) {
+      throw new BodyshellError('E_TOOLKIT_MISSING', `No Cargo.lock here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project locks decides`, {
+        hint: 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
+        details: { crate: toolkit.crate, accepts: toolkit.version },
+      });
+    }
+    const locked = lockedVersions(lock, toolkit.crate);
+    if (!locked.length) {
+      throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
+        hint: `Add it first ("cargo add ${toolkit.crate}@${toolkit.version}"), or choose the items of the project's own toolkit.`,
+        details: { crate: toolkit.crate, accepts: toolkit.version },
+      });
+    }
+    const good = locked.find((v) => accepts(toolkit.version, v));
+    if (!good) {
+      throw new BodyshellError('E_TOOLKIT_VERSION', `The project locks ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
+        hint: `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
+        details: { crate: toolkit.crate, locked, accepts: toolkit.version },
+      });
+    }
+    found ??= { crate: toolkit.crate, version: good };
+  }
+  return found!;
+}
+
+/** The project's files as the install leaves them, read from disk once and changed in memory. */
+class Files {
+  private readonly now = new Map<string, string | null>();
+  readonly changed = new Set<string>();
+  constructor(private readonly root: string) {}
+
+  get(path: string): string | null {
+    if (!this.now.has(path)) {
+      const full = join(this.root, path);
+      this.now.set(path, existsSync(full) ? readFileSync(full, 'utf8') : null);
+    }
+    return this.now.get(path)!;
+  }
+
+  set(path: string, text: string): void {
+    if (this.get(path) === text) return;
+    this.now.set(path, text);
+    this.changed.add(path);
+  }
+
+  write(): void {
+    for (const path of this.changed) {
+      const full = join(this.root, path);
+      mkdirSync(dirname(full), { recursive: true });
+      writeFileSync(full, this.now.get(path)!);
+    }
+  }
+}
+
+/** A path an item may write: relative, inside the project. */
+function safeTarget(target: string, from: string): string {
+  const path = normalize(target).replace(/\\/g, '/');
+  if (isAbsolute(target) || path.startsWith('../') || path === '..') {
+    throw new BodyshellError('E_INVALID_ITEM', `${from}: "${target}" is outside the project`);
+  }
+  return path;
+}
+
+const eolOf = (text: string) => (text.includes('\r\n') ? '\r\n' : '\n');
+const sameText = (a: string, b: string) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+
+/** Lines appended at the end of a text, which ends with a line break. */
+function append(text: string, lines: string[]): string {
+  const eol = text ? eolOf(text) : '\n';
+  const head = text && !text.endsWith('\n') ? text + eol : text;
+  return head + lines.map((l) => l + eol).join('');
+}
+
+/** Inserts a line after its anchor (null: at the start; not found: at the end), unless the text has it already. */
+function insertLine(text: string, anchor: string | null, line: string): string | null {
+  const eol = text ? eolOf(text) : '\n';
+  const lines = text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [];
+  if (lines.some((l) => l.trim() === line.trim())) return null;
+  if (anchor === null) lines.unshift(line);
+  else {
+    const at = lines.findIndex((l) => l.trim() === anchor);
+    if (at < 0) lines.push(line);
+    else lines.splice(at + 1, 0, line);
+  }
+  return lines.join(eol) + eol;
+}
+
+export async function addNativeItems(o: {
+  projectDir: string;
+  refs: string[];
+  /** Where items named by name are: a folder or an address. */
+  registry?: string;
+  log: (msg: string) => void;
+  dryRun?: boolean;
+}): Promise<NativeAddResult> {
+  const { order, asked } = await resolveItems(o.refs, o.registry, process.cwd());
+  const toolkit = checkToolkit(o.projectDir, order.map((l) => l.item));
+  const files = new Files(o.projectDir);
+  const conflicts: string[] = [];
+  const crates: string[] = [];
+  let texts = 0;
+  const touched = new Set<string>();
+
+  for (const { item, from } of order) {
+    const before = files.changed.size;
+    const changes = { files: 0, crates: 0, texts: 0, lines: 0 };
+    for (const f of item.files) {
+      const target = safeTarget(f.target, from);
+      const there = files.get(target);
+      if (there === null) {
+        files.set(target, f.content);
+        changes.files++;
+      } else if (!sameText(there, f.content)) conflicts.push(target);
+    }
+    const cargo = item.packages?.cargo ?? [];
+    if (cargo.length) {
+      const manifest = files.get('Cargo.toml');
+      if (manifest === null) throw new BodyshellError('E_TOOLKIT_MISSING', 'No Cargo.toml here: run "add" at the root of the Rust project');
+      const done = addCrates(manifest, cargo);
+      if (done.added.length) {
+        files.set('Cargo.toml', done.text);
+        crates.push(...done.added.filter((c) => !crates.includes(c)));
+        changes.crates += done.added.length;
+      }
+    }
+    for (const m of item.messages ?? []) {
+      const target = safeTarget(m.target, from);
+      const text = files.get(target) ?? '';
+      const have = tomlTexts(text);
+      const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
+      if (missing.length) {
+        files.set(target, append(text, missing.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`)));
+        texts += missing.length;
+        changes.texts += missing.length;
+      }
+    }
+    for (const r of item.register ?? []) {
+      const target = safeTarget(r.file, from);
+      const next = insertLine(files.get(target) ?? '', r.anchor, r.line);
+      if (next !== null) {
+        files.set(target, next);
+        changes.lines++;
+      }
+    }
+    if (files.changed.size > before || changes.files + changes.crates + changes.texts + changes.lines > 0) touched.add(item.name);
+  }
+
+  if (conflicts.length && !o.dryRun) {
+    throw new BodyshellError('E_EXISTS', `These files are already in the project with other content: ${conflicts.join(', ')}`, {
+      hint: 'Move or rename them, or compare them with the item\'s files; nothing was written.',
+      details: { files: conflicts },
+    });
+  }
+  const names = order.map((l) => l.item.name);
+  const result: NativeAddResult = {
+    components: names.filter((n) => asked.has(n) && touched.has(n)),
+    brought: names.filter((n) => !asked.has(n) && touched.has(n)),
+    present: names.filter((n) => asked.has(n) && !touched.has(n)),
+    files: [...files.changed].sort(),
+    crates,
+    texts,
+    toolkit,
+    conflicts,
+  };
+  if (o.dryRun) {
+    o.log(`Would install ${[...result.components, ...result.brought].join(', ') || 'nothing'}: ${result.files.length} files${conflicts.length ? `; ${conflicts.length} already there with other content (${conflicts.join(', ')})` : ''}.`);
+    return result;
+  }
+  files.write();
+  for (const n of result.present) o.log(`${n} is already in the project.`);
+  if (result.components.length || result.brought.length) {
+    const others = result.brought.filter((n) => n !== BASE_ITEM);
+    const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
+    const withWhat = [...base, ...others];
+    o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+  }
+  return result;
+}
+
+/** The item a file or address names, for a project made by create-bodyshell, which adds it by its name. */
+export async function readItemReference(ref: string, cwd: string): Promise<NativeItem> {
+  return (await loadItem(ref, undefined, cwd)).item;
+}
+
+/**
+ * Where items named by name are, for a project not made by create-bodyshell: --registry as given; else the native
+ * registry of --stack, or of the one template whose toolkit the project uses, in the local checkout (--source) or on
+ * GitHub. Undefined when nothing says.
+ */
+export function nativeRegistryOf(o: { projectDir: string; registry?: string; stack?: string; source?: string; repo: string; ref?: string; version?: string }): string | undefined {
+  if (o.registry) return o.registry;
+  let stack = o.stack;
+  if (!stack && o.source) {
+    const lockPath = join(o.projectDir, 'Cargo.lock');
+    const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : '';
+    const uses = localStacks(o.source).filter((m) => {
+      const r = m.components?.registry;
+      return r?.format === 'native' && r.toolkit && lockedVersions(lock, r.toolkit.crate).length > 0;
+    });
+    if (uses.length === 1) stack = uses[0]!.stack;
+    else if (uses.length > 1) {
+      throw new BodyshellError('E_USAGE', `Several templates are written for this project's toolkit: ${uses.map((m) => m.stack).join(', ')}`, {
+        hint: 'Choose one with --stack <stack>.',
+      });
+    }
+  }
+  if (!stack) return undefined;
+  if (o.source) return join(resolve(o.source), 'registry', stack);
+  const ref = o.version ? `${stack}-v${o.version}` : (o.ref ?? 'main');
+  return `https://raw.githubusercontent.com/${o.repo}/${ref}/registry/${stack}/`;
+}

@@ -1,0 +1,12 @@
+# The French of the interface, keyed by its English text.
+"Settings" = "Réglages"
+# @bodyshell:if component:button
+"Press" = "Appuyer"
+# @bodyshell:end
+# @bodyshell:if component:slider
+"Volume" = "Volume"
+"Muted" = "Muet"
+# @bodyshell:end
+# @bodyshell:if component:stepper
+"Step" = "Pas"
+# @bodyshell:end

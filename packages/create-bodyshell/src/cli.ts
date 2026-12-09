@@ -20,6 +20,7 @@ import { asBodyshellError, BodyshellError, type ErrorCode, type ErrorExtra } fro
 import { generate, isEmptyDir, RECORD_FILE } from './generate.js';
 import { applicable, resolveModules, type Conditional, type Manifest } from './manifest.js';
 import { deriveNames, fill } from './names.js';
+import { addNativeItems, isItemReference, nativeRegistryOf, readItemReference } from './native-add.js';
 import { ask, bold, choose, confirm, dim, green, red } from './prompt.js';
 import { serveMcp } from './mcp.js';
 import { recommend } from './recommend.js';
@@ -44,6 +45,8 @@ Usage
   npx create-bodyshell mcp [--source <path>]   the same tools as an MCP server over stdio, for assistants
                                              without a terminal (create and add write only in its roots)
   npx create-bodyshell add <name...>           add modules or components to a project made by create-bodyshell
+  npx create-bodyshell add <name|file|url...>  in a project of a native toolkit made otherwise (Cargo.lock), install
+                                             native registry items, the base item first
   npx create-bodyshell verify                  run the checks of a project made by create-bodyshell (types, build, texts)
   npx create-bodyshell show <component> [--stack <stack>]
                                              a component: what it is, its props, events, slots and texts
@@ -64,6 +67,8 @@ Options
       --ref <ref>          a branch, tag or commit instead of a release
       --repo <owner/name>  template repository (default: ${DEFAULT_REPO})
       --source <path>      use a local checkout of the repository instead of GitHub
+      --registry <where>   "add" outside a project made by create-bodyshell: the folder or address of the
+                           native registry that items named by name come from (default: from --stack)
       --install            install dependencies once created
       --dry-run            creating a project, "add": say what would be written, and write nothing
       --no-git             do not create a git repository
@@ -197,6 +202,7 @@ async function main(): Promise<void> {
         ref: { type: 'string' },
         repo: { type: 'string' },
         source: { type: 'string' },
+        registry: { type: 'string' },
         out: { type: 'string' },
         install: { type: 'boolean' },
         'dry-run': { type: 'boolean' },
@@ -405,7 +411,39 @@ async function main(): Promise<void> {
     const names = positionals.slice(1).flatMap((p) => list(p));
     if (!names.length) fail('E_USAGE', 'Name the modules or components to add, e.g. "npx create-bodyshell add usage code-block"');
     const dryRun = o['dry-run'] === true;
-    const done = await addToProject({ projectDir: process.cwd(), names, source: source ? resolve(source) : undefined, repo, log, dryRun });
+    const projectDir = process.cwd();
+    // A project not made by create-bodyshell takes native registry items: by file, by address, or by name from a registry.
+    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || existsSync(join(projectDir, 'Cargo.toml')))) {
+      const registry = nativeRegistryOf({ projectDir, registry: o.registry, stack: o.stack, source, repo, ref: o.ref, version: o.version });
+      const done = await addNativeItems({ projectDir, refs: names, registry, log, dryRun });
+      if (json) {
+        emit({
+          ...(dryRun ? { dryRun: true } : {}),
+          added: { modules: [], components: done.components, brought: done.brought },
+          present: done.present,
+          files: done.files,
+          reinstall: false,
+          native: { toolkit: done.toolkit, crates: done.crates, texts: done.texts },
+          ...(dryRun ? { conflicts: done.conflicts } : {}),
+        });
+      }
+      return;
+    }
+    // In a project made by create-bodyshell, an item of its template is added by its name.
+    if (names.some(isItemReference)) {
+      const record = readRecord(projectDir, 'add');
+      for (const [i, n] of names.entries()) {
+        if (!isItemReference(n)) continue;
+        const item = await readItemReference(n, projectDir);
+        if (item.meta?.template !== record.template) {
+          fail('E_USAGE', `${n} is an item of the ${item.meta?.template ?? 'unknown'} template; this project is made from ${record.template}`, {
+            hint: `A project made by create-bodyshell takes the components of its own template: "npx create-bodyshell list --stack ${record.template} --components".`,
+          });
+        }
+        names[i] = item.name;
+      }
+    }
+    const done = await addToProject({ projectDir, names, source: source ? resolve(source) : undefined, repo, log, dryRun });
     if (json) {
       emit({
         ...(dryRun ? { dryRun: true } : {}),

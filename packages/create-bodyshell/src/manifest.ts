@@ -123,7 +123,27 @@ export interface ComponentItemDef {
   requires?: string[];
   /** Other names that find it. */
   aliases?: string[];
+  /** The packages a native component needs beyond the core, by ecosystem. */
+  packages?: ComponentPackages;
 }
+
+/** A package as a project's manifest names it. */
+export interface PackageDef {
+  /** The name in the manifest (Cargo: the key under [dependencies]). */
+  name: string;
+  /** The version requirement as written, e.g. "0.2". */
+  version: string;
+  /** Features (Cargo) or extras (pip). */
+  features?: string[];
+  /** Cargo: the crate's own name when the key differs (`package = "…"`). */
+  package?: string;
+  /** Cargo: false for `default-features = false`. */
+  defaultFeatures?: boolean;
+}
+
+export const ECOSYSTEMS = ['cargo', 'nuget', 'pip', 'pub'] as const;
+export type Ecosystem = (typeof ECOSYSTEMS)[number];
+export type ComponentPackages = Partial<Record<Ecosystem, PackageDef[]>>;
 
 export interface ComponentsDef {
   /** Folder where each file matching `pattern` is a component (web templates), e.g. "src/components/ui". */
@@ -148,7 +168,8 @@ export interface ComponentsDef {
 }
 
 export interface RegistryDef {
-  format: 'shadcn' | 'shadcn-vue' | 'shadcn-svelte';
+  /** shadcn, shadcn-vue, shadcn-svelte for the web templates; native for Bodyshell's own format (native toolkits). */
+  format: 'shadcn' | 'shadcn-vue' | 'shadcn-svelte' | 'native';
   /** Registry name, e.g. "bodyshell-react". */
   name: string;
   /** Folder under the project's components/ui where items land (default "bodyshell"). */
@@ -176,6 +197,10 @@ export interface RegistryDef {
   cssVars?: { theme?: Record<string, string>; light?: string[]; dark?: string[] };
   /** shadcn: names of @keyframes read from `stylesheet`. */
   keyframes?: string[];
+  /** native: the toolkit's crate and the versions the items accept (a Cargo requirement). */
+  toolkit?: { crate: string; version: string };
+  /** native: the base item every other item needs (theme, fonts, translations). */
+  base?: { title?: string; description?: string; files: string[]; packages?: ComponentPackages; docs?: string };
 }
 
 /** A line of text, or one kept only when its `when` holds for the selected modules. */
@@ -225,8 +250,9 @@ function validate(m: Manifest, path: string): void {
   const c = m.components;
   if (c) {
     if (c.dir && !c.pattern) fail('components.dir needs components.pattern');
-    if (c.registry && !c.dir) fail('components.registry needs components.dir');
-    if (c.registry && !['shadcn', 'shadcn-vue', 'shadcn-svelte'].includes(c.registry.format)) fail(`unknown registry format "${String(c.registry.format)}"`);
+    if (c.registry && !['shadcn', 'shadcn-vue', 'shadcn-svelte', 'native'].includes(c.registry.format)) fail(`unknown registry format "${String(c.registry.format)}"`);
+    if (c.registry && c.registry.format !== 'native' && !c.dir) fail('components.registry needs components.dir');
+    if (c.registry?.format === 'native' && (!c.registry.toolkit || !c.registry.base?.files?.length)) fail('a native registry needs components.registry.toolkit and components.registry.base.files');
   }
   if (m.facets !== undefined) validateFacets(m.facets, (msg) => fail(`facets: ${msg}`));
 }

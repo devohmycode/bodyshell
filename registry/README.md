@@ -161,6 +161,81 @@ setBodyshellLanguage('fr') // the components on screen follow
 
 The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<ToastHost />` once, near the root.
 
+## Native registries
+
+A native template (Rust and its toolkit crate, later .NET, Python or Dart) publishes its components in a format of
+Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
+by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
+[`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
+
+The fields shadcn has keep its names and meaning:
+
+- `name`, `title` and `description`;
+- `type`: `registry:ui` for a component, `registry:style` for the base item;
+- `files`, each with its `path` in the template, its `content` and its `target` in the project;
+- `registryDependencies`, the items to install first, by name;
+- `docs`, what to do once it is installed.
+
+Four fields are Bodyshell's own:
+
+- **`toolkit`**: the toolkit's crate and the versions the item accepts, as Cargo reads a requirement (`0.3.0`
+  accepts 0.3.x). The installer reads the version in the project's `Cargo.lock` and stops on another one.
+- **`packages`**: the crates to add to `Cargo.toml` (name, version, features), by ecosystem, as the template's
+  manifest declares them.
+- **`messages`**: the item's texts in other languages, keyed by their English text, as gpui-ce's `locales/fr.toml`
+  holds them. They are merged into the project's file, and a text already there is not written twice.
+- **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
+  a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
+  anchor is not there) and the `line` itself. A line already in the file is not inserted again.
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A value within a range, by steps.",
+  "categories": ["controls"],
+  "toolkit": { "crate": "gpui_ce_kit", "version": "0.3.0" },
+  "registryDependencies": ["base"],
+  "packages": {
+    "cargo": [{ "name": "num-traits", "version": "0.2", "defaultFeatures": false, "features": ["std"] }]
+  },
+  "messages": [{ "language": "fr", "target": "locales/fr.toml", "texts": { "Volume": "Volume", "Muted": "Muet" } }],
+  "register": [{ "file": "src/controls/mod.rs", "anchor": "// The controls, one file each.", "line": "pub mod slider;" }],
+  "docs": "Call slider() from src/controls/slider.rs.",
+  "meta": { "template": "gpui-ce", "module": "controls", "components": [] },
+  "files": [
+    {
+      "path": "src/controls/slider.rs",
+      "content": "// A value within a range, by steps.\npub fn slider(value: f32) -> f32 {\n    value.clamp(0.0, 1.0)\n}\n",
+      "target": "src/controls/slider.rs"
+    }
+  ]
+}
+```
+
+The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
+marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
+insertions, those of a translation file become `messages`, and those of `Cargo.toml` are the crates its manifest
+declares (`check` makes sure they agree).
+
+The base item holds what every component reads: the theme, the fonts, the translation code. In a project not made
+by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
+has it. Its translation files come as `messages`, merged into the project's own.
+
+Install an item at the root of the project, by name, file or address:
+
+```bash
+npx create-bodyshell add slider --stack gpui-ce
+npx create-bodyshell add ../bodyshell/registry/gpui-ce/slider.json
+```
+
+The installer checks the toolkit's version in `Cargo.lock`, installs the items it needs (the base item first),
+copies the files, adds the crates, merges the texts and inserts the registration lines, each once: installing again
+changes nothing. See [Native components in a project made
+otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of

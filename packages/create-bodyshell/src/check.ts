@@ -8,11 +8,12 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
+import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
 import { loadCatalog } from './components.js';
 import { readExamples } from './examples.js';
 import { copyTemplate, generate, hasJsonItem, hasJsonKey, isText } from './generate.js';
 import { matches } from './glob.js';
-import { resolveModules } from './manifest.js';
+import { resolveModules, type PackageDef } from './manifest.js';
 import { markerConditions } from './markers.js';
 import { deriveNames } from './names.js';
 import { buildRegistry, itemCount } from './registry.js';
@@ -106,6 +107,24 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const field of mod.packageFields ?? []) if (!(field in pkg)) error('E5', `module "${name}": field "${field}" is not in package.json`);
       }
     }
+    // The crates a component declares are those its block of Cargo.toml adds, no more, no fewer.
+    const blocks = new Map<string, PackageDef[]>();
+    for (const f of files.filter((f) => /(^|\/)Cargo\.toml$/.test(f))) {
+      for (const [c, deps] of componentCrates(readFileSync(join(staging, f), 'utf8'))) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
+    }
+    const items = m.components?.items ?? {};
+    for (const name of new Set([...Object.keys(items), ...blocks.keys()])) {
+      const declared = items[name]?.packages?.cargo ?? [];
+      const marked = blocks.get(name) ?? [];
+      for (const d of declared) {
+        const found = marked.find((b) => b.name === d.name);
+        if (!found) error('E5', `component "${name}": crate "${d.name}" is declared but not in its block of Cargo.toml (@bodyshell:if component:${name})`);
+        else if (!sameDependency(found, d)) error('E5', `component "${name}": crate "${d.name}" is declared as ${dependencyLine(d)}, its block of Cargo.toml says ${dependencyLine(found)}`);
+      }
+      for (const b of marked) {
+        if (!declared.some((d) => d.name === b.name)) error('E5', `component "${name}": crate "${b.name}" of its block of Cargo.toml is not declared in components.items.${name}.packages.cargo`);
+      }
+    }
     for (const [name, mod] of Object.entries(m.modules)) {
       for (const [glob, keys] of Object.entries(mod.jsonKeys ?? {})) {
         const owned = files.filter((f) => matches(glob, f));
@@ -131,12 +150,28 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
     if (!m.modules['gallery']) error('B4', 'no "gallery" module that shows the controls');
     else if (m.modules['gallery'].required) error('B4', 'the "gallery" module is required: --without gallery must leave it out');
 
-    // F1. Markers name modules of the manifest.
+    // F1. Markers name modules of the manifest, or its components (`component:<name>`).
+    // Read once, at the first marker that names a component; null when the components cannot be read (E6 says why).
+    let componentNames: Set<string> | null | undefined;
     for (const f of files) {
       const full = join(staging, f);
       if (!isText(full)) continue;
       for (const cond of markerConditions(readFileSync(full, 'utf8'))) {
-        for (const n of namesIn(cond)) if (!moduleNames.has(n)) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
+        for (const n of namesIn(cond)) {
+          if (!n.startsWith('component:')) {
+            if (!moduleNames.has(n)) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
+            continue;
+          }
+          if (componentNames === undefined) {
+            try {
+              componentNames = new Set(m.components ? loadCatalog(m, templateDir).components.keys() : []);
+            } catch {
+              componentNames = null;
+            }
+          }
+          const name = n.slice('component:'.length);
+          if (componentNames && !componentNames.has(name)) error('F1', `${f}: unknown component "${name}" in marker "${cond}"`);
+        }
       }
     }
 

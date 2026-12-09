@@ -83,7 +83,7 @@
         },
         "components": { "type": "boolean", "description": "Whether components come one by one (\"list --stack <stack> --components\", \"add <component>\")." },
         "registry": {
-          "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", null],
+          "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", "native", null],
           "description": "The registry that publishes the components for projects made otherwise (registry/<stack>), or null."
         },
         "releases": {
