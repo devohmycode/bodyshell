@@ -101,6 +101,29 @@ export function copyTemplate(templateDir: string, targetDir: string, manifest: M
 
 const COMPONENT_MARKER = /@bodyshell:if\s[^\n]*\bcomponent:/;
 
+/** Whether a text marks blocks by component (`@bodyshell:if component:<name>`). */
+export function hasComponentMarkers(text: string): boolean {
+  return COMPONENT_MARKER.test(text);
+}
+
+/** The files of a template that a project may hold, relative and sorted: no build output, no repository-only file. */
+export function templateFiles(templateDir: string, manifest: Manifest): string[] {
+  const excluded = [...ALWAYS_EXCLUDED, ...(manifest.exclude ?? []), MANIFEST_FILE];
+  const skip = (rel: string) => excluded.some((g) => matches(g, rel) || matches(g.replace(/^\*\*\//, ''), rel));
+  const out: string[] = [];
+  const visit = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      const rel = toPosix(relative(templateDir, full));
+      if (skip(rel)) continue;
+      if (entry.isDirectory()) visit(full);
+      else out.push(rel);
+    }
+  };
+  visit(templateDir);
+  return out.sort();
+}
+
 /**
  * What the markers of a generation test: the modules and, when a file marks blocks by component, `component:<name>`
  * for each component kept.

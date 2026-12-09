@@ -135,6 +135,31 @@
           "button"
         ]
       }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-kit",
+      "toolkit": {
+        "crate": "gpui_ce_kit",
+        "version": "0.3.0"
+      },
+      "base": {
+        "title": "Kit base",
+        "description": "The theme and the French texts every control reads.",
+        "files": [
+          "src/theme.rs",
+          "locales/fr.toml"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "serde",
+              "version": "1"
+            }
+          ]
+        },
+        "docs": "Declare mod theme; in src/main.rs."
+      }
     }
   }
 }

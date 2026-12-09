@@ -35,7 +35,9 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates today), and `check`
     compares them with its block of `Cargo.toml`;
   - a registry item format for native components (`schema/registry-item.native.schema.json`): shadcn's fields, plus
-    `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md).
+    `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md);
+  - `registry` writes a native template's registry (`"format": "native"`): the base item, an item and a page per
+    component, derived from the component blocks; `registry --check` compares them.
 
 #### Templates
 

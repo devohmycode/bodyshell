@@ -369,6 +369,26 @@ types it exports, its texts, and for Vue its events, slots and v-models) and wri
 into a page per component (`docs/<name>.md`). It reads the sources with @babel/parser, a development dependency of
 this package: run it from this folder after `npm install`.
 
+A native template publishes its components in Bodyshell's own format (`"format": "native"`, described in
+[the registry README](../../registry/README.md#native-registries)). Its `registry` names the toolkit's crate and the
+versions the items accept (`toolkit`, which the template's `Cargo.toml` must ask for), and the base item every other
+item needs (`base`: its files, such as the theme and the translation files, and its packages):
+
+```json
+"registry": {
+  "format": "native",
+  "name": "bodyshell-gpui-ce",
+  "toolkit": { "crate": "gpui_ce_kit", "version": "0.3.0" },
+  "base": { "files": ["src/theme.rs", "src/i18n.rs", "locales/fr.toml"] }
+}
+```
+
+`registry` then writes `registry/<stack>/<name>.json` for the base item and each component, a page per item
+(`docs/<name>.md`) and `registry.json`. An item takes its component's own files, and the lines its blocks
+(`@bodyshell:if component:<name>`) add beyond those of the components it needs: in a translation file they become its
+`messages`, in `Cargo.toml` they must be the crates it declares, elsewhere they become `register` insertions, each
+after the line that precedes it.
+
 Each page also shows the component at work, taken from the gallery. The manifest's `components.examples` names the
 files that show the components (globs), and in them a block between two marker lines, in the file's own comment
 syntax, is an example of the components its first line names:

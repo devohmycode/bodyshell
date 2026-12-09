@@ -13,7 +13,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | --- | --- |
 | `packages/create-bodyshell` | The tool, in TypeScript. Its sources are in `src/`. Its data files are `needs.json` (what `recommend` asks) and `base-components.json` (the 24 base components). JSON schemas are in `schema/`, tests in `test/`. |
 | `templates/<stack>` | One working app per stack, with its manifest `bodyshell.template.json`. |
-| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries. Generated. |
+| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and the native templates' components in Bodyshell's own format (`registry/README.md`). Generated. |
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
