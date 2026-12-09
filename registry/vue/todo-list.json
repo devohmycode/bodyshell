@@ -87,8 +87,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 292,
-        "code": "<TodoList title=\"Add a dark theme\" :items=\"todos\" />"
+        "line": 307,
+        "code": "<TodoList :title=\"t('gallery.agents.thinking.todoTitle')\" :items=\"todos\" />"
       }
     ]
   },

@@ -113,7 +113,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 358,
+        "line": 389,
         "code": "<StackTrace :trace=\"TRACE\" linkable @frame=\"openFrame\" />"
       }
     ]

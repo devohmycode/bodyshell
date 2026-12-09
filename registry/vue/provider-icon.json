@@ -50,7 +50,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryUsage.vue",
-        "line": 148,
+        "line": 170,
         "code": "<ProviderIcon v-for=\"id in colored\" :key=\"id\" :provider=\"id\" :size=\"22\" colored :label=\"PROVIDERS[id].name\" />\n<ProviderIcon provider=\"Droid\" :size=\"22\" label=\"Droid\" />\n<ProviderIcon provider=\"Zed\" :size=\"22\" label=\"Zed\" />"
       }
     ]

@@ -20,7 +20,7 @@ The messages typed while a reply was still being written, waiting in the order t
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L296), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L321), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageQueue
 

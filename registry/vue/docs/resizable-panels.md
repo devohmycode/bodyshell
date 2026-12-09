@@ -14,23 +14,23 @@ A group of panels that handles resize, side by side or stacked: each panel is si
   <template #top>
     <ResizablePanels class="display__columns" :panels="panelColumns" :storage-key="`${PANELS_KEY}.gallery.top`">
       <template #library>
-        <p class="display__pane">Library</p>
+        <p class="display__pane">{{ t('gallery.display.panels.library') }}</p>
       </template>
       <template #preview>
-        <p class="display__pane">Preview</p>
+        <p class="display__pane">{{ t('gallery.display.panels.preview') }}</p>
       </template>
       <template #inspector>
-        <p class="display__pane">Inspector</p>
+        <p class="display__pane">{{ t('gallery.display.panels.inspector') }}</p>
       </template>
     </ResizablePanels>
   </template>
   <template #timeline>
-    <p class="display__pane">Timeline</p>
+    <p class="display__pane">{{ t('gallery.display.panels.timeline') }}</p>
   </template>
 </ResizablePanels>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L274), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L308), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ResizablePanels
 

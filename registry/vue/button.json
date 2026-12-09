@@ -49,8 +49,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 157,
-        "code": "<AppButton @click=\"dialogOpen = true\">Open a dialog</AppButton>\n<AppButton variant=\"danger\" @click=\"confirmOpen = true\">\n  <Trash2 :size=\"15\" /> Delete the project…\n</AppButton>\n<AppButton @click=\"sheetOpen = true\">Open a side sheet</AppButton>"
+        "line": 188,
+        "code": "<AppButton @click=\"dialogOpen = true\">{{ t('gallery.overlays.dialogs.open') }}</AppButton>\n<AppButton variant=\"danger\" @click=\"confirmOpen = true\">\n  <Trash2 :size=\"15\" /> {{ t('gallery.overlays.dialogs.deleteProject') }}\n</AppButton>\n<AppButton @click=\"sheetOpen = true\">{{ t('gallery.overlays.dialogs.openSheet') }}</AppButton>"
       }
     ]
   },

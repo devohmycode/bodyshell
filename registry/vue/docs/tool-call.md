@@ -12,11 +12,11 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 ```vue
 <ToolCall
   name="search_web"
-  summary="Search for “WCAG text contrast”"
+  :summary="t('gallery.agents.tools.search', { query: t('gallery.agents.tools.query') })"
   status="success"
-  duration="1.5 s"
-  :input="pretty({ query: 'WCAG text contrast' })"
-  :output="PAGES"
+  :duration="seconds(1.5)"
+  :input="query"
+  :output="pages"
 >
   <template #icon>
     <Search :size="14" aria-hidden="true" />
@@ -25,11 +25,11 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 <ToolCall
   v-model:open="fetchOpen"
   name="fetch_page"
-  summary="Reading example.org/contrast"
+  :summary="t('gallery.agents.tools.reading')"
   :status="fetchStatus"
-  :duration="fetchStatus === 'running' ? undefined : fetchStatus === 'error' ? '8 s' : '1.4 s'"
+  :duration="fetchStatus === 'running' ? undefined : seconds(fetchStatus === 'error' ? 8 : 1.4)"
   :input="PAGE"
-  :error="fetchStatus === 'error' ? 'The page did not answer after 8 seconds.' : undefined"
+  :error="fetchStatus === 'error' ? t('gallery.agents.tools.timeout') : undefined"
   retryable
   @retry="retryFetch"
 >
@@ -39,7 +39,7 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 </ToolCall>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L146), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L157), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 

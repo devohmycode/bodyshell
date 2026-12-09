@@ -9,13 +9,13 @@ The files joined to a message: as tiles with a preview, as chips in a line, or a
 ## Example
 
 ```vue
-<p class="gallery-note">Inline, in a message</p>
+<p class="gallery-note">{{ t('gallery.agents.around.inline') }}</p>
 <AttachmentList :items="FILES.slice(0, 3)" variant="inline" />
-<p class="gallery-note">As a list, with an upload and a failure</p>
-<AttachmentList class="demo-narrow" :items="ROWS" variant="list" removable />
+<p class="gallery-note">{{ t('gallery.agents.around.list') }}</p>
+<AttachmentList class="demo-narrow" :items="rows" variant="list" removable />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L289), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L314), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AttachmentList
 

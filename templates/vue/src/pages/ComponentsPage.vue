@@ -71,7 +71,7 @@ const family = computed({
   <div class="gallery">
     <div class="gallery__inner">
       <h1 class="shell__title">{{ t('pages.components') }}</h1>
-      <i18n-t keypath="gallery.lead" tag="p" class="gallery__lead">
+      <i18n-t scope="global" keypath="gallery.lead" tag="p" class="gallery__lead">
         <template #folder>
           <code>src/components/ui</code>
         </template>

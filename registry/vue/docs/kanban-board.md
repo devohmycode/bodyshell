@@ -12,7 +12,7 @@ A board of columns whose cards the user moves, within a column and from one to a
 <KanbanBoard v-model:columns="board" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L301), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L335), where it builds and runs; the names it uses without defining them come from that page.
 
 ## KanbanBoard
 

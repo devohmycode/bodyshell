@@ -58,7 +58,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 237,
+        "line": 268,
         "code": "<!-- The store is the application's; the bell counts its unread notifications. -->\n<NotificationCenter :store=\"notifications\" @action=\"onNotificationAction\" />"
       }
     ]

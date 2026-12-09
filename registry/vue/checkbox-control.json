@@ -52,8 +52,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 166,
-        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Checkbox</span>\n  <CheckboxControl v-model=\"remember\" label=\"Remember this choice\" />\n</div>\n<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Mixed while only some are ticked</span>\n  <div class=\"controls__formats\">\n    <CheckboxControl v-model=\"allFormats\" label=\"Every format\" />\n    <CheckboxControl\n      v-for=\"format in formats\"\n      :key=\"format.id\"\n      v-model=\"format.on\"\n      class=\"controls__format\"\n      :label=\"format.label\"\n    />\n  </div>\n</div>"
+        "line": 191,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.checkbox') }}</span>\n  <CheckboxControl v-model=\"remember\" :label=\"t('gallery.controls.choices.remember')\" />\n</div>\n<div class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.mixed') }}</span>\n  <div class=\"controls__formats\">\n    <CheckboxControl v-model=\"allFormats\" :label=\"t('gallery.controls.choices.allFormats')\" />\n    <CheckboxControl\n      v-for=\"format in formats\"\n      :key=\"format.id\"\n      v-model=\"format.on\"\n      class=\"controls__format\"\n      :label=\"format.label\"\n    />\n  </div>\n</div>"
       }
     ]
   },

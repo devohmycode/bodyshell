@@ -9,10 +9,14 @@ A code typed one character per cell: six cells by default, digits only by defaul
 ## Example
 
 ```vue
-<PinInput v-model="code" label="Verification code" @complete="notify(`Code entered: ${$event}`, 'success')" />
+<PinInput
+  v-model="code"
+  :label="t('gallery.fields.code.label')"
+  @complete="notify(t('gallery.fields.code.entered', { code: $event }), 'success')"
+/>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L163), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L167), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PinInput
 

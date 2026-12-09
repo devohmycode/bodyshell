@@ -78,7 +78,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 204,
+        "line": 212,
         "code": "<MiniCalendar v-model=\"day\" />"
       }
     ]

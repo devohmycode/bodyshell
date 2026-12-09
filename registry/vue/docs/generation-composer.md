@@ -12,7 +12,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 ```vue
 <GenerationComposer
   v-model="settings"
-  :models="MODELS"
+  :models="models"
   :improve="improve"
   :blocked="blocked"
   :balance="{ amount: 150, unit: 'credits' }"
@@ -21,7 +21,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L208), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L219), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationComposer
 

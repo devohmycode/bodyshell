@@ -132,7 +132,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 309,
+        "line": 338,
         "code": "<CommandPalette v-model:open=\"paletteOpen\" :groups=\"commands\" @select=\"onCommand\" />"
       }
     ]

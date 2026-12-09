@@ -99,8 +99,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 145,
-        "code": "<ComboBox v-model=\"language\" :options=\"languages\" label=\"Language\" placeholder=\"Choose a language…\" />"
+        "line": 144,
+        "code": "<ComboBox\n  v-model=\"language\"\n  :options=\"languages\"\n  :label=\"t('gallery.fields.combo.language')\"\n  :placeholder=\"t('gallery.fields.combo.placeholder')\"\n/>"
       }
     ]
   },

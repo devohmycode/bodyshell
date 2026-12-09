@@ -74,8 +74,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 151,
-        "code": "<TagsInput\n  v-model=\"tags\"\n  label=\"Keywords\"\n  placeholder=\"Add…\"\n  hint=\"Enter or a comma adds the word; Backspace removes the last one.\"\n/>"
+        "line": 155,
+        "code": "<TagsInput\n  v-model=\"tags\"\n  :label=\"t('gallery.fields.tags.label')\"\n  :placeholder=\"t('gallery.fields.tags.placeholder')\"\n  :hint=\"t('gallery.fields.tags.hint')\"\n/>"
       }
     ]
   },

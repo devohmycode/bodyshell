@@ -9,14 +9,14 @@ A region that scrolls under thin bars of the theme, shown on hover, while scroll
 ## Example
 
 ```vue
-<ScrollArea class="display__scroll" max-height="150px" label="Version history">
+<ScrollArea class="display__scroll" max-height="150px" :label="t('gallery.display.scroll.label')">
   <ul class="display__changes">
-    <li v-for="change in changes" :key="change">{{ change }}</li>
+    <li v-for="version in changes" :key="version">{{ t('gallery.display.scroll.change', { version }) }}</li>
   </ul>
 </ScrollArea>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L264), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L298), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ScrollArea
 

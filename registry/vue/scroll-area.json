@@ -53,8 +53,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 264,
-        "code": "<ScrollArea class=\"display__scroll\" max-height=\"150px\" label=\"Version history\">\n  <ul class=\"display__changes\">\n    <li v-for=\"change in changes\" :key=\"change\">{{ change }}</li>\n  </ul>\n</ScrollArea>"
+        "line": 298,
+        "code": "<ScrollArea class=\"display__scroll\" max-height=\"150px\" :label=\"t('gallery.display.scroll.label')\">\n  <ul class=\"display__changes\">\n    <li v-for=\"version in changes\" :key=\"version\">{{ t('gallery.display.scroll.change', { version }) }}</li>\n  </ul>\n</ScrollArea>"
       }
     ]
   },

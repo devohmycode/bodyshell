@@ -121,8 +121,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 218,
-        "code": "<ColorPicker v-model=\"accent\" label=\"Accent\" :presets=\"colorPresets\" />\n<ColorPicker v-model=\"tint\" label=\"Tint with opacity\" alpha />"
+        "line": 249,
+        "code": "<ColorPicker v-model=\"accent\" :label=\"t('gallery.controls.color.accent')\" :presets=\"colorPresets\" />\n<ColorPicker v-model=\"tint\" :label=\"t('gallery.controls.color.tint')\" alpha />"
       }
     ]
   },

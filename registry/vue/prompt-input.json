@@ -124,8 +124,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 230,
-        "code": "<PromptInput\n  v-model=\"draft\"\n  placeholder=\"Ask a question…\"\n  :actions=\"ACTIONS\"\n  :loading=\"busy\"\n  @submit=\"ask\"\n  @stop=\"stop\"\n>\n  <template #toolbar>\n    <ContextMeter :segments=\"CONTEXT\" :limit=\"200_000\" />\n  </template>\n</PromptInput>"
+        "line": 245,
+        "code": "<PromptInput\n  v-model=\"draft\"\n  :placeholder=\"t('gallery.agents.placeholder')\"\n  :actions=\"actions\"\n  :loading=\"busy\"\n  @submit=\"ask\"\n  @stop=\"stop\"\n>\n  <template #toolbar>\n    <ContextMeter :segments=\"context\" :limit=\"200_000\" />\n  </template>\n</PromptInput>"
       }
     ]
   },

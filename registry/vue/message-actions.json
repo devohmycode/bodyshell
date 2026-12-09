@@ -88,8 +88,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 212,
-        "code": "<MessageActions\n  v-model:feedback=\"turn.feedback\"\n  :text=\"ANSWER.slice(0, turn.shown)\"\n  regenerable\n  label=\"Answer actions\"\n  @regenerate=\"retry(turn)\"\n/>"
+        "line": 227,
+        "code": "<MessageActions\n  v-model:feedback=\"turn.feedback\"\n  :text=\"answer.slice(0, turn.shown)\"\n  regenerable\n  :label=\"t('gallery.agents.answerActions')\"\n  @regenerate=\"retry(turn)\"\n/>"
       }
     ]
   },

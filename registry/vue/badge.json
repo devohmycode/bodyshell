@@ -37,8 +37,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 103,
-        "code": "<AppBadge>Neutral</AppBadge>\n<AppBadge variant=\"accent\">Accent</AppBadge>\n<AppBadge variant=\"outline\">Outline</AppBadge>\n<AppBadge variant=\"success\">\n  <Check /> Published\n</AppBadge>\n<AppBadge variant=\"warning\">Draft</AppBadge>\n<AppBadge variant=\"danger\">Rejected</AppBadge>"
+        "line": 125,
+        "code": "<AppBadge>{{ t('gallery.display.badges.neutral') }}</AppBadge>\n<AppBadge variant=\"accent\">{{ t('gallery.display.badges.accent') }}</AppBadge>\n<AppBadge variant=\"outline\">{{ t('gallery.display.badges.outline') }}</AppBadge>\n<AppBadge variant=\"success\">\n  <Check /> {{ t('gallery.display.badges.published') }}\n</AppBadge>\n<AppBadge variant=\"warning\">{{ t('gallery.display.badges.draft') }}</AppBadge>\n<AppBadge variant=\"danger\">{{ t('gallery.display.badges.rejected') }}</AppBadge>"
       }
     ]
   },

@@ -21,7 +21,7 @@ The references of a generation in named slots: the start and end frames, or a ch
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L227), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L238), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ReferenceSlots
 

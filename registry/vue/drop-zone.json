@@ -67,8 +67,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.vue",
-        "line": 171,
-        "code": "<!-- Every file goes to the queue of uploads, which applies the rules and sends with the application's function. -->\n<DropZone :accept=\"uploadAccept\" hint=\"Pictures or PDF, up to 2 MB each\" @files=\"uploads.add\" />"
+        "line": 179,
+        "code": "<!-- Every file goes to the queue of uploads, which applies the rules and sends with the application's function. -->\n<DropZone :accept=\"uploadAccept\" :hint=\"t('gallery.fields.uploads.hint')\" @files=\"uploads.add\" />"
       }
     ]
   },

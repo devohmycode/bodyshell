@@ -11,17 +11,17 @@ A labelled field for several lines of text, with a hint or an error message unde
 ```vue
 <TextArea
   v-model="notes"
-  label="Notes"
+  :label="t('gallery.fields.text.notes')"
   :rows="2"
   :max-rows="6"
   :maxlength="400"
-  hint="Shown to everyone on the project."
-  :error="notes.length > 300 ? 'Keep the notes under 300 characters.' : undefined"
+  :hint="t('gallery.fields.text.notesHint')"
+  :error="notes.length > 300 ? t('gallery.fields.text.notesError') : undefined"
 />
-<TextArea v-model="archivedNotes" label="Archived notes" :rows="2" disabled />
+<TextArea v-model="archivedNotes" :label="t('gallery.fields.text.archived')" :rows="2" disabled />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L115), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L114), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextArea
 

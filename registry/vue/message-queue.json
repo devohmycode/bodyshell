@@ -106,7 +106,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 296,
+        "line": 321,
         "code": "<MessageQueue\n  class=\"demo-narrow\"\n  :items=\"queue\"\n  sendable\n  editable\n  @send-now=\"drop\"\n  @edit=\"drop\"\n  @remove=\"drop\"\n/>"
       }
     ]

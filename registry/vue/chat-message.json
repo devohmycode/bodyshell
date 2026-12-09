@@ -82,8 +82,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 249,
-        "code": "<ChatMessage from=\"user\" variant=\"solid\" time=\"10:41\">\n  Can you sum up this morning's meeting?\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"soft\" name=\"Bodyshell\" time=\"10:42\">\n  Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"outline\">\n  An outlined bubble, for a note or a quote.\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"danger\">\n  The answer could not be generated. Try again in a moment.\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"soft\" typing />"
+        "line": 264,
+        "code": "<ChatMessage from=\"user\" variant=\"solid\" :time=\"t('gallery.agents.messages.askedAt')\">\n  {{ t('gallery.agents.messages.question') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"soft\" :name=\"t('gallery.agents.messages.assistant')\" :time=\"t('gallery.agents.messages.answeredAt')\">\n  {{ t('gallery.agents.messages.answer') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"outline\">\n  {{ t('gallery.agents.messages.outline') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"danger\">\n  {{ t('gallery.agents.messages.error') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"soft\" typing />"
       }
     ]
   },

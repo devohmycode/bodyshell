@@ -45,8 +45,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 153,
-        "code": "<ProgressBar :model-value=\"progress\" label=\"Progress\" />\n<ProgressBar :model-value=\"null\" label=\"Unknown duration\" />"
+        "line": 183,
+        "code": "<ProgressBar :model-value=\"progress\" :label=\"t('gallery.display.waiting.progressLabel')\" />\n<ProgressBar :model-value=\"null\" :label=\"t('gallery.display.waiting.unknown')\" />"
       }
     ]
   },

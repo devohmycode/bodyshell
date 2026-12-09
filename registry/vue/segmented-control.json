@@ -50,8 +50,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 143,
-        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Segmented control</span>\n  <SegmentedControl v-model=\"layout\" :options=\"layoutOptions\" label=\"Layout\" />\n</div>"
+        "line": 166,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.segmented') }}</span>\n  <SegmentedControl v-model=\"layout\" :options=\"layoutOptions\" :label=\"t('gallery.controls.choices.layout')\" />\n</div>"
       }
     ]
   },

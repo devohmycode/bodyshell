@@ -10,10 +10,10 @@ The generation models of a catalogue, with what each one makes and its price: th
 ## Example
 
 ```vue
-<ModelPicker :model-value="settings.modelId" :models="MODELS" @update:model-value="pickModel" />
+<ModelPicker :model-value="settings.modelId" :models="models" @update:model-value="pickModel" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L254), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L265), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ModelPicker
 

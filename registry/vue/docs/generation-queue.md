@@ -11,17 +11,17 @@ The generation jobs in progress and done, shown the same for every provider. Eac
 
 ```vue
 <div class="gallery-row">
-  <AppButton @click="queue.submit(IMAGE, 'offline')">Image</AppButton>
-  <AppButton @click="queue.submit(VIDEO, 'offline')">Video</AppButton>
-  <AppButton @click="queue.submit(SPEECH, 'offline')">Speech</AppButton>
-  <AppButton @click="queue.submit(failing, 'offline')">One that fails</AppButton>
-  <AppButton @click="queue.submit(blockedImage, 'offline')">One that is blocked</AppButton>
-  <AppButton @click="queue.create(IMAGE, 'offline')">A draft</AppButton>
+  <AppButton @click="queue.submit(image(), 'offline')">{{ t('gallery.generate.buttons.image') }}</AppButton>
+  <AppButton @click="queue.submit(video(), 'offline')">{{ t('gallery.generate.buttons.video') }}</AppButton>
+  <AppButton @click="queue.submit(speech(), 'offline')">{{ t('gallery.generate.buttons.speech') }}</AppButton>
+  <AppButton @click="queue.submit(failing(), 'offline')">{{ t('gallery.generate.buttons.fails') }}</AppButton>
+  <AppButton @click="queue.submit(blockedImage(), 'offline')">{{ t('gallery.generate.buttons.blocked') }}</AppButton>
+  <AppButton @click="queue.create(image(), 'offline')">{{ t('gallery.generate.buttons.draft') }}</AppButton>
 </div>
 <GenerationQueue :queue="queue" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L282), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L293), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationQueue
 

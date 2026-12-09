@@ -155,7 +155,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 227,
+        "line": 238,
         "code": "<ReferenceSlots\n  v-model=\"references\"\n  v-model:mode=\"referenceMode\"\n  :roles=\"model?.references ?? []\"\n  :model=\"model?.label ?? ''\"\n  :rules=\"RULES\"\n  :detect-face=\"detectFace\"\n  :generate=\"generateReference\"\n/>"
       }
     ]

@@ -58,7 +58,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 268,
+        "line": 279,
         "code": "<CameraPresets v-model=\"settings.camera\" :disabled=\"!takes(model, 'camera')\" />"
       }
     ]

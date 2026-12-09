@@ -10,12 +10,12 @@ A row of stars to rate with, five by default, by pointer or keyboard. Choosing t
 
 ```vue
 <div class="setting-row">
-  <span class="setting-row__label">Rating: {{ rating }} of 5</span>
-  <RatingControl v-model="rating" label="Rating" clearable />
+  <span class="setting-row__label">{{ t('gallery.controls.choices.rating', { value: rating, max: 5 }) }}</span>
+  <RatingControl v-model="rating" :label="t('gallery.controls.choices.ratingLabel')" clearable />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L185), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L210), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RatingControl
 

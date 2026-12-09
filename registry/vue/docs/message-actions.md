@@ -11,14 +11,14 @@ What can be done with an answer, in a quiet row under it: copy, ask again, and s
 ```vue
 <MessageActions
   v-model:feedback="turn.feedback"
-  :text="ANSWER.slice(0, turn.shown)"
+  :text="answer.slice(0, turn.shown)"
   regenerable
-  label="Answer actions"
+  :label="t('gallery.agents.answerActions')"
   @regenerate="retry(turn)"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L212), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L227), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 

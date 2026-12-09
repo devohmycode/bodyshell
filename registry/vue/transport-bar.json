@@ -54,7 +54,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryMedia.vue",
-        "line": 138,
+        "line": 142,
         "code": "<!-- The clock follows an <audio> or <video> element: useElementClock makes it. -->\n<audio ref=\"element\" :src=\"melody\" preload=\"auto\" />\n<TransportBar :clock=\"clock\" />"
       }
     ]

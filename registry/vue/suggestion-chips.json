@@ -51,8 +51,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 227,
-        "code": "<SuggestionChips v-if=\"!busy\" :items=\"FOLLOW_UPS\" label=\"Suggested questions\" @select=\"ask\" />"
+        "line": 242,
+        "code": "<SuggestionChips v-if=\"!busy\" :items=\"followUps\" :label=\"t('gallery.agents.suggested')\" @select=\"ask\" />"
       }
     ]
   },

@@ -10,21 +10,27 @@ A list of items to pick from, one at a time or several (with `multiple`): each i
 
 ```vue
 <div class="gallery-column">
-  <AppList v-model="file" :items="fileItems" label="Files" max-height="188px" @open="opened = $event.label" />
+  <AppList
+    v-model="file"
+    :items="fileItems"
+    :label="t('gallery.controls.lists.files')"
+    max-height="188px"
+    @open="opened = $event.value"
+  />
   <p class="gallery-note" aria-live="polite">
-    {{ opened ? `Opened ${opened}.` : 'Enter or a double click opens an item.' }}
+    {{ opened ? t('gallery.controls.lists.opened', { name: openedName }) : t('gallery.controls.lists.openHint') }}
   </p>
 </div>
 <div class="gallery-column">
-  <AppList v-model="channels" :items="channelItems" label="Channels" multiple />
-  <p class="gallery-note">Several at once: Space or a click adds or removes one.</p>
+  <AppList v-model="channels" :items="channelItems" :label="t('gallery.controls.lists.channels')" multiple />
+  <p class="gallery-note">{{ t('gallery.controls.lists.several') }}</p>
 </div>
 <div class="gallery-column">
-  <AppList :items="[]" label="Recent files" />
+  <AppList :items="[]" :label="t('gallery.controls.lists.recent')" />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L200), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L225), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppList
 

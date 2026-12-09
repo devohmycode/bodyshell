@@ -9,18 +9,18 @@ A card for a setting: an icon and a title, actions at the right, and under them 
 ## Example
 
 ```vue
-<SettingsCard title="Settings card" :icon="LayoutGrid">
+<SettingsCard :title="t('gallery.controls.settingsCard.title')" :icon="LayoutGrid">
   <template #actions>
-    <SwitchControl v-model="notifications" label="Turn on" />
+    <SwitchControl v-model="notifications" :label="t('gallery.controls.settingsCard.turnOn')" />
   </template>
   <div class="setting-row">
-    <span class="setting-row__label">A settings row, as in Settings</span>
-    <MenuSelect v-model="density" :options="densityOptions" label="Density" />
+    <span class="setting-row__label">{{ t('gallery.controls.settingsCard.row') }}</span>
+    <MenuSelect v-model="density" :options="densityOptions" :label="t('gallery.controls.choices.density')" />
   </div>
 </SettingsCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L224), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L255), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SettingsCard
 

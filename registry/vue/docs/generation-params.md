@@ -13,7 +13,7 @@ The parameters of a generation in compact chips: aspect ratio, resolution, durat
 <GenerationParams :model="model" :settings="settings" @change="settings = { ...settings, ...$event }" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L261), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L272), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationParams
 

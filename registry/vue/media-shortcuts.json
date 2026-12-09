@@ -93,8 +93,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryMedia.vue",
-        "line": 148,
-        "code": "<div ref=\"area\" class=\"player\" role=\"group\" aria-label=\"Player\" tabindex=\"0\">\n  <p class=\"gallery-note\">Click here, then: Space plays, J and L move ten seconds, I and O set a loop, ? lists every key.</p>\n  <TransportBar :clock=\"clock\" />\n  <div class=\"gallery-row\">\n    <AppButton @click=\"sheet = true\">Shortcuts</AppButton>\n    <AppButton @click=\"palette = true\">Commands</AppButton>\n  </div>\n  <MediaShortcuts ref=\"sheetRef\" v-model:open=\"sheet\" :clock=\"clock\" :target=\"area\" />\n  <CommandPalette v-model:open=\"palette\" :groups=\"commands\" @select=\"run\" />\n</div>"
+        "line": 152,
+        "code": "<div ref=\"area\" class=\"player\" role=\"group\" :aria-label=\"t('gallery.media.player')\" tabindex=\"0\">\n  <p class=\"gallery-note\">{{ t('gallery.media.playerHint') }}</p>\n  <TransportBar :clock=\"clock\" />\n  <div class=\"gallery-row\">\n    <AppButton @click=\"sheet = true\">{{ t('gallery.media.shortcuts') }}</AppButton>\n    <AppButton @click=\"palette = true\">{{ t('gallery.media.commands') }}</AppButton>\n  </div>\n  <MediaShortcuts ref=\"sheetRef\" v-model:open=\"sheet\" :clock=\"clock\" :target=\"area\" />\n  <CommandPalette v-model:open=\"palette\" :groups=\"commands\" @select=\"run\" />\n</div>"
       }
     ]
   },

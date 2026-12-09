@@ -37,8 +37,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 203,
-        "code": "<ResponseStream\n  v-if=\"turn.stage === 'streaming' || turn.stage === 'complete'\"\n  :text=\"ANSWER.slice(0, turn.shown)\"\n  :status=\"turn.stage === 'streaming' ? 'streaming' : 'complete'\"\n/>"
+        "line": 218,
+        "code": "<ResponseStream\n  v-if=\"turn.stage === 'streaming' || turn.stage === 'complete'\"\n  :text=\"answer.slice(0, turn.shown)\"\n  :status=\"turn.stage === 'streaming' ? 'streaming' : 'complete'\"\n/>"
       }
     ]
   },

@@ -12,7 +12,7 @@ A command the agent runs and what it prints: the output keeps its colours, the v
 <TerminalBlock command="npm test" :output="output" :status="running ? 'running' : 'error'" :exit-code="1" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L343), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L370), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TerminalBlock
 

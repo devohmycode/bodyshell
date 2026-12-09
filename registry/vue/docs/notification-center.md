@@ -14,7 +14,7 @@ A bell that counts the unread notifications and opens their list beside it. The 
 <NotificationCenter :store="notifications" @action="onNotificationAction" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L237), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L268), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NotificationCenter
 

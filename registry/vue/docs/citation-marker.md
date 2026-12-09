@@ -10,14 +10,20 @@ A small numbered mark in a text, tied to one source of the list: a hover opens a
 ## Example
 
 ```vue
-<p class="demo-prose">
-  Body text needs a contrast of at least 4.5 to 1<CitationMarker :index="1" :source="SOURCES[0]" />.
-  Two colours are enough to derive a whole palette<CitationMarker :index="2" :source="SOURCES[1]" />,
-  and animations fade out when the system asks for it<CitationMarker :index="3" :source="SOURCES[2]" />.
-</p>
+<i18n-t scope="global" keypath="gallery.agents.sources.prose" tag="p" class="demo-prose">
+  <template #first>
+    <CitationMarker :index="1" :source="sources[0]" />
+  </template>
+  <template #second>
+    <CitationMarker :index="2" :source="sources[1]" />
+  </template>
+  <template #third>
+    <CitationMarker :index="3" :source="sources[2]" />
+  </template>
+</i18n-t>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L229), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L240), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CitationMarker
 

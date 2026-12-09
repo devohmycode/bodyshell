@@ -113,8 +113,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 372,
-        "code": "<QuestionCard\n  class=\"demo-narrow\"\n  question=\"Which database for this project?\"\n  description=\"The choice decides how the data is stored.\"\n  :options=\"DATABASES\"\n  allow-other\n  skippable\n  :answer=\"database\"\n  @submit=\"answerDatabase\"\n  @skip=\"database = 'Question skipped'\"\n/>"
+        "line": 405,
+        "code": "<QuestionCard\n  class=\"demo-narrow\"\n  :question=\"t('gallery.agents.questions.database')\"\n  :description=\"t('gallery.agents.questions.databaseDescription')\"\n  :options=\"databases\"\n  allow-other\n  skippable\n  :answer=\"database\"\n  @submit=\"answerDatabase\"\n  @skip=\"database = t('gallery.agents.questions.skipped')\"\n/>"
       }
     ]
   },

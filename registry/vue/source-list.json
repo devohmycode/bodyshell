@@ -89,8 +89,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 236,
-        "code": "<SourceList :sources=\"SOURCES\" />"
+        "line": 253,
+        "code": "<SourceList :sources=\"sources\" />"
       }
     ]
   },

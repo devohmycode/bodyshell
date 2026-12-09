@@ -10,20 +10,20 @@ A card of richer content that opens beside an element, most often a link, when t
 
 ```vue
 <HoverCard align="start">
-  <a class="overlays__link" href="#/settings/about">@camille</a>
+  <a class="overlays__link" href="#/settings/about">{{ t('gallery.overlays.popovers.handle') }}</a>
   <template #content>
     <div class="overlays__profile">
-      <AppAvatar name="Camille Durand" size="sm" />
+      <AppAvatar :name="t('gallery.overlays.popovers.name')" size="sm" />
       <div>
-        <p class="overlays__name">Camille Durand</p>
-        <p class="gallery-note">Designs the interface. Member since 2024.</p>
+        <p class="overlays__name">{{ t('gallery.overlays.popovers.name') }}</p>
+        <p class="gallery-note">{{ t('gallery.overlays.popovers.bio') }}</p>
       </div>
     </div>
   </template>
 </HoverCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L198), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L229), where it builds and runs; the names it uses without defining them come from that page.
 
 ## HoverCard
 

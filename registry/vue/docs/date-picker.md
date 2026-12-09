@@ -20,7 +20,7 @@ A button that shows a date, or a range of dates, and opens a calendar to pick it
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L193), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L201), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DatePicker
 

@@ -9,10 +9,10 @@
 ## Example
 
 ```vue
-<ThinkingLoader :phases="PHASES" loop :done="thought" />
+<ThinkingLoader :phases="phases" loop :done="thought" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L270), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L285), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ThinkingLoader
 

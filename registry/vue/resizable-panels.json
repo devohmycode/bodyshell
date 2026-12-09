@@ -87,8 +87,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 274,
-        "code": "<!-- Each panel shows the slot named after its id; a group in a panel splits it the other way. -->\n<ResizablePanels class=\"display__panels\" direction=\"vertical\" :panels=\"panelRows\" :storage-key=\"`${PANELS_KEY}.gallery`\">\n  <template #top>\n    <ResizablePanels class=\"display__columns\" :panels=\"panelColumns\" :storage-key=\"`${PANELS_KEY}.gallery.top`\">\n      <template #library>\n        <p class=\"display__pane\">Library</p>\n      </template>\n      <template #preview>\n        <p class=\"display__pane\">Preview</p>\n      </template>\n      <template #inspector>\n        <p class=\"display__pane\">Inspector</p>\n      </template>\n    </ResizablePanels>\n  </template>\n  <template #timeline>\n    <p class=\"display__pane\">Timeline</p>\n  </template>\n</ResizablePanels>"
+        "line": 308,
+        "code": "<!-- Each panel shows the slot named after its id; a group in a panel splits it the other way. -->\n<ResizablePanels class=\"display__panels\" direction=\"vertical\" :panels=\"panelRows\" :storage-key=\"`${PANELS_KEY}.gallery`\">\n  <template #top>\n    <ResizablePanels class=\"display__columns\" :panels=\"panelColumns\" :storage-key=\"`${PANELS_KEY}.gallery.top`\">\n      <template #library>\n        <p class=\"display__pane\">{{ t('gallery.display.panels.library') }}</p>\n      </template>\n      <template #preview>\n        <p class=\"display__pane\">{{ t('gallery.display.panels.preview') }}</p>\n      </template>\n      <template #inspector>\n        <p class=\"display__pane\">{{ t('gallery.display.panels.inspector') }}</p>\n      </template>\n    </ResizablePanels>\n  </template>\n  <template #timeline>\n    <p class=\"display__pane\">{{ t('gallery.display.panels.timeline') }}</p>\n  </template>\n</ResizablePanels>"
       }
     ]
   },

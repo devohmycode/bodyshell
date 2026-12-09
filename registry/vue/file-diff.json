@@ -89,7 +89,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 219,
+        "line": 230,
         "code": "<FileDiff file=\"src/theme/themes.ts\" :lines=\"DIFF\" />"
       }
     ]

@@ -9,12 +9,12 @@ A block that folds: a trigger line with a title and a turning arrow, and a panel
 ## Example
 
 ```vue
-<AppCollapsible v-model:open="detailsOpen" title="Technical details">
-  Vue 3.5, Vite, Pinia and Reka UI, with no Tailwind and no preprocessor.
+<AppCollapsible v-model:open="detailsOpen" :title="t('gallery.navigation.accordion.collapsible')">
+  {{ t('gallery.navigation.accordion.details') }}
 </AppCollapsible>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L117), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCollapsible
 

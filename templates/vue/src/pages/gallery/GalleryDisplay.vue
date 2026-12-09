@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, FileText, FolderOpen, Image, Inbox, Music, Plus } from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppAlert from '@/components/ui/AppAlert.vue'
 import AppAvatar from '@/components/ui/AppAvatar.vue'
 import AppBadge from '@/components/ui/AppBadge.vue'
@@ -22,39 +23,45 @@ import type { SortableItem } from '@/components/ui/shared/use-sortable'
 import { PANELS_KEY } from '@/appearance/defaults'
 import GallerySection from './GallerySection.vue'
 
+const { t, n } = useI18n()
+
 const progress = ref(64)
 
 // A panel with no size shares the room the sized ones leave.
-const panelRows: ResizablePanel[] = [
+const panelRows = computed<ResizablePanel[]>(() => [
   { id: 'top', min: 96 },
-  { id: 'timeline', name: 'Timeline', size: 96, min: 64, max: 200, collapsible: true },
-]
-// Each item has an id and a label, which names its handle and what is said of its moves.
-const chapters = ref<SortableItem[]>([
-  { id: 'intro', label: 'Introduction' },
-  { id: 'setup', label: 'Setting up' },
-  { id: 'project', label: 'A first project' },
-  { id: 'share', label: 'Sharing your work' },
+  { id: 'timeline', name: t('gallery.display.panels.timeline'), size: 96, min: 64, max: 200, collapsible: true },
 ])
-const board = ref<KanbanColumn[]>([
-  {
-    id: 'todo',
-    title: 'To do',
-    items: [
-      { id: 'storyboard', label: 'Draw the storyboard' },
-      { id: 'voice', label: 'Record the voice' },
-      { id: 'music', label: 'Pick the music' },
-    ],
+// Each item has an id and a label, which names its handle and what is said of its moves. The order is
+// kept as ids, so that the labels follow the language.
+const chapterOrder = ref(['intro', 'setup', 'project', 'share'])
+const chapters = computed<SortableItem[]>({
+  get: () => chapterOrder.value.map(id => ({ id, label: t(`gallery.display.ordering.chapterItems.${id}`) })),
+  set: (items) => {
+    chapterOrder.value = items.map(item => item.id)
   },
-  { id: 'doing', title: 'In progress', items: [{ id: 'script', label: 'Write the script' }] },
-  { id: 'done', title: 'Done', items: [{ id: 'brief', label: 'Agree on the brief' }] },
+})
+const boardOrder = ref([
+  { id: 'todo', items: ['storyboard', 'voice', 'music'] },
+  { id: 'doing', items: ['script'] },
+  { id: 'done', items: ['brief'] },
 ])
+const board = computed<KanbanColumn[]>({
+  get: () => boardOrder.value.map(column => ({
+    id: column.id,
+    title: t(`gallery.display.ordering.columns.${column.id}`),
+    items: column.items.map(id => ({ id, label: t(`gallery.display.ordering.cards.${id}`) })),
+  })),
+  set: (columns) => {
+    boardOrder.value = columns.map(column => ({ id: column.id, items: column.items.map(item => item.id) }))
+  },
+})
 
-const panelColumns: ResizablePanel[] = [
-  { id: 'library', name: 'Library', size: 160, min: 120, max: 320, collapsible: true },
-  { id: 'preview', name: 'Preview', min: 160 },
-  { id: 'inspector', name: 'Inspector', size: 180, min: 140, max: 280 },
-]
+const panelColumns = computed<ResizablePanel[]>(() => [
+  { id: 'library', name: t('gallery.display.panels.library'), size: 160, min: 120, max: 320, collapsible: true },
+  { id: 'preview', name: t('gallery.display.panels.preview'), min: 160 },
+  { id: 'inspector', name: t('gallery.display.panels.inspector'), size: 180, min: 140, max: 280 },
+])
 
 // A picture drawn here, so that the gallery needs no file and no network.
 const portrait = `data:image/svg+xml,${encodeURIComponent(
@@ -68,97 +75,120 @@ const portrait = `data:image/svg+xml,${encodeURIComponent(
   + '</svg>',
 )}`
 
-const columns: TableColumn[] = [
-  { key: 'name', label: 'Name', sortable: true },
-  { key: 'kind', label: 'Type', width: '120px', sortable: true },
-  { key: 'state', label: 'Status', width: '130px' },
-  { key: 'size', label: 'Size', align: 'end', width: '100px', sortable: true, sortBy: 'bytes' },
-]
-const files = [
-  { id: 1, name: 'Mockup.fig', kind: 'Drawing', state: 'synced', size: '4.2 MB', bytes: 4_200_000, icon: Image },
-  { id: 2, name: 'Meeting notes.md', kind: 'Text', state: 'pending', size: '12 KB', bytes: 12_000, icon: FileText },
-  { id: 3, name: 'Theme.mp3', kind: 'Audio', state: 'failed', size: '7.9 MB', bytes: 7_900_000, icon: Music },
-  { id: 4, name: 'Cover.png', kind: 'Image', state: 'synced', size: '860 KB', bytes: 860_000, icon: Image },
-  { id: 5, name: 'Budget 2026.md', kind: 'Text', state: 'synced', size: '3 KB', bytes: 3_000, icon: FileText },
-  { id: 6, name: 'Interview.mp3', kind: 'Audio', state: 'pending', size: '22.4 MB', bytes: 22_400_000, icon: Music },
-  { id: 7, name: 'Logo.fig', kind: 'Drawing', state: 'synced', size: '1.1 MB', bytes: 1_100_000, icon: Image },
-  { id: 8, name: 'Release notes.md', kind: 'Text', state: 'synced', size: '8 KB', bytes: 8_000, icon: FileText },
-]
+const columns = computed<TableColumn[]>(() => [
+  { key: 'name', label: t('gallery.display.table.columns.name'), sortable: true },
+  { key: 'kind', label: t('gallery.display.table.columns.kind'), width: '120px', sortable: true },
+  { key: 'state', label: t('gallery.display.table.columns.state'), width: '130px' },
+  { key: 'size', label: t('gallery.display.table.columns.size'), align: 'end', width: '100px', sortable: true, sortBy: 'bytes' },
+])
+const FILES = [
+  { id: 1, file: 'mockup', kind: 'drawing', state: 'synced', bytes: 4_200_000, icon: Image },
+  { id: 2, file: 'notes', kind: 'text', state: 'pending', bytes: 12_000, icon: FileText },
+  { id: 3, file: 'theme', kind: 'audio', state: 'failed', bytes: 7_900_000, icon: Music },
+  { id: 4, file: 'cover', kind: 'image', state: 'synced', bytes: 860_000, icon: Image },
+  { id: 5, file: 'budget', kind: 'text', state: 'synced', bytes: 3_000, icon: FileText },
+  { id: 6, file: 'interview', kind: 'audio', state: 'pending', bytes: 22_400_000, icon: Music },
+  { id: 7, file: 'logo', kind: 'drawing', state: 'synced', bytes: 1_100_000, icon: Image },
+  { id: 8, file: 'release', kind: 'text', state: 'synced', bytes: 8_000, icon: FileText },
+] as const
+
+/** A size as the language writes it: 4.2 MB in English, 4,2 Mo in French. */
+function size(bytes: number): string {
+  return bytes >= 1_000_000
+    ? t('gallery.display.table.megabytes', { value: n(bytes / 1_000_000) })
+    : t('gallery.display.table.kilobytes', { value: n(bytes / 1_000) })
+}
+
+const files = computed(() => FILES.map(row => ({
+  ...row,
+  name: t(`gallery.display.table.files.${row.file}`),
+  kind: t(`gallery.display.table.kinds.${row.kind}`),
+  size: size(row.bytes),
+})))
 const fileSort = ref<TableSort | null>(null)
 const selectedFile = ref<string | number | null>(null)
-const selectedName = computed(() => files.find(file => file.id === selectedFile.value)?.name ?? 'none')
+const selectedName = computed(() => files.value.find(file => file.id === selectedFile.value)?.name
+  ?? t('gallery.display.table.none'))
 const STATES = {
-  synced: { label: 'Synced', variant: 'success' },
-  pending: { label: 'Pending', variant: 'warning' },
-  failed: { label: 'Failed', variant: 'danger' },
+  synced: 'success',
+  pending: 'warning',
+  failed: 'danger',
 } as const
 
-const changes = Array.from({ length: 14 }, (_, index) => `Version 1.${14 - index}: fixes and tweaks.`)
+const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
 </script>
 
 <template>
   <div class="stack">
-    <GallerySection title="Badges" files="AppBadge" layout="row">
+    <GallerySection :title="t('gallery.display.sections.badges')" files="AppBadge" layout="row">
       <!-- @bodyshell-example badge -->
-      <AppBadge>Neutral</AppBadge>
-      <AppBadge variant="accent">Accent</AppBadge>
-      <AppBadge variant="outline">Outline</AppBadge>
+      <AppBadge>{{ t('gallery.display.badges.neutral') }}</AppBadge>
+      <AppBadge variant="accent">{{ t('gallery.display.badges.accent') }}</AppBadge>
+      <AppBadge variant="outline">{{ t('gallery.display.badges.outline') }}</AppBadge>
       <AppBadge variant="success">
-        <Check /> Published
+        <Check /> {{ t('gallery.display.badges.published') }}
       </AppBadge>
-      <AppBadge variant="warning">Draft</AppBadge>
-      <AppBadge variant="danger">Rejected</AppBadge>
+      <AppBadge variant="warning">{{ t('gallery.display.badges.draft') }}</AppBadge>
+      <AppBadge variant="danger">{{ t('gallery.display.badges.rejected') }}</AppBadge>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Alerts" files="AppAlert">
+    <GallerySection :title="t('gallery.display.sections.alerts')" files="AppAlert">
       <!-- @bodyshell-example alert -->
-      <AppAlert title="Update available">
-        Version 2.4 installs at the next start.
+      <AppAlert :title="t('gallery.display.alerts.update.title')">
+        {{ t('gallery.display.alerts.update.text') }}
         <template #actions>
-          <AppButton size="sm">Restart</AppButton>
+          <AppButton size="sm">{{ t('gallery.display.alerts.restart') }}</AppButton>
         </template>
       </AppAlert>
-      <AppAlert variant="success" title="Backup complete">
-        All 128 files are safe.
+      <AppAlert variant="success" :title="t('gallery.display.alerts.backup.title')">
+        {{ t('gallery.display.alerts.backup.text') }}
       </AppAlert>
-      <AppAlert variant="warning" title="Disk almost full">
-        1.2 GB left on this disk.
+      <AppAlert variant="warning" :title="t('gallery.display.alerts.disk.title')">
+        {{ t('gallery.display.alerts.disk.text') }}
       </AppAlert>
-      <AppAlert variant="danger" title="Connection lost">
-        Changes will be sent when the network is back.
+      <AppAlert variant="danger" :title="t('gallery.display.alerts.offline.title')">
+        {{ t('gallery.display.alerts.offline.text') }}
       </AppAlert>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Avatars" files="AppAvatar" layout="row">
+    <GallerySection :title="t('gallery.display.sections.avatars')" files="AppAvatar" layout="row">
       <!-- @bodyshell-example avatar -->
-      <AppAvatar :src="portrait" name="Camille Durand" size="lg" glow />
-      <AppAvatar :src="portrait" name="Camille Durand" />
-      <AppAvatar :src="portrait" name="Camille Durand" shape="rounded" />
-      <AppAvatar name="Léa Martin" />
-      <AppAvatar name="Noé" size="sm" />
+      <AppAvatar :src="portrait" :name="t('gallery.display.avatars.camille')" size="lg" glow />
+      <AppAvatar :src="portrait" :name="t('gallery.display.avatars.camille')" />
+      <AppAvatar :src="portrait" :name="t('gallery.display.avatars.camille')" shape="rounded" />
+      <AppAvatar :name="t('gallery.display.avatars.lea')" />
+      <AppAvatar :name="t('gallery.display.avatars.noe')" size="sm" />
       <AppAvatar size="sm" />
-      <AppAvatar name="Inès Roy" size="xs" />
+      <AppAvatar :name="t('gallery.display.avatars.ines')" size="xs" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">The first one has a halo: a blurred, saturated copy of the image.</p>
+      <p class="gallery-note">{{ t('gallery.display.avatars.halo') }}</p>
     </GallerySection>
 
-    <GallerySection title="Waiting" files="ProgressBar · AppSpinner · SkeletonBlock">
+    <GallerySection :title="t('gallery.display.sections.waiting')" files="ProgressBar · AppSpinner · SkeletonBlock">
       <div class="setting-row">
-        <span class="setting-row__label">Progress: {{ progress }}%</span>
-        <SliderControl v-model="progress" :min="0" :max="100" :step="1" label="Progress" />
+        <span class="setting-row__label">
+          {{ t('gallery.display.waiting.progress', { value: n(progress / 100, 'percent') }) }}
+        </span>
+        <SliderControl
+          v-model="progress"
+          :min="0"
+          :max="100"
+          :step="1"
+          :label="t('gallery.display.waiting.progressLabel')"
+        />
       </div>
       <!-- @bodyshell-example progress-bar -->
-      <ProgressBar :model-value="progress" label="Progress" />
-      <ProgressBar :model-value="null" label="Unknown duration" />
+      <ProgressBar :model-value="progress" :label="t('gallery.display.waiting.progressLabel')" />
+      <ProgressBar :model-value="null" :label="t('gallery.display.waiting.unknown')" />
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example spinner -->
       <div class="gallery-row">
         <AppSpinner />
-        <AppSpinner :size="22" label="Sending" />
+        <AppSpinner :size="22" :label="t('gallery.display.waiting.sending')" />
         <AppButton disabled>
-          <AppSpinner :size="15" /> Sending…
+          <AppSpinner :size="15" /> {{ t('gallery.display.waiting.sendingButton') }}
         </AppButton>
       </div>
       <!-- @bodyshell-example-end -->
@@ -173,47 +203,51 @@ const changes = Array.from({ length: 14 }, (_, index) => `Version 1.${14 - index
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Cards" files="AppCard" layout="grid">
+    <GallerySection :title="t('gallery.display.sections.cards')" files="AppCard" layout="grid">
       <!-- @bodyshell-example card -->
-      <AppCard title="Spring campaign" description="Edited two hours ago" :icon="FolderOpen">
-        Twelve files, three of them waiting for a review.
+      <AppCard
+        :title="t('gallery.display.cards.campaign.title')"
+        :description="t('gallery.display.cards.campaign.description')"
+        :icon="FolderOpen"
+      >
+        {{ t('gallery.display.cards.campaign.text') }}
         <template #actions>
-          <AppButton variant="ghost">Share</AppButton>
-          <AppButton variant="primary">Open</AppButton>
+          <AppButton variant="ghost">{{ t('gallery.display.cards.share') }}</AppButton>
+          <AppButton variant="primary">{{ t('gallery.display.cards.open') }}</AppButton>
         </template>
       </AppCard>
-      <AppCard title="Storage">
+      <AppCard :title="t('gallery.display.cards.storage.title')">
         <template #aside>
-          <AppBadge variant="warning">82%</AppBadge>
+          <AppBadge variant="warning">{{ n(0.82, 'percent') }}</AppBadge>
         </template>
-        <ProgressBar :model-value="82" label="Storage used" />
-        <p class="gallery-note display__card-note">8.2 GB of 10 GB used.</p>
+        <ProgressBar :model-value="82" :label="t('gallery.display.cards.storage.label')" />
+        <p class="gallery-note display__card-note">{{ t('gallery.display.cards.storage.used') }}</p>
       </AppCard>
       <AppCard>
-        A card can hold its content alone, without a title or actions.
+        {{ t('gallery.display.cards.plain') }}
       </AppCard>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Keys and separators" files="KbdKey · AppSeparator">
+    <GallerySection :title="t('gallery.display.sections.keys')" files="KbdKey · AppSeparator">
       <!-- @bodyshell-example kbd-key -->
       <div class="gallery-row">
-        <span class="gallery-note">Command palette</span>
+        <span class="gallery-note">{{ t('gallery.display.keys.palette') }}</span>
         <KbdKey>Ctrl</KbdKey>
         <KbdKey>K</KbdKey>
         <AppSeparator orientation="vertical" />
-        <span class="gallery-note">Save</span>
+        <span class="gallery-note">{{ t('gallery.display.keys.save') }}</span>
         <KbdKey>Ctrl</KbdKey>
         <KbdKey>S</KbdKey>
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example separator -->
       <AppSeparator />
-      <AppSeparator label="or" />
+      <AppSeparator :label="t('gallery.display.keys.or')" />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Table" files="DataTable">
+    <GallerySection :title="t('gallery.display.sections.table')" files="DataTable">
       <!-- @bodyshell-example data-table -->
       <DataTable
         v-model:sort="fileSort"
@@ -223,7 +257,7 @@ const changes = Array.from({ length: 14 }, (_, index) => `Version 1.${14 - index
         row-key="id"
         max-height="230px"
         selectable
-        caption="Eight files, one of them failed. The header stays while the rows scroll."
+        :caption="t('gallery.display.table.caption')"
       >
         <template #cell-name="{ row }">
           <span class="display__file">
@@ -232,70 +266,70 @@ const changes = Array.from({ length: 14 }, (_, index) => `Version 1.${14 - index
           </span>
         </template>
         <template #cell-state="{ row }">
-          <AppBadge :variant="STATES[row.state as keyof typeof STATES].variant">
-            {{ STATES[row.state as keyof typeof STATES].label }}
+          <AppBadge :variant="STATES[row.state as keyof typeof STATES]">
+            {{ t(`gallery.display.table.states.${row.state}`) }}
           </AppBadge>
         </template>
       </DataTable>
       <p class="gallery-note">
-        Selected: {{ selectedName }}. Click a row or use the arrows, Home and End; a column header sorts.
+        {{ t('gallery.display.table.selected', { name: selectedName }) }}
       </p>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Empty state" files="EmptyState" layout="grid">
+    <GallerySection :title="t('gallery.display.sections.empty')" files="EmptyState" layout="grid">
       <!-- @bodyshell-example empty-state -->
       <EmptyState
-        title="No projects"
-        description="Projects you create or open show up here."
+        :title="t('gallery.display.empty.title')"
+        :description="t('gallery.display.empty.description')"
         :icon="FolderOpen"
       >
         <AppButton variant="primary">
-          <Plus :size="15" /> New project
+          <Plus :size="15" /> {{ t('gallery.display.empty.create') }}
         </AppButton>
-        <AppButton>Open…</AppButton>
+        <AppButton>{{ t('gallery.display.empty.open') }}</AppButton>
       </EmptyState>
-      <EmptyState title="Empty box" :icon="Inbox" />
+      <EmptyState :title="t('gallery.display.empty.inbox')" :icon="Inbox" />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Scroll area" files="ScrollArea">
+    <GallerySection :title="t('gallery.display.sections.scroll')" files="ScrollArea">
       <!-- @bodyshell-example scroll-area -->
-      <ScrollArea class="display__scroll" max-height="150px" label="Version history">
+      <ScrollArea class="display__scroll" max-height="150px" :label="t('gallery.display.scroll.label')">
         <ul class="display__changes">
-          <li v-for="change in changes" :key="change">{{ change }}</li>
+          <li v-for="version in changes" :key="version">{{ t('gallery.display.scroll.change', { version }) }}</li>
         </ul>
       </ScrollArea>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Panels" files="ResizablePanels">
+    <GallerySection :title="t('gallery.display.sections.panels')" files="ResizablePanels">
       <!-- @bodyshell-example resizable-panels -->
       <!-- Each panel shows the slot named after its id; a group in a panel splits it the other way. -->
       <ResizablePanels class="display__panels" direction="vertical" :panels="panelRows" :storage-key="`${PANELS_KEY}.gallery`">
         <template #top>
           <ResizablePanels class="display__columns" :panels="panelColumns" :storage-key="`${PANELS_KEY}.gallery.top`">
             <template #library>
-              <p class="display__pane">Library</p>
+              <p class="display__pane">{{ t('gallery.display.panels.library') }}</p>
             </template>
             <template #preview>
-              <p class="display__pane">Preview</p>
+              <p class="display__pane">{{ t('gallery.display.panels.preview') }}</p>
             </template>
             <template #inspector>
-              <p class="display__pane">Inspector</p>
+              <p class="display__pane">{{ t('gallery.display.panels.inspector') }}</p>
             </template>
           </ResizablePanels>
         </template>
         <template #timeline>
-          <p class="display__pane">Timeline</p>
+          <p class="display__pane">{{ t('gallery.display.panels.timeline') }}</p>
         </template>
       </ResizablePanels>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Ordering" files="SortableList · KanbanBoard">
+    <GallerySection :title="t('gallery.display.sections.ordering')" files="SortableList · KanbanBoard">
       <!-- @bodyshell-example sortable-list -->
-      <SortableList v-model:items="chapters" class="display__chapters" label="Chapters" />
+      <SortableList v-model:items="chapters" class="display__chapters" :label="t('gallery.display.ordering.chapters')" />
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example kanban-board -->
       <KanbanBoard v-model:columns="board" />

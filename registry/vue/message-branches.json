@@ -56,8 +56,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentsMore.vue",
-        "line": 327,
-        "code": "<ChatMessage from=\"assistant\">\n  {{ VERSIONS[version] }}\n  <template #footer>\n    <MessageBranches v-model=\"version\" :count=\"VERSIONS.length\" />\n  </template>\n</ChatMessage>"
+        "line": 354,
+        "code": "<ChatMessage from=\"assistant\">\n  {{ t(`gallery.agents.reasoning.versions.${VERSIONS[version] ?? 'entry'}`) }}\n  <template #footer>\n    <MessageBranches v-model=\"version\" :count=\"VERSIONS.length\" />\n  </template>\n</ChatMessage>"
       }
     ]
   },

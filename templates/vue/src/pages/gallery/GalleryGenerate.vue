@@ -24,9 +24,9 @@ import GallerySection from './GallerySection.vue'
 const STUDIO_VIDEO: GenerationModel = {
   id: 'studio-video',
   label: 'Studio Video',
-  provider: 'Offline',
+  provider: 'gallery.generate.offline',
   adapter: 'offline',
-  description: 'Camera moves, up to 1080p',
+  description: 'gallery.generate.descriptions.studioVideo',
   modes: ['text-to-video', 'image-to-video'],
   aspectRatios: ['16:9', '9:16', '1:1'],
   resolutions: ['720p', '1080p'],
@@ -39,14 +39,15 @@ const STUDIO_VIDEO: GenerationModel = {
   pricing: { amount: 12, unit: 'credits', per: 'second', resolutionFactors: { '1080p': 2 } },
 }
 
+/** The catalogue, with message keys where the models' texts go: `models` translates them. */
 const MODELS: GenerationModel[] = [
   STUDIO_VIDEO,
   {
     id: 'studio-video-fast',
     label: 'Studio Video Fast',
-    provider: 'Offline',
+    provider: 'gallery.generate.offline',
     adapter: 'offline',
-    description: 'Quick drafts',
+    description: 'gallery.generate.descriptions.studioVideoFast',
     modes: ['text-to-video'],
     aspectRatios: ['16:9', '9:16'],
     resolutions: ['480p', '720p'],
@@ -57,7 +58,7 @@ const MODELS: GenerationModel[] = [
   {
     id: 'legacy-video',
     label: 'Legacy Video',
-    provider: 'Offline',
+    provider: 'gallery.generate.offline',
     adapter: 'offline',
     status: 'deprecated',
     modes: ['text-to-video'],
@@ -65,14 +66,14 @@ const MODELS: GenerationModel[] = [
     durations: [5, 10],
     pricing: { amount: 8, unit: 'credits', per: 'second' },
   },
-  { id: 'cinema-video', label: 'Cinema Video', provider: 'Offline', adapter: 'offline', status: 'paid', modes: ['text-to-video'], durations: [8, 15] },
-  { id: 'retired-video', label: 'Retired Video', provider: 'Offline', adapter: 'offline', status: 'unavailable', modes: ['text-to-video'] },
+  { id: 'cinema-video', label: 'Cinema Video', provider: 'gallery.generate.offline', adapter: 'offline', status: 'paid', modes: ['text-to-video'], durations: [8, 15] },
+  { id: 'retired-video', label: 'Retired Video', provider: 'gallery.generate.offline', adapter: 'offline', status: 'unavailable', modes: ['text-to-video'] },
   {
     id: 'studio-image',
     label: 'Studio Image',
-    provider: 'Offline',
+    provider: 'gallery.generate.offline',
     adapter: 'offline',
-    description: 'Styles, up to four at once',
+    description: 'gallery.generate.descriptions.studioImage',
     modes: ['text-to-image', 'image-to-image'],
     aspectRatios: ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16'],
     maxCount: 4,
@@ -84,20 +85,13 @@ const MODELS: GenerationModel[] = [
   {
     id: 'studio-voice',
     label: 'Studio Voice',
-    provider: 'Offline',
+    provider: 'gallery.generate.offline',
     adapter: 'offline',
     modes: ['text-to-speech'],
     pricing: { amount: 0.5, unit: 'credits', per: 'output' },
   },
 ]
 
-const STYLES: StyleOption[] = [
-  { id: 'watercolour', label: 'Watercolour' },
-  { id: 'film-noir', label: 'Film noir' },
-  { id: 'grain', label: 'Film grain' },
-  { id: 'pastel', label: 'Pastel' },
-  { id: 'neon', label: 'Neon' },
-]
 
 /** A drawing to drag into a slot, as a gallery of results would give one. */
 function sample(hue: number, wide: boolean): string {
@@ -113,23 +107,40 @@ const SAMPLES: ReferenceImage[] = [
   { url: sample(280, false), name: 'portrait.svg', type: 'image/svg+xml' },
 ]
 
-const IMAGE: GenerationRequest = {
+const { t, te } = useI18n()
+
+/** The models, their provider and descriptions in the language of the moment. */
+const models = computed<GenerationModel[]>(() => MODELS.map(({ description, ...model }) => ({
+  ...model,
+  provider: t(model.provider),
+  ...(description === undefined ? {} : { description: t(description) }),
+})))
+
+const STYLES = ['watercolour', 'film-noir', 'grain', 'pastel', 'neon'] as const
+const styles = computed<StyleOption[]>(() => STYLES.map(id => ({ id, label: t(`gallery.generate.styles.${id}`) })))
+
+// The requests the queue's buttons send, their prompts written when they are sent.
+const image = (): GenerationRequest => ({
   kind: 'image',
   modelId: 'offline-image',
-  prompt: 'A lighthouse at dusk, in watercolour',
+  prompt: t('gallery.generate.prompts.image'),
   params: { aspect_ratio: '1:1' },
-}
-const VIDEO: GenerationRequest = {
+})
+const video = (): GenerationRequest => ({
   kind: 'video',
   modelId: 'offline-video',
-  prompt: 'A slow pan over a harbour at dawn',
+  prompt: t('gallery.generate.prompts.video'),
   params: { aspect_ratio: '16:9' },
+})
+const speech = (): GenerationRequest => ({ kind: 'speech', modelId: 'offline-voice', prompt: t('gallery.generate.prompts.speech') })
+const failing = () => {
+  const request = video()
+  return { ...request, params: { ...request.params, outcome: 'failed' } }
 }
-const SPEECH: GenerationRequest = { kind: 'speech', modelId: 'offline-voice', prompt: 'Welcome to the studio.' }
-const failing = { ...VIDEO, params: { ...VIDEO.params, outcome: 'failed' } }
-const blockedImage = { ...IMAGE, params: { ...IMAGE.params, outcome: 'blocked' } }
-
-const { t, te } = useI18n()
+const blockedImage = () => {
+  const request = image()
+  return { ...request, params: { ...request.params, outcome: 'blocked' } }
+}
 // In an app, the adapters of fal, Replicate or ElevenLabs run where the keys are; the page reaches
 // them with bridgeAdapter.
 const queue = createJobQueue({ adapters: [offlineAdapter()], storage: localStorage, key: JOBS_KEY })
@@ -140,8 +151,8 @@ onBeforeUnmount(queue.subscribe(() => {
   jobs.value = queue.getJobs()
 }))
 
-const settings = ref<GenerationSettings>({ ...defaultSettings(STUDIO_VIDEO), prompt: 'A slow dolly toward a lighthouse at dusk, waves below' })
-const model = computed(() => MODELS.find((candidate) => candidate.id === settings.value.modelId))
+const settings = ref<GenerationSettings>({ ...defaultSettings(STUDIO_VIDEO), prompt: t('gallery.generate.prompts.settings') })
+const model = computed(() => models.value.find((candidate) => candidate.id === settings.value.modelId))
 const refuse = ref(false)
 const references = ref<ReferenceSet>([])
 const referenceMode = ref<ReferenceMode>('images')
@@ -165,7 +176,7 @@ function generate(request: GenerationRequest, chosen: GenerationModel) {
 
 async function improve(prompt: string): Promise<string> {
   await new Promise((resolve) => setTimeout(resolve, 600))
-  return `${prompt.trim()}, golden light, shallow depth of field, 35 mm lens`
+  return t('gallery.generate.improved', { prompt: prompt.trim() })
 }
 
 async function detectFace(image: ReferenceImage): Promise<boolean> {
@@ -177,7 +188,7 @@ async function detectFace(image: ReferenceImage): Promise<boolean> {
 function generateReference(role: ReferenceRole): Promise<ReferenceImage> {
   return new Promise((resolve, reject) => {
     const frame = role === 'start' || role === 'end'
-    const id = queue.submit({ kind: 'image', modelId: 'offline-image', prompt: `${t(`generation.references.roles.${role}`)}: ${settings.value.prompt}`, params: { aspect_ratio: frame ? '16:9' : '1:1' } }, 'offline')
+    const id = queue.submit({ kind: 'image', modelId: 'offline-image', prompt: t('gallery.generate.referencePrompt', { role: t(`generation.references.roles.${role}`), prompt: settings.value.prompt }), params: { aspect_ratio: frame ? '16:9' : '1:1' } }, 'offline')
     const leave = queue.subscribe(() => {
       const job = queue.getJobs().find((candidate) => candidate.id === id)
       if (job === undefined || !isTerminal(job.snapshot.state)) return
@@ -196,18 +207,18 @@ function onSampleDrag(event: DragEvent, image: ReferenceImage) {
 }
 
 function pickModel(id: string) {
-  const chosen = MODELS.find((candidate) => candidate.id === id)
+  const chosen = models.value.find((candidate) => candidate.id === id)
   if (chosen !== undefined) settings.value = fitSettings(settings.value, chosen).settings
 }
 </script>
 
 <template>
   <div class="stack">
-    <GallerySection title="Generation composer" files="GenerationComposer">
+    <GallerySection :title="t('gallery.generate.sections.composer')" files="GenerationComposer">
       <!-- @bodyshell-example generation-composer -->
       <GenerationComposer
         v-model="settings"
-        :models="MODELS"
+        :models="models"
         :improve="improve"
         :blocked="blocked"
         :balance="{ amount: 150, unit: 'credits' }"
@@ -216,13 +227,13 @@ function pickModel(id: string) {
       />
       <!-- @bodyshell-example-end -->
       <div class="gallery-row">
-        <SwitchControl v-model="refuse" label="Moderation refuses the next request" />
-        <span aria-hidden="true">Moderation refuses the next request</span>
+        <SwitchControl v-model="refuse" :label="t('gallery.generate.refuse')" />
+        <span aria-hidden="true">{{ t('gallery.generate.refuse') }}</span>
       </div>
-      <p class="gallery-note">A balance of 150 credits: 1080p for 8 seconds costs more. Ctrl+Enter generates.</p>
+      <p class="gallery-note">{{ t('gallery.generate.balance') }}</p>
     </GallerySection>
 
-    <GallerySection title="Reference slots" files="ReferenceSlots">
+    <GallerySection :title="t('gallery.generate.sections.references')" files="ReferenceSlots">
       <!-- @bodyshell-example reference-slots -->
       <ReferenceSlots
         v-model="references"
@@ -234,7 +245,7 @@ function pickModel(id: string) {
         :generate="generateReference"
       />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Drag one of these into a slot; the portrait is refused in the frames, where faces are not taken</p>
+      <p class="gallery-note">{{ t('gallery.generate.drag') }}</p>
       <div class="gallery-row">
         <img
           v-for="image in SAMPLES"
@@ -246,50 +257,50 @@ function pickModel(id: string) {
           @dragstart="onSampleDrag($event, image)"
         >
       </div>
-      <p class="gallery-note">The ready references of the mode go with the composer's next request</p>
+      <p class="gallery-note">{{ t('gallery.generate.ready') }}</p>
     </GallerySection>
 
-    <GallerySection title="Models by capability" files="ModelPicker">
+    <GallerySection :title="t('gallery.generate.sections.models')" files="ModelPicker">
       <!-- @bodyshell-example model-picker -->
-      <ModelPicker :model-value="settings.modelId" :models="MODELS" @update:model-value="pickModel" />
+      <ModelPicker :model-value="settings.modelId" :models="models" @update:model-value="pickModel" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Every model of the catalogue, whatever the mode; the composer lists those of its mode</p>
+      <p class="gallery-note">{{ t('gallery.generate.catalogue') }}</p>
     </GallerySection>
 
-    <GallerySection v-if="model" title="Parameter bar" files="GenerationParams">
+    <GallerySection v-if="model" :title="t('gallery.generate.sections.params')" files="GenerationParams">
       <!-- @bodyshell-example generation-params -->
       <GenerationParams :model="model" :settings="settings" @change="settings = { ...settings, ...$event }" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Greyed: what {{ model.label }} does not take</p>
+      <p class="gallery-note">{{ t('gallery.generate.greyed', { model: model.label }) }}</p>
     </GallerySection>
 
-    <GallerySection v-if="model" title="Camera moves" files="CameraPresets">
+    <GallerySection v-if="model" :title="t('gallery.generate.sections.camera')" files="CameraPresets">
       <!-- @bodyshell-example camera-presets -->
       <CameraPresets v-model="settings.camera" :disabled="!takes(model, 'camera')" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Camera moves go with Studio Video</p>
+      <p class="gallery-note">{{ t('gallery.generate.cameraNote') }}</p>
     </GallerySection>
 
-    <GallerySection v-if="model" title="Styles" files="StylePresets">
+    <GallerySection v-if="model" :title="t('gallery.generate.sections.styles')" files="StylePresets">
       <!-- @bodyshell-example style-presets -->
-      <StylePresets v-model="settings.styles" :options="STYLES" :disabled="!takes(model, 'styles')" />
+      <StylePresets v-model="settings.styles" :options="styles" :disabled="!takes(model, 'styles')" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Styles go with Studio Image; Space lifts a chip by its handle, the arrows move it</p>
+      <p class="gallery-note">{{ t('gallery.generate.stylesNote') }}</p>
     </GallerySection>
 
-    <GallerySection title="Generation queue" files="GenerationQueue">
+    <GallerySection :title="t('gallery.generate.sections.queue')" files="GenerationQueue">
       <!-- @bodyshell-example generation-queue -->
       <div class="gallery-row">
-        <AppButton @click="queue.submit(IMAGE, 'offline')">Image</AppButton>
-        <AppButton @click="queue.submit(VIDEO, 'offline')">Video</AppButton>
-        <AppButton @click="queue.submit(SPEECH, 'offline')">Speech</AppButton>
-        <AppButton @click="queue.submit(failing, 'offline')">One that fails</AppButton>
-        <AppButton @click="queue.submit(blockedImage, 'offline')">One that is blocked</AppButton>
-        <AppButton @click="queue.create(IMAGE, 'offline')">A draft</AppButton>
+        <AppButton @click="queue.submit(image(), 'offline')">{{ t('gallery.generate.buttons.image') }}</AppButton>
+        <AppButton @click="queue.submit(video(), 'offline')">{{ t('gallery.generate.buttons.video') }}</AppButton>
+        <AppButton @click="queue.submit(speech(), 'offline')">{{ t('gallery.generate.buttons.speech') }}</AppButton>
+        <AppButton @click="queue.submit(failing(), 'offline')">{{ t('gallery.generate.buttons.fails') }}</AppButton>
+        <AppButton @click="queue.submit(blockedImage(), 'offline')">{{ t('gallery.generate.buttons.blocked') }}</AppButton>
+        <AppButton @click="queue.create(image(), 'offline')">{{ t('gallery.generate.buttons.draft') }}</AppButton>
       </div>
       <GenerationQueue :queue="queue" />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">Reload the page while a job runs: it picks up where it was</p>
+      <p class="gallery-note">{{ t('gallery.generate.reload') }}</p>
     </GallerySection>
   </div>
 </template>

@@ -98,8 +98,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 281,
-        "code": "<AgentActivity :items=\"STEPS.slice(0, shownSteps)\" :status=\"working ? 'working' : 'complete'\" :duration=\"5\" />"
+        "line": 296,
+        "code": "<AgentActivity :items=\"steps.slice(0, shownSteps)\" :status=\"working ? 'working' : 'complete'\" :duration=\"5\" />"
       }
     ]
   },

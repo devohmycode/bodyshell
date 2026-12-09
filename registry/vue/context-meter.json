@@ -102,7 +102,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgentTools.vue",
-        "line": 246,
+        "line": 263,
         "code": "<ContextMeter :segments=\"segments\" :limit=\"200_000\" compactable :compacting=\"compacting\" @compact=\"compact\" />\n<ContextMeter :segments=\"segments\" :limit=\"100_000\" />\n<ContextMeter :segments=\"segments\" :limit=\"90_000\" />"
       }
     ]

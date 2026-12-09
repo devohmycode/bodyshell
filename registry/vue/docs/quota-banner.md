@@ -14,12 +14,12 @@ What is left of an allowance: the count, a bar, when it comes back and a button 
   class="demo-narrow"
   :used="used"
   :limit="LIMIT"
-  resets-in="3h 12m"
-  action="Upgrade to Pro"
+  :resets-in="left({ h: 3, m: 12 })"
+  :action="t('gallery.usage.upgrade')"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L157), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L179), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuotaBanner
 

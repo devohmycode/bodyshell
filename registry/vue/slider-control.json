@@ -56,8 +56,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 149,
-        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Slider: {{ volume }}%</span>\n  <SliderControl v-model=\"volume\" :min=\"0\" :max=\"100\" :step=\"1\" label=\"Volume\" />\n</div>"
+        "line": 172,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">\n    {{ t('gallery.controls.choices.slider', { value: n(volume / 100, 'percent') }) }}\n  </span>\n  <SliderControl v-model=\"volume\" :min=\"0\" :max=\"100\" :step=\"1\" :label=\"t('gallery.controls.choices.volume')\" />\n</div>"
       }
     ]
   },

@@ -90,8 +90,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryGenerate.vue",
-        "line": 275,
-        "code": "<StylePresets v-model=\"settings.styles\" :options=\"STYLES\" :disabled=\"!takes(model, 'styles')\" />"
+        "line": 286,
+        "code": "<StylePresets v-model=\"settings.styles\" :options=\"styles\" :disabled=\"!takes(model, 'styles')\" />"
       }
     ]
   },
