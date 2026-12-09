@@ -90,6 +90,9 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
 
 - **Registries.** The React, Vue and Svelte components install one by one in any shadcn, shadcn-vue or shadcn-svelte
   project (`registry/`).
+- **Slint's native registry.** Each of slint's 24 base components has its own `.slint` file and installs alone, with
+  `create-bodyshell add`, into any Slint 1.19.1 project (`registry/slint/`), its French texts merged into the
+  project's gettext catalogue. CI installs every item into a project the tool made and into one made by `cargo new`.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

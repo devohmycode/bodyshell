@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "Dialog: a modal panel over the window with a title, a message, extra content and two buttons; Tab stays inside, Escape cancels, and the page gives the focus back to what opened it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "export { Button, ButtonKind } from \"components/button.slint\";",
+      "line": "export { Dialog } from \"components/dialog.slint\";"
+    }
+  ],
+  "docs": "Dialog is in ui/components/dialog.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/dialog.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/components/dialog.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { Button, ButtonKind } from \"button.slint\";\n\n// A modal dialog: a panel in the middle of the window over a dimmed background that takes every click. Place it\n// at the root of the window (ui/app.slint), shown by an `if`, so that it covers everything.\n//\n// It takes the focus on its main button when it opens (on the other one with `focus-secondary`). Enter presses the\n// focused button, Escape cancels, Tab moves between the two buttons without leaving the dialog. Extra content goes\n// in as children, under the message.\nexport component Dialog inherits Rectangle {\n    in property <string> title;\n    in property <string> message;\n    in property <string> primary-text;\n    in property <string> secondary-text;\n    in property <ButtonKind> primary-kind: ButtonKind.accent;\n    // the focus starts on the second button, the safe answer of a question about an action that cannot be undone\n    in property <bool> focus-secondary;\n    callback accepted();\n    callback cancelled();\n\n    background: Theme.c.overlay;\n    accessible-role: groupbox;\n    accessible-label: root.title;\n\n    // the clicks beside the panel stop here\n    TouchArea {}\n\n    fs := FocusScope {\n        capture-key-pressed(event) => {\n            if (event.text == Key.Escape) {\n                root.cancelled();\n                return accept;\n            }\n            if (event.text == Key.Tab || event.text == Key.Backtab) {\n                if (primary.has-focus && root.secondary-text != \"\") {\n                    secondary.focus();\n                } else {\n                    primary.focus();\n                }\n                return accept;\n            }\n            return reject;\n        }\n\n        panel := Rectangle {\n            width: Math.min(460px, root.width - 48px);\n            height: layout.preferred-height;\n            x: (root.width - self.width) / 2;\n            y: (root.height - self.height) / 2;\n            background: Theme.c.card-bg;\n            border-radius: Theme.radius;\n            border-width: 1px;\n            border-color: Theme.c.border;\n            drop-shadow-blur: 32px;\n            drop-shadow-offset-y: 8px;\n            drop-shadow-color: #00000044;\n            clip: true;\n\n            layout := VerticalLayout {\n                VerticalLayout {\n                    padding: 24px;\n                    spacing: 12px;\n                    Text {\n                        text: root.title;\n                        font-size: Theme.subtitle;\n                        font-weight: 600;\n                        color: Theme.c.text;\n                        wrap: word-wrap;\n                    }\n                    if root.message != \"\": Text {\n                        text: root.message;\n                        color: Theme.c.text;\n                        wrap: word-wrap;\n                    }\n                    @children\n                }\n                Rectangle {\n                    background: Theme.c.tile-bg;\n                    border-width: 0px;\n                    HorizontalLayout {\n                        padding: 24px;\n                        spacing: 8px;\n                        primary := Button {\n                            text: root.primary-text;\n                            kind: root.primary-kind;\n                            horizontal-stretch: 1;\n                            clicked => {\n                                root.accepted();\n                            }\n                        }\n                        secondary := Button {\n                            text: root.secondary-text;\n                            visible: root.secondary-text != \"\";\n                            horizontal-stretch: 1;\n                            clicked => {\n                                root.cancelled();\n                            }\n                        }\n                    }\n                }\n            }\n        }\n    }\n\n    init => {\n        if (root.focus-secondary && root.secondary-text != \"\") {\n            secondary.focus();\n        } else {\n            primary.focus();\n        }\n    }\n}\n",
+      "target": "ui/components/dialog.slint"
+    }
+  ]
+}

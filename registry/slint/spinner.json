@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Spinner: Slint's spinner in the accent colour with an optional text, named for screen readers; it goes when `running` ends, and stands still where the system asks for less motion.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Spinner } from \"components/spinner.slint\";"
+    }
+  ],
+  "docs": "Spinner is in ui/components/spinner.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/spinner.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/spinner.slint",
+      "content": "import { Spinner as StdSpinner } from \"std-widgets.slint\";\nimport { Theme } from \"../theme.slint\";\n\n// Something is going on, for how long nobody knows: Slint's spinner in the accent colour, with an optional text\n// beside it. `label` names it for screen readers (the text does when there is one). It turns while `running`\n// holds and disappears when the task ends; where the system asks for less motion, it stands still.\nexport component Spinner {\n    in property <bool> running: true;\n    in property <string> text;\n    in property <string> label;\n    in property <length> size: 20px;\n\n    visible: root.running;\n    min-height: Math.max(root.size, row.min-height);\n    min-width: row.min-width;\n    preferred-width: row.preferred-width;\n    horizontal-stretch: 0;\n    vertical-stretch: 0;\n    accessible-role: progress-indicator;\n    accessible-label: root.label != \"\" ? root.label : root.text;\n\n    row := HorizontalLayout {\n        spacing: 8px;\n        alignment: start;\n        VerticalLayout {\n            alignment: center;\n            StdSpinner {\n                width: root.size;\n                height: root.size;\n                indeterminate: root.running && !Theme.reduced-motion;\n                // with less motion: a still arc, three quarters of a turn\n                progress: root.running && Theme.reduced-motion ? 0.75 : 0;\n                accessible-role: none;\n            }\n        }\n        if root.text != \"\": Text {\n            text: root.text;\n            color: Theme.c.text-secondary;\n            vertical-alignment: center;\n            accessible-role: none;\n        }\n    }\n}\n",
+      "target": "ui/components/spinner.slint"
+    }
+  ]
+}
