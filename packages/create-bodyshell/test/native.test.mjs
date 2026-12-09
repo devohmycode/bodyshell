@@ -180,6 +180,57 @@ test('a native registry refuses a toolkit its Cargo.toml does not ask for', () =
   rmSync(src, { recursive: true, force: true });
 });
 
+test('a toolkit taken from git and texts kept by key in JSON files: the registry reads them, add merges them', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const src = copyFixture();
+  const kit = join(src, 'templates/kit');
+  // The toolkit from git: Cargo.toml says no version, Cargo.lock says which.
+  const cargo = join(kit, 'Cargo.toml');
+  writeFileSync(cargo, read(cargo).replace('gpui-kit = { package = "gpui_ce_kit", version = "0.3.0" }', 'gpui_ce_kit = { git = "https://example.com/gpui", rev = "abc123" }'));
+  // Texts by key, every language in its own file; a component's keys say what its block would.
+  writeFileSync(join(kit, 'locales/en.json'), JSON.stringify({ kit: { title: 'Kit' }, app: { quit: 'Quit' }, button: { press: 'Press' }, slider: { volume: 'Volume', muted: 'Muted' }, stepper: { step: 'Step' } }, null, 2) + '\n');
+  writeFileSync(join(kit, 'locales/fr.json'), JSON.stringify({ kit: { title: 'Kit' }, app: { quit: 'Quitter' }, button: { press: 'Appuyer' }, slider: { volume: 'Volume', muted: 'Muet' }, stepper: { step: 'Pas' } }, null, 2) + '\n');
+  const manifestPath = join(kit, 'bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.messages.push('locales/*.json');
+  manifest.components.items.button.messageKeys = ['button'];
+  manifest.components.items.slider.messageKeys = ['slider'];
+  manifest.components.items.stepper.messageKeys = ['stepper', 'button'];
+  manifest.components.registry.base.messageKeys = ['kit'];
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.deepEqual(validate(manifest, 'bodyshell.template.schema.json'), []);
+  run(['registry', '--source', src]);
+  const item = (name) => JSON.parse(read(src, 'registry', 'kit', `${name}.json`));
+  for (const name of ['base', 'button', 'slider', 'stepper']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  const json = (name) => item(name).messages.filter((m) => m.target.endsWith('.json'));
+  assert.deepEqual(json('base'), [
+    { language: 'en', target: 'locales/en.json', texts: { 'kit.title': 'Kit' } },
+    { language: 'fr', target: 'locales/fr.json', texts: { 'kit.title': 'Kit' } },
+  ]);
+  assert.deepEqual(json('slider')[1], { language: 'fr', target: 'locales/fr.json', texts: { 'slider.volume': 'Volume', 'slider.muted': 'Muet' } });
+  // The keys of the components it needs are theirs.
+  assert.deepEqual(json('stepper').map((m) => m.texts), [{ 'stepper.step': 'Step' }, { 'stepper.step': 'Pas' }]);
+
+  // A project of its own: its texts stay, with their indentation, and the items' join them once.
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'locales'), { recursive: true });
+  writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n');
+  writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.0"\n');
+  writeFileSync(join(project, 'locales/en.json'), '{\n\t"mine": "Mine",\n\t"stepper": {\n\t\t"step": "One step"\n\t}\n}\n');
+  const added = JSON.parse(run(['add', 'stepper', '--registry', join(src, 'registry', 'kit'), '--json'], project));
+  assert.equal(read(project, 'locales/en.json'), '{\n\t"mine": "Mine",\n\t"stepper": {\n\t\t"step": "One step"\n\t},\n\t"kit": {\n\t\t"title": "Kit"\n\t},\n\t"button": {\n\t\t"press": "Press"\n\t}\n}\n');
+  assert.deepEqual(JSON.parse(read(project, 'locales/fr.json')), { kit: { title: 'Kit' }, button: { press: 'Appuyer' }, stepper: { step: 'Pas' } });
+  assert.equal(added.native.texts, 2 + 3 + 3);
+  const again = JSON.parse(run(['add', 'stepper', '--registry', join(src, 'registry', 'kit'), '--json'], project));
+  assert.deepEqual([again.present, again.files], [['stepper'], []]);
+
+  // A version Cargo.lock does not lock is refused.
+  manifest.components.registry.toolkit.version = '0.4.0';
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /Cargo\.lock locks gpui_ce_kit 0\.3\.0, components\.registry\.toolkit says 0\.4\.0/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
 test('a native registry tells apart components that belong to the core, and leaves out texts the base does not show', () => {
   const src = copyFixture();
   const manifestPath = join(src, 'templates/kit/bodyshell.template.json');

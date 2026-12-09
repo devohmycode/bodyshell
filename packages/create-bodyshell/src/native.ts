@@ -9,12 +9,15 @@
 // fonts, translation code), as a project with the required modules and none of the components has them, and of its
 // translation files the texts those files show.
 //
+// A JSON translation file (texts by key, every language in its own file) holds no marker: the manifest lists the keys
+// that hold each component's texts (`messageKeys`), and the base's, and an item carries what is under them in each file.
+//
 // Each item is read with exactly the components it is made of: a template whose components belong to its core keeps
 // them all in every project it makes, and their blocks still tell them apart here.
 
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { declaredCrates, parseDependency } from './cargo.js';
+import { declaredCrates, lockedVersions, parseDependency } from './cargo.js';
 import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
@@ -100,6 +103,25 @@ export function tomlTexts(text: string): Map<string, string> {
   return out;
 }
 
+// ------------------------------------------------------------------------------------------- JSON texts
+
+/** The texts under each of these keys (dotted paths) of a JSON translation file, by their own dotted path. */
+export function jsonTexts(data: unknown, keys: string[], where: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (node: unknown, path: string) => {
+    if (typeof node === 'string') out[path] = node;
+    else if (node && typeof node === 'object' && !Array.isArray(node)) for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
+    else throw new NativeRegistryError(`${where}: "${path}" is neither a text nor a group of texts`);
+  };
+  for (const key of keys) {
+    let node: unknown = data;
+    for (const part of key.split('.')) node = node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined;
+    if (node === undefined) throw new NativeRegistryError(`${where}: no key "${key}"`);
+    walk(node, key);
+  }
+  return out;
+}
+
 // ------------------------------------------------------------------------------------------- versions
 
 function parseVersion(v: string): [number, number, number] | null {
@@ -122,6 +144,12 @@ export function accepts(requirement: string, version: string): boolean {
 }
 
 // ------------------------------------------------------------------------------------------- the builder
+
+/** The language of a code block in a page, from the file the code comes from. */
+function fence(file: string): string {
+  const ext = posix.extname(file).slice(1);
+  return ({ rs: 'rust', luau: 'lua', py: 'python', cs: 'csharp' } as Record<string, string>)[ext] ?? ext;
+}
 
 type NativeRegistryDef = RegistryDef & { toolkit: { crate: string; version: string }; base: NonNullable<RegistryDef['base']> };
 
@@ -170,12 +198,43 @@ class NativeRegistryBuilder {
     return new Set([...modules, ...this.catalog.closure(components).components.map(componentFlag)]);
   }
 
+  /** Whether Cargo.toml takes a crate from git (`name = { git = "…", rev = "…" }`, under its name or `package`). */
+  private fromGit(cargo: string, crate: string): boolean {
+    return cargo.split('\n').some((line) => {
+      const m = /^\s*([A-Za-z0-9_-]+)\s*=\s*\{(.*)\}\s*(?:#.*)?$/.exec(line);
+      return !!m && /(?:^|[{,\s])git\s*=/.test(m[2]!) && ((/package\s*=\s*"([^"]+)"/.exec(m[2]!)?.[1] ?? m[1]) === crate);
+    });
+  }
+
+  /** The texts under these keys of each JSON translation file, by file. */
+  private jsonMessages(keys: string[], where: string): NativeMessages[] {
+    const files = this.files.filter((f) => this.isMessages(f) && f.endsWith('.json'));
+    if (keys.length && !files.length) this.fail(`${where}: messageKeys name keys of JSON translation files, and components.messages matches none`);
+    if (!keys.length) return [];
+    return files.map((target) => {
+      let data: unknown;
+      try {
+        data = JSON.parse(this.read(target));
+      } catch (e) {
+        this.fail(`${target} is not JSON: ${(e as Error).message}`);
+      }
+      return { language: posix.basename(target).replace(/\.[^.]+$/, ''), target, texts: jsonTexts(data, keys, `${where}: ${target}`) };
+    });
+  }
+
   /** The template's Cargo.toml asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version } = this.def.toolkit;
     const cargo = this.files.find((f) => f === 'Cargo.toml');
     if (!cargo) this.fail('no Cargo.toml at the root of the template');
     const found = [...declaredCrates(this.read(cargo)).values()].find((d) => (d.package ?? d.name) === crate);
+    if (!found?.version && this.fromGit(this.read(cargo), crate)) {
+      // Taken from git, the toolkit has no version in Cargo.toml: the one Cargo.lock locks must be accepted.
+      const locked = this.files.includes('Cargo.lock') ? lockedVersions(this.read('Cargo.lock'), crate) : [];
+      if (!locked.length) this.fail(`Cargo.toml takes the toolkit "${crate}" from git, and no Cargo.lock beside it says which version`);
+      if (!locked.some((v) => accepts(version, v))) this.fail(`Cargo.lock locks ${crate} ${locked.join(', ')}, components.registry.toolkit says ${version}`);
+      return;
+    }
     if (!found) this.fail(`Cargo.toml does not depend on the toolkit "${crate}" that components.registry.toolkit names`);
     if (found.version !== version) this.fail(`Cargo.toml asks for ${crate} ${found.version}, components.registry.toolkit says ${version}`);
   }
@@ -185,11 +244,13 @@ class NativeRegistryBuilder {
     const selected = this.selection(this.baseModules, []);
     const files: NativeFile[] = [];
     const translations: { path: string; content: string }[] = [];
+    const jsonFiles: string[] = [];
     for (const path of base.files) {
       if (!this.files.includes(path) || !isText(join(this.templateDir, path))) this.fail(`base: "${path}" is not a text file of the template`);
       const content = applyMarkers(this.read(path), selected, path) ?? this.read(path);
       // A translation file is merged into the project's, not copied over it.
       if (this.isMessages(path) && path.endsWith('.toml')) translations.push({ path, content });
+      else if (this.isMessages(path) && path.endsWith('.json')) jsonFiles.push(path);
       else files.push({ path, content, target: path });
     }
     // Of a translation file, the texts the base's files show: the rest belong to the template's pages. The entry stays
@@ -207,6 +268,10 @@ class NativeRegistryBuilder {
       target: path,
       texts: Object.fromEntries([...tomlTexts(content)].filter(([en]) => shown(en))),
     }));
+    // Of a JSON translation file, what is under the base's keys (none: the file is made, empty).
+    const keys = base.messageKeys ?? [];
+    if (keys.length) messages.push(...this.jsonMessages(keys, 'base'));
+    else for (const target of jsonFiles) messages.push({ language: posix.basename(target).replace(/\.[^.]+$/, ''), target, texts: {} });
     return {
       $schema: NATIVE_ITEM_SCHEMA,
       name: BASE_ITEM,
@@ -247,7 +312,7 @@ class NativeRegistryBuilder {
         if (added) {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
-            if (!file.endsWith('.toml')) this.fail(`${where}: only TOML translation files ("text" = "translation") are read so far`);
+            if (!file.endsWith('.toml')) this.fail(`${where}: only TOML translation files ("text" = "translation") hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
             const pair = tomlText(line, where);
             if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
           } else if (posix.basename(file) === 'Cargo.toml') {
@@ -263,6 +328,10 @@ class NativeRegistryBuilder {
     const files = own.map((path) => ({ path, content: applyMarkers(this.read(path), after, path) ?? this.read(path), target: path }));
     const module = ownersOf(this.manifest, c.file)[0] ?? 'core';
     const texts = [...messages.entries()].map(([target, t]) => ({ language: posix.basename(target).replace(/\.[^.]+$/, ''), target, texts: t }));
+    // The texts under its keys of the JSON translation files, but for those of the components it needs.
+    const keysOf = (name: string) => this.manifest.components?.items?.[name]?.messageKeys ?? [];
+    const theirs = new Set(others.flatMap(keysOf));
+    texts.push(...this.jsonMessages(keysOf(c.name).filter((k) => !theirs.has(k)), c.name));
     return {
       $schema: NATIVE_ITEM_SCHEMA,
       name: c.name,
@@ -304,7 +373,7 @@ class NativeRegistryBuilder {
     const shown = examples.get(item.name) ?? [];
     if (shown.length) {
       out.push('## Example', '');
-      for (const e of shown) out.push(`From \`${e.file}\`, line ${e.line}:`, '', '```rust', e.code.replace(/\n+$/, ''), '```', '');
+      for (const e of shown) out.push(`From \`${e.file}\`, line ${e.line}:`, '', '```' + fence(e.file), e.code.replace(/\n+$/, ''), '```', '');
     }
     return out.join('\n');
   }

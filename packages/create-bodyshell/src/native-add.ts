@@ -9,7 +9,7 @@
 //      that holds the item's lines with registration lines among them is the item's);
 //   4. crates are added to Cargo.toml's [dependencies];
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
-//      even with no text, since the code may read it);
+//      even with no text, since the code may read it): TOML ones by English text, JSON ones by key;
 //   6. each registration line is inserted once, after its anchor.
 //
 // Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing either.
@@ -229,6 +229,41 @@ function append(text: string, lines: string[]): string {
   return head + lines.map((l) => l + eol).join('');
 }
 
+/**
+ * Texts merged into a JSON translation file by their dotted paths, those it has left alone; null when it has them all.
+ * The file keeps its indentation and line endings.
+ */
+function mergeJson(text: string, texts: Record<string, string>, target: string): { text: string; added: number } | null {
+  let data: Record<string, unknown>;
+  try {
+    data = text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch (e) {
+    throw new BodyshellError('E_EXISTS', `${target} is not JSON: ${(e as Error).message}`, { details: { files: [target] } });
+  }
+  let added = 0;
+  for (const [key, value] of Object.entries(texts)) {
+    const parts = key.split('.');
+    let node: Record<string, unknown> = data;
+    for (const part of parts.slice(0, -1)) {
+      if (node[part] === undefined) node[part] = {};
+      const next = node[part];
+      if (!next || typeof next !== 'object' || Array.isArray(next)) {
+        throw new BodyshellError('E_EXISTS', `${target} holds a text at "${part}", where the item puts the group of "${key}"`, { details: { files: [target] } });
+      }
+      node = next as Record<string, unknown>;
+    }
+    const leaf = parts.at(-1)!;
+    if (node[leaf] === undefined) {
+      node[leaf] = value;
+      added++;
+    }
+  }
+  if (!added) return null;
+  const indent = /^([ \t]+)"/m.exec(text)?.[1] ?? '  ';
+  const eol = text ? eolOf(text) : '\n';
+  return { text: JSON.stringify(data, null, indent).replace(/\n/g, eol) + eol, added };
+}
+
 /** Inserts a line after its anchor (null: at the start; not found: at the end), unless the text has it already. */
 function insertLine(text: string, anchor: string | null, line: string): string | null {
   const eol = text ? eolOf(text) : '\n';
@@ -283,6 +318,16 @@ export async function addNativeItems(o: {
     }
     for (const m of item.messages ?? []) {
       const target = safeTarget(m.target, from);
+      if (target.endsWith('.json')) {
+        const there = files.get(target);
+        const merged = mergeJson(there ?? '', m.texts, target);
+        if (merged) {
+          files.set(target, merged.text);
+          texts += merged.added;
+          changes.texts += merged.added;
+        } else if (there === null) files.set(target, '{}\n');
+        continue;
+      }
       const text = files.get(target) ?? '';
       const have = tomlTexts(text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
