@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { loadCatalog, ownersOf, coveredBy, type Catalog } from './components.js';
 import { BodyshellError } from './errors.js';
 import { generate, hasComponentMarkers, RECORD_FILE, templateFiles } from './generate.js';
@@ -89,8 +89,12 @@ function dependencies(text: string | null): string[] {
   return ['dependencies', 'devDependencies', 'optionalDependencies'].flatMap((k) => Object.keys(pkg[k] ?? {}));
 }
 
+// A folder without a repository of its own is not looked up in the folders above it: a project inside another
+// repository (a monorepo, a checkout's build folder) would make `git apply` read the patch's paths from that
+// repository's root and skip every file outside the project's folder, saying nothing.
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const env = existsSync(join(cwd, '.git')) ? process.env : { ...process.env, GIT_CEILING_DIRECTORIES: dirname(resolve(cwd)) };
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /** Whether the repository has a first commit (a project made where git had no name to commit with has none). */
