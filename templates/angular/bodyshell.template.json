@@ -15,7 +15,7 @@
       "The Solid template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri."
     ],
     "cons": [
-      "The heaviest first load of the web templates, about 500 kB before compression; no components for AI agents, no registry.",
+      "A first load of about 570 kB before compression in the full profile (main bundle and styles); no components for AI agents, no registry.",
       "The desktop shell needs Rust and Tauri's prerequisites to build."
     ]
   },

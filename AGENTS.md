@@ -74,7 +74,8 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
 
 - **Texts.** Every text exists in English and French; no interface text is written in the code. Each template has
   its own translation check, which `verify` runs.
-- **Colours.** Every colour comes from the theme. Text pairs in `tokens.json` reach 4.5:1.
+- **Colours.** Every colour comes from the theme. Text pairs in `tokens.json` aim for 4.5:1: `tokens --check` and
+  `verify` fail below 3:1 and report a pair below 4.5:1.
 - **Windowed templates.** They offer the 24 base components of `docs/gui-components.md`:
   - each is declared under its name, or as an alias in `components.items.<name>.aliases`;
   - each is shown in the gallery, in a block marked `@bodyshell-example <its own name>` and closed by
