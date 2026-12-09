@@ -123,11 +123,15 @@ npx create-bodyshell add code-block prompt-input          # in a project made by
 npx shadcn@latest add <url>/registry/react/code-block.json      # in any shadcn project (React)
 npx shadcn-vue@latest add <url>/registry/vue/code-block.json    # in any shadcn-vue project (Vue)
 npx shadcn-svelte@latest add <url>/registry/svelte/button.json  # in any shadcn-svelte project (Svelte)
+npx create-bodyshell add slider --stack gpui-ce           # in any Rust project that depends on gpui_ce_kit 0.3 (gpui-ce)
 npx create-bodyshell show code-block --stack react        # its page: props, events, slots, texts (--json for a machine)
 ```
 
 The 120 React, 125 Vue and 71 Svelte components are published as registries in [`registry/`](registry/README.md), which also
-gives their addresses on GitHub.
+gives their addresses on GitHub. gpui-ce's 30 components (its 24 base components, its five agent components and the
+look they share) are published there too, in Bodyshell's own format: create-bodyshell installs them one by one, the
+base item first, into a project it made or into any other `gpui_ce_kit` 0.3 project. What such a project needs first,
+and the commands, are in [Installing a gpui-ce component](registry/README.md#installing-a-gpui-ce-component).
 
 In a React or Vue project, a new page or component is written the way the template writes its own, texts in both
 languages, route, link or gallery section included:
@@ -143,9 +147,9 @@ npx create-bodyshell new component status-note --title "Status note" --title-fr 
 | --- | --- |
 | `packages/create-bodyshell` | the command line tool ([README](packages/create-bodyshell/README.md)) |
 | `templates/<stack>` | one template per stack, with its `bodyshell.template.json` manifest |
-| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, generated from the templates ([README](registry/README.md)) |
+| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and gpui-ce's in Bodyshell's own format, generated from the templates ([README](registry/README.md)) |
 | `skills/bodyshell` | the skill that guides a coding agent from choosing a stack to extending the app ([SKILL.md](skills/bodyshell/SKILL.md)); `create-bodyshell docs` writes its tables of stacks, profiles, components and errors |
-| `scripts/` | `mark-gpui-ce-french.py`, which marks gpui-ce's French texts by module, `test-registry.sh`, which installs a registry into a new project, and `test-media-contracts.mjs`, which tests the media and generation contracts ([docs/media.md](docs/media.md)) on their React and Vue copies, `check-component-tests.mjs`, which checks that the Vue, React, Solid and Angular templates share one list of checks for their base components ([docs/gui-components.md](docs/gui-components.md)), and `agent-scenarios.mjs`, which replays eight requests by an agent with no interface (`claude -p` with the `bodyshell` skill), each judged by `verify` or the project's files, for a release. The Vue, Svelte, Solid, Avalonia, WinUI and zgx templates carry their own translation check (`scripts/check-messages.mjs`), which their projects run with `npx create-bodyshell verify` |
+| `scripts/` | `mark-gpui-ce-french.py`, which marks gpui-ce's French texts by module, `test-registry.sh`, which installs a registry into a new project, `test-native-registry.sh`, which adds every item of gpui-ce's registry to a project made by create-bodyshell and to one made by `cargo new`, and `test-media-contracts.mjs`, which tests the media and generation contracts ([docs/media.md](docs/media.md)) on their React and Vue copies, `check-component-tests.mjs`, which checks that the Vue, React, Solid and Angular templates share one list of checks for their base components ([docs/gui-components.md](docs/gui-components.md)), and `agent-scenarios.mjs`, which replays eight requests by an agent with no interface (`claude -p` with the `bodyshell` skill), each judged by `verify` or the project's files, for a release. The Vue, Svelte, Solid, Avalonia, WinUI and zgx templates carry their own translation check (`scripts/check-messages.mjs`), which their projects run with `npx create-bodyshell verify` |
 
 A template is a working app: open its folder and run it as it is, every module included. The manifest says which
 files, packages and marked blocks belong to each module, so that `create-bodyshell` can leave out the ones a profile

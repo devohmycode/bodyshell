@@ -19,6 +19,13 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   messages of the language in use (`t.ui.<component>`); Vue components read them with `t()`.
 - In a React, Vue or Svelte project made otherwise, the same components install with shadcn, shadcn-vue or
   shadcn-svelte from the repository's `registry/` folder (see its README).
+- In a Rust project made otherwise, gpui-ce's components install with create-bodyshell itself. The project depends on
+  `gpui_ce_kit` 0.3 under the name the code uses (`cargo add gpui_ce_kit@0.3.0 --rename gpui-kit`, which also writes
+  the `Cargo.lock` that `add` reads). Then `add <name> --stack gpui-ce --json` at its root brings the base item first,
+  then the files, the crates, the French texts and the registration lines, each once; its `native` gives the toolkit,
+  the crates added and the number of texts. Declare in `src/main.rs` `mod controls;`, the base's `accent`, `i18n` and
+  `theme` under `#[allow(dead_code)]`, and `mod ai;` once an agent component is there, then build. The registry's
+  README gives every step (`registry/README.md`, "Installing a gpui-ce component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template

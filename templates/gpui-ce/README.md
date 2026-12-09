@@ -421,7 +421,9 @@ root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base fir
 its French texts in `locales/fr.toml`; installing again changes nothing. The project names the toolkit `gpui_kit`
 (`gpui-kit = { package = "gpui_ce_kit", version = "0.3.0" }`), declares `mod controls;` and the base's other modules,
 and calls `controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
-repository, under `registry/gpui-ce/docs/`.
+repository, under `registry/gpui-ce/docs/`, and the registry's README gives the install step by step, from `cargo new`
+to the first build: [Installing a gpui-ce
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component).
 
 The agent components of `src/ai/` install the same way, one by one: in a project of this template that has no AI
 agents pages (`npx create-bodyshell add conversation`), or in another `gpui_ce_kit` 0.3 project. They are
