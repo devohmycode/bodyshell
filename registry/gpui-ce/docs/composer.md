@@ -15,7 +15,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 - `src/ai/composer.rs`
 - the components it uses: [agent-look](agent-look.md), [provider-identity](provider-identity.md), [tabs](tabs.md)
-- 31 texts in `locales/fr.toml`
+- 33 texts in `locales/fr.toml`
 - `pub mod composer;` in `src/ai/mod.rs`
 
 ## Example

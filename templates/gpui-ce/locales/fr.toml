@@ -520,12 +520,8 @@
 "Release notes from the commits" = "Notes de version à partir des commits"
 "Review an interface" = "Relire une interface"
 "Files and folders" = "Fichiers et dossiers"
-# @bodyshell:end
-# @bodyshell:if agents || component:composer
 "Agent" = "Agent"
 "Commands" = "Commandes"
-# @bodyshell:end
-# @bodyshell:if component:composer
 "Skills" = "Compétences"
 "Nothing matches" = "Rien ne correspond"
 "Navigate" = "Naviguer"
