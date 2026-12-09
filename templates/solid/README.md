@@ -49,6 +49,7 @@ npm create bodyshell@latest my-app -- --stack solid --profile full
 | `core` | title bar, sidebar, Home, Settings and About pages, theme tokens and themes, veil, appearance and language settings, English and French, and five components (always there) |
 | `desktop` | the Tauri 2 desktop shell in `src-tauri/`, with the window's buttons in the title bar |
 | `controls` | 27 general components: dialogs, fields, cards, tabs, switches, radio buttons, sliders, lists, tables, notifications, tooltips, popovers, progress… |
+| `glass` | 23 liquid glass components drawn in WebGL2: a stage, and buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep on it |
 | `gallery` | the Components page that shows every kept component (needs `controls`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -189,6 +190,13 @@ another name here, and answer to the common one too (`npx create-bodyshell show 
 `form-field` (the field with its label, hint and error) is `text-field`, `native-select` is `select` and `progress`
 is `progress-bar`.
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- **Liquid glass** (`glass`): `glass-stage` (with `GlassConfig`), `glass-swap`, `glass-button`,
+  `glass-action-button`, `glass-button-group`, `glass-slide-to-confirm`, `glass-tabs`, `glass-switch`,
+  `glass-checkbox`, `glass-slider`, `glass-card`, `glass-badge`, `glass-input`, `glass-dialog`, `glass-select`,
+  `glass-dropdown-menu`, `glass-popover`, `glass-menu`, `glass-search`, `glass-accordion`,
+  `glass-accordion-tiles`, `glass-toast`, `glass-sweep`; see [Liquid glass components](#liquid-glass-components)
+<!-- @bodyshell:end -->
 
 ### Kobalte, in place of Base UI
 
@@ -233,6 +241,70 @@ How to use them:
 
 The Components page shows every component in the current theme, every text in the language in use; each example is
 marked with `@bodyshell-example <component>`, which `npx create-bodyshell show <component>` prints.
+Its families are tabs, and the address keeps the one in view (`#/components?family=interface`).
+<!-- @bodyshell:if glass -->
+The Glass tab (`#/components?family=glass`) is mounted only while it is open: its stages watch what they show and
+take pictures of it.
+<!-- @bodyshell:end -->
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+
+### Liquid glass components
+
+The React template's liquid glass, ported to SolidJS (module `glass`). `glass-stage.tsx` is a stage: its children
+are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them, in
+WebGL2 (one context for the whole page). The glass bends, magnifies, splits and frosts that picture, and lights
+where it is pressed. On the stage: `glass-button.tsx` (two buttons pulled together melt into one),
+`glass-action-button.tsx` (its arrow floats apart as a droplet), `glass-button-group.tsx`,
+`glass-slide-to-confirm.tsx`, `glass-tabs.tsx`, `glass-switch.tsx`, `glass-checkbox.tsx`, `glass-slider.tsx`,
+`glass-card.tsx`, `glass-badge.tsx`, `glass-input.tsx` (its clear button pinches off as a droplet),
+`glass-dialog.tsx`, `glass-select.tsx` (its list swells out of the button, held by a neck),
+`glass-dropdown-menu.tsx`, `glass-popover.tsx`, `glass-menu.tsx` (with a submenu), `glass-search.tsx` (its layers
+bud off as droplets), `glass-accordion.tsx` (pills that grow into cards), `glass-accordion-tiles.tsx`,
+`glass-toast.tsx` (the stage leans in and ripples as a toast arrives) and `glass-sweep.tsx` (a wave of colour
+turns the stage to its new page); `glass-swap.tsx` changes a label letter by letter. The dialog, the toasts and
+the pill accordion cover or stand in the corner of their stage: put them straight in their `GlassStage`. The
+popups and the dialog open inside their stage, which clips them. The engine is plain TypeScript in `lib/glass/`,
+the React template's own.
+
+```tsx
+<GlassStage class="flex h-64 items-center justify-center">
+  <div aria-hidden="true" class="absolute inset-0 bg-muted">{/* what the glass lies over */}</div>
+  <GlassButton onClick={save}>
+    <GlassSwap>{saved() ? t().app.saved : t().app.save}</GlassSwap>
+  </GlassButton>
+</GlassStage>
+```
+
+A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of its six settings (bend
+at the rim, magnify, colour split, frost, tint, bevel width); `pull={false}` keeps held glass in place.
+`GlassConfig`, from `glass-stage.tsx`, gives every stage and label inside it these defaults and the tempo of
+label changes; its properties may change, and the glass follows. The gallery's Glass tab opens on a panel of these
+settings, as the kit's demo does. Each part of glass is a plain object made when its component mounts and dropped
+when it unmounts; effects keep it in step with the component's properties. The controls take `value` or
+`checked` when the page holds them and `defaultValue` or `defaultChecked` when they hold it themselves, with
+`onValueChange` or `onCheckedChange`. `GlassSwap` takes its label as children: text comes in letter by letter,
+anything else (an icon) as one piece, made anew whenever `swapKey` changes. The items of the menus, the search's
+layers and the pill accordion's items take their icon as a component (`icon: FolderIcon`), as the list's options
+do, since a layer's icon shows in several places at once. The toaster and the sweep hand their handle to `ref`:
+
+```tsx
+let toaster!: GlassToasterHandle;
+<GlassToaster ref={toaster} label={t().app.news} labels={t().app.toasts} />
+<GlassButton onClick={() => toaster.notify({ title: t().app.saved })}>{t().app.save}</GlassButton>
+```
+
+The pill accordion, the tiles and the search's droplets keep their rows by place: their parts read them once,
+so a change of language changes the words, not the rows.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image, with the page's fonts;
+images and anything loaded from another address do not show in it. It is taken again when the stage changes
+size, when what lies under the glass changes and when the theme changes; a stage with no size (hidden, or in a
+closed panel) waits until it has one. The glass is tinted white in a light theme and black in a dark one, and the
+accents come from the theme's tokens. Without WebGL2, or where the system's web view will not let a page read
+back a picture of itself, the stage sets `data-glass="css"` and the components fall back on CSS blur. The motion
+values are those of the liquid-glass kit and Glass HQ's liquid-glass, and the sweep's wave follows Distortion Waves
+(see `THIRD_PARTY_NOTICES.md`).
 <!-- @bodyshell:end -->
 
 ## Translations
@@ -314,6 +386,12 @@ To drop the desktop shell, start the project with `--without desktop`, or delete
   and notifications have a warning look. No AI, provider or file browser module.
 - The gallery's sample texts are in English and French, and an automatic check proves that no text is written in
   the code.
+<!-- @bodyshell:if glass -->
+- The liquid glass (`glass`) runs on the React template's engine, unchanged; the components around it are SolidJS
+  ones. The Glass tab's settings are radio groups and sliders, since the template has no segmented control. Item
+  icons are components rather than elements, the select's options are text, and `GlassToaster` and `GlassSweep`
+  give their handle through `ref` (React's `useImperativeHandle`).
+<!-- @bodyshell:end -->
 
 ## Third-party licences
 
@@ -330,6 +408,11 @@ The template is under the MIT licence (`LICENSE`). The details and the notices t
 | Atkinson Hyperlegible fonts (package, not copied) | SIL OFL 1.1 |
 | SolidJS, @solidjs/router, Kobalte, Vite, Tailwind CSS | MIT |
 | Lucide | ISC |
+<!-- @bodyshell:if glass -->
+
+The liquid glass ports the liquid-glass kit and Glass HQ's liquid-glass, and its engine keeps the wave of
+Distortion Waves; all three are under the MIT licence.
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 
 The desktop shell starts from the Tauri 2 project layout; Tauri is under the MIT or Apache-2.0 licence.
