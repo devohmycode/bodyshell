@@ -423,7 +423,7 @@ async function main(): Promise<void> {
           present: done.present,
           files: done.files,
           reinstall: false,
-          native: { toolkit: done.toolkit, crates: done.crates, texts: done.texts },
+          native: { toolkit: done.toolkit, crates: done.crates, ...(done.pip.length ? { pip: done.pip } : {}), texts: done.texts },
           ...(dryRun ? { conflicts: done.conflicts } : {}),
         });
       }

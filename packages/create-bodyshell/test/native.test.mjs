@@ -302,3 +302,60 @@ test('in a project made by create-bodyshell, an item of its template is added by
   rmSync(dir, { recursive: true, force: true });
   rmSync(src, { recursive: true, force: true });
 });
+
+test('pyproject.toml: requirements read, compared and added to the dependencies of [project]', async () => {
+  const { addRequirements, componentRequirements, parseRequirement, sameRequirement } = await import('../dist/pyproject.js');
+  assert.deepEqual(parseRequirement('Rich[jupyter, ansi] >= 13.0, <14'), { name: 'Rich', version: '>=13.0,<14', features: ['jupyter', 'ansi'] });
+  assert.ok(sameRequirement({ name: 'Py_Yaml', version: '>=6' }, { name: 'py-yaml', version: '>= 6' }));
+  assert.ok(!sameRequirement({ name: 'pyyaml', version: '>=6' }, { name: 'pyyaml', version: '>=7' }));
+
+  const template = '[project]\nname = "app"\ndependencies = [\n    "pyside6-essentials>=6.12.1,<6.13",\n    # @bodyshell:if component:chart\n    "numpy>=2.3,<3",\n    # @bodyshell:end\n]\n\n[dependency-groups]\ndev = [\n    # @bodyshell:if component:chart\n    "pytest>=9",\n    # @bodyshell:end\n]\n';
+  assert.deepEqual([...componentRequirements(template)], [['chart', [{ name: 'numpy', version: '>=2.3,<3' }]]]);
+
+  const numpy = { name: 'numpy', version: '>=2.3,<3' };
+  const rich = { name: 'rich', version: '>=13', features: ['jupyter'] };
+  // Spread over lines, the last one without its comma: it gets one, and the new ones go before "]".
+  const many = addRequirements('[project]\nname = "app"\ndependencies = [\n  "PySide6-Essentials>=6.12"\n]\n\n[tool.uv]\n', [numpy, rich, { name: 'pyside6_essentials', version: '>=6' }]);
+  assert.deepEqual(many.added, ['numpy', 'rich']);
+  assert.equal(many.text, '[project]\nname = "app"\ndependencies = [\n  "PySide6-Essentials>=6.12",\n  "numpy>=2.3,<3",\n  "rich[jupyter]>=13",\n]\n\n[tool.uv]\n');
+  assert.deepEqual(addRequirements(many.text, [numpy]), { text: many.text, added: [] });
+  // On one line, as `uv init` writes an empty list.
+  assert.equal(addRequirements('[project]\nname = "app"\ndependencies = []\n', [numpy]).text, '[project]\nname = "app"\ndependencies = [\n    "numpy>=2.3,<3",\n]\n');
+  // No list yet, line endings kept.
+  assert.equal(addRequirements('[project]\r\nname = "app"\r\n\r\n[tool.uv]\r\n', [numpy]).text, '[project]\r\nname = "app"\r\ndependencies = [\r\n    "numpy>=2.3,<3",\r\n]\r\n\r\n[tool.uv]\r\n');
+  assert.equal(addRequirements('[tool.uv]\n', [numpy]), null);
+});
+
+test('check compares the pip packages a component declares with its block of pyproject.toml', () => {
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/kit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const fails = (pattern) => assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => pattern.test(e.stdout));
+  writeFileSync(join(dir, 'templates/kit/pyproject.toml'), '[project]\nname = "kit-app"\nversion = "0.1.0"\ndependencies = [\n    # @bodyshell:if component:slider\n    "numpy[extra]>=2.3,<3",\n    # @bodyshell:end\n]\n');
+  manifest.components.items.slider.packages.pip = [{ name: 'NumPy', version: '>=2.3, <3', features: ['extra'] }];
+  save();
+  assert.doesNotMatch(run(['check', '--source', dir, '--stack', 'kit']), /E5/);
+  manifest.components.items.slider.packages.pip = [{ name: 'numpy', version: '>=2.4,<3', features: ['extra'] }];
+  save();
+  fails(/E5 component "slider": package "numpy" is declared as numpy\[extra\]>=2\.4,<3, its block of pyproject\.toml says numpy\[extra\]>=2\.3,<3/);
+  manifest.components.items.slider.packages.pip = [{ name: 'scipy', version: '>=1' }];
+  save();
+  fails(/E5 component "slider": package "scipy" is declared but not in its block of pyproject\.toml[\s\S]*package "numpy" of its block of pyproject\.toml is not declared in components\.items\.slider\.packages\.pip/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("add puts an item's pip packages into the project's pyproject.toml, once", () => {
+  const { src, project, registry } = foreignProject();
+  const slider = JSON.parse(read(registry, 'slider.json'));
+  slider.packages.pip = [{ name: 'numpy', version: '>=2.3,<3' }];
+  writeFileSync(join(registry, 'slider.json'), JSON.stringify(slider));
+  writeFileSync(join(project, 'pyproject.toml'), '[project]\nname = "other"\ndependencies = []\n');
+  const first = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native.pip, ['numpy']);
+  assert.ok(first.files.includes('pyproject.toml'));
+  assert.equal(read(project, 'pyproject.toml'), '[project]\nname = "other"\ndependencies = [\n    "numpy>=2.3,<3",\n]\n');
+  const second = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files, second.native.pip], [['slider'], [], undefined]);
+  rmSync(src, { recursive: true, force: true });
+});

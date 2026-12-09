@@ -7,7 +7,7 @@
 //   2. the items they need are installed first, the base item included;
 //   3. files are copied (one already there with other content stops everything, before anything is written; one
 //      that holds the item's lines with registration lines among them is the item's);
-//   4. crates are added to Cargo.toml's [dependencies];
+//   4. crates are added to Cargo.toml's [dependencies], Python packages to pyproject.toml's;
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
 //      even with no text, since the code may read it);
 //   6. each registration line is inserted once, after its anchor.
@@ -19,6 +19,7 @@ import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
 import { addCrates, lockedVersions } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import { accepts, BASE_ITEM, escapeToml, tomlTexts, type NativeItem } from './native.js';
+import { addRequirements } from './pyproject.js';
 import { localStacks } from './source.js';
 
 export interface NativeAddResult {
@@ -32,6 +33,8 @@ export interface NativeAddResult {
   files: string[];
   /** Crates added to Cargo.toml. */
   crates: string[];
+  /** Python packages added to pyproject.toml. */
+  pip: string[];
   /** Texts added to translation files. */
   texts: number;
   /** The toolkit and the version the project locks. */
@@ -256,6 +259,7 @@ export async function addNativeItems(o: {
   const files = new Files(o.projectDir);
   const conflicts: string[] = [];
   const crates: string[] = [];
+  const pipAdded: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
 
@@ -278,6 +282,16 @@ export async function addNativeItems(o: {
       if (done.added.length) {
         files.set('Cargo.toml', done.text);
         crates.push(...done.added.filter((c) => !crates.includes(c)));
+        changes.crates += done.added.length;
+      }
+    }
+    const pip = item.packages?.pip ?? [];
+    if (pip.length) {
+      const done = addRequirements(files.get('pyproject.toml') ?? '', pip);
+      if (!done) throw new BodyshellError('E_TOOLKIT_MISSING', 'No [project] in a pyproject.toml here: run "add" at the root of the Python project');
+      if (done.added.length) {
+        files.set('pyproject.toml', done.text);
+        pipAdded.push(...done.added.filter((p) => !pipAdded.includes(p)));
         changes.crates += done.added.length;
       }
     }
@@ -317,6 +331,7 @@ export async function addNativeItems(o: {
     present: names.filter((n) => asked.has(n) && !touched.has(n)),
     files: [...files.changed].sort(),
     crates,
+    pip: pipAdded,
     texts,
     toolkit,
     conflicts,
@@ -332,7 +347,7 @@ export async function addNativeItems(o: {
     const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
     const withWhat = [...base, ...others];
     o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
-    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
   }
   return result;
 }

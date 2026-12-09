@@ -332,14 +332,14 @@
       }
     },
     "componentPackages": {
-      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml; the native registry and `add` install them in a project.",
+      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml, and the pip packages with those of its block in the dependencies of pyproject.toml; the native registry and `add` install them in a project.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
         "cargo": { "description": "Rust crates, as Cargo.toml's [dependencies] name them.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "nuget": { "description": "NuGet packages (.NET).", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
-        "pip": { "description": "Python packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "pip": { "description": "Python packages, as the dependencies of pyproject.toml's [project] name them: `version` is the specifier (\">=1.2,<2\"), `features` the extras.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "pub": { "description": "Dart and Flutter packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 }
       }
     },
