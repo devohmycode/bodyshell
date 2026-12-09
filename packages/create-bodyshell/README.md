@@ -141,8 +141,8 @@ it under `components`; adding its module later folds it back into the module. A 
 has (a core one, or one of a kept module) is left alone.
 
 What a native component adds to shared files sits in blocks marked by component, `@bodyshell:if component:<name>`
-… `@bodyshell:end`: its registration line (`pub mod slider;` in `mod.rs`), its crates in `Cargo.toml`, its French
-texts in `locales/fr.toml`. A block stays when the project keeps the component, through its module (a module keeps
+… `@bodyshell:end`: its registration lines (gpui-ce's `mod slider;` and `pub use slider::slider;` in
+`src/controls.rs`), its crates in `Cargo.toml`, its French texts in `locales/fr.toml`. A block stays when the project keeps the component, through its module (a module keeps
 all its components) or one by one with `add`, which generates the template with the component kept and applies the
 difference like any other.
 
@@ -161,7 +161,9 @@ also `package` when the key differs from the crate's name, and `defaultFeatures:
 but absent, declared otherwise, or in the block without being declared fails it.
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
-confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates keep their design system in the core, so their pieces come with modules.
+confirm dialog), and gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
+look they share). zgx, gpui, dioxus, slint and the terminal templates keep their design system in the core, so their
+pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -170,7 +172,15 @@ or shadcn-svelte: see
 ### Native components in a project made otherwise
 
 A Rust project of the same toolkit takes the components of a native registry
-([its format](../../registry/README.md#native-registries)), with `add` run at its root:
+([its format](../../registry/README.md#native-registries)), with `add` run at its root. What it needs before the
+first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
+base) is in [Installing a gpui-ce component](../../registry/README.md#installing-a-gpui-ce-component).
+
+```bash
+cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
+```
+
+Then, by name, file or address:
 
 ```bash
 npx create-bodyshell add slider --stack gpui-ce                    # by name, from the registry on GitHub
@@ -178,20 +188,23 @@ npx create-bodyshell add slider --registry ../bodyshell/registry/gpui-ce    # fr
 npx create-bodyshell add ./slider.json https://example.com/r/stepper.json  # by file or address
 ```
 
+`--stack` takes the registry on GitHub at the default branch, or at the release `--version` names, or at `--ref`.
 With `--source <repository>` and no `--stack`, the registry is that of the one template written for the toolkit the
-project's `Cargo.lock` names. `add` then:
+project's `Cargo.lock` names, in that clone. `add` then:
 
 1. checks the toolkit's version in `Cargo.lock` against the one the items accept (`E_TOOLKIT_VERSION` when it differs,
    `E_TOOLKIT_MISSING` when the project does not lock it);
-2. installs the items they need first, the base item (theme, fonts, translations) included;
+2. installs the items they need first, the base item included (for gpui-ce: the theme, the accent, the translation
+   code and the state the controls share, with the crates `serde`, `toml` and `log`);
 3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
 4. adds the crates to `Cargo.toml`'s `[dependencies]`, leaving a crate the project already has as it is;
 5. merges the French texts into the translation file, without writing one twice;
-6. inserts each registration line (`pub mod slider;`) once, after the line it follows in the template.
+6. inserts each registration line (`mod slider;`, `pub use slider::slider;`) once, after the line it follows in the
+   template.
 
 Running it again changes nothing. `--dry-run` says what would come; `--json` answers as for any `add`, with the
 toolkit, the crates and the number of texts under `native`. In a project made by create-bodyshell, an item's file or
-address is added by its name, as above.
+address is added by its name, as above: from the template at the project's version, through its markers.
 
 ## Making a page or a component
 
@@ -384,13 +397,14 @@ lines and without a word of the template's identity left; it notes a template th
 
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
-translation files a component takes along (`messages`), and for React and Vue how they are published (`registry`).
+translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
+for React, Vue and Svelte, Bodyshell's native format for gpui-ce).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
 
 ```bash
-npx create-bodyshell registry --source <repository>            # writes registry/react and registry/vue
+npx create-bodyshell registry --source <repository>            # writes every folder of registry/
 npx create-bodyshell registry --source <repository> --check    # fails when they no longer match the templates
 scripts/test-registry.sh react                                # installs every item into a new shadcn project
 ```
@@ -401,7 +415,7 @@ into a page per component (`docs/<name>.md`). It reads the sources with @babel/p
 this package: run it from this folder after `npm install`.
 
 A native template publishes its components in Bodyshell's own format (`"format": "native"`, described in
-[the registry README](../../registry/README.md#native-registries)). Its `registry` names the toolkit's crate and the
+[the registry README](../../registry/README.md#native-registries)). Its `components.registry` names the toolkit's crate and the
 versions the items accept (`toolkit`, which the template's `Cargo.toml` must ask for), and the base item every other
 item needs (`base`: its files, such as the theme and the translation files, and its packages):
 
