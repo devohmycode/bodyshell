@@ -31,7 +31,8 @@ readable on what it stands on (the pairs of `docs/tokens.md`, 3:1 at least). A c
 - The user layer and its MCP server: `src/custom/`, `docs/customization.md`, the skill `skills/bodyshell-customize/`.
 <!-- @bodyshell:if agents -->
 - AI agents pages: `src/pages/agents.rs` (their demonstration state), `chat.rs`, `orchestration.rs`, `compare.rs`,
-  `browser.rs`, `providers.rs`, `plugins.rs`; components in `src/ai/`.
+  `browser.rs`, `providers.rs`, `plugins.rs`; components in `src/ai/`, one file each, declared in `src/ai/mod.rs`
+  (`look.rs` holds what they share).
 - HTML artifacts: `src/artifacts/`, `src/pages/artifacts.rs` and `src/pages/artifacts/`.
 - Plugins an agent writes for the app: `src/plugins/`, `src/custom/plugins.rs`, `examples/plugins/`.
 <!-- @bodyshell:end -->

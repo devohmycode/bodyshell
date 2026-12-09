@@ -79,7 +79,9 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
         let pr = provider::find(id);
         let calm = if colored { pr.identity(p).color } else { p.text };
         out.push(usage::provider_heading(p, pr, tr(plan), colored));
+        // @bodyshell-example usage
         out.push(h_flex().w_full().gap_3().flex_wrap().children(windows.iter().map(|w| usage::meter_card(p, w, calm))).into_any_element());
+        // @bodyshell-example-end
     }
     out.push(
         h_flex()
@@ -122,7 +124,9 @@ fn identities(p: &Palette, colored: bool) -> AnyElement {
                     h_flex()
                         .gap_3()
                         .items_center()
+                        // @bodyshell-example provider-identity
                         .child(provider::tile(p, pr, 36., colored))
+                        // @bodyshell-example-end
                         .child(v_flex().min_w_0().child(div().text_sm().font_weight(FontWeight::SEMIBOLD).truncate().child(pr.name)).child(look::meta(p, pr.maker))),
                 )
                 .child(

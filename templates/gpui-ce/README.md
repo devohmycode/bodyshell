@@ -423,6 +423,14 @@ its French texts in `locales/fr.toml`; installing again changes nothing. The pro
 and calls `controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
 repository, under `registry/gpui-ce/docs/`.
 
+The agent components of `src/ai/` install the same way, one by one: in a project of this template that has no AI
+agents pages (`npx create-bodyshell add conversation`), or in another `gpui_ce_kit` 0.3 project. They are
+`conversation` (`chat.rs`), `composer`, `markdown`, `usage` and `provider-identity` (`provider.rs` with the marks of
+`assets/providers/`); each brings `agent-look` (`look.rs`: the hues and the agents' states they share, and
+`src/ai/mod.rs`), the base components it uses, its line in `src/ai/mod.rs` and its French texts. Another project
+declares `mod ai;`. They read no setting: the app hands the providers' colours over with `provider::set_colored`, which
+`settings::init` calls; without it, the providers wear their colours.
+
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
 the slider's keys and the toast's clock. On the Components page, in English and in French, these were checked by
@@ -466,7 +474,7 @@ Good to know:
 
 - **A provider's identity**: `provider::find("codex")` gives its mark, name and colour; `identity(p)` draws from it
   the ink, wash, edge and glow for the current theme; `tile`, `chip`, `mark`, `dot` and `series_color` draw them.
-  With the `provider_colors` setting at `false`, everything goes to the text's ink and the charts' series take greys
+  With the `provider_colors` setting at `false` (handed over by `provider::set_colored`), everything goes to the text's ink and the charts' series take greys
   of different opacities.
 - **States**: `look::Status` takes up Zeron's eight states (working, waiting, question, approval, plan, done, failed,
   limited), each with its word, icon and hue; `status_pill`, `status_dot` (which breathes) and `status_icon` (the

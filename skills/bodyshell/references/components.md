@@ -648,18 +648,23 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 
 | Component | Module | What it is |
 | --- | --- | --- |
+| `agent-look` | core | What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`). |
 | `alert` | core | A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`). |
 | `badge` | core | A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`). |
 | `button` | core | Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`). |
 | `card` | core | A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`). |
 | `checkbox` | core | On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`). |
 | `collapsible` | core | A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`). |
+| `composer` | agents | Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`). |
 | `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`). |
+| `conversation` | agents | A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`). |
 | `dialog` | core | A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`). |
 | `dropdown-menu` | core | A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`). |
 | `empty-state` | core | What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`). |
 | `list` | core | Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`). |
+| `markdown` | agents | A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`). |
 | `progress-bar` | core | How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`). |
+| `provider-identity` | agents | The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`). |
 | `radio-group` | core | One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`). |
 | `select` | core | One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`). |
 | `separator` | core | A hairline between groups, across or down (`separator`, `separator_vertical`). |
@@ -672,6 +677,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | core | Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`). |
 | `toast` | core | A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`). |
 | `tooltip` | core | A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button). |
+| `usage` | agents | How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`). |
 
 ### pyside
 

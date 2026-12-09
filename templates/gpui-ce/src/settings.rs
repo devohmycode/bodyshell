@@ -168,6 +168,9 @@ pub fn init(cx: &mut App) {
     s.apply_side_effects();
     cx.set_global(s);
     crate::theme::set_source(cx, |cx| get(cx).appearance(), colors_over);
+    // @bodyshell:if agents || component:provider-identity
+    crate::ai::provider::set_colored(cx, |cx| get(cx).provider_colors);
+    // @bodyshell:end
     apply_component_theme(cx);
 }
 

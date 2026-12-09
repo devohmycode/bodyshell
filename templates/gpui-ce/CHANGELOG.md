@@ -11,9 +11,17 @@ from the default branch.
   `npx create-bodyshell add <component> --stack gpui-ce` brings the base item first, then the component's files, the
   components it needs, its lines in `src/controls.rs` and its French texts. `registry/gpui-ce/` in the Bodyshell
   repository holds an item and a page per component, and the base item.
+- The agent components install one by one too, into a project of the template without the AI agents pages or into
+  another `gpui_ce_kit` 0.3 project: `conversation`, `composer`, `markdown`, `usage` and `provider-identity`, each with
+  `agent-look` (`src/ai/look.rs` and `src/ai/mod.rs`) and the base components it uses.
 
 ### Changed
 
+- `src/ai/provider.rs` no longer reads the settings: `provider::set_colored` hands it the **Provider colours** setting,
+  and `settings::init` calls it; without it, the providers wear their colours.
+- In `src/ai/mod.rs`, each agent component's `pub mod` line sits in a block of its own, and its French texts are
+  grouped the same way in `locales/fr.toml`. Without the AI agents pages, `src/ai/mod.rs` (no longer `look.rs` alone)
+  keeps the components it holds from warnings while the app does not use them.
 - Each of the 24 base components has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …).
   `src/controls.rs` declares them, re-exports what they offer, so `controls::button` and the other calls do not
   change, and keeps the interface state they share (`Ui`).

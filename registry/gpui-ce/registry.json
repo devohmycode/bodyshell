@@ -13,6 +13,19 @@
       "description": "What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings, islands). It reads no setting of the template."
     },
     {
+      "name": "agent-look",
+      "type": "registry:ui",
+      "title": "Agent look",
+      "description": "What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "spinner"
+      ]
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -86,6 +99,21 @@
       ]
     },
     {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "provider-identity",
+        "tabs"
+      ]
+    },
+    {
       "name": "confirm-dialog",
       "type": "registry:ui",
       "title": "Confirm dialog",
@@ -97,6 +125,22 @@
         "base",
         "button",
         "dialog"
+      ]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "title": "Conversation",
+      "description": "A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "button",
+        "provider-identity",
+        "spinner"
       ]
     },
     {
@@ -149,6 +193,19 @@
       ]
     },
     {
+      "name": "markdown",
+      "type": "registry:ui",
+      "title": "Markdown",
+      "description": "A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look"
+      ]
+    },
+    {
       "name": "progress-bar",
       "type": "registry:ui",
       "title": "Progress bar",
@@ -158,6 +215,19 @@
       ],
       "registryDependencies": [
         "base"
+      ]
+    },
+    {
+      "name": "provider-identity",
+      "type": "registry:ui",
+      "title": "Provider identity",
+      "description": "The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look"
       ]
     },
     {
@@ -304,6 +374,20 @@
       ],
       "registryDependencies": [
         "base"
+      ]
+    },
+    {
+      "name": "usage",
+      "type": "registry:ui",
+      "title": "Usage",
+      "description": "How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "provider-identity"
       ]
     }
   ]

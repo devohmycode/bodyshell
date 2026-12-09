@@ -106,7 +106,9 @@ fn header(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) ->
         .child(provider::tile(p, pr, 26., colored))
         .child(v_flex().min_w_0().child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("Migrate the payments module"))).child(look::meta(p, tr("bodyshell · migration-api · 12 min ago"))))
         .child(div().flex_1())
+        // @bodyshell-example agent-look
         .child(look::status_pill("session-state", p, if working { Status::Working } else { Status::Approval }))
+        // @bodyshell-example-end
         .child(provider::chip(p, provider::find("codex"), Some(tr("2 sub-agents")), colored))
         .child(crate::controls::bar_button("to-artifacts", p, L::PanelRightOpen, tr("Open the artifacts"), act(cx, |this, cx| this.go(Page::Artifacts, cx))))
         .into_any_element()
@@ -132,7 +134,9 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
         copyable("ask", chat::user_bubble(p, tr(ASK), &["src/payments/", "docs/api.md"]), tr(ASK)),
         chat::thought(p, ai.thought_open, 8, tr(THOUGHT), Box::new(act(cx, |this, _| this.ai.thought_open = !this.ai.thought_open))),
         chat::activity(p, ai.activity_open, tr("Read 2 files · ran 2 commands · edited 2 files"), &rows, Some((2, output)), Box::new(act(cx, |this, _| this.ai.activity_open = !this.ai.activity_open))),
+        // @bodyshell-example markdown
         copyable("answer", markdown::render(p, tr(REPLY)).into_any_element(), tr(REPLY)),
+        // @bodyshell-example-end
         chat::delegation(p, &delegated, colored, |_, _, _| {}),
         chat::changes(
             p,
@@ -141,6 +145,7 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
             Box::new(act(cx, |this, _| this.ai.review = Review::Accepted)),
             Box::new(act(cx, |this, _| this.ai.review = Review::Rejected)),
         ),
+        // @bodyshell-example conversation
         chat::approval(p, pr, "git push origin migration-api", tr("Pushing the branch publishes it to the shared repository: the agent asks first."), ai.leave, colored, {
             let shell = cx.entity().downgrade();
             move |leave, _, cx| {
@@ -150,6 +155,7 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
                 });
             }
         }),
+        // @bodyshell-example-end
         chat::artifact_card(p, tr("Migration plan"), tr("Document"), 3, act(cx, |this, cx| this.go(Page::Artifacts, cx))),
         chat::reply_actions(p, ai.liked, {
             let shell = cx.entity().downgrade();
@@ -374,6 +380,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
     } else if ai.picker_open {
         let shell = cx.entity().downgrade();
         let shell2 = shell.clone();
+        // @bodyshell-example composer
         Some(composer::model_picker(
             p,
             ai.model,
@@ -392,6 +399,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
                 });
             },
         ))
+        // @bodyshell-example-end
     } else {
         None
     };
