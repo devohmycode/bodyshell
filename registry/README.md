@@ -242,19 +242,29 @@ otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
-the React, Vue or Svelte template:
+the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce):
 
 ```bash
 cd packages/create-bodyshell
 npm install                                  # once: reading the API needs @babel/parser
 npm run build
-node dist/cli.js registry --source ../..     # rewrites registry/react, registry/vue and registry/svelte, items and docs/ pages
+node dist/cli.js registry --source ../..     # rewrites every registry folder, items and docs/ pages
 ```
 
 and commit the result with the change. CI fails when the registries no longer match the templates
 (`registry --check`), and installs every item into new shadcn, shadcn-vue and shadcn-svelte projects, which must
 type-check and build (`scripts/test-registry.sh react|vue|svelte`). For Svelte, the script serves the folder over
 HTTP while shadcn-svelte installs the items, since it takes them only by URL.
+
+A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh gpui-ce`), into two
+projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` and set up as the base
+item says. Every item is added one by one (the base item first in the second project). Both projects must build
+without a warning and pass their tests, and adding every item again must change nothing. When an item breaks, the
+script names it. Run it before pushing a change to a native component:
+
+```bash
+scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects
+```
 
 ## Licence
 
