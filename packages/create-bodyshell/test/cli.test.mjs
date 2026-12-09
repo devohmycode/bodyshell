@@ -165,6 +165,19 @@ test('add a component to a generated project', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('add writes into a project without a repository of its own that sits inside another repository', () => {
+  const dir = tmp();
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  const target = join(dir, 'apps', 'nested');
+  mkdirSync(join(dir, 'apps'));
+  run(['nested', '-s', 'demo', '-p', 'minimal', '--source', fixture, '--no-git', '-y'], join(dir, 'apps'));
+  assert.ok(!existsSync(join(target, '.git')));
+  run(['add', 'ChatBox', '--source', fixture], target);
+  assert.ok(existsSync(join(target, 'src/ui/ChatBox.ts')));
+  assert.deepEqual(JSON.parse(readFileSync(join(target, 'bodyshell.json'), 'utf8')).components, ['chat-box']);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('list the components of a template', () => {
   const out = run(['list', '--stack', 'demo', '--components', '--source', fixture]);
   assert.match(out, /card +\S*\[core\]/);

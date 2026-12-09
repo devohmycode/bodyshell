@@ -1,6 +1,10 @@
 # Every profile of every template must generate and build. The tool's tests and
 # `check` run first; then each generated project builds with its own toolchain.
 #
+# The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), gpui-ce's native one by create-bodyshell into a project
+# it made and into one made by `cargo new` (`scripts/test-native-registry.sh`).
+#
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
 # is built when code they all depend on changes (the tool's sources, this workflow, a script the jobs run); the
@@ -102,10 +106,11 @@ jobs:
             stacks=$every
           else
             # What every template depends on. Not the tool's tests and README, nor the scripts the cli job runs
-            # alone, nor docs/*.md: cli checks those. test-registry.sh is the registry jobs' own.
+            # alone, nor docs/*.md: cli checks those. test-registry.sh and test-native-registry.sh are the registry
+            # jobs' own.
             shared=$(grep -E '^(packages/create-bodyshell/|\.github/workflows/|scripts/)' <<< "$changed" \
               | grep -vE '^packages/create-bodyshell/(test/|README\.md$)' \
-              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|mark-gpui-ce-french\.py)$' \
+              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py)$' \
               || true)
             if [ -n "$shared" ]; then
               reason='code every template depends on changed'
@@ -115,6 +120,9 @@ jobs:
               stacks=$(sed -nE 's#^(templates|registry)/([^/]+)/.*#\2#p' <<< "$changed")
               if grep -qx 'scripts/test-registry.sh' <<< "$changed"; then
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
+              fi
+              if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
+                stacks=$(printf '%s\ngpui-ce' "$stacks")
               fi
               if grep -qx 'scripts/mark-gpui-ce-french.py' <<< "$changed"; then
                 stacks=$(printf '%s\ngpui-ce' "$stacks")
@@ -192,6 +200,38 @@ jobs:
     env:
       STACK: svelte
     steps: *registry-steps
+
+  # Every item of gpui-ce's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # one made by `cargo new`: both build without a warning and pass their tests, and adding the items again changes
+  # nothing.
+  registry-gpui-ce:
+    name: registry gpui-ce (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui-ce')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # What GPUI links on Linux: the keyboard (xkbcommon), the fonts, Wayland, X11 and Vulkan.
+      - name: Libraries GPUI needs
+        if: runner.os == 'Linux'
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-dev
+          libwayland-dev libfontconfig-dev libfreetype-dev libvulkan-dev libx11-xcb-dev libxcb1-dev
+      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh gpui-ce out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1136,6 +1176,7 @@ jobs:
       - registry-react
       - registry-vue
       - registry-svelte
+      - registry-gpui-ce
       - format-react
       - format-vue
       - format-svelte
