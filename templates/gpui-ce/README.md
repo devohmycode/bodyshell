@@ -415,6 +415,14 @@ tabs, a list and a table's body are one stop each, moved through with the arrows
 the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
 back out of it when it closes.
 
+Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
+root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
+`serde`, `toml` and `log`), then the component's files, the components it needs, its lines in `src/controls.rs` and
+its French texts in `locales/fr.toml`; installing again changes nothing. The project names the toolkit `gpui_kit`
+(`gpui-kit = { package = "gpui_ce_kit", version = "0.3.0" }`), declares `mod controls;` and the base's other modules,
+and calls `controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
+repository, under `registry/gpui-ce/docs/`.
+
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
 the slider's keys and the toast's clock. On the Components page, in English and in French, these were checked by

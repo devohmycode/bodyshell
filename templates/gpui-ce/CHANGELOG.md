@@ -5,6 +5,13 @@ from the default branch.
 
 ## Unreleased
 
+### Added
+
+- Each base component installs alone into another `gpui_ce_kit` 0.3 project:
+  `npx create-bodyshell add <component> --stack gpui-ce` brings the base item first, then the component's files, the
+  components it needs, its lines in `src/controls.rs` and its French texts. `registry/gpui-ce/` in the Bodyshell
+  repository holds an item and a page per component, and the base item.
+
 ### Changed
 
 - Each of the 24 base components has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …).
@@ -14,7 +21,8 @@ from the default branch.
   `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup)
   and `context_menu.rs` (the menu a right click opens, and a text field's edit menu).
 - The manifest lists, for each component, its own file first, then the shared files it uses, and the components it
-  needs (`requires`: the dialog needs the button, the collapsible the card …).
+  needs (`requires`: the dialog needs the button, the collapsible the card, the text area the text field …). What the
+  base holds (`src/controls.rs`, `common.rs`, `keys.rs`, `tone.rs`) is listed once, in the base item.
 - The base the components stand on works alone: `src/theme.rs`, `src/accent.rs`, `src/i18n.rs` (with
   `locales/fr.toml`), the shared `Ui` state of `src/controls.rs` and the helpers `common.rs`, `keys.rs`, `tone.rs`,
   `heading.rs` and `island.rs` no longer read the settings, the theme folders or the user layer.

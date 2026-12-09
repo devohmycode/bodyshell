@@ -1,5 +1,6 @@
 # The French of the interface, keyed by its English text.
 "Settings" = "Réglages"
+"Quit" = "Quitter"
 # @bodyshell:if component:button
 "Press" = "Appuyer"
 # @bodyshell:end

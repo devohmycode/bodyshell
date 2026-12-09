@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A hairline between groups, across or down (`separator`, `separator_vertical`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod separator;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod separator;",
+      "line": "pub use separator::{separator, separator_vertical};"
+    }
+  ],
+  "docs": "Separator is in src/controls/separator.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/separator.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/separator.rs",
+      "content": "//! The separator: a hairline between two groups, across a column or down a row, in the palette's `divider`.\n\nuse gpui_kit::*;\n\nuse crate::theme::Palette;\n\n/// A line across, as wide as its column.\npub fn separator(p: &Palette) -> AnyElement {\n    div().w_full().h(px(1.)).flex_shrink_0().bg(p.divider).into_any_element()\n}\n\n/// A line down, as tall as its row (the row's items are stretched to its height, or the line takes `min_h`).\npub fn separator_vertical(p: &Palette) -> AnyElement {\n    div().w(px(1.)).self_stretch().min_h(px(16.)).flex_shrink_0().bg(p.divider).into_any_element()\n}\n",
+      "target": "src/controls/separator.rs"
+    }
+  ]
+}

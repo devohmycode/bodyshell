@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Check box",
+  "description": "On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod checkbox;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod checkbox;",
+      "line": "pub use checkbox::{Check, checkbox, checkbox_of};"
+    }
+  ],
+  "docs": "Check box is in src/controls/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/checkbox.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/checkbox.rs",
+      "content": "//! The check box: on, off or mixed, with its label, which toggles it too. Tab reaches it, Space ticks it.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse crate::theme::{self, Palette};\n\n/// A check box's state: on, off, or mixed (some of what it stands for is on).\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Check {\n    Off,\n    On,\n    Mixed,\n}\n\n/// A check box with its label, on or off.\npub fn checkbox(id: impl Into<ElementId>, p: &Palette, checked: bool, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    checkbox_of(id, p, if checked { Check::On } else { Check::Off }, label, toggle)\n}\n\n/// A check box with its label, in any of its three states. The label toggles it too; Tab reaches it, Space ticks it.\npub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let (accent, secondary, ring) = (p.accent, p.text_secondary, focus_ring(p));\n    let label: SharedString = label.into();\n    // (the box of a choice not taken: cut into the glass, its rim the text's ink at 22 %)\n    let (field, edge) = (p.field_bg, p.text.opacity(0.22));\n    let filled = state != Check::Off;\n    let mark = match state {\n        Check::On => Some(L::Check),\n        Check::Mixed => Some(L::Minus),\n        Check::Off => None,\n    };\n    h_flex()\n        .id(id)\n        .role(Role::CheckBox)\n        .aria_toggled(match state {\n            Check::On => Toggled::True,\n            Check::Off => Toggled::False,\n            Check::Mixed => Toggled::Mixed,\n        })\n        .aria_label(label.clone())\n        .gap_2()\n        .px_1()\n        .items_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .child(\n            div()\n                .size(px(16.))\n                .flex_shrink_0()\n                .flex()\n                .items_center()\n                .justify_center()\n                .rounded(px(4.))\n                .border_1()\n                .when(filled, |d| d.bg(accent).border_color(accent))\n                .when(!filled, |d| d.bg(field).border_color(edge).hover(move |s| s.border_color(secondary)))\n                .children(mark.map(|m| Icon::new(m).size(px(12.)).text_color(p.accent_text))),\n        )\n        .child(div().text_sm().child(label))\n        .on_click(move |_, window, cx| toggle(window, cx))\n        .into_any_element()\n}\n",
+      "target": "src/controls/checkbox.rs"
+    }
+  ]
+}

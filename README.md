@@ -98,7 +98,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes | stable |
 | `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
-| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes | stable |
+| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes | stable |
 | `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes | stable |
 | `winui` | Windows | C#, XAML | native | — | yes | stable |

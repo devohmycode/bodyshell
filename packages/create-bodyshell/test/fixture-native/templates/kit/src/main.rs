@@ -7,4 +7,5 @@ mod theme;
 
 fn main() {
     println!("Kit App {}", theme::ACCENT);
+    println!("{}", "Quit");
 }
