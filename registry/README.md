@@ -1,13 +1,14 @@
 # Bodyshell registries
 
-The components of the React, Vue and Svelte templates, one by one, for projects that were not made by
+The components of the React, Vue, Svelte and gpui-ce templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
-| [`react/`](react/registry.json) | 90 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
-| [`vue/`](vue/registry.json) | 91 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
-| [`svelte/`](svelte/registry.json) | 45 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
+| [`react/`](react/registry.json) | 120 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
+| [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
+| [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
+| [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -16,6 +17,9 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 [Updating](#updating)).
 
 ## Installing
+
+This section is about the React, Vue and Svelte registries; gpui-ce's items install with create-bodyshell (see
+[Installing a gpui-ce component](#installing-a-gpui-ce-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -220,23 +224,98 @@ marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines
 insertions, those of a translation file become `messages`, and those of `Cargo.toml` are the crates its manifest
 declares (`check` makes sure they agree).
 
-The base item holds what every component reads: the theme, the fonts, the translation code. In a project not made
+The base item holds what every component reads: for gpui-ce, the theme, the accent, the translation code and the
+state the controls share (its fonts are not in it: the app registers them, or the system's stand in). In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
 has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
 base's code may read it. A template whose components belong to its core keeps them all in every project it makes; the
 registry still reads each item with its own components only, so their blocks tell them apart.
 
-Install an item at the root of the project, by name, file or address:
+### Installing a gpui-ce component
+
+[`gpui-ce/`](gpui-ce/registry.json) holds the base item and 30 components: the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md) (in `src/controls/`), the five agent components (`conversation`,
+`composer`, `markdown`, `usage` and `provider-identity`, in `src/ai/`) and `agent-look`, which those five share.
+`npx create-bodyshell list --stack gpui-ce --components` lists them; each has a page in
+[`gpui-ce/docs/`](gpui-ce/docs/), which `npx create-bodyshell show <name> --stack gpui-ce` prints, with what it brings
+and an example from the gallery.
+
+create-bodyshell is not on npm yet. Until it is, build it in a clone (`npm ci && npm run build` in
+`packages/create-bodyshell`) and write `node <clone>/packages/create-bodyshell/dist/cli.js` where the commands below
+say `npx create-bodyshell`.
+
+#### In a project made by create-bodyshell
+
+Every profile already has the base, the 24 base components and `agent-look`, which belong to the template's core; the
+`minimal` profile lacks the five agent components, which belong to its `agents` module. Commit, then, at the root of
+the project:
 
 ```bash
-npx create-bodyshell add slider --stack gpui-ce
-npx create-bodyshell add ../bodyshell/registry/gpui-ce/slider.json
+npx create-bodyshell add conversation composer                        # by name
+npx create-bodyshell add ../bodyshell/registry/gpui-ce/markdown.json  # or by the item's file or address
+cargo build
+npx create-bodyshell verify
 ```
 
-The installer checks the toolkit's version in `Cargo.lock`, installs the items it needs (the base item first),
-copies the files, adds the crates, merges the texts and inserts the registration lines, each once: installing again
-changes nothing. See [Native components in a project made
+`add` takes the component from the template at the project's version (`bodyshell.json`), whether it is named or given
+by file: it brings the components it needs (`conversation` brings `provider-identity` and its icons), its line in
+`src/ai/mod.rs` and its French texts in `locales/fr.toml`. A component the project already has is reported as present,
+and nothing changes.
+
+#### In any other gpui_ce_kit 0.3 project
+
+The same items install into a Rust project that depends on `gpui_ce_kit` 0.3, edition 2024 and Rust 1.95 or newer
+like the template. From a new one:
+
+1. **Depend on the toolkit and lock it.** The items' code calls the toolkit `gpui_kit`, so it is added under that name.
+   `add` reads its version in `Cargo.lock` and stops when the project does not lock it (`E_TOOLKIT_MISSING`) or locks a
+   version other than 0.3.x (`E_TOOLKIT_VERSION`). `cargo add` writes both files:
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add gpui_ce_kit@0.3.0 --rename gpui-kit   # gpui-kit = { version = "0.3.0", package = "gpui_ce_kit" }
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add slider conversation --stack gpui-ce                          # from the registry on GitHub
+   npx create-bodyshell add slider conversation --registry ../bodyshell/registry/gpui-ce  # from a clone
+   ```
+
+   The base brings `src/theme.rs`, `src/accent.rs`, `src/i18n.rs`, `src/controls.rs` with the controls' shared files,
+   an empty `locales/fr.toml`, and the crates `serde`, `toml` and `log`. The base components go into `src/controls/`,
+   the agent components into `src/ai/`, the providers' icons into `assets/providers/`, and their French texts into
+   `locales/fr.toml`.
+
+3. **Declare the modules** in `src/main.rs` (`pub mod` in a library): `controls`, the base's `accent`, `i18n` and
+   `theme`, which an app uses only in part, and `ai` once an agent component is there:
+
+   ```rust
+   mod ai; // with an agent component (src/ai/mod.rs)
+   mod controls;
+   #[allow(dead_code)]
+   mod accent;
+   #[allow(dead_code)]
+   mod i18n;
+   #[allow(dead_code)]
+   mod theme;
+   ```
+
+4. **Build:** `cargo build`, with no warning.
+
+5. **Wire the base into the app.** Call `gpui_kit::init(cx)` at start-up, `controls::begin_frame(cx)` at the start of
+   the window's render and `controls::end_frame(window, cx)` at its end. `theme::set_source` gives the look the app's
+   own appearance; without it, the system's light or dark and frosted glass. The theme names Instrument Sans and
+   JetBrains Mono: register them with GPUI's text system, or the system's fonts stand in. The base item's `docs` say
+   the same, and each component's page shows it at work.
+
+Adding an item again changes nothing, and a later item reuses the base and the components already there.
+`--dry-run` says what would come and writes nothing; `--json` answers with the files, the crates and the number of
+texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
 ## Updating
