@@ -38,7 +38,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | Stack | Profile | Modules it keeps |
 | --- | --- | --- |
 | `angular` | `minimal` (default) | core, desktop |
-| `angular` | `full` | core, desktop, controls, gallery |
+| `angular` | `full` | core, desktop, controls, glass, gallery |
 | `flutter` | `minimal` (default) | core |
 | `flutter` | `full` | core, gallery |
 | `react` | `minimal` | core, desktop |
