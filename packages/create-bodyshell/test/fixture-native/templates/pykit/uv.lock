@@ -1,0 +1,5 @@
+version = 1
+
+[[package]]
+name = "pyside6-essentials"
+version = "6.12.1"

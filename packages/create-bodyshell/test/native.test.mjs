@@ -1,5 +1,6 @@
 // Native components: blocks marked by component in shared files, the crates a component declares, the native
-// registry and its installer. The fixture template "kit" stands for a Rust toolkit (gpui-ce's shape).
+// registry and its installer. The fixture template "kit" stands for a Rust toolkit (gpui-ce's shape), "pykit" for a
+// Python one (pyside's shape: pip packages, texts keyed by TOML tables, files in the project's package).
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -357,5 +358,76 @@ test("add puts an item's pip packages into the project's pyproject.toml, once", 
   assert.equal(read(project, 'pyproject.toml'), '[project]\nname = "other"\ndependencies = [\n    "numpy>=2.3,<3",\n]\n');
   const second = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
   assert.deepEqual([second.present, second.files, second.native.pip], [['slider'], [], undefined]);
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('a native registry of a pip toolkit: keyed texts, its paths in the project package, its packages', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/pykit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  assert.match(run(['registry', '--source', src]), /pykit: 3 components and their pages written/);
+  const item = (name) => JSON.parse(read(src, 'registry', 'pykit', `${name}.json`));
+  for (const name of ['base', 'switch', 'chip']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  const toolkit = { crate: 'PySide6-Essentials', version: '>=6.12.1,<6.13', ecosystem: 'pip' };
+  assert.deepEqual(JSON.parse(read(src, 'registry', 'pykit', 'registry.json')).toolkit, toolkit);
+  // The base: its files under the project's package, and of the texts only the one its files show.
+  const base = item('base');
+  assert.deepEqual(base.files.map((f) => f.target), ['src/{snake}/theme.py', 'src/{snake}/qml/AppStyle/qmldir']);
+  assert.equal(base.files[1].content, 'module AppStyle\n');
+  assert.deepEqual(base.messages, [
+    { language: 'en', target: 'src/{snake}/locales/en.toml', texts: { 'app.title': 'Pykit App' }, keyed: true },
+    { language: 'fr', target: 'src/{snake}/locales/fr.toml', texts: { 'app.title': 'Pykit App' }, keyed: true },
+  ]);
+  // A component: its texts by key in both languages, its registration line, its pip package.
+  const sw = item('switch');
+  assert.deepEqual(sw.messages.map((m) => [m.language, m.texts]), [['en', { 'control.on': 'On', 'control.off': 'Off' }], ['fr', { 'control.on': 'Activé', 'control.off': 'Désactivé' }]]);
+  assert.deepEqual(sw.register, [{ file: 'src/{snake}/qml/AppStyle/qmldir', anchor: 'module AppStyle', line: 'Switch 1.0 Switch.qml' }]);
+  assert.deepEqual(item('chip').packages, { pip: [{ name: 'humanize', version: '>=4.12,<5' }] });
+  assert.deepEqual(item('chip').messages[1].texts, { 'chip.remove': 'Retirer %1' });
+  assert.match(read(src, 'registry', 'pykit', 'docs', 'chip.md'), /the pip package `humanize` >=4\.12,<5/);
+
+  // The template must ask for the toolkit as the registry says.
+  const manifestPath = join(src, 'templates/pykit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.registry.toolkit.version = '>=6.13';
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /pyproject\.toml asks for PySide6-Essentials >=6\.12\.1,<6\.13, components\.registry\.toolkit says >=6\.13/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('add installs pip native items into a Python project: its package, its texts by key, its uv.lock', () => {
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'pykit');
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'src', 'my_app', 'locales'), { recursive: true });
+  writeFileSync(join(project, 'pyproject.toml'), '[project]\nname = "My-App"\nversion = "0.1.0"\ndependencies = [\n    "pyside6>=6.12",\n]\n');
+  writeFileSync(join(project, 'src', 'my_app', 'locales', 'en.toml'), '[app]\ntitle = "Mine"\nquit = "Quit"\n');
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  assert.match(error(['add', 'switch', '--registry', registry]).hint, /uv lock/);
+  writeFileSync(join(project, 'uv.lock'), 'version = 1\n\n[[package]]\nname = "pyside6-essentials"\nversion = "6.11.2"\n');
+  assert.equal(error(['add', 'switch', '--registry', registry]).code, 'E_TOOLKIT_VERSION');
+  writeFileSync(join(project, 'uv.lock'), 'version = 1\n\n[[package]]\nname = "pyside6-essentials"\nversion = "6.12.3"\n');
+
+  const first = JSON.parse(run(['add', 'switch', 'chip', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native, { toolkit: { crate: 'PySide6-Essentials', version: '6.12.3' }, crates: [], pip: ['humanize'], texts: 7 });
+  assert.deepEqual(first.files, ['pyproject.toml', 'src/my_app/locales/en.toml', 'src/my_app/locales/fr.toml', 'src/my_app/qml/AppStyle/Switch.qml', 'src/my_app/qml/AppStyle/qmldir', 'src/my_app/qml/components/Chip.qml', 'src/my_app/theme.py']);
+  // The project's own text is kept; the others go into their tables.
+  assert.equal(read(project, 'src', 'my_app', 'locales', 'en.toml'), '[app]\ntitle = "Mine"\nquit = "Quit"\n\n[control]\non = "On"\noff = "Off"\n\n[chip]\nremove = "Remove %1"\n');
+  assert.equal(read(project, 'src', 'my_app', 'locales', 'fr.toml'), '[app]\ntitle = "Pykit App"\n\n[control]\non = "Activé"\noff = "Désactivé"\n\n[chip]\nremove = "Retirer %1"\n');
+  assert.equal(read(project, 'src', 'my_app', 'qml', 'AppStyle', 'qmldir'), 'module AppStyle\nSwitch 1.0 Switch.qml\n');
+  assert.match(read(project, 'pyproject.toml'), /"pyside6>=6\.12",\n    "humanize>=4\.12,<5",\n\]/);
+  // Again: nothing changes; by --source alone, the toolkit in uv.lock finds the template.
+  const second = JSON.parse(run(['add', 'switch', 'chip', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['switch', 'chip'], []]);
+  assert.match(run(['add', 'chip', '--source', src], project), /chip is already in the project/);
+  // The package pyproject.toml names for the build backend wins over the project's name.
+  writeFileSync(join(project, 'pyproject.toml'), read(project, 'pyproject.toml') + '\n[tool.uv.build-backend]\nmodule-name = "mine"\n');
+  const elsewhere = JSON.parse(run(['add', 'switch', '--registry', registry, '--dry-run', '--json'], project));
+  assert.deepEqual(elsewhere.files, ['src/mine/locales/en.toml', 'src/mine/locales/fr.toml', 'src/mine/qml/AppStyle/Switch.qml', 'src/mine/qml/AppStyle/qmldir', 'src/mine/theme.py']);
   rmSync(src, { recursive: true, force: true });
 });

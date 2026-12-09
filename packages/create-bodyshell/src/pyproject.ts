@@ -87,20 +87,20 @@ export function componentRequirements(text: string): Map<string, PackageDef[]> {
   return out;
 }
 
-/** The names (normalized) of the packages [project] depends on. */
-export function declaredRequirements(text: string): Set<string> {
-  const out = new Set<string>();
+/** The packages [project] depends on, by their normalized name. */
+export function declaredRequirements(text: string): Map<string, PackageDef> {
+  const out = new Map<string, PackageDef>();
   const lines = dependencyLines(text);
   for (const { line, inside } of lines) {
     if (inside) {
       const item = ITEM.exec(line);
       const dep = item ? parseRequirement(item[1]!) : null;
-      if (dep) out.add(normalizeName(dep.name));
+      if (dep) out.set(normalizeName(dep.name), dep);
     } else if (OPEN.test(line)) {
       // `dependencies = ["a", "b"]` on one line.
       for (const m of line.matchAll(/"([^"]+)"/g)) {
         const dep = parseRequirement(m[1]!);
-        if (dep) out.add(normalizeName(dep.name));
+        if (dep) out.set(normalizeName(dep.name), dep);
       }
     }
   }

@@ -413,7 +413,7 @@ async function main(): Promise<void> {
     const dryRun = o['dry-run'] === true;
     const projectDir = process.cwd();
     // A project not made by create-bodyshell takes native registry items: by file, by address, or by name from a registry.
-    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || existsSync(join(projectDir, 'Cargo.toml')))) {
+    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || existsSync(join(projectDir, 'Cargo.toml')) || existsSync(join(projectDir, 'pyproject.toml')))) {
       const registry = nativeRegistryOf({ projectDir, registry: o.registry, stack: o.stack, source, repo, ref: o.ref, version: o.version });
       const done = await addNativeItems({ projectDir, refs: names, registry, log, dryRun });
       if (json) {
