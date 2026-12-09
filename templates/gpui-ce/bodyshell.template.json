@@ -218,6 +218,9 @@
       }
     ]
   },
+  "exclude": [
+    "CHANGELOG.md"
+  ],
   "install": {
     "command": "cargo fetch"
   },
@@ -301,6 +304,8 @@
         "title": "Button",
         "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
         "files": [
+          "src/controls/button.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -308,6 +313,9 @@
         "title": "Text field",
         "description": "One line of text round a GPUI Kit `InputState`, in a form field: label that focuses it, placeholder, hint or error under it, disabled (`field`, `text_input`, `text_field`).",
         "files": [
+          "src/controls/text_field.rs",
+          "src/controls/context_menu.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -316,6 +324,8 @@
         "description": "Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`).",
         "files": [
           "src/controls/textarea.rs",
+          "src/controls/context_menu.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -323,6 +333,8 @@
         "title": "Check box",
         "description": "On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`).",
         "files": [
+          "src/controls/checkbox.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -330,6 +342,8 @@
         "title": "Switch",
         "description": "An on or off applied at once, read as a switch by assistive technology; its label flips it too (`switch`, `switch_labeled`).",
         "files": [
+          "src/controls/switch.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -337,6 +351,9 @@
         "title": "Radio group",
         "description": "One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`).",
         "files": [
+          "src/controls/radio_group.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -344,6 +361,10 @@
         "title": "Drop-down list",
         "description": "One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`).",
         "files": [
+          "src/controls/select.rs",
+          "src/controls/popup.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ],
         "aliases": [
@@ -354,6 +375,8 @@
         "title": "Slider",
         "description": "A value within a range, by steps: the mouse, the arrows, Page Up and Page Down, Home and End (`slider`).",
         "files": [
+          "src/controls/slider.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -362,6 +385,8 @@
         "description": "A row that switches between panels: the chosen tab marked, one Tab stop, the arrows move between tabs; with words or icons (`tabs`, `tabs_icons`).",
         "files": [
           "src/controls/tabs.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -370,6 +395,8 @@
         "description": "Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`).",
         "files": [
           "src/controls/list.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -378,6 +405,8 @@
         "description": "Rows and columns under a header that stays in sight; a header sorts by its column, rows are selected with the mouse and the arrows (`table`, `Column`, `Sort`).",
         "files": [
           "src/controls/table.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -385,20 +414,29 @@
         "title": "Dialog",
         "description": "A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`).",
         "files": [
+          "src/controls/dialog.rs",
           "src/controls.rs"
-        ]
+        ],
+        "requires": ["button"]
       },
       "confirm-dialog": {
         "title": "Confirm dialog",
         "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
         "files": [
+          "src/controls/confirm_dialog.rs",
           "src/controls.rs"
-        ]
+        ],
+        "requires": ["dialog", "button"]
       },
       "dropdown-menu": {
         "title": "Drop-down menu",
         "description": "A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`).",
         "files": [
+          "src/controls/dropdown_menu.rs",
+          "src/controls/popup.rs",
+          "src/controls/context_menu.rs",
+          "src/controls/keys.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ],
         "aliases": [
@@ -409,6 +447,8 @@
         "title": "Tooltip",
         "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
         "files": [
+          "src/controls/tooltip.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ]
       },
@@ -416,6 +456,7 @@
         "title": "Progress bar",
         "description": "How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`).",
         "files": [
+          "src/controls/progress_bar.rs",
           "src/controls.rs"
         ]
       },
@@ -432,13 +473,18 @@
         "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
         "files": [
           "src/controls/toast.rs",
+          "src/controls/tone.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
-        ]
+        ],
+        "requires": ["button"]
       },
       "alert": {
         "title": "Alert",
         "description": "A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`).",
         "files": [
+          "src/controls/alert.rs",
+          "src/controls/tone.rs",
           "src/controls.rs"
         ],
         "aliases": [
@@ -450,6 +496,8 @@
         "title": "Badge",
         "description": "A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`).",
         "files": [
+          "src/controls/badge.rs",
+          "src/controls/tone.rs",
           "src/controls.rs"
         ]
       },
@@ -457,13 +505,15 @@
         "title": "Empty state",
         "description": "What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`).",
         "files": [
-          "src/controls/empty_state.rs"
+          "src/controls/empty_state.rs",
+          "src/controls.rs"
         ]
       },
       "card": {
         "title": "Card",
         "description": "A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`).",
         "files": [
+          "src/controls/card.rs",
           "src/controls.rs"
         ]
       },
@@ -471,15 +521,19 @@
         "title": "Separator",
         "description": "A hairline between groups, across or down (`separator`, `separator_vertical`).",
         "files": [
-          "src/controls/separator.rs"
+          "src/controls/separator.rs",
+          "src/controls.rs"
         ]
       },
       "collapsible": {
         "title": "Collapsible",
         "description": "A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`).",
         "files": [
+          "src/controls/collapsible.rs",
+          "src/controls/common.rs",
           "src/controls.rs"
         ],
+        "requires": ["card"],
         "aliases": [
           "expander"
         ]

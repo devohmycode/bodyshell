@@ -59,8 +59,8 @@ live in plain files in `<settings folder>/custom/`.
 2. Colours come from the `Palette` fields, never a written colour. A new text on a background must stay readable:
    `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
-4. Keep the template's shape: one page per file in `src/pages/`, controls in `src/controls.rs` (a larger one in a
-   file of its own in `src/controls/`).
+4. Keep the template's shape: one page per file in `src/pages/`, one control per file in `src/controls/`, declared
+   and re-exported in `src/controls.rs` (what several controls share has a file of its own there too).
 5. Run `npx create-bodyshell verify` before saying a change is done.
 6. A module of the template that this project left out comes in with `npx create-bodyshell add <module>`, which
    merges the template's code with `git apply --3way`: commit your work first.

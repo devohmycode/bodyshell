@@ -357,8 +357,13 @@ again within a second of a change.
 The app has the 24 base components every Bodyshell desktop template offers (`docs/gui-components.md` in the Bodyshell
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
-with the caller. Most are in `src/controls.rs`; the list, the table, the tabs, the text area, the spinner, the toasts,
-the empty state and the separator have a file each in `src/controls/`.
+with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
+a few files hold what several of them share: `common.rs` (the focus ring, the knob's shadow), `keys.rs` (the keys that
+move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
+menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
+they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
+(`Ui`: open popups, open expanders, toasts, focus). The manifest lists, for each component, its file first, then the
+shared files it uses and the components it needs.
 <!-- @bodyshell:if gallery -->
 The **Components** page shows each one, with its states.
 <!-- @bodyshell:end -->

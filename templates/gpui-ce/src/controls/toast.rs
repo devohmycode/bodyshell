@@ -9,7 +9,10 @@ use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::*;
 
-use super::{ButtonKind, MenuRun, Tone, button_of, icon_button, ui};
+use super::button::{ButtonKind, button_of, icon_button};
+use super::common::MenuRun;
+use super::tone::Tone;
+use super::ui;
 use crate::i18n::tr;
 use crate::theme::{self, Glass, Palette};
 
