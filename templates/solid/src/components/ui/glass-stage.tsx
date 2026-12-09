@@ -11,7 +11,15 @@
 // GlassConfig sets what the stages and labels inside it do unless they say otherwise: the look of the lens,
 // whether held glass follows the pointer, and the tempo of label changes.
 import { cn } from "cn";
-import { createContext, createEffect, type JSX, onCleanup, onMount, splitProps, useContext } from "solid-js";
+import {
+  createContext,
+  createEffect,
+  type JSX,
+  onCleanup,
+  onMount,
+  splitProps,
+  useContext,
+} from "solid-js";
 
 import { type LensPreset, type LensSettings, LENS_PRESETS } from "./lib/glass/lens.ts";
 import type { SwapTempo } from "./lib/glass/motion.ts";
@@ -85,7 +93,12 @@ function GlassStage(props: GlassStageProps) {
 
   return (
     <StageContext.Provider value={stage}>
-      <div {...others} ref={host} data-slot="glass-stage" class={cn("relative isolate overflow-hidden", local.class)}>
+      <div
+        {...others}
+        ref={host}
+        data-slot="glass-stage"
+        class={cn("relative isolate overflow-hidden", local.class)}
+      >
         {local.children}
         <canvas
           ref={canvas}

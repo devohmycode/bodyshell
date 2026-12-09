@@ -21,7 +21,7 @@ A labelled number field with − and + buttons, written in the format of the lan
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L60), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L70), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

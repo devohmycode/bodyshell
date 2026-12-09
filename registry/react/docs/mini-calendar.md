@@ -13,7 +13,7 @@ A strip of a few days to pick one from, a week by default, under the name of the
 <MiniCalendar value={day} onValueChange={setDay} locale={language} labels={t.ui.miniCalendar} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L724), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L753), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MiniCalendar
 

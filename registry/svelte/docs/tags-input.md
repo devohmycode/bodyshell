@@ -17,7 +17,7 @@ A labelled field of words (tags). Enter, a comma, a paste or leaving the field a
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L86), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L96), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TagsInput
 

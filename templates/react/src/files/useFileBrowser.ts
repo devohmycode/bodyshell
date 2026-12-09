@@ -189,9 +189,7 @@ export class FileBrowser {
   sortBy(column: SortColumn): void {
     const { sortColumn, sortDescending } = this.#state;
     this.#set(
-      sortColumn === column
-        ? { sortDescending: !sortDescending }
-        : { sortColumn: column, sortDescending: false },
+      sortColumn === column ? { sortDescending: !sortDescending } : { sortColumn: column, sortDescending: false },
     );
   }
 

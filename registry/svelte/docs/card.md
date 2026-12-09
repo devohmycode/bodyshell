@@ -32,7 +32,7 @@ A framed group in the theme's surface colour: a title (with an optional icon and
 <AppCard>{t('gallery.display.cards.plain')}</AppCard>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L243), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L269), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCard
 

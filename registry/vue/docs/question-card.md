@@ -23,7 +23,7 @@ The agent stops to ask: a question, answers to pick from (several with `multiple
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L405), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L427), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuestionCard
 

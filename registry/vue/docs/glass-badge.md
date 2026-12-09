@@ -48,7 +48,7 @@ A small glass badge whose word flows through the lens, looping leftwards with a 
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L647), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L767), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassBadge
 

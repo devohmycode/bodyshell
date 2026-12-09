@@ -36,7 +36,9 @@ const tags = ref(['design', 'vue'])
 const language = ref<string | undefined>('en')
 
 const LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pt'] as const
-const languages = computed(() => LANGUAGES.map(value => ({ value, label: t(`gallery.fields.combo.languages.${value}`) })))
+const languages = computed(() =>
+  LANGUAGES.map((value) => ({ value, label: t(`gallery.fields.combo.languages.${value}`) })),
+)
 
 // What the example takes: pictures and PDF files, 2 MB each at most, six files in all.
 const uploadAccept = ['image/*', '.pdf']
@@ -51,12 +53,10 @@ const pretendSend: SendFile<File> = (file, { onProgress, signal }) =>
       if (file.name.includes('fail') && sent > 0.5) {
         clearInterval(timer)
         reject(new Error(t('gallery.fields.uploads.refused')))
-      }
-      else if (sent >= 1) {
+      } else if (sent >= 1) {
         clearInterval(timer)
         resolve()
-      }
-      else {
+      } else {
         onProgress(sent)
       }
     }, 200)

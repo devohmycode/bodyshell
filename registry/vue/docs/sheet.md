@@ -30,7 +30,7 @@ A panel that slides over the page from the right, the left, the top or the botto
 </AppSheet>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L316), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L352), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSheet
 

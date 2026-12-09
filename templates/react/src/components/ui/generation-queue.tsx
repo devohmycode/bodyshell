@@ -90,7 +90,15 @@ const BADGES: Readonly<Partial<Record<JobState, "success" | "destructive" | "war
 
 const isActive = (job: Job) => !isTerminal(job.snapshot.state) && job.snapshot.state !== "draft";
 
-function Tile({ job, labels, onOpen }: { readonly job: Job; readonly labels: GenerationQueueLabels; readonly onOpen?: (job: Job) => void }) {
+function Tile({
+  job,
+  labels,
+  onOpen,
+}: {
+  readonly job: Job;
+  readonly labels: GenerationQueueLabels;
+  readonly onOpen?: (job: Job) => void;
+}) {
   const { state, outputs } = job.snapshot;
   const output = outputs?.[0];
   const KindIcon = KIND_ICONS[job.kind];
@@ -144,7 +152,19 @@ function Tile({ job, labels, onOpen }: { readonly job: Job; readonly labels: Gen
   );
 }
 
-function Row({ job, now, queue, labels, onOpen }: { readonly job: Job; readonly now: number; readonly queue: JobQueue; readonly labels: GenerationQueueLabels; readonly onOpen?: (job: Job) => void }) {
+function Row({
+  job,
+  now,
+  queue,
+  labels,
+  onOpen,
+}: {
+  readonly job: Job;
+  readonly now: number;
+  readonly queue: JobQueue;
+  readonly labels: GenerationQueueLabels;
+  readonly onOpen?: (job: Job) => void;
+}) {
   const { state, queuePosition, logs, error, outputs } = job.snapshot;
   const progress = jobProgress(job, now);
   const time = formatDuration(elapsedMs(job, now));
@@ -215,10 +235,15 @@ function Row({ job, now, queue, labels, onOpen }: { readonly job: Job; readonly 
             <Collapsible className="grid w-full grid-cols-[minmax(0,1fr)]">
               <CollapsibleTrigger className="group/trigger flex w-fit items-center gap-1 rounded-md py-0.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
                 {labels.logs(logs.length)}
-                <ChevronDownIcon aria-hidden className="size-3.5 transition-transform group-data-panel-open/trigger:rotate-180" />
+                <ChevronDownIcon
+                  aria-hidden
+                  className="size-3.5 transition-transform group-data-panel-open/trigger:rotate-180"
+                />
               </CollapsibleTrigger>
               <CollapsibleContent>
-                <pre className="mt-1 max-h-40 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap">{logs.join("\n")}</pre>
+                <pre className="mt-1 max-h-40 overflow-auto rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap">
+                  {logs.join("\n")}
+                </pre>
               </CollapsibleContent>
             </Collapsible>
           )}
@@ -257,10 +282,16 @@ function GenerationQueue({
   // A job that ends is told once; the jobs found ended at the start are not.
   useEffect(() => {
     const known = states.current;
-    const ended = jobs.filter((job) => known.has(job.id) && known.get(job.id) !== job.snapshot.state && isTerminal(job.snapshot.state));
+    const ended = jobs.filter(
+      (job) => known.has(job.id) && known.get(job.id) !== job.snapshot.state && isTerminal(job.snapshot.state),
+    );
     states.current = new Map(jobs.map((job) => [job.id, job.snapshot.state]));
     const last = ended[ended.length - 1];
-    if (last !== undefined) setNews((previous) => ({ id: previous.id + 1, text: labels.ended(labels.kinds[last.kind], labels.states[last.snapshot.state]) }));
+    if (last !== undefined)
+      setNews((previous) => ({
+        id: previous.id + 1,
+        text: labels.ended(labels.kinds[last.kind], labels.states[last.snapshot.state]),
+      }));
   }, [jobs, labels]);
 
   return (
@@ -270,7 +301,14 @@ function GenerationQueue({
       ) : (
         <ul aria-label={labels.list} className="grid gap-2">
           {jobs.map((job) => (
-            <Row key={job.id} job={job} now={now} queue={queue} labels={labels} {...(onOpen === undefined ? {} : { onOpen })} />
+            <Row
+              key={job.id}
+              job={job}
+              now={now}
+              queue={queue}
+              labels={labels}
+              {...(onOpen === undefined ? {} : { onOpen })}
+            />
           ))}
         </ul>
       )}

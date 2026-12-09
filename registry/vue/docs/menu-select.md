@@ -15,7 +15,7 @@ A button that shows the current choice and opens a short list to pick another, i
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L169), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MenuSelect
 

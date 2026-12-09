@@ -41,7 +41,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 196,
+        "line": 203,
         "code": "<div class=\"display__skeleton\">\n  <SkeletonBlock width=\"44px\" height=\"44px\" radius=\"50%\" />\n  <div class=\"gallery-stack display__lines\">\n    <SkeletonBlock width=\"40%\" />\n    <SkeletonBlock width=\"85%\" />\n  </div>\n</div>"
       }
     ]

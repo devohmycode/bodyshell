@@ -18,7 +18,12 @@ export default defineConfig({
   fullyParallel: true,
   projects: [
     // The page once, before the tests run side by side: the first visit may build it.
-    { name: "warm-up", testMatch: /warm-up\.setup\.ts/, expect: { timeout: 60_000 }, timeout: 180_000 },
+    {
+      name: "warm-up",
+      testMatch: /warm-up\.setup\.ts/,
+      expect: { timeout: 60_000 },
+      timeout: 180_000,
+    },
     { name: "components", testMatch: /\.spec\.ts/, dependencies: ["warm-up"] },
   ],
   forbidOnly: Boolean(process.env["CI"]),

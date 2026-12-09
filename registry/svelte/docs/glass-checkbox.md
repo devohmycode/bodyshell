@@ -12,10 +12,21 @@ A checkbox under a cap of clear glass: the cap swells while pressed and lights w
 ```svelte
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))"></div>
+    <div
+      class="glass-shape"
+      style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))"
+    ></div>
   </div>
-  <GlassCheckbox class="glass-demo__control" defaultChecked label={t('gallery.glassDemo.checkboxes.remember')} />
-  <GlassCheckbox class="glass-demo__control" shape="circle" label={t('gallery.glassDemo.checkboxes.circle')} />
+  <GlassCheckbox
+    class="glass-demo__control"
+    defaultChecked
+    label={t('gallery.glassDemo.checkboxes.remember')}
+  />
+  <GlassCheckbox
+    class="glass-demo__control"
+    shape="circle"
+    label={t('gallery.glassDemo.checkboxes.circle')}
+  />
   <GlassCheckbox
     class="glass-demo__control"
     defaultChecked
@@ -25,7 +36,7 @@ A checkbox under a cap of clear glass: the cap swells while pressed and lights w
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L436), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L515), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCheckbox
 

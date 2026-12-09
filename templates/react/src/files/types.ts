@@ -30,15 +30,7 @@ export interface FileEntry {
 }
 
 /** A usual folder of the left pane. `picked` is the folder chosen in the browser. */
-export type PlaceId =
-  | "home"
-  | "desktop"
-  | "documents"
-  | "downloads"
-  | "pictures"
-  | "music"
-  | "videos"
-  | "picked";
+export type PlaceId = "home" | "desktop" | "documents" | "downloads" | "pictures" | "music" | "videos" | "picked";
 
 export interface Place {
   readonly id: PlaceId;

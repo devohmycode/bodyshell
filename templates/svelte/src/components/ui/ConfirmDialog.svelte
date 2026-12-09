@@ -55,7 +55,11 @@
 <AlertDialog.Root bind:open>
   <AlertDialog.Portal>
     <AlertDialog.Overlay class="dialog__backdrop" />
-    <AlertDialog.Content class="dialog__panel" style="--dialog-width: 420px" onOpenAutoFocus={focusCancel}>
+    <AlertDialog.Content
+      class="dialog__panel"
+      style="--dialog-width: 420px"
+      onOpenAutoFocus={focusCancel}
+    >
       <AlertDialog.Title class="dialog__title">{title}</AlertDialog.Title>
       {#if description}
         <AlertDialog.Description class="dialog__description">{description}</AlertDialog.Description>
@@ -66,7 +70,11 @@
         </div>
       {/if}
       <footer class="dialog__footer">
-        <AlertDialog.Cancel bind:ref={cancelButton} onclick={() => oncancel?.()} onkeydown={cancelByKey}>
+        <AlertDialog.Cancel
+          bind:ref={cancelButton}
+          onclick={() => oncancel?.()}
+          onkeydown={cancelByKey}
+        >
           {#snippet child({ props })}
             <AppButton {...props} variant="ghost">{cancelLabel ?? t('common.cancel')}</AppButton>
           {/snippet}

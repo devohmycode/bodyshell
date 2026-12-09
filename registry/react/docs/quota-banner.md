@@ -20,7 +20,7 @@ What is left of an allowance, when it comes back and the way to get more. The co
 />
 ```
 
-From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L198), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L194), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuotaBanner
 

@@ -46,7 +46,7 @@ A list of headings that each fold open onto their content, one at a time or seve
 </AppAccordion>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L111), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L110), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAccordion
 

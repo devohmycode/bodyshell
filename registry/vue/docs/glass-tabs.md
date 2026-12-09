@@ -18,7 +18,7 @@ A segmented control whose selection travels as a glass lens: at rest the lens is
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L534), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L617), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassTabs
 

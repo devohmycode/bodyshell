@@ -1,10 +1,4 @@
-import type {
-  AppearanceState,
-  MediaRef,
-  OverlayKey,
-  OverlaySettings,
-  PageId,
-} from './types'
+import type { AppearanceState, MediaRef, OverlayKey, OverlaySettings, PageId } from './types'
 
 export const STORAGE_KEY = 'bodyshell-ui.appearance'
 /** A group of panels keeps its layout under this key, followed by its own name (components/ui/ResizablePanels.vue). */
@@ -54,9 +48,10 @@ export function createOverlay(media = builtinMedia()): OverlaySettings {
 }
 
 export function createAppearanceState(): AppearanceState {
-  const overlays = Object.fromEntries(
-    OVERLAY_KEYS.map(key => [key, createOverlay()]),
-  ) as Record<OverlayKey, OverlaySettings>
+  const overlays = Object.fromEntries(OVERLAY_KEYS.map((key) => [key, createOverlay()])) as Record<
+    OverlayKey,
+    OverlaySettings
+  >
 
   overlays.home = {
     ...createOverlay(),

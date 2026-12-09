@@ -6,17 +6,20 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useGlassStage } from './GlassStage.vue'
 import { ButtonPart } from './shared/glass/parts/button'
 
-const props = withDefaults(defineProps<{
-  /** Whether the glass follows a held pointer a little and swings back when let go (on by default). */
-  pull?: boolean
-  /** How much of the stage's tint covers the glass, 0 to 1 (the stage's lens setting by default; 0.6 reads well over any backdrop). */
-  cover?: number
-  type?: 'button' | 'submit' | 'reset'
-}>(), {
-  pull: true,
-  cover: undefined,
-  type: 'button',
-})
+const props = withDefaults(
+  defineProps<{
+    /** Whether the glass follows a held pointer a little and swings back when let go (on by default). */
+    pull?: boolean
+    /** How much of the stage's tint covers the glass, 0 to 1 (the stage's lens setting by default; 0.6 reads well over any backdrop). */
+    cover?: number
+    type?: 'button' | 'submit' | 'reset'
+  }>(),
+  {
+    pull: true,
+    cover: undefined,
+    type: 'button',
+  },
+)
 
 defineSlots<{
   /** The label: a GlassSwap changes it letter by letter. */
@@ -42,14 +45,20 @@ onBeforeUnmount(() => {
   part = null
 })
 
-watch(() => props.pull, (pull) => {
-  if (part) part.pull = pull
-})
+watch(
+  () => props.pull,
+  (pull) => {
+    if (part) part.pull = pull
+  },
+)
 
-watch(() => props.cover, (cover) => {
-  if (part) part.cover = cover
-  stage.mark()
-})
+watch(
+  () => props.cover,
+  (cover) => {
+    if (part) part.cover = cover
+    stage.mark()
+  },
+)
 </script>
 
 <template>
@@ -107,14 +116,16 @@ watch(() => props.cover, (cover) => {
 }
 
 /* Before the first picture, and without WebGL2: a pane of CSS glass. */
-[data-glass="wait"] .glass-button {
+[data-glass='wait'] .glass-button {
   background: hsl(var(--bg) / 55%);
 }
 
-[data-glass="css"] .glass-button {
+[data-glass='css'] .glass-button {
   border: 1px solid hsl(var(--bg) / 70%);
   backdrop-filter: blur(6px) saturate(1.5);
   background: hsl(var(--bg) / 30%);
-  box-shadow: 0 10px 15px -3px hsl(0 0% 0% / 10%), 0 4px 6px -4px hsl(0 0% 0% / 10%);
+  box-shadow:
+    0 10px 15px -3px hsl(0 0% 0% / 10%),
+    0 4px 6px -4px hsl(0 0% 0% / 10%);
 }
 </style>

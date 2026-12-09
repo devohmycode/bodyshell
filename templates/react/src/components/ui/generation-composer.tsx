@@ -121,7 +121,10 @@ function GenerationComposer({
     onSettingsChange(fitted.settings);
     const adjusted = fitted.changed.filter((key) => key !== "model" && key !== "mode");
     if (adjusted.length > 0) {
-      setNews((last) => ({ id: last.id + 1, text: labels.adjusted(adjusted.map((key) => paramLabels.settings[key]).join(", ")) }));
+      setNews((last) => ({
+        id: last.id + 1,
+        text: labels.adjusted(adjusted.map((key) => paramLabels.settings[key]).join(", ")),
+      }));
     }
   };
 
@@ -144,7 +147,10 @@ function GenerationComposer({
   return (
     <div
       data-slot="generation-composer"
-      className={cn("grid gap-2 rounded-xl border bg-card p-2.5 text-card-foreground shadow-xs focus-within:ring-3 focus-within:ring-ring/30", className)}
+      className={cn(
+        "grid gap-2 rounded-xl border bg-card p-2.5 text-card-foreground shadow-xs focus-within:ring-3 focus-within:ring-ring/30",
+        className,
+      )}
     >
       {modes.length > 1 && (
         <SegmentedControl
@@ -207,8 +213,16 @@ function GenerationComposer({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1">
-        <ModelPicker models={models} value={settings.modelId} onValueChange={pickModel} mode={settings.mode} labels={modelLabels} />
-        {model !== undefined && <GenerationParams model={model} settings={settings} onChange={change} labels={paramLabels} />}
+        <ModelPicker
+          models={models}
+          value={settings.modelId}
+          onValueChange={pickModel}
+          mode={settings.mode}
+          labels={modelLabels}
+        />
+        {model !== undefined && (
+          <GenerationParams model={model} settings={settings} onChange={change} labels={paramLabels} />
+        )}
         <span className="flex-1" />
         {onImprove !== undefined &&
           (undo !== null ? (
@@ -224,20 +238,41 @@ function GenerationComposer({
               {labels.undo}
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" disabled={improving || settings.prompt.trim() === ""} onClick={() => void improve()}>
-              {improving ? <Spinner labels={{ loading: labels.improving }} /> : <WandSparklesIcon data-icon="inline-start" />}
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={improving || settings.prompt.trim() === ""}
+              onClick={() => void improve()}
+            >
+              {improving ? (
+                <Spinner labels={{ loading: labels.improving }} />
+              ) : (
+                <WandSparklesIcon data-icon="inline-start" />
+              )}
               {labels.improve}
             </Button>
           ))}
         <Button size="sm" disabled={issue !== null || busy} aria-describedby={hint} onClick={generate}>
           <SparklesIcon data-icon="inline-start" />
           {labels.generate}
-          {cost !== null && <span className="font-normal opacity-80 tabular-nums">· {labels.cost(cost.amount, cost.unit, cost.rate, cost.seconds, cost.count)}</span>}
+          {cost !== null && (
+            <span className="font-normal opacity-80 tabular-nums">
+              · {labels.cost(cost.amount, cost.unit, cost.rate, cost.seconds, cost.count)}
+            </span>
+          )}
         </Button>
       </div>
-      <p id={hint} className={cn("flex flex-wrap gap-x-3 px-1 text-xs text-muted-foreground", issue !== null && issue !== "empty" && "text-destructive")}>
+      <p
+        id={hint}
+        className={cn(
+          "flex flex-wrap gap-x-3 px-1 text-xs text-muted-foreground",
+          issue !== null && issue !== "empty" && "text-destructive",
+        )}
+      >
         <span>{issue === null || issue === "empty" ? labels.shortcut : labels.issues[issue]}</span>
-        {max !== undefined && settings.prompt.length > max * 0.8 && <span className="tabular-nums">{labels.length(settings.prompt.length, max)}</span>}
+        {max !== undefined && settings.prompt.length > max * 0.8 && (
+          <span className="tabular-nums">{labels.length(settings.prompt.length, max)}</span>
+        )}
       </p>
       <div aria-live="polite" className="sr-only">
         {news.text !== "" && <span key={news.id}>{news.text}</span>}

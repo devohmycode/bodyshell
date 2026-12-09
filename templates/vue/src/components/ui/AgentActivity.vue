@@ -18,20 +18,23 @@ export interface ActivityItem {
   detail?: string
 }
 
-const props = withDefaults(defineProps<{
-  items: ActivityItem[]
-  status?: 'working' | 'complete'
-  /** The seconds the work took, once it is over. */
-  duration?: number
-  /** Folds the log when the work ends. */
-  collapseOnComplete?: boolean
-  /** Any CSS length from which the log scrolls. */
-  maxHeight?: string
-}>(), {
-  status: 'working',
-  collapseOnComplete: true,
-  maxHeight: '208px',
-})
+const props = withDefaults(
+  defineProps<{
+    items: ActivityItem[]
+    status?: 'working' | 'complete'
+    /** The seconds the work took, once it is over. */
+    duration?: number
+    /** Folds the log when the work ends. */
+    collapseOnComplete?: boolean
+    /** Any CSS length from which the log scrolls. */
+    maxHeight?: string
+  }>(),
+  {
+    status: 'working',
+    collapseOnComplete: true,
+    maxHeight: '208px',
+  },
+)
 
 const { t } = useI18n()
 
@@ -39,14 +42,19 @@ const ICONS = { thought: Brain, search: Search, read: FileText, tool: Wrench, ed
 
 const open = ref(props.status === 'working')
 
-watch(() => props.status, (status) => {
-  if (status === 'working') open.value = true
-  else if (props.collapseOnComplete) open.value = false
-})
+watch(
+  () => props.status,
+  (status) => {
+    if (status === 'working') open.value = true
+    else if (props.collapseOnComplete) open.value = false
+  },
+)
 
 const title = computed(() => {
   if (props.status === 'working') return t('agents.thought.working')
-  return props.duration === undefined ? t('agents.thought.done') : t('agents.thought.doneFor', { duration: `${props.duration} s` })
+  return props.duration === undefined
+    ? t('agents.thought.done')
+    : t('agents.thought.doneFor', { duration: `${props.duration} s` })
 })
 </script>
 
@@ -125,7 +133,7 @@ const title = computed(() => {
   left: 8px;
   width: 1px;
   background: hsl(var(--line));
-  content: "";
+  content: '';
 }
 
 .activity__item:first-child::before {

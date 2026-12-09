@@ -12,21 +12,44 @@ A search field of liquid glass on a GlassStage. Left empty under the pointer or 
 ```vue
 <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 40px; left: 16%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--accent))" />
-    <div class="glass-shape" style="right: 12%; bottom: 24px; width: 144px; height: 96px; border-radius: 24px; background: hsl(var(--success)); rotate: 6deg" />
+    <div
+      class="glass-shape"
+      style="
+        bottom: 40px;
+        left: 16%;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: hsl(var(--accent));
+      "
+    />
+    <div
+      class="glass-shape"
+      style="
+        right: 12%;
+        bottom: 24px;
+        width: 144px;
+        height: 96px;
+        border-radius: 24px;
+        background: hsl(var(--success));
+        rotate: 6deg;
+      "
+    />
   </div>
   <GlassSearch
     :layers="layers"
     :label="t('gallery.glassDemo.search.label')"
-    :placeholder="opened ? t('gallery.glassDemo.search.opened', { name: opened }) : t('gallery.glassDemo.search.placeholder')"
+    :placeholder="
+      opened ? t('gallery.glassDemo.search.opened', { name: opened }) : t('gallery.glassDemo.search.placeholder')
+    "
     :results-label="t('gallery.glassDemo.search.results')"
     :empty-text="t('gallery.glassDemo.search.none')"
-    @run="item => (opened = item.label)"
+    @run="(item) => (opened = item.label)"
   />
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L834), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1070), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSearch
 

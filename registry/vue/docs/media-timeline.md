@@ -14,13 +14,15 @@ A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim,
 <TransportBar :clock="clock" />
 <MediaTimeline :store="timeline" :clock="clock" :proposal="proposal" @drop-files="addFiles" />
 <div class="gallery-row">
-  <AppButton :disabled="proposal !== null" @click="proposal = tighten()">{{ t('gallery.media.propose') }}</AppButton>
+  <AppButton :disabled="proposal !== null" @click="proposal = tighten()">{{
+    t('gallery.media.propose')
+  }}</AppButton>
   <AppButton :disabled="proposal === null" @click="accept">{{ t('gallery.media.accept') }}</AppButton>
   <AppButton :disabled="proposal === null" @click="proposal = null">{{ t('gallery.media.discard') }}</AppButton>
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L167), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L213), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MediaTimeline
 

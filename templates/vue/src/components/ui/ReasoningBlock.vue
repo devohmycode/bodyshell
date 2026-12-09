@@ -9,16 +9,19 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  /** True while the reasoning is still being written. */
-  streaming?: boolean
-  /** The seconds it took; without it, the block times the stream itself. */
-  duration?: number
-  /** Folds the block a moment after the stream ends. */
-  autoClose?: boolean
-}>(), {
-  autoClose: true,
-})
+const props = withDefaults(
+  defineProps<{
+    /** True while the reasoning is still being written. */
+    streaming?: boolean
+    /** The seconds it took; without it, the block times the stream itself. */
+    duration?: number
+    /** Folds the block a moment after the stream ends. */
+    autoClose?: boolean
+  }>(),
+  {
+    autoClose: true,
+  },
+)
 
 const { t } = useI18n()
 
@@ -35,21 +38,25 @@ function toggle(next: boolean) {
   open.value = next
 }
 
-watch(() => props.streaming, (streaming) => {
-  window.clearTimeout(timer)
-  if (streaming) {
-    startedAt = performance.now()
-    if (!touched) open.value = true
-    return
-  }
-  if (startedAt === undefined) return
-  measured.value = Math.max(1, Math.round((performance.now() - startedAt) / 1000))
-  startedAt = undefined
-  if (!props.autoClose || touched) return
-  timer = window.setTimeout(() => {
-    if (!touched) open.value = false
-  }, 900)
-}, { immediate: true })
+watch(
+  () => props.streaming,
+  (streaming) => {
+    window.clearTimeout(timer)
+    if (streaming) {
+      startedAt = performance.now()
+      if (!touched) open.value = true
+      return
+    }
+    if (startedAt === undefined) return
+    measured.value = Math.max(1, Math.round((performance.now() - startedAt) / 1000))
+    startedAt = undefined
+    if (!props.autoClose || touched) return
+    timer = window.setTimeout(() => {
+      if (!touched) open.value = false
+    }, 900)
+  },
+  { immediate: true },
+)
 
 onBeforeUnmount(() => window.clearTimeout(timer))
 
@@ -61,17 +68,14 @@ function formatSeconds(seconds: number) {
 
 const title = computed(() => {
   const seconds = props.duration ?? measured.value
-  return seconds === undefined ? t('agents.thought.done') : t('agents.thought.doneFor', { duration: formatSeconds(seconds) })
+  return seconds === undefined
+    ? t('agents.thought.done')
+    : t('agents.thought.doneFor', { duration: formatSeconds(seconds) })
 })
 </script>
 
 <template>
-  <CollapsibleRoot
-    class="reasoning"
-    :open="open"
-    :data-streaming="streaming ? '' : undefined"
-    @update:open="toggle"
-  >
+  <CollapsibleRoot class="reasoning" :open="open" :data-streaming="streaming ? '' : undefined" @update:open="toggle">
     <CollapsibleTrigger class="reasoning__trigger">
       <Brain class="reasoning__icon" :size="14" aria-hidden="true" />
       <span v-if="streaming" class="reasoning__title shimmer">{{ t('agents.thought.working') }}</span>

@@ -24,12 +24,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../../components/ui/accordion.tsx";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../../components/ui/accordion.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
 import { Breadcrumb, type Crumb } from "../../components/ui/breadcrumb.tsx";
 import { Button } from "../../components/ui/button.tsx";
@@ -136,7 +131,14 @@ function FormControls() {
     <Section title={t.gallery.interfaceDemo.sections.formControls}>
       {/* @bodyshell-example number-field */}
       <Row>
-        <NumberField label={texts.quantity} value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
+        <NumberField
+          label={texts.quantity}
+          value={quantity}
+          onValueChange={setQuantity}
+          min={0}
+          max={99}
+          labels={t.ui.number}
+        />
         <NumberField
           label={texts.share}
           value={share}
@@ -206,7 +208,13 @@ function FormControls() {
       </div>
       {/* @bodyshell-example-end */}
       {/* @bodyshell-example combobox */}
-      <Combobox label={texts.language} options={languages} value={language} onValueChange={setLanguage} labels={t.ui.combo} />
+      <Combobox
+        label={texts.language}
+        options={languages}
+        value={language}
+        onValueChange={setLanguage}
+        labels={t.ui.combo}
+      />
       {/* @bodyshell-example-end */}
     </Section>
   );
@@ -588,14 +596,37 @@ function Panels() {
                 labels={t.ui.resizable}
                 className="h-full"
                 panels={[
-                  { id: "library", name: texts.library, size: 160, min: 120, max: 320, collapsible: true, content: <Pane>{texts.library}</Pane> },
+                  {
+                    id: "library",
+                    name: texts.library,
+                    size: 160,
+                    min: 120,
+                    max: 320,
+                    collapsible: true,
+                    content: <Pane>{texts.library}</Pane>,
+                  },
                   { id: "preview", name: texts.preview, min: 160, content: <Pane>{texts.preview}</Pane> },
-                  { id: "inspector", name: texts.inspector, size: 180, min: 140, max: 280, content: <Pane>{texts.inspector}</Pane> },
+                  {
+                    id: "inspector",
+                    name: texts.inspector,
+                    size: 180,
+                    min: 140,
+                    max: 280,
+                    content: <Pane>{texts.inspector}</Pane>,
+                  },
                 ]}
               />
             ),
           },
-          { id: "timeline", name: texts.timeline, size: 96, min: 64, max: 200, collapsible: true, content: <Pane>{texts.timeline}</Pane> },
+          {
+            id: "timeline",
+            name: texts.timeline,
+            size: 96,
+            min: 64,
+            max: 200,
+            collapsible: true,
+            content: <Pane>{texts.timeline}</Pane>,
+          },
         ]}
       />
       {/* @bodyshell-example-end */}
@@ -617,25 +648,25 @@ type UploadTexts = Texts["uploads"];
 const pretendSend =
   (texts: () => UploadTexts): SendFile<File> =>
   (file, { onProgress, signal }) =>
-  new Promise((resolve, reject) => {
-    let sent = 0;
-    const timer = setInterval(() => {
-      sent += 0.1;
-      if (file.name.includes(texts().failWord) && sent > 0.5) {
+    new Promise((resolve, reject) => {
+      let sent = 0;
+      const timer = setInterval(() => {
+        sent += 0.1;
+        if (file.name.includes(texts().failWord) && sent > 0.5) {
+          clearInterval(timer);
+          reject(new Error(texts().refused));
+        } else if (sent >= 1) {
+          clearInterval(timer);
+          resolve();
+        } else {
+          onProgress(sent);
+        }
+      }, 200);
+      signal.addEventListener("abort", () => {
         clearInterval(timer);
-        reject(new Error(texts().refused));
-      } else if (sent >= 1) {
-        clearInterval(timer);
-        resolve();
-      } else {
-        onProgress(sent);
-      }
-    }, 200);
-    signal.addEventListener("abort", () => {
-      clearInterval(timer);
-      reject(new DOMException("Stopped", "AbortError"));
+        reject(new DOMException("Stopped", "AbortError"));
+      });
     });
-  });
 
 /** Files made here, so that the example needs none of yours: two go through, one fails, the rules refuse two. */
 const sampleFiles = (names: UploadTexts["files"]): File[] => [
@@ -653,17 +684,15 @@ function Uploads() {
   useEffect(() => {
     current.current = texts;
   }, [texts]);
-  const uploads = useUploads(pretendSend(() => current.current), { rules: UPLOAD_RULES, concurrent: 2 });
+  const uploads = useUploads(
+    pretendSend(() => current.current),
+    { rules: UPLOAD_RULES, concurrent: 2 },
+  );
   return (
     <Section title={t.gallery.interfaceDemo.sections.uploads}>
       {/* @bodyshell-example dropzone */}
       {/* Every file goes to the queue of uploads, which applies the rules and sends with the application's function. */}
-      <Dropzone
-        onFiles={uploads.add}
-        accept={UPLOAD_ACCEPT}
-        hint={texts.hint}
-        labels={t.ui.dropzone}
-      />
+      <Dropzone onFiles={uploads.add} accept={UPLOAD_ACCEPT} hint={texts.hint} labels={t.ui.dropzone} />
       {/* @bodyshell-example-end */}
       <Row>
         <Button variant="outline" onClick={() => uploads.add(sampleFiles(texts.files))}>
@@ -827,17 +856,12 @@ function Notifications() {
         {/* The store is the application's; the bell counts its unread notifications. */}
         <NotificationCenter store={notificationStore} onAction={act} locale={language} labels={t.ui.notifications} />
         {/* @bodyshell-example-end */}
-        <Button
-          variant="outline"
-          onClick={() => notificationStore.add(texts.exported)}
-        >
+        <Button variant="outline" onClick={() => notificationStore.add(texts.exported)}>
           {texts.add}
         </Button>
         <Button
           variant="outline"
-          onClick={() =>
-            notificationStore.add({ ...texts.failed, tone: "danger" }, { toast: true })
-          }
+          onClick={() => notificationStore.add({ ...texts.failed, tone: "danger" }, { toast: true })}
         >
           {texts.addToast}
         </Button>

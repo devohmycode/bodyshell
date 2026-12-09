@@ -27,7 +27,17 @@ import SunriseIcon from "lucide-solid/icons/sunrise";
 import TrashIcon from "lucide-solid/icons/trash";
 import UsersIcon from "lucide-solid/icons/users";
 import ZapIcon from "lucide-solid/icons/zap";
-import { createEffect, createMemo, createSignal, For, Index, type JSX, onCleanup, onMount, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Index,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 
 import { Button } from "../../components/ui/button.tsx";
@@ -36,7 +46,11 @@ import { GlassAccordionTiles } from "../../components/ui/glass-accordion-tiles.t
 import { GlassActionButton } from "../../components/ui/glass-action-button.tsx";
 import { GlassBadge } from "../../components/ui/glass-badge.tsx";
 import { GlassButton } from "../../components/ui/glass-button.tsx";
-import { GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem } from "../../components/ui/glass-button-group.tsx";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupBody,
+  GlassButtonGroupItem,
+} from "../../components/ui/glass-button-group.tsx";
 import { GlassCard } from "../../components/ui/glass-card.tsx";
 import { GlassCheckbox } from "../../components/ui/glass-checkbox.tsx";
 import { GlassDialog } from "../../components/ui/glass-dialog.tsx";
@@ -50,11 +64,19 @@ import { GlassSlideToConfirm } from "../../components/ui/glass-slide-to-confirm.
 import { GlassSlider } from "../../components/ui/glass-slider.tsx";
 import { GlassConfig, GlassStage, useGlassStage } from "../../components/ui/glass-stage.tsx";
 import { GlassSwap } from "../../components/ui/glass-swap.tsx";
-import { GlassSweep, type GlassSweepColors, type GlassSweepHandle } from "../../components/ui/glass-sweep.tsx";
+import {
+  GlassSweep,
+  type GlassSweepColors,
+  type GlassSweepHandle,
+} from "../../components/ui/glass-sweep.tsx";
 import { GlassSwitch } from "../../components/ui/glass-switch.tsx";
 import { GlassTabs } from "../../components/ui/glass-tabs.tsx";
 import { GlassToaster, type GlassToasterHandle } from "../../components/ui/glass-toast.tsx";
-import { type LensPreset, type LensSettings, LENS_PRESETS } from "../../components/ui/lib/glass/lens.ts";
+import {
+  type LensPreset,
+  type LensSettings,
+  LENS_PRESETS,
+} from "../../components/ui/lib/glass/lens.ts";
 import { clamp, SPR, spring, step, type SwapTempo } from "../../components/ui/lib/glass/motion.ts";
 import type { Part, Stage } from "../../components/ui/lib/glass/stage.ts";
 import { RadioGroup } from "../../components/ui/radio-group.tsx";
@@ -104,14 +126,18 @@ class PairPart implements Part {
     const rect = this.stage.rectOf(element);
     const left = rect.x - this.x.v;
     const middle = rect.y - this.y.v + rect.h / 2;
-    this.goal = [clamp(x, 12 - left, this.stage.width - 12 - left - rect.w), clamp(y, 48 - middle, this.stage.height - 48 - middle)];
+    this.goal = [
+      clamp(x, 12 - left, this.stage.width - 12 - left - rect.w),
+      clamp(y, 48 - middle, this.stage.height - 48 - middle),
+    ];
     this.stage.mark();
   }
 
   step(dt: number): boolean {
     const across = step(this.x, this.goal[0], ...SPR.move, dt, 0.02);
     const down = step(this.y, this.goal[1], ...SPR.move, dt, 0.02);
-    if (this.element) this.element.style.translate = `${this.x.v.toFixed(2)}px ${this.y.v.toFixed(2)}px`;
+    if (this.element)
+      this.element.style.translate = `${this.x.v.toFixed(2)}px ${this.y.v.toFixed(2)}px`;
     return across || down;
   }
 
@@ -132,7 +158,11 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 };
 
 /** The pair's holder on its stage: see PairPart. `home` counts the presses of "Put the buttons back". */
-function PairMover(props: { readonly move: boolean; readonly home: number; readonly children: JSX.Element }) {
+function PairMover(props: {
+  readonly move: boolean;
+  readonly home: number;
+  readonly children: JSX.Element;
+}) {
   const stage = useGlassStage();
   const part = new PairPart(stage);
   let element!: HTMLDivElement;
@@ -141,11 +171,28 @@ function PairMover(props: { readonly move: boolean; readonly home: number; reado
     const root = element;
     part.element = root;
     const remove = stage.add(part, true);
-    let grab: { id: number; x: number; y: number; from: readonly [number, number]; dragged: boolean } | null = null;
+    let grab: {
+      id: number;
+      x: number;
+      y: number;
+      from: readonly [number, number];
+      dragged: boolean;
+    } | null = null;
     let swallow = false;
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || !(event.target instanceof Element) || event.target.closest("button") === null) return;
-      grab = { id: event.pointerId, x: event.clientX, y: event.clientY, from: [...part.goal], dragged: false };
+      if (
+        event.button !== 0 ||
+        !(event.target instanceof Element) ||
+        event.target.closest("button") === null
+      )
+        return;
+      grab = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        from: [...part.goal],
+        dragged: false,
+      };
       swallow = false;
     };
     const drag = (event: PointerEvent) => {
@@ -214,7 +261,10 @@ function ButtonDemo(props: { readonly move: boolean; readonly home: number }) {
     setCount((value) => value + 1);
     setDone((value) => (which === 0 ? [true, value[1]] : [value[0], true]));
     clearTimeout(timers[which]);
-    timers[which] = window.setTimeout(() => setDone((value) => (which === 0 ? [false, value[1]] : [value[0], false])), 1600);
+    timers[which] = window.setTimeout(
+      () => setDone((value) => (which === 0 ? [false, value[1]] : [value[0], false])),
+      1600,
+    );
   };
   return (
     <>
@@ -263,9 +313,14 @@ function TabsDemo() {
         <div class="absolute right-[12%] bottom-8 size-20 rotate-12 rounded-2xl bg-chart-1" />
       </Backdrop>
       <div class="relative flex flex-col items-center gap-4">
-        <div data-glass-skip="" class="relative z-2 grid justify-items-center gap-1 text-foreground">
+        <div
+          data-glass-skip=""
+          class="relative z-2 grid justify-items-center gap-1 text-foreground"
+        >
           <p class="flex items-baseline gap-1.5">
-            <GlassSwap class="text-5xl leading-none font-semibold tabular-nums">{texts().tabs.figures[range()]}</GlassSwap>
+            <GlassSwap class="text-5xl leading-none font-semibold tabular-nums">
+              {texts().tabs.figures[range()]}
+            </GlassSwap>
             <span class="text-xl font-medium text-muted-foreground">{texts().tabs.unit}</span>
           </p>
           <p class="text-sm text-muted-foreground">{texts().tabs.distance[range()]}</p>
@@ -286,7 +341,14 @@ function TabsDemo() {
   );
 }
 
-const CAPSULES = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-5", "bg-chart-4", "bg-chart-7"];
+const CAPSULES = [
+  "bg-chart-1",
+  "bg-chart-2",
+  "bg-chart-3",
+  "bg-chart-5",
+  "bg-chart-4",
+  "bg-chart-7",
+];
 
 /** The two cards: the weather and today's agenda (the second shows on a wide stage only). */
 function CardDemo() {
@@ -303,10 +365,14 @@ function CardDemo() {
         <Backdrop>
           <For each={[0, 1]}>
             {(row) => (
-              <div class={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}>
+              <div
+                class={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}
+              >
                 <For each={Array.from({ length: 16 }, (_, index) => index)}>
                   {(index) => (
-                    <div class={`h-24 w-12 shrink-0 rounded-full ${CAPSULES[(index + row * 3) % CAPSULES.length]}`} />
+                    <div
+                      class={`h-24 w-12 shrink-0 rounded-full ${CAPSULES[(index + row * 3) % CAPSULES.length]}`}
+                    />
                   )}
                 </For>
               </div>
@@ -317,15 +383,23 @@ function CardDemo() {
         </Backdrop>
         <GlassCard role="group" aria-label={texts().card.weather} class="size-44 p-4">
           <p class="text-[13px] font-semibold">{texts().card.city}</p>
-          <p class="mt-1 text-[44px] leading-none font-light tracking-tighter">{texts().card.temperature}</p>
+          <p class="mt-1 text-[44px] leading-none font-light tracking-tighter">
+            {texts().card.temperature}
+          </p>
           <p class="mt-auto flex flex-col gap-1 text-xs font-semibold">
             <CloudIcon aria-hidden="true" class="size-4" />
             {texts().card.sky}
           </p>
           <p class="text-xs font-semibold text-muted-foreground">{texts().card.range}</p>
         </GlassCard>
-        <GlassCard role="group" aria-label={texts().card.today} class="h-44 w-64 gap-1.5 p-5 max-[560px]:hidden">
-          <p class="text-sm font-semibold text-destructive">{now.toLocaleDateString(language(), { weekday: "long" })}</p>
+        <GlassCard
+          role="group"
+          aria-label={texts().card.today}
+          class="h-44 w-64 gap-1.5 p-5 max-[560px]:hidden"
+        >
+          <p class="text-sm font-semibold text-destructive">
+            {now.toLocaleDateString(language(), { weekday: "long" })}
+          </p>
           <p class="text-[34px] leading-none font-semibold tracking-tighter">{now.getDate()}</p>
           <Index each={agenda()}>
             {(entry) => (
@@ -333,7 +407,9 @@ function CardDemo() {
                 <i class={`w-1 shrink-0 rounded-sm ${entry()[2]}`} />
                 <span>
                   <b class="block text-[13px] leading-snug font-semibold">{entry()[0]}</b>
-                  <small class="block text-[11px] leading-snug font-medium text-muted-foreground">{entry()[1]}</small>
+                  <small class="block text-[11px] leading-snug font-medium text-muted-foreground">
+                    {entry()[1]}
+                  </small>
                 </span>
               </div>
             )}
@@ -376,7 +452,9 @@ function InputDemo() {
             placeholder={texts().input.placeholder}
             clearLabel={texts().input.clear}
             icon={<MailIcon aria-hidden="true" />}
-            invalidMessage={(validity) => (validity.valueMissing ? texts().input.missing : texts().input.invalid)}
+            invalidMessage={(validity) =>
+              validity.valueMissing ? texts().input.missing : texts().input.invalid
+            }
             onInput={() => setDone(false)}
           />
           <GlassButton type="submit" cover={0.6} class="h-10 min-w-0 px-4 text-sm">
@@ -449,7 +527,11 @@ function DialogDemo() {
               >
                 {texts().dialog.cancel}
               </button>
-              <button type="submit" data-glass-close="" class={`${choice} bg-primary text-primary-foreground hover:brightness-95`}>
+              <button
+                type="submit"
+                data-glass-close=""
+                class={`${choice} bg-primary text-primary-foreground hover:brightness-95`}
+              >
                 {texts().dialog.save}
               </button>
             </div>
@@ -524,7 +606,11 @@ function DropdownDemo() {
 
 const WHEN = ["hour", "tonight", "tomorrow"] as const;
 type When = (typeof WHEN)[number];
-const WHEN_ICONS = { hour: ClockIcon, tonight: MoonIcon, tomorrow: SunriseIcon } as const satisfies Record<When, unknown>;
+const WHEN_ICONS = {
+  hour: ClockIcon,
+  tonight: MoonIcon,
+  tomorrow: SunriseIcon,
+} as const satisfies Record<When, unknown>;
 
 /** A reminder: the time picked becomes the button's label. */
 function PopoverDemo() {
@@ -594,7 +680,11 @@ function MenuDemo() {
             {
               label: texts().menu.move,
               icon: FolderIcon,
-              items: [{ label: texts().menu.favourites }, { label: texts().menu.archive }, { label: texts().menu.newFolder }],
+              items: [
+                { label: texts().menu.favourites },
+                { label: texts().menu.archive },
+                { label: texts().menu.newFolder },
+              ],
             },
             "separator",
             { label: texts().menu.delete, icon: TrashIcon, danger: true },
@@ -613,10 +703,20 @@ function SearchDemo() {
   const layers = createMemo<GlassSearchLayer[]>(() => {
     const search = texts().search;
     return [
-      { value: "apps", label: search.apps, icon: LayoutGridIcon, items: search.appItems.map((label) => ({ label })) },
+      {
+        value: "apps",
+        label: search.apps,
+        icon: LayoutGridIcon,
+        items: search.appItems.map((label) => ({ label })),
+      },
       { value: "files", label: search.files, icon: FolderIcon, items: search.fileItems },
       { value: "people", label: search.people, icon: UsersIcon, items: search.peopleItems },
-      { value: "actions", label: search.actions, icon: ZapIcon, items: search.actionItems.map((label) => ({ label })) },
+      {
+        value: "actions",
+        label: search.actions,
+        icon: ZapIcon,
+        items: search.actionItems.map((label) => ({ label })),
+      },
     ];
   });
   const placeholder = () => {
@@ -669,7 +769,12 @@ function ToastDemo() {
           onClick={() => {
             const items = texts().toast.items;
             const item = items[next++ % items.length];
-            if (item) toaster.notify({ title: item.title, description: item.text, action: { label: item.action } });
+            if (item)
+              toaster.notify({
+                title: item.title,
+                description: item.text,
+                action: { label: item.action },
+              });
           }}
         >
           <BellIcon aria-hidden="true" />
@@ -678,7 +783,11 @@ function ToastDemo() {
         <GlassToaster
           ref={toaster}
           label={texts().toast.region}
-          labels={{ title: texts().toast.title, showLess: texts().toast.showLess, clear: texts().toast.clear }}
+          labels={{
+            title: texts().toast.title,
+            showLess: texts().toast.showLess,
+            clear: texts().toast.clear,
+          }}
         />
       </GlassStage>
       {/* @bodyshell-example-end */}
@@ -702,7 +811,11 @@ function SweepDemo() {
   const [settled, setSettled] = createSignal(false);
   const word = () => {
     const now = phase();
-    return now === "idle" ? texts().sweep.pay : now === "paying" ? texts().sweep.paying : texts().sweep.paid;
+    return now === "idle"
+      ? texts().sweep.pay
+      : now === "paying"
+        ? texts().sweep.paying
+        : texts().sweep.paid;
   };
   return (
     <>
@@ -714,12 +827,16 @@ function SweepDemo() {
             when={phase() === "paid"}
             fallback={
               <>
-                <p class="text-[52px] leading-none font-bold tracking-[-.03em]">{texts().sweep.price}</p>
+                <p class="text-[52px] leading-none font-bold tracking-[-.03em]">
+                  {texts().sweep.price}
+                </p>
                 <p class="text-[15px] text-muted-foreground">{texts().sweep.order}</p>
               </>
             }
           >
-            <p class="text-[52px] leading-none font-bold tracking-[-.03em] text-success">{texts().sweep.paid}</p>
+            <p class="text-[52px] leading-none font-bold tracking-[-.03em] text-success">
+              {texts().sweep.paid}
+            </p>
           </Show>
         </div>
         <Show when={phase() === "paid" && settled()}>
@@ -813,7 +930,12 @@ function SettingsPanel(props: {
               maxValue={max}
               step={by}
               format={(value) => shown(key, value)}
-              onChange={(values) => props.onLook({ preset: null, lens: { ...props.look.lens, [key]: values[0] ?? min } })}
+              onChange={(values) =>
+                props.onLook({
+                  preset: null,
+                  lens: { ...props.look.lens, [key]: values[0] ?? min },
+                })
+              }
             />
           )}
         </For>
@@ -899,17 +1021,38 @@ export function GlassSections() {
           </Backdrop>
           <GlassButtonGroup label={texts().group.label}>
             <GlassButtonGroupBody material="inverse">
-              <GlassButtonGroupItem icon={<ArrowLeftIcon aria-hidden="true" />} label={texts().group.back} reveal />
+              <GlassButtonGroupItem
+                icon={<ArrowLeftIcon aria-hidden="true" />}
+                label={texts().group.back}
+                reveal
+              />
             </GlassButtonGroupBody>
             <GlassButtonGroupBody material="surface">
-              <GlassButtonGroupItem icon={<ArchiveIcon aria-hidden="true" />} label={texts().group.archive} reveal keep />
-              <GlassButtonGroupItem icon={<FlagIcon aria-hidden="true" />} label={texts().group.report} reveal keep />
+              <GlassButtonGroupItem
+                icon={<ArchiveIcon aria-hidden="true" />}
+                label={texts().group.archive}
+                reveal
+                keep
+              />
+              <GlassButtonGroupItem
+                icon={<FlagIcon aria-hidden="true" />}
+                label={texts().group.report}
+                reveal
+                keep
+              />
             </GlassButtonGroupBody>
             <GlassButtonGroupBody material="clear">
-              <GlassButtonGroupItem icon={<ClockIcon aria-hidden="true" />} label={texts().group.snooze} reveal />
+              <GlassButtonGroupItem
+                icon={<ClockIcon aria-hidden="true" />}
+                label={texts().group.snooze}
+                reveal
+              />
             </GlassButtonGroupBody>
             <GlassButtonGroupBody material="surface">
-              <GlassButtonGroupItem icon={<EllipsisIcon aria-hidden="true" />} label={texts().group.more} />
+              <GlassButtonGroupItem
+                icon={<EllipsisIcon aria-hidden="true" />}
+                label={texts().group.more}
+              />
             </GlassButtonGroupBody>
           </GlassButtonGroup>
         </GlassStage>
@@ -922,7 +1065,11 @@ export function GlassSections() {
           <Backdrop>
             <div class="absolute top-[9%] right-[9%] size-14 rounded-full bg-chart-1" />
           </Backdrop>
-          <GlassSlideToConfirm label={texts().slide.label} labels={texts().slide} onConfirm={simulate} />
+          <GlassSlideToConfirm
+            label={texts().slide.label}
+            labels={texts().slide}
+            onConfirm={simulate}
+          />
         </GlassStage>
         {/* @bodyshell-example-end */}
         <Caption>{texts().slide.caption}</Caption>
@@ -944,7 +1091,12 @@ export function GlassSections() {
             description={texts().switches.banners}
           />
           <GlassSwitch class="w-55" color="var(--chart-3)" label={texts().switches.wifi} />
-          <GlassSwitch class="w-55" defaultChecked color="var(--chart-4)" label={texts().switches.lowPower} />
+          <GlassSwitch
+            class="w-55"
+            defaultChecked
+            color="var(--chart-4)"
+            label={texts().switches.lowPower}
+          />
         </GlassStage>
         {/* @bodyshell-example-end */}
         <Caption>{texts().switches.caption}</Caption>
@@ -957,7 +1109,12 @@ export function GlassSections() {
           </Backdrop>
           <GlassCheckbox class="w-55" defaultChecked label={texts().checkboxes.remember} />
           <GlassCheckbox class="w-55" shape="circle" label={texts().checkboxes.circle} />
-          <GlassCheckbox class="w-55" defaultChecked color="var(--chart-5)" label={texts().checkboxes.copy} />
+          <GlassCheckbox
+            class="w-55"
+            defaultChecked
+            color="var(--chart-5)"
+            label={texts().checkboxes.copy}
+          />
         </GlassStage>
         {/* @bodyshell-example-end */}
         <Caption>{texts().checkboxes.caption}</Caption>
@@ -1054,7 +1211,11 @@ export function GlassSections() {
           </Backdrop>
           <GlassAccordion
             label={texts().accordion.label}
-            labels={{ previous: texts().accordion.previous, next: texts().accordion.next, close: texts().accordion.close }}
+            labels={{
+              previous: texts().accordion.previous,
+              next: texts().accordion.next,
+              close: texts().accordion.close,
+            }}
             items={texts().accordion.steps.map((step, index) => ({
               value: String(index),
               label: step.title,
@@ -1079,7 +1240,11 @@ export function GlassSections() {
           </Backdrop>
           <GlassAccordionTiles
             defaultValue="0"
-            items={texts().tiles.items.map((item, index) => ({ value: String(index), title: item.title, content: <p>{item.text}</p> }))}
+            items={texts().tiles.items.map((item, index) => ({
+              value: String(index),
+              title: item.title,
+              content: <p>{item.text}</p>,
+            }))}
           />
         </GlassStage>
         {/* @bodyshell-example-end */}

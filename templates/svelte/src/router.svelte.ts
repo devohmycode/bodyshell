@@ -19,7 +19,11 @@ const ROUTES: RouteDef[] = [
   // @bodyshell:if gallery
   { name: 'components', path: '/components', load: () => import('@/pages/ComponentsPage.svelte') },
   // @bodyshell:end
-  { name: 'settings', path: '/settings/:section?', load: () => import('@/pages/SettingsPage.svelte') },
+  {
+    name: 'settings',
+    path: '/settings/:section?',
+    load: () => import('@/pages/SettingsPage.svelte'),
+  },
 ]
 
 export interface Route {
@@ -43,8 +47,7 @@ function match(def: RouteDef, path: string): Record<string, string> | null {
         continue
       }
       params[name] = decodeURIComponent(value)
-    }
-    else if (part !== value) return null
+    } else if (part !== value) return null
   }
   return params
 }
@@ -60,8 +63,12 @@ function parse(hash: string): Route | null {
 }
 
 /** The address of a page. */
-export function href(name: RouteName, params: Record<string, string> = {}, query: Record<string, string> = {}): string {
-  const def = ROUTES.find(route => route.name === name) ?? ROUTES[0]!
+export function href(
+  name: RouteName,
+  params: Record<string, string> = {},
+  query: Record<string, string> = {},
+): string {
+  const def = ROUTES.find((route) => route.name === name) ?? ROUTES[0]!
   const path = def.path
     .split('/')
     .map((part) => {
@@ -75,7 +82,9 @@ export function href(name: RouteName, params: Record<string, string> = {}, query
   return `#${path || '/'}${search ? `?${search}` : ''}`
 }
 
-const state = $state<{ route: Route }>({ route: parse(location.hash) ?? { name: 'home', params: {}, query: {} } })
+const state = $state<{ route: Route }>({
+  route: parse(location.hash) ?? { name: 'home', params: {}, query: {} },
+})
 
 /** The page on screen and the parts of its address. */
 export const router = {
@@ -95,19 +104,27 @@ function sync() {
 }
 
 /** Opens a page; Back comes back to the one before. */
-export function navigate(name: RouteName, params?: Record<string, string>, query?: Record<string, string>) {
+export function navigate(
+  name: RouteName,
+  params?: Record<string, string>,
+  query?: Record<string, string>,
+) {
   location.hash = href(name, params, query)
 }
 
 /** Changes the address without adding a step to the history (a default section, a tab). */
-export function replace(name: RouteName, params?: Record<string, string>, query?: Record<string, string>) {
+export function replace(
+  name: RouteName,
+  params?: Record<string, string>,
+  query?: Record<string, string>,
+) {
   history.replaceState(history.state, '', href(name, params, query))
   sync()
 }
 
 /** The page of a route, loaded on first use. */
 export async function loadPage(name: RouteName): Promise<Component> {
-  const def = ROUTES.find(route => route.name === name) ?? ROUTES[0]!
+  const def = ROUTES.find((route) => route.name === name) ?? ROUTES[0]!
   return (await def.load()).default
 }
 

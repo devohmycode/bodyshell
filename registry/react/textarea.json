@@ -29,7 +29,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 213,
+        "line": 209,
         "code": "<div className=\"grid gap-4 sm:col-span-2\">\n  <TextAreaField\n    label={texts.notes}\n    optional\n    description={texts.notesHint}\n    error={notes.length > 280 ? texts.notesTooLong : undefined}\n    value={notes}\n    onChange={(event) => setNotes(event.target.value)}\n    placeholder={texts.notesPlaceholder}\n    labels={fieldLabels}\n  />\n  <TextAreaField\n    label={texts.archivedNotes}\n    optional\n    defaultValue={texts.archivedValue}\n    disabled\n    labels={fieldLabels}\n  />\n</div>"
       }
     ]

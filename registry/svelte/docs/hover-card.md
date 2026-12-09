@@ -11,7 +11,9 @@ A card of details that shows when the pointer rests on an element (a link, most 
 ```svelte
 <HoverCard align="start">
   {#snippet trigger(props)}
-    <a {...props} class="overlays__link" href="#/settings/about">{t('gallery.overlays.popovers.handle')}</a>
+    <a {...props} class="overlays__link" href="#/settings/about"
+      >{t('gallery.overlays.popovers.handle')}</a
+    >
   {/snippet}
   <div class="overlays__profile">
     <AppAvatar name={t('gallery.overlays.popovers.name')} size="sm" />
@@ -23,7 +25,7 @@ A card of details that shows when the pointer rests on an element (a link, most 
 </HoverCard>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L174), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L198), where it builds and runs; the names it uses without defining them come from that page.
 
 ## HoverCard
 

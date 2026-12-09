@@ -9,19 +9,15 @@ const props = defineProps<{
   paused: boolean
 }>()
 
-const src = computed(() => (
+const src = computed(() =>
   props.overlay.media.source === 'custom' && props.overlay.media.url
     ? props.overlay.media.url
-    : builtinMediaUrl(props.overlay.media.id)
-))
+    : builtinMediaUrl(props.overlay.media.id),
+)
 
-const blendsWithUi = computed(() => (
-  props.overlay.blend !== 'normal' && props.overlay.blendTarget === 'ui'
-))
+const blendsWithUi = computed(() => props.overlay.blend !== 'normal' && props.overlay.blendTarget === 'ui')
 
-const blendsWithFill = computed(() => (
-  props.overlay.blend !== 'normal' && props.overlay.blendTarget === 'fill'
-))
+const blendsWithFill = computed(() => props.overlay.blend !== 'normal' && props.overlay.blendTarget === 'fill')
 
 const filterStyle = computed(() => ({
   filter: `blur(${props.overlay.blur}px) contrast(${props.overlay.contrast}%) brightness(${props.overlay.brightness}%) contrast(calc(100% * 100 / var(--style-contrast, 100))) brightness(calc(100% * 100 / var(--style-brightness, 100)))`,
@@ -29,26 +25,11 @@ const filterStyle = computed(() => ({
 </script>
 
 <template>
-  <div
-    class="overlay"
-    :style="{ mixBlendMode: blendsWithUi ? overlay.blend : undefined }"
-  >
+  <div class="overlay" :style="{ mixBlendMode: blendsWithUi ? overlay.blend : undefined }">
     <div class="overlay__group" :style="{ opacity: overlay.opacity / 100 }">
-      <div
-        v-if="blendsWithFill"
-        class="overlay__tint"
-        :style="{ background: overlay.tint }"
-      />
-      <div
-        class="overlay__media"
-        :style="{ mixBlendMode: blendsWithFill ? overlay.blend : undefined }"
-      >
-        <MediaSurface
-          :src="src"
-          :kind="overlay.media.kind"
-          :paused="paused"
-          :style="filterStyle"
-        />
+      <div v-if="blendsWithFill" class="overlay__tint" :style="{ background: overlay.tint }" />
+      <div class="overlay__media" :style="{ mixBlendMode: blendsWithFill ? overlay.blend : undefined }">
+        <MediaSurface :src="src" :kind="overlay.media.kind" :paused="paused" :style="filterStyle" />
       </div>
     </div>
     <div

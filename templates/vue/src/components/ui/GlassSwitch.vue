@@ -6,28 +6,31 @@ import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } fro
 import { useGlassStage } from './GlassStage.vue'
 import { SwitchPart } from './shared/glass/parts/switch'
 
-const props = withDefaults(defineProps<{
-  /** Whether it is on, when the page holds it (v-model). */
-  modelValue?: boolean
-  /** Whether it is on at first, when the switch holds it. */
-  defaultChecked?: boolean
-  /** The track's colour when on: a theme token by default (`hsl(var(--accent))`). */
-  color?: string
-  /** The setting's name, shown beside the switch. */
-  label?: string
-  /** A line under the label. */
-  description?: string
-  id?: string
-  disabled?: boolean
-}>(), {
-  modelValue: undefined,
-  defaultChecked: false,
-  color: 'hsl(var(--accent))',
-  label: undefined,
-  description: undefined,
-  id: undefined,
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Whether it is on, when the page holds it (v-model). */
+    modelValue?: boolean
+    /** Whether it is on at first, when the switch holds it. */
+    defaultChecked?: boolean
+    /** The track's colour when on: a theme token by default (`hsl(var(--accent))`). */
+    color?: string
+    /** The setting's name, shown beside the switch. */
+    label?: string
+    /** A line under the label. */
+    description?: string
+    id?: string
+    disabled?: boolean
+  }>(),
+  {
+    modelValue: undefined,
+    defaultChecked: false,
+    color: 'hsl(var(--accent))',
+    label: undefined,
+    description: undefined,
+    id: undefined,
+    disabled: false,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -38,7 +41,8 @@ defineOptions({ inheritAttrs: false })
 // What the page sets on the component goes to its button, as on a button of its own; its class and style
 // go to the row around it.
 const attrs = useAttrs()
-const buttonAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style'))
+const buttonAttrs = () =>
+  Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style'))
 
 const stage = useGlassStage()
 const element = ref<HTMLButtonElement | null>(null)
@@ -146,13 +150,13 @@ watch([on, () => props.color], sync)
 }
 
 /* Before the first picture, and without WebGL2: a plain track. */
-[data-glass="css"] .glass-switch__control,
-[data-glass="wait"] .glass-switch__control {
+[data-glass='css'] .glass-switch__control,
+[data-glass='wait'] .glass-switch__control {
   background: hsl(var(--muted) / 40%);
 }
 
-[data-glass="css"] .glass-switch__control[aria-checked="true"],
-[data-glass="wait"] .glass-switch__control[aria-checked="true"] {
+[data-glass='css'] .glass-switch__control[aria-checked='true'],
+[data-glass='wait'] .glass-switch__control[aria-checked='true'] {
   background: var(--glass-color);
 }
 </style>

@@ -32,7 +32,7 @@ function later(run: () => void, delay: number) {
   timers.add(id)
   return id
 }
-onBeforeUnmount(() => timers.forEach(id => window.clearTimeout(id)))
+onBeforeUnmount(() => timers.forEach((id) => window.clearTimeout(id)))
 
 /* Conversation */
 
@@ -62,10 +62,12 @@ const CONTEXT = [
   { id: 'conversation', tokens: 28_500 },
   { id: 'tools', tokens: 12_300 },
 ] as const
-const context = computed<ContextSegment[]>(() => CONTEXT.map(({ id, tokens }) => ({
-  label: t(`gallery.agents.context.${id}`),
-  tokens,
-})))
+const context = computed<ContextSegment[]>(() =>
+  CONTEXT.map(({ id, tokens }) => ({
+    label: t(`gallery.agents.context.${id}`),
+    tokens,
+  })),
+)
 
 /** Seconds as the language writes them: 1.4 s in English, 1,4 s in French. */
 const seconds = (value: number) => t('gallery.agents.seconds', { value: n(value) })
@@ -88,9 +90,7 @@ interface Turn {
   feedback: Feedback
 }
 
-const turns = ref<Turn[]>([
-  { id: 0, stage: 'complete', shown: Number.MAX_SAFE_INTEGER, seconds: 2, feedback: null },
-])
+const turns = ref<Turn[]>([{ id: 0, stage: 'complete', shown: Number.MAX_SAFE_INTEGER, seconds: 2, feedback: null }])
 const draft = ref('')
 const live = computed(() => turns.value[turns.value.length - 1])
 const busy = computed(() => live.value !== undefined && live.value.stage !== 'complete')
@@ -109,10 +109,13 @@ function play() {
     }, 40)
     return
   }
-  script = later(() => {
-    turn.stage = turn.stage === 'thinking' ? 'tool' : 'streaming'
-    play()
-  }, turn.stage === 'thinking' ? 2400 : 1400)
+  script = later(
+    () => {
+      turn.stage = turn.stage === 'thinking' ? 'tool' : 'streaming'
+      play()
+    },
+    turn.stage === 'thinking' ? 2400 : 1400,
+  )
 }
 
 function ask(question: string) {
@@ -143,7 +146,12 @@ const steps = computed<ActivityItem[]>(() => [
     text: t('gallery.agents.steps.search', { query: '--accent' }),
     detail: t('gallery.agents.steps.found'),
   },
-  { id: 'read', kind: 'read', text: t('gallery.agents.steps.read', { file: 'theme.css' }), detail: 'src/styles/theme.css' },
+  {
+    id: 'read',
+    kind: 'read',
+    text: t('gallery.agents.steps.read', { file: 'theme.css' }),
+    detail: 'src/styles/theme.css',
+  },
   { id: 'edit', kind: 'edit', text: t('gallery.agents.steps.edit'), detail: 'src/styles/theme.css' },
   { id: 'check', kind: 'tool', text: t('gallery.agents.steps.check'), detail: 'npm run typecheck' },
 ])
@@ -165,12 +173,19 @@ function replaySteps() {
   later(next, 900)
 }
 
-const todos = computed<TodoItem[]>(() => PLAN.map((id, index) => {
-  const status: TodoStatus = index === 3 && at.value > 3
-    ? 'cancelled'
-    : index < at.value ? 'completed' : index === at.value ? 'in-progress' : 'pending'
-  return { id, text: t(`gallery.agents.plan.${id}`), status }
-}))
+const todos = computed<TodoItem[]>(() =>
+  PLAN.map((id, index) => {
+    const status: TodoStatus =
+      index === 3 && at.value > 3
+        ? 'cancelled'
+        : index < at.value
+          ? 'completed'
+          : index === at.value
+            ? 'in-progress'
+            : 'pending'
+    return { id, text: t(`gallery.agents.plan.${id}`), status }
+  }),
+)
 </script>
 
 <template>
@@ -264,7 +279,12 @@ const todos = computed<TodoItem[]>(() => PLAN.map((id, index) => {
       <ChatMessage from="user" variant="solid" :time="t('gallery.agents.messages.askedAt')">
         {{ t('gallery.agents.messages.question') }}
       </ChatMessage>
-      <ChatMessage from="assistant" variant="soft" :name="t('gallery.agents.messages.assistant')" :time="t('gallery.agents.messages.answeredAt')">
+      <ChatMessage
+        from="assistant"
+        variant="soft"
+        :name="t('gallery.agents.messages.assistant')"
+        :time="t('gallery.agents.messages.answeredAt')"
+      >
         {{ t('gallery.agents.messages.answer') }}
       </ChatMessage>
       <ChatMessage from="assistant" variant="outline">
@@ -277,7 +297,11 @@ const todos = computed<TodoItem[]>(() => PLAN.map((id, index) => {
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection :title="t('gallery.agents.sections.thinking')" files="ThinkingLoader · AgentActivity · TodoList" layout="grid">
+    <GallerySection
+      :title="t('gallery.agents.sections.thinking')"
+      files="ThinkingLoader · AgentActivity · TodoList"
+      layout="grid"
+    >
       <div class="gallery-column">
         <p class="gallery-note">{{ t('gallery.agents.thinking.indicator') }}</p>
         <div class="gallery-row">
@@ -290,7 +314,9 @@ const todos = computed<TodoItem[]>(() => PLAN.map((id, index) => {
         </div>
         <div class="gallery-head">
           <p class="gallery-note">{{ t('gallery.agents.thinking.activity') }}</p>
-          <AppButton variant="ghost" size="sm" :disabled="working" @click="replaySteps">{{ t('gallery.agents.thinking.replay') }}</AppButton>
+          <AppButton variant="ghost" size="sm" :disabled="working" @click="replaySteps">{{
+            t('gallery.agents.thinking.replay')
+          }}</AppButton>
         </div>
         <!-- @bodyshell-example agent-activity -->
         <AgentActivity :items="steps.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />

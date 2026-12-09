@@ -56,7 +56,11 @@ const CHIP =
   "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[0.8rem] font-medium tabular-nums outline-none select-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted";
 
 /** The values of a list, with those a model takes that the list lacks, in order. */
-function valuesOf<T extends string | number>(standard: ReadonlyArray<T>, own: ReadonlyArray<T> | undefined, order: (value: T) => number): T[] {
+function valuesOf<T extends string | number>(
+  standard: ReadonlyArray<T>,
+  own: ReadonlyArray<T> | undefined,
+  order: (value: T) => number,
+): T[] {
   return [...new Set([...standard, ...(own ?? [])])].sort((a, b) => order(a) - order(b));
 }
 
@@ -66,7 +70,10 @@ function Ratio({ ratio }: { readonly ratio: string }) {
   const scale = 20 / Math.max(width, height);
   return (
     <span aria-hidden className="grid size-5 place-items-center">
-      <span className="rounded-[2px] border-[1.5px] border-current" style={{ width: width * scale, height: height * scale }} />
+      <span
+        className="rounded-[2px] border-[1.5px] border-current"
+        style={{ width: width * scale, height: height * scale }}
+      />
     </span>
   );
 }
@@ -242,7 +249,11 @@ function GenerationParams({
                 aria-pressed={settings.seed !== null}
                 onClick={() => onChange({ seed: settings.seed === null ? randomSeed() : null })}
               >
-                {settings.seed === null ? <LockOpenIcon data-icon="inline-start" /> : <LockIcon data-icon="inline-start" />}
+                {settings.seed === null ? (
+                  <LockOpenIcon data-icon="inline-start" />
+                ) : (
+                  <LockIcon data-icon="inline-start" />
+                )}
                 {labels.lockSeed}
               </Button>
               <Button variant="outline" size="sm" onClick={() => onChange({ seed: randomSeed() })}>
@@ -256,7 +267,12 @@ function GenerationParams({
   };
 
   return (
-    <div role="group" aria-label={labels.params} data-slot="generation-params" className={cn("flex flex-wrap items-center gap-1", className)}>
+    <div
+      role="group"
+      aria-label={labels.params}
+      data-slot="generation-params"
+      className={cn("flex flex-wrap items-center gap-1", className)}
+    >
       {BAR.map((key) => {
         const name = labels.settings[key];
         if (!takes(model, key)) {
@@ -265,7 +281,10 @@ function GenerationParams({
             <Tooltip key={key}>
               <TooltipTrigger
                 render={<button type="button" aria-disabled="true" aria-label={`${name}: ${reason}`} />}
-                className={cn(CHIP, "cursor-not-allowed border-dashed text-muted-foreground opacity-60 hover:bg-transparent")}
+                className={cn(
+                  CHIP,
+                  "cursor-not-allowed border-dashed text-muted-foreground opacity-60 hover:bg-transparent",
+                )}
               >
                 {chipText[key]}
               </TooltipTrigger>

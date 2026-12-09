@@ -12,21 +12,24 @@ export interface ContextSegment {
   tokens: number
 }
 
-const props = withDefaults(defineProps<{
-  /** What fills the window: the prompt, the tools, the files, the conversation. */
-  segments: ContextSegment[]
-  /** The window's size, in tokens. */
-  limit: number
-  /** Shares of the window from which the meter warns, then alarms. */
-  warnAt?: number
-  dangerAt?: number
-  /** Shows a button to compact the conversation. */
-  compactable?: boolean
-  compacting?: boolean
-}>(), {
-  warnAt: 0.8,
-  dangerAt: 0.95,
-})
+const props = withDefaults(
+  defineProps<{
+    /** What fills the window: the prompt, the tools, the files, the conversation. */
+    segments: ContextSegment[]
+    /** The window's size, in tokens. */
+    limit: number
+    /** Shares of the window from which the meter warns, then alarms. */
+    warnAt?: number
+    dangerAt?: number
+    /** Shows a button to compact the conversation. */
+    compactable?: boolean
+    compacting?: boolean
+  }>(),
+  {
+    warnAt: 0.8,
+    dangerAt: 0.95,
+  },
+)
 
 const { t, n, locale } = useI18n()
 
@@ -54,7 +57,12 @@ function formatTokens(tokens: number) {
 
 <template>
   <AppPopover side="top" align="end" width="260px">
-    <button type="button" class="context" :data-tone="tone" :aria-label="t('agents.context.label', { percent: n(percent / 100, 'percent') })">
+    <button
+      type="button"
+      class="context"
+      :data-tone="tone"
+      :aria-label="t('agents.context.label', { percent: n(percent / 100, 'percent') })"
+    >
       <svg :width="SIZE" :height="SIZE" :viewBox="`0 0 ${SIZE} ${SIZE}`" fill="none" aria-hidden="true">
         <circle class="context__ring" :cx="SIZE / 2" :cy="SIZE / 2" :r="RADIUS" stroke-width="2" />
         <circle
@@ -80,7 +88,10 @@ function formatTokens(tokens: number) {
           <span
             v-for="(segment, index) in segments"
             :key="segment.label"
-            :style="{ width: `${(segment.tokens / limit) * 100}%`, background: `hsl(${COLORS[index % COLORS.length]})` }"
+            :style="{
+              width: `${(segment.tokens / limit) * 100}%`,
+              background: `hsl(${COLORS[index % COLORS.length]})`,
+            }"
           />
         </div>
         <ul class="context__list">
@@ -133,15 +144,15 @@ function formatTokens(tokens: number) {
   transition: stroke-dasharray 0.3s ease-out;
 }
 
-.context[data-tone="warn"] .context__arc {
+.context[data-tone='warn'] .context__arc {
   stroke: hsl(var(--warning));
 }
 
-.context[data-tone="danger"] .context__arc {
+.context[data-tone='danger'] .context__arc {
   stroke: hsl(var(--danger));
 }
 
-.context[data-tone="danger"] {
+.context[data-tone='danger'] {
   color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--fg)));
 }
 </style>

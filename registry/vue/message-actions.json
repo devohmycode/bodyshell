@@ -88,7 +88,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 227,
+        "line": 242,
         "code": "<MessageActions\n  v-model:feedback=\"turn.feedback\"\n  :text=\"answer.slice(0, turn.shown)\"\n  regenerable\n  :label=\"t('gallery.agents.answerActions')\"\n  @regenerate=\"retry(turn)\"\n/>"
       }
     ]
@@ -112,7 +112,7 @@
     {
       "path": "components/ui/bodyshell/shared/clipboard.ts",
       "type": "registry:ui",
-      "content": "// Copies a text and says so for a moment: `copied` turns true, then false\n// again, so that a button swaps its sign and a live region speaks.\nimport { onBeforeUnmount, ref, type Ref } from 'vue'\n\n/** Where the clipboard of the page is out of reach: a field, selected and copied. */\nfunction copyThroughField(text: string) {\n  const field = document.createElement('textarea')\n  field.value = text\n  field.setAttribute('readonly', '')\n  field.style.position = 'fixed'\n  field.style.opacity = '0'\n  document.body.append(field)\n  field.select()\n  let done = false\n  try {\n    done = document.execCommand('copy')\n  }\n  catch {\n    done = false\n  }\n  field.remove()\n  return done\n}\n\nexport function useCopied(resetAfter = 1600): { copied: Ref<boolean>, copy: (text: string) => void } {\n  const copied = ref(false)\n  let timer: number | undefined\n\n  onBeforeUnmount(() => window.clearTimeout(timer))\n\n  function say() {\n    copied.value = true\n    window.clearTimeout(timer)\n    timer = window.setTimeout(() => {\n      copied.value = false\n    }, resetAfter)\n  }\n\n  function copy(text: string) {\n    const clipboard = navigator.clipboard as Clipboard | undefined\n    if (clipboard === undefined) {\n      if (copyThroughField(text)) say()\n      return\n    }\n    clipboard.writeText(text).then(say, () => {\n      if (copyThroughField(text)) say()\n    })\n  }\n\n  return { copied, copy }\n}\n"
+      "content": "// Copies a text and says so for a moment: `copied` turns true, then false\n// again, so that a button swaps its sign and a live region speaks.\nimport { onBeforeUnmount, ref, type Ref } from 'vue'\n\n/** Where the clipboard of the page is out of reach: a field, selected and copied. */\nfunction copyThroughField(text: string) {\n  const field = document.createElement('textarea')\n  field.value = text\n  field.setAttribute('readonly', '')\n  field.style.position = 'fixed'\n  field.style.opacity = '0'\n  document.body.append(field)\n  field.select()\n  let done = false\n  try {\n    done = document.execCommand('copy')\n  } catch {\n    done = false\n  }\n  field.remove()\n  return done\n}\n\nexport function useCopied(resetAfter = 1600): { copied: Ref<boolean>; copy: (text: string) => void } {\n  const copied = ref(false)\n  let timer: number | undefined\n\n  onBeforeUnmount(() => window.clearTimeout(timer))\n\n  function say() {\n    copied.value = true\n    window.clearTimeout(timer)\n    timer = window.setTimeout(() => {\n      copied.value = false\n    }, resetAfter)\n  }\n\n  function copy(text: string) {\n    const clipboard = navigator.clipboard as Clipboard | undefined\n    if (clipboard === undefined) {\n      if (copyThroughField(text)) say()\n      return\n    }\n    clipboard.writeText(text).then(say, () => {\n      if (copyThroughField(text)) say()\n    })\n  }\n\n  return { copied, copy }\n}\n"
     },
     {
       "path": "components/ui/bodyshell/shared/messages.ts",

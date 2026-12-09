@@ -54,7 +54,7 @@ const open = defineModel<boolean>('open', { default: false })
   transition: transform 0.2s ease-out;
 }
 
-.collapsible__trigger[data-state="open"] .collapsible__chevron {
+.collapsible__trigger[data-state='open'] .collapsible__chevron {
   transform: rotate(90deg);
 }
 
@@ -62,11 +62,11 @@ const open = defineModel<boolean>('open', { default: false })
   overflow: hidden;
 }
 
-.collapsible__content[data-state="open"] {
+.collapsible__content[data-state='open'] {
   animation: collapsible-open 0.2s ease-out;
 }
 
-.collapsible__content[data-state="closed"] {
+.collapsible__content[data-state='closed'] {
   animation: collapsible-close 0.2s ease-out;
 }
 

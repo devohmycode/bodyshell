@@ -27,7 +27,8 @@ const { t, n, locale } = useI18n()
 const size = (bytes: number) => formatBytes(bytes, locale.value)
 const percentOf = (item: UploadItem) => Math.round(item.progress * 100)
 /** The sending under way, in words: "Uploading: 40%". */
-const sendingText = (item: UploadItem) => t('controls.uploads.sending', { percent: n(percentOf(item) / 100, 'percent') })
+const sendingText = (item: UploadItem) =>
+  t('controls.uploads.sending', { percent: n(percentOf(item) / 100, 'percent') })
 const isWrong = (item: UploadItem) => item.state === 'failed' || item.state === 'refused'
 const isActive = (item: UploadItem) => item.state === 'queued' || item.state === 'sending'
 const iconOf = (item: UploadItem) => (item.state === 'done' ? Check : isWrong(item) ? CircleAlert : File)
@@ -38,11 +39,15 @@ function statusOf(item: UploadItem): string {
   if (item.state === 'sending') return sendingText(item)
   if (item.state === 'done') return t('controls.uploads.done')
   if (item.state === 'failed') {
-    return item.error === undefined ? t('controls.uploads.failed') : t('controls.uploads.failedBecause', { reason: item.error })
+    return item.error === undefined
+      ? t('controls.uploads.failed')
+      : t('controls.uploads.failedBecause', { reason: item.error })
   }
   if (item.state === 'canceled') return t('controls.uploads.canceled')
-  if (item.refusal === 'size' && item.limit !== undefined) return t('controls.uploads.refusedSize', { max: size(item.limit) })
-  if (item.refusal === 'count' && item.limit !== undefined) return t('controls.uploads.refusedCount', { max: item.limit }, item.limit)
+  if (item.refusal === 'size' && item.limit !== undefined)
+    return t('controls.uploads.refusedSize', { max: size(item.limit) })
+  if (item.refusal === 'count' && item.limit !== undefined)
+    return t('controls.uploads.refusedCount', { max: item.limit }, item.limit)
   return t('controls.uploads.refusedType')
 }
 </script>
@@ -79,7 +84,11 @@ export { useUploads } from './shared/use-uploads'
         <AppButton
           variant="ghost"
           size="icon"
-          :aria-label="isActive(item) ? t('controls.uploads.cancel', { name: item.name }) : t('controls.uploads.remove', { name: item.name })"
+          :aria-label="
+            isActive(item)
+              ? t('controls.uploads.cancel', { name: item.name })
+              : t('controls.uploads.remove', { name: item.name })
+          "
           @click="isActive(item) ? emit('cancel', item.id) : emit('remove', item.id)"
         >
           <X :size="15" />

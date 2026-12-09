@@ -100,11 +100,7 @@ function UsagePanel() {
             name={account.name}
             color={account.color}
             icon={
-              account.provider === undefined ? (
-                <BotIcon aria-hidden />
-              ) : (
-                <ProviderIcon provider={account.provider} />
-              )
+              account.provider === undefined ? <BotIcon aria-hidden /> : <ProviderIcon provider={account.provider} />
             }
           >
             {account.allowances.map((allowance) => (

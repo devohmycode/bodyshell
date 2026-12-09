@@ -49,8 +49,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 269,
-        "code": "<EmptyState\n  title={t('gallery.display.empty.title')}\n  description={t('gallery.display.empty.description')}\n  icon={FolderOpen}\n>\n  <AppButton variant=\"primary\">\n    <Plus size={15} /> {t('gallery.display.empty.create')}\n  </AppButton>\n  <AppButton>{t('gallery.display.empty.open')}</AppButton>\n</EmptyState>"
+        "line": 295,
+        "code": "<EmptyState\n  title={t('gallery.display.empty.title')}\n  description={t('gallery.display.empty.description')}\n  icon={FolderOpen}\n>\n  <AppButton variant=\"primary\">\n    <Plus size={15} />\n    {t('gallery.display.empty.create')}\n  </AppButton>\n  <AppButton>{t('gallery.display.empty.open')}</AppButton>\n</EmptyState>"
       }
     ]
   },

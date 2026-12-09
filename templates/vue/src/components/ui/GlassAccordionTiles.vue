@@ -15,16 +15,19 @@ export interface GlassAccordionTile {
   readonly title: string
 }
 
-const props = withDefaults(defineProps<{
-  items: readonly GlassAccordionTile[]
-  /** The open tile, or null; when the page holds it (v-model). */
-  modelValue?: string | null
-  /** The tile open at first. */
-  defaultValue?: string
-}>(), {
-  modelValue: undefined,
-  defaultValue: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    items: readonly GlassAccordionTile[]
+    /** The open tile, or null; when the page holds it (v-model). */
+    modelValue?: string | null
+    /** The tile open at first. */
+    defaultValue?: string
+  }>(),
+  {
+    modelValue: undefined,
+    defaultValue: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | null]
@@ -42,7 +45,7 @@ const opened = (item: GlassAccordionTile) => item.value === (props.modelValue ??
 onMounted(() => {
   if (root.value === null) return
   part = new TilesPart(stage, root.value)
-  part.onChange = index => emit('update:modelValue', props.items[index]?.value ?? null)
+  part.onChange = (index) => emit('update:modelValue', props.items[index]?.value ?? null)
   remove = stage.add(part)
 })
 
@@ -55,7 +58,7 @@ onBeforeUnmount(() => {
 // The tiles are read once; the open one follows `modelValue`.
 watch([() => props.modelValue, () => props.items], ([value, items]) => {
   if (value === undefined) return
-  const index = items.findIndex(item => item.value === value)
+  const index = items.findIndex((item) => item.value === value)
   if (part && part.current() !== index) part.select(index)
 })
 </script>
@@ -112,8 +115,8 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   color: hsl(var(--fg));
 }
 
-[data-glass="css"] .glass-tiles__tile,
-[data-glass="wait"] .glass-tiles__tile {
+[data-glass='css'] .glass-tiles__tile,
+[data-glass='wait'] .glass-tiles__tile {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -125,7 +128,7 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   left: 18px;
   height: 1px;
   background: hsl(var(--fg) / 10%);
-  content: "";
+  content: '';
 }
 
 .glass-tiles__heading {

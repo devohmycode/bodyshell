@@ -27,17 +27,20 @@ export interface AttachmentItem {
 
 export type AttachmentKind = 'image' | 'video' | 'audio' | 'code' | 'archive' | 'sheet' | 'text' | 'file'
 
-const props = withDefaults(defineProps<{
-  items: AttachmentItem[]
-  /** Tiles with a preview, chips in a line, or rows with details. */
-  variant?: 'grid' | 'inline' | 'list'
-  /** Shows a button to remove each file. */
-  removable?: boolean
-  /** Names the list for a screen reader. */
-  label?: string
-}>(), {
-  variant: 'grid',
-})
+const props = withDefaults(
+  defineProps<{
+    items: AttachmentItem[]
+    /** Tiles with a preview, chips in a line, or rows with details. */
+    variant?: 'grid' | 'inline' | 'list'
+    /** Shows a button to remove each file. */
+    removable?: boolean
+    /** Names the list for a screen reader. */
+    label?: string
+  }>(),
+  {
+    variant: 'grid',
+  },
+)
 
 const { t, n } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.attachments.label'))
@@ -47,14 +50,54 @@ const emit = defineEmits<{
 }>()
 
 const EXTENSIONS: Record<string, AttachmentKind> = {
-  'png': 'image', 'jpg': 'image', 'jpeg': 'image', 'gif': 'image', 'webp': 'image', 'svg': 'image', 'avif': 'image',
-  'mp4': 'video', 'mov': 'video', 'webm': 'video', 'mkv': 'video',
-  'mp3': 'audio', 'wav': 'audio', 'ogg': 'audio', 'flac': 'audio', 'm4a': 'audio',
-  'ts': 'code', 'tsx': 'code', 'js': 'code', 'jsx': 'code', 'vue': 'code', 'rs': 'code', 'py': 'code', 'go': 'code',
-  'cs': 'code', 'css': 'code', 'html': 'code', 'json': 'code', 'toml': 'code', 'yaml': 'code', 'yml': 'code', 'sh': 'code',
-  'zip': 'archive', 'tar': 'archive', 'gz': 'archive', '7z': 'archive', 'rar': 'archive',
-  'csv': 'sheet', 'xlsx': 'sheet', 'xls': 'sheet', 'ods': 'sheet',
-  'txt': 'text', 'md': 'text', 'pdf': 'text', 'doc': 'text', 'docx': 'text', 'odt': 'text', 'rtf': 'text',
+  png: 'image',
+  jpg: 'image',
+  jpeg: 'image',
+  gif: 'image',
+  webp: 'image',
+  svg: 'image',
+  avif: 'image',
+  mp4: 'video',
+  mov: 'video',
+  webm: 'video',
+  mkv: 'video',
+  mp3: 'audio',
+  wav: 'audio',
+  ogg: 'audio',
+  flac: 'audio',
+  m4a: 'audio',
+  ts: 'code',
+  tsx: 'code',
+  js: 'code',
+  jsx: 'code',
+  vue: 'code',
+  rs: 'code',
+  py: 'code',
+  go: 'code',
+  cs: 'code',
+  css: 'code',
+  html: 'code',
+  json: 'code',
+  toml: 'code',
+  yaml: 'code',
+  yml: 'code',
+  sh: 'code',
+  zip: 'archive',
+  tar: 'archive',
+  gz: 'archive',
+  '7z': 'archive',
+  rar: 'archive',
+  csv: 'sheet',
+  xlsx: 'sheet',
+  xls: 'sheet',
+  ods: 'sheet',
+  txt: 'text',
+  md: 'text',
+  pdf: 'text',
+  doc: 'text',
+  docx: 'text',
+  odt: 'text',
+  rtf: 'text',
 }
 
 const ICONS: Record<AttachmentKind, Component> = {
@@ -110,7 +153,7 @@ function detailsOf(file: AttachmentItem) {
       :key="file.id"
       class="attachment"
       :data-state="stateOf(file)"
-      :title="variant === 'list' ? undefined : file.error ?? file.name"
+      :title="variant === 'list' ? undefined : (file.error ?? file.name)"
     >
       <span class="attachment__preview">
         <svg
@@ -122,17 +165,33 @@ function detailsOf(file: AttachmentItem) {
           aria-hidden="true"
         >
           <circle class="attachment__ring-track" cx="18" cy="18" :r="RING" />
-          <circle class="attachment__ring-fill" cx="18" cy="18" :r="RING" :stroke-dasharray="`${percentOf(file)} 100`" />
+          <circle
+            class="attachment__ring-fill"
+            cx="18"
+            cy="18"
+            :r="RING"
+            :stroke-dasharray="`${percentOf(file)} 100`"
+          />
         </svg>
-        <img v-else-if="pictureOf(file)" class="attachment__picture" :src="pictureOf(file)" alt="">
+        <img v-else-if="pictureOf(file)" class="attachment__picture" :src="pictureOf(file)" alt="" />
         <template v-else>
-          <component :is="ICONS[kindOf(file)]" :size="variant === 'inline' ? 14 : variant === 'list' ? 16 : 20" aria-hidden="true" />
+          <component
+            :is="ICONS[kindOf(file)]"
+            :size="variant === 'inline' ? 14 : variant === 'list' ? 16 : 20"
+            aria-hidden="true"
+          />
           <span v-if="variant === 'grid'" class="attachment__extension">{{ extensionOf(file.name) }}</span>
         </template>
         <span v-if="variant === 'grid' && stateOf(file) === 'sending'" class="attachment__veil">
           <svg class="attachment__ring" viewBox="0 0 36 36" width="22" height="22" aria-hidden="true">
             <circle class="attachment__ring-track" cx="18" cy="18" :r="RING" />
-            <circle class="attachment__ring-fill" cx="18" cy="18" :r="RING" :stroke-dasharray="`${percentOf(file)} 100`" />
+            <circle
+              class="attachment__ring-fill"
+              cx="18"
+              cy="18"
+              :r="RING"
+              :stroke-dasharray="`${percentOf(file)} 100`"
+            />
           </svg>
         </span>
       </span>
@@ -272,7 +331,7 @@ function detailsOf(file: AttachmentItem) {
   gap: 4px;
 }
 
-.attachments--grid .attachment[data-state="error"] .attachment__preview {
+.attachments--grid .attachment[data-state='error'] .attachment__preview {
   border-color: hsl(var(--danger) / 60%);
 }
 
@@ -300,7 +359,7 @@ function detailsOf(file: AttachmentItem) {
   text-align: center;
 }
 
-.attachments--grid .attachment[data-state="error"] .attachment__text {
+.attachments--grid .attachment[data-state='error'] .attachment__text {
   color: color-mix(in srgb, hsl(var(--danger)) 62%, hsl(var(--fg)));
 }
 
@@ -338,7 +397,7 @@ function detailsOf(file: AttachmentItem) {
   gap: 6px;
 }
 
-.attachments--inline .attachment[data-state="error"] {
+.attachments--inline .attachment[data-state='error'] {
   border-color: hsl(var(--danger) / 50%);
   color: color-mix(in srgb, hsl(var(--danger)) 62%, hsl(var(--fg)));
 }
@@ -374,7 +433,7 @@ function detailsOf(file: AttachmentItem) {
   grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
-.attachments--list .attachment[data-state="error"] {
+.attachments--list .attachment[data-state='error'] {
   border-color: hsl(var(--danger) / 50%);
 }
 

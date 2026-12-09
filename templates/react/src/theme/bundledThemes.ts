@@ -12,15 +12,7 @@
 //
 // To add a theme: one more `BundledSpec` in `SPECS`, or a whole palette made
 // by `derivePalette` (palette.ts) from a canvas and an accent.
-import {
-  contrastRatio,
-  foregroundOn,
-  mix,
-  parseHex,
-  readableOn,
-  type Rgb,
-  toHex,
-} from "./color.ts";
+import { contrastRatio, foregroundOn, mix, parseHex, readableOn, type Rgb, toHex } from "./color.ts";
 
 import type { Theme, ThemeAppearance, ThemePalette } from "./palette.ts";
 
@@ -78,16 +70,14 @@ function bundledPalette(spec: BundledSpec): ThemePalette {
   const sidebarAccent = mix(sidebar, fgGiven, dark ? 0.1 : 0.08);
   const surfaces = [bg, card, popover, secondary, muted, accentSurface, sidebar, sidebarAccent];
   // Every surface has the canvas's polarity: moving away from one moves away from all.
-  const readable = (color: Rgb) =>
-    surfaces.reduce((moved, surface) => readableOn(moved, surface, AIMED), color);
+  const readable = (color: Rgb) => surfaces.reduce((moved, surface) => readableOn(moved, surface, AIMED), color);
   const fg = readable(fgGiven);
   const mutedFg = readable(rgb(spec.muted));
   const status = (color: string) => toHex(readableOn(rgb(color), bg, AIMED));
 
   const accent = rgb(spec.accent);
   const onAccent = contrastRatio(accent, bg) >= AIMED ? bg : foregroundOn(accent);
-  const primary =
-    contrastRatio(accent, onAccent) >= AIMED ? accent : readableOn(accent, onAccent, AIMED);
+  const primary = contrastRatio(accent, onAccent) >= AIMED ? accent : readableOn(accent, onAccent, AIMED);
   const line = rgb(spec.line);
 
   return {
@@ -654,12 +644,13 @@ const SPECS: ReadonlyArray<BundledSpec> = [
   },
 ];
 
-const bundled = (
-  id: string,
-  name: string,
-  appearance: ThemeAppearance,
-  colors: ThemePalette,
-): Theme => ({ id, name, appearance, bundled: true, colors });
+const bundled = (id: string, name: string, appearance: ThemeAppearance, colors: ThemePalette): Theme => ({
+  id,
+  name,
+  appearance,
+  bundled: true,
+  colors,
+});
 
 /** The bundled themes: Ayu first, then by family. */
 export const BUNDLED_THEMES: ReadonlyArray<Theme> = [

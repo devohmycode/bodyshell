@@ -5,14 +5,17 @@
 import { ProgressIndicator, ProgressRoot } from 'reka-ui'
 import { computed } from 'vue'
 
-const props = withDefaults(defineProps<{
-  /** From 0 to `max`; `null` while the amount is not known. */
-  modelValue: number | null
-  max?: number
-  label: string
-}>(), {
-  max: 100,
-})
+const props = withDefaults(
+  defineProps<{
+    /** From 0 to `max`; `null` while the amount is not known. */
+    modelValue: number | null
+    max?: number
+    label: string
+  }>(),
+  {
+    max: 100,
+  },
+)
 
 const width = computed(() => {
   if (props.modelValue === null) return undefined
@@ -45,7 +48,7 @@ const width = computed(() => {
   transition: width 0.2s ease-out;
 }
 
-.progress__bar[data-state="indeterminate"] {
+.progress__bar[data-state='indeterminate'] {
   width: 40%;
   animation: progress-slide 1.4s ease-in-out infinite;
 }
@@ -65,7 +68,7 @@ const width = computed(() => {
     transition: none;
   }
 
-  .progress__bar[data-state="indeterminate"] {
+  .progress__bar[data-state='indeterminate'] {
     width: 100%;
     animation: none;
     opacity: 0.5;

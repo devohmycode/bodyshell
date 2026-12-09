@@ -26,19 +26,21 @@ export interface TableSort {
   direction: 'ascending' | 'descending'
 }
 
-const props = withDefaults(defineProps<{
-  columns: TableColumn[]
-  rows: Row[]
-  /** The field that tells one row from another. */
-  rowKey: keyof Row & string
-  caption?: string
-  emptyText?: string
-  /** Any CSS length: past it, the rows scroll under the header. */
-  maxHeight?: string
-  /** Lets the mouse and the arrows select a row (`v-model:selected` holds its key). */
-  selectable?: boolean
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    columns: TableColumn[]
+    rows: Row[]
+    /** The field that tells one row from another. */
+    rowKey: keyof Row & string
+    caption?: string
+    emptyText?: string
+    /** Any CSS length: past it, the rows scroll under the header. */
+    maxHeight?: string
+    /** Lets the mouse and the arrows select a row (`v-model:selected` holds its key). */
+    selectable?: boolean
+  }>(),
+  {},
+)
 
 /** The column the rows are sorted by; none keeps the order of `rows`. */
 const sort = defineModel<TableSort | null>('sort', { default: null })
@@ -50,7 +52,7 @@ const emptyTextText = computed(() => props.emptyText ?? t('controls.table.empty'
 
 // A cell is drawn by the slot `cell-<key>` when there is one, as text otherwise.
 defineSlots<{
-  [name: string]: (props: { row: Row, value: unknown }) => unknown
+  [name: string]: (props: { row: Row; value: unknown }) => unknown
 }>()
 
 const collator = computed(() => new Intl.Collator(locale.value, { numeric: true, sensitivity: 'base' }))
@@ -64,7 +66,7 @@ function compare(a: unknown, b: unknown) {
 
 const shownRows = computed(() => {
   const current = sort.value
-  const column = current && props.columns.find(item => item.key === current.key)
+  const column = current && props.columns.find((item) => item.key === current.key)
   if (!current || !column) return props.rows
   const field = column.sortBy ?? column.key
   const sign = current.direction === 'ascending' ? 1 : -1
@@ -90,7 +92,7 @@ function ariaSort(column: TableColumn) {
 const body = ref<HTMLElement | null>(null)
 
 const keyOf = (row: Row) => row[props.rowKey]
-const selectedIndex = computed(() => shownRows.value.findIndex(row => keyOf(row) === selected.value))
+const selectedIndex = computed(() => shownRows.value.findIndex((row) => keyOf(row) === selected.value))
 const tabIndexRow = computed(() => Math.max(selectedIndex.value, 0))
 
 async function select(index: number, focus: boolean) {
@@ -127,7 +129,9 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <template>
   <div class="table-wrap" :class="{ 'table-wrap--limited': maxHeight }" :style="{ maxHeight }">
     <table class="table" :role="selectable ? 'grid' : undefined" :aria-readonly="selectable ? true : undefined">
-      <caption v-if="caption" class="table__caption">{{ caption }}</caption>
+      <caption v-if="caption" class="table__caption">
+        {{ caption }}
+      </caption>
       <thead>
         <tr>
           <th
@@ -145,7 +149,11 @@ function onKeydown(event: KeyboardEvent, index: number) {
               @click="sortBy(column)"
             >
               {{ column.label }}
-              <ArrowUp v-if="sort?.key === column.key && sort.direction === 'ascending'" :size="13" aria-hidden="true" />
+              <ArrowUp
+                v-if="sort?.key === column.key && sort.direction === 'ascending'"
+                :size="13"
+                aria-hidden="true"
+              />
               <ArrowDown v-else-if="sort?.key === column.key" :size="13" aria-hidden="true" />
               <ChevronsUpDown v-else :size="13" aria-hidden="true" />
             </button>

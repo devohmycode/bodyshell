@@ -21,7 +21,7 @@ A small label in a pill for a status, a count or a tag: filled, quiet, outlined,
 </Row>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L276), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L270), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Badge
 

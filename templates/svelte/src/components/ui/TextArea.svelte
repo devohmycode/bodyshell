@@ -41,8 +41,7 @@
       {placeholder}
       {disabled}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error || hint ? `${id}-note` : undefined}
-    ></textarea>
+      aria-describedby={error || hint ? `${id}-note` : undefined}></textarea>
   </div>
   {#if error || hint || maxlength !== undefined}
     <div class="textarea__foot">

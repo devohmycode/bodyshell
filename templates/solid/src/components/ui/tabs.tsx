@@ -14,7 +14,11 @@ type TabsProps<T extends ValidComponent = "div"> = TabsPrimitive.TabsRootProps<T
 function Tabs<T extends ValidComponent = "div">(props: PolymorphicProps<T, TabsProps<T>>) {
   const [local, others] = splitProps(props as TabsProps, ["class"]);
   return (
-    <TabsPrimitive.Root data-slot="tabs" class={cn("flex flex-col gap-3", local.class)} {...others} />
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      class={cn("flex flex-col gap-3", local.class)}
+      {...others}
+    />
   );
 }
 

@@ -3,13 +3,7 @@
 // `multiple`). The content of each entry goes in the slot named after its value.
 // After the catalogue of SIGMA-UI (MIT).
 import { ChevronDown } from '@lucide/vue'
-import {
-  AccordionContent,
-  AccordionHeader,
-  AccordionItem,
-  AccordionRoot,
-  AccordionTrigger,
-} from 'reka-ui'
+import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
 
 export interface AccordionEntry {
   /** Also the name of the slot that holds the entry's content. */
@@ -84,7 +78,7 @@ const model = defineModel<string | string[]>()
   transition: transform 0.2s ease-out;
 }
 
-.accordion__trigger[data-state="open"] .accordion__chevron {
+.accordion__trigger[data-state='open'] .accordion__chevron {
   transform: rotate(180deg);
 }
 
@@ -92,11 +86,11 @@ const model = defineModel<string | string[]>()
   overflow: hidden;
 }
 
-.accordion__content[data-state="open"] {
+.accordion__content[data-state='open'] {
   animation: accordion-open 0.2s ease-out;
 }
 
-.accordion__content[data-state="closed"] {
+.accordion__content[data-state='closed'] {
   animation: accordion-close 0.2s ease-out;
 }
 

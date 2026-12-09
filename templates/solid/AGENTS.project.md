@@ -8,14 +8,15 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 ```bash
 npm install                    # once, and again after package.json changes
 npm run dev                    # the app at http://127.0.0.1:1420
-npx create-bodyshell verify    # after every change: types, build, texts, colour contrast
+npm run format                 # formats the code (Oxfmt); run it before verify
+npx create-bodyshell verify    # after every change: types, build, lint, texts, colour contrast
 ```
 <!-- @bodyshell:if desktop -->
 
 `npm run tauri:dev` opens the app in its desktop shell (Tauri 2; needs Rust).
 <!-- @bodyshell:end -->
 
-`verify` runs the checks that `bodyshell.json` lists (`npm run build`, then `npm run check:messages`), then checks
+`verify` runs the checks that `bodyshell.json` lists (`npm run build`, `npm run lint`, then `npm run check:messages`), then checks
 that every text stays readable on what it stands on. A change is done when it passes; `--json` gives its result to a
 program.
 <!-- @bodyshell:if gallery -->

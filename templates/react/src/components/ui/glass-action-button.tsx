@@ -59,7 +59,11 @@ class ActionPart implements Part {
     this.stage = stage;
     this.element = element;
     this.group = stage.group();
-    this.unbind = bindPress(element, this.pr, stage, { keys: true, geo: () => this.hit, can: () => this.state === "idle" });
+    this.unbind = bindPress(element, this.pr, stage, {
+      keys: true,
+      geo: () => this.hit,
+      can: () => this.state === "idle",
+    });
   }
 
   dispose(): void {
@@ -161,7 +165,10 @@ class ActionPart implements Part {
     const dropX = ((width / 2 - height / 2) * kp + grow * lerp(gx - gy, 0.5 * gx, smooth(0, 0.15, t))) * sx;
     const bridge = 0.34 * height * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t));
     const dip = Math.hypot(hy, (pull * kp) / 2) - hy;
-    this.dropGeo = t > 0.001 ? { cx: g.cx + dropX, cy: g.cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) } : null;
+    this.dropGeo =
+      t > 0.001
+        ? { cx: g.cx + dropX, cy: g.cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) }
+        : null;
     this.hit = { cx: g.cx, cy: g.cy, hx: (width / 2) * kp * sx, hy: (height / 2) * kp * sy };
     this.applied = [pr.px.v, pr.py.v];
     this.element.style.translate = `${pr.px.v.toFixed(2)}px ${pr.py.v.toFixed(2)}px`;
@@ -176,8 +183,17 @@ class ActionPart implements Part {
 
   shapes(list: Prim[]): void {
     if (!this.body) return;
-    list.push(this.stage.prim(this.body, { group: this.group, light: this.pr.lightVec(this.body), flash: this.pr.flashVec(this.body) }));
-    if (this.dropGeo) list.push(this.stage.prim(this.dropGeo, { group: this.group, k: Math.max(this.dropGeo.k, 1e-3), r: this.dropGeo.hy }));
+    list.push(
+      this.stage.prim(this.body, {
+        group: this.group,
+        light: this.pr.lightVec(this.body),
+        flash: this.pr.flashVec(this.body),
+      }),
+    );
+    if (this.dropGeo)
+      list.push(
+        this.stage.prim(this.dropGeo, { group: this.group, k: Math.max(this.dropGeo.k, 1e-3), r: this.dropGeo.hy }),
+      );
   }
 }
 

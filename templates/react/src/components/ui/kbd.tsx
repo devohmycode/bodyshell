@@ -4,20 +4,9 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
-function Kbd({
-  children,
-  className,
-}: {
-  readonly children: ReactNode;
-  readonly className?: string;
-}) {
+function Kbd({ children, className }: { readonly children: ReactNode; readonly className?: string }) {
   return (
-    <kbd
-      className={cn(
-        "rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden",
-        className,
-      )}
-    >
+    <kbd className={cn("rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden", className)}>
       {children}
     </kbd>
   );

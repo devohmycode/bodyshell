@@ -33,7 +33,7 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 </Message>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L292), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L279), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Message
 

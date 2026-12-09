@@ -76,12 +76,14 @@
     font-size: 0.88rem;
     font-weight: 500;
     gap: 7px;
-    transition: background 0.15s ease-out, color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      color 0.15s ease-out;
     white-space: nowrap;
   }
 
   :global(.tabs__trigger:hover:not(:disabled)),
-  :global(.tabs__trigger[data-state="active"]) {
+  :global(.tabs__trigger[data-state='active']) {
     color: hsl(var(--fg));
   }
 
@@ -97,7 +99,7 @@
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   }
 
-  :global(.tabs__list--line .tabs__trigger[data-state="active"]::after) {
+  :global(.tabs__list--line .tabs__trigger[data-state='active']::after) {
     position: absolute;
     right: 8px;
     bottom: -1px;
@@ -105,7 +107,7 @@
     height: 2px;
     border-radius: 2px 2px 0 0;
     background: hsl(var(--accent));
-    content: "";
+    content: '';
   }
 
   /* Pill: the list is a tray, the tab open is raised in it. */
@@ -123,7 +125,7 @@
     border-radius: 7px;
   }
 
-  :global(.tabs__list--pill .tabs__trigger[data-state="active"]) {
+  :global(.tabs__list--pill .tabs__trigger[data-state='active']) {
     background: hsl(var(--panel));
   }
 

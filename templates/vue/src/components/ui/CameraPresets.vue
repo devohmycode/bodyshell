@@ -18,17 +18,42 @@ const choice = defineModel<CameraChoice | null>({ required: true })
 const { t } = useI18n()
 
 // How each move shows in its tile: the scene behind, and the subject in front.
-const FRAMES: Record<CameraMove, { scene: Keyframe[], subject: Keyframe[] }> = {
+const FRAMES: Record<CameraMove, { scene: Keyframe[]; subject: Keyframe[] }> = {
   static: { scene: [], subject: [] },
-  pan: { scene: [{ transform: 'translateX(14%)' }, { transform: 'translateX(-14%)' }], subject: [{ transform: 'translateX(40%)' }, { transform: 'translateX(-40%)' }] },
+  pan: {
+    scene: [{ transform: 'translateX(14%)' }, { transform: 'translateX(-14%)' }],
+    subject: [{ transform: 'translateX(40%)' }, { transform: 'translateX(-40%)' }],
+  },
   tracking: { scene: [{ transform: 'translateX(16%)' }, { transform: 'translateX(-16%)' }], subject: [] },
-  'dolly-in': { scene: [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }], subject: [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }] },
-  'dolly-out': { scene: [{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], subject: [{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }] },
-  crane: { scene: [{ transform: 'translateY(-12%)' }, { transform: 'translateY(14%)' }], subject: [{ transform: 'translateY(-20%)' }, { transform: 'translateY(30%)' }] },
-  orbit: { scene: [{ transform: 'translateX(-18%)' }, { transform: 'translateX(18%)' }], subject: [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.55)' }, { transform: 'scaleX(1)' }] },
+  'dolly-in': {
+    scene: [{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }],
+    subject: [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }],
+  },
+  'dolly-out': {
+    scene: [{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }],
+    subject: [{ transform: 'scale(1.6)' }, { transform: 'scale(1)' }],
+  },
+  crane: {
+    scene: [{ transform: 'translateY(-12%)' }, { transform: 'translateY(14%)' }],
+    subject: [{ transform: 'translateY(-20%)' }, { transform: 'translateY(30%)' }],
+  },
+  orbit: {
+    scene: [{ transform: 'translateX(-18%)' }, { transform: 'translateX(18%)' }],
+    subject: [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.55)' }, { transform: 'scaleX(1)' }],
+  },
   pov: {
-    scene: [{ transform: 'translate(0, 0)' }, { transform: 'translate(2%, 4%)' }, { transform: 'translate(-2%, 0)' }, { transform: 'translate(0, 4%)' }],
-    subject: [{ transform: 'translate(0, 0)' }, { transform: 'translate(4%, 6%)' }, { transform: 'translate(-4%, 0)' }, { transform: 'translate(0, 6%)' }],
+    scene: [
+      { transform: 'translate(0, 0)' },
+      { transform: 'translate(2%, 4%)' },
+      { transform: 'translate(-2%, 0)' },
+      { transform: 'translate(0, 4%)' },
+    ],
+    subject: [
+      { transform: 'translate(0, 0)' },
+      { transform: 'translate(4%, 6%)' },
+      { transform: 'translate(-4%, 0)' },
+      { transform: 'translate(0, 6%)' },
+    ],
   },
 }
 
@@ -45,8 +70,14 @@ const stop = () => {
 // A tile plays its move while the pointer or the focus is on it.
 watch(playing, (move) => {
   stop()
-  if (move === null || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
-  const timing: KeyframeAnimationOptions = { duration: move === 'pov' ? 1400 : 1800, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }
+  if (move === null || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches))
+    return
+  const timing: KeyframeAnimationOptions = {
+    duration: move === 'pov' ? 1400 : 1800,
+    iterations: Infinity,
+    direction: 'alternate',
+    easing: 'ease-in-out',
+  }
   running = [
     FRAMES[move].scene.length > 0 ? scenes.get(move)?.animate(FRAMES[move].scene, timing) : undefined,
     FRAMES[move].subject.length > 0 ? subjects.get(move)?.animate(FRAMES[move].subject, timing) : undefined,
@@ -78,7 +109,9 @@ function leave(move: CameraMove) {
       :disabled="disabled"
       @update:model-value="choose(String($event))"
     >
-      <RadioGroupItem class="camera__tile camera__tile--none" value="none">{{ t('generation.camera.none') }}</RadioGroupItem>
+      <RadioGroupItem class="camera__tile camera__tile--none" value="none">{{
+        t('generation.camera.none')
+      }}</RadioGroupItem>
       <RadioGroupItem
         v-for="move in CAMERA_MOVES"
         :key="move"

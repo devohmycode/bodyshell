@@ -40,7 +40,11 @@ type BarKey = 'aspectRatio' | 'resolution' | 'duration' | 'count' | 'seed' | 'fp
 const BAR: BarKey[] = ['aspectRatio', 'resolution', 'duration', 'count', 'seed', 'fps']
 
 /** The values of a list, with those a model takes that the list lacks, in order. */
-function valuesOf<T extends string | number>(standard: readonly T[], own: readonly T[] | undefined, order: (value: T) => number): T[] {
+function valuesOf<T extends string | number>(
+  standard: readonly T[],
+  own: readonly T[] | undefined,
+  order: (value: T) => number,
+): T[] {
   return [...new Set([...standard, ...(own ?? [])])].sort((a, b) => order(a) - order(b))
 }
 
@@ -69,7 +73,9 @@ function chipText(key: BarKey): string {
     case 'count':
       return t('generation.params.outputs', { n: settings.count })
     case 'seed':
-      return settings.seed === null ? t('generation.params.randomSeed') : t('generation.params.seed', { n: settings.seed })
+      return settings.seed === null
+        ? t('generation.params.randomSeed')
+        : t('generation.params.seed', { n: settings.seed })
     case 'fps':
       return t('generation.params.fps', { n: settings.fps })
   }
@@ -96,7 +102,15 @@ function ratioBox(ratio: string) {
 <template>
   <div class="params" role="group" :aria-label="t('generation.params.params')">
     <template v-for="key in BAR" :key="key">
-      <AppTooltip v-if="!takes(model, key)" :text="t('generation.params.untaken', { setting: t(`generation.params.settings.${key}`).toLocaleLowerCase(), model: model.label })">
+      <AppTooltip
+        v-if="!takes(model, key)"
+        :text="
+          t('generation.params.untaken', {
+            setting: t(`generation.params.settings.${key}`).toLocaleLowerCase(),
+            model: model.label,
+          })
+        "
+      >
         <button
           type="button"
           class="params__chip params__chip--untaken"
@@ -107,7 +121,12 @@ function ratioBox(ratio: string) {
         </button>
       </AppTooltip>
       <AppPopover v-else align="start" width="256px">
-        <button type="button" class="params__chip" :disabled="disabled" :aria-label="`${t(`generation.params.settings.${key}`)}: ${chipText(key)}`">
+        <button
+          type="button"
+          class="params__chip"
+          :disabled="disabled"
+          :aria-label="`${t(`generation.params.settings.${key}`)}: ${chipText(key)}`"
+        >
           <span v-if="key === 'aspectRatio'" class="params__ratio" aria-hidden="true">
             <span class="params__box" :style="ratioBox(settings.aspectRatio)" />
           </span>
@@ -128,7 +147,11 @@ function ratioBox(ratio: string) {
             />
             <p v-else class="params__hint">{{ t('generation.params.randomSeed') }}</p>
             <div class="params__row">
-              <AppButton size="sm" :aria-pressed="settings.seed !== null" @click="emit('change', { seed: settings.seed === null ? randomSeed() : null })">
+              <AppButton
+                size="sm"
+                :aria-pressed="settings.seed !== null"
+                @click="emit('change', { seed: settings.seed === null ? randomSeed() : null })"
+              >
                 <Lock v-if="settings.seed !== null" :size="14" aria-hidden="true" />
                 <LockOpen v-else :size="14" aria-hidden="true" />
                 {{ t('generation.params.lockSeed') }}
@@ -153,7 +176,9 @@ function ratioBox(ratio: string) {
               class="params__choice"
               :value="String(value)"
               :disabled="!takesValue(model, key, value)"
-              :title="takesValue(model, key, value) ? undefined : t('generation.params.valueUntaken', { model: model.label })"
+              :title="
+                takesValue(model, key, value) ? undefined : t('generation.params.valueUntaken', { model: model.label })
+              "
             >
               <span v-if="key === 'aspectRatio'" class="params__ratio" aria-hidden="true">
                 <span class="params__box" :style="ratioBox(String(value))" />

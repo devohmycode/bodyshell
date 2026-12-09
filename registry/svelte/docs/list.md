@@ -16,17 +16,26 @@ A list of items to pick from: one, or several with `multiple`. The arrow keys, P
     items={fileItems}
     label={t('gallery.controls.lists.files')}
     maxHeight="190px"
-    onopen={item => (opened = item.value)}
+    onopen={(item) => (opened = item.value)}
   />
   <span class="gallery-note" aria-live="polite">
     {opened
-      ? t('gallery.controls.lists.opened', { name: fileItems.find(item => item.value === opened)?.label ?? opened })
+      ? t('gallery.controls.lists.opened', {
+          name: fileItems.find((item) => item.value === opened)?.label ?? opened,
+        })
       : t('gallery.controls.lists.nothingOpened')}
   </span>
 </div>
 <div class="gallery-column">
-  <span class="gallery-note">{t('gallery.controls.lists.several', { n: languages.length })}</span>
-  <AppList bind:value={languages} items={languageItems} label={t('gallery.controls.lists.languages')} multiple />
+  <span class="gallery-note"
+    >{t('gallery.controls.lists.several', { n: languages.length })}</span
+  >
+  <AppList
+    bind:value={languages}
+    items={languageItems}
+    label={t('gallery.controls.lists.languages')}
+    multiple
+  />
 </div>
 <div class="gallery-column">
   <span class="gallery-note">{t('gallery.controls.lists.disabledEmpty')}</span>
@@ -40,7 +49,7 @@ A list of items to pick from: one, or several with `multiple`. The arrow keys, P
 </div>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L180), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L219), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppList
 

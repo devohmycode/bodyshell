@@ -17,7 +17,7 @@ export function toasts(): Toast[] {
 }
 
 export function dismiss(id: number) {
-  list.items = list.items.filter(toast => toast.id !== id)
+  list.items = list.items.filter((toast) => toast.id !== id)
 }
 
 /** Shows a toast for `durationMs` (0 keeps it until it is closed); returns its id. */

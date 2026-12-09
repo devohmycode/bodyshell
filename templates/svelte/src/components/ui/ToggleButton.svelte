@@ -15,7 +15,14 @@
     onchange?: (checked: boolean) => void
   }
 
-  let { checked = $bindable(), label, size = 'md', disabled = false, children, onchange }: Props = $props()
+  let {
+    checked = $bindable(),
+    label,
+    size = 'md',
+    disabled = false,
+    children,
+    onchange,
+  }: Props = $props()
 </script>
 
 <Toggle.Root
@@ -45,7 +52,9 @@
     font-size: 0.88rem;
     font-weight: 500;
     gap: 8px;
-    transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      border-color 0.15s ease-out;
     white-space: nowrap;
   }
 
@@ -74,7 +83,7 @@
 
   /* Pressed: the accent tints the button and rings it, so that the state does
      not rest on a tint alone. */
-  :global(.toggle[data-state="on"]) {
+  :global(.toggle[data-state='on']) {
     border-color: hsl(var(--accent));
     background: hsl(var(--accent) / 24%);
     box-shadow: inset 0 0 0 1px hsl(var(--accent));

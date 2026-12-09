@@ -80,7 +80,14 @@ export abstract class Popup implements Part {
   constructor(stage: Stage, elements: PopupElements) {
     this.stage = stage;
     this.group = stage.group();
-    ({ root: this.root, trigger: this.trigger, wrap: this.wrap, panel: this.panel, list: this.list, shadow: this.shadow } = elements);
+    ({
+      root: this.root,
+      trigger: this.trigger,
+      wrap: this.wrap,
+      panel: this.panel,
+      list: this.list,
+      shadow: this.shadow,
+    } = elements);
     const unbind = bindPress(this.trigger, this.pr, stage, { keys: true, geo: () => this.pr.g });
     const trigger = listen(this.trigger);
     // A click the press let through opens or closes it; from the keys (no pointer) at once.
@@ -104,7 +111,10 @@ export abstract class Popup implements Part {
       const p = stage.toBox(e);
       this.held = true;
       this.light.liAt = [p[0] - g.cx, p[1] - g.cy];
-      const item = e.target instanceof Element ? e.target.closest<HTMLElement>(`${ITEMS},[data-glass-close]`) : null;
+      const item =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>(`${ITEMS},[data-glass-close]`)
+          : null;
       if (item && !disabled(item)) {
         this.ih = item.offsetHeight;
         landChoice(this.fl, this.light.liAt[0], this.light.liAt[1]);
@@ -131,7 +141,8 @@ export abstract class Popup implements Part {
     const page = listen(document);
     page.on("pointerdown", (e) => {
       const target = e.target instanceof Node ? e.target : null;
-      if (this.isOpen && !this.panel.contains(target) && !this.trigger.contains(target)) this.close(false);
+      if (this.isOpen && !this.panel.contains(target) && !this.trigger.contains(target))
+        this.close(false);
     });
     this.off = () => {
       unbind();
@@ -180,7 +191,11 @@ export abstract class Popup implements Part {
     else if (e.key === "Escape" || e.key === "Tab") {
       e.preventDefault();
       this.close(true);
-    } else if ((e.key === "Enter" || e.key === " ") && e.target instanceof HTMLElement && e.target.matches(ITEMS)) {
+    } else if (
+      (e.key === "Enter" || e.key === " ") &&
+      e.target instanceof HTMLElement &&
+      e.target.matches(ITEMS)
+    ) {
       // An item is chosen from the keys as by a click (with no pointer: at once).
       e.preventDefault();
       e.target.click();
@@ -207,10 +222,14 @@ export abstract class Popup implements Part {
     const enabled = this.enabled();
     const items = this.items;
     const selected = items.findIndex(
-      (item) => item.getAttribute("aria-selected") === "true" || item.getAttribute("aria-checked") === "true",
+      (item) =>
+        item.getAttribute("aria-selected") === "true" ||
+        item.getAttribute("aria-checked") === "true",
     );
     const first = at < 0 ? enabled[enabled.length - 1] : enabled[0];
-    this.highlight(selected >= 0 && this.opensOnSelected ? selected : first ? items.indexOf(first) : -1);
+    this.highlight(
+      selected >= 0 && this.opensOnSelected ? selected : first ? items.indexOf(first) : -1,
+    );
     this.onOpenChange(true);
     ask();
   }
@@ -253,7 +272,17 @@ export abstract class Popup implements Part {
     this.tw = r.w;
     this.th = r.h;
     this.trest = [r.x + r.w / 2, r.y + r.h / 2];
-    if (this.pr.step(dt, this.tw, this.th, this.trest[0], this.trest[1], this.stage.pull && !this.isOpen)) m = true;
+    if (
+      this.pr.step(
+        dt,
+        this.tw,
+        this.th,
+        this.trest[0],
+        this.trest[1],
+        this.stage.pull && !this.isOpen,
+      )
+    )
+      m = true;
     if (stepLight(this.light, this.held, dt)) m = true;
     if (stepChoice(this.fl, dt, this.held)) m = true;
     return m;
@@ -284,7 +313,8 @@ export abstract class Popup implements Part {
 
   /** The look of the surface's glass, `card` of the way from the trigger's, with the stage's tint. */
   surfaceLook(card = 1): Look {
-    const look = card >= 1 ? surfaceLook(this.th) : mixLook(buttonLook(this.th), surfaceLook(this.th), card);
+    const look =
+      card >= 1 ? surfaceLook(this.th) : mixLook(buttonLook(this.th), surfaceLook(this.th), card);
     return { ...look, tint: this.stage.tint(0.6) };
   }
 
@@ -341,7 +371,8 @@ export class MorphPopup extends Popup {
     // Focus leaving the surface closes it.
     panel.on("focusout", (e) => {
       const to = e.relatedTarget instanceof Node ? e.relatedTarget : null;
-      if (this.isOpen && to && !this.panel.contains(to) && to !== this.trigger) this.close(false, false);
+      if (this.isOpen && to && !this.panel.contains(to) && to !== this.trigger)
+        this.close(false, false);
     });
     this.offMorph = panel.off;
   }
@@ -358,7 +389,8 @@ export class MorphPopup extends Popup {
     if (!mid && !this.instant) this.rc.vel += 1;
     // The button lets go of its label and its icons at once.
     this.trigger.dataset["away"] = "";
-    if (this.instant) for (const s of [this.op, this.cr, this.calm, this.drop]) Object.assign(s, { v: 1, vel: 0 });
+    if (this.instant)
+      for (const s of [this.op, this.cr, this.calm, this.drop]) Object.assign(s, { v: 1, vel: 0 });
     this.panel.querySelector<HTMLElement>("[data-glass-close]")?.focus({ preventScroll: true });
   }
 
@@ -410,7 +442,8 @@ export class MorphPopup extends Popup {
     } else if (!this.isOpen && !this.instant && !this.panel.hidden) {
       for (const s of [this.op, this.cr, this.calm, this.drop]) step(s, 0, 14, 1, dt, 1e-4);
       if (Math.max(this.op.v, this.cr.v, this.calm.v, this.drop.v) < 0.004) {
-        for (const s of [this.op, this.cr, this.calm, this.drop]) Object.assign(s, { v: 0, vel: 0 });
+        for (const s of [this.op, this.cr, this.calm, this.drop])
+          Object.assign(s, { v: 0, vel: 0 });
         this.closed();
       }
       m = true;
@@ -446,7 +479,9 @@ export class MorphPopup extends Popup {
     this.shadowTo(this.sg, r, smooth(0, 48, 2 * Math.max(hx - b.hx, hy - b.hy)));
     // The content: fitted to the glass as it grows, clipped to it, out of a blur; closing, it goes first, in 0.12 s.
     const calm = this.calm.v;
-    const t = this.isOpen ? smooth(0, 0.75, calm) : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0, 0.75, calm));
+    const t = this.isOpen
+      ? smooth(0, 0.75, calm)
+      : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0, 0.75, calm));
     const k = clamp(Math.sqrt((hx / (C.w / 2)) * (hy / (C.h / 2))), 0.01, 1.06);
     const blur = 5.5 * (1 - smooth(0, 1, calm));
     this.list.style.opacity = t.toFixed(3);
@@ -462,7 +497,14 @@ export class MorphPopup extends Popup {
     const g = this.pr.g;
     const body = this.body ?? g;
     if (!s) {
-      list.push(this.stage.prim(body, { group: this.group, ...this.buttonLook(), light: this.pr.lightVec(g), flash: this.pr.flashVec(g) }));
+      list.push(
+        this.stage.prim(body, {
+          group: this.group,
+          ...this.buttonLook(),
+          light: this.pr.lightVec(g),
+          flash: this.pr.flashVec(g),
+        }),
+      );
       return;
     }
     // The opening press's light grows with the surface until it covers it.
@@ -471,9 +513,24 @@ export class MorphPopup extends Popup {
     else {
       const f = this.pr.flashVec(this.body ?? g);
       const o = this.op.v;
-      flash = [lerp(f[0], s.cx, o), lerp(f[1], s.cy, o), Math.max(f[2], lerp(f[2], 1.8 * Math.hypot(s.hx, s.hy), o)), f[3]];
+      flash = [
+        lerp(f[0], s.cx, o),
+        lerp(f[1], s.cy, o),
+        Math.max(f[2], lerp(f[2], 1.8 * Math.hypot(s.hx, s.hy), o)),
+        f[3],
+      ];
     }
-    if (s.card < 0.999) list.push(this.stage.prim(body, { group: this.group, ...this.buttonLook() }));
-    list.push(this.stage.prim(s, { group: this.group, k: 0.05, r: s.r, ...this.surfaceLook(s.card), light: this.lightOn(s), flash }));
+    if (s.card < 0.999)
+      list.push(this.stage.prim(body, { group: this.group, ...this.buttonLook() }));
+    list.push(
+      this.stage.prim(s, {
+        group: this.group,
+        k: 0.05,
+        r: s.r,
+        ...this.surfaceLook(s.card),
+        light: this.lightOn(s),
+        flash,
+      }),
+    );
   }
 }

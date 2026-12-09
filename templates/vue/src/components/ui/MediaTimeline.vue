@@ -4,7 +4,19 @@
 // (shared/timeline.ts), which keeps the history to undo it. A playhead follows a media clock
 // (shared/media.ts), a layer shows the edits someone proposes as ghosts, and files can be dropped
 // on a track.
-import { Headphones, Lock, Magnet, MoveHorizontal, Redo2, Scissors, Trash2, Undo2, VolumeX, ZoomIn, ZoomOut } from '@lucide/vue'
+import {
+  Headphones,
+  Lock,
+  Magnet,
+  MoveHorizontal,
+  Redo2,
+  Scissors,
+  Trash2,
+  Undo2,
+  VolumeX,
+  ZoomIn,
+  ZoomOut,
+} from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -51,19 +63,22 @@ export interface TimelineDrop {
   timeMs: number
 }
 
-const props = withDefaults(defineProps<{
-  store: TimelineStore
-  /** The clock of the player, which the playhead follows and a click on the ruler moves. */
-  clock?: MediaClock | null
-  /** Edits someone proposes, shown as ghosts until the application accepts them with applyProposal. */
-  proposal?: TimelineProposal | null
-  /** Files dropped on a track; the application makes clips of them, with insertClips. */
-  onDropFiles?: (files: File[], at: TimelineDrop) => void
-}>(), {
-  clock: null,
-  proposal: null,
-  onDropFiles: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    store: TimelineStore
+    /** The clock of the player, which the playhead follows and a click on the ruler moves. */
+    clock?: MediaClock | null
+    /** Edits someone proposes, shown as ghosts until the application accepts them with applyProposal. */
+    proposal?: TimelineProposal | null
+    /** Files dropped on a track; the application makes clips of them, with insertClips. */
+    onDropFiles?: (files: File[], at: TimelineDrop) => void
+  }>(),
+  {
+    clock: null,
+    proposal: null,
+    onDropFiles: undefined,
+  },
+)
 
 const LANE_PX = 48
 const SNAP_PX = 8
@@ -119,12 +134,18 @@ let clipboard: TimelineClipboard | null = null
 let cursor = 0
 let hovered: HTMLElement | null = null
 
-watch(() => props.store, (store, _, onCleanup) => {
-  state.value = store.getState()
-  onCleanup(store.subscribe(() => {
+watch(
+  () => props.store,
+  (store, _, onCleanup) => {
     state.value = store.getState()
-  }))
-}, { immediate: true })
+    onCleanup(
+      store.subscribe(() => {
+        state.value = store.getState()
+      }),
+    )
+  },
+  { immediate: true },
+)
 
 const project = computed(() => state.value.project)
 const selection = computed(() => state.value.selection)
@@ -155,7 +176,11 @@ const ruler = computed(() => {
   const step = rulerStep(scale)
   const perMs = scale / 1000
   const ticks = rulerTicks(scrollLeft / perMs - step.majorMs, (scrollLeft + width) / perMs + step.majorMs, step)
-  return ticks.map((tick) => ({ ...tick, left: tick.timeMs * perMs, label: tick.major ? rulerLabel(tick.timeMs, step.majorMs) : '' }))
+  return ticks.map((tick) => ({
+    ...tick,
+    left: tick.timeMs * perMs,
+    label: tick.major ? rulerLabel(tick.timeMs, step.majorMs) : '',
+  }))
 })
 
 const spoken = (ms: number) => rulerLabel(ms, 50)
@@ -258,16 +283,21 @@ function place(timeMs: number, playing: boolean) {
   const element = view.value
   if (!playing || element === undefined || drag?.active === true) return
   const x = (timeMs * viewport.value.scale) / 1000
-  if (x > element.scrollLeft + element.clientWidth - 24 || x < element.scrollLeft) element.scrollLeft = x - element.clientWidth * 0.1
+  if (x > element.scrollLeft + element.clientWidth - 24 || x < element.scrollLeft)
+    element.scrollLeft = x - element.clientWidth * 0.1
 }
-watch(() => props.clock, (clock, _, onCleanup) => {
-  if (clock === null) {
-    place(cursor, false)
-    return
-  }
-  place(clock.getState().timeMs, false)
-  onCleanup(clock.subscribe((next) => place(next.timeMs, next.playing)))
-}, { immediate: true, flush: 'post' })
+watch(
+  () => props.clock,
+  (clock, _, onCleanup) => {
+    if (clock === null) {
+      place(cursor, false)
+      return
+    }
+    place(clock.getState().timeMs, false)
+    onCleanup(clock.subscribe((next) => place(next.timeMs, next.playing)))
+  },
+  { immediate: true, flush: 'post' },
+)
 
 function focusClip(id: string) {
   focusId.value = id
@@ -311,7 +341,11 @@ function follow(current: Drag) {
   let edit: TimelineEdit
   if (current.mode === 'move') {
     if (snapOn) {
-      const snap = snapShift(current.points, picked.flatMap((clip) => [clip.startMs + delta, clipEnd(clip) + delta]), threshold)
+      const snap = snapShift(
+        current.points,
+        picked.flatMap((clip) => [clip.startMs + delta, clipEnd(clip) + delta]),
+        threshold,
+      )
       if (snap !== null) {
         delta += snap.shiftMs
         snapMs = snap.atMs
@@ -324,7 +358,11 @@ function follow(current: Drag) {
       for (const clip of edit.project.clips) {
         const before = picked.find((candidate) => candidate.id === clip.id)
         if (before !== undefined) {
-          shown.set(clip.id, { startMs: clip.startMs, durationMs: clip.durationMs, rows: (rowOf.get(clip.trackId) ?? 0) - (rowOf.get(before.trackId) ?? 0) })
+          shown.set(clip.id, {
+            startMs: clip.startMs,
+            durationMs: clip.durationMs,
+            rows: (rowOf.get(clip.trackId) ?? 0) - (rowOf.get(before.trackId) ?? 0),
+          })
         }
       }
     } else {
@@ -332,7 +370,8 @@ function follow(current: Drag) {
       const used = picked.map((clip) => rowOf.get(clip.trackId) ?? 0)
       const shift = Math.min(Math.max(rows, -Math.min(...used)), base.tracks.length - 1 - Math.max(...used))
       const moved = Math.max(Math.round(delta), -earliest)
-      for (const clip of picked) shown.set(clip.id, { startMs: clip.startMs + moved, durationMs: clip.durationMs, rows: shift })
+      for (const clip of picked)
+        shown.set(clip.id, { startMs: clip.startMs + moved, durationMs: clip.durationMs, rows: shift })
     }
   } else {
     const clip = picked[0]
@@ -414,7 +453,8 @@ function onPointerMove(event: PointerEvent) {
     const element = (event.target as HTMLElement).closest<HTMLElement>('[data-clip-id]')
     if (hovered !== null && hovered !== element) hovered.style.cursor = ''
     hovered = element
-    if (element !== null && element.dataset.locked === undefined) element.style.cursor = edgeAt(element, event.clientX) === null ? '' : 'ew-resize'
+    if (element !== null && element.dataset.locked === undefined)
+      element.style.cursor = edgeAt(element, event.clientX) === null ? '' : 'ew-resize'
     return
   }
   if (current.pointerId !== event.pointerId) return
@@ -458,9 +498,11 @@ function onRulerDown(event: PointerEvent) {
 }
 
 function accepts(event: DragEvent, trackId: string): boolean {
-  return props.onDropFiles !== undefined
-    && (event.dataTransfer?.types.includes('Files') ?? false)
-    && project.value.tracks.find((track) => track.id === trackId)?.locked !== true
+  return (
+    props.onDropFiles !== undefined &&
+    (event.dataTransfer?.types.includes('Files') ?? false) &&
+    project.value.tracks.find((track) => track.id === trackId)?.locked !== true
+  )
 }
 
 function onDragOver(event: DragEvent, trackId: string) {
@@ -488,7 +530,11 @@ function redo() {
   if (label !== null) announce(t('player.timeline.redone', { label }))
 }
 
-const split = () => commit(splitClips(project.value, now(), selection.value.length > 0 ? selection.value : undefined), t('player.timeline.split'))
+const split = () =>
+  commit(
+    splitClips(project.value, now(), selection.value.length > 0 ? selection.value : undefined),
+    t('player.timeline.split'),
+  )
 const remove = () => commit(removeClips(project.value, selection.value), t('player.timeline.remove'))
 
 function goTo(id: string | null, extend: boolean) {
@@ -497,7 +543,14 @@ function goTo(id: string | null, extend: boolean) {
   focusClip(id)
 }
 
-const STEPS: Record<string, ClipStep> = { ArrowLeft: 'previous', ArrowRight: 'next', ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' }
+const STEPS: Record<string, ClipStep> = {
+  ArrowLeft: 'previous',
+  ArrowRight: 'next',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  Home: 'first',
+  End: 'last',
+}
 
 function onKeydown(event: KeyboardEvent) {
   if (event.defaultPrevented || ownsKey(event.target, event.key)) return
@@ -540,7 +593,11 @@ function onKeydown(event: KeyboardEvent) {
   else if (key === 's') split()
   else if (key === 'q' || key === 'w') {
     const ids = selection.value.length > 0 ? selection.value : current === null ? [] : [current]
-    for (const id of ids) commit(trimClip(props.store.getState().project, id, key === 'q' ? 'start' : 'end', now()), t('player.timeline.trim'))
+    for (const id of ids)
+      commit(
+        trimClip(props.store.getState().project, id, key === 'q' ? 'start' : 'end', now()),
+        t('player.timeline.trim'),
+      )
   } else if (key === '+' || key === '=') zoomStep(1)
   else if (key === '-') zoomStep(-1)
   else if (key === 'n') snapping.value = !snapping.value
@@ -553,16 +610,36 @@ function onKeydown(event: KeyboardEvent) {
 <template>
   <div class="timeline" role="group" :aria-label="t('player.timeline.timeline')" @keydown="onKeydown">
     <div class="timeline__toolbar">
-      <AppButton variant="ghost" size="icon" :aria-label="t('player.timeline.undo')" :title="state.undoLabel ?? undefined" :disabled="state.undoLabel === null" @click="undo">
+      <AppButton
+        variant="ghost"
+        size="icon"
+        :aria-label="t('player.timeline.undo')"
+        :title="state.undoLabel ?? undefined"
+        :disabled="state.undoLabel === null"
+        @click="undo"
+      >
         <Undo2 :size="16" />
       </AppButton>
-      <AppButton variant="ghost" size="icon" :aria-label="t('player.timeline.redo')" :title="state.redoLabel ?? undefined" :disabled="state.redoLabel === null" @click="redo">
+      <AppButton
+        variant="ghost"
+        size="icon"
+        :aria-label="t('player.timeline.redo')"
+        :title="state.redoLabel ?? undefined"
+        :disabled="state.redoLabel === null"
+        @click="redo"
+      >
         <Redo2 :size="16" />
       </AppButton>
       <AppButton variant="ghost" size="icon" :aria-label="t('player.timeline.split')" @click="split">
         <Scissors :size="16" />
       </AppButton>
-      <AppButton variant="ghost" size="icon" :aria-label="t('player.timeline.remove')" :disabled="selection.length === 0" @click="remove">
+      <AppButton
+        variant="ghost"
+        size="icon"
+        :aria-label="t('player.timeline.remove')"
+        :disabled="selection.length === 0"
+        @click="remove"
+      >
         <Trash2 :size="16" />
       </AppButton>
       <ToggleButton v-model="snapping" size="icon" :label="t('player.timeline.snap')">
@@ -582,7 +659,13 @@ function onKeydown(event: KeyboardEvent) {
     <div class="timeline__body">
       <div class="timeline__heads">
         <div class="timeline__corner" />
-        <div v-for="track in project.tracks" :key="track.id" class="timeline__head" role="group" :aria-label="track.label">
+        <div
+          v-for="track in project.tracks"
+          :key="track.id"
+          class="timeline__head"
+          role="group"
+          :aria-label="track.label"
+        >
           <span class="timeline__name">{{ track.label }}</span>
           <ToggleButton
             size="icon"
@@ -652,7 +735,13 @@ function onKeydown(event: KeyboardEvent) {
               :tabindex="clip.id === tabbable ? 0 : -1"
               :aria-pressed="selected.has(clip.id)"
               :aria-roledescription="t('player.timeline.clip')"
-              :aria-label="t('player.timeline.clipPlace', { label: clip.label, start: spoken(clip.startMs), end: spoken(clipEnd(clip)) })"
+              :aria-label="
+                t('player.timeline.clipPlace', {
+                  label: clip.label,
+                  start: spoken(clip.startMs),
+                  end: spoken(clipEnd(clip)),
+                })
+              "
               :aria-describedby="keysId"
               :data-clip-id="clip.id"
               :data-locked="track.locked ? '' : undefined"
@@ -685,7 +774,12 @@ function onKeydown(event: KeyboardEvent) {
             <div v-if="drop?.trackId === track.id" class="timeline__drop" :style="{ left: share(drop.timeMs) }" />
           </div>
           <div v-if="preview?.snapMs != null" class="timeline__snap" :style="{ left: share(preview.snapMs) }" />
-          <div ref="playhead" class="timeline__playhead" aria-hidden="true" :style="{ left: `calc(var(--at, 0) * 100% / ${lengthMs})` }" />
+          <div
+            ref="playhead"
+            class="timeline__playhead"
+            aria-hidden="true"
+            :style="{ left: `calc(var(--at, 0) * 100% / ${lengthMs})` }"
+          />
         </div>
       </div>
     </div>

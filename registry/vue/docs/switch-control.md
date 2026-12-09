@@ -20,7 +20,7 @@ A switch for a setting that applies at once: a track and a thumb that slides. Di
 </label>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L180), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L189), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SwitchControl
 

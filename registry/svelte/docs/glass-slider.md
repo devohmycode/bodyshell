@@ -12,17 +12,24 @@ A slider whose thumb is liquid glass: a small pill at rest that opens into a wid
 ```svelte
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; left: 10%; width: 56px; height: 56px; border-radius: 12px; background: hsl(var(--danger)); rotate: 12deg"></div>
+    <div
+      class="glass-shape"
+      style="top: 32px; left: 10%; width: 56px; height: 56px; border-radius: 12px; background: hsl(var(--danger)); rotate: 12deg"
+    ></div>
   </div>
   <GlassSlider bind:value={brightness} label={t('gallery.glassDemo.sliders.brightness')}>
     {#snippet start()}<Moon aria-hidden="true" />{/snippet}
     {#snippet end()}<Sun aria-hidden="true" />{/snippet}
   </GlassSlider>
-  <GlassSlider label={t('gallery.glassDemo.sliders.volume')} defaultValue={60} color="hsl(var(--success))" />
+  <GlassSlider
+    label={t('gallery.glassDemo.sliders.volume')}
+    defaultValue={60}
+    color="hsl(var(--success))"
+  />
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L455), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L545), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSlider
 

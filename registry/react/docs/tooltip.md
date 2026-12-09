@@ -14,9 +14,7 @@ A short hint beside what the pointer or the focus is on. One provider around the
   <TooltipContent>{texts.savesDraft}</TooltipContent>
 </Tooltip>
 <Tooltip>
-  <TooltipTrigger
-    render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}
-  >
+  <TooltipTrigger render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}>
     <PlusIcon />
   </TooltipTrigger>
   <TooltipContent side="right">
@@ -26,7 +24,7 @@ A short hint beside what the pointer or the focus is on. One provider around the
 </Tooltip>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L244), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L229), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TooltipProvider
 

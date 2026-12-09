@@ -28,7 +28,7 @@ A command palette in a dialog: a search box over commands in groups, each with a
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L370), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L378), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CommandPalette
 

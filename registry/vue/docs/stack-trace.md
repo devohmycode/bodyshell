@@ -12,7 +12,7 @@ A failure and where it happened: the kind of error and its message, then the cal
 <StackTrace :trace="TRACE" linkable @frame="openFrame" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L389), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L411), where it builds and runs; the names it uses without defining them come from that page.
 
 ## StackTrace
 

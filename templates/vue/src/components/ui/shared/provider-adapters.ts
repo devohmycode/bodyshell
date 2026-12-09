@@ -66,7 +66,8 @@ async function request(fetcher: Fetcher, url: string, init: RequestInit): Promis
   return { body, headers: response.headers }
 }
 
-const withSignal = (init: RequestInit, signal: AbortSignal | undefined): RequestInit => (signal === undefined ? init : { ...init, signal })
+const withSignal = (init: RequestInit, signal: AbortSignal | undefined): RequestInit =>
+  signal === undefined ? init : { ...init, signal }
 
 /** What a request sends as the model's input: its parameters, and its prompt. */
 function inputOf(generation: GenerationRequest): Record<string, unknown> {
@@ -74,7 +75,12 @@ function inputOf(generation: GenerationRequest): Record<string, unknown> {
 }
 
 /** The end of a job: its files, kept by the app when it asks, or a failure when the provider gave none. */
-async function finish(outputs: readonly JobOutput[], requestId: string, logs: readonly string[] | undefined, keep: KeepOutput | undefined): Promise<JobSnapshot> {
+async function finish(
+  outputs: readonly JobOutput[],
+  requestId: string,
+  logs: readonly string[] | undefined,
+  keep: KeepOutput | undefined,
+): Promise<JobSnapshot> {
   if (outputs.length === 0) return errorSnapshot('The provider gave no file.', 'no_output', logs)
   const kept = keep === undefined ? outputs : await Promise.all(outputs.map((output) => keep(output, requestId)))
   return { state: 'succeeded', outputs: kept, ...(logs === undefined ? {} : { logs }) }
@@ -104,11 +110,18 @@ export function falAdapter(options: FalOptions): ProviderAdapter {
   return {
     id: 'fal',
     async submit(generation, signal) {
-      const { body } = await request(fetcher, `${base}/${generation.modelId}`, withSignal({ method: 'POST', headers, body: JSON.stringify(inputOf(generation)) }, signal))
+      const { body } = await request(
+        fetcher,
+        `${base}/${generation.modelId}`,
+        withSignal({ method: 'POST', headers, body: JSON.stringify(inputOf(generation)) }, signal),
+      )
       const answer = (body ?? {}) as { request_id?: unknown; status_url?: unknown; queue_position?: unknown }
       if (typeof answer.request_id !== 'string') throw new Error('fal answered without a request id.')
       const queuePosition = typeof answer.queue_position === 'number' ? { queuePosition: answer.queue_position } : {}
-      return { requestId: pathOf(answer.status_url, generation.modelId, answer.request_id), snapshot: { state: 'queued', ...queuePosition } }
+      return {
+        requestId: pathOf(answer.status_url, generation.modelId, answer.request_id),
+        snapshot: { state: 'queued', ...queuePosition },
+      }
     },
     async status(requestId, signal) {
       const { body } = await request(fetcher, `${base}/${requestId}/status?logs=1`, withSignal({ headers }, signal))
@@ -148,13 +161,21 @@ export function replicateAdapter(options: ReplicateOptions): ProviderAdapter {
       const [model = '', version] = generation.modelId.split(':')
       const url = version === undefined ? `${base}/models/${model}/predictions` : `${base}/predictions`
       const payload = version === undefined ? { input: inputOf(generation) } : { version, input: inputOf(generation) }
-      const { body } = await request(fetcher, url, withSignal({ method: 'POST', headers, body: JSON.stringify(payload) }, signal))
+      const { body } = await request(
+        fetcher,
+        url,
+        withSignal({ method: 'POST', headers, body: JSON.stringify(payload) }, signal),
+      )
       const prediction = read(body)
       if (typeof prediction.id !== 'string') throw new Error('Replicate answered without a prediction id.')
       return { requestId: prediction.id, snapshot: fromReplicatePrediction(prediction) ?? UNKNOWN }
     },
     async status(requestId, signal) {
-      const { body } = await request(fetcher, `${base}/predictions/${encodeURIComponent(requestId)}`, withSignal({ headers }, signal))
+      const { body } = await request(
+        fetcher,
+        `${base}/predictions/${encodeURIComponent(requestId)}`,
+        withSignal({ headers }, signal),
+      )
       const snapshot = fromReplicatePrediction(read(body))
       if (snapshot === null) return UNKNOWN
       if (snapshot.state !== 'finalizing') return snapshot
@@ -219,13 +240,21 @@ export function elevenLabsAdapter(options: ElevenLabsOptions): ProviderAdapter {
     id: 'elevenlabs',
     async submit(generation, signal) {
       const { voiceId, ...rest } = generation.params ?? {}
-      if (typeof voiceId !== 'string' || voiceId === '') throw Object.assign(new Error('A voiceId parameter is needed.'), { code: 'no_voice' })
+      if (typeof voiceId !== 'string' || voiceId === '')
+        throw Object.assign(new Error('A voiceId parameter is needed.'), { code: 'no_voice' })
       const url = `${base}/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=${encodeURIComponent(format)}`
       const payload = { ...rest, text: generation.prompt ?? '', model_id: generation.modelId }
       const { body, headers } = await request(
         fetcher,
         url,
-        withSignal({ method: 'POST', headers: { 'xi-api-key': options.key, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }, signal),
+        withSignal(
+          {
+            method: 'POST',
+            headers: { 'xi-api-key': options.key, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          },
+          signal,
+        ),
       )
       const answer = (body ?? {}) as { audio_base64?: unknown; alignment?: SpeechTimings | null }
       if (typeof answer.audio_base64 !== 'string') throw new Error('ElevenLabs answered without audio.')
@@ -234,7 +263,8 @@ export function elevenLabsAdapter(options: ElevenLabsOptions): ProviderAdapter {
       kept.set(requestId, { state: 'finalizing' })
       options.store({ requestId, audio, mediaType, alignment: answer.alignment ?? null }).then(
         (output) => kept.set(requestId, { state: 'succeeded', outputs: [output] }),
-        (error: unknown) => kept.set(requestId, errorSnapshot(error instanceof Error ? error.message : String(error), 'store_failed')),
+        (error: unknown) =>
+          kept.set(requestId, errorSnapshot(error instanceof Error ? error.message : String(error), 'store_failed')),
       )
       return { requestId, snapshot: { state: 'finalizing' } }
     },
@@ -278,7 +308,8 @@ function hueOf(text: string): number {
 function drawing(generation: GenerationRequest): JobOutput {
   const wanted = generation.params?.['aspect_ratio'] ?? generation.params?.['aspectRatio']
   const match = typeof wanted === 'string' ? /^(\d+)[:/x](\d+)$/.exec(wanted) : null
-  const [width, height] = match === null ? (generation.kind === 'image' ? [1, 1] : [16, 9]) : [Number(match[1]), Number(match[2])]
+  const [width, height] =
+    match === null ? (generation.kind === 'image' ? [1, 1] : [16, 9]) : [Number(match[1]), Number(match[2])]
   const hue = hueOf(generation.prompt ?? generation.modelId)
   const svg =
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width * 40} ${height * 40}'>` +
@@ -324,7 +355,7 @@ function offlineLogs(elapsed: number, pace: number): string[] {
   const lines = ['Queued']
   if (elapsed >= STARTING_MS * pace) lines.push('Worker starting')
   if (elapsed >= RUNNING_MS * pace) {
-    const steps = Math.min(8, Math.floor((elapsed - RUNNING_MS * pace) / ((FINALIZING_MS - RUNNING_MS) * pace / 8)))
+    const steps = Math.min(8, Math.floor((elapsed - RUNNING_MS * pace) / (((FINALIZING_MS - RUNNING_MS) * pace) / 8)))
     for (let step = 1; step <= steps; step++) lines.push(`Step ${step} of 8`)
   }
   if (elapsed >= FINALIZING_MS * pace) lines.push('Saving the file')
@@ -370,10 +401,15 @@ export function offlineAdapter(options: OfflineOptions = {}): ProviderAdapter {
       if (job.outcome === 'failed' && elapsed >= FAILS_MS * pace) {
         return errorSnapshot('The offline model failed, as asked.', 'offline_failure', logs)
       }
-      if (elapsed < STARTING_MS * pace) return { state: 'queued', queuePosition: Math.max(0, 2 - Math.floor(elapsed / (400 * pace))), logs }
+      if (elapsed < STARTING_MS * pace)
+        return { state: 'queued', queuePosition: Math.max(0, 2 - Math.floor(elapsed / (400 * pace))), logs }
       if (elapsed < RUNNING_MS * pace) return { state: 'starting', logs }
       if (elapsed < FINALIZING_MS * pace) {
-        return { state: 'running', progress: (elapsed - RUNNING_MS * pace) / ((FINALIZING_MS - RUNNING_MS) * pace), logs }
+        return {
+          state: 'running',
+          progress: (elapsed - RUNNING_MS * pace) / ((FINALIZING_MS - RUNNING_MS) * pace),
+          logs,
+        }
       }
       if (elapsed < DONE_MS * pace) return { state: 'finalizing', logs }
       const generation = requests.get(requestId) ?? { kind: job.kind, modelId: 'offline' }
@@ -406,7 +442,10 @@ export function bridgeAdapter(id: string, send: (call: AdapterCall) => Promise<u
   return {
     id,
     async submit(generation) {
-      return (await send({ provider: id, op: 'submit', request: generation })) as { requestId: string; snapshot: JobSnapshot }
+      return (await send({ provider: id, op: 'submit', request: generation })) as {
+        requestId: string
+        snapshot: JobSnapshot
+      }
     },
     async status(requestId) {
       return (await send({ provider: id, op: 'status', requestId })) as JobSnapshot

@@ -33,13 +33,12 @@ export function useSortable(options: {
   texts: SortableTexts
 }) {
   // The item being moved, the board when it was lifted, and whether the pointer holds it.
-  const lifted = ref<{ item: string, origin: SortColumn[], pointer: boolean } | null>(null)
+  const lifted = ref<{ item: string; origin: SortColumn[]; pointer: boolean } | null>(null)
   /** What was last said aloud. */
   const message = ref('')
 
-  const handleOf = (item: string) => (
+  const handleOf = (item: string) =>
     options.root.value?.querySelector<HTMLElement>(`[data-sortable-handle="${CSS.escape(item)}"]`) ?? null
-  )
 
   function say(step: 'lifted' | 'moved' | 'dropped', item: string, board: SortColumn[]) {
     const place = placeOf(board, item)
@@ -47,9 +46,10 @@ export function useSortable(options: {
     if (place === null || column === undefined) return
     const beside = board.length > 1 ? options.columnName?.(column.id) : undefined
     const name = options.nameOf(item)
-    message.value = step === 'lifted'
-      ? options.texts.lifted(name, place.index + 1, column.items.length)
-      : options.texts[step](name, place.index + 1, column.items.length, beside)
+    message.value =
+      step === 'lifted'
+        ? options.texts.lifted(name, place.index + 1, column.items.length)
+        : options.texts[step](name, place.index + 1, column.items.length, beside)
   }
 
   // A row that moves in the page loses the focus: its handle takes it back once it is drawn.
@@ -94,7 +94,8 @@ export function useSortable(options: {
       const box = row.getBoundingClientRect()
       const below = event.clientY > box.top + box.height / 2
       // In its column, the item takes the place of the row whose middle it has passed.
-      if (target.column !== place.column) go(held.item, { column: target.column, index: target.index + (below ? 1 : 0) }, false)
+      if (target.column !== place.column)
+        go(held.item, { column: target.column, index: target.index + (below ? 1 : 0) }, false)
       else if (target.index > place.index ? below : !below) go(held.item, target, false)
       return
     }

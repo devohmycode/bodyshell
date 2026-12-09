@@ -20,7 +20,7 @@ The messages typed while a reply was still being written: they wait in a stack o
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L145), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L143), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageQueue
 

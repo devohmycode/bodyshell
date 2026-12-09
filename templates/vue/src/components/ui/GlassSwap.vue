@@ -6,21 +6,24 @@ import { computed, ref, watch } from 'vue'
 import { useGlassConfig } from './GlassStage.vue'
 import { enterLabel, type SwapTempo } from './shared/glass/motion'
 
-const props = withDefaults(defineProps<{
-  /** The label as text: it comes in letter by letter. Leave it out to put anything else in the slot. */
-  text?: string
-  /** What tells one label from the next when it is not text (an icon's name). */
-  swapKey?: string
-  /** The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms. */
-  tempo?: SwapTempo
-  /** Text rises in as one piece too, as an icon does. */
-  whole?: boolean
-}>(), {
-  text: undefined,
-  swapKey: undefined,
-  tempo: undefined,
-  whole: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The label as text: it comes in letter by letter. Leave it out to put anything else in the slot. */
+    text?: string
+    /** What tells one label from the next when it is not text (an icon's name). */
+    swapKey?: string
+    /** The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms. */
+    tempo?: SwapTempo
+    /** Text rises in as one piece too, as an icon does. */
+    whole?: boolean
+  }>(),
+  {
+    text: undefined,
+    swapKey: undefined,
+    tempo: undefined,
+    whole: false,
+  },
+)
 
 defineSlots<{
   /** The label when it is not text: an icon, for instance, rises in as one piece. */
@@ -35,18 +38,24 @@ const element = ref<HTMLSpanElement | null>(null)
 let shown: string | null = null
 
 // A new key makes a new element (see :key below), which plays its entrance once it is on the page.
-watch([key, pace], ([now, tempo]) => {
-  const before = shown
-  shown = now
-  if (before !== null && before !== now && element.value !== null) enterLabel(element.value, tempo)
-}, { immediate: true, flush: 'post' })
+watch(
+  [key, pace],
+  ([now, tempo]) => {
+    const before = shown
+    shown = now
+    if (before !== null && before !== now && element.value !== null) enterLabel(element.value, tempo)
+  },
+  { immediate: true, flush: 'post' },
+)
 </script>
 
 <template>
   <span :key="key" ref="element" class="glass-swap" data-slot="glass-swap">
     <template v-if="letters !== null">
       <span aria-hidden="true">
-        <span v-for="(letter, index) in letters" :key="index" class="glass-swap__letter" data-glass-letter="">{{ letter }}</span>
+        <span v-for="(letter, index) in letters" :key="index" class="glass-swap__letter" data-glass-letter="">{{
+          letter
+        }}</span>
       </span>
       <span class="glass-swap__text">{{ text }}</span>
     </template>

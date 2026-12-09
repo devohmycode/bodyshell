@@ -11,11 +11,15 @@ A button of liquid glass on a GlassStage: it swells under the pointer, grows whe
 
 ```svelte
 <GlassButton class="glass-demo__wide" onclick={() => answer(0)}>
-  <GlassSwap text={done[0] ? t('gallery.glassDemo.button.done') : t('gallery.glassDemo.button.rest')} />
+  <GlassSwap
+    text={done[0] ? t('gallery.glassDemo.button.done') : t('gallery.glassDemo.button.rest')}
+  />
 </GlassButton>
 <GlassButton
   class="glass-demo__round"
-  aria-label={done[1] ? t('gallery.glassDemo.button.added') : t('gallery.glassDemo.button.add')}
+  aria-label={done[1]
+    ? t('gallery.glassDemo.button.added')
+    : t('gallery.glassDemo.button.add')}
   onclick={() => answer(1)}
 >
   <GlassSwap swapKey={done[1] ? 'check' : 'plus'}>
@@ -28,7 +32,7 @@ A button of liquid glass on a GlassStage: it swells under the pointer, grows whe
 </GlassButton>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L298), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L338), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassButton
 

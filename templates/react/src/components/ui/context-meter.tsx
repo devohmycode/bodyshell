@@ -110,14 +110,9 @@ function ContextMeter({
         <ul className="grid gap-1.5 text-sm">
           {segments.map((segment, index) => (
             <li key={segment.key} className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className={cn("size-2 shrink-0 rounded-full", FILLS[index % FILLS.length])}
-              />
+              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", FILLS[index % FILLS.length])} />
               <span className="min-w-0 flex-1 truncate">{segment.label}</span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {formatTokens(segment.tokens)}
-              </span>
+              <span className="text-xs text-muted-foreground tabular-nums">{formatTokens(segment.tokens)}</span>
             </li>
           ))}
           <li className="flex items-center gap-2 text-muted-foreground">

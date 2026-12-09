@@ -20,7 +20,7 @@ A card for a setting: an icon and a title, actions at the right, and under them 
 </SettingsCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L255), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L264), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SettingsCard
 

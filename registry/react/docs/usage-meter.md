@@ -16,7 +16,7 @@ How much of an allowance is spent: a wide bar whose spent part is solid and whos
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L149), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L145), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageBar
 

@@ -15,13 +15,14 @@ What a list or a page shows while it has nothing in it: an icon, a title, a line
   icon={FolderOpen}
 >
   <AppButton variant="primary">
-    <Plus size={15} /> {t('gallery.display.empty.create')}
+    <Plus size={15} />
+    {t('gallery.display.empty.create')}
   </AppButton>
   <AppButton>{t('gallery.display.empty.open')}</AppButton>
 </EmptyState>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L269), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L295), where it builds and runs; the names it uses without defining them come from that page.
 
 ## EmptyState
 

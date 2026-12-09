@@ -45,9 +45,9 @@
   // The marks of the format: its decimal and group separators, and every character it can write.
   const marks = $derived.by(() => {
     const parts = formatter.formatToParts(-12345.6)
-    const decimal = parts.find(part => part.type === 'decimal')?.value ?? '.'
-    const group = parts.find(part => part.type === 'group')?.value ?? ','
-    const allowed = new Set(`0123456789-+\u2212.,${parts.map(part => part.value).join('')}`)
+    const decimal = parts.find((part) => part.type === 'decimal')?.value ?? '.'
+    const group = parts.find((part) => part.type === 'group')?.value ?? ','
+    const allowed = new Set(`0123456789-+\u2212.,${parts.map((part) => part.value).join('')}`)
     return { decimal, group, allowed }
   })
 
@@ -138,7 +138,8 @@
   function onBeforeInput(event: InputEvent) {
     const typed = event.data
     if (!typed) return
-    if ([...typed].some(char => !marks.allowed.has(char) && !/\s/.test(char))) event.preventDefault()
+    if ([...typed].some((char) => !marks.allowed.has(char) && !/\s/.test(char)))
+      event.preventDefault()
   }
 
   // The wheel steps the value only while the field has the focus, so that it does not catch a page scroll.
@@ -193,12 +194,12 @@
       tabindex="-1"
       aria-label={t('controls.number.decrease')}
       disabled={disabled || atMin}
-      onmousedown={event => event.preventDefault()}
-      onpointerdown={event => press(event, -1)}
+      onmousedown={(event) => event.preventDefault()}
+      onpointerdown={(event) => press(event, -1)}
       onpointerup={stopRepeat}
       onpointerleave={stopRepeat}
       onpointercancel={stopRepeat}
-      onclick={event => onButtonClick(event, -1)}
+      onclick={(event) => onButtonClick(event, -1)}
     >
       <Minus size={14} />
     </button>
@@ -220,7 +221,7 @@
       aria-valuemax={max}
       aria-describedby={hint ? `${id}-note` : undefined}
       onbeforeinput={onBeforeInput}
-      oninput={event => (draft = event.currentTarget.value)}
+      oninput={(event) => (draft = event.currentTarget.value)}
       onkeydown={onKeydown}
       onblur={commit}
       {@attach wheel}
@@ -231,12 +232,12 @@
       tabindex="-1"
       aria-label={t('controls.number.increase')}
       disabled={disabled || atMax}
-      onmousedown={event => event.preventDefault()}
-      onpointerdown={event => press(event, 1)}
+      onmousedown={(event) => event.preventDefault()}
+      onpointerdown={(event) => press(event, 1)}
       onpointerup={stopRepeat}
       onpointerleave={stopRepeat}
       onpointercancel={stopRepeat}
-      onclick={event => onButtonClick(event, 1)}
+      onclick={(event) => onButtonClick(event, 1)}
     >
       <Plus size={14} />
     </button>

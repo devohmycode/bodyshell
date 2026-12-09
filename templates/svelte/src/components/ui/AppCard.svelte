@@ -37,7 +37,9 @@
       {/if}
       <div class="app-card__heading">
         {#if title}
-          <svelte:element this={`h${level}`} id="{id}-title" class="app-card__title">{title}</svelte:element>
+          <svelte:element this={`h${level}`} id="{id}-title" class="app-card__title"
+            >{title}</svelte:element
+          >
         {/if}
         {#if description}
           <p class="app-card__description">{description}</p>

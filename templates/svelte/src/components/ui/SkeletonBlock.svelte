@@ -11,7 +11,13 @@
   let { width, height, radius }: Props = $props()
 </script>
 
-<div class="skeleton" aria-hidden="true" style:width style:height style:border-radius={radius}></div>
+<div
+  class="skeleton"
+  aria-hidden="true"
+  style:width
+  style:height
+  style:border-radius={radius}
+></div>
 
 <style>
   .skeleton {

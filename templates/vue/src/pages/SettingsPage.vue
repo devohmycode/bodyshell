@@ -15,19 +15,20 @@ const router = useRouter()
 const sections = ['general', 'appearance', 'shortcuts', 'about'] as const
 type SectionId = (typeof sections)[number]
 
-const current = computed<SectionId>(() => (
-  sections.find(section => section === store.state.section) ?? 'appearance'
-))
+const current = computed<SectionId>(() => sections.find((section) => section === store.state.section) ?? 'appearance')
 
 // The URL names the section; without one, the last section opened comes back.
-watch(() => route.params.section, (section) => {
-  if (typeof section === 'string' && sections.some(item => item === section)) {
-    store.setSection(section)
-  }
-  else {
-    void router.replace({ name: 'settings', params: { section: current.value } })
-  }
-}, { immediate: true })
+watch(
+  () => route.params.section,
+  (section) => {
+    if (typeof section === 'string' && sections.some((item) => item === section)) {
+      store.setSection(section)
+    } else {
+      void router.replace({ name: 'settings', params: { section: current.value } })
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -39,7 +40,7 @@ watch(() => route.params.section, (section) => {
         {{ t('settings.intro') }}
       </p>
     </div>
-    <hr class="shell__rule">
+    <hr class="shell__rule" />
     <div class="workspace">
       <nav class="side-nav" :aria-label="t('settings.categories')">
         <RouterLink

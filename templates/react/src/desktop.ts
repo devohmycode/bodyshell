@@ -3,12 +3,7 @@
 // bar and can draw a material; the page tells it its theme. In a browser
 // there is no bridge, and everything here answers so.
 
-import {
-  DESKTOP_BRIDGE,
-  type DesktopBridge,
-  type DesktopInfo,
-  type DesktopTheme,
-} from "./desktopBridge.ts";
+import { DESKTOP_BRIDGE, type DesktopBridge, type DesktopInfo, type DesktopTheme } from "./desktopBridge.ts";
 
 type Host = Partial<Record<typeof DESKTOP_BRIDGE, DesktopBridge>>;
 
@@ -17,8 +12,7 @@ export async function desktopInfo(host: Host = window as never): Promise<Desktop
   const bridge = host[DESKTOP_BRIDGE];
   if (bridge === undefined) return undefined;
   const answer = await bridge.getInfo();
-  const info =
-    typeof answer === "object" && answer !== null ? (answer as Record<string, unknown>) : {};
+  const info = typeof answer === "object" && answer !== null ? (answer as Record<string, unknown>) : {};
   return {
     titleBarOverlay: info["titleBarOverlay"] === true,
     materials: info["materials"] === true,

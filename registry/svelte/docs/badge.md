@@ -13,13 +13,14 @@ A small rounded label (a state, a count, a tag), neutral, accented, outlined or 
 <AppBadge variant="accent">{t('gallery.display.badges.accent')}</AppBadge>
 <AppBadge variant="outline">{t('gallery.display.badges.outline')}</AppBadge>
 <AppBadge variant="success">
-  <Check /> {t('gallery.display.badges.published')}
+  <Check />
+  {t('gallery.display.badges.published')}
 </AppBadge>
 <AppBadge variant="warning">{t('gallery.display.badges.draft')}</AppBadge>
 <AppBadge variant="danger">{t('gallery.display.badges.rejected')}</AppBadge>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L110), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L131), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppBadge
 

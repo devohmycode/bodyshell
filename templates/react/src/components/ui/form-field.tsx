@@ -26,10 +26,7 @@ function useNotes({ description, error }: Notes) {
   const id = useId();
   const described = `${id}-description`;
   const wrong = `${id}-problem`;
-  const about = [
-    description === undefined ? undefined : described,
-    error === undefined ? undefined : wrong,
-  ]
+  const about = [description === undefined ? undefined : described, error === undefined ? undefined : wrong]
     .filter((part) => part !== undefined)
     .join(" ");
   return {
@@ -67,9 +64,7 @@ function Legend({
   return (
     <>
       {label}
-      {optional ? (
-        <span className="font-normal text-muted-foreground"> {labels.optional}</span>
-      ) : null}
+      {optional ? <span className="font-normal text-muted-foreground"> {labels.optional}</span> : null}
     </>
   );
 }
@@ -185,9 +180,7 @@ function ChoiceField({
           <span className="grid gap-0.5">
             <span className="wrap-anywhere">{option.label}</span>
             {option.description === undefined ? null : (
-              <span className="text-xs wrap-anywhere text-muted-foreground">
-                {option.description}
-              </span>
+              <span className="text-xs wrap-anywhere text-muted-foreground">{option.description}</span>
             )}
           </span>
         </label>

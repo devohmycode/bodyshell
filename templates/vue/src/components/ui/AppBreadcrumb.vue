@@ -14,14 +14,16 @@ export interface Crumb {
   to?: RouteLocationRaw
 }
 
-const props = withDefaults(defineProps<{
-  /** From the root to the page on screen, which is the last one. */
-  items: Crumb[]
-  label?: string
-  /** How many items stay in view; the ones in the middle fold into a menu. */
-  max?: number
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    /** From the root to the page on screen, which is the last one. */
+    items: Crumb[]
+    label?: string
+    /** How many items stay in view; the ones in the middle fold into a menu. */
+    max?: number
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('controls.breadcrumb.label'))
@@ -37,7 +39,7 @@ interface Entry {
   crumb: Crumb
 }
 
-type Part = ({ kind: 'item' } & Entry) | { kind: 'fold', entries: Entry[] }
+type Part = ({ kind: 'item' } & Entry) | { kind: 'fold'; entries: Entry[] }
 
 const parts = computed<Part[]>(() => {
   const entries = props.items.map((crumb, index): Entry => ({ index, crumb }))
@@ -53,9 +55,8 @@ const parts = computed<Part[]>(() => {
   ]
 })
 
-const foldedItems = (entries: Entry[]): MenuItem[] => (
+const foldedItems = (entries: Entry[]): MenuItem[] =>
   entries.map(({ index, crumb }) => ({ id: String(index), label: crumb.label }))
-)
 
 /** A folded level is a menu entry, not a link: its route is followed here. */
 function chooseFolded(index: number) {
@@ -130,7 +131,9 @@ function chooseFolded(index: number) {
   background: transparent;
   color: hsl(var(--muted));
   text-decoration: none;
-  transition: background 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
 }
 
 .crumbs__link:hover {

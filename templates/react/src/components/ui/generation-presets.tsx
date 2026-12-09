@@ -11,7 +11,16 @@ import { type KeyboardEvent, type PointerEvent, useEffect, useId, useLayoutEffec
 
 import { Button } from "./button.tsx";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu.tsx";
-import { addStyle, CAMERA_MOVES, type CameraChoice, type CameraMove, moveStyle, removeStyle, type StyleChoice, weighStyle } from "./lib/generation.ts";
+import {
+  addStyle,
+  CAMERA_MOVES,
+  type CameraChoice,
+  type CameraMove,
+  moveStyle,
+  removeStyle,
+  type StyleChoice,
+  weighStyle,
+} from "./lib/generation.ts";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.tsx";
 import { Slider } from "./slider.tsx";
 import type { SortableLabels } from "./sortable-list.tsx";
@@ -29,15 +38,40 @@ type Frames = { readonly scene: Keyframe[]; readonly subject: Keyframe[] };
 const STILL: Keyframe[] = [];
 const FRAMES: Readonly<Record<CameraMove, Frames>> = {
   static: { scene: STILL, subject: STILL },
-  pan: { scene: [{ transform: "translateX(14%)" }, { transform: "translateX(-14%)" }], subject: [{ transform: "translateX(40%)" }, { transform: "translateX(-40%)" }] },
+  pan: {
+    scene: [{ transform: "translateX(14%)" }, { transform: "translateX(-14%)" }],
+    subject: [{ transform: "translateX(40%)" }, { transform: "translateX(-40%)" }],
+  },
   tracking: { scene: [{ transform: "translateX(16%)" }, { transform: "translateX(-16%)" }], subject: STILL },
-  "dolly-in": { scene: [{ transform: "scale(1)" }, { transform: "scale(1.15)" }], subject: [{ transform: "scale(1)" }, { transform: "scale(1.6)" }] },
-  "dolly-out": { scene: [{ transform: "scale(1.15)" }, { transform: "scale(1)" }], subject: [{ transform: "scale(1.6)" }, { transform: "scale(1)" }] },
-  crane: { scene: [{ transform: "translateY(-12%)" }, { transform: "translateY(14%)" }], subject: [{ transform: "translateY(-20%)" }, { transform: "translateY(30%)" }] },
-  orbit: { scene: [{ transform: "translateX(-18%)" }, { transform: "translateX(18%)" }], subject: [{ transform: "scaleX(1)" }, { transform: "scaleX(0.55)" }, { transform: "scaleX(1)" }] },
+  "dolly-in": {
+    scene: [{ transform: "scale(1)" }, { transform: "scale(1.15)" }],
+    subject: [{ transform: "scale(1)" }, { transform: "scale(1.6)" }],
+  },
+  "dolly-out": {
+    scene: [{ transform: "scale(1.15)" }, { transform: "scale(1)" }],
+    subject: [{ transform: "scale(1.6)" }, { transform: "scale(1)" }],
+  },
+  crane: {
+    scene: [{ transform: "translateY(-12%)" }, { transform: "translateY(14%)" }],
+    subject: [{ transform: "translateY(-20%)" }, { transform: "translateY(30%)" }],
+  },
+  orbit: {
+    scene: [{ transform: "translateX(-18%)" }, { transform: "translateX(18%)" }],
+    subject: [{ transform: "scaleX(1)" }, { transform: "scaleX(0.55)" }, { transform: "scaleX(1)" }],
+  },
   pov: {
-    scene: [{ transform: "translate(0, 0)" }, { transform: "translate(2%, 4%)" }, { transform: "translate(-2%, 0)" }, { transform: "translate(0, 4%)" }],
-    subject: [{ transform: "translate(0, 0)" }, { transform: "translate(4%, 6%)" }, { transform: "translate(-4%, 0)" }, { transform: "translate(0, 6%)" }],
+    scene: [
+      { transform: "translate(0, 0)" },
+      { transform: "translate(2%, 4%)" },
+      { transform: "translate(-2%, 0)" },
+      { transform: "translate(0, 4%)" },
+    ],
+    subject: [
+      { transform: "translate(0, 0)" },
+      { transform: "translate(4%, 6%)" },
+      { transform: "translate(-4%, 0)" },
+      { transform: "translate(0, 6%)" },
+    ],
   },
 };
 
@@ -46,8 +80,14 @@ function Shot({ move, playing }: { readonly move: CameraMove; readonly playing: 
   const scene = useRef<HTMLSpanElement>(null);
   const subject = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!playing || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-    const timing: KeyframeAnimationOptions = { duration: move === "pov" ? 1400 : 1800, iterations: Infinity, direction: "alternate", easing: "ease-in-out" };
+    if (!playing || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches))
+      return;
+    const timing: KeyframeAnimationOptions = {
+      duration: move === "pov" ? 1400 : 1800,
+      iterations: Infinity,
+      direction: "alternate",
+      easing: "ease-in-out",
+    };
     const running = [
       FRAMES[move].scene.length > 0 ? scene.current?.animate(FRAMES[move].scene, timing) : undefined,
       FRAMES[move].subject.length > 0 ? subject.current?.animate(FRAMES[move].subject, timing) : undefined,
@@ -170,7 +210,11 @@ function StylePresets({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const instructions = useId();
-  const [lifted, setLifted] = useState<{ readonly id: string; readonly origin: ReadonlyArray<StyleChoice>; readonly pointer: boolean } | null>(null);
+  const [lifted, setLifted] = useState<{
+    readonly id: string;
+    readonly origin: ReadonlyArray<StyleChoice>;
+    readonly pointer: boolean;
+  } | null>(null);
   const [message, setMessage] = useState("");
   const nameOf = (id: string) => options.find((option) => option.id === id)?.label ?? id;
   const placeOf = (list: ReadonlyArray<StyleChoice>, id: string) => list.findIndex((style) => style.id === id) + 1;
@@ -229,7 +273,8 @@ function StylePresets({
   current.current = lifted;
   const onBlur = (id: string) => {
     setTimeout(() => {
-      const back = document.activeElement instanceof HTMLElement && document.activeElement.dataset["styleHandle"] === id;
+      const back =
+        document.activeElement instanceof HTMLElement && document.activeElement.dataset["styleHandle"] === id;
       const held = current.current;
       if (!back && held?.id === id && !held.pointer) drop(id);
     }, 0);
@@ -247,7 +292,11 @@ function StylePresets({
     const chips = [...(root.current?.querySelectorAll<HTMLElement>("[data-style-chip]") ?? [])];
     const index = chips.filter((chip) => {
       const box = chip.getBoundingClientRect();
-      return chip.dataset["styleChip"] !== id && box.top <= event.clientY && (box.left + box.width / 2 < event.clientX || box.bottom < event.clientY);
+      return (
+        chip.dataset["styleChip"] !== id &&
+        box.top <= event.clientY &&
+        (box.left + box.width / 2 < event.clientX || box.bottom < event.clientY)
+      );
     }).length;
     go(id, index, false);
   };
@@ -321,7 +370,10 @@ function StylePresets({
         {free.length > 0 && (
           <li>
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" size="xs" className="rounded-full" />} disabled={disabled}>
+              <DropdownMenuTrigger
+                render={<Button variant="outline" size="xs" className="rounded-full" />}
+                disabled={disabled}
+              >
                 <PlusIcon data-icon="inline-start" />
                 {labels.add}
               </DropdownMenuTrigger>

@@ -32,7 +32,7 @@ A person or an agent as a small picture: the image, or the initials on a quiet f
 </Avatar>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L73), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L58), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Avatar
 

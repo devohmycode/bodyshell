@@ -12,11 +12,12 @@ A turning circle that says something is under way; a screen reader announces its
 <AppSpinner />
 <AppSpinner size={22} label={t('gallery.display.waiting.sending')} />
 <AppButton disabled>
-  <AppSpinner size={15} /> {t('gallery.display.waiting.sendingButton')}
+  <AppSpinner size={15} />
+  {t('gallery.display.waiting.sendingButton')}
 </AppButton>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L173), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L198), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSpinner
 

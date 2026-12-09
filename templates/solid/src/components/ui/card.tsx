@@ -46,7 +46,11 @@ function CardTitle(props: JSX.HTMLAttributes<HTMLHeadingElement>) {
 function CardDescription(props: JSX.HTMLAttributes<HTMLParagraphElement>) {
   const [local, others] = splitProps(props, ["class"]);
   return (
-    <p data-slot="card-description" class={cn("text-sm text-muted-foreground", local.class)} {...others} />
+    <p
+      data-slot="card-description"
+      class={cn("text-sm text-muted-foreground", local.class)}
+      {...others}
+    />
   );
 }
 

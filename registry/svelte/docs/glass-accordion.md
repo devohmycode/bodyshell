@@ -12,21 +12,32 @@ An accordion of liquid glass on a GlassStage: glass pills that each grow into a 
 ```svelte
 <GlassStage class="glass-demo glass-demo--taller">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))"></div>
-    <div class="glass-shape" style="bottom: 24px; left: 30%; width: 176px; height: 64px; border-radius: 999px; background: hsl(var(--success))"></div>
+    <div
+      class="glass-shape"
+      style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))"
+    ></div>
+    <div
+      class="glass-shape"
+      style="bottom: 24px; left: 30%; width: 176px; height: 64px; border-radius: 999px; background: hsl(var(--success))"
+    ></div>
   </div>
-  <GlassAccordion items={steps} label={t('gallery.glassDemo.accordion.label')} labels={stepLabels}>
+  <GlassAccordion
+    items={steps}
+    label={t('gallery.glassDemo.accordion.label')}
+    labels={stepLabels}
+  >
     {#snippet panel(value)}
-      {@const step = STEPS.find(key => key === value) ?? STEPS[0]}
+      {@const step = STEPS.find((key) => key === value) ?? STEPS[0]}
       <p class="glass-step">
-        <b>{t(`gallery.glassDemo.accordion.steps.${step}.title`)}.</b> {t(`gallery.glassDemo.accordion.steps.${step}.text`)}
+        <b>{t(`gallery.glassDemo.accordion.steps.${step}.title`)}.</b>
+        {t(`gallery.glassDemo.accordion.steps.${step}.text`)}
       </p>
     {/snippet}
   </GlassAccordion>
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L714), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L895), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordion
 
@@ -34,7 +45,7 @@ From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://git
 | --- | --- | --- | --- |
 | `items` | `readonly GlassAccordionItem[]` | required |  |
 | `label` | `string` | required | The list's accessible name. |
-| `labels` | `{ readonly previous: string, readonly next: string, readonly close: string }` | required | The buttons' accessible names. |
+| `labels` | `{ readonly previous: string; readonly next: string; readonly close: string }` | required | The buttons' accessible names. |
 | `value` (`bind:value`) | `string \| null` |  | The open item, or null; bind it to hold it in the page, or leave it out and the accordion holds it. |
 | `defaultValue` | `string` |  | The item open at first. |
 | `panel` | `Snippet<[string]>` | required | Draws the card of the item whose value it is given. |

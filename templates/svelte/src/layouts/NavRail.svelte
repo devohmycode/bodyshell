@@ -28,9 +28,7 @@
     { name: 'components', icon: LayoutGrid },
     // @bodyshell:end
   ]
-  const bottomLinks: Link[] = [
-    { name: 'settings', icon: Settings },
-  ]
+  const bottomLinks: Link[] = [{ name: 'settings', icon: Settings }]
 
   const open = $derived(appearance.state.navOpen)
 </script>
@@ -127,7 +125,9 @@
     color: hsl(var(--icon));
     gap: 10px;
     text-decoration: none;
-    transition: background 0.15s ease-out, color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      color 0.15s ease-out;
   }
 
   .rail--open .rail__link {
@@ -149,13 +149,13 @@
     color: hsl(var(--fg));
   }
 
-  .rail__link[aria-current="page"] {
+  .rail__link[aria-current='page'] {
     background: hsl(var(--panel) / 72%);
     color: hsl(var(--fg));
   }
 
   /* Marks the current page with a short accent bar on the rail's edge. */
-  .rail__link[aria-current="page"]::before {
+  .rail__link[aria-current='page']::before {
     position: absolute;
     top: 9px;
     bottom: 9px;
@@ -163,7 +163,7 @@
     width: 3px;
     border-radius: 99px;
     background: hsl(var(--accent));
-    content: "";
+    content: '';
   }
 
   @media (prefers-reduced-motion: reduce) {

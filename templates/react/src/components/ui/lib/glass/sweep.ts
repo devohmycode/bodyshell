@@ -149,7 +149,9 @@ export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
     const amp = [0.3987, 0.2431, 0.0931];
     const phase = [0.4333, 0.0268, 0.7671];
     const at = (t: number): Rgb => {
-      const c = [0, 1, 2].map((i) => clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))));
+      const c = [0, 1, 2].map((i) =>
+        clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))),
+      );
       return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0];
     };
     return {
@@ -159,7 +161,11 @@ export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
     };
   }
   const [deep, vivid, light, pale] = colors;
-  return { stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)], ahead: pale, behind: deep };
+  return {
+    stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)],
+    ahead: pale,
+    behind: deep,
+  };
 }
 
 /** One crossing of the wave: where it starts, how it goes, and the pages on either side of it. */
@@ -190,7 +196,15 @@ export class SweepPass {
   private loaded: Wave | null = null;
 
   /** Draws the wave at `t` seconds into its texture (the canvas's pixel size, the stage's CSS size); null if it cannot. */
-  draw(gl: WebGL2RenderingContext, wave: Wave, t: number, cw: number, ch: number, w: number, h: number): WebGLTexture | null {
+  draw(
+    gl: WebGL2RenderingContext,
+    wave: Wave,
+    t: number,
+    cw: number,
+    ch: number,
+    w: number,
+    h: number,
+  ): WebGLTexture | null {
     // A context lost and restored drops every object: they are made again.
     if (this.program && !gl.isProgram(this.program.program)) {
       this.program = null;

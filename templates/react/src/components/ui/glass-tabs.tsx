@@ -340,7 +340,12 @@ class TabsPart implements Part {
           clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),
           LIGHT.strength * Math.max(0, this.light.li.v),
         ],
-        flash: [g.cx, g.cy, trackH * (GLOW.selectReach + GLOW.selectSpread * clamp(this.fl.spread.v)), (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount],
+        flash: [
+          g.cx,
+          g.cy,
+          trackH * (GLOW.selectReach + GLOW.selectSpread * clamp(this.fl.spread.v)),
+          (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount,
+        ],
       }),
     );
   }
@@ -369,7 +374,10 @@ function GlassTabs({
   const part = useRef<TabsPart | null>(null);
   const [own, setOwn] = useState(defaultValue ?? options[0]?.value ?? "");
   const chosen = value ?? own;
-  const index = Math.max(0, options.findIndex((option) => option.value === chosen));
+  const index = Math.max(
+    0,
+    options.findIndex((option) => option.value === chosen),
+  );
   const latest = useRef({ options, onValueChange, controlled: value !== undefined });
   latest.current = { options, onValueChange, controlled: value !== undefined };
 
@@ -423,7 +431,8 @@ function GlassTabs({
           tabIndex={i === index ? 0 : -1}
           className={cn(
             "h-10 cursor-pointer rounded-full border-0 bg-transparent px-4 text-sm leading-none font-semibold text-muted-foreground outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring in-data-[glass=ready]:text-transparent",
-            i === index && "in-data-[glass=css]:bg-background in-data-[glass=css]:text-foreground in-data-[glass=wait]:bg-background in-data-[glass=wait]:text-foreground",
+            i === index &&
+              "in-data-[glass=css]:bg-background in-data-[glass=css]:text-foreground in-data-[glass=wait]:bg-background in-data-[glass=wait]:text-foreground",
           )}
         >
           {option.label}

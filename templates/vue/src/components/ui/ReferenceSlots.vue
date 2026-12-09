@@ -38,29 +38,32 @@ export interface ReferenceImage {
   size?: number
 }
 
-const props = withDefaults(defineProps<{
-  /** The modes offered. */
-  modes?: ReferenceMode[]
-  /** The slots the model takes; the others are greyed. All of them when left out. */
-  roles?: ReferenceRole[]
-  /** The model's name, for the reason a slot is greyed. */
-  model?: string
-  rules?: ReferenceRules
-  /** Sends a file where the app keeps it, and gives its address; without it, the page's own address of the file. */
-  upload?: (file: File, role: ReferenceRole) => Promise<string>
-  /** Says whether an image shows a face, for the slots that take none: a file dropped or chosen, or an image dragged from a gallery. */
-  detectFace?: (image: ReferenceImage & { file?: File }) => Promise<boolean>
-  /** Makes an image for a slot, such as with a generation; without it, no Generate button. */
-  generate?: (role: ReferenceRole) => Promise<ReferenceImage>
-}>(), {
-  modes: () => [...REFERENCE_MODES],
-  roles: undefined,
-  model: '',
-  rules: () => ({}),
-  upload: undefined,
-  detectFace: undefined,
-  generate: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The modes offered. */
+    modes?: ReferenceMode[]
+    /** The slots the model takes; the others are greyed. All of them when left out. */
+    roles?: ReferenceRole[]
+    /** The model's name, for the reason a slot is greyed. */
+    model?: string
+    rules?: ReferenceRules
+    /** Sends a file where the app keeps it, and gives its address; without it, the page's own address of the file. */
+    upload?: (file: File, role: ReferenceRole) => Promise<string>
+    /** Says whether an image shows a face, for the slots that take none: a file dropped or chosen, or an image dragged from a gallery. */
+    detectFace?: (image: ReferenceImage & { file?: File }) => Promise<boolean>
+    /** Makes an image for a slot, such as with a generation; without it, no Generate button. */
+    generate?: (role: ReferenceRole) => Promise<ReferenceImage>
+  }>(),
+  {
+    modes: () => [...REFERENCE_MODES],
+    roles: undefined,
+    model: '',
+    rules: () => ({}),
+    upload: undefined,
+    detectFace: undefined,
+    generate: undefined,
+  },
+)
 
 const references = defineModel<ReferenceSet>({ required: true })
 const mode = defineModel<ReferenceMode>('mode', { required: true })
@@ -94,13 +97,24 @@ const isTaken = (role: ReferenceRole) => props.roles === undefined || props.role
 const otherRoles = (role: ReferenceRole) => slotsFor(mode.value).filter((other) => other !== role && isTaken(other))
 
 // The formats taken, by their short names: "PNG, JPEG, WEBP"; a whole family stays as written, "image/*".
-const accepted = () => (props.rules.accept ?? IMAGE_TYPES)
-  .map((type) => (type.endsWith('/*') ? type : type.replace(/^\w+\//, '').replace(/^\./, '').toUpperCase()))
-  .join(', ')
+const accepted = () =>
+  (props.rules.accept ?? IMAGE_TYPES)
+    .map((type) =>
+      type.endsWith('/*')
+        ? type
+        : type
+            .replace(/^\w+\//, '')
+            .replace(/^\./, '')
+            .toUpperCase(),
+    )
+    .join(', ')
 
 function reason(refusal: ReferenceRefusal): string {
   if (refusal === 'type') return t('generation.references.refusals.type', { accepted: accepted() })
-  if (refusal === 'size') return t('generation.references.refusals.size', { max: props.rules.maxSize === undefined ? '' : formatBytes(props.rules.maxSize) })
+  if (refusal === 'size')
+    return t('generation.references.refusals.size', {
+      max: props.rules.maxSize === undefined ? '' : formatBytes(props.rules.maxSize),
+    })
   return t(`generation.references.refusals.${refusal}`)
 }
 
@@ -108,7 +122,16 @@ async function addFile(file: File, role: ReferenceRole) {
   const id = newId()
   const url = URL.createObjectURL(file)
   owned.add(url)
-  const base: Reference = { id, role, name: file.name, type: file.type, size: file.size, url, state: 'sending', origin: 'file' }
+  const base: Reference = {
+    id,
+    role,
+    name: file.name,
+    type: file.type,
+    size: file.size,
+    url,
+    state: 'sending',
+    origin: 'file',
+  }
   const early = refusalOf(file, role, props.rules)
   if (early !== null) {
     commit((set) => putReference(set, { ...base, state: 'refused', refusal: early }))
@@ -116,7 +139,10 @@ async function addFile(file: File, role: ReferenceRole) {
   }
   commit((set) => putReference(set, base))
   try {
-    const face = props.detectFace === undefined ? undefined : await props.detectFace({ url, name: file.name, type: file.type, size: file.size, file })
+    const face =
+      props.detectFace === undefined
+        ? undefined
+        : await props.detectFace({ url, name: file.name, type: file.type, size: file.size, file })
     const late = refusalOf(file, role, props.rules, face)
     if (late !== null) {
       commit((set) => changeReference(set, id, { state: 'refused', refusal: late }))
@@ -124,8 +150,7 @@ async function addFile(file: File, role: ReferenceRole) {
     }
     const kept = props.upload === undefined ? url : await props.upload(file, role)
     commit((set) => changeReference(set, id, { state: 'ready', url: kept }))
-  }
-  catch {
+  } catch {
     commit((set) => changeReference(set, id, { state: 'refused', refusal: 'failed' }))
   }
 }
@@ -134,7 +159,16 @@ async function addImage(image: ReferenceImage, role: ReferenceRole) {
   const id = newId()
   const type = image.type ?? mediaTypeOf(image.url)
   const facts = { name: image.name, type, size: image.size ?? 0 }
-  const base: Reference = { id, role, name: image.name, type, size: facts.size, url: image.url, state: 'sending', origin: 'gallery' }
+  const base: Reference = {
+    id,
+    role,
+    name: image.name,
+    type,
+    size: facts.size,
+    url: image.url,
+    state: 'sending',
+    origin: 'gallery',
+  }
   const early = refusalOf(facts, role, props.rules)
   if (early !== null) {
     commit((set) => putReference(set, { ...base, state: 'refused', refusal: early }))
@@ -145,8 +179,7 @@ async function addImage(image: ReferenceImage, role: ReferenceRole) {
     const face = props.detectFace === undefined ? undefined : await props.detectFace({ ...image, type })
     const late = refusalOf(facts, role, props.rules, face)
     commit((set) => changeReference(set, id, late === null ? { state: 'ready' } : { state: 'refused', refusal: late }))
-  }
-  catch {
+  } catch {
     commit((set) => changeReference(set, id, { state: 'refused', refusal: 'failed' }))
   }
 }
@@ -154,21 +187,33 @@ async function addImage(image: ReferenceImage, role: ReferenceRole) {
 async function generateFor(role: ReferenceRole) {
   if (props.generate === undefined) return
   const id = newId()
-  commit((set) => putReference(set, { id, role, name: t('generation.references.generate'), type: '', size: 0, url: '', state: 'sending', origin: 'generated' }))
+  commit((set) =>
+    putReference(set, {
+      id,
+      role,
+      name: t('generation.references.generate'),
+      type: '',
+      size: 0,
+      url: '',
+      state: 'sending',
+      origin: 'generated',
+    }),
+  )
   try {
     const image = await props.generate(role)
     const type = image.type ?? mediaTypeOf(image.url)
     const refusal = refusalOf({ name: image.name, type, size: image.size ?? 0 }, role, props.rules)
-    commit((set) => changeReference(set, id, {
-      name: image.name,
-      type,
-      url: image.url,
-      size: image.size ?? 0,
-      state: refusal === null ? 'ready' : 'refused',
-      ...(refusal === null ? {} : { refusal }),
-    }))
-  }
-  catch {
+    commit((set) =>
+      changeReference(set, id, {
+        name: image.name,
+        type,
+        url: image.url,
+        size: image.size ?? 0,
+        state: refusal === null ? 'ready' : 'refused',
+        ...(refusal === null ? {} : { refusal }),
+      }),
+    )
+  } catch {
     commit((set) => changeReference(set, id, { state: 'refused', refusal: 'failed' }))
   }
 }
@@ -205,15 +250,24 @@ function onDrop(event: DragEvent, role: ReferenceRole) {
     try {
       const image = JSON.parse(json) as Partial<ReferenceImage>
       if (typeof image.url === 'string') {
-        void addImage({ url: image.url, name: typeof image.name === 'string' ? image.name : image.url, ...(typeof image.type === 'string' ? { type: image.type } : {}) }, role)
+        void addImage(
+          {
+            url: image.url,
+            name: typeof image.name === 'string' ? image.name : image.url,
+            ...(typeof image.type === 'string' ? { type: image.type } : {}),
+          },
+          role,
+        )
       }
-    }
-    catch {
+    } catch {
       // Not a reference: nothing to take.
     }
     return
   }
-  const url = data.getData('text/uri-list').split(/\r?\n/).find((line) => line !== '' && !line.startsWith('#'))
+  const url = data
+    .getData('text/uri-list')
+    .split(/\r?\n/)
+    .find((line) => line !== '' && !line.startsWith('#'))
   if (url !== undefined) void addImage({ url, name: url.split(/[/?#]/).filter(Boolean).pop() ?? url }, role)
 }
 
@@ -259,7 +313,9 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
       >
         <span class="slot__head">
           {{ t(`generation.references.roles.${role}`) }}
-          <span v-if="inSlot(references, role)?.state === 'ready'" class="slot__file">{{ inSlot(references, role)?.name }}</span>
+          <span v-if="inSlot(references, role)?.state === 'ready'" class="slot__file">{{
+            inSlot(references, role)?.name
+          }}</span>
         </span>
         <div class="slot__frame" :class="{ 'slot__frame--wide': mode === 'images' }">
           <button
@@ -267,16 +323,23 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
             type="button"
             class="slot__choose"
             :disabled="!isTaken(role)"
-            :aria-label="t('generation.references.choose', { role: t(`generation.references.roles.${role}`).toLocaleLowerCase() })"
+            :aria-label="
+              t('generation.references.choose', { role: t(`generation.references.roles.${role}`).toLocaleLowerCase() })
+            "
             @click="inputs.get(role)?.click()"
           >
             <ImagePlus :size="20" aria-hidden="true" />
             <span>
-              {{ over === role
-                ? t('generation.references.release')
-                : isTaken(role)
-                  ? t('generation.references.empty')
-                  : t('generation.references.untaken', { role: t(`generation.references.roles.${role}`).toLocaleLowerCase(), model }) }}
+              {{
+                over === role
+                  ? t('generation.references.release')
+                  : isTaken(role)
+                    ? t('generation.references.empty')
+                    : t('generation.references.untaken', {
+                        role: t(`generation.references.roles.${role}`).toLocaleLowerCase(),
+                        model,
+                      })
+              }}
             </span>
           </button>
           <template v-else>
@@ -287,19 +350,28 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
               class="slot__image"
               :class="{ 'slot__image--dim': inSlot(references, role)?.state !== 'ready' }"
               @error="($event.target as HTMLImageElement).style.visibility = 'hidden'"
-            >
+            />
             <span v-if="inSlot(references, role)?.state === 'sending'" class="slot__cover">
               <AppSpinner :label="t('generation.references.sending')" />
               {{ t('generation.references.sending') }}
             </span>
-            <span v-if="inSlot(references, role)?.state === 'refused'" role="alert" class="slot__cover slot__cover--refused">
+            <span
+              v-if="inSlot(references, role)?.state === 'refused'"
+              role="alert"
+              class="slot__cover slot__cover--refused"
+            >
               <ShieldAlert :size="16" aria-hidden="true" />
               {{ reason(inSlot(references, role)?.refusal ?? 'failed') }}
             </span>
           </template>
         </div>
         <div class="slot__actions">
-          <AppButton v-if="!inSlot(references, role) && generate && isTaken(role)" variant="ghost" size="sm" @click="generateFor(role)">
+          <AppButton
+            v-if="!inSlot(references, role) && generate && isTaken(role)"
+            variant="ghost"
+            size="sm"
+            @click="generateFor(role)"
+          >
             <Sparkles :size="14" aria-hidden="true" />{{ t('generation.references.generate') }}
           </AppButton>
           <template v-if="inSlot(references, role) && inSlot(references, role)?.state !== 'sending'">
@@ -308,9 +380,16 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
             </AppButton>
             <DropdownMenu
               v-if="inSlot(references, role)?.state === 'ready' && otherRoles(role).length > 0"
-              :items="otherRoles(role).map((other) => ({ id: other, label: t(`generation.references.roles.${other}`) }))"
+              :items="
+                otherRoles(role).map((other) => ({ id: other, label: t(`generation.references.roles.${other}`) }))
+              "
               align="start"
-              @select="(other) => { const item = inSlot(references, role); if (item) commit((set) => assignRole(set, item.id, other as ReferenceRole)) }"
+              @select="
+                (other) => {
+                  const item = inSlot(references, role)
+                  if (item) commit((set) => assignRole(set, item.id, other as ReferenceRole))
+                }
+              "
             >
               <AppButton variant="ghost" size="sm">
                 <ImageIcon :size="14" aria-hidden="true" />{{ t('generation.references.useAs') }}
@@ -320,7 +399,11 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
               variant="ghost"
               size="icon"
               class="slot__remove"
-              :aria-label="t('generation.references.remove', { role: t(`generation.references.roles.${role}`).toLocaleLowerCase() })"
+              :aria-label="
+                t('generation.references.remove', {
+                  role: t(`generation.references.roles.${role}`).toLocaleLowerCase(),
+                })
+              "
               @click="remove(inSlot(references, role) as Reference)"
             >
               <X :size="14" />
@@ -334,7 +417,7 @@ const keepInput = (role: ReferenceRole) => (element: unknown) => {
           tabindex="-1"
           :accept="(rules.accept ?? IMAGE_TYPES).join(',')"
           @change="onChoose($event, role)"
-        >
+        />
       </div>
     </div>
   </div>

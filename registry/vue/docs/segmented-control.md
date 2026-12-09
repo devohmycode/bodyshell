@@ -15,13 +15,13 @@ A strip of side-by-side choices where exactly one is on, to switch a view or a m
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L166), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L175), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SegmentedControl
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `{ value: string, label: string }[]` | required |  |
+| `options` | `{ value: string; label: string }[]` | required |  |
 | `label` | `string` | required |  |
 | `modelValue` (`v-model`) | `string` | required |  |
 

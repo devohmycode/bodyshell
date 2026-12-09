@@ -21,7 +21,14 @@
     onchange?: (value: string) => void
   }
 
-  let { value = $bindable(), options, label, orientation = 'vertical', disabled = false, onchange }: Props = $props()
+  let {
+    value = $bindable(),
+    options,
+    label,
+    orientation = 'vertical',
+    disabled = false,
+    onchange,
+  }: Props = $props()
 
   const id = $props.id()
 </script>
@@ -70,7 +77,7 @@
     gap: 10px;
   }
 
-  :global(.radio[data-orientation="horizontal"]) {
+  :global(.radio[data-orientation='horizontal']) {
     flex-flow: row wrap;
     gap: 10px 20px;
   }
@@ -95,7 +102,7 @@
     transition: border-color 0.15s ease-out;
   }
 
-  :global(.radio__button[data-state="checked"]) {
+  :global(.radio__button[data-state='checked']) {
     border-color: hsl(var(--accent));
   }
 

@@ -6,16 +6,19 @@ import { ArrowDown } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  /** Names the conversation for a screen reader. */
-  label?: string
-  /** Any CSS length; without it, the scroller fills its parent. */
-  height?: string
-  /** Distance to the bottom, in pixels, under which the view keeps following. */
-  followThreshold?: number
-}>(), {
-  followThreshold: 56,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Names the conversation for a screen reader. */
+    label?: string
+    /** Any CSS length; without it, the scroller fills its parent. */
+    height?: string
+    /** Distance to the bottom, in pixels, under which the view keeps following. */
+    followThreshold?: number
+  }>(),
+  {
+    followThreshold: 56,
+  },
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.scroller.label'))

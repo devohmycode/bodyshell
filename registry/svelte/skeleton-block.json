@@ -41,7 +41,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 181,
+        "line": 207,
         "code": "<div class=\"display__skeleton\">\n  <SkeletonBlock width=\"44px\" height=\"44px\" radius=\"50%\" />\n  <div class=\"gallery-stack display__lines\">\n    <SkeletonBlock width=\"40%\" />\n    <SkeletonBlock width=\"85%\" />\n  </div>\n</div>"
       }
     ]
@@ -50,7 +50,7 @@
     {
       "target": "bodyshell/SkeletonBlock.svelte",
       "type": "registry:ui",
-      "content": "<script lang=\"ts\">\n  // A pulsing grey block that holds the place of content while it loads (a line of text, a picture); hidden\n  // from screen readers.\n  import './shared/bodyshell.css'\n  interface Props {\n    /** Any CSS length; the block fills its container without one. */\n    width?: string\n    height?: string\n    radius?: string\n  }\n\n  let { width, height, radius }: Props = $props()\n</script>\n\n<div class=\"skeleton\" aria-hidden=\"true\" style:width style:height style:border-radius={radius}></div>\n\n<style>\n  .skeleton {\n    height: 14px;\n    border-radius: var(--bodyshell-radius-sm);\n    animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;\n    background: hsl(var(--bodyshell-fg) / 12%);\n  }\n\n  @keyframes skeleton-pulse {\n    50% {\n      opacity: 0.45;\n    }\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .skeleton {\n      animation: none;\n    }\n  }\n</style>\n"
+      "content": "<script lang=\"ts\">\n  // A pulsing grey block that holds the place of content while it loads (a line of text, a picture); hidden\n  // from screen readers.\n  import './shared/bodyshell.css'\n  interface Props {\n    /** Any CSS length; the block fills its container without one. */\n    width?: string\n    height?: string\n    radius?: string\n  }\n\n  let { width, height, radius }: Props = $props()\n</script>\n\n<div\n  class=\"skeleton\"\n  aria-hidden=\"true\"\n  style:width\n  style:height\n  style:border-radius={radius}\n></div>\n\n<style>\n  .skeleton {\n    height: 14px;\n    border-radius: var(--bodyshell-radius-sm);\n    animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;\n    background: hsl(var(--bodyshell-fg) / 12%);\n  }\n\n  @keyframes skeleton-pulse {\n    50% {\n      opacity: 0.45;\n    }\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .skeleton {\n      animation: none;\n    }\n  }\n</style>\n"
     },
     {
       "target": "bodyshell/shared/bodyshell.css",

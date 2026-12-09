@@ -51,7 +51,11 @@ class MenuPart extends Popup {
         e.stopPropagation();
         this.closeSub();
         this.subRow?.focus();
-      } else if ((e.key === "Enter" || e.key === " ") && e.target instanceof HTMLElement && items.includes(e.target)) {
+      } else if (
+        (e.key === "Enter" || e.key === " ") &&
+        e.target instanceof HTMLElement &&
+        items.includes(e.target)
+      ) {
         e.preventDefault();
         e.stopPropagation();
         e.target.click();
@@ -141,7 +145,8 @@ class MenuPart extends Popup {
     }
     if (role === "menuitemradio") {
       for (const other of this.items)
-        if (other.getAttribute("role") === "menuitemradio") other.setAttribute("aria-checked", String(other === item));
+        if (other.getAttribute("role") === "menuitemradio")
+          other.setAttribute("aria-checked", String(other === item));
       return;
     }
     if (item === this.subRow) {
@@ -168,7 +173,8 @@ class MenuPart extends Popup {
       }
     }
     if (step(this.subA, this.subOpen ? 1 : 0, this.subOpen ? 26 : 34, 1, dt, 5e-4)) m = true;
-    if (!this.subOpen && this.subA.v <= 0.001 && this.sub && !this.sub.hidden) this.sub.hidden = true;
+    if (!this.subOpen && this.subA.v <= 0.001 && this.sub && !this.sub.hidden)
+      this.sub.hidden = true;
     return m;
   }
 
@@ -194,7 +200,8 @@ class MenuPart extends Popup {
     // The axis that faces the menu leads; the other follows later.
     const apartY = M.y >= g.cy + g.hy || M.y + M.h <= g.cy - g.hy;
     const apartX = M.x >= g.cx + g.hx || M.x + M.w <= g.cx - g.hx;
-    const yLeads = apartY !== apartX ? apartY : Math.abs(mcy - g.cy) / M.h >= Math.abs(mcx - g.cx) / M.w;
+    const yLeads =
+      apartY !== apartX ? apartY : Math.abs(mcy - g.cy) / M.h >= Math.abs(mcx - g.cx) / M.w;
     const lead = p >= 1 ? p : 1 - Math.pow(1 - p, 1.6);
     const trail = p >= 1 ? p : Math.pow(Math.max(p, 0), 1.4);
     const px = yLeads ? trail : lead;
@@ -210,7 +217,9 @@ class MenuPart extends Popup {
     this.mg = { cx, cy, hx, hy, w: M.w, h: M.h, r, card: smooth(0, 0.3, p) };
     // The items show through as the glass reaches them, clipped to it while it is smaller than the menu.
     // Closing, the items go first, in 0.12 s.
-    const t = this.isOpen ? smooth(0.4, 0.9, p) : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0.4, 0.9, p));
+    const t = this.isOpen
+      ? smooth(0.4, 0.9, p)
+      : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0.4, 0.9, p));
     list.style.opacity = t.toFixed(3);
     list.style.filter = t < 0.999 ? `blur(${(6 * (1 - t)).toFixed(2)}px)` : "";
     const top = cy - hy - M.y;
@@ -236,7 +245,14 @@ class MenuPart extends Popup {
     const m = this.mg;
     const g = this.pr.g;
     if (!m) {
-      list.push(this.stage.prim(g, { group: this.group, ...this.buttonLook(), light: this.pr.lightVec(g), flash: this.pr.flashVec(g) }));
+      list.push(
+        this.stage.prim(g, {
+          group: this.group,
+          ...this.buttonLook(),
+          light: this.pr.lightVec(g),
+          flash: this.pr.flashVec(g),
+        }),
+      );
       return;
     }
     list.push(
@@ -245,10 +261,21 @@ class MenuPart extends Popup {
         r: m.r,
         ...this.surfaceLook(m.card),
         light: this.lightOn(m),
-        flash: this.choosing ? this.choiceFlash(m) : this.pr.flashVec({ ...g, w: this.tw, h: this.th }),
+        flash: this.choosing
+          ? this.choiceFlash(m)
+          : this.pr.flashVec({ ...g, w: this.tw, h: this.th }),
       }),
     );
-    if (this.sg) list.push(this.stage.prim(this.sg, { group: this.subGroup, k: 1e-3, r: 24, ...this.surfaceLook(), alpha: this.sg.a }));
+    if (this.sg)
+      list.push(
+        this.stage.prim(this.sg, {
+          group: this.subGroup,
+          k: 1e-3,
+          r: 24,
+          ...this.surfaceLook(),
+          alpha: this.sg.a,
+        }),
+      );
   }
 }
 
@@ -275,7 +302,8 @@ const SURFACE_FALLBACK =
 /** One row of a menu or its submenu; `entry` is read once, as a row of a list is. */
 function Entry(props: { readonly entry: GlassMenuEntry; readonly id?: string | undefined }) {
   const entry = props.entry;
-  if (entry === "separator") return <div role="separator" class="mx-3.5 my-1 h-px bg-foreground/15" />;
+  if (entry === "separator")
+    return <div role="separator" class="mx-3.5 my-1 h-px bg-foreground/15" />;
   const parent = entry.items !== undefined;
   return (
     <div
@@ -333,7 +361,12 @@ function GlassMenu(props: {
   });
 
   return (
-    <div ref={root} data-slot="glass-menu" data-glass-skip="" class={cn("relative z-2 flex flex-col items-center", props.class)}>
+    <div
+      ref={root}
+      data-slot="glass-menu"
+      data-glass-skip=""
+      class={cn("relative z-2 flex flex-col items-center", props.class)}
+    >
       <span ref={wrap} class="block">
         <button
           ref={trigger}
@@ -363,9 +396,19 @@ function GlassMenu(props: {
           SURFACE_FALLBACK,
         )}
       >
-        <div ref={list} role="menu" aria-label={props.label} class="flex origin-center flex-col p-1.5">
+        <div
+          ref={list}
+          role="menu"
+          aria-label={props.label}
+          class="flex origin-center flex-col p-1.5"
+        >
           <For each={props.items}>
-            {(entry) => <Entry entry={entry} id={entry !== "separator" && entry.items !== undefined ? `${id}-parent` : undefined} />}
+            {(entry) => (
+              <Entry
+                entry={entry}
+                id={entry !== "separator" && entry.items !== undefined ? `${id}-parent` : undefined}
+              />
+            )}
           </For>
         </div>
         <Show when={subItems()}>
@@ -375,7 +418,10 @@ function GlassMenu(props: {
               role="menu"
               aria-labelledby={`${id}-parent`}
               hidden
-              class={cn("absolute top-0 left-[calc(100%+8px)] min-w-44 origin-top-left", SURFACE_FALLBACK)}
+              class={cn(
+                "absolute top-0 left-[calc(100%+8px)] min-w-44 origin-top-left",
+                SURFACE_FALLBACK,
+              )}
             >
               <div class="flex flex-col p-1.5">
                 <For each={entries()}>{(entry) => <Entry entry={entry} />}</For>

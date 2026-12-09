@@ -11,15 +11,13 @@ const { t, n } = useI18n()
 const store = useAppearanceStore()
 const { idle, hidden } = useIdle()
 
-const bannerSrc = computed(() => (
+const bannerSrc = computed(() =>
   store.state.bannerMedia.source === 'custom' && store.state.bannerMedia.url
     ? store.state.bannerMedia.url
-    : builtinMediaUrl(store.state.bannerMedia.id)
-))
+    : builtinMediaUrl(store.state.bannerMedia.id),
+)
 
-const pauseBanner = computed(() => (
-  store.state.pauseBannerVideo && (idle.value || hidden.value)
-))
+const pauseBanner = computed(() => store.state.pauseBannerVideo && (idle.value || hidden.value))
 
 const used = 62
 </script>
@@ -27,16 +25,17 @@ const used = 62
 <template>
   <main class="home">
     <section v-if="store.state.showBanner" class="banner">
-      <MediaSurface
-        :src="bannerSrc"
-        :kind="store.state.bannerMedia.kind"
-        :paused="pauseBanner"
-      />
+      <MediaSurface :src="bannerSrc" :kind="store.state.bannerMedia.kind" :paused="pauseBanner" />
       <div class="banner__fade banner__fade--top" />
       <div class="banner__fade banner__fade--bottom" />
       <div class="banner__tools">
         <h1>{{ t('pages.home') }}</h1>
-        <button class="icon-button" type="button" :aria-label="t('home.changeBanner')" @click="store.openMediaDialog('banner')">
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="t('home.changeBanner')"
+          @click="store.openMediaDialog('banner')"
+        >
           <Image :size="16" />
         </button>
       </div>
@@ -63,11 +62,7 @@ const used = 62
             <strong>{{ t('home.localDisk') }}</strong>
             <p>{{ t('home.used', { percent: n(used / 100, 'percent') }) }}</p>
           </div>
-          <div
-            class="meter"
-            :class="`meter--${store.state.driveStyle}`"
-            :style="{ '--used': `${used}%` }"
-          />
+          <div class="meter" :class="`meter--${store.state.driveStyle}`" :style="{ '--used': `${used}%` }" />
         </article>
       </div>
     </section>

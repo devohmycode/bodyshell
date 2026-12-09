@@ -101,13 +101,7 @@ function Terminal({
             {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
           </Button>
           {onClear !== undefined && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={labels.clear}
-              title={labels.clear}
-              onClick={onClear}
-            >
+            <Button variant="ghost" size="icon-xs" aria-label={labels.clear} title={labels.clear} onClick={onClear}>
               <Trash2Icon />
             </Button>
           )}
@@ -146,10 +140,7 @@ function Terminal({
           </span>
         ))}
         {status === "running" && (
-          <span
-            aria-hidden
-            className="ml-px inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-foreground/70"
-          />
+          <span aria-hidden className="ml-px inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse bg-foreground/70" />
         )}
       </pre>
       <span role="status" className="sr-only">

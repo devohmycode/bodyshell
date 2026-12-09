@@ -34,15 +34,16 @@ const fr: MessageSchema = {
   },
   home: {
     changeBanner: 'Changer la bannière',
-    adjustAppearance: 'Régler l\'apparence',
-    sample: 'Les réglages d\'apparence restent dans ce navigateur.',
+    adjustAppearance: "Régler l'apparence",
+    sample: "Les réglages d'apparence restent dans ce navigateur.",
   },
   settings: {
-    intro: 'Interface d\'apparence : thème sombre, superposition floue, grain et filtres réglables. Les choix sont conservés dans ce navigateur.',
+    intro:
+      "Interface d'apparence : thème sombre, superposition floue, grain et filtres réglables. Les choix sont conservés dans ce navigateur.",
     categories: 'Catégories',
     sections: {
       general: 'Général',
-      appearance: 'Apparence de l\'interface utilisateur',
+      appearance: "Apparence de l'interface utilisateur",
       shortcuts: 'Raccourcis',
       about: 'À propos',
     },
@@ -56,25 +57,25 @@ const fr: MessageSchema = {
       light: 'Clair',
       system: 'Système',
     },
-    accent: 'Couleur d\'accent',
-    customAccent: 'Couleur d\'accent personnalisée',
-    font: 'Police de l\'interface',
+    accent: "Couleur d'accent",
+    customAccent: "Couleur d'accent personnalisée",
+    font: "Police de l'interface",
     systemFont: 'Système',
     fontsListed: '{n} police installée dans la liste | {n} polices installées dans la liste',
     fontsHint: 'Ajouter à la liste les polices installées sur cet appareil',
     listFonts: 'Lister les polices',
-    fontsDenied: 'L\'accès aux polices installées a été refusé.',
-    banner: 'Bannière média de la page d\'accueil',
-    viewHome: 'Voir l\'accueil',
+    fontsDenied: "L'accès aux polices installées a été refusé.",
+    banner: "Bannière média de la page d'accueil",
+    viewHome: "Voir l'accueil",
     showBanner: 'Afficher la bannière',
     effects: 'Effets visuels',
     resetEffects: 'Réinitialiser les effets visuels',
     enableEffects: 'Activer les effets visuels',
     sameSettings: 'Utiliser les mêmes paramètres pour toutes les pages',
     sameSettingsShort: 'Mêmes paramètres pour toutes les pages',
-    pauseOverlay: 'Mettre en pause la vidéo d\'arrière-plan quand l\'app est inactive',
-    pauseOverlayShort: 'Pause de la vidéo d\'arrière-plan',
-    pauseBanner: 'Mettre en pause la vidéo de la bannière quand l\'app est inactive',
+    pauseOverlay: "Mettre en pause la vidéo d'arrière-plan quand l'app est inactive",
+    pauseOverlayShort: "Pause de la vidéo d'arrière-plan",
+    pauseBanner: "Mettre en pause la vidéo de la bannière quand l'app est inactive",
     pauseBannerShort: 'Pause de la vidéo de bannière',
     pageToCustomize: 'Page à personnaliser',
     overlayBlur: 'Flou de superposition',
@@ -95,25 +96,25 @@ const fr: MessageSchema = {
     resetStyle: 'Réinitialiser le style',
     brightness: 'Luminosité',
     contrast: 'Contraste',
-    dialogBlur: 'Flou d\'arrière-plan du dialogue',
+    dialogBlur: "Flou d'arrière-plan du dialogue",
     dialogBlurShort: 'Flou du dialogue',
   },
   blend: {
-    'normal': 'Normal',
-    'darken': 'Obscurcir',
-    'multiply': 'Produit',
+    normal: 'Normal',
+    darken: 'Obscurcir',
+    multiply: 'Produit',
     'color-burn': 'Densité couleur +',
-    'lighten': 'Éclaircir',
-    'screen': 'Superposition',
+    lighten: 'Éclaircir',
+    screen: 'Superposition',
     'color-dodge': 'Densité couleur −',
     'plus-lighter': 'Ajout',
-    'overlay': 'Incrustation',
+    overlay: 'Incrustation',
     'soft-light': 'Lumière douce',
     'hard-light': 'Lumière crue',
-    'difference': 'Différence',
-    'exclusion': 'Exclusion',
-    'color': 'Couleur',
-    'luminosity': 'Luminosité',
+    difference: 'Différence',
+    exclusion: 'Exclusion',
+    color: 'Couleur',
+    luminosity: 'Luminosité',
   },
   media: {
     manager: 'Gestionnaire de fond',
@@ -130,13 +131,13 @@ const fr: MessageSchema = {
     errors: {
       notMedia: 'Choisissez une image ou une vidéo.',
       videoTooBig: 'La vidéo dépasse 8 Mo. Choisissez un extrait plus court.',
-      imageTooBig: 'L\'image dépasse 1,8 Mo. Choisissez un fichier plus léger.',
+      imageTooBig: "L'image dépasse 1,8 Mo. Choisissez un fichier plus léger.",
     },
   },
   // @bodyshell:if controls
   controls: {
     breadcrumb: {
-      label: 'Fil d\'Ariane',
+      label: "Fil d'Ariane",
       showHidden: 'Afficher les niveaux masqués',
     },
     pagination: {
@@ -217,7 +218,7 @@ const fr: MessageSchema = {
         delete: 'Supprimer',
         small: 'Petit',
         disabled: 'Désactivé',
-        more: 'Plus d\'actions',
+        more: "Plus d'actions",
       },
       toggles: {
         bold: 'Gras',
@@ -244,13 +245,16 @@ const fr: MessageSchema = {
       radios: {
         label: 'Synchronisation',
         options: { always: 'Toujours', wifi: 'En Wi-Fi seulement', never: 'Jamais' },
-        hints: { always: 'Même sur une connexion limitée.', never: 'La synchronisation se lance à la main.' },
+        hints: {
+          always: 'Même sur une connexion limitée.',
+          never: 'La synchronisation se lance à la main.',
+        },
       },
       lists: {
         single: 'Un seul élément, ouvert par Entrée ou un double clic',
         files: 'Fichiers',
         opened: 'Ouvert : {name}',
-        nothingOpened: 'Rien d\'ouvert pour l\'instant',
+        nothingOpened: "Rien d'ouvert pour l'instant",
         several: 'Plusieurs éléments : {n} sélectionné | Plusieurs éléments : {n} sélectionnés',
         languages: 'Langues',
         disabledEmpty: 'Désactivée, et vide',
@@ -265,7 +269,13 @@ const fr: MessageSchema = {
           budget: 'Budget.xlsx',
           photos: 'Photos',
         },
-        countries: { en: 'Royaume-Uni', fr: 'France', de: 'Allemagne', it: 'Italie', es: 'Espagne' },
+        countries: {
+          en: 'Royaume-Uni',
+          fr: 'France',
+          de: 'Allemagne',
+          it: 'Italie',
+          es: 'Espagne',
+        },
       },
       settingsCard: {
         title: 'Carte de réglages',
@@ -288,10 +298,10 @@ const fr: MessageSchema = {
         search: 'Rechercher',
         searchPlaceholder: 'Rechercher…',
         email: 'Adresse e-mail',
-        emailValue: 'nom{\'@\'}',
+        emailValue: "nom{'@'}",
         emailError: 'Adresse incomplète.',
         notes: 'Notes',
-        notesValue: 'Une zone de texte qu\'on agrandit par son coin.',
+        notesValue: "Une zone de texte qu'on agrandit par son coin.",
       },
       numbers: {
         copies: 'Exemplaires',
@@ -311,7 +321,8 @@ const fr: MessageSchema = {
       code: {
         label: 'Code de vérification',
         entered: 'Code saisi : {code}',
-        progress: '{n} chiffre sur {length}. Un code collé remplit toutes les cases. | {n} chiffres sur {length}. Un code collé remplit toutes les cases.',
+        progress:
+          '{n} chiffre sur {length}. Un code collé remplit toutes les cases. | {n} chiffres sur {length}. Un code collé remplit toutes les cases.',
       },
     },
     display: {
@@ -335,18 +346,24 @@ const fr: MessageSchema = {
         rejected: 'Refusé',
       },
       alerts: {
-        update: { title: 'Mise à jour disponible', text: 'La version 2.4 s\'installe au prochain démarrage.' },
+        update: {
+          title: 'Mise à jour disponible',
+          text: "La version 2.4 s'installe au prochain démarrage.",
+        },
         restart: 'Redémarrer',
-        backup: { title: 'Sauvegarde terminée', text: 'Les 128 fichiers sont à l\'abri.' },
+        backup: { title: 'Sauvegarde terminée', text: "Les 128 fichiers sont à l'abri." },
         disk: { title: 'Disque presque plein', text: 'Il reste 1,2 Go sur ce disque.' },
-        offline: { title: 'Connexion perdue', text: 'Les modifications partiront quand le réseau sera revenu.' },
+        offline: {
+          title: 'Connexion perdue',
+          text: 'Les modifications partiront quand le réseau sera revenu.',
+        },
       },
       avatars: {
         camille: 'Camille Durand',
         lea: 'Léa Martin',
         noe: 'Noé',
         ines: 'Inès Roy',
-        halo: 'Le premier a un halo : une copie floue et saturée de l\'image.',
+        halo: "Le premier a un halo : une copie floue et saturée de l'image.",
       },
       waiting: {
         progress: 'Progression : {value}',
@@ -361,10 +378,17 @@ const fr: MessageSchema = {
         or: 'ou',
       },
       table: {
-        caption: 'Douze fichiers : un en-tête les trie, un clic ou les flèches en sélectionnent un.',
+        caption:
+          'Douze fichiers : un en-tête les trie, un clic ou les flèches en sélectionnent un.',
         columns: { name: 'Nom', kind: 'Type', state: 'État', size: 'Taille' },
         states: { synced: 'Synchronisé', pending: 'En attente', failed: 'Échec' },
-        kinds: { drawing: 'Dessin', text: 'Texte', audio: 'Audio', sheet: 'Tableur', image: 'Image' },
+        kinds: {
+          drawing: 'Dessin',
+          text: 'Texte',
+          audio: 'Audio',
+          sheet: 'Tableur',
+          image: 'Image',
+        },
         files: {
           mockup: 'Maquette.fig',
           notes: 'Notes de réunion.md',
@@ -385,9 +409,13 @@ const fr: MessageSchema = {
         none: 'aucune',
       },
       cards: {
-        storage: { title: 'Stockage', description: '12,4 Go utilisés sur 20 Go', label: 'Stockage utilisé' },
+        storage: {
+          title: 'Stockage',
+          description: '12,4 Go utilisés sur 20 Go',
+          label: 'Stockage utilisé',
+        },
         details: 'Détails',
-        free: 'Libérer de l\'espace',
+        free: "Libérer de l'espace",
         release: {
           title: 'Notes de version',
           description: 'Version 1.14',
@@ -410,16 +438,21 @@ const fr: MessageSchema = {
     navigation: {
       sections: {
         tabs: 'Onglets',
-        breadcrumb: 'Fil d\'Ariane',
+        breadcrumb: "Fil d'Ariane",
         pagination: 'Pagination',
         accordion: 'Accordéon et bloc repliable',
         steps: 'Étapes',
       },
       tabs: {
         label: 'Sections du projet',
-        items: { activity: 'Activité', members: 'Membres', settings: 'Paramètres', billing: 'Facturation' },
+        items: {
+          activity: 'Activité',
+          members: 'Membres',
+          settings: 'Paramètres',
+          billing: 'Facturation',
+        },
         panels: {
-          activity: 'Trois changements cette semaine. Les flèches passent d\'un onglet à l\'autre.',
+          activity: "Trois changements cette semaine. Les flèches passent d'un onglet à l'autre.",
           members: 'Cinq membres, dont deux invités.',
           settings: 'Les paramètres du projet.',
         },
@@ -432,8 +465,14 @@ const fr: MessageSchema = {
         },
       },
       breadcrumb: {
-        crumbs: { home: 'Accueil', documents: 'Documents', projects: 'Projets', project: 'Atlas', mockups: 'Maquettes' },
-        collapsed: 'Fil d\'Ariane replié',
+        crumbs: {
+          home: 'Accueil',
+          documents: 'Documents',
+          projects: 'Projets',
+          project: 'Atlas',
+          mockups: 'Maquettes',
+        },
+        collapsed: "Fil d'Ariane replié",
         chosen: 'Niveau choisi : {level}',
       },
       pagination: {
@@ -442,8 +481,8 @@ const fr: MessageSchema = {
       accordion: {
         questions: {
           install: 'Comment installer le template ?',
-          theme: 'Comment changer la couleur d\'accent ?',
-          desktop: 'Faut-il Tauri pour s\'en servir ?',
+          theme: "Comment changer la couleur d'accent ?",
+          desktop: "Faut-il Tauri pour s'en servir ?",
         },
         answers: {
           install: '{install}, puis {dev}.',
@@ -454,11 +493,11 @@ const fr: MessageSchema = {
         details: 'Svelte 5, Vite et Bits UI, sans Tailwind ni préprocesseur.',
       },
       steps: {
-        label: 'Création de l\'espace de travail',
+        label: "Création de l'espace de travail",
         items: {
           account: { title: 'Compte', description: 'Nom et adresse' },
           workspace: { title: 'Espace de travail', description: 'Nom et formule' },
-          invitations: { title: 'Invitations', description: 'Ajouter l\'équipe' },
+          invitations: { title: 'Invitations', description: "Ajouter l'équipe" },
         },
         previous: 'Précédent',
         next: 'Suivant',
@@ -481,7 +520,7 @@ const fr: MessageSchema = {
         rename: 'Renommer',
         duplicate: 'Dupliquer',
         delete: 'Supprimer',
-        trigger: 'Menu d\'actions',
+        trigger: "Menu d'actions",
         zone: 'Clic droit, appui long ou touche Menu dans cette zone',
         chosen: 'Action choisie : {action}',
       },
@@ -490,9 +529,9 @@ const fr: MessageSchema = {
         width: 'Largeur',
         height: 'Hauteur',
         apply: 'Appliquer',
-        handle: '{\'@\'}camille',
+        handle: "{'@'}camille",
         name: 'Camille Durand',
-        bio: 'Conçoit l\'interface. Membre depuis 2024.',
+        bio: "Conçoit l'interface. Membre depuis 2024.",
         tooltip: 'Une infobulle au survol ou au focus',
         tooltipButton: 'Infobulle',
         notification: 'Notification',
@@ -522,7 +561,8 @@ const fr: MessageSchema = {
       },
       confirm: {
         title: 'Supprimer « Atlas » ?',
-        description: 'Le projet et ses 128 fichiers seront supprimés. Cette action est irréversible.',
+        description:
+          'Le projet et ses 128 fichiers seront supprimés. Cette action est irréversible.',
         confirm: 'Supprimer',
         deleted: 'Projet supprimé',
       },
@@ -538,7 +578,7 @@ const fr: MessageSchema = {
     glassDemo: {
       sections: {
         button: 'Bouton',
-        action: 'Bouton d\'action',
+        action: "Bouton d'action",
         group: 'Groupe de boutons',
         slide: 'Glisser pour confirmer',
         tabs: 'Onglets',
@@ -559,7 +599,8 @@ const fr: MessageSchema = {
         toast: 'Notification',
         sweep: 'Balayage',
       },
-      stage: 'Chaque composant dessine son verre sur la scène qui l\'entoure, par-dessus une image de ce que montre la scène.',
+      stage:
+        "Chaque composant dessine son verre sur la scène qui l'entoure, par-dessus une image de ce que montre la scène.",
       settings: {
         title: 'Réglages',
         lens: 'Lentille',
@@ -579,7 +620,8 @@ const fr: MessageSchema = {
         move: 'Déplacer la paire',
         home: 'Remettre les boutons en place',
         tempo: 'Vitesse des libellés',
-        tempoHint: 'Appuyez sur un bouton : son libellé change, puis revient. Rapide le joue en 250 ms au lieu d\'environ 400.',
+        tempoHint:
+          "Appuyez sur un bouton : son libellé change, puis revient. Rapide le joue en 250 ms au lieu d'environ 400.",
         tempos: { default: 'Normale', quick: 'Rapide' },
       },
       button: {
@@ -587,14 +629,16 @@ const fr: MessageSchema = {
         done: 'Appuyé',
         add: 'Ajouter',
         added: 'Ajouté',
-        caption: 'Tenez un bouton et faites-le glisser : il suit un peu puis revient. Tirez le rond vers le large et ils fondent l\'un dans l\'autre.',
+        caption:
+          "Tenez un bouton et faites-le glisser : il suit un peu puis revient. Tirez le rond vers le large et ils fondent l'un dans l'autre.",
         count: '{n} appui | {n} appuis',
       },
       action: {
         idle: 'Déployer',
         pending: 'Déploiement',
         success: 'Déployé',
-        caption: 'Sa flèche s\'en détache comme une goutte. Tenez-le et la goutte se fond dedans ; appuyez et l\'action s\'exécute, puis la goutte se détache à nouveau.',
+        caption:
+          "Sa flèche s'en détache comme une goutte. Tenez-le et la goutte se fond dedans ; appuyez et l'action s'exécute, puis la goutte se détache à nouveau.",
       },
       group: {
         label: 'Message',
@@ -603,13 +647,15 @@ const fr: MessageSchema = {
         report: 'Signaler',
         snooze: 'Reporter',
         more: 'Plus',
-        caption: 'Un seul corps de verre par groupe : pointez-le et tout le corps gonfle ; survolez une icône et elle s\'ouvre sur son mot. Les flèches passent d\'un élément à l\'autre.',
+        caption:
+          "Un seul corps de verre par groupe : pointez-le et tout le corps gonfle ; survolez une icône et elle s'ouvre sur son mot. Les flèches passent d'un élément à l'autre.",
       },
       slide: {
         label: 'Glisser pour envoyer',
         pending: 'Envoi',
         success: 'Envoyé',
-        caption: 'Faites glisser le bouton jusqu\'au bout, lancez-le au-delà de la moitié, ou donnez-lui le focus et tenez Espace. Lâché trop tôt, il revient. L\'action est simulée.',
+        caption:
+          "Faites glisser le bouton jusqu'au bout, lancez-le au-delà de la moitié, ou donnez-lui le focus et tenez Espace. Lâché trop tôt, il revient. L'action est simulée.",
       },
       tabs: {
         label: 'Période',
@@ -619,26 +665,35 @@ const fr: MessageSchema = {
         month: 'Mois',
         year: 'Année',
         figures: { day: '8,4', week: '52,1', month: '214', year: '2 480' },
-        distance: { day: 'Distance aujourd\'hui', week: 'Distance cette semaine', month: 'Distance ce mois-ci', year: 'Distance cette année' },
-        caption: 'La sélection se déplace comme une lentille : elle s\'éclaircit en chemin et se givre là où elle se pose. Faites-la glisser, ou utilisez les flèches.',
+        distance: {
+          day: "Distance aujourd'hui",
+          week: 'Distance cette semaine',
+          month: 'Distance ce mois-ci',
+          year: 'Distance cette année',
+        },
+        caption:
+          "La sélection se déplace comme une lentille : elle s'éclaircit en chemin et se givre là où elle se pose. Faites-la glisser, ou utilisez les flèches.",
       },
       switches: {
         notifications: 'Notifications',
         banners: 'Bannières et sons',
         wifi: 'Wi-Fi',
-        lowPower: 'Économie d\'énergie',
-        caption: 'Le curseur gonfle en lentille claire pendant qu\'il traverse le rail. Touchez-le, faites-le glisser ou lancez-le.',
+        lowPower: "Économie d'énergie",
+        caption:
+          "Le curseur gonfle en lentille claire pendant qu'il traverse le rail. Touchez-le, faites-le glisser ou lancez-le.",
       },
       checkboxes: {
         remember: 'Se souvenir de cet appareil',
         circle: 'Rond',
-        copy: 'M\'envoyer une copie',
-        caption: 'Chaque case est sous un dôme de verre clair qui gonfle quand on appuie ; la coche se dessine d\'elle-même.',
+        copy: "M'envoyer une copie",
+        caption:
+          "Chaque case est sous un dôme de verre clair qui gonfle quand on appuie ; la coche se dessine d'elle-même.",
       },
       sliders: {
         brightness: 'Luminosité',
         volume: 'Volume',
-        caption: 'Une petite pastille au repos qui s\'ouvre en large lentille quand on la tient. Cliquez sur le rail pour sauter, ou utilisez les flèches.',
+        caption:
+          "Une petite pastille au repos qui s'ouvre en large lentille quand on la tient. Cliquez sur le rail pour sauter, ou utilisez les flèches.",
       },
       card: {
         weather: 'Météo à Istanbul',
@@ -646,12 +701,13 @@ const fr: MessageSchema = {
         temperature: '16°',
         sky: 'Nuageux',
         range: 'Max. 19° Min. 15°',
-        today: 'Aujourd\'hui',
+        today: "Aujourd'hui",
         review: 'Revue de design',
         reviewWhen: '10 h · Studio',
         launch: 'Préparation du lancement',
         launchWhen: '14 h 30 · En ligne',
-        caption: 'Du verre givré où poser du contenu : il floute, sature et teinte ce qui est derrière, et son bord attire l\'image vers le centre. Tenez-le et il s\'éclaire là où vous appuyez.',
+        caption:
+          "Du verre givré où poser du contenu : il floute, sature et teinte ce qui est derrière, et son bord attire l'image vers le centre. Tenez-le et il s'éclaire là où vous appuyez.",
       },
       badge: {
         month: 'Décembre',
@@ -660,26 +716,29 @@ const fr: MessageSchema = {
         beta: 'Bêta',
         live: 'Direct',
         pro: 'Pro',
-        caption: 'Un petit badge de verre dont le mot défile à travers la lentille. Pointez sa carte et le mot accélère.',
+        caption:
+          'Un petit badge de verre dont le mot défile à travers la lentille. Pointez sa carte et le mot accélère.',
       },
       input: {
         label: 'E-mail',
-        placeholder: 'vous{\'@\'}exemple.fr',
-        clear: 'Effacer l\'e-mail',
-        subscribe: 'S\'abonner',
+        placeholder: "vous{'@'}exemple.fr",
+        clear: "Effacer l'e-mail",
+        subscribe: "S'abonner",
         subscribed: 'Abonné',
         missing: 'Saisissez votre adresse e-mail.',
         invalid: 'Saisissez une adresse e-mail valide.',
-        caption: 'Tapez et le bouton d\'effacement se détache en gouttelette ; effacez et elle se fond à nouveau. Abonnez-vous avec une adresse erronée et le champ tremble tandis qu\'un message monte sous lui.',
+        caption:
+          "Tapez et le bouton d'effacement se détache en gouttelette ; effacez et elle se fond à nouveau. Abonnez-vous avec une adresse erronée et le champ tremble tandis qu'un message monte sous lui.",
       },
       dialog: {
         name: 'Lancement de printemps',
         title: 'Renommer le tableau',
-        description: 'Toute l\'équipe verra le nouveau nom.',
+        description: "Toute l'équipe verra le nouveau nom.",
         field: 'Nom du tableau',
         cancel: 'Annuler',
         save: 'Enregistrer',
-        caption: 'Une vitre monte sur la scène, un peu au-delà de sa taille, puis se pose ; la scène s\'assombrit derrière elle. Échap, Annuler ou un appui à l\'extérieur la ferme.',
+        caption:
+          "Une vitre monte sur la scène, un peu au-delà de sa taille, puis se pose ; la scène s'assombrit derrière elle. Échap, Annuler ou un appui à l'extérieur la ferme.",
       },
       select: {
         label: 'Livraison',
@@ -687,8 +746,9 @@ const fr: MessageSchema = {
         standard: 'Standard',
         express: 'Express',
         sameDay: 'Le jour même',
-        pickup: 'Retrait (fermé aujourd\'hui)',
-        caption: 'La liste gonfle hors de son bouton d\'un seul corps de verre, tenue par un col qui s\'étire et se rompt ; la fermeture rejoue le même geste à l\'envers.',
+        pickup: "Retrait (fermé aujourd'hui)",
+        caption:
+          "La liste gonfle hors de son bouton d'un seul corps de verre, tenue par un col qui s'étire et se rompt ; la fermeture rejoue le même geste à l'envers.",
       },
       dropdown: {
         options: 'Options',
@@ -696,7 +756,8 @@ const fr: MessageSchema = {
         duplicate: 'Dupliquer',
         share: 'Partager',
         delete: 'Supprimer',
-        caption: 'L\'appui projette le bouton vers le bas, et le menu grandit par-dessus à partir de son propre verre, descend d\'en haut et se pose.',
+        caption:
+          "L'appui projette le bouton vers le bas, et le menu grandit par-dessus à partir de son propre verre, descend d'en haut et se pose.",
       },
       popover: {
         remind: 'Me le rappeler',
@@ -704,7 +765,8 @@ const fr: MessageSchema = {
         hour: 'Dans une heure',
         tonight: 'Ce soir à 20 h',
         tomorrow: 'Demain matin',
-        caption: 'Le bouton lâche son libellé et son verre grandit vers le haut en fenêtre, puis se replie ; l\'heure choisie devient son libellé.',
+        caption:
+          "Le bouton lâche son libellé et son verre grandit vers le haut en fenêtre, puis se replie ; l'heure choisie devient son libellé.",
       },
       menu: {
         more: 'Plus',
@@ -716,7 +778,8 @@ const fr: MessageSchema = {
         archive: 'Archives',
         newFolder: 'Nouveau dossier…',
         delete: 'Supprimer',
-        caption: 'Le verre du bouton se déverse dans le menu, le côté qui lui fait face d\'abord, et y retourne. Pointez Déplacer vers pour son sous-menu.',
+        caption:
+          "Le verre du bouton se déverse dans le menu, le côté qui lui fait face d'abord, et y retourne. Pointez Déplacer vers pour son sous-menu.",
       },
       search: {
         label: 'Rechercher',
@@ -728,7 +791,14 @@ const fr: MessageSchema = {
         files: 'Fichiers',
         people: 'Personnes',
         actions: 'Actions',
-        appItems: { calendar: 'Calendrier', maps: 'Plans', notes: 'Notes', photos: 'Photos', weather: 'Météo', clock: 'Horloge' },
+        appItems: {
+          calendar: 'Calendrier',
+          maps: 'Plans',
+          notes: 'Notes',
+          photos: 'Photos',
+          weather: 'Météo',
+          clock: 'Horloge',
+        },
         fileItems: {
           report: { label: 'Rapport trimestriel.pdf', description: 'Documents' },
           roadmap: { label: 'Feuille de route.pdf', description: 'Documents' },
@@ -741,8 +811,14 @@ const fr: MessageSchema = {
           maya: { label: 'Maya Chen', description: 'Ingénierie' },
           tomas: { label: 'Tomás Ruiz', description: 'Assistance' },
         },
-        actionItems: { note: 'Nouvelle note', screen: 'Partager l\'écran', quiet: 'Ne pas déranger', night: 'Mode nuit' },
-        caption: 'Survolez ou sélectionnez le champ vide deux secondes et ses couches bourgeonnent au bout en gouttelettes ; tapez et elles se fondent pendant que le champ descend vers ses résultats.',
+        actionItems: {
+          note: 'Nouvelle note',
+          screen: "Partager l'écran",
+          quiet: 'Ne pas déranger',
+          night: 'Mode nuit',
+        },
+        caption:
+          'Survolez ou sélectionnez le champ vide deux secondes et ses couches bourgeonnent au bout en gouttelettes ; tapez et elles se fondent pendant que le champ descend vers ses résultats.',
       },
       accordion: {
         label: 'Pour commencer',
@@ -750,22 +826,51 @@ const fr: MessageSchema = {
         next: 'Étape suivante',
         close: 'Fermer',
         steps: {
-          account: { title: 'Compte', text: 'Créez votre compte avec une adresse e-mail, ou connectez-vous avec celui que vous avez.' },
-          profile: { title: 'Profil', text: 'Ajoutez votre nom et une photo, pour que votre équipe sache qui parle.' },
-          team: { title: 'Équipe', text: 'Invitez les personnes avec qui vous travaillez ; chacune reçoit un e-mail avec un lien.' },
-          projects: { title: 'Projets', text: 'Commencez un projet à partir d\'un modèle, ou importez-en un depuis un fichier.' },
-          launch: { title: 'Lancement', text: 'Partagez le lien du projet quand il est prêt ; vous pourrez encore le modifier ensuite.' },
+          account: {
+            title: 'Compte',
+            text: 'Créez votre compte avec une adresse e-mail, ou connectez-vous avec celui que vous avez.',
+          },
+          profile: {
+            title: 'Profil',
+            text: 'Ajoutez votre nom et une photo, pour que votre équipe sache qui parle.',
+          },
+          team: {
+            title: 'Équipe',
+            text: 'Invitez les personnes avec qui vous travaillez ; chacune reçoit un e-mail avec un lien.',
+          },
+          projects: {
+            title: 'Projets',
+            text: "Commencez un projet à partir d'un modèle, ou importez-en un depuis un fichier.",
+          },
+          launch: {
+            title: 'Lancement',
+            text: 'Partagez le lien du projet quand il est prêt ; vous pourrez encore le modifier ensuite.',
+          },
         },
-        caption: 'Des pastilles de verre qui grandissent chacune en carte, largeur et hauteur ensemble, pendant que les autres font de la place ; haut et bas passent d\'une carte à l\'autre.',
+        caption:
+          "Des pastilles de verre qui grandissent chacune en carte, largeur et hauteur ensemble, pendant que les autres font de la place ; haut et bas passent d'une carte à l'autre.",
       },
       tiles: {
         items: {
-          renew: { title: 'Quand mon abonnement est-il renouvelé ?', text: 'Le même jour chaque mois, à l\'heure de votre première souscription.' },
-          change: { title: 'Puis-je changer de formule ?', text: 'Oui, à tout moment ; la différence est calculée au jour près.' },
-          invoice: { title: 'Où est ma facture ?', text: 'Dans Paramètres, rubrique Facturation, quelques minutes après chaque paiement.' },
-          cancel: { title: 'Comment résilier ?', text: 'Depuis la même page ; la formule reste active jusqu\'à la fin du mois.' },
+          renew: {
+            title: 'Quand mon abonnement est-il renouvelé ?',
+            text: "Le même jour chaque mois, à l'heure de votre première souscription.",
+          },
+          change: {
+            title: 'Puis-je changer de formule ?',
+            text: 'Oui, à tout moment ; la différence est calculée au jour près.',
+          },
+          invoice: {
+            title: 'Où est ma facture ?',
+            text: 'Dans Paramètres, rubrique Facturation, quelques minutes après chaque paiement.',
+          },
+          cancel: {
+            title: 'Comment résilier ?',
+            text: "Depuis la même page ; la formule reste active jusqu'à la fin du mois.",
+          },
         },
-        caption: 'Un ressort par tuile mène sa hauteur, l\'espace autour et ses coins : une tuile ouverte se détache, arrondie tout autour.',
+        caption:
+          "Un ressort par tuile mène sa hauteur, l'espace autour et ses coins : une tuile ouverte se détache, arrondie tout autour.",
       },
       toast: {
         notify: 'Notifier',
@@ -775,11 +880,16 @@ const fr: MessageSchema = {
         clear: 'Effacer',
         items: {
           event: { title: 'Événement créé', text: 'Vendredi 12 juin à 10 h', action: 'Annuler' },
-          message: { title: 'Message envoyé', text: 'À toute l\'équipe design', action: 'Annuler' },
-          joined: { title: 'Hollis a rejoint le tableau', text: 'Hollis peut modifier le plan de lancement', action: 'Ouvrir' },
+          message: { title: 'Message envoyé', text: "À toute l'équipe design", action: 'Annuler' },
+          joined: {
+            title: 'Hollis a rejoint le tableau',
+            text: 'Hollis peut modifier le plan de lancement',
+            action: 'Ouvrir',
+          },
           invoice: { title: 'Facture envoyée', text: 'Inès Moreau · 240,00 €', action: 'Voir' },
         },
-        caption: 'La scène se penche vers l\'endroit où la notification va se tenir, la notification en émerge, et une onde s\'en va. Balayez-en une, ou appuyez sur la pile pour l\'ouvrir.',
+        caption:
+          "La scène se penche vers l'endroit où la notification va se tenir, la notification en émerge, et une onde s'en va. Balayez-en une, ou appuyez sur la pile pour l'ouvrir.",
       },
       sweep: {
         price: '48,00 €',
@@ -788,7 +898,8 @@ const fr: MessageSchema = {
         paying: 'Paiement',
         paid: 'Payé',
         back: 'Revenir à la commande',
-        caption: 'Pendant le paiement, la scène se penche vers le bouton ; une fois fini, un anneau de couleur s\'ouvre sous lui, la nouvelle page derrière. Le paiement est simulé. L\'onde suit Distortion Waves de Jakub Antalik (MIT).',
+        caption:
+          "Pendant le paiement, la scène se penche vers le bouton ; une fois fini, un anneau de couleur s'ouvre sous lui, la nouvelle page derrière. Le paiement est simulé. L'onde suit Distortion Waves de Jakub Antalik (MIT).",
       },
     },
     // @bodyshell:end

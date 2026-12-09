@@ -4,7 +4,15 @@
 // DROPLET_GAP and the droplet springs of engine.ts).
 import { cn } from "cn";
 import XIcon from "lucide-solid/icons/x";
-import { createEffect, createUniqueId, type JSX, onCleanup, onMount, Show, splitProps } from "solid-js";
+import {
+  createEffect,
+  createUniqueId,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+  splitProps,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
@@ -136,7 +144,8 @@ class InputPart implements Part {
     pill.textContent = text;
     pills.append(pill);
     if (typeof pill.animate === "function") {
-      if (reduced()) pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+      if (reduced())
+        pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
       else
         pill.animate(
           [
@@ -166,7 +175,9 @@ class InputPart implements Part {
     }
     const still = reduced();
     const animation = pill.animate(
-      still ? [{ opacity: 1 }, { opacity: 0 }] : [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
+      still
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
       still
         ? { duration: 150, easing: "ease-out", fill: "forwards" }
         : { duration: 300, easing: "cubic-bezier(0,0,.58,1)", fill: "forwards" },
@@ -217,7 +228,16 @@ class InputPart implements Part {
     this.body = { cx: cx - pull / 2, cy, hx: w / 2 - pull / 2, hy };
     const bridge = 0.34 * h * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t));
     const dip = Math.hypot(hy, pull / 2) - hy;
-    this.drop = t > 0.001 ? { cx: cx + w / 2 - h / 2, cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) } : null;
+    this.drop =
+      t > 0.001
+        ? {
+            cx: cx + w / 2 - h / 2,
+            cy,
+            hx: hy,
+            hy,
+            k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing),
+          }
+        : null;
   }
 
   shapes(list: Prim[]): void {
@@ -235,7 +255,10 @@ class InputPart implements Part {
       shadow: 0.45,
     };
     list.push(this.stage.prim(body, { ...look, light: lightVec(this.light, body) }));
-    if (this.drop) list.push(this.stage.prim(this.drop, { ...look, k: Math.max(this.drop.k, 1e-3), r: this.drop.hy }));
+    if (this.drop)
+      list.push(
+        this.stage.prim(this.drop, { ...look, k: Math.max(this.drop.k, 1e-3), r: this.drop.hy }),
+      );
   }
 }
 
@@ -251,7 +274,15 @@ type GlassInputProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "children
 };
 
 function GlassInput(props: GlassInputProps) {
-  const [local, others] = splitProps(props, ["label", "icon", "clearLabel", "invalidMessage", "class", "id", "aria-describedby"]);
+  const [local, others] = splitProps(props, [
+    "label",
+    "icon",
+    "clearLabel",
+    "invalidMessage",
+    "class",
+    "id",
+    "aria-describedby",
+  ]);
   const stage = useGlassStage();
   let root!: HTMLDivElement;
   let field!: HTMLDivElement;
@@ -289,9 +320,17 @@ function GlassInput(props: GlassInputProps) {
   });
 
   return (
-    <div ref={root} data-slot="glass-input" data-glass-skip="" class={cn("relative z-2 min-w-0", local.class)}>
+    <div
+      ref={root}
+      data-slot="glass-input"
+      data-glass-skip=""
+      class={cn("relative z-2 min-w-0", local.class)}
+    >
       <Show when={local.label !== undefined}>
-        <label for={inputId()} class="absolute bottom-[calc(100%+8px)] left-4 text-sm leading-none font-medium text-foreground">
+        <label
+          for={inputId()}
+          class="absolute bottom-[calc(100%+8px)] left-4 text-sm leading-none font-medium text-foreground"
+        >
           {local.label}
         </label>
       </Show>
@@ -322,7 +361,11 @@ function GlassInput(props: GlassInputProps) {
           <XIcon aria-hidden="true" strokeWidth={2.25} />
         </button>
       </div>
-      <div ref={pills} aria-hidden="true" class="absolute inset-x-0 top-[calc(100%+12px)] z-1 grid h-0 justify-items-center" />
+      <div
+        ref={pills}
+        aria-hidden="true"
+        class="absolute inset-x-0 top-[calc(100%+12px)] z-1 grid h-0 justify-items-center"
+      />
       <span ref={message} id={messageId()} class="sr-only" />
     </div>
   );

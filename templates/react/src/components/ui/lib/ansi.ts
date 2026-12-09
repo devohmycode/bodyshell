@@ -12,11 +12,26 @@ export interface AnsiRun {
 }
 
 const COLORS: Readonly<Record<number, AnsiColor | undefined>> = {
-  30: "gray", 31: "red", 32: "green", 33: "yellow", 34: "blue", 35: "magenta", 36: "cyan", 37: undefined,
-  90: "gray", 91: "red", 92: "green", 93: "yellow", 94: "blue", 95: "magenta", 96: "cyan", 97: undefined,
+  30: "gray",
+  31: "red",
+  32: "green",
+  33: "yellow",
+  34: "blue",
+  35: "magenta",
+  36: "cyan",
+  37: undefined,
+  90: "gray",
+  91: "red",
+  92: "green",
+  93: "yellow",
+  94: "blue",
+  95: "magenta",
+  96: "cyan",
+  97: undefined,
 };
 
 // A colour code ("m") is captured; any other control sequence is matched to be skipped.
+// oxlint-disable-next-line no-control-regex -- terminal sequences start with control characters.
 const SEQUENCE = /\x1b\[([0-9;]*)m|\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07/g;
 
 export function parseAnsi(output: string): ReadonlyArray<AnsiRun> {

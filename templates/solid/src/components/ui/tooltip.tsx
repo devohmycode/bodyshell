@@ -9,13 +9,7 @@ import { type JSX, splitProps, type ValidComponent } from "solid-js";
 /** Where it opens is `placement` ("top" by default, "right", "bottom-start"…). */
 function Tooltip(props: TooltipPrimitive.TooltipRootProps) {
   return (
-    <TooltipPrimitive.Root
-      gutter={6}
-      openDelay={300}
-      closeDelay={0}
-      placement="top"
-      {...props}
-    />
+    <TooltipPrimitive.Root gutter={6} openDelay={300} closeDelay={0} placement="top" {...props} />
   );
 }
 
@@ -43,7 +37,9 @@ type ContentProps<T extends ValidComponent = "div"> = TooltipPrimitive.TooltipCo
   readonly children?: JSX.Element;
 };
 
-function TooltipContent<T extends ValidComponent = "div">(props: PolymorphicProps<T, ContentProps<T>>) {
+function TooltipContent<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ContentProps<T>>,
+) {
   const [local, others] = splitProps(props as ContentProps, ["class"]);
   return (
     <TooltipPrimitive.Portal>

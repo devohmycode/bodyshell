@@ -43,22 +43,24 @@ const ICONS = {
 } as const
 
 function countOf(tests: TestCase[], status: TestStatus) {
-  return tests.filter(test => test.status === status).length
+  return tests.filter((test) => test.status === status).length
 }
 
 // A suite is as bad as its worst test.
 function suiteStatus(suite: TestSuite): TestStatus {
-  return ORDER.find(status => countOf(suite.tests, status) > 0) ?? 'skipped'
+  return ORDER.find((status) => countOf(suite.tests, status) > 0) ?? 'skipped'
 }
 
 const counts = computed(() => {
-  const tests = props.suites.flatMap(suite => suite.tests)
-  return ORDER
-    .map(status => ({ status, count: countOf(tests, status), text: t(`agents.tests.counts.${status}`, { count: countOf(tests, status) }) }))
-    .filter(entry => entry.count > 0)
+  const tests = props.suites.flatMap((suite) => suite.tests)
+  return ORDER.map((status) => ({
+    status,
+    count: countOf(tests, status),
+    text: t(`agents.tests.counts.${status}`, { count: countOf(tests, status) }),
+  })).filter((entry) => entry.count > 0)
 })
 
-const summary = computed(() => t('agents.tests.summary', { list: counts.value.map(entry => entry.text).join(', ') }))
+const summary = computed(() => t('agents.tests.summary', { list: counts.value.map((entry) => entry.text).join(', ') }))
 </script>
 
 <template>
@@ -93,7 +95,9 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
           <span class="visually-hidden">{{ t(`agents.tests.states.${suiteStatus(suite)}`) }}</span>
         </span>
         <span class="tests__file">{{ suite.name }}</span>
-        <span class="tests__score">{{ t('agents.tests.score', { passed: countOf(suite.tests, 'passed'), total: suite.tests.length }) }}</span>
+        <span class="tests__score">{{
+          t('agents.tests.score', { passed: countOf(suite.tests, 'passed'), total: suite.tests.length })
+        }}</span>
         <ChevronDown class="fold-chevron tests__chevron" :size="14" aria-hidden="true" />
       </CollapsibleTrigger>
       <CollapsibleContent class="fold">
@@ -142,20 +146,20 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
   font-weight: 500;
 }
 
-.tests__count[data-status="passed"],
-.tests__sign[data-status="passed"] {
+.tests__count[data-status='passed'],
+.tests__sign[data-status='passed'] {
   color: color-mix(in srgb, hsl(var(--success)) 65%, hsl(var(--fg)));
 }
 
-.tests__count[data-status="failed"],
-.tests__sign[data-status="failed"] {
+.tests__count[data-status='failed'],
+.tests__sign[data-status='failed'] {
   color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--fg)));
 }
 
-.tests__count[data-status="skipped"],
-.tests__count[data-status="running"],
-.tests__sign[data-status="skipped"],
-.tests__sign[data-status="running"] {
+.tests__count[data-status='skipped'],
+.tests__count[data-status='running'],
+.tests__sign[data-status='skipped'],
+.tests__sign[data-status='running'] {
   color: hsl(var(--muted));
 }
 
@@ -180,19 +184,19 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
   border-radius: 999px;
 }
 
-.tests__share[data-status="passed"] {
+.tests__share[data-status='passed'] {
   background: hsl(var(--success));
 }
 
-.tests__share[data-status="failed"] {
+.tests__share[data-status='failed'] {
   background: hsl(var(--danger));
 }
 
-.tests__share[data-status="skipped"] {
+.tests__share[data-status='skipped'] {
   background: hsl(var(--muted) / 40%);
 }
 
-.tests__share[data-status="running"] {
+.tests__share[data-status='running'] {
   background: hsl(var(--accent) / 60%);
 }
 
@@ -227,7 +231,7 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
   align-items: center;
 }
 
-.tests__sign[data-status="running"] svg {
+.tests__sign[data-status='running'] svg {
   animation: agent-spin 1s linear infinite;
 }
 
@@ -274,7 +278,7 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
   overflow-wrap: anywhere;
 }
 
-.tests__case[data-status="skipped"] .tests__name {
+.tests__case[data-status='skipped'] .tests__name {
   color: hsl(var(--muted));
 }
 
@@ -293,7 +297,7 @@ const summary = computed(() => t('agents.tests.summary', { list: counts.value.ma
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tests__sign[data-status="running"] svg {
+  .tests__sign[data-status='running'] svg {
     animation: none;
   }
 }

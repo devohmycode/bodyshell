@@ -16,7 +16,7 @@ A short label that shows on hover or keyboard focus. The element it describes is
 </AppTooltip>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L188), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L214), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTooltip
 

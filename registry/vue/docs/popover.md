@@ -21,7 +21,7 @@ A small panel that opens beside the element pressed, on any side and aligned to 
 </AppPopover>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L217), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L245), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPopover
 

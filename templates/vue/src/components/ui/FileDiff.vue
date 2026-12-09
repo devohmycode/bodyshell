@@ -14,22 +14,25 @@ export interface DiffLine {
   content: string
 }
 
-const props = withDefaults(defineProps<{
-  /** The file's path. */
-  file: string
-  lines: DiffLine[]
-  status?: 'complete' | 'streaming'
-  /** Any CSS length from which the lines scroll. */
-  maxHeight?: string
-}>(), {
-  status: 'complete',
-  maxHeight: '260px',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The file's path. */
+    file: string
+    lines: DiffLine[]
+    status?: 'complete' | 'streaming'
+    /** Any CSS length from which the lines scroll. */
+    maxHeight?: string
+  }>(),
+  {
+    status: 'complete',
+    maxHeight: '260px',
+  },
+)
 
 const { t } = useI18n()
 
-const added = computed(() => props.lines.filter(line => line.type === 'added').length)
-const removed = computed(() => props.lines.filter(line => line.type === 'removed').length)
+const added = computed(() => props.lines.filter((line) => line.type === 'added').length)
+const removed = computed(() => props.lines.filter((line) => line.type === 'removed').length)
 </script>
 
 <template>
@@ -50,8 +53,14 @@ const removed = computed(() => props.lines.filter(line => line.type === 'removed
       <div v-for="(line, index) in lines" :key="index" class="diff__line" :data-type="line.type">
         <span class="diff__number" aria-hidden="true">{{ line.oldLine }}</span>
         <span class="diff__number" aria-hidden="true">{{ line.newLine }}</span>
-        <span class="diff__mark" aria-hidden="true">{{ line.type === 'added' ? '+' : line.type === 'removed' ? '−' : '' }}</span>
-        <span class="diff__text"><span v-if="line.type !== 'context'" class="visually-hidden">{{ line.type === 'added' ? t('agents.lines.addedLine') : t('agents.lines.removedLine') }} </span>{{ line.content }}</span>
+        <span class="diff__mark" aria-hidden="true">{{
+          line.type === 'added' ? '+' : line.type === 'removed' ? '−' : ''
+        }}</span>
+        <span class="diff__text"
+          ><span v-if="line.type !== 'context'" class="visually-hidden"
+            >{{ line.type === 'added' ? t('agents.lines.addedLine') : t('agents.lines.removedLine') }} </span
+          >{{ line.content }}</span
+        >
       </div>
     </div>
   </figure>
@@ -106,11 +115,11 @@ const removed = computed(() => props.lines.filter(line => line.type === 'removed
   grid-template-columns: 3em 3em 1.4em minmax(0, 1fr);
 }
 
-.diff__line[data-type="added"] {
+.diff__line[data-type='added'] {
   background: hsl(var(--success) / 14%);
 }
 
-.diff__line[data-type="removed"] {
+.diff__line[data-type='removed'] {
   background: hsl(var(--danger) / 14%);
 }
 
@@ -127,11 +136,11 @@ const removed = computed(() => props.lines.filter(line => line.type === 'removed
   user-select: none;
 }
 
-.diff__line[data-type="added"] .diff__mark {
+.diff__line[data-type='added'] .diff__mark {
   color: hsl(var(--success));
 }
 
-.diff__line[data-type="removed"] .diff__mark {
+.diff__line[data-type='removed'] .diff__mark {
   color: hsl(var(--danger));
 }
 

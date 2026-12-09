@@ -45,7 +45,7 @@
     transition: width 0.2s ease-out;
   }
 
-  .progress[data-state="indeterminate"] .progress__bar {
+  .progress[data-state='indeterminate'] .progress__bar {
     width: 40%;
     animation: progress-slide 1.4s ease-in-out infinite;
   }
@@ -65,7 +65,7 @@
       transition: none;
     }
 
-    .progress[data-state="indeterminate"] .progress__bar {
+    .progress[data-state='indeterminate'] .progress__bar {
       width: 100%;
       animation: none;
       opacity: 0.5;

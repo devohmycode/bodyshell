@@ -22,7 +22,7 @@ A rich text editor on Tiptap (MIT), which takes and gives Markdown. Its toolbar 
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryEditor.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryEditor.vue#L28), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryEditor.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryEditor.vue#L30), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RichTextEditor
 

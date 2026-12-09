@@ -24,7 +24,7 @@ Where a prompt is written: a field that grows with its text, a menu to add somet
 </PromptInput>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L245), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L260), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PromptInput
 

@@ -68,7 +68,11 @@ const RENAME_KEY = "F2";
  * previous or next option and move the focus to it, Home and End the first
  * and the last.
  */
-function arrows<T extends string>(options: ReadonlyArray<T>, current: T, choose: (next: T) => void) {
+function arrows<T extends string>(
+  options: ReadonlyArray<T>,
+  current: T,
+  choose: (next: T) => void,
+) {
   return (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
     const at = options.indexOf(current);
     const next =

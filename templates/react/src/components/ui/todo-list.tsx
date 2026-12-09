@@ -24,9 +24,7 @@ function TodoSign({ status }: { readonly status: TodoStatus }) {
     return <ProgressRing value={null} size={14} className="text-primary" />;
   }
   if (status === "completed") {
-    return (
-      <CircleCheckIcon aria-hidden className="size-3.5 text-success duration-200 animate-in zoom-in-50" />
-    );
+    return <CircleCheckIcon aria-hidden className="size-3.5 text-success duration-200 animate-in zoom-in-50" />;
   }
   if (status === "cancelled") {
     return <CircleSlashIcon aria-hidden className="size-3.5 text-muted-foreground" />;
@@ -95,9 +93,7 @@ function TodoList({
           className={finished ? "text-success" : "text-primary"}
         />
         <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-          {labels.progress(completed, total)}
-        </span>
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{labels.progress(completed, total)}</span>
         <ChevronDownIcon
           aria-hidden
           className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-panel-open/trigger:rotate-180"
@@ -106,11 +102,7 @@ function TodoList({
       <CollapsibleContent>
         <ul style={{ maxHeight }} className="grid gap-0.5 overflow-y-auto border-t p-1.5">
           {items.map((item) => (
-            <li
-              key={item.id}
-              data-status={item.status}
-              className="flex items-start gap-2 rounded-md px-1.5 py-1"
-            >
+            <li key={item.id} data-status={item.status} className="flex items-start gap-2 rounded-md px-1.5 py-1">
               <span className="mt-[0.2rem] shrink-0">
                 <TodoSign status={item.status} />
               </span>

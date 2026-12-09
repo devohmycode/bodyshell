@@ -106,10 +106,10 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | --- | --- | --- | --- |
 | `angular` | Node.js 22.22.3, 24.15 or 26, or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run check:messages; npm run test:components (with gallery) |
 | `flutter` | Flutter 3.41.6 or newer, which brings Dart 3.11.4; On Windows, Visual Studio 2022 or its Build Tools with the "Desktop development with C++" workload; On Linux, clang, CMake, Ninja, pkg-config and the GTK 3 development files (not tried); On macOS, Xcode (not tried) | `flutter pub get` | flutter gen-l10n; flutter analyze; flutter test |
-| `react` | Node.js 22.12 or newer | `npm install` | npm run build; npx tsc -p electron (with desktop); npm run test:components (with gallery) |
-| `solid` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run check:messages; npm run test:components (with gallery) |
-| `svelte` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run check:messages |
-| `vue` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run check:messages; npm run test:components (with gallery) |
+| `react` | Node.js 22.12 or newer | `npm install` | npm run build; npm run lint; npx tsc -p electron (with desktop); npm run test:components (with gallery) |
+| `solid` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run lint; npm run check:messages; npm run test:components (with gallery) |
+| `svelte` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run lint; npm run check:messages |
+| `vue` | Node.js 22.12 or newer; Rust and the Tauri 2 prerequisites for the desktop shell (with desktop) | `npm install` | npm run build; npm run lint; npm run check:messages; npm run test:components (with gallery) |
 | `avalonia` | The .NET 10 SDK; Node.js 22 or newer, for the translation check that "npx create-bodyshell verify" runs | `dotnet restore` | dotnet build; dotnet test --no-build; node scripts/check-messages.mjs |
 | `dioxus` | Rust stable (1.88 or newer); On Windows, the Visual Studio C++ build tools and the WebView2 runtime (part of Windows 11); On Linux, the WebKitGTK 4.1, GTK 3 and xdo development packages (libwebkit2gtk-4.1-dev, libgtk-3-dev, libxdo-dev) | `cargo fetch` | cargo test |
 | `egui` | Rust stable (1.95 or newer); On Windows, the Visual Studio C++ build tools; On Linux, the packages eframe asks for (libxcb-render0-dev, libxcb-shape0-dev, libxcb-xfixes0-dev, libxkbcommon-dev, libssl-dev) and a Vulkan or OpenGL driver (not tried) | `cargo fetch` | cargo test |

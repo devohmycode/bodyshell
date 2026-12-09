@@ -38,7 +38,10 @@ function ResponseStream({
       data-status={status}
       aria-busy={status === "streaming"}
       aria-live="polite"
-      className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-6 wrap-anywhere whitespace-pre-wrap", className)}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-6 wrap-anywhere whitespace-pre-wrap",
+        className,
+      )}
       {...props}
     >
       {paragraphs.map(({ paragraph, start, last }) => {

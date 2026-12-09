@@ -35,7 +35,7 @@ const catalogs: Record<Language, MessageSchema> = { en, fr }
 const STORAGE_KEY = 'bodyshell-ui.language'
 
 function isLanguage(value: unknown): value is Language {
-  return LANGUAGES.some(language => language.value === value)
+  return LANGUAGES.some((language) => language.value === value)
 }
 
 /** The first language of the device that the app speaks, else English. */
@@ -51,8 +51,7 @@ function savedPreference(): LanguagePreference {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'system' || isLanguage(saved)) return saved
-  }
-  catch {
+  } catch {
     // Storage can be off (private window, blocked site data): follow the device.
   }
   return 'system'
@@ -73,8 +72,7 @@ export function setLanguagePreference(preference: LanguagePreference) {
   languageState.preference = preference
   try {
     localStorage.setItem(STORAGE_KEY, preference)
-  }
-  catch {
+  } catch {
     // The choice still holds until the app closes.
   }
   apply()
@@ -114,11 +112,14 @@ function pickForm(text: string, values: MessageValues | undefined, language: Lan
 }
 
 function fill(text: string, values: MessageValues | undefined): string {
-  return text.replace(/\{(?:'([^']*)'|(\w+))\}/g, (whole, literal: string | undefined, name: string | undefined) => {
-    if (literal !== undefined) return literal
-    const value = name === undefined ? undefined : values?.[name]
-    return value === undefined ? whole : String(value)
-  })
+  return text.replace(
+    /\{(?:'([^']*)'|(\w+))\}/g,
+    (whole, literal: string | undefined, name: string | undefined) => {
+      if (literal !== undefined) return literal
+      const value = name === undefined ? undefined : values?.[name]
+      return value === undefined ? whole : String(value)
+    },
+  )
 }
 
 /** A message in the current language, with its values put in. */
@@ -140,7 +141,10 @@ export function tSplit(key: MessageKey, name: string, values?: MessageValues): [
 
 /** A share as a percentage in the current language: 0.62 gives "62%" or "62 %". */
 export function formatPercent(share: number): string {
-  return new Intl.NumberFormat(currentLanguage(), { style: 'percent', maximumFractionDigits: 0 }).format(share)
+  return new Intl.NumberFormat(currentLanguage(), {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(share)
 }
 
 /** A number in the current language: 0.5 gives "0.5" or "0,5". */

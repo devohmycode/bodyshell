@@ -14,19 +14,22 @@ export interface RadioOption {
   readonly disabled?: boolean | undefined;
 }
 
-type RadioGroupProps<T extends ValidComponent = "div"> = RadioGroupPrimitive.RadioGroupRootProps<T> & {
-  /** Names the group, over its buttons. */
-  readonly label: string;
-  readonly options: ReadonlyArray<RadioOption>;
-  /** A hint under the buttons. */
-  readonly description?: string | undefined;
-  /** What is wrong with the answer, in the reader's language. */
-  readonly error?: string | undefined;
-  readonly class?: string | undefined;
-};
+type RadioGroupProps<T extends ValidComponent = "div"> =
+  RadioGroupPrimitive.RadioGroupRootProps<T> & {
+    /** Names the group, over its buttons. */
+    readonly label: string;
+    readonly options: ReadonlyArray<RadioOption>;
+    /** A hint under the buttons. */
+    readonly description?: string | undefined;
+    /** What is wrong with the answer, in the reader's language. */
+    readonly error?: string | undefined;
+    readonly class?: string | undefined;
+  };
 
 /** Radio buttons: `value` is the chosen option's, `onChange` gives the new one. */
-function RadioGroup<T extends ValidComponent = "div">(props: PolymorphicProps<T, RadioGroupProps<T>>) {
+function RadioGroup<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, RadioGroupProps<T>>,
+) {
   const [local, others] = splitProps(props as RadioGroupProps, [
     "label",
     "options",

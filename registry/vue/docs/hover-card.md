@@ -23,7 +23,7 @@ A card of richer content that opens beside an element, most often a link, when t
 </HoverCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L229), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L257), where it builds and runs; the names it uses without defining them come from that page.
 
 ## HoverCard
 

@@ -32,7 +32,7 @@ function later(run: () => void, delay: number) {
   }, delay)
   timers.add(id)
 }
-onBeforeUnmount(() => timers.forEach(id => window.clearTimeout(id)))
+onBeforeUnmount(() => timers.forEach((id) => window.clearTimeout(id)))
 
 /* Around the input */
 
@@ -49,7 +49,7 @@ const MODELS = [
   { id: 'grok', label: 'Grok', provider: 'grok', description: 'grok', tag: '256 k' },
 ] as const
 const models = computed<ModelOption[]>(() => [
-  ...MODELS.map(model => ({ ...model, description: t(`gallery.agents.models.${model.description}`) })),
+  ...MODELS.map((model) => ({ ...model, description: t(`gallery.agents.models.${model.description}`) })),
   {
     id: 'local',
     label: t('gallery.agents.models.local'),
@@ -72,14 +72,14 @@ const gigabytes = (value: number) => t('gallery.agents.sizes.gigabytes', { value
 
 // A picture drawn here, so that the gallery loads nothing from the network.
 const picture = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
-  + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-  + '<stop offset="0" stop-color="#5b6ee1"/><stop offset="1" stop-color="#d9508a"/>'
-  + '</linearGradient></defs>'
-  + '<rect width="96" height="96" fill="url(#g)"/>'
-  + '<circle cx="68" cy="30" r="11" fill="#fff" fill-opacity=".85"/>'
-  + '<path d="M0 96 34 52l20 22 14-12 28 34z" fill="#fff" fill-opacity=".55"/>'
-  + '</svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#5b6ee1"/><stop offset="1" stop-color="#d9508a"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="96" height="96" fill="url(#g)"/>' +
+    '<circle cx="68" cy="30" r="11" fill="#fff" fill-opacity=".85"/>' +
+    '<path d="M0 96 34 52l20 22 14-12 28 34z" fill="#fff" fill-opacity=".55"/>' +
+    '</svg>',
 )}`
 
 const FILES = computed<AttachmentItem[]>(() => [
@@ -92,29 +92,43 @@ const FILES = computed<AttachmentItem[]>(() => [
 const rows = computed<AttachmentItem[]>(() => [
   { id: 'spec', name: 'specification.pdf', type: 'application/pdf', size: megabytes(1.2) },
   { id: 'up', name: 'maquette.fig', size: megabytes(4.2), progress: 0.42 },
-  { id: 'big', name: 'archive.zip', size: gigabytes(2.1), error: t('gallery.agents.attachments.tooLarge', { size: megabytes(25) }) },
+  {
+    id: 'big',
+    name: 'archive.zip',
+    size: gigabytes(2.1),
+    error: t('gallery.agents.attachments.tooLarge', { size: megabytes(25) }),
+  },
 ])
 
-const QUEUE = [
-  { id: 'q1' },
-  { id: 'q2', attachments: 2 },
-  { id: 'q3' },
-] as const
+const QUEUE = [{ id: 'q1' }, { id: 'q2', attachments: 2 }, { id: 'q3' }] as const
 
 const model = ref('claude-sonnet')
 const effort = ref('medium')
 // The files and the queue are kept as ids, so that their texts follow the language.
-const fileIds = ref(FILES.value.map(file => file.id))
-const files = computed(() => FILES.value.filter(file => fileIds.value.includes(file.id)))
+const fileIds = ref(FILES.value.map((file) => file.id))
+const files = computed(() => FILES.value.filter((file) => fileIds.value.includes(file.id)))
 const progress = ref<number>()
-const queued = ref<string[]>(QUEUE.map(item => item.id))
-const queue = computed<QueuedMessage[]>(() => QUEUE
-  .filter(item => queued.value.includes(item.id))
-  .map(item => ({ ...item, text: t(`gallery.agents.queue.${item.id}`) })))
+const queued = ref<string[]>(QUEUE.map((item) => item.id))
+const queue = computed<QueuedMessage[]>(() =>
+  QUEUE.filter((item) => queued.value.includes(item.id)).map((item) => ({
+    ...item,
+    text: t(`gallery.agents.queue.${item.id}`),
+  })),
+)
 
-const tiles = computed<AttachmentItem[]>(() => progress.value === undefined
-  ? files.value
-  : [...files.value, { id: 'new', name: 'maquette.fig', size: megabytes(4.2), progress: progress.value < 1 ? progress.value : undefined }])
+const tiles = computed<AttachmentItem[]>(() =>
+  progress.value === undefined
+    ? files.value
+    : [
+        ...files.value,
+        {
+          id: 'new',
+          name: 'maquette.fig',
+          size: megabytes(4.2),
+          progress: progress.value < 1 ? progress.value : undefined,
+        },
+      ],
+)
 
 // A file being sent: its share grows until it is in.
 function attach() {
@@ -132,12 +146,14 @@ function attach() {
 }
 
 function drop(id: string) {
-  queued.value = queued.value.filter(item => item !== id)
+  queued.value = queued.value.filter((item) => item !== id)
 }
 
 /* Reasoning, versions and checkpoints */
 
-const thoughts = computed(() => [t('gallery.agents.reasoning.thoughts.first'), t('gallery.agents.reasoning.thoughts.second')].join('\n\n'))
+const thoughts = computed(() =>
+  [t('gallery.agents.reasoning.thoughts.first'), t('gallery.agents.reasoning.thoughts.second')].join('\n\n'),
+)
 
 const VERSIONS = ['entry', 'derive', 'settings'] as const
 
@@ -221,7 +237,7 @@ const suites = computed<TestSuite[]>(() => [
         name: 'keeps the chosen theme after a reload',
         status: 'failed',
         duration: milliseconds(31),
-        error: 'AssertionError: expected \'light\' to be \'dark\'\n  at src/stores/app.test.ts:48:27',
+        error: "AssertionError: expected 'light' to be 'dark'\n  at src/stores/app.test.ts:48:27",
       },
       { name: 'ignores an unknown theme', status: 'passed', duration: milliseconds(3) },
       { name: 'migrates the old format', status: 'skipped' },
@@ -245,7 +261,11 @@ const suites = computed<TestSuite[]>(() => [
 
 const lines = ref(OUTPUT.length)
 const running = computed(() => lines.value < OUTPUT.length)
-const output = computed(() => OUTPUT.slice(0, lines.value).map(line => `${line}\n`).join(''))
+const output = computed(() =>
+  OUTPUT.slice(0, lines.value)
+    .map((line) => `${line}\n`)
+    .join(''),
+)
 const selected = ref('src/theme/palette.ts')
 const opened = ref('')
 
@@ -284,7 +304,7 @@ const database = ref<string>()
 const scope = ref<string>()
 
 function labelsOf(options: QuestionOption[], values: string[]) {
-  return options.filter(option => values.includes(option.value)).map(option => option.label)
+  return options.filter((option) => values.includes(option.value)).map((option) => option.label)
 }
 
 function answerDatabase(values: string[], other: string | undefined) {
@@ -302,13 +322,15 @@ function answerDatabase(values: string[], other: string | undefined) {
         <!-- @bodyshell-example-end -->
       </div>
       <p class="gallery-note">{{ t('gallery.agents.around.tiles') }}</p>
-      <AttachmentList :items="tiles" removable @remove="fileIds = fileIds.filter(id => id !== $event)" />
+      <AttachmentList :items="tiles" removable @remove="fileIds = fileIds.filter((id) => id !== $event)" />
       <div class="gallery-row">
         <AppButton size="sm" :disabled="progress !== undefined" @click="attach">
           <Paperclip :size="13" aria-hidden="true" />
           {{ t('gallery.agents.actions.file') }}
         </AppButton>
-        <AppButton variant="ghost" size="sm" @click="fileIds = FILES.map(file => file.id)">{{ t('gallery.agents.around.resetFiles') }}</AppButton>
+        <AppButton variant="ghost" size="sm" @click="fileIds = FILES.map((file) => file.id)">{{
+          t('gallery.agents.around.resetFiles')
+        }}</AppButton>
       </div>
       <!-- @bodyshell-example attachment-list -->
       <p class="gallery-note">{{ t('gallery.agents.around.inline') }}</p>
@@ -318,18 +340,10 @@ function answerDatabase(values: string[], other: string | undefined) {
       <!-- @bodyshell-example-end -->
       <p class="gallery-note">{{ t('gallery.agents.around.waiting') }}</p>
       <!-- @bodyshell-example message-queue -->
-      <MessageQueue
-        class="demo-narrow"
-        :items="queue"
-        sendable
-        editable
-        @send-now="drop"
-        @edit="drop"
-        @remove="drop"
-      />
+      <MessageQueue class="demo-narrow" :items="queue" sendable editable @send-now="drop" @edit="drop" @remove="drop" />
       <!-- @bodyshell-example-end -->
       <div v-if="queue.length < QUEUE.length" class="gallery-row">
-        <AppButton variant="ghost" size="sm" @click="queued = QUEUE.map(item => item.id)">
+        <AppButton variant="ghost" size="sm" @click="queued = QUEUE.map((item) => item.id)">
           {{ t('gallery.agents.around.resetQueue') }}
         </AppButton>
       </div>
@@ -360,11 +374,19 @@ function answerDatabase(values: string[], other: string | undefined) {
       <!-- @bodyshell-example-end -->
       <p class="gallery-note">{{ t('gallery.agents.reasoning.checkpointNote') }}</p>
       <!-- @bodyshell-example checkpoint-mark -->
-      <CheckpointMark :detail="t('gallery.agents.reasoning.checkpoint')" restorable :restoring="restoring" @restore="restore" />
+      <CheckpointMark
+        :detail="t('gallery.agents.reasoning.checkpoint')"
+        restorable
+        :restoring="restoring"
+        @restore="restore"
+      />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection :title="t('gallery.agents.sections.running')" files="TerminalBlock · FileTree · StackTrace · TestResults">
+    <GallerySection
+      :title="t('gallery.agents.sections.running')"
+      files="TerminalBlock · FileTree · StackTrace · TestResults"
+    >
       <p class="gallery-note">{{ t('gallery.agents.running.command') }}</p>
       <!-- @bodyshell-example terminal-block -->
       <TerminalBlock command="npm test" :output="output" :status="running ? 'running' : 'error'" :exit-code="1" />
@@ -424,7 +446,14 @@ function answerDatabase(values: string[], other: string | undefined) {
         @submit="scope = labelsOf(scopes, $event).join(', ')"
       />
       <div v-if="database !== undefined || scope !== undefined" class="gallery-row">
-        <AppButton variant="ghost" size="sm" @click="database = undefined; scope = undefined">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          @click="
+            database = undefined;
+            scope = undefined
+          "
+        >
           {{ t('gallery.agents.questions.again') }}
         </AppButton>
       </div>

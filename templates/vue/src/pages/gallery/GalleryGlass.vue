@@ -20,12 +20,12 @@ const LENS_SLIDERS = [
   { key: 'frost', label: 'gallery.glassDemo.settings.frost', min: 0, max: 14, step: 0.5 },
   { key: 'tint', label: 'gallery.glassDemo.settings.tint', min: 0, max: 0.8, step: 0.01 },
   { key: 'bevel', label: 'gallery.glassDemo.settings.bevel', min: 4, max: 34, step: 1 },
-] as const satisfies readonly { key: keyof LensSettings, label: string, min: number, max: number, step: number }[]
+] as const satisfies readonly { key: keyof LensSettings; label: string; min: number; max: number; step: number }[]
 
 const PRESETS = ['clear', 'frosted', 'thick'] as const satisfies readonly LensPreset[]
 
 const { t, locale } = useI18n()
-const look = ref<{ preset: LensPreset | null, lens: LensSettings }>({ preset: 'clear', lens: LENS_PRESETS.clear })
+const look = ref<{ preset: LensPreset | null; lens: LensSettings }>({ preset: 'clear', lens: LENS_PRESETS.clear })
 const drag = ref<'pull' | 'move'>('pull')
 const home = ref(0)
 const tempo = ref<SwapTempo>('default')
@@ -46,20 +46,24 @@ const tempos = computed(() => [
 
 /** A number as the language writes it: 1.18 in English, 1,18 in French. */
 function format(value: number, digits?: number): string {
-  const options = digits === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }
+  const options =
+    digits === undefined
+      ? { maximumFractionDigits: 2 }
+      : { minimumFractionDigits: digits, maximumFractionDigits: digits }
   return new Intl.NumberFormat(locale.value, options).format(value)
 }
 
 /** A setting's value as the panel shows it. */
 function shown(key: keyof LensSettings, value: number): string {
   if (key === 'mag') return t('gallery.glassDemo.settings.times', { value: format(1 + value, 2) })
-  if (key === 'disp' || key === 'tint') return t('gallery.glassDemo.settings.percent', { value: format(Math.round(value * 100)) })
+  if (key === 'disp' || key === 'tint')
+    return t('gallery.glassDemo.settings.percent', { value: format(Math.round(value * 100)) })
   if (key === 'frost' && value === 0) return t('gallery.glassDemo.settings.off')
   return t('gallery.glassDemo.settings.pixels', { value: format(value) })
 }
 
 function choosePreset(value: string) {
-  const chosen = PRESETS.find(key => key === value)
+  const chosen = PRESETS.find((key) => key === value)
   if (chosen !== undefined) look.value = { preset: chosen, lens: LENS_PRESETS[chosen] }
 }
 
@@ -95,7 +99,7 @@ function setLens(key: keyof LensSettings, value: number) {
               :max="slider.max"
               :step="slider.step"
               :label="t(slider.label)"
-              @update:model-value="value => setLens(slider.key, value)"
+              @update:model-value="(value) => setLens(slider.key, value)"
             />
           </div>
         </div>
@@ -106,7 +110,7 @@ function setLens(key: keyof LensSettings, value: number) {
               :model-value="drag"
               :options="drags"
               :label="t('gallery.glassDemo.settings.drag')"
-              @update:model-value="value => drag = value === 'move' ? 'move' : 'pull'"
+              @update:model-value="(value) => (drag = value === 'move' ? 'move' : 'pull')"
             />
             <AppButton size="sm" @click="home++">{{ t('gallery.glassDemo.settings.home') }}</AppButton>
           </div>
@@ -120,7 +124,7 @@ function setLens(key: keyof LensSettings, value: number) {
             :model-value="tempo"
             :options="tempos"
             :label="t('gallery.glassDemo.settings.tempo')"
-            @update:model-value="value => tempo = value === 'quick' ? 'quick' : 'default'"
+            @update:model-value="(value) => (tempo = value === 'quick' ? 'quick' : 'default')"
           />
         </div>
       </div>

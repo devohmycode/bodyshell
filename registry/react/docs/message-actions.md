@@ -19,7 +19,7 @@ What can be done with an answer, in a quiet row under it: copy, try again, say w
 </MessageActions>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L156), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L138), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 

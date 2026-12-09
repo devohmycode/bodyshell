@@ -26,7 +26,7 @@ function later(run: () => void, delay: number) {
   }, delay)
   timers.add(id)
 }
-onBeforeUnmount(() => timers.forEach(id => window.clearTimeout(id)))
+onBeforeUnmount(() => timers.forEach((id) => window.clearTimeout(id)))
 
 const CONTEXT = [
   { id: 'instructions', tokens: 6_200 },
@@ -44,11 +44,13 @@ const pretty = (value: unknown) => JSON.stringify(value, null, 2)
 // Kept out of the template: vue-tsc loses track of the types that follow an
 // address ("//") written in a template expression.
 const PAGE = pretty({ url: 'https://exemple.org/contraste' })
-const pages = computed(() => [
-  t('gallery.agents.tools.found'),
-  `1. ${t('gallery.agents.tools.pages.criterion')}`,
-  `2. ${t('gallery.agents.tools.pages.ratio')}`,
-].join('\n'))
+const pages = computed(() =>
+  [
+    t('gallery.agents.tools.found'),
+    `1. ${t('gallery.agents.tools.pages.criterion')}`,
+    `2. ${t('gallery.agents.tools.pages.ratio')}`,
+  ].join('\n'),
+)
 const query = computed(() => pretty({ query: t('gallery.agents.tools.query') }))
 const COMMAND = 'npm run typecheck\n~/projects/atlas'
 
@@ -80,10 +82,23 @@ export function register(themes: Map<string, Palette>): number {
 
 const DIFF: DiffLine[] = [
   { type: 'context', oldLine: 16, newLine: 16, content: 'const SPECS: ThemeSpec[] = [' },
-  { type: 'context', oldLine: 17, newLine: 17, content: '  { id: \'nord\', appearance: \'dark\', background: \'#2e3440\' },' },
-  { type: 'removed', oldLine: 18, content: '  { id: \'dusk\', appearance: \'dark\', background: \'#20222e\' },' },
-  { type: 'added', newLine: 18, content: '  { id: \'dusk\', appearance: \'dark\', background: \'#1b1d2a\', accent: \'#e8a35c\' },' },
-  { type: 'added', newLine: 19, content: '  { id: \'dawn\', appearance: \'light\', background: \'#fbf7f1\', accent: \'#b4541f\' },' },
+  {
+    type: 'context',
+    oldLine: 17,
+    newLine: 17,
+    content: "  { id: 'nord', appearance: 'dark', background: '#2e3440' },",
+  },
+  { type: 'removed', oldLine: 18, content: "  { id: 'dusk', appearance: 'dark', background: '#20222e' }," },
+  {
+    type: 'added',
+    newLine: 18,
+    content: "  { id: 'dusk', appearance: 'dark', background: '#1b1d2a', accent: '#e8a35c' },",
+  },
+  {
+    type: 'added',
+    newLine: 19,
+    content: "  { id: 'dawn', appearance: 'light', background: '#fbf7f1', accent: '#b4541f' },",
+  },
   { type: 'context', oldLine: 19, newLine: 20, content: ']' },
 ]
 
@@ -123,10 +138,12 @@ const sources = computed<CitationSource[]>(() => [
 ])
 
 const tokens = reactive<Record<string, number>>(Object.fromEntries(CONTEXT.map(({ id, tokens }) => [id, tokens])))
-const segments = computed<ContextSegment[]>(() => CONTEXT.map(({ id }) => ({
-  label: t(`gallery.agents.context.${id}`),
-  tokens: tokens[id] ?? 0,
-})))
+const segments = computed<ContextSegment[]>(() =>
+  CONTEXT.map(({ id }) => ({
+    label: t(`gallery.agents.context.${id}`),
+    tokens: tokens[id] ?? 0,
+  })),
+)
 const compacting = ref(false)
 
 // Compacting takes a moment, then the conversation's share shrinks.
@@ -211,7 +228,9 @@ function resetContext() {
       <div class="gallery-column">
         <div class="gallery-head">
           <p class="gallery-note">{{ t('gallery.agents.code.block') }}</p>
-          <AppButton variant="ghost" size="sm" :disabled="writing" @click="replayCode">{{ t('gallery.agents.code.replay') }}</AppButton>
+          <AppButton variant="ghost" size="sm" :disabled="writing" @click="replayCode">{{
+            t('gallery.agents.code.replay')
+          }}</AppButton>
         </div>
         <!-- @bodyshell-example code-block -->
         <CodeBlock
@@ -233,7 +252,11 @@ function resetContext() {
       </div>
     </GallerySection>
 
-    <GallerySection :title="t('gallery.agents.sections.sources')" files="CitationMarker · SourceList · ContextMeter" layout="grid">
+    <GallerySection
+      :title="t('gallery.agents.sections.sources')"
+      files="CitationMarker · SourceList · ContextMeter"
+      layout="grid"
+    >
       <div class="gallery-column">
         <p class="gallery-note">{{ t('gallery.agents.sources.citations') }}</p>
         <!-- @bodyshell-example citation-marker -->

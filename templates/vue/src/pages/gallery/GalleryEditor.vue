@@ -8,16 +8,18 @@ import RichTextEditor from '@/components/ui/RichTextEditor.vue'
 import GallerySection from './GallerySection.vue'
 
 const { t } = useI18n()
-const text = ref([
-  `## ${t('gallery.editor.sample.title')}`,
-  '',
-  t('gallery.editor.sample.formats'),
-  '',
-  `- ${t('gallery.editor.sample.list')}`,
-  `- ${t('gallery.editor.sample.chip')}`,
-  '',
-  `> ${t('gallery.editor.sample.paste')}`,
-].join('\n'))
+const text = ref(
+  [
+    `## ${t('gallery.editor.sample.title')}`,
+    '',
+    t('gallery.editor.sample.formats'),
+    '',
+    `- ${t('gallery.editor.sample.list')}`,
+    `- ${t('gallery.editor.sample.chip')}`,
+    '',
+    `> ${t('gallery.editor.sample.paste')}`,
+  ].join('\n'),
+)
 const editor = ref<InstanceType<typeof RichTextEditor> | null>(null)
 </script>
 

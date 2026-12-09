@@ -5,14 +5,17 @@
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from '@lucide/vue'
 import type { Component } from 'vue'
 
-withDefaults(defineProps<{
-  title?: string
-  variant?: 'info' | 'success' | 'warning' | 'danger'
-  /** Replaces the icon of the variant. */
-  icon?: Component
-}>(), {
-  variant: 'info',
-})
+withDefaults(
+  defineProps<{
+    title?: string
+    variant?: 'info' | 'success' | 'warning' | 'danger'
+    /** Replaces the icon of the variant. */
+    icon?: Component
+  }>(),
+  {
+    variant: 'info',
+  },
+)
 
 const ICONS = {
   info: Info,

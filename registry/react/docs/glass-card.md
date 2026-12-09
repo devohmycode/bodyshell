@@ -13,9 +13,15 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 <GlassStage className="flex h-75 items-center justify-center gap-5 rounded-lg border">
   <Backdrop>
     {[0, 1].map((row) => (
-      <div key={row} className={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}>
+      <div
+        key={row}
+        className={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}
+      >
         {Array.from({ length: 16 }, (_, index) => (
-          <div key={index} className={`h-24 w-12 shrink-0 rounded-full ${capsules[(index + row * 3) % capsules.length]}`} />
+          <div
+            key={index}
+            className={`h-24 w-12 shrink-0 rounded-full ${capsules[(index + row * 3) % capsules.length]}`}
+          />
         ))}
       </div>
     ))}
@@ -32,7 +38,9 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
     <p className="text-xs font-semibold text-muted-foreground">{texts.range}</p>
   </GlassCard>
   <GlassCard role="group" aria-label={texts.today} className="h-44 w-64 gap-1.5 p-5 max-[560px]:hidden">
-    <p className="text-sm font-semibold text-destructive">{now.toLocaleDateString(language, { weekday: "long" })}</p>
+    <p className="text-sm font-semibold text-destructive">
+      {now.toLocaleDateString(language, { weekday: "long" })}
+    </p>
     <p className="text-[34px] leading-none font-semibold tracking-tighter">{now.getDate()}</p>
     {(
       [
@@ -52,7 +60,7 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L167), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L180), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCard
 

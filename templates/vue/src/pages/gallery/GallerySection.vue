@@ -1,12 +1,15 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-  title: string
-  /** The components shown, as their file names. */
-  files?: string
-  layout?: 'stack' | 'row' | 'grid'
-}>(), {
-  layout: 'stack',
-})
+withDefaults(
+  defineProps<{
+    title: string
+    /** The components shown, as their file names. */
+    files?: string
+    layout?: 'stack' | 'row' | 'grid'
+  }>(),
+  {
+    layout: 'stack',
+  },
+)
 </script>
 
 <template>

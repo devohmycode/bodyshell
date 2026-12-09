@@ -48,20 +48,22 @@ export interface EffortOption {
   label: string
 }
 
-const props = withDefaults(defineProps<{
-  models: ModelOption[]
-  /** The levels of the second control; without them, the model alone. */
-  efforts?: EffortOption[]
-  disabled?: boolean
-  /** What the first control chooses. */
-  label?: string
-  /** What the second control chooses. */
-  effortLabel?: string
-  placeholder?: string
-  /** Shown when no model matches what was typed. */
-  emptyText?: string
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    models: ModelOption[]
+    /** The levels of the second control; without them, the model alone. */
+    efforts?: EffortOption[]
+    disabled?: boolean
+    /** What the first control chooses. */
+    label?: string
+    /** What the second control chooses. */
+    effortLabel?: string
+    placeholder?: string
+    /** Shown when no model matches what was typed. */
+    emptyText?: string
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.model.label'))
@@ -89,8 +91,8 @@ const groups = computed(() => {
   return [...byProvider].map(([provider, items]) => ({ provider, name: providerName(provider), items }))
 })
 
-const current = computed(() => props.models.find(item => item.id === model.value))
-const currentEffort = computed(() => props.efforts?.find(item => item.id === effort.value))
+const current = computed(() => props.models.find((item) => item.id === model.value))
+const currentEffort = computed(() => props.efforts?.find((item) => item.id === effort.value))
 
 function choose(id: string) {
   model.value = id
@@ -214,7 +216,7 @@ function choose(id: string) {
 }
 
 .model-selector__trigger:hover:not(:disabled),
-.model-selector__trigger[data-state="open"] {
+.model-selector__trigger[data-state='open'] {
   background: hsl(var(--fg) / 9%);
 }
 

@@ -2,7 +2,16 @@
 // while the action runs, and splits off again once it is done. Its label changes letter by letter (idle,
 // pending, done) and a screen reader hears each state. Values from the liquid-glass kit (see lib/glass).
 import { cn } from "cn";
-import { createEffect, createSignal, type JSX, Match, onCleanup, onMount, splitProps, Switch } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  type JSX,
+  Match,
+  onCleanup,
+  onMount,
+  splitProps,
+  Switch,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import { GlassSwap } from "./glass-swap.tsx";
@@ -59,7 +68,11 @@ class ActionPart implements Part {
     this.stage = stage;
     this.element = element;
     this.group = stage.group();
-    this.unbind = bindPress(element, this.pr, stage, { keys: true, geo: () => this.hit, can: () => this.state === "idle" });
+    this.unbind = bindPress(element, this.pr, stage, {
+      keys: true,
+      geo: () => this.hit,
+      can: () => this.state === "idle",
+    });
   }
 
   dispose(): void {
@@ -107,7 +120,8 @@ class ActionPart implements Part {
     const rect = this.stage.rectOf(this.element);
     this.rest = [rect.x + rect.w / 2 - this.applied[0], rect.y + rect.h / 2 - this.applied[1]];
     const idle = this.state === "idle";
-    if (this.pr.step(dt, width, this.height, this.rest[0], this.rest[1], this.stage.pull && idle)) moving = true;
+    if (this.pr.step(dt, width, this.height, this.rest[0], this.rest[1], this.stage.pull && idle))
+      moving = true;
     // Apart while idle and on screen; a press melts it in for as long as it is held.
     const apart = idle && this.stage.visible && !this.pr.pressed && !this.pr.key;
     if (idle !== this.wasIdle) {
@@ -131,10 +145,14 @@ class ActionPart implements Part {
     }
     // The label and the droplet lean with the pulse (PULSE_BEND).
     const greeting = this.pr.downFor > 0;
-    this.bend = clamp(this.bend + ((greeting ? 1 : 0) - this.bend) * Math.min(1, dt * (greeting ? 30 : 5)));
+    this.bend = clamp(
+      this.bend + ((greeting ? 1 : 0) - this.bend) * Math.min(1, dt * (greeting ? 30 : 5)),
+    );
     if (!greeting && this.bend < 0.004) this.bend = 0;
     const hover = this.pr.hovered || this.pr.hoverFor > 0 || greeting ? 1 : 0;
-    this.bendFrom = clamp(this.bendFrom + (hover - this.bendFrom) * Math.min(1, dt * (hover > this.bendFrom ? 4 : 12)));
+    this.bendFrom = clamp(
+      this.bendFrom + (hover - this.bendFrom) * Math.min(1, dt * (hover > this.bendFrom ? 4 : 12)),
+    );
     if (this.bend > 0) moving = true;
     return moving;
   }
@@ -158,10 +176,20 @@ class ActionPart implements Part {
       hx: ((width / 2 - pull / 2) * kp + grow * gx) * sx,
       hy,
     };
-    const dropX = ((width / 2 - height / 2) * kp + grow * lerp(gx - gy, 0.5 * gx, smooth(0, 0.15, t))) * sx;
+    const dropX =
+      ((width / 2 - height / 2) * kp + grow * lerp(gx - gy, 0.5 * gx, smooth(0, 0.15, t))) * sx;
     const bridge = 0.34 * height * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t));
     const dip = Math.hypot(hy, (pull * kp) / 2) - hy;
-    this.dropGeo = t > 0.001 ? { cx: g.cx + dropX, cy: g.cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) } : null;
+    this.dropGeo =
+      t > 0.001
+        ? {
+            cx: g.cx + dropX,
+            cy: g.cy,
+            hx: hy,
+            hy,
+            k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing),
+          }
+        : null;
     this.hit = { cx: g.cx, cy: g.cy, hx: (width / 2) * kp * sx, hy: (height / 2) * kp * sy };
     this.applied = [pr.px.v, pr.py.v];
     this.element.style.translate = `${pr.px.v.toFixed(2)}px ${pr.py.v.toFixed(2)}px`;
@@ -176,8 +204,21 @@ class ActionPart implements Part {
 
   shapes(list: Prim[]): void {
     if (!this.body) return;
-    list.push(this.stage.prim(this.body, { group: this.group, light: this.pr.lightVec(this.body), flash: this.pr.flashVec(this.body) }));
-    if (this.dropGeo) list.push(this.stage.prim(this.dropGeo, { group: this.group, k: Math.max(this.dropGeo.k, 1e-3), r: this.dropGeo.hy }));
+    list.push(
+      this.stage.prim(this.body, {
+        group: this.group,
+        light: this.pr.lightVec(this.body),
+        flash: this.pr.flashVec(this.body),
+      }),
+    );
+    if (this.dropGeo)
+      list.push(
+        this.stage.prim(this.dropGeo, {
+          group: this.group,
+          k: Math.max(this.dropGeo.k, 1e-3),
+          r: this.dropGeo.hy,
+        }),
+      );
   }
 }
 
@@ -233,7 +274,10 @@ function DropIcon(props: { readonly state: ActionState }) {
   );
 }
 
-type GlassActionButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick"> & {
+type GlassActionButtonProps = Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "children" | "onClick"
+> & {
   /** What the button says while idle, while the action runs and once it is done. */
   readonly labels: { readonly idle: string; readonly pending: string; readonly success: string };
   /** The action; the button stays pending until the promise it returns settles, and says it is done if it resolves. */

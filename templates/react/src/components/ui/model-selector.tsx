@@ -65,7 +65,10 @@ function groupModels(models: ReadonlyArray<ModelOption>): ReadonlyArray<ModelGro
 }
 
 const fold = (text: string): string =>
-  text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 // A model is found by its name, by its provider's or by its description.
 const matches = (model: ModelOption, query: string): boolean => {
@@ -163,9 +166,7 @@ function ModelSelector({
                           <span className="grid grid-cols-[minmax(0,1fr)]">
                             <span className="truncate font-medium">{model.label}</span>
                             {model.description !== undefined && (
-                              <span className="truncate text-xs text-muted-foreground">
-                                {model.description}
-                              </span>
+                              <span className="truncate text-xs text-muted-foreground">{model.description}</span>
                             )}
                           </span>
                           <span className="text-[0.7rem] text-muted-foreground tabular-nums">{model.tag}</span>
@@ -187,9 +188,7 @@ function ModelSelector({
           <DropdownMenuTrigger
             data-slot="model-selector-effort"
             disabled={disabled}
-            aria-label={
-              currentEffort === undefined ? labels.effort : `${labels.effort}, ${currentEffort.label}`
-            }
+            aria-label={currentEffort === undefined ? labels.effort : `${labels.effort}, ${currentEffort.label}`}
             className={cn(TRIGGER, "shrink-0 text-muted-foreground")}
           >
             {currentEffort?.label ?? labels.effort}
@@ -198,10 +197,7 @@ function ModelSelector({
           <DropdownMenuContent align="end" className="w-44">
             <DropdownMenuGroup>
               <DropdownMenuLabel>{labels.effort}</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={effort ?? ""}
-                onValueChange={(id: string) => onEffortChange?.(id)}
-              >
+              <DropdownMenuRadioGroup value={effort ?? ""} onValueChange={(id: string) => onEffortChange?.(id)}>
                 {efforts.map((item) => (
                   <DropdownMenuRadioItem key={item.id} value={item.id} closeOnClick>
                     {item.label}

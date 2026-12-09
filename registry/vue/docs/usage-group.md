@@ -26,7 +26,7 @@ A named group of usage bars: a heading with a coloured dot, a mark and a control
 </UsageGroup>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L118), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L120), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageGroup
 

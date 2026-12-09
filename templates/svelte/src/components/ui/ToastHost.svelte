@@ -20,7 +20,12 @@
     <div class="toast toast--{toast.tone}" transition:fly={{ y: 8, duration: reduced ? 0 : 200 }}>
       <Icon class="toast__icon" size={17} />
       <p class="toast__text">{toast.text}</p>
-      <button class="toast__close" type="button" aria-label={t('common.close')} onclick={() => dismiss(toast.id)}>
+      <button
+        class="toast__close"
+        type="button"
+        aria-label={t('common.close')}
+        onclick={() => dismiss(toast.id)}
+      >
         <X size={14} />
       </button>
     </div>

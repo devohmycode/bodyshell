@@ -23,16 +23,26 @@
   let language = $state<string | undefined>('en')
 
   const LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pt'] as const
-  const languages = $derived(LANGUAGES.map(value => ({ value, label: t(`gallery.languages.${value}`) })))
+  const languages = $derived(
+    LANGUAGES.map((value) => ({ value, label: t(`gallery.languages.${value}`) })),
+  )
 
   /** The boxes of the one-time code. */
   const CODE_LENGTH = 6
 </script>
 
 <div class="stack">
-  <GallerySection title={t('gallery.fields.sections.text')} files="TextField · TextArea" layout="grid">
+  <GallerySection
+    title={t('gallery.fields.sections.text')}
+    files="TextField · TextArea"
+    layout="grid"
+  >
     <!-- @bodyshell-example text-field -->
-    <TextField bind:value={name} label={t('gallery.fields.text.name')} hint={t('gallery.fields.text.nameHint')} />
+    <TextField
+      bind:value={name}
+      label={t('gallery.fields.text.name')}
+      hint={t('gallery.fields.text.nameHint')}
+    />
     <TextField
       bind:value={query}
       label={t('gallery.fields.text.search')}
@@ -98,10 +108,12 @@
       <PinInput
         bind:value={code}
         label={t('gallery.fields.code.label')}
-        oncomplete={value => notify(t('gallery.fields.code.entered', { code: value }), 'success')}
+        oncomplete={(value) => notify(t('gallery.fields.code.entered', { code: value }), 'success')}
       />
       <!-- @bodyshell-example-end -->
-      <p class="gallery-note">{t('gallery.fields.code.progress', { n: code.length, length: CODE_LENGTH })}</p>
+      <p class="gallery-note">
+        {t('gallery.fields.code.progress', { n: code.length, length: CODE_LENGTH })}
+      </p>
     </div>
   </GallerySection>
 </div>

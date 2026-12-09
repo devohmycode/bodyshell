@@ -104,9 +104,7 @@ export function paletteOf(
 }
 
 /** The appearances a theme covers. */
-export const appearancesOf = (
-  theme: Pick<Theme, "appearance" | "variant">,
-): ReadonlyArray<ThemeAppearance> =>
+export const appearancesOf = (theme: Pick<Theme, "appearance" | "variant">): ReadonlyArray<ThemeAppearance> =>
   theme.variant === undefined ? [theme.appearance] : THEME_APPEARANCES;
 
 // --- Palettes ---
@@ -206,11 +204,7 @@ export const isDarkCanvas = (canvas: string): boolean => isDarkColor(rgbOf(canva
  * actions, the status colours made readable on the canvas, and a text that
  * reads on every surface. The canvas must suit the appearance (`isDarkCanvas`).
  */
-export function derivePalette(
-  appearance: ThemeAppearance,
-  canvasColor: string,
-  accentColor: string,
-): ThemePalette {
+export function derivePalette(appearance: ThemeAppearance, canvasColor: string, accentColor: string): ThemePalette {
   const base = BUILTIN_PALETTES[appearance];
   const canvasRgb = rgbOf(canvasColor);
   const accentRgb = rgbOf(accentColor, canvasRgb);
@@ -238,23 +232,12 @@ export function derivePalette(
   const sidebarAccent = dark
     ? oklchToRgb({ L: Math.min(0.99, canvas.L + 0.06), C: tint * 1.4, h: hue })
     : surface(0.07, tint * 1.4);
-  const surfaces = [
-    canvasRgb,
-    card,
-    popover,
-    secondary,
-    muted,
-    accentSurface,
-    sidebar,
-    sidebarAccent,
-  ];
+  const surfaces = [canvasRgb, card, popover, secondary, muted, accentSurface, sidebar, sidebarAccent];
 
   const textBase = { L: dark ? 0.96 : 0.17, C: Math.min(0.02, accent.C * 0.15), h: hue };
   const direction = dark ? "lighter" : "darker";
   let text = solveLightness(textBase, surfaces, AIMED_TEXT_CONTRAST, direction);
-  if (
-    Math.min(...surfaces.map((one) => contrastRatio(oklchToRgb(text), one))) < MIN_TEXT_CONTRAST
-  ) {
+  if (Math.min(...surfaces.map((one) => contrastRatio(oklchToRgb(text), one))) < MIN_TEXT_CONTRAST) {
     text = rgbToOklch(foregroundOn(canvasRgb));
   }
   const textRgb = oklchToRgb(text);
@@ -265,9 +248,7 @@ export function derivePalette(
   const action = readableOn(accentRgb, canvasRgb, 3);
   const actionText = foregroundOn(action);
   const actionReadable =
-    contrastRatio(action, actionText) >= MIN_TEXT_CONTRAST
-      ? action
-      : readableOn(action, actionText, MIN_TEXT_CONTRAST);
+    contrastRatio(action, actionText) >= MIN_TEXT_CONTRAST ? action : readableOn(action, actionText, MIN_TEXT_CONTRAST);
 
   const border = surface(dark ? 0.1 : 0.09, Math.min(0.04, accent.C * 0.25));
   const input = surface(dark ? 0.14 : 0.12, Math.min(0.04, accent.C * 0.25));

@@ -13,7 +13,11 @@ The code comes from Decurion (MIT), without its server, agents or terminal: only
 npm install
 npm run dev        # http://127.0.0.1:5173
 npm run build      # type-checks, then builds into dist/
+npm run lint       # Oxlint; a warning fails
+npm run format     # formats the code with Oxfmt; format:check only checks
 ```
+
+A new project may need one `npm run format` first: leaving modules out can leave a few lines the formatter would join.
 
 Node 22.12 or newer.
 <!-- @bodyshell:if gallery -->
@@ -432,7 +436,7 @@ The template is under the MIT licence (`LICENSE`). The details and the notices t
 | Provider marks, Lobe Icons paths | MIT, trademarks of their owners |
 | Colour maths adapted from T3 Code | MIT |
 | Editor theme palettes | MIT |
-| React, Vite, Tailwind CSS, Base UI, TanStack Router, `cn`, `tw-animate-css`, Electron | MIT |
+| React, Vite, Oxlint, Oxfmt, Tailwind CSS, Base UI, TanStack Router, `cn`, `tw-animate-css`, Electron | MIT |
 | `class-variance-authority`, TypeScript | Apache-2.0 |
 | Lucide | ISC |
 | Atkinson Hyperlegible Next and Mono | SIL OFL 1.1 |

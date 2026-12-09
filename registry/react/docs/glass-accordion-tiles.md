@@ -17,12 +17,16 @@ An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. 
   </Backdrop>
   <GlassAccordionTiles
     defaultValue="0"
-    items={texts.tiles.items.map((item, index) => ({ value: String(index), title: item.title, content: <p>{item.text}</p> }))}
+    items={texts.tiles.items.map((item, index) => ({
+      value: String(index),
+      title: item.title,
+      content: <p>{item.text}</p>,
+    }))}
   />
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1074), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1134), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordionTiles
 

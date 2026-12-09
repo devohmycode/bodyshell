@@ -1,25 +1,13 @@
 // The gallery's family for AI products: a conversation that runs on a
 // script (no model is called), then each component on its own, with a
 // button to replay what it does over time.
-import {
-  GlobeIcon,
-  ImageIcon,
-  PaperclipIcon,
-  RotateCwIcon,
-  SearchIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { GlobeIcon, ImageIcon, PaperclipIcon, RotateCwIcon, SearchIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { type ActivityItem, AgentActivity } from "../../components/ui/agent-activity.tsx";
 import { Avatar, AvatarFallback } from "../../components/ui/avatar.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import {
-  CitationMarker,
-  Citations,
-  type CitationSource,
-  CitationSources,
-} from "../../components/ui/citations.tsx";
+import { CitationMarker, Citations, type CitationSource, CitationSources } from "../../components/ui/citations.tsx";
 import { CodeBlock } from "../../components/ui/code-block.tsx";
 import { ContextMeter, type ContextSegment } from "../../components/ui/context-meter.tsx";
 import { type DiffLine, FileDiff } from "../../components/ui/file-diff.tsx";
@@ -40,11 +28,7 @@ import {
   MessageFeedback,
 } from "../../components/ui/message-actions.tsx";
 import { MessageScroller } from "../../components/ui/message-scroller.tsx";
-import {
-  type PromptAction,
-  PromptInput,
-  type PromptModel,
-} from "../../components/ui/prompt-input.tsx";
+import { type PromptAction, PromptInput, type PromptModel } from "../../components/ui/prompt-input.tsx";
 import { ResponseStream } from "../../components/ui/response-stream.tsx";
 import { Suggestion, Suggestions } from "../../components/ui/suggestions.tsx";
 import { ThinkingLoader } from "../../components/ui/thinking-loader.tsx";
@@ -70,8 +54,15 @@ const PAGE = "example.org/contrast";
 /** The context in use, by kind: the labels come from the messages. */
 const TOKENS = { system: 6_200, files: 41_000, messages: 28_500, tools: 12_300 } as const;
 
-function contextOf(texts: Texts["context"], tokens: Readonly<Record<keyof typeof TOKENS, number>>): Array<ContextSegment> {
-  return (Object.keys(TOKENS) as Array<keyof typeof TOKENS>).map((key) => ({ key, label: texts[key], tokens: tokens[key] }));
+function contextOf(
+  texts: Texts["context"],
+  tokens: Readonly<Record<keyof typeof TOKENS, number>>,
+): Array<ContextSegment> {
+  return (Object.keys(TOKENS) as Array<keyof typeof TOKENS>).map((key) => ({
+    key,
+    label: texts[key],
+    tokens: tokens[key],
+  }));
 }
 
 type Stage = "thinking" | "tool" | "streaming" | "complete";
@@ -87,13 +78,7 @@ interface Turn {
   readonly seconds?: number;
 }
 
-function AssistantTurn({
-  turn,
-  onRetry,
-}: {
-  readonly turn: Turn;
-  readonly onRetry: () => void;
-}) {
+function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetry: () => void }) {
   const { t } = useI18n();
   const { copy: copyLabels, feedback: feedbackLabels, thinking: thinkingLabels, toolCall: toolCallLabels } = t.ui;
   const texts = t.gallery.agentsDemo;
@@ -143,10 +128,7 @@ function AssistantTurn({
         {answered && (
           <MessageContent variant="plain">
             {/* @bodyshell-example response-stream */}
-            <ResponseStream
-              text={answer}
-              status={turn.stage === "streaming" ? "streaming" : "complete"}
-            />
+            <ResponseStream text={answer} status={turn.stage === "streaming" ? "streaming" : "complete"} />
             {/* @bodyshell-example-end */}
           </MessageContent>
         )}
@@ -174,8 +156,16 @@ function Conversation() {
   const texts = t.gallery.agentsDemo;
   const length = texts.conversation.answer.length;
   const models: ReadonlyArray<PromptModel> = [
-    { value: "balanced", label: texts.conversation.models.balanced, description: texts.conversation.models.balancedHint },
-    { value: "thorough", label: texts.conversation.models.thorough, description: texts.conversation.models.thoroughHint },
+    {
+      value: "balanced",
+      label: texts.conversation.models.balanced,
+      description: texts.conversation.models.balancedHint,
+    },
+    {
+      value: "thorough",
+      label: texts.conversation.models.thorough,
+      description: texts.conversation.models.thoroughHint,
+    },
   ];
   const actions: ReadonlyArray<PromptAction> = [
     { value: "file", label: texts.conversation.actions.file, icon: <PaperclipIcon /> },
@@ -208,10 +198,7 @@ function Conversation() {
       return () => window.clearInterval(id);
     }
     const next: Stage = stage === "thinking" ? "tool" : "streaming";
-    const id = window.setTimeout(
-      () => patch((turn) => ({ ...turn, stage: next })),
-      stage === "thinking" ? 2400 : 1400,
-    );
+    const id = window.setTimeout(() => patch((turn) => ({ ...turn, stage: next })), stage === "thinking" ? 2400 : 1400);
     return () => window.clearTimeout(id);
   }, [liveId, stage, length]);
 
@@ -267,11 +254,11 @@ function Conversation() {
             loading={busy}
             onSubmit={ask}
             onStop={() =>
-              setTurns((all) =>
-                all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)),
-              )
+              setTurns((all) => all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)))
             }
-            toolbar={<ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />}
+            toolbar={
+              <ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />
+            }
             labels={promptLabels}
           />
           {/* @bodyshell-example-end */}
@@ -398,11 +385,7 @@ function Progression() {
         <div className="grid content-start gap-3">
           <div className="flex items-center justify-between gap-2">
             <Caption>{texts.progression.taskPlan}</Caption>
-            <Button
-              size="xs"
-              variant="ghost"
-              onClick={() => setAt((now) => (now >= plan.length ? 0 : now + 1))}
-            >
+            <Button size="xs" variant="ghost" onClick={() => setAt((now) => (now >= plan.length ? 0 : now + 1))}>
               {at >= plan.length ? texts.progression.startOver : texts.progression.nextTask}
             </Button>
           </div>
@@ -440,10 +423,7 @@ function Tools() {
               {texts.tools.failAgain}
             </Button>
           </div>
-          <ToolCallGroup
-            title={texts.tools.used}
-            meta={failed ? texts.tools.metaFailed : texts.tools.metaDone}
-          >
+          <ToolCallGroup title={texts.tools.used} meta={failed ? texts.tools.metaFailed : texts.tools.metaDone}>
             {/* @bodyshell-example tool-call */}
             <ToolCall
               name="search_web"
@@ -492,12 +472,7 @@ function Tools() {
         <div className="grid content-start gap-2">
           <div className="flex items-center justify-between gap-2">
             <Caption>{texts.tools.permission}</Caption>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={approval === "pending"}
-              onClick={() => setApproval("pending")}
-            >
+            <Button size="xs" variant="ghost" disabled={approval === "pending"} onClick={() => setApproval("pending")}>
               {texts.tools.askAgain}
             </Button>
           </div>
@@ -538,10 +513,23 @@ export function register(themes: Map<string, Palette>): number {
 
 const DIFF: ReadonlyArray<DiffLine> = [
   { type: "context", oldLine: 16, newLine: 16, content: "const SPECS: ReadonlyArray<ThemeSpec> = [" },
-  { type: "context", oldLine: 17, newLine: 17, content: '  { id: "nord", appearance: "dark", background: "#2e3440" },' },
+  {
+    type: "context",
+    oldLine: 17,
+    newLine: 17,
+    content: '  { id: "nord", appearance: "dark", background: "#2e3440" },',
+  },
   { type: "removed", oldLine: 18, content: '  { id: "dusk", appearance: "dark", background: "#20222e" },' },
-  { type: "added", newLine: 18, content: '  { id: "dusk", appearance: "dark", background: "#1b1d2a", accent: "#e8a35c" },' },
-  { type: "added", newLine: 19, content: '  { id: "dawn", appearance: "light", background: "#fbf7f1", accent: "#b4541f" },' },
+  {
+    type: "added",
+    newLine: 18,
+    content: '  { id: "dusk", appearance: "dark", background: "#1b1d2a", accent: "#e8a35c" },',
+  },
+  {
+    type: "added",
+    newLine: 19,
+    content: '  { id: "dawn", appearance: "light", background: "#fbf7f1", accent: "#b4541f" },',
+  },
   { type: "context", oldLine: 19, newLine: 20, content: "];" },
 ];
 
@@ -633,9 +621,17 @@ function Evidence() {
           <Citations>
             <p className="text-sm leading-6">
               {texts.evidence.contrast}
-              <CitationMarker sourceId="wcag" index={1} label={texts.evidence.source(1, sources[0]?.title ?? "")} />.{" "}
+              <CitationMarker
+                sourceId="wcag"
+                index={1}
+                label={texts.evidence.source(1, sources[0]?.title ?? "")}
+              />.{" "}
               {texts.evidence.oklch}
-              <CitationMarker sourceId="oklch" index={2} label={texts.evidence.source(2, sources[1]?.title ?? "")} />,{" "}
+              <CitationMarker
+                sourceId="oklch"
+                index={2}
+                label={texts.evidence.source(2, sources[1]?.title ?? "")}
+              />,{" "}
               {texts.evidence.motion}
               <CitationMarker sourceId="motion" index={3} label={texts.evidence.source(3, sources[2]?.title ?? "")} />.
             </p>

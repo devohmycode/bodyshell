@@ -54,7 +54,8 @@
   let { layers, label, placeholder, resultsLabel, emptyText, onrun }: Props = $props()
 
   /** Text without its accents and case, to compare. */
-  const fold = (text: string) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase()
+  const fold = (text: string) =>
+    text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase()
 
   const stage = useGlassStage()
   let root = $state<HTMLDivElement | null>(null)
@@ -67,7 +68,7 @@
   let layerValue = $state<string | null>(null)
   let hi = $state(0)
   const id = $props.id()
-  const layer = $derived(layers.find(entry => entry.value === layerValue) ?? null)
+  const layer = $derived(layers.find((entry) => entry.value === layerValue) ?? null)
   const q = $derived(fold(query.trim()))
   const open = $derived(q !== '' || layer !== null)
   // A plain object, never a reactive one: the stage moves it every frame.
@@ -85,17 +86,21 @@
             : 0
           : f.startsWith(q)
             ? 5
-            : f.split(/\s+/).some(word => word.startsWith(q))
+            : f.split(/\s+/).some((word) => word.startsWith(q))
               ? 4
               : f.includes(q)
                 ? 3
                 : 0
-        if (rank) rows.push({ label: item.label, description: item.description, layer: place, rank })
+        if (rank)
+          rows.push({ label: item.label, description: item.description, layer: place, rank })
       }
     }
     rows.sort((a, b) => b.rank - a.rank)
-    const answered = [...new Set(rows.map(entry => entry.layer))]
-    return { rows: rows.slice(0, chosen ? 6 : 3), chips: !chosen && answered.length >= 2 ? answered : [] }
+    const answered = [...new Set(rows.map((entry) => entry.layer))]
+    return {
+      rows: rows.slice(0, chosen ? 6 : 3),
+      chips: !chosen && answered.length >= 2 ? answered : [],
+    }
   })
 
   // Closing, the field keeps showing what it showed while it shrinks.
@@ -154,7 +159,13 @@
     query = ''
     layerValue = null
     hi = 0
-    onrun?.({ label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) }, chosen.layer)
+    onrun?.(
+      {
+        label: chosen.label,
+        ...(chosen.description === undefined ? {} : { description: chosen.description }),
+      },
+      chosen.layer,
+    )
   }
 
   function typed(event: Event & { currentTarget: EventTarget & HTMLInputElement }) {
@@ -167,17 +178,14 @@
       if (!rows.length) return
       event.preventDefault()
       hi = (hi + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length
-    }
-    else if (event.key === 'Enter') {
+    } else if (event.key === 'Enter') {
       event.preventDefault()
       run(hi)
-    }
-    else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape') {
       event.preventDefault()
       if (query) query = ''
       else if (layer) pick(null)
-    }
-    else if (event.key === 'Backspace' && !query && layer) {
+    } else if (event.key === 'Backspace' && !query && layer) {
       pick(null)
     }
   }
@@ -217,14 +225,25 @@
         {#if chips.length}
           <div class="glass-search__chips">
             {#each chips as chip (chip.value)}
-              <button type="button" class="glass-search__chip" data-glass-chip="" onclick={() => pick(chip)}>
+              <button
+                type="button"
+                class="glass-search__chip"
+                data-glass-chip=""
+                onclick={() => pick(chip)}
+              >
                 <chip.icon aria-hidden="true" />
                 {chip.label}
               </button>
             {/each}
           </div>
         {/if}
-        <div id="{id}-list" class="glass-search__results" role="listbox" aria-label={resultsLabel} hidden={!rows.length}>
+        <div
+          id="{id}-list"
+          class="glass-search__results"
+          role="listbox"
+          aria-label={resultsLabel}
+          hidden={!rows.length}
+        >
           {#each rows as entry, index (`${entry.layer.value}-${entry.label}`)}
             <!-- The field keeps the focus and points at the result it highlights (aria-activedescendant); its keys move -->
             <!-- through the results and open one (up, down, Enter): this click is the pointer's way. -->
@@ -297,12 +316,12 @@
     outline-offset: 2px;
   }
 
-  :global([data-glass="css"]) .glass-search__host {
+  :global([data-glass='css']) .glass-search__host {
     background: hsl(var(--bg) / 75%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 15%);
   }
 
-  :global([data-glass="wait"]) .glass-search__host {
+  :global([data-glass='wait']) .glass-search__host {
     background: hsl(var(--bg) / 75%);
   }
 
@@ -416,7 +435,7 @@
     gap: 12px;
   }
 
-  .glass-search__result[aria-selected="true"] {
+  .glass-search__result[aria-selected='true'] {
     background: hsl(var(--fg) / 10%);
   }
 

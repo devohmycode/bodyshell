@@ -27,7 +27,12 @@
       <div class="banner__fade banner__fade--bottom"></div>
       <div class="banner__tools">
         <h1>{t('pages.home')}</h1>
-        <button class="icon-button" type="button" aria-label={t('home.changeBanner')} onclick={() => appearance.openMediaDialog('banner')}>
+        <button
+          class="icon-button"
+          type="button"
+          aria-label={t('home.changeBanner')}
+          onclick={() => appearance.openMediaDialog('banner')}
+        >
           <Image size={16} />
         </button>
       </div>
@@ -40,7 +45,8 @@
         <h1>{t('pages.home')}</h1>
       {/if}
       <a class="outline-button" href={href('settings', { section: 'appearance' })}>
-        <SlidersHorizontal size={15} /> {t('home.adjustAppearance')}
+        <SlidersHorizontal size={15} />
+        {t('home.adjustAppearance')}
       </a>
     </header>
 

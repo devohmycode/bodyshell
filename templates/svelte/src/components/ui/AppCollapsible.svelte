@@ -55,7 +55,7 @@
     transition: transform 0.2s ease-out;
   }
 
-  :global(.collapsible__trigger[data-state="open"] .collapsible__chevron) {
+  :global(.collapsible__trigger[data-state='open'] .collapsible__chevron) {
     transform: rotate(90deg);
   }
 
@@ -63,11 +63,11 @@
     overflow: hidden;
   }
 
-  :global(.collapsible__content[data-state="open"]) {
+  :global(.collapsible__content[data-state='open']) {
     animation: collapsible-open 0.2s ease-out;
   }
 
-  :global(.collapsible__content[data-state="closed"]) {
+  :global(.collapsible__content[data-state='closed']) {
     animation: collapsible-close 0.2s ease-out;
   }
 

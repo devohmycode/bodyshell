@@ -35,7 +35,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L226), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L213), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 

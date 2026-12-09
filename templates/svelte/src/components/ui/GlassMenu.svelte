@@ -4,15 +4,15 @@
   /** One entry of a GlassMenu: an item (one may hold a submenu's items), or a line between items. */
   export type GlassMenuEntry =
     | {
-      readonly label: string
-      readonly icon?: LucideIcon
-      /** Shown in the danger colour. */
-      readonly danger?: boolean
-      readonly disabled?: boolean
-      readonly onselect?: () => void
-      /** The submenu's items: they open beside this entry. */
-      readonly items?: readonly GlassMenuEntry[]
-    }
+        readonly label: string
+        readonly icon?: LucideIcon
+        /** Shown in the danger colour. */
+        readonly danger?: boolean
+        readonly disabled?: boolean
+        readonly onselect?: () => void
+        /** The submenu's items: they open beside this entry. */
+        readonly items?: readonly GlassMenuEntry[]
+      }
     | 'separator'
 </script>
 
@@ -48,14 +48,14 @@
   let sub = $state<HTMLDivElement | null>(null)
   const id = $props.id()
   const subItems = $derived.by(() => {
-    const parent = items.find(entry => entry !== 'separator' && entry.items !== undefined)
+    const parent = items.find((entry) => entry !== 'separator' && entry.items !== undefined)
     return parent !== undefined && parent !== 'separator' ? parent.items : undefined
   })
 
   onMount(() => {
     if (!root || !trigger || !wrap || !panel || !list) return
     const made = new MenuPart(stage, { root, trigger, wrap, panel, list, shadow }, sub)
-    made.onOpenChange = open => onopenchange?.(open)
+    made.onOpenChange = (open) => onopenchange?.(open)
     const remove = stage.add(made)
     return () => {
       remove()
@@ -184,12 +184,12 @@
     flex-shrink: 0;
   }
 
-  :global([data-glass="css"]) .glass-menu__trigger {
+  :global([data-glass='css']) .glass-menu__trigger {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-menu__trigger {
+  :global([data-glass='wait']) .glass-menu__trigger {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -203,7 +203,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+    box-shadow:
+      0 20px 48px hsl(0 0% 0% / 10.5%),
+      0 3px 10px hsl(0 0% 0% / 4.5%);
     opacity: 0;
     pointer-events: none;
   }
@@ -234,8 +236,8 @@
     display: none;
   }
 
-  :global([data-glass="css"]) .glass-menu__panel,
-  :global([data-glass="css"]) .glass-menu__sub {
+  :global([data-glass='css']) .glass-menu__panel,
+  :global([data-glass='css']) .glass-menu__sub {
     border: 1px solid hsl(var(--line));
     border-radius: 24px;
     backdrop-filter: blur(16px);
@@ -272,7 +274,7 @@
     outline-offset: 2px;
   }
 
-  .glass-menu__item[aria-disabled="true"] {
+  .glass-menu__item[aria-disabled='true'] {
     cursor: default;
     opacity: 0.4;
   }

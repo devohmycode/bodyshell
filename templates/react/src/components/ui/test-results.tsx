@@ -87,9 +87,7 @@ function TestResults({
   readonly className?: string;
 }) {
   const tests = suites.flatMap((suite) => suite.tests);
-  const counts = ORDER.map((status) => ({ status, count: countOf(tests, status) })).filter(
-    (entry) => entry.count > 0,
-  );
+  const counts = ORDER.map((status) => ({ status, count: countOf(tests, status) })).filter((entry) => entry.count > 0);
   const summary = counts.map((entry) => labels.count[entry.status](entry.count)).join(", ");
   return (
     <div
@@ -107,11 +105,7 @@ function TestResults({
             <span className="ml-auto text-xs text-muted-foreground tabular-nums">{duration}</span>
           )}
         </div>
-        <div
-          role="img"
-          aria-label={labels.bar(summary)}
-          className="flex h-1.5 gap-0.5 overflow-hidden rounded-full"
-        >
+        <div role="img" aria-label={labels.bar(summary)} className="flex h-1.5 gap-0.5 overflow-hidden rounded-full">
           {counts.map((entry) => (
             <span
               key={entry.status}

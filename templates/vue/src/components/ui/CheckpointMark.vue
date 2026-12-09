@@ -8,17 +8,19 @@ import AppButton from './AppButton.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  /** What the point is. */
-  label?: string
-  /** The quiet rest of the line: an hour, a count of files. */
-  detail?: string
-  /** Shows a button that restores the work as it stood at this point. */
-  restorable?: boolean
-  /** True while the restoring is under way. */
-  restoring?: boolean
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the point is. */
+    label?: string
+    /** The quiet rest of the line: an hour, a count of files. */
+    detail?: string
+    /** Shows a button that restores the work as it stood at this point. */
+    restorable?: boolean
+    /** True while the restoring is under way. */
+    restoring?: boolean
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.checkpoint.label'))

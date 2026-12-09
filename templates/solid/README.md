@@ -10,8 +10,12 @@ the `solid` template of [Bodyshell](https://github.com/devohmycode/bodyshell).
 npm install
 npm run dev              # http://127.0.0.1:1420
 npm run build            # type-checks, then builds into dist/
+npm run lint             # Oxlint; a warning fails
+npm run format           # formats the code with Oxfmt; format:check only checks
 npm run check:messages   # every text translated and used, none written in the code
 ```
+
+A new project may need one `npm run format` first: leaving modules out can leave a few lines the formatter would join.
 
 Node 22.12 or newer.
 <!-- @bodyshell:if desktop -->
@@ -97,6 +101,7 @@ The Tauri 2 desktop shell is in `src-tauri/`; the page talks to its window throu
 | Vite, vite-plugin-solid | 8.4.1, 2.11.17 |
 | Tailwind CSS, tw-animate-css | 4.3.5, 1.4.0 |
 | TypeScript (strict, no unused names) | 7.0.2 |
+| Oxlint, Oxfmt | 1.97.0, 0.82.0 |
 | Lucide icons (`lucide-solid`, one import per icon) | 1.87.0 |
 | class-variance-authority, cn | 0.7.1, 0.5.2 |
 | Atkinson Hyperlegible Next and Mono (Fontsource) | 5.3.0 |
@@ -408,7 +413,7 @@ The template is under the MIT licence (`LICENSE`). The details and the notices t
 | T3 Code (colour maths) | MIT |
 | Bundled editor themes | MIT |
 | Atkinson Hyperlegible fonts (package, not copied) | SIL OFL 1.1 |
-| SolidJS, @solidjs/router, Kobalte, Vite, Tailwind CSS | MIT |
+| SolidJS, @solidjs/router, Kobalte, Vite, Tailwind CSS, Oxlint, Oxfmt | MIT |
 | Lucide | ISC |
 <!-- @bodyshell:if glass -->
 

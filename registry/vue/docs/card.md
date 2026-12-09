@@ -32,7 +32,7 @@ A framed group on the theme's surface: a title, with an icon and a line under it
 </AppCard>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L208), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L215), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCard
 

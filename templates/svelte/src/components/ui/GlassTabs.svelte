@@ -22,7 +22,12 @@
   const stage = useGlassStage()
   let group = $state<HTMLDivElement | null>(null)
   const chosen = $derived(value ?? defaultValue ?? options[0]?.value ?? '')
-  const index = $derived(Math.max(0, options.findIndex(option => option.value === chosen)))
+  const index = $derived(
+    Math.max(
+      0,
+      options.findIndex((option) => option.value === chosen),
+    ),
+  )
   // A plain object, never a reactive one: the stage moves it every frame.
   let part: TabsPart | null = null
 
@@ -57,7 +62,14 @@
   })
 </script>
 
-<div bind:this={group} class="glass-tabs" role="radiogroup" aria-label={label} data-slot="glass-tabs" data-glass-skip="">
+<div
+  bind:this={group}
+  class="glass-tabs"
+  role="radiogroup"
+  aria-label={label}
+  data-slot="glass-tabs"
+  data-glass-skip=""
+>
   {#each options as option, i (option.value)}
     <button
       type="button"
@@ -104,17 +116,17 @@
   }
 
   /* On a ready stage the labels are painted under the lens; the one it rests on takes its colour from the glass. */
-  :global([data-glass="ready"]) .glass-tabs__option {
+  :global([data-glass='ready']) .glass-tabs__option {
     color: transparent;
   }
 
-  :global([data-glass="css"]) .glass-tabs,
-  :global([data-glass="wait"]) .glass-tabs {
+  :global([data-glass='css']) .glass-tabs,
+  :global([data-glass='wait']) .glass-tabs {
     background: hsl(var(--fg) / 5%);
   }
 
-  :global([data-glass="css"]) .glass-tabs__option--chosen,
-  :global([data-glass="wait"]) .glass-tabs__option--chosen {
+  :global([data-glass='css']) .glass-tabs__option--chosen,
+  :global([data-glass='wait']) .glass-tabs__option--chosen {
     background: hsl(var(--bg));
     color: hsl(var(--fg));
   }

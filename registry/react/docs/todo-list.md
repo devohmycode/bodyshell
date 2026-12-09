@@ -13,7 +13,7 @@ An agent's plan as a list of tasks: waiting, under way, done or dropped. A ring 
 <TodoList title={texts.progression.planTitle} items={todos} labels={todoLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L410), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L393), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TodoList
 

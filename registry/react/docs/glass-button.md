@@ -13,12 +13,18 @@ A button of liquid glass on a GlassStage: it swells under the pointer, grows whe
 <GlassButton className="h-16 w-50" onClick={() => answer(0)}>
   <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
 </GlassButton>
-<GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
-  <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
+<GlassButton
+  className="size-16 px-0"
+  aria-label={done[1] ? texts.added : texts.add}
+  onClick={() => answer(1)}
+>
+  <GlassSwap swapKey={done[1] ? "check" : "plus"}>
+    {done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+  </GlassSwap>
 </GlassButton>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L106), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L113), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassButton
 

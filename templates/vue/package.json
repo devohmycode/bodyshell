@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "check:messages": "node scripts/check-messages.mjs",
     "test:components": "playwright install --only-shell chromium && playwright test",
     "preview": "vite preview",
@@ -35,6 +38,8 @@
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/tsconfig": "^0.9.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
     "vue-tsc": "^3.3.14"

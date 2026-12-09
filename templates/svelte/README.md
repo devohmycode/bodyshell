@@ -11,7 +11,11 @@ npm install
 npm run dev        # http://127.0.0.1:1420
 npm run build      # type-checks (warnings fail too), then builds into dist/
 npm run check      # type-checks only
+npm run lint       # Oxlint; a warning fails
+npm run format     # formats the code with Oxfmt; format:check only checks
 ```
+
+A new project may need one `npm run format` first: leaving modules out can leave a few lines the formatter would join.
 
 Node 22.12 or newer.
 
@@ -302,7 +306,7 @@ The template is under the MIT licence (`LICENSE`). Details and the notices to ke
 | Part | Licence |
 | --- | --- |
 | SIGMA-UI (component catalogue and styles) | MIT |
-| Svelte, Vite | MIT |
+| Svelte, Vite, Oxlint, Oxfmt | MIT |
 | Bits UI | MIT |
 | Lucide | ISC |
 | Tauri | MIT or Apache-2.0 |

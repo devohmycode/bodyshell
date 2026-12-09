@@ -96,8 +96,7 @@ function useFormats(t: Messages, language: string) {
       const number = new Intl.NumberFormat(language, { maximumFractionDigits: digits }).format(value);
       return t.files.size[SIZE_UNITS[unit] ?? "b"](number);
     };
-    const date = (ms: number | null, isLong = false): string =>
-      ms === null ? "" : (isLong ? long : short).format(ms);
+    const date = (ms: number | null, isLong = false): string => (ms === null ? "" : (isLong ? long : short).format(ms));
     const kind = (row: FileRow): string => {
       const extension = extensionOf(row.name);
       return row.kind === "other" && extension !== ""
@@ -221,9 +220,7 @@ function Browser({ source }: { readonly source: FileSource }) {
         >
           <TriangleAlertIcon className="size-4 shrink-0 text-destructive" aria-hidden />
           <span className="min-w-0 flex-1">
-            {state.error.subject === ""
-              ? t.files.error.failed
-              : t.files.error[state.error.code](state.error.subject)}
+            {state.error.subject === "" ? t.files.error.failed : t.files.error[state.error.code](state.error.subject)}
           </span>
           <Button
             size="icon-xs"
@@ -343,9 +340,7 @@ function Toolbar({
             >
               {crumbs.map((crumb, index) => (
                 <span key={crumb.path} className="flex shrink-0 items-center">
-                  {index > 0 ? (
-                    <ChevronRightIcon className="size-3.5 text-muted-foreground" aria-hidden />
-                  ) : null}
+                  {index > 0 ? <ChevronRightIcon className="size-3.5 text-muted-foreground" aria-hidden /> : null}
                   <button
                     type="button"
                     className="rounded-md px-1.5 py-0.5 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none aria-[current=location]:font-semibold"
@@ -454,9 +449,7 @@ function SidePane({ view, formats }: { readonly view: FileBrowserView; readonly 
       {browser.source.pick === undefined ? null : (
         <button type="button" className={cn(SIDE_ROW, "text-primary")} onClick={() => void browser.pick()}>
           <FolderSearchIcon className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">
-            {state.places.length > 0 ? t.files.pick.another : t.files.pick.action}
-          </span>
+          <span className="truncate">{state.places.length > 0 ? t.files.pick.another : t.files.pick.action}</span>
         </button>
       )}
 

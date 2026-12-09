@@ -12,7 +12,18 @@ A slider whose thumb is liquid glass: a small pill at rest that opens into a wid
 ```vue
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; left: 10%; width: 56px; height: 56px; border-radius: 12px; background: hsl(var(--danger)); rotate: 12deg" />
+    <div
+      class="glass-shape"
+      style="
+        top: 32px;
+        left: 10%;
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        background: hsl(var(--danger));
+        rotate: 12deg;
+      "
+    />
   </div>
   <GlassSlider v-model="brightness" :label="t('gallery.glassDemo.sliders.brightness')">
     <template #start><Moon aria-hidden="true" /></template>
@@ -22,7 +33,7 @@ A slider whose thumb is liquid glass: a small pill at rest that opens into a wid
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L591), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L695), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSlider
 

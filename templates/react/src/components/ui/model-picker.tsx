@@ -16,7 +16,15 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "./dropdown-menu.tsx";
-import { type GenerationMode, type GenerationModel, highest, isChoosable, longest, type ModelPricing, type ModelStatus } from "./lib/generation.ts";
+import {
+  type GenerationMode,
+  type GenerationModel,
+  highest,
+  isChoosable,
+  longest,
+  type ModelPricing,
+  type ModelStatus,
+} from "./lib/generation.ts";
 
 export interface ModelPickerLabels {
   /** Names the menu. */
@@ -39,7 +47,11 @@ const BADGES: Readonly<Record<Exclude<ModelStatus, "available">, "warning" | "ou
 function abilities(model: GenerationModel, labels: ModelPickerLabels): string {
   const seconds = longest(model);
   const resolution = highest(model);
-  return [model.modes.map((mode) => labels.modes[mode]).join(", "), seconds === null ? null : labels.upTo(seconds), resolution]
+  return [
+    model.modes.map((mode) => labels.modes[mode]).join(", "),
+    seconds === null ? null : labels.upTo(seconds),
+    resolution,
+  ]
     .filter((part): part is string => part !== null)
     .join(" · ");
 }
@@ -65,7 +77,8 @@ function ModelPicker({
 }) {
   const listed = mode === undefined ? models : models.filter((model) => model.modes.includes(mode));
   const current = models.find((model) => model.id === value);
-  const price = (model: GenerationModel) => (model.pricing === undefined ? null : labels.price(model.pricing.amount, model.pricing.unit, model.pricing.per));
+  const price = (model: GenerationModel) =>
+    model.pricing === undefined ? null : labels.price(model.pricing.amount, model.pricing.unit, model.pricing.per);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -89,7 +102,13 @@ function ModelPicker({
               const status = model.status ?? "available";
               const cost = price(model);
               return (
-                <DropdownMenuRadioItem key={model.id} value={model.id} disabled={!isChoosable(model)} closeOnClick className="items-start py-1.5">
+                <DropdownMenuRadioItem
+                  key={model.id}
+                  value={model.id}
+                  disabled={!isChoosable(model)}
+                  closeOnClick
+                  className="items-start py-1.5"
+                >
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     <span className="flex min-w-0 items-center gap-1.5">
                       <span className="truncate font-medium">{model.label}</span>
@@ -100,7 +119,9 @@ function ModelPicker({
                         </Badge>
                       )}
                     </span>
-                    {model.description !== undefined && <span className="truncate text-xs text-muted-foreground">{model.description}</span>}
+                    {model.description !== undefined && (
+                      <span className="truncate text-xs text-muted-foreground">{model.description}</span>
+                    )}
                     <span className="truncate text-xs text-muted-foreground tabular-nums">
                       {abilities(model, labels)}
                       {cost === null ? "" : ` · ${cost}`}

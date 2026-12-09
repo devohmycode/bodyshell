@@ -1,16 +1,5 @@
 <script setup lang="ts">
-import {
-  Copy,
-  Ellipsis,
-  House,
-  LayoutGrid,
-  Monitor,
-  Moon,
-  Pencil,
-  Settings,
-  Sun,
-  Trash2,
-} from '@lucide/vue'
+import { Copy, Ellipsis, House, LayoutGrid, Monitor, Moon, Pencil, Settings, Sun, Trash2 } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -57,7 +46,14 @@ const menuItems = computed<MenuItem[]>(() => [
   { id: 'duplicate', label: t('gallery.overlays.menus.duplicate'), icon: Copy, shortcut: ['Ctrl', 'D'] },
   { id: 'move', label: t('gallery.overlays.menus.move'), disabled: true },
   { id: 'hidden', label: t('gallery.overlays.menus.hidden'), checked: showHidden.value, separated: true },
-  { id: 'delete', label: t('gallery.overlays.menus.delete'), icon: Trash2, danger: true, separated: true, shortcut: ['Del'] },
+  {
+    id: 'delete',
+    label: t('gallery.overlays.menus.delete'),
+    icon: Trash2,
+    danger: true,
+    separated: true,
+    shortcut: ['Del'],
+  },
 ])
 
 const commands = computed<CommandGroup[]>(() => [
@@ -65,7 +61,12 @@ const commands = computed<CommandGroup[]>(() => [
     label: t('gallery.overlays.palette.groups.go'),
     items: [
       { id: 'go:home', label: t('pages.home'), icon: House },
-      { id: 'go:components', label: t('pages.components'), icon: LayoutGrid, keywords: t('gallery.overlays.palette.keywords.components') },
+      {
+        id: 'go:components',
+        label: t('pages.components'),
+        icon: LayoutGrid,
+        keywords: t('gallery.overlays.palette.keywords.components'),
+      },
       {
         id: 'go:settings',
         label: t('pages.settings'),
@@ -78,9 +79,24 @@ const commands = computed<CommandGroup[]>(() => [
   {
     label: t('gallery.overlays.palette.groups.theme'),
     items: [
-      { id: 'theme:light', label: t('gallery.overlays.palette.themes.light'), icon: Sun, keywords: t('gallery.overlays.palette.keywords.light') },
-      { id: 'theme:dark', label: t('gallery.overlays.palette.themes.dark'), icon: Moon, keywords: t('gallery.overlays.palette.keywords.dark') },
-      { id: 'theme:system', label: t('gallery.overlays.palette.themes.system'), icon: Monitor, keywords: t('gallery.overlays.palette.keywords.system') },
+      {
+        id: 'theme:light',
+        label: t('gallery.overlays.palette.themes.light'),
+        icon: Sun,
+        keywords: t('gallery.overlays.palette.keywords.light'),
+      },
+      {
+        id: 'theme:dark',
+        label: t('gallery.overlays.palette.themes.dark'),
+        icon: Moon,
+        keywords: t('gallery.overlays.palette.keywords.dark'),
+      },
+      {
+        id: 'theme:system',
+        label: t('gallery.overlays.palette.themes.system'),
+        icon: Monitor,
+        keywords: t('gallery.overlays.palette.keywords.system'),
+      },
     ],
   },
 ])
@@ -91,13 +107,16 @@ function onMenu(id: string) {
     notify(showHidden.value ? t('gallery.overlays.menus.hiddenShown') : t('gallery.overlays.menus.hiddenLeft'))
     return
   }
-  const label = menuItems.value.find(item => item.id === id)?.label ?? id
+  const label = menuItems.value.find((item) => item.id === id)?.label ?? id
   notify(t('gallery.overlays.menus.chosen', { action: label }), id === 'delete' ? 'danger' : 'info')
 }
 
 function archive() {
   notify(t('gallery.overlays.toasts.archived'), 'info', {
-    action: { label: t('gallery.overlays.toasts.undo'), run: () => notify(t('gallery.overlays.toasts.restored'), 'success') },
+    action: {
+      label: t('gallery.overlays.toasts.undo'),
+      run: () => notify(t('gallery.overlays.toasts.restored'), 'success'),
+    },
   })
 }
 
@@ -151,14 +170,14 @@ function sampleNotifications(now: number): NewNotification[] {
 // One store for the page: the bell and the list below show the same notifications. One added with the
 // toast option also shows as a toast.
 const notifications = createNotificationStore({
-  toast: item => notify(item.title, item.tone),
+  toast: (item) => notify(item.title, item.tone),
   initial: sampleNotifications(Date.now()),
 })
 const notificationItems = useNotifications(notifications)
 
 function onNotificationAction(id: string, action: string) {
-  const item = notificationItems.value.find(entry => entry.id === id)
-  const label = item?.actions?.find(entry => entry.id === action)?.label ?? action
+  const item = notificationItems.value.find((entry) => entry.id === id)
+  const label = item?.actions?.find((entry) => entry.id === action)?.label ?? action
   notify(t('gallery.overlays.notifications.action', { action: label, title: item?.title ?? id }))
 }
 
@@ -170,11 +189,14 @@ function addNotification() {
 }
 
 function addToastNotification() {
-  notifications.add({
-    title: t('gallery.overlays.notifications.failed.title'),
-    body: t('gallery.overlays.notifications.failed.body'),
-    tone: 'danger',
-  }, { toast: true })
+  notifications.add(
+    {
+      title: t('gallery.overlays.notifications.failed.title'),
+      body: t('gallery.overlays.notifications.failed.body'),
+      tone: 'danger',
+    },
+    { toast: true },
+  )
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -183,7 +205,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="stack">
-    <GallerySection :title="t('gallery.overlays.sections.dialogs')" files="AppDialog · ConfirmDialog · AppSheet" layout="row">
+    <GallerySection
+      :title="t('gallery.overlays.sections.dialogs')"
+      files="AppDialog · ConfirmDialog · AppSheet"
+      layout="row"
+    >
       <!-- @bodyshell-example button -->
       <AppButton @click="dialogOpen = true">{{ t('gallery.overlays.dialogs.open') }}</AppButton>
       <AppButton variant="danger" @click="confirmOpen = true">
@@ -197,9 +223,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <div class="gallery-row">
         <!-- @bodyshell-example dropdown-menu -->
         <DropdownMenu :items="menuItems" align="start" @select="onMenu">
-          <AppButton>
-            {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" />
-          </AppButton>
+          <AppButton> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" /> </AppButton>
         </DropdownMenu>
         <!-- @bodyshell-example-end -->
       </div>
@@ -212,7 +236,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection :title="t('gallery.overlays.sections.popovers')" files="AppPopover · HoverCard · AppTooltip" layout="row">
+    <GallerySection
+      :title="t('gallery.overlays.sections.popovers')"
+      files="AppPopover · HoverCard · AppTooltip"
+      layout="row"
+    >
       <!-- @bodyshell-example popover -->
       <AppPopover align="start" width="260px">
         <AppButton>{{ t('gallery.overlays.popovers.dimensions') }}</AppButton>
@@ -245,10 +273,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </GallerySection>
 
     <GallerySection :title="t('gallery.overlays.sections.toasts')" files="ToastHost" layout="row">
-      <AppButton @click="notify(t('gallery.overlays.toasts.infoText'))">{{ t('gallery.overlays.toasts.info') }}</AppButton>
-      <AppButton @click="notify(t('gallery.overlays.toasts.successText'), 'success')">{{ t('gallery.overlays.toasts.success') }}</AppButton>
-      <AppButton @click="notify(t('gallery.overlays.toasts.warningText'), 'warning')">{{ t('gallery.overlays.toasts.warning') }}</AppButton>
-      <AppButton @click="notify(t('gallery.overlays.toasts.errorText'), 'danger')">{{ t('gallery.overlays.toasts.error') }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.infoText'))">{{
+        t('gallery.overlays.toasts.info')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.successText'), 'success')">{{
+        t('gallery.overlays.toasts.success')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.warningText'), 'warning')">{{
+        t('gallery.overlays.toasts.warning')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.errorText'), 'danger')">{{
+        t('gallery.overlays.toasts.error')
+      }}</AppButton>
       <AppButton @click="archive">{{ t('gallery.overlays.toasts.withAction') }}</AppButton>
       <p class="gallery-note">{{ t('gallery.overlays.toasts.hint') }}</p>
     </GallerySection>

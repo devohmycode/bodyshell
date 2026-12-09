@@ -13,7 +13,7 @@ Styles for a generation, in chips that each carry a weight and can be reordered 
 <StylePresets v-model="settings.styles" :options="styles" :disabled="!takes(model, 'styles')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L286), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L344), where it builds and runs; the names it uses without defining them come from that page.
 
 ## StylePresets
 

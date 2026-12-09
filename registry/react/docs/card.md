@@ -31,7 +31,7 @@ The card a screen is built from: a header with a title, a quiet line and an acti
 </Card>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L109), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L94), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Card
 

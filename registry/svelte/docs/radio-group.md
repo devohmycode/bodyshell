@@ -9,10 +9,14 @@ A list of radio buttons, each with its label and an optional line of description
 ## Example
 
 ```svelte
-<RadioGroup bind:value={sync} options={syncOptions} label={t('gallery.controls.radios.label')} />
+<RadioGroup
+  bind:value={sync}
+  options={syncOptions}
+  label={t('gallery.controls.radios.label')}
+/>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L174), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L209), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RadioGroup
 

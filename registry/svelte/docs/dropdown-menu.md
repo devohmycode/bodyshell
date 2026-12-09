@@ -12,13 +12,14 @@ A menu of actions opened by its trigger (a click, Enter, Space or the down arrow
 <DropdownMenu items={menuItems} align="start" onselect={onMenu}>
   {#snippet trigger(props)}
     <AppButton {...props}>
-      {t('gallery.overlays.menus.trigger')} <Ellipsis size={15} />
+      {t('gallery.overlays.menus.trigger')}
+      <Ellipsis size={15} />
     </AppButton>
   {/snippet}
 </DropdownMenu>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L136), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L153), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 

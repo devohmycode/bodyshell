@@ -18,7 +18,7 @@ A person or an agent as a small picture: the image, or the initials on a quiet f
 <AppAvatar :name="t('gallery.display.avatars.ines')" size="xs" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L158), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L167), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAvatar
 

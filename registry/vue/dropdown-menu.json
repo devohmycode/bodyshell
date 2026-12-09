@@ -101,8 +101,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 199,
-        "code": "<DropdownMenu :items=\"menuItems\" align=\"start\" @select=\"onMenu\">\n  <AppButton>\n    {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size=\"15\" />\n  </AppButton>\n</DropdownMenu>"
+        "line": 225,
+        "code": "<DropdownMenu :items=\"menuItems\" align=\"start\" @select=\"onMenu\">\n  <AppButton> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size=\"15\" /> </AppButton>\n</DropdownMenu>"
       }
     ]
   },

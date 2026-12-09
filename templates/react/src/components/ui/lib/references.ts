@@ -94,7 +94,12 @@ export function modeOf(role: ReferenceRole): ReferenceMode {
  * size over the limit, or a face where faces are not taken. Whether there is a
  * face comes from the app, which may not know (`undefined`).
  */
-export function refusalOf(file: FileFacts, role: ReferenceRole, rules: ReferenceRules = {}, hasFace?: boolean): ReferenceRefusal | null {
+export function refusalOf(
+  file: FileFacts,
+  role: ReferenceRole,
+  rules: ReferenceRules = {},
+  hasFace?: boolean,
+): ReferenceRefusal | null {
   if (!accepts(file, rules.accept ?? IMAGE_TYPES)) return "type";
   if (rules.maxSize !== undefined && file.size > rules.maxSize) return "size";
   if (hasFace === true && rules.noFaces?.includes(role) === true) return "face";
@@ -112,8 +117,14 @@ export function putReference(set: ReferenceSet, reference: Reference): Reference
 }
 
 /** The set with a reference changed; the same set when it is not there. */
-export function changeReference(set: ReferenceSet, id: string, change: Partial<Omit<Reference, "id" | "role">>): ReferenceSet {
-  return set.some((reference) => reference.id === id) ? set.map((reference) => (reference.id === id ? { ...reference, ...change } : reference)) : set;
+export function changeReference(
+  set: ReferenceSet,
+  id: string,
+  change: Partial<Omit<Reference, "id" | "role">>,
+): ReferenceSet {
+  return set.some((reference) => reference.id === id)
+    ? set.map((reference) => (reference.id === id ? { ...reference, ...change } : reference))
+    : set;
 }
 
 /** The set without a reference. */
@@ -133,12 +144,23 @@ export function assignRole(set: ReferenceSet, id: string, role: ReferenceRole): 
 }
 
 /** The first empty slot of a mode among the roles the model takes, for a file dropped beside the slots; null when all are taken. */
-export function firstFree(set: ReferenceSet, mode: ReferenceMode, roles?: ReadonlyArray<ReferenceRole>): ReferenceRole | null {
-  return slotsFor(mode).find((role) => (roles === undefined || roles.includes(role)) && inSlot(set, role) === undefined) ?? null;
+export function firstFree(
+  set: ReferenceSet,
+  mode: ReferenceMode,
+  roles?: ReadonlyArray<ReferenceRole>,
+): ReferenceRole | null {
+  return (
+    slotsFor(mode).find((role) => (roles === undefined || roles.includes(role)) && inSlot(set, role) === undefined) ??
+    null
+  );
 }
 
 /** The ready references of a mode's slots, in the order of the slots, among the roles the model takes when given. */
-export function readyReferences(set: ReferenceSet, mode: ReferenceMode, roles?: ReadonlyArray<ReferenceRole>): Reference[] {
+export function readyReferences(
+  set: ReferenceSet,
+  mode: ReferenceMode,
+  roles?: ReadonlyArray<ReferenceRole>,
+): Reference[] {
   return slotsFor(mode)
     .filter((role) => roles === undefined || roles.includes(role))
     .map((role) => inSlot(set, role))
@@ -156,7 +178,12 @@ export function isSending(set: ReferenceSet, mode: ReferenceMode): boolean {
  * and `references`, a list of `{ role, url }`. The same request with Text, or
  * without a ready reference.
  */
-export function withReferences(request: GenerationRequest, set: ReferenceSet, mode: ReferenceMode, roles?: ReadonlyArray<ReferenceRole>): GenerationRequest {
+export function withReferences(
+  request: GenerationRequest,
+  set: ReferenceSet,
+  mode: ReferenceMode,
+  roles?: ReadonlyArray<ReferenceRole>,
+): GenerationRequest {
   const ready = readyReferences(set, mode, roles);
   if (mode === "text" || ready.length === 0) return request;
   return {

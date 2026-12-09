@@ -13,7 +13,7 @@ A key of the keyboard, as in a shortcut: <KbdKey>Ctrl</KbdKey> + <KbdKey>K</KbdK
 <KbdKey>K</KbdKey>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L195), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L221), where it builds and runs; the names it uses without defining them come from that page.
 
 ## KbdKey
 

@@ -30,7 +30,9 @@ type OverlayProps<T extends ValidComponent = "div"> = DialogPrimitive.DialogOver
   readonly class?: string | undefined;
 };
 
-function DialogOverlay<T extends ValidComponent = "div">(props: PolymorphicProps<T, OverlayProps<T>>) {
+function DialogOverlay<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, OverlayProps<T>>,
+) {
   const [local, others] = splitProps(props as OverlayProps, ["class"]);
   return (
     <DialogPrimitive.Overlay
@@ -52,7 +54,9 @@ type ContentProps<T extends ValidComponent = "div"> = DialogPrimitive.DialogCont
   readonly labels: { readonly close: string };
 };
 
-function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps<T, ContentProps<T>>) {
+function DialogContent<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ContentProps<T>>,
+) {
   const [local, others] = splitProps(props as ContentProps, [
     "class",
     "children",
@@ -91,7 +95,9 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
 
 function DialogHeader(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const [local, others] = splitProps(props, ["class"]);
-  return <div data-slot="dialog-header" class={cn("flex flex-col gap-2", local.class)} {...others} />;
+  return (
+    <div data-slot="dialog-header" class={cn("flex flex-col gap-2", local.class)} {...others} />
+  );
 }
 
 function DialogFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
@@ -123,9 +129,10 @@ function DialogTitle<T extends ValidComponent = "h2">(props: PolymorphicProps<T,
   );
 }
 
-type DescriptionProps<T extends ValidComponent = "p"> = DialogPrimitive.DialogDescriptionProps<T> & {
-  readonly class?: string | undefined;
-};
+type DescriptionProps<T extends ValidComponent = "p"> =
+  DialogPrimitive.DialogDescriptionProps<T> & {
+    readonly class?: string | undefined;
+  };
 
 function DialogDescription<T extends ValidComponent = "p">(
   props: PolymorphicProps<T, DescriptionProps<T>>,

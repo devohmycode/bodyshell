@@ -11,14 +11,17 @@ A stage for liquid glass: its content is what the glass lies over, and the glass
 ```svelte
 <GlassStage class="glass-demo">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))"></div>
+    <div
+      class="glass-shape"
+      style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))"
+    ></div>
     <div class="glass-shape glass-stripes"></div>
   </div>
   <GlassActionButton labels={actionLabels} onaction={simulate} />
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L324), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L369), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassStage
 

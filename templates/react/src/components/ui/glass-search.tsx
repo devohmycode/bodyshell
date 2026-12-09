@@ -199,7 +199,9 @@ class SearchPart implements Part {
     this.dg = this.drops.map((d, i) => {
       const k = Math.min(d.s.v, 1.06);
       const icon =
-        d.el.firstElementChild instanceof SVGElement || d.el.firstElementChild instanceof HTMLElement ? d.el.firstElementChild : null;
+        d.el.firstElementChild instanceof SVGElement || d.el.firstElementChild instanceof HTMLElement
+          ? d.el.firstElementChild
+          : null;
       if (i >= this.n || k <= 0.001) {
         d.el.style.opacity = "0";
         d.el.style.pointerEvents = "none";
@@ -242,9 +244,16 @@ class SearchPart implements Part {
       shadow: 0.7,
     };
     list.push(
-      this.stage.prim(g, { group: this.group, r: g.r, ...look, light: lightVec(this.light, g), flash: choiceVec(this.fl, g, this.flH) }),
+      this.stage.prim(g, {
+        group: this.group,
+        r: g.r,
+        ...look,
+        light: lightVec(this.light, g),
+        flash: choiceVec(this.fl, g, this.flH),
+      }),
     );
-    for (const d of this.dg) if (d) list.push(this.stage.prim(d, { group: this.group, k: Math.max(d.k, 1e-3), r: d.hy, ...look }));
+    for (const d of this.dg)
+      if (d) list.push(this.stage.prim(d, { group: this.group, k: Math.max(d.k, 1e-3), r: d.hy, ...look }));
   }
 }
 
@@ -376,11 +385,19 @@ function GlassSearch({
     setQuery("");
     setLayerValue(null);
     setHi(0);
-    onRun?.({ label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) }, chosen.layer);
+    onRun?.(
+      { label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) },
+      chosen.layer,
+    );
   };
 
   return (
-    <div ref={root} data-slot="glass-search" data-glass-skip="" className={cn("relative z-2 h-12 w-[min(400px,100%-32px)]", className)}>
+    <div
+      ref={root}
+      data-slot="glass-search"
+      data-glass-skip=""
+      className={cn("relative z-2 h-12 w-[min(400px,100%-32px)]", className)}
+    >
       <div
         ref={host}
         className="absolute inset-x-0 top-0 h-12 overflow-hidden rounded-3xl text-foreground has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring in-data-[glass=css]:bg-background/75 in-data-[glass=css]:ring-1 in-data-[glass=css]:ring-foreground/15 in-data-[glass=wait]:bg-background/75"
@@ -449,7 +466,13 @@ function GlassSearch({
                 ))}
               </div>
             ) : null}
-            <div role="listbox" id={`${id}-list`} aria-label={resultsLabel} hidden={!rows.length} className="flex flex-col p-1.5">
+            <div
+              role="listbox"
+              id={`${id}-list`}
+              aria-label={resultsLabel}
+              hidden={!rows.length}
+              className="flex flex-col p-1.5"
+            >
               {rows.map((entry, index) => (
                 <div
                   key={`${entry.layer.value}-${entry.label}`}
@@ -462,7 +485,9 @@ function GlassSearch({
                   <span className="grid w-7 shrink-0 place-items-center [&_svg]:size-5">{entry.layer.icon}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-[15px] leading-5 font-medium">{entry.label}</span>
-                    {entry.description ? <span className="text-xs leading-4 text-muted-foreground">{entry.description}</span> : null}
+                    {entry.description ? (
+                      <span className="text-xs leading-4 text-muted-foreground">{entry.description}</span>
+                    ) : null}
                   </span>
                   {layer ? null : <span className="text-[13px] text-muted-foreground">{entry.layer.label}</span>}
                 </div>

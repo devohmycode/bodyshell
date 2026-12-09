@@ -18,7 +18,7 @@ A picture of a person or a thing, with their initials (or a figure) while it loa
 <AppAvatar name={t('gallery.display.avatars.ines')} size="xs" />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L143), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L165), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAvatar
 

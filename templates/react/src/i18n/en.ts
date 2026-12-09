@@ -11,7 +11,9 @@ export function formatSeconds(seconds: number): string {
   return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;
 }
 
+// @bodyshell:if agents || controls || files || generate || media || usage
 const plural = (count: number) => (count === 1 ? "" : "s");
+// @bodyshell:end
 const percent = (value: number): string => `${value}%`;
 // @bodyshell:if agents
 const copy = { copy: "Copy", copied: "Copied" };
@@ -139,12 +141,12 @@ export const en = {
     image: "Use an image",
     reset: "Reset",
     blends: {
-      "normal": "Normal",
-      "multiply": "Multiply",
-      "screen": "Screen",
-      "overlay": "Overlay",
+      normal: "Normal",
+      multiply: "Multiply",
+      screen: "Screen",
+      overlay: "Overlay",
       "soft-light": "Soft light",
-      "difference": "Difference",
+      difference: "Difference",
     },
   },
   // @bodyshell:if files
@@ -979,7 +981,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         move: "Move the pair",
         home: "Put the buttons back",
         tempo: "Label speed",
-        tempoHint: "Press a button and its label changes, then changes back. Quick plays it in 250 ms instead of about 400.",
+        tempoHint:
+          "Press a button and its label changes, then changes back. Quick plays it in 250 ms instead of about 400.",
         tempos: { default: "Default", quick: "Quick" },
       },
       button: {
@@ -987,14 +990,16 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         done: "Pressed",
         add: "Add",
         added: "Added",
-        caption: "Hold a button and drag: it follows a little and swings back. Pull the round one towards the wide one and they melt.",
+        caption:
+          "Hold a button and drag: it follows a little and swings back. Pull the round one towards the wide one and they melt.",
         count: (count: number) => `Pressed ${count} time${plural(count)}`,
       },
       action: {
         idle: "Deploy",
         pending: "Deploying",
         success: "Deployed",
-        caption: "Its arrow floats apart as a droplet. Hold it and the droplet melts in; press it and the action runs, then the droplet splits off again.",
+        caption:
+          "Its arrow floats apart as a droplet. Hold it and the droplet melts in; press it and the action runs, then the droplet splits off again.",
       },
       group: {
         label: "Message",
@@ -1003,13 +1008,15 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         report: "Report",
         snooze: "Snooze",
         more: "More",
-        caption: "One body of glass per group: point at it and the whole body swells; hover an icon and it opens into its word. Arrow keys move between the items.",
+        caption:
+          "One body of glass per group: point at it and the whole body swells; hover an icon and it opens into its word. Arrow keys move between the items.",
       },
       slide: {
         label: "Slide to send",
         pending: "Sending",
         success: "Sent",
-        caption: "Drag the thumb to the end, flick it past half way, or focus it and hold Space. Let go early and it springs back. The action is simulated.",
+        caption:
+          "Drag the thumb to the end, flick it past half way, or focus it and hold Space. Let go early and it springs back. The action is simulated.",
       },
       tabs: {
         label: "Range",
@@ -1019,8 +1026,14 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         month: "Month",
         year: "Year",
         figures: { day: "8.4", week: "52.1", month: "214", year: "2,480" },
-        distance: { day: "Distance today", week: "Distance this week", month: "Distance this month", year: "Distance this year" },
-        caption: "The selection travels as a lens: it clears on the way and frosts back over where it lands. Drag it across, or use the arrow keys.",
+        distance: {
+          day: "Distance today",
+          week: "Distance this week",
+          month: "Distance this month",
+          year: "Distance this year",
+        },
+        caption:
+          "The selection travels as a lens: it clears on the way and frosts back over where it lands. Drag it across, or use the arrow keys.",
       },
       switches: {
         notifications: "Notifications",
@@ -1038,7 +1051,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
       sliders: {
         brightness: "Brightness",
         volume: "Volume",
-        caption: "A small pill at rest that opens into a wide lens while you hold it. Click the track to jump, or use the arrow keys.",
+        caption:
+          "A small pill at rest that opens into a wide lens while you hold it. Click the track to jump, or use the arrow keys.",
       },
       card: {
         weather: "Weather in Istanbul",
@@ -1051,7 +1065,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         reviewWhen: "10:00 · Studio",
         launch: "Launch prep",
         launchWhen: "14:30 · Online",
-        caption: "Frosted glass you put content on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. Hold it and it lights where you press.",
+        caption:
+          "Frosted glass you put content on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. Hold it and it lights where you press.",
       },
       badge: {
         month: "December",
@@ -1060,7 +1075,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         beta: "Beta",
         live: "Live",
         pro: "Pro",
-        caption: "A small glass badge with its word flowing through the lens. Point at its card and the word speeds up.",
+        caption:
+          "A small glass badge with its word flowing through the lens. Point at its card and the word speeds up.",
       },
       input: {
         label: "Email",
@@ -1070,7 +1086,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         subscribed: "Subscribed",
         missing: "Enter your email address.",
         invalid: "Enter a valid email address.",
-        caption: "Type and the clear button pinches off as a droplet; clear it and it melts back. Subscribe with a wrong address and the field shakes while a message rises under it.",
+        caption:
+          "Type and the clear button pinches off as a droplet; clear it and it melts back. Subscribe with a wrong address and the field shakes while a message rises under it.",
       },
       dialog: {
         name: "Spring launch",
@@ -1079,7 +1096,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         field: "Board name",
         cancel: "Cancel",
         save: "Save",
-        caption: "A pane of glass rises over the stage, a little past its size, then settles; the stage dims behind it. Escape, Cancel or a press outside closes it.",
+        caption:
+          "A pane of glass rises over the stage, a little past its size, then settles; the stage dims behind it. Escape, Cancel or a press outside closes it.",
       },
       select: {
         label: "Delivery",
@@ -1088,7 +1106,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         express: "Express",
         sameDay: "Same day",
         pickup: "Pickup (closed today)",
-        caption: "The list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
+        caption:
+          "The list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
       },
       dropdown: {
         options: "Options",
@@ -1096,7 +1115,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         duplicate: "Duplicate",
         share: "Share",
         delete: "Delete",
-        caption: "The press throws the button down, and the menu grows over it from its own glass, coming down from above and settling.",
+        caption:
+          "The press throws the button down, and the menu grows over it from its own glass, coming down from above and settling.",
       },
       popover: {
         remind: "Remind me",
@@ -1104,7 +1124,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         hour: "In an hour",
         tonight: "Tonight at 8",
         tomorrow: "Tomorrow morning",
-        caption: "The button lets go of its label and its glass grows up into the popover, then folds back; the time you pick becomes its label.",
+        caption:
+          "The button lets go of its label and its glass grows up into the popover, then folds back; the time you pick becomes its label.",
       },
       menu: {
         more: "More",
@@ -1116,7 +1137,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         archive: "Archive",
         newFolder: "New folder…",
         delete: "Delete",
-        caption: "The button's own glass pours down into the menu, the side facing it first, and runs back. Point at Move to for its submenu.",
+        caption:
+          "The button's own glass pours down into the menu, the side facing it first, and runs back. Point at Move to for its submenu.",
       },
       search: {
         label: "Search",
@@ -1142,7 +1164,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
           { label: "Tomás Ruiz", description: "Support" },
         ],
         actionItems: ["New note", "Share screen", "Do not disturb", "Night mode"],
-        caption: "Hover or focus the empty field for two seconds and its layers bud off its end as droplets; type and they melt back while the field grows down into its results.",
+        caption:
+          "Hover or focus the empty field for two seconds and its layers bud off its end as droplets; type and they melt back while the field grows down into its results.",
       },
       accordion: {
         label: "Getting started",
@@ -1156,7 +1179,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
           { title: "Projects", text: "Start a project from a template, or import one from a file." },
           { title: "Launch", text: "Share the project's link when it is ready; you can still change it after." },
         ],
-        caption: "Glass pills that each grow into a card, width and height together, while the others make room; up and down step from card to card.",
+        caption:
+          "Glass pills that each grow into a card, width and height together, while the others make room; up and down step from card to card.",
       },
       tiles: {
         items: [
@@ -1165,7 +1189,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
           { title: "Where is my invoice?", text: "In Settings, under Billing, a few minutes after each payment." },
           { title: "How do I cancel?", text: "From the same page; the plan stays active until the end of the month." },
         ],
-        caption: "One spring per tile drives its height, the space around it and its corners: an open tile stands clear, rounded all round.",
+        caption:
+          "One spring per tile drives its height, the space around it and its corners: an open tile stands clear, rounded all round.",
       },
       toast: {
         notify: "Notify",
@@ -1179,7 +1204,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
           { title: "Hollis joined the board", text: "They can edit the launch plan", action: "Open" },
           { title: "Invoice sent", text: "Inès Moreau · $240.00", action: "View" },
         ],
-        caption: "The stage leans in towards where the toast will stand, the toast rises out of it, and a ripple runs out. Swipe one away, or press the pile to open it.",
+        caption:
+          "The stage leans in towards where the toast will stand, the toast rises out of it, and a ripple runs out. Swipe one away, or press the pile to open it.",
       },
       sweep: {
         price: "$48.00",
@@ -1188,7 +1214,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         paying: "Paying",
         paid: "Paid",
         back: "Back to the order",
-        caption: "While the payment runs the stage leans in towards the button; when it is done a ring of colour opens from under it, the new page behind it. The payment is simulated. The wave follows Distortion Waves by Jakub Antalik (MIT).",
+        caption:
+          "While the payment runs the stage leans in towards the button; when it is done a ring of colour opens from under it, the new page behind it. The payment is simulated. The wave follows Distortion Waves by Jakub Antalik (MIT).",
       },
     },
     // @bodyshell:end
@@ -1226,8 +1253,7 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
     field: { optional: "(optional)" },
     number: { decrease: "Decrease", increase: "Increase" },
     pin: {
-      character: (label: string, index: number, length: number) =>
-        `${label}, character ${index} of ${length}`,
+      character: (label: string, index: number, length: number) => `${label}, character ${index} of ${length}`,
     },
     tags: { remove: (tag: string) => `Remove ${tag}` },
     rating: { value: (step: number, max: number) => `${step} of ${max}` },
@@ -1288,7 +1314,9 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
       instructions: "Press Space to lift it, the arrows to move it, Space again to drop it, Escape to put it back.",
       lifted: (name: string, position: number, total: number) => `${name} lifted, at place ${position} of ${total}.`,
       moved: (name: string, position: number, total: number, column?: string) =>
-        column === undefined ? `${name}: place ${position} of ${total}.` : `${name}: ${column}, place ${position} of ${total}.`,
+        column === undefined
+          ? `${name}: place ${position} of ${total}.`
+          : `${name}: ${column}, place ${position} of ${total}.`,
       dropped: (name: string, position: number, total: number, column?: string) =>
         column === undefined
           ? `${name} dropped at place ${position} of ${total}.`
@@ -1396,10 +1424,18 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
       paste: "Paste",
       clipPlace: (label: string, start: string, end: string) => `${label}, from ${start} to ${end}`,
       proposed: (label: string, change: "added" | "changed" | "removed") =>
-        change === "added" ? `Proposed: add ${label}` : change === "changed" ? `Proposed: change ${label}` : `Proposed: remove ${label}`,
+        change === "added"
+          ? `Proposed: add ${label}`
+          : change === "changed"
+            ? `Proposed: change ${label}`
+            : `Proposed: remove ${label}`,
       done: (label: string) => `${label}: done`,
       refused: (reason: "locked" | "overlap" | "missing"): string =>
-        reason === "locked" ? "Refused: the track is locked" : reason === "overlap" ? "Refused: clips would overlap" : "Nothing to edit",
+        reason === "locked"
+          ? "Refused: the track is locked"
+          : reason === "overlap"
+            ? "Refused: clips would overlap"
+            : "Nothing to edit",
       undone: (label: string) => `Undone: ${label}`,
       redone: (label: string) => `Redone: ${label}`,
       copied: (count: number) => `${count} clip${plural(count)} copied`,
@@ -1422,11 +1458,13 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         canceled: "Canceled",
       },
       kinds: { image: "Image", video: "Video", speech: "Speech", render: "Render" },
-      queuePosition: (position: number): string => (position === 0 ? "Next in the queue" : `${position} ahead in the queue`),
+      queuePosition: (position: number): string =>
+        position === 0 ? "Next in the queue" : `${position} ahead in the queue`,
       elapsed: (time: string) => time,
       elapsedOf: (time: string, expected: string) => `${time} of about ${expected}`,
       took: (time: string) => `Took ${time}`,
-      cost: (amount: number, unit: string) => (unit === "credits" ? `${amount} credit${plural(amount)}` : `${amount} ${unit}`),
+      cost: (amount: number, unit: string) =>
+        unit === "credits" ? `${amount} credit${plural(amount)}` : `${amount} ${unit}`,
       progress: "Progress",
       logs: (lines: number) => `Log, ${lines} line${plural(lines)}`,
       send: "Generate",
@@ -1454,7 +1492,9 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
       generate: "Generate",
       cost: (amount: number, unit: string, rate: number, seconds: number | null, count: number) => {
         const total = unit === "credits" ? `${amount} credit${plural(amount)}` : `${amount} ${unit}`;
-        const detail = [seconds === null ? null : `${rate} × ${seconds} s`, count > 1 ? `× ${count}` : null].filter((part) => part !== null);
+        const detail = [seconds === null ? null : `${rate} × ${seconds} s`, count > 1 ? `× ${count}` : null].filter(
+          (part) => part !== null,
+        );
         return detail.length === 0 ? total : `${total} (${detail.join(" ")})`;
       },
       issues: {
@@ -1600,10 +1640,10 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
     todo: {
       progress: (completed: number, total: number) => `${completed} of ${total}`,
       status: {
-        "pending": "to do",
+        pending: "to do",
         "in-progress": "in progress",
-        "completed": "done",
-        "cancelled": "cancelled",
+        completed: "done",
+        cancelled: "cancelled",
       },
     },
     code: { ...copy, writing: "Writing…" },

@@ -14,15 +14,13 @@ What a list, a search or a page says while it has nothing to show: an icon, a ti
   :description="t('gallery.display.empty.description')"
   :icon="FolderOpen"
 >
-  <AppButton variant="primary">
-    <Plus :size="15" /> {{ t('gallery.display.empty.create') }}
-  </AppButton>
+  <AppButton variant="primary"> <Plus :size="15" /> {{ t('gallery.display.empty.create') }} </AppButton>
   <AppButton>{{ t('gallery.display.empty.open') }}</AppButton>
 </EmptyState>
 <EmptyState :title="t('gallery.display.empty.inbox')" :icon="Inbox" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L282), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L289), where it builds and runs; the names it uses without defining them come from that page.
 
 ## EmptyState
 

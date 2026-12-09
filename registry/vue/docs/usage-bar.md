@@ -16,7 +16,7 @@ How much of an allowance is spent: a bar whose spent part is solid and whose rem
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L151), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L153), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageBar
 

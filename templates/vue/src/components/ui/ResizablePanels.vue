@@ -28,16 +28,19 @@ export interface ResizablePanel extends PanelSpec {
 /** What the keyboard asks of a handle: a step back or forward, the least or the most size, and Enter. */
 type HandleKey = 'back' | 'forward' | 'least' | 'most' | 'toggle'
 
-const props = withDefaults(defineProps<{
-  /** The panels, in order. A panel with no `size` shares the room the sized ones leave. */
-  panels: ResizablePanel[]
-  /** Side by side, or stacked. */
-  direction?: 'horizontal' | 'vertical'
-  /** The key of this browser's storage the layout is kept under: start it with the application's own. */
-  storageKey?: string
-}>(), {
-  direction: 'horizontal',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The panels, in order. A panel with no `size` shares the room the sized ones leave. */
+    panels: ResizablePanel[]
+    /** Side by side, or stacked. */
+    direction?: 'horizontal' | 'vertical'
+    /** The key of this browser's storage the layout is kept under: start it with the application's own. */
+    storageKey?: string
+  }>(),
+  {
+    direction: 'horizontal',
+  },
+)
 
 /** The layout, for an application that keeps it itself. */
 const model = defineModel<PanelLayout>('layout')
@@ -49,7 +52,7 @@ const measured = ref<number[]>([])
 /** The handle being dragged, by the index of the panel before it. */
 const dragging = ref<number | null>(null)
 // A drag: where it began, the sizes and the layout then, and the layout it has reached.
-let move: { from: number, sizes: number[], layout: PanelLayout, last: PanelLayout } | null = null
+let move: { from: number; sizes: number[]; layout: PanelLayout; last: PanelLayout } | null = null
 
 if (model.value === undefined) model.value = stored()
 
@@ -57,15 +60,16 @@ const layout = computed<PanelLayout>(() => model.value ?? { sizes: {}, collapsed
 const horizontal = computed(() => props.direction === 'horizontal')
 const boxes = computed(() => panelBoxes(props.panels, layout.value))
 // What each handle tells: the handle at `index` follows the panel at `index`.
-const values = computed(() => props.panels.slice(1).map((_, index) => handleValues(props.panels, measured.value, index)))
+const values = computed(() =>
+  props.panels.slice(1).map((_, index) => handleValues(props.panels, measured.value, index)),
+)
 
 /** The layout kept under the key of this browser's storage, which may be missing or refuse. */
 function stored(): PanelLayout {
   try {
     const raw = props.storageKey === undefined ? null : localStorage.getItem(props.storageKey)
     return readPanelLayout(raw === null ? null : JSON.parse(raw), props.panels)
-  }
-  catch {
+  } catch {
     return readPanelLayout(null, props.panels)
   }
 }
@@ -74,8 +78,7 @@ function keep(next: PanelLayout) {
   if (props.storageKey === undefined) return
   try {
     localStorage.setItem(props.storageKey, JSON.stringify(next))
-  }
-  catch {
+  } catch {
     // Not saved: the layout holds until the page is reloaded.
   }
 }
@@ -95,7 +98,9 @@ function measure(): number[] {
 
 // The handles tell the sizes on screen: read them when the layout or the group's own size changes.
 function read() {
-  const now = panelsOf().map((panel) => (panel.hidden ? 0 : Math.round(horizontal.value ? panel.offsetWidth : panel.offsetHeight)))
+  const now = panelsOf().map((panel) =>
+    panel.hidden ? 0 : Math.round(horizontal.value ? panel.offsetWidth : panel.offsetHeight),
+  )
   if (now.length !== measured.value.length || now.some((size, at) => size !== measured.value[at])) measured.value = now
 }
 
@@ -149,9 +154,9 @@ function ask(index: number, key: HandleKey) {
     const panel = props.panels[handleValues(props.panels, sizes, index).panel]
     if (panel === undefined) return
     next = togglePanel(props.panels, layout.value, panel.id)
-  }
-  else {
-    const delta = key === 'back' ? -PANEL_STEP : key === 'forward' ? PANEL_STEP : moveToBound(props.panels, sizes, index, key)
+  } else {
+    const delta =
+      key === 'back' ? -PANEL_STEP : key === 'forward' ? PANEL_STEP : moveToBound(props.panels, sizes, index, key)
     next = layoutOf(props.panels, movePanels(props.panels, sizes, index, delta, false), layout.value)
   }
   model.value = next
@@ -167,7 +172,7 @@ function onKey(index: number, event: KeyboardEvent) {
 
 function boxStyle(box: PanelBox | undefined): Record<string, string> {
   if (box === undefined) return {}
-  const [min, max] = horizontal.value ? ['min-width', 'max-width'] as const : ['min-height', 'max-height'] as const
+  const [min, max] = horizontal.value ? (['min-width', 'max-width'] as const) : (['min-height', 'max-height'] as const)
   return {
     flex: box.shares ? `${box.size} 1 0px` : `0 1 ${box.size}px`,
     [min]: `${box.min}px`,

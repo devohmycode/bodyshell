@@ -35,7 +35,11 @@ export interface CommandPaletteLabels {
 }
 
 // Lower case and without accents, so that "eclair" finds "Éclair".
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 function CommandPalette({
   groups,
@@ -57,7 +61,9 @@ function CommandPalette({
 
   // The groups with the commands that match every word typed.
   const shown = useMemo(() => {
-    const words = fold(query).split(/\s+/).filter((word) => word !== "");
+    const words = fold(query)
+      .split(/\s+/)
+      .filter((word) => word !== "");
     return groups
       .map((group) => ({
         ...group,

@@ -11,15 +11,10 @@ Where the page sits in the site: the path from the root as links separated by ar
 
 ```vue
 <AppBreadcrumb :items="crumbs" @select="chosen" />
-<AppBreadcrumb
-  :items="crumbs"
-  :max="3"
-  :label="t('gallery.navigation.breadcrumb.collapsed')"
-  @select="chosen"
-/>
+<AppBreadcrumb :items="crumbs" :max="3" :label="t('gallery.navigation.breadcrumb.collapsed')" @select="chosen" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L90), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L92), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppBreadcrumb
 

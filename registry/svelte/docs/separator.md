@@ -13,7 +13,7 @@ A thin line that sets groups apart, across or upright; across, it can carry a wo
 <AppSeparator label={t('gallery.display.keys.or')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L204), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L230), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSeparator
 

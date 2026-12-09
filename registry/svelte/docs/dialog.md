@@ -16,13 +16,17 @@ A modal dialog with a title, a close button, a body and an optional footer. Focu
 >
   <TextField bind:value={name} label={t('gallery.overlays.dialog.name')} />
   {#snippet footer()}
-    <AppButton variant="ghost" onclick={() => (dialogOpen = false)}>{t('gallery.overlays.dialog.cancel')}</AppButton>
-    <AppButton variant="primary" onclick={saveDialog}>{t('gallery.overlays.dialog.save')}</AppButton>
+    <AppButton variant="ghost" onclick={() => (dialogOpen = false)}
+      >{t('gallery.overlays.dialog.cancel')}</AppButton
+    >
+    <AppButton variant="primary" onclick={saveDialog}
+      >{t('gallery.overlays.dialog.save')}</AppButton
+    >
   {/snippet}
 </AppDialog>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L209), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L239), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppDialog
 

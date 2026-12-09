@@ -14,7 +14,12 @@
   import type { HTMLButtonAttributes } from 'svelte/elements'
   import { useGlassStage } from './GlassStage.svelte'
   import type { Rgb } from './shared/glass/lens'
-  import { type GlassSweepColors, type GlassSweepFrom, sleep, SweepPart } from './shared/glass/parts/sweep'
+  import {
+    type GlassSweepColors,
+    type GlassSweepFrom,
+    sleep,
+    SweepPart,
+  } from './shared/glass/parts/sweep'
 
   // What the page sets on the component goes to its button, as on a button of its own.
   interface Props extends Omit<HTMLButtonAttributes, 'type'> {
@@ -65,12 +70,24 @@
 
   /** The colours as the lens takes them. */
   function resolve(list: GlassSweepColors | undefined): readonly [Rgb, Rgb, Rgb, Rgb] | null {
-    return list ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb] : null
+    return list
+      ? [
+          stage.color(list[0]).rgb,
+          stage.color(list[1]).rgb,
+          stage.color(list[2]).rgb,
+          stage.color(list[3]).rgb,
+        ]
+      : null
   }
 
   // The part changes the page, then takes its picture: the page is brought up to date at once, so the
   // picture shows the new page.
-  function run(from: GlassSweepFrom, change: () => void, work: Promise<unknown>, list: GlassSweepColors | undefined) {
+  function run(
+    from: GlassSweepFrom,
+    change: () => void,
+    work: Promise<unknown>,
+    list: GlassSweepColors | undefined,
+  ) {
     const made = part
     if (!made || made.busy) return Promise.resolve()
     busy = true
@@ -155,7 +172,7 @@
     outline-offset: 2px;
   }
 
-  .glass-sweep__button[aria-disabled="true"] {
+  .glass-sweep__button[aria-disabled='true'] {
     cursor: default;
   }
 
@@ -170,12 +187,12 @@
     flex-shrink: 0;
   }
 
-  :global([data-glass="css"]) .glass-sweep__button {
+  :global([data-glass='css']) .glass-sweep__button {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-sweep__button {
+  :global([data-glass='wait']) .glass-sweep__button {
     background: hsl(var(--bg) / 60%);
   }
 </style>

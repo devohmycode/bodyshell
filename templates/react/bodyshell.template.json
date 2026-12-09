@@ -400,6 +400,7 @@
   ],
   "verify": [
     "npm run build",
+    "npm run lint",
     {
       "text": "npx tsc -p electron",
       "when": "desktop"

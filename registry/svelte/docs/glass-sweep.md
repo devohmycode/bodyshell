@@ -14,7 +14,9 @@ A glass button that turns its GlassStage behind a wave of colour. While its acti
   <div class="glass-backdrop" aria-hidden="true"></div>
   <div class="glass-receipt">
     {#if payment === 'paid'}
-      <p class="glass-receipt__figure glass-receipt__figure--paid">{t('gallery.glassDemo.sweep.paid')}</p>
+      <p class="glass-receipt__figure glass-receipt__figure--paid">
+        {t('gallery.glassDemo.sweep.paid')}
+      </p>
     {:else}
       <p class="glass-receipt__figure">{t('gallery.glassDemo.sweep.price')}</p>
       <p class="glass-receipt__order">{t('gallery.glassDemo.sweep.order')}</p>
@@ -34,13 +36,17 @@ A glass button that turns its GlassStage behind a wave of colour. While its acti
     onsettled={() => (settled = true)}
   >
     <GlassSwap
-      text={payment === 'idle' ? t('gallery.glassDemo.sweep.pay') : payment === 'paying' ? t('gallery.glassDemo.sweep.paying') : t('gallery.glassDemo.sweep.paid')}
+      text={payment === 'idle'
+        ? t('gallery.glassDemo.sweep.pay')
+        : payment === 'paying'
+          ? t('gallery.glassDemo.sweep.paying')
+          : t('gallery.glassDemo.sweep.paid')}
     />
   </GlassSweep>
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L769), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L977), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSweep
 

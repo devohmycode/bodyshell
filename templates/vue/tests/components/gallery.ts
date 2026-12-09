@@ -6,30 +6,30 @@ import type { BaseComponent, Gallery } from './checks.ts'
 
 /** The family of the page that shows each component. */
 const FAMILIES: Record<BaseComponent, string> = {
-  'button': 'controls',
+  button: 'controls',
   'text-field': 'fields',
-  'textarea': 'fields',
-  'checkbox': 'controls',
-  'switch': 'controls',
+  textarea: 'fields',
+  checkbox: 'controls',
+  switch: 'controls',
   'radio-group': 'controls',
-  'select': 'controls',
-  'slider': 'controls',
-  'tabs': 'navigation',
-  'list': 'controls',
-  'table': 'display',
-  'dialog': 'overlays',
+  select: 'controls',
+  slider: 'controls',
+  tabs: 'navigation',
+  list: 'controls',
+  table: 'display',
+  dialog: 'overlays',
   'confirm-dialog': 'overlays',
   'dropdown-menu': 'overlays',
-  'tooltip': 'controls',
+  tooltip: 'controls',
   'progress-bar': 'display',
-  'spinner': 'display',
-  'toast': 'overlays',
-  'alert': 'display',
-  'badge': 'display',
+  spinner: 'display',
+  toast: 'overlays',
+  alert: 'display',
+  badge: 'display',
   'empty-state': 'display',
-  'card': 'display',
-  'separator': 'display',
-  'collapsible': 'navigation',
+  card: 'display',
+  separator: 'display',
+  collapsible: 'navigation',
 }
 
 /** A section of the page, by its title. */
@@ -37,7 +37,7 @@ const section = (page: Page, title: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
 
 export const gallery: Gallery = {
-  address: component => `/#/components?family=${FAMILIES[component]}`,
+  address: (component) => `/#/components?family=${FAMILIES[component]}`,
 
   async ready(page) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -59,7 +59,7 @@ export const gallery: Gallery = {
     const buttons = section(page, 'Buttons')
     const texts = section(page, 'Text fields')
     return {
-      'button': {
+      button: {
         enabled: buttons.getByRole('button', { name: 'Outline', exact: true }),
         disabled: buttons.getByRole('button', { name: 'Disabled', exact: true }),
         iconOnly: buttons.getByRole('button', { name: 'More actions', exact: true }),
@@ -73,7 +73,7 @@ export const gallery: Gallery = {
         error: 'Incomplete address.',
         disabled: texts.getByRole('textbox', { name: 'Project ID' }),
       },
-      'textarea': {
+      textarea: {
         field: texts.getByRole('textbox', { name: 'Notes', exact: true }),
         label: texts.getByText('Notes', { exact: true }),
         hint: 'Shown to everyone on the project.',
@@ -81,34 +81,34 @@ export const gallery: Gallery = {
         error: 'Keep the notes under 300 characters.',
         disabled: texts.getByRole('textbox', { name: 'Archived notes' }),
       },
-      'checkbox': {
+      checkbox: {
         mixed: page.getByRole('checkbox', { name: 'Every format' }),
         box: page.getByRole('checkbox', { name: 'Remember this choice' }),
         label: page.getByText('Remember this choice', { exact: true }),
       },
-      'switch': {
+      switch: {
         control: page.getByRole('switch', { name: 'Notifications' }),
         label: page.locator('.setting-row__label').getByText('Notifications', { exact: true }),
         disabled: page.getByRole('switch', { name: 'Sync over mobile data' }),
       },
       'radio-group': { group: page.getByRole('radiogroup', { name: 'Sync', exact: true }) },
-      'select': {
+      select: {
         kind: 'list',
         trigger: section(page, 'Choices').getByRole('button', { name: /^Density/ }),
         letter: 's',
         optionAfterLetter: 'Spacious',
       },
-      'slider': {
+      slider: {
         slider: page.getByRole('slider', { name: 'Volume' }),
         output: page.getByText(/^Slider: \d+%$/),
       },
-      'tabs': { list: page.getByRole('tablist', { name: 'Project sections' }) },
-      'list': {
+      tabs: { list: page.getByRole('tablist', { name: 'Project sections' }) },
+      list: {
         listbox: page.getByRole('listbox', { name: 'Files', exact: true }),
         opened: page.getByText(/^(Opened .*\.|Enter or a double click opens an item\.)$/),
       },
-      'table': { table: page.getByRole('grid', { name: /^Eight files/ }) },
-      'dialog': { trigger: button('Open a dialog') },
+      table: { table: page.getByRole('grid', { name: /^Eight files/ }) },
+      dialog: { trigger: button('Open a dialog') },
       'confirm-dialog': {
         trigger: button('Delete the project…'),
         safe: 'Cancel',
@@ -116,13 +116,13 @@ export const gallery: Gallery = {
         dangerLook: button('Delete the project…'),
       },
       'dropdown-menu': { trigger: button('Actions menu'), shortcut: 'F2' },
-      'tooltip': { trigger: buttons.getByRole('button', { name: 'More actions', exact: true }), text: 'More actions' },
+      tooltip: { trigger: buttons.getByRole('button', { name: 'More actions', exact: true }), text: 'More actions' },
       'progress-bar': {
         determinate: page.getByRole('progressbar', { name: 'Progress', exact: true }),
         indeterminate: page.getByRole('progressbar', { name: 'Unknown duration' }),
       },
-      'spinner': { spinner: section(page, 'Waiting').locator('.spinner').first() },
-      'toast': {
+      spinner: { spinner: section(page, 'Waiting').locator('.spinner').first() },
+      toast: {
         notices: [
           { tone: 'info', trigger: button('Information'), text: 'A new version is ready' },
           { tone: 'success', trigger: button('Success'), text: 'Copied to the clipboard' },
@@ -132,15 +132,15 @@ export const gallery: Gallery = {
         lifetime: 4000,
         withAction: { tone: 'info', trigger: button('With an action'), text: 'Message archived', action: 'Undo' },
       },
-      'alert': { alerts: section(page, 'Alerts').locator('.alert') },
-      'badge': { badges: section(page, 'Badges').locator('.badge') },
+      alert: { alerts: section(page, 'Alerts').locator('.alert') },
+      badge: { badges: section(page, 'Badges').locator('.badge') },
       'empty-state': { root: page.locator('.empty').filter({ hasText: 'No projects' }), title: 'No projects' },
-      'card': { root: page.locator('.app-card').filter({ hasText: 'Spring campaign' }), title: 'Spring campaign' },
-      'separator': {
+      card: { root: page.locator('.app-card').filter({ hasText: 'Spring campaign' }), title: 'Spring campaign' },
+      separator: {
         horizontal: page.locator('.separator[data-orientation=horizontal]').first(),
         vertical: page.locator('.separator[data-orientation=vertical]').first(),
       },
-      'collapsible': { trigger: button('Technical details'), content: 'Vue 3.5, Vite, Pinia and Reka UI' },
+      collapsible: { trigger: button('Technical details'), content: 'Vue 3.5, Vite, Pinia and Reka UI' },
     }
   },
 }

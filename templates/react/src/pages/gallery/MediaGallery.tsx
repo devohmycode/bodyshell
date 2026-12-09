@@ -75,7 +75,15 @@ function demoProject(texts: Texts): TimelineProject {
       { id: "title", trackId: "titles", label: clips.title, startMs: 0, durationMs: 2500 },
       { id: "credits", trackId: "titles", label: clips.credits, startMs: 9500, durationMs: 2500 },
       { id: "wide", trackId: "video", label: clips.wide, startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
-      { id: "close", trackId: "video", label: clips.close, startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
+      {
+        id: "close",
+        trackId: "video",
+        label: clips.close,
+        startMs: 4000,
+        durationMs: 5000,
+        sourceStartMs: 1000,
+        sourceDurationMs: 8000,
+      },
       { id: "melody", trackId: "music", label: clips.melody, startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
     ],
   };
@@ -87,7 +95,15 @@ function tighten(texts: Texts): TimelineProposal {
     id: "tighten",
     label: texts.tighten,
     clips: [
-      { id: "close", trackId: "video", label: texts.clips.close, startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
+      {
+        id: "close",
+        trackId: "video",
+        label: texts.clips.close,
+        startMs: 4000,
+        durationMs: 4000,
+        sourceStartMs: 1500,
+        sourceDurationMs: 8000,
+      },
       { id: "logo", trackId: "titles", label: texts.clips.logo, startMs: 4000, durationMs: 2000 },
     ],
     removed: ["credits"],
@@ -180,7 +196,13 @@ export function MediaGallery() {
             timeline.apply(
               insertClips(
                 timeline.getState().project,
-                files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 })),
+                files.map((file, index) => ({
+                  id: file.name,
+                  trackId: at.trackId,
+                  label: file.name,
+                  startMs: at.timeMs + index * 3000,
+                  durationMs: 3000,
+                })),
               ),
               texts.insert,
             )
@@ -194,7 +216,11 @@ export function MediaGallery() {
             variant="outline"
             disabled={proposal === null}
             onClick={() => {
-              if (proposal !== null && timeline.apply(applyProposal(timeline.getState().project, proposal), proposal.label).ok) setProposal(null);
+              if (
+                proposal !== null &&
+                timeline.apply(applyProposal(timeline.getState().project, proposal), proposal.label).ok
+              )
+                setProposal(null);
             }}
           >
             {texts.accept}

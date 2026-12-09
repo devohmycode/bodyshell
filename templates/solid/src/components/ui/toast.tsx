@@ -61,7 +61,9 @@ let returnTo: HTMLElement | undefined;
 
 /** Shows a notification; returns its id, for `dismiss`. */
 export function notify(notice: Notice): number {
-  return ToastPrimitive.toaster.show((props) => <Notification id={props.toastId} notice={notice} />);
+  return ToastPrimitive.toaster.show((props) => (
+    <Notification id={props.toastId} notice={notice} />
+  ));
 }
 
 /** Closes a notification before its time. */

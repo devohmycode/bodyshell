@@ -21,7 +21,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L219), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L277), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationComposer
 
@@ -30,7 +30,7 @@ From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/
 | `models` | `GenerationModel[]` | required |  |
 | `improve` | `(prompt: string) => Promise<string>` | `undefined` | Rewrites a prompt, such as through a language model; without it, no Improve button. |
 | `blocked` | `string \| null` | `null` | Why moderation refused the last request; the prompt stays to be edited. |
-| `balance` | `{ amount: number, unit: string } \| null` | `null` | What the user has left to spend; Generate waits when the cost is higher. |
+| `balance` | `{ amount: number; unit: string } \| null` | `null` | What the user has left to spend; Generate waits when the cost is higher. |
 | `busy` | `boolean` | `false` | A request is being sent: Generate waits. |
 | `modelValue` (`v-model`) | `GenerationSettings` | required |  |
 

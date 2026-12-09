@@ -46,7 +46,9 @@ function ThemeSlot(props: { readonly appearance: ThemeAppearance }) {
             ...covering(props.appearance).map((theme) => ({ value: theme.id, label: theme.name })),
           ]}
           onValueChange={(value) =>
-            setPreferences({ [slotOf(props.appearance)]: value === BUILTIN_THEME_ID ? null : value })
+            setPreferences({
+              [slotOf(props.appearance)]: value === BUILTIN_THEME_ID ? null : value,
+            })
           }
         />
         <div class="w-36">

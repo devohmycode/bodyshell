@@ -16,8 +16,8 @@
 // NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 // DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-import { makeProgram, newTexture, type Program, type Rgb } from "./lens";
-import { bezier, clamp, lerp, smooth, TAU } from "./motion";
+import { makeProgram, newTexture, type Program, type Rgb } from './lens'
+import { bezier, clamp, lerp, smooth, TAU } from './motion'
 
 export const SWEEP_FRAG = `#version 300 es
 precision highp float;
@@ -68,34 +68,34 @@ void main(){
   col = mix(col, rimC, clamp(exp(-pow(inset / 14.0, 2.0)) * passed * uRim, 0.0, 1.0));
   col = mix(col, mix(rimC, vec3(1.0), 0.6), clamp((1.0 - smoothstep(0.5, 1.5, inset)) * 0.9 * uRim * passed, 0.0, 1.0));
   o = vec4(col, 1.0);
-}`;
+}`
 
 const SWEEP_UNIFORMS = [
-  "uSize",
-  "uTexSize",
-  "uDpr",
-  "uRing",
-  "uRadius",
-  "uStartR",
-  "uEnergy",
-  "uGlow",
-  "uTime",
-  "uRim",
-  "uCleared",
-  "uK",
-  "uSwell",
-  "uO",
-  "uDir",
-  "uC1",
-  "uC2",
-  "uC3",
-  "uPal",
-  "uAhead",
-  "uBehind",
-  "uOld",
-  "uNew",
-] as const;
-type SweepUniform = (typeof SWEEP_UNIFORMS)[number];
+  'uSize',
+  'uTexSize',
+  'uDpr',
+  'uRing',
+  'uRadius',
+  'uStartR',
+  'uEnergy',
+  'uGlow',
+  'uTime',
+  'uRim',
+  'uCleared',
+  'uK',
+  'uSwell',
+  'uO',
+  'uDir',
+  'uC1',
+  'uC2',
+  'uC3',
+  'uPal',
+  'uAhead',
+  'uBehind',
+  'uOld',
+  'uNew',
+] as const
+type SweepUniform = (typeof SWEEP_UNIFORMS)[number]
 
 /** The wave from a side and the ring from a point: sizes in pixels, times in seconds. */
 export const WAVE = {
@@ -129,157 +129,171 @@ export const WAVE = {
     travel: 3.43,
     total: 3.93,
   },
-} as const;
-export type WaveTune = (typeof WAVE)[keyof typeof WAVE];
-export const WAVE_EASE = bezier(0.22, 1, 0.36, 1);
+} as const
+export type WaveTune = (typeof WAVE)[keyof typeof WAVE]
+export const WAVE_EASE = bezier(0.22, 1, 0.36, 1)
 
 /** The wave's colours: seven stops around the front, a lighter one ahead and a deeper one behind. */
 export interface Palette {
-  readonly stops: readonly Rgb[];
-  readonly ahead: Rgb;
-  readonly behind: Rgb;
+  readonly stops: readonly Rgb[]
+  readonly ahead: Rgb
+  readonly behind: Rgb
 }
 
-const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 
 /** The kit's palette (a cosine palette, sampled seven times), or four colours of your own: deep, vivid, light, pale. */
 export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
   if (!colors) {
-    const base = [0.3868, 0.4775, 0.9051];
-    const amp = [0.3987, 0.2431, 0.0931];
-    const phase = [0.4333, 0.0268, 0.7671];
+    const base = [0.3868, 0.4775, 0.9051]
+    const amp = [0.3987, 0.2431, 0.0931]
+    const phase = [0.4333, 0.0268, 0.7671]
     const at = (t: number): Rgb => {
-      const c = [0, 1, 2].map((i) => clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))));
-      return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0];
-    };
+      const c = [0, 1, 2].map((i) =>
+        clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))),
+      )
+      return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0]
+    }
     return {
       stops: Array.from({ length: 7 }, (_, i) => at(i / 7)),
       ahead: mix3(at(0.2), [1, 1, 1], 0.45),
       behind: mix3(at(0.7), [0, 0, 0], 0.3),
-    };
+    }
   }
-  const [deep, vivid, light, pale] = colors;
-  return { stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)], ahead: pale, behind: deep };
+  const [deep, vivid, light, pale] = colors
+  return {
+    stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)],
+    ahead: pale,
+    behind: deep,
+  }
 }
 
 /** One crossing of the wave: where it starts, how it goes, and the pages on either side of it. */
 export interface Wave {
-  readonly t0: number;
-  readonly ring: boolean;
-  readonly tune: WaveTune;
-  readonly dir: readonly [number, number];
+  readonly t0: number
+  readonly ring: boolean
+  readonly tune: WaveTune
+  readonly dir: readonly [number, number]
   /** The wave's scale: 1 on a phone-sized stage. */
-  readonly k: number;
-  readonly at: readonly [number, number];
-  readonly startR: number;
+  readonly k: number
+  readonly at: readonly [number, number]
+  readonly startR: number
   /** How far the front goes before the whole stage is behind it. */
-  readonly crossed: number;
-  readonly palette: Palette;
-  readonly old: HTMLCanvasElement;
-  readonly next: HTMLCanvasElement;
+  readonly crossed: number
+  readonly palette: Palette
+  readonly old: HTMLCanvasElement
+  readonly next: HTMLCanvasElement
 }
 
 /** The wave's own picture: the old and the new pages mixed across its front, drawn into a texture. */
 export class SweepPass {
-  private program: Program<SweepUniform> | null = null;
-  private fbo: WebGLFramebuffer | null = null;
-  private target: WebGLTexture | null = null;
-  private size: [number, number] = [0, 0];
-  private oldTexture: WebGLTexture | null = null;
-  private newTexture: WebGLTexture | null = null;
-  private loaded: Wave | null = null;
+  private program: Program<SweepUniform> | null = null
+  private fbo: WebGLFramebuffer | null = null
+  private target: WebGLTexture | null = null
+  private size: [number, number] = [0, 0]
+  private oldTexture: WebGLTexture | null = null
+  private newTexture: WebGLTexture | null = null
+  private loaded: Wave | null = null
 
   /** Draws the wave at `t` seconds into its texture (the canvas's pixel size, the stage's CSS size); null if it cannot. */
-  draw(gl: WebGL2RenderingContext, wave: Wave, t: number, cw: number, ch: number, w: number, h: number): WebGLTexture | null {
+  draw(
+    gl: WebGL2RenderingContext,
+    wave: Wave,
+    t: number,
+    cw: number,
+    ch: number,
+    w: number,
+    h: number,
+  ): WebGLTexture | null {
     // A context lost and restored drops every object: they are made again.
     if (this.program && !gl.isProgram(this.program.program)) {
-      this.program = null;
-      this.fbo = this.target = this.oldTexture = this.newTexture = null;
-      this.loaded = null;
-      this.size = [0, 0];
+      this.program = null
+      this.fbo = this.target = this.oldTexture = this.newTexture = null
+      this.loaded = null
+      this.size = [0, 0]
     }
-    this.program ??= makeProgram(gl, SWEEP_FRAG, SWEEP_UNIFORMS);
-    const program = this.program;
-    if (!program) return null;
+    this.program ??= makeProgram(gl, SWEEP_FRAG, SWEEP_UNIFORMS)
+    const program = this.program
+    if (!program) return null
     if (this.loaded !== wave) {
-      this.oldTexture = upload(gl, (this.oldTexture ??= newTexture(gl)), wave.old);
-      this.newTexture = upload(gl, (this.newTexture ??= newTexture(gl)), wave.next);
-      this.loaded = wave;
+      this.oldTexture = upload(gl, (this.oldTexture ??= newTexture(gl)), wave.old)
+      this.newTexture = upload(gl, (this.newTexture ??= newTexture(gl)), wave.next)
+      this.loaded = wave
     }
     if (!this.fbo || !this.target || this.size[0] !== cw || this.size[1] !== ch) {
-      this.target ??= gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, this.target);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      this.fbo ??= gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
-      this.size = [cw, ch];
+      this.target ??= gl.createTexture()
+      gl.bindTexture(gl.TEXTURE_2D, this.target)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cw, ch, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      this.fbo ??= gl.createFramebuffer()
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0)
+      this.size = [cw, ch]
     }
-    const C = wave.tune;
-    const x = clamp(t / C.travel);
-    const moved = WAVE_EASE(x);
-    const radius = wave.startR + (wave.crossed + 100 * wave.k - wave.startR) * moved;
-    const settling = 1 - smooth(0.2, 0.55, x);
-    const u = program.uniforms;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-    gl.viewport(0, 0, cw, ch);
-    gl.useProgram(program.program);
-    gl.uniform2f(u.uSize, w, h);
-    gl.uniform2f(u.uTexSize, w, h);
-    gl.uniform1f(u.uDpr, cw / w);
-    gl.uniform1f(u.uRing, wave.ring ? 1 : 0);
-    gl.uniform1f(u.uRadius, radius);
-    gl.uniform1f(u.uStartR, wave.startR);
-    gl.uniform1f(u.uEnergy, smooth(0, 0.05, x) * settling);
-    gl.uniform1f(u.uGlow, smooth(0, 0.07, x) * settling);
-    gl.uniform1f(u.uTime, t);
-    gl.uniform1f(u.uK, wave.k);
-    gl.uniform1f(u.uSwell, C.swell * wave.k * smooth(0, 0.3, moved));
-    gl.uniform1f(u.uRim, C.rim * smooth(0, 0.1, x) * (1 - smooth(0.6, 1, t / C.total)));
-    gl.uniform1f(u.uCleared, radius > wave.crossed ? 1 : 0);
-    gl.uniform2f(u.uO, wave.at[0], wave.at[1]);
-    gl.uniform2f(u.uDir, wave.dir[0], wave.dir[1]);
-    gl.uniform4f(u.uC1, C.amp, C.lens, C.ab, C.swell);
-    gl.uniform4f(u.uC2, C.blur, C.ahead, C.behind, C.lead);
-    gl.uniform4f(u.uC3, C.tail, C.strength, C.rim, 0);
-    gl.uniform3fv(u.uPal, wave.palette.stops.flat());
-    gl.uniform3fv(u.uAhead, [...wave.palette.ahead]);
-    gl.uniform3fv(u.uBehind, [...wave.palette.behind]);
-    gl.uniform1i(u.uOld, 0);
-    gl.uniform1i(u.uNew, 1);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.oldTexture);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, this.newTexture);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.target);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    return this.target;
+    const C = wave.tune
+    const x = clamp(t / C.travel)
+    const moved = WAVE_EASE(x)
+    const radius = wave.startR + (wave.crossed + 100 * wave.k - wave.startR) * moved
+    const settling = 1 - smooth(0.2, 0.55, x)
+    const u = program.uniforms
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo)
+    gl.viewport(0, 0, cw, ch)
+    gl.useProgram(program.program)
+    gl.uniform2f(u.uSize, w, h)
+    gl.uniform2f(u.uTexSize, w, h)
+    gl.uniform1f(u.uDpr, cw / w)
+    gl.uniform1f(u.uRing, wave.ring ? 1 : 0)
+    gl.uniform1f(u.uRadius, radius)
+    gl.uniform1f(u.uStartR, wave.startR)
+    gl.uniform1f(u.uEnergy, smooth(0, 0.05, x) * settling)
+    gl.uniform1f(u.uGlow, smooth(0, 0.07, x) * settling)
+    gl.uniform1f(u.uTime, t)
+    gl.uniform1f(u.uK, wave.k)
+    gl.uniform1f(u.uSwell, C.swell * wave.k * smooth(0, 0.3, moved))
+    gl.uniform1f(u.uRim, C.rim * smooth(0, 0.1, x) * (1 - smooth(0.6, 1, t / C.total)))
+    gl.uniform1f(u.uCleared, radius > wave.crossed ? 1 : 0)
+    gl.uniform2f(u.uO, wave.at[0], wave.at[1])
+    gl.uniform2f(u.uDir, wave.dir[0], wave.dir[1])
+    gl.uniform4f(u.uC1, C.amp, C.lens, C.ab, C.swell)
+    gl.uniform4f(u.uC2, C.blur, C.ahead, C.behind, C.lead)
+    gl.uniform4f(u.uC3, C.tail, C.strength, C.rim, 0)
+    gl.uniform3fv(u.uPal, wave.palette.stops.flat())
+    gl.uniform3fv(u.uAhead, [...wave.palette.ahead])
+    gl.uniform3fv(u.uBehind, [...wave.palette.behind])
+    gl.uniform1i(u.uOld, 0)
+    gl.uniform1i(u.uNew, 1)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, this.oldTexture)
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, this.newTexture)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, this.target)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    return this.target
   }
 
   /** Lets go of every object it holds. */
   dispose(gl: WebGL2RenderingContext | null): void {
     if (gl && this.program && gl.isProgram(this.program.program)) {
-      gl.deleteProgram(this.program.program);
-      gl.deleteFramebuffer(this.fbo);
-      for (const texture of [this.target, this.oldTexture, this.newTexture]) gl.deleteTexture(texture);
+      gl.deleteProgram(this.program.program)
+      gl.deleteFramebuffer(this.fbo)
+      for (const texture of [this.target, this.oldTexture, this.newTexture]) gl.deleteTexture(texture)
     }
-    this.program = null;
-    this.fbo = this.target = this.oldTexture = this.newTexture = null;
-    this.loaded = null;
+    this.program = null
+    this.fbo = this.target = this.oldTexture = this.newTexture = null
+    this.loaded = null
   }
 }
 
 function upload(gl: WebGL2RenderingContext, texture: WebGLTexture, source: HTMLCanvasElement): WebGLTexture {
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  return texture;
+  gl.bindTexture(gl.TEXTURE_2D, texture)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  return texture
 }

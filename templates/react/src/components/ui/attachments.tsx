@@ -46,14 +46,54 @@ interface AttachmentsLabels {
 }
 
 const EXTENSIONS: Readonly<Record<string, AttachmentKind>> = {
-  png: "image", jpg: "image", jpeg: "image", gif: "image", webp: "image", svg: "image", avif: "image",
-  mp4: "video", mov: "video", webm: "video", mkv: "video",
-  mp3: "audio", wav: "audio", ogg: "audio", flac: "audio", m4a: "audio",
-  ts: "code", tsx: "code", js: "code", jsx: "code", vue: "code", rs: "code", py: "code", go: "code",
-  cs: "code", css: "code", html: "code", json: "code", toml: "code", yaml: "code", yml: "code", sh: "code",
-  zip: "archive", tar: "archive", gz: "archive", "7z": "archive", rar: "archive",
-  csv: "sheet", xlsx: "sheet", xls: "sheet", ods: "sheet",
-  txt: "text", md: "text", pdf: "text", doc: "text", docx: "text", odt: "text", rtf: "text",
+  png: "image",
+  jpg: "image",
+  jpeg: "image",
+  gif: "image",
+  webp: "image",
+  svg: "image",
+  avif: "image",
+  mp4: "video",
+  mov: "video",
+  webm: "video",
+  mkv: "video",
+  mp3: "audio",
+  wav: "audio",
+  ogg: "audio",
+  flac: "audio",
+  m4a: "audio",
+  ts: "code",
+  tsx: "code",
+  js: "code",
+  jsx: "code",
+  vue: "code",
+  rs: "code",
+  py: "code",
+  go: "code",
+  cs: "code",
+  css: "code",
+  html: "code",
+  json: "code",
+  toml: "code",
+  yaml: "code",
+  yml: "code",
+  sh: "code",
+  zip: "archive",
+  tar: "archive",
+  gz: "archive",
+  "7z": "archive",
+  rar: "archive",
+  csv: "sheet",
+  xlsx: "sheet",
+  xls: "sheet",
+  ods: "sheet",
+  txt: "text",
+  md: "text",
+  pdf: "text",
+  doc: "text",
+  docx: "text",
+  odt: "text",
+  rtf: "text",
 };
 
 const ICONS: Readonly<Record<AttachmentKind, typeof FileIcon>> = {
@@ -224,9 +264,7 @@ function Attachment({
         {picture === undefined ? (
           <>
             <Icon aria-hidden className="size-5" />
-            <span className="text-[0.65rem] font-medium tracking-wide uppercase">
-              {extensionOf(file.name)}
-            </span>
+            <span className="text-[0.65rem] font-medium tracking-wide uppercase">{extensionOf(file.name)}</span>
           </>
         ) : (
           <img src={picture} alt="" className="size-full object-cover" />
@@ -240,9 +278,7 @@ function Attachment({
       <span
         className={cn(
           "truncate text-center text-[0.7rem]",
-          failed
-            ? "text-[color-mix(in_oklch,var(--destructive),var(--foreground)_25%)]"
-            : "text-muted-foreground",
+          failed ? "text-[color-mix(in_oklch,var(--destructive),var(--foreground)_25%)]" : "text-muted-foreground",
         )}
       >
         {file.name}

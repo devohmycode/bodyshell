@@ -21,7 +21,45 @@ const EXTENSIONS: Record<Exclude<FileKind, 'folder' | 'other'>, string[]> = {
   video: ['mp4', 'mkv', 'mov', 'avi', 'webm', 'wmv', 'm4v', 'mpg', 'mpeg'],
   audio: ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'wma', 'opus'],
   archive: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'tgz', 'zst', 'iso'],
-  code: ['js', 'ts', 'tsx', 'jsx', 'vue', 'rs', 'cs', 'py', 'go', 'java', 'kt', 'c', 'h', 'cpp', 'hpp', 'swift', 'rb', 'php', 'lua', 'luau', 'sh', 'ps1', 'bat', 'css', 'scss', 'html', 'xml', 'json', 'yaml', 'yml', 'toml', 'sql', 'axaml', 'xaml', 'csproj', 'sln', 'slnx'],
+  code: [
+    'js',
+    'ts',
+    'tsx',
+    'jsx',
+    'vue',
+    'rs',
+    'cs',
+    'py',
+    'go',
+    'java',
+    'kt',
+    'c',
+    'h',
+    'cpp',
+    'hpp',
+    'swift',
+    'rb',
+    'php',
+    'lua',
+    'luau',
+    'sh',
+    'ps1',
+    'bat',
+    'css',
+    'scss',
+    'html',
+    'xml',
+    'json',
+    'yaml',
+    'yml',
+    'toml',
+    'sql',
+    'axaml',
+    'xaml',
+    'csproj',
+    'sln',
+    'slnx',
+  ],
   text: ['txt', 'md', 'markdown', 'log', 'ini', 'cfg', 'conf', 'csv', 'tsv', 'env', 'rtf'],
   document: ['doc', 'docx', 'odt', 'pages'],
   spreadsheet: ['xls', 'xlsx', 'ods', 'numbers'],
@@ -31,7 +69,7 @@ const EXTENSIONS: Record<Exclude<FileKind, 'folder' | 'other'>, string[]> = {
 }
 
 const BY_EXTENSION = new Map<string, FileKind>(
-  Object.entries(EXTENSIONS).flatMap(([kind, list]) => list.map(ext => [ext, kind as FileKind] as const)),
+  Object.entries(EXTENSIONS).flatMap(([kind, list]) => list.map((ext) => [ext, kind as FileKind] as const)),
 )
 
 export function extensionOf(name: string): string {
@@ -40,7 +78,7 @@ export function extensionOf(name: string): string {
 }
 
 export function kindOf(entry: Pick<FileEntry, 'name' | 'isFolder'>): FileKind {
-  return entry.isFolder ? 'folder' : BY_EXTENSION.get(extensionOf(entry.name)) ?? 'other'
+  return entry.isFolder ? 'folder' : (BY_EXTENSION.get(extensionOf(entry.name)) ?? 'other')
 }
 
 /** Kinds whose first lines the preview shows. */

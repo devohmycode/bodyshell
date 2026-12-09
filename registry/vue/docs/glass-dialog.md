@@ -12,8 +12,29 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
 ```vue
 <GlassStage class="glass-demo">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; left: 14%; width: 128px; height: 80px; border-radius: 16px; background: hsl(var(--success)); rotate: -6deg" />
-    <div class="glass-shape" style="right: 12%; bottom: 24px; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--warning))" />
+    <div
+      class="glass-shape"
+      style="
+        top: 32px;
+        left: 14%;
+        width: 128px;
+        height: 80px;
+        border-radius: 16px;
+        background: hsl(var(--success));
+        rotate: -6deg;
+      "
+    />
+    <div
+      class="glass-shape"
+      style="
+        right: 12%;
+        bottom: 24px;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: hsl(var(--warning));
+      "
+    />
   </div>
   <GlassDialog
     v-model:open="renaming"
@@ -25,7 +46,13 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
       <GlassSwap :text="shownName" />
     </template>
     <form class="glass-rename" @submit.prevent="rename">
-      <input v-model="draft" class="glass-rename__field" name="name" :aria-label="t('gallery.glassDemo.dialog.field')" required>
+      <input
+        v-model="draft"
+        class="glass-rename__field"
+        name="name"
+        :aria-label="t('gallery.glassDemo.dialog.field')"
+        required
+      />
       <div class="glass-rename__choices">
         <button type="button" class="glass-rename__choice" data-glass-close="" @click="renaming = false">
           {{ t('gallery.glassDemo.dialog.cancel') }}
@@ -39,7 +66,7 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L720), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L855), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassDialog
 

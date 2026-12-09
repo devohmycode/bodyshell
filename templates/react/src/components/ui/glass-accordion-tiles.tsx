@@ -284,7 +284,13 @@ function GlassAccordionTiles({
                 <ChevronDown aria-hidden="true" />
               </button>
             </h3>
-            <div id={`${id}-p${index}`} role="region" aria-labelledby={`${id}-q${index}`} inert={!open} className="h-0 overflow-hidden">
+            <div
+              id={`${id}-p${index}`}
+              role="region"
+              aria-labelledby={`${id}-q${index}`}
+              inert={!open}
+              className="h-0 overflow-hidden"
+            >
               <div className="pb-2.5 text-base leading-[26px] text-muted-foreground">{item.content}</div>
             </div>
           </div>

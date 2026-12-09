@@ -4,7 +4,7 @@
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 
 defineProps<{
-  options: { value: string, label: string }[]
+  options: { value: string; label: string }[]
   label: string
 }>()
 
@@ -13,12 +13,7 @@ const model = defineModel<string>({ required: true })
 
 <template>
   <RadioGroupRoot v-model="model" class="segmented" orientation="horizontal" :aria-label="label">
-    <RadioGroupItem
-      v-for="option in options"
-      :key="option.value"
-      class="segmented__item"
-      :value="option.value"
-    >
+    <RadioGroupItem v-for="option in options" :key="option.value" class="segmented__item" :value="option.value">
       {{ option.label }}
     </RadioGroupItem>
   </RadioGroupRoot>
@@ -40,14 +35,16 @@ const model = defineModel<string>({ required: true })
   background: transparent;
   color: hsl(var(--muted));
   font-size: 0.8rem;
-  transition: background 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
 }
 
 .segmented__item:hover {
   color: hsl(var(--fg));
 }
 
-.segmented__item[data-state="checked"] {
+.segmented__item[data-state='checked'] {
   background: hsl(var(--panel));
   color: hsl(var(--fg));
 }

@@ -10,7 +10,7 @@ import { ActionPart, type ActionState } from './shared/glass/parts/action-button
 
 const props = defineProps<{
   /** What the button says while idle, while the action runs and once it is done. */
-  labels: { readonly idle: string, readonly pending: string, readonly success: string }
+  labels: { readonly idle: string; readonly pending: string; readonly success: string }
   /** The action; the button stays pending until the promise it returns settles, and says it is done if it resolves. */
   onAction: () => Promise<unknown> | void
 }>()
@@ -54,10 +54,14 @@ onBeforeUnmount(() => {
 watch([state, () => props.labels], follow, { flush: 'post' })
 
 // The droplet's icon in each state: an arrow, a turning arc, a check that draws itself.
-watch(state, (now, _, onCleanup) => {
-  if (now === 'pending' && spinning.value) onCleanup(spinElement(spinning.value))
-  if (now === 'success' && check.value) drawElement(check.value)
-}, { flush: 'post' })
+watch(
+  state,
+  (now, _, onCleanup) => {
+    if (now === 'pending' && spinning.value) onCleanup(spinElement(spinning.value))
+    if (now === 'success' && check.value) drawElement(check.value)
+  },
+  { flush: 'post' },
+)
 
 watch(state, (now, _, onCleanup) => {
   if (now !== 'success') return
@@ -184,8 +188,8 @@ function run() {
   outline-offset: 2px;
 }
 
-[data-glass="css"] .glass-action__button,
-[data-glass="wait"] .glass-action__button {
+[data-glass='css'] .glass-action__button,
+[data-glass='wait'] .glass-action__button {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
@@ -224,13 +228,13 @@ function run() {
   height: 18px;
 }
 
-.glass-action__button[data-state="pending"] .glass-action__room,
-.glass-action__button[data-state="success"] .glass-action__room {
+.glass-action__button[data-state='pending'] .glass-action__room,
+.glass-action__button[data-state='success'] .glass-action__room {
   width: 0;
 }
 
-.glass-action__button[data-state="pending"] .glass-action__drop,
-.glass-action__button[data-state="success"] .glass-action__drop {
+.glass-action__button[data-state='pending'] .glass-action__drop,
+.glass-action__button[data-state='success'] .glass-action__drop {
   translate: -3px 0;
 }
 

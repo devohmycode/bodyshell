@@ -24,7 +24,11 @@ const UI_FOLDER = "src/components/ui";
 // @bodyshell:end
 
 function Card(props: { readonly children: JSX.Element }) {
-  return <article class="grid content-start gap-3 rounded-xl border bg-card p-4">{props.children}</article>;
+  return (
+    <article class="grid content-start gap-3 rounded-xl border bg-card p-4">
+      {props.children}
+    </article>
+  );
 }
 
 const LINK = buttonVariants({ variant: "outline", size: "sm", class: "w-fit" });
@@ -49,14 +53,22 @@ export function HomePage() {
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="grid gap-1 text-xs text-muted-foreground">
-                <PaletteSample palette={shownPalette(preferences(), "light")} label={t().themes.light} />
+                <PaletteSample
+                  palette={shownPalette(preferences(), "light")}
+                  label={t().themes.light}
+                />
                 <span class="truncate">
                   {themeName(preferences().lightTheme) ?? t().themes.builtin}
                 </span>
               </div>
               <div class="grid gap-1 text-xs text-muted-foreground">
-                <PaletteSample palette={shownPalette(preferences(), "dark")} label={t().themes.dark} />
-                <span class="truncate">{themeName(preferences().darkTheme) ?? t().themes.builtin}</span>
+                <PaletteSample
+                  palette={shownPalette(preferences(), "dark")}
+                  label={t().themes.dark}
+                />
+                <span class="truncate">
+                  {themeName(preferences().darkTheme) ?? t().themes.builtin}
+                </span>
               </div>
             </div>
             <A href="/settings?category=appearance" class={LINK}>

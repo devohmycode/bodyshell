@@ -39,7 +39,12 @@ export function dismiss(id?: string): void {
   manager.close(id);
 }
 
-const ICONS = { info: InfoIcon, success: CircleCheckIcon, warning: TriangleAlertIcon, danger: CircleAlertIcon } as const;
+const ICONS = {
+  info: InfoIcon,
+  success: CircleCheckIcon,
+  warning: TriangleAlertIcon,
+  danger: CircleAlertIcon,
+} as const;
 const TONES = {
   info: "text-primary",
   success: "text-success",

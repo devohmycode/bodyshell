@@ -77,7 +77,15 @@ export const GLOW = {
 } as const;
 export const GLOW_SMALL = { ...GLOW, reach: 0.7, spread: 0.7, riseSpeed: 24 } as const;
 export const GLOW_BRIEF = { hold: 0.05, riseSpeed: 90, fadeSpeed: 11, spreadSpeed: 10 } as const;
-export const LIGHT = { strength: 0.3, size: 0.9, sizeMin: 36, sizeMax: 180, rise: 0.24, riseBounce: 0.2, fade: 0.42 } as const;
+export const LIGHT = {
+  strength: 0.3,
+  size: 0.9,
+  sizeMin: 36,
+  sizeMax: 180,
+  rise: 0.24,
+  riseBounce: 0.2,
+  fade: 0.42,
+} as const;
 export const COHESION = { reach: 1.2, reachMin: 2, reachMax: 6, light: 0.07 } as const;
 export const DROPLET_GAP = 0.25;
 export const PULSE = 0.16;
@@ -227,7 +235,8 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (x: numb
 /** A damped spring from 0 to 1 as a CSS linear() curve, and how long it takes to settle. */
 export function springEasing(omega: number, zeta: number, n = 49): { readonly easing: string; readonly ms: number } {
   const wd = omega * Math.sqrt(1 - zeta * zeta);
-  const f = (t: number) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
+  const f = (t: number) =>
+    1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
   let end = 0.05;
   while (end < 3 && (Math.abs(1 - f(end)) > 0.001 || Math.abs(1 - f(end + 0.02)) > 0.001)) end += 0.01;
   const points = Array.from({ length: n }, (_, i) => f((end * i) / (n - 1)).toFixed(4));
@@ -279,18 +288,31 @@ export function enterLabel(element: Element, tempo: SwapTempo = "default"): void
 export function spinElement(element: Element): () => void {
   if (typeof element.animate !== "function") return () => {};
   const animation = reduced()
-    ? element.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1600, easing: "ease-in-out", iterations: Infinity })
-    : element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], { duration: 800, iterations: Infinity });
+    ? element.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], {
+        duration: 1600,
+        easing: "ease-in-out",
+        iterations: Infinity,
+      })
+    : element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
+        duration: 800,
+        iterations: Infinity,
+      });
   return () => animation.cancel();
 }
 
 /** Draws a stroke of length 25 or less from its start (a check mark); nothing plays under reduced motion. */
 export function drawElement(element: Element): void {
   if (typeof element.animate !== "function" || reduced()) return;
-  element.animate([{ strokeDasharray: "25", strokeDashoffset: "25" }, { strokeDasharray: "25", strokeDashoffset: "0" }], {
-    duration: 420,
-    delay: 120,
-    easing: "cubic-bezier(.65,0,.35,1)",
-    fill: "backwards",
-  });
+  element.animate(
+    [
+      { strokeDasharray: "25", strokeDashoffset: "25" },
+      { strokeDasharray: "25", strokeDashoffset: "0" },
+    ],
+    {
+      duration: 420,
+      delay: 120,
+      easing: "cubic-bezier(.65,0,.35,1)",
+      fill: "backwards",
+    },
+  );
 }

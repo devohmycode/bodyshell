@@ -24,12 +24,7 @@ import { hasTitleBarOverlay } from "./desktop.ts";
 import { useI18n } from "./i18n/index.ts";
 import { preferences, setPreference } from "./preferences.ts";
 import { APP_NAME, Sidebar } from "./Sidebar.tsx";
-import {
-  clampSidebarWidth,
-  SIDEBAR_DEFAULT_WIDTH,
-  SIDEBAR_MIN_WIDTH,
-  SIDEBAR_WIDTH_STEP,
-} from "./sidebarWidth.ts";
+import { clampSidebarWidth, SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH_STEP } from "./sidebarWidth.ts";
 import { VisualEffects } from "./VisualEffects.tsx";
 
 /** Tailwind's `md`: from there, the sidebar sits beside the page. */
@@ -96,10 +91,7 @@ function SidebarEdge({ width }: { readonly width: number }) {
 export function Layout() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const collapsed = useSyncExternalStore(
-    preferences.subscribe,
-    () => preferences.get().sidebarCollapsed,
-  );
+  const collapsed = useSyncExternalStore(preferences.subscribe, () => preferences.get().sidebarCollapsed);
   const width = useSyncExternalStore(preferences.subscribe, () => preferences.get().sidebarWidth);
   const overlay = hasTitleBarOverlay();
 
@@ -158,10 +150,7 @@ export function Layout() {
               collapsed ? "w-0" : "w-(--sidebar-width)",
             )}
           >
-            <Sidebar
-              onCollapse={toggle}
-              collapseLabel={t.sidebar.hide(SIDEBAR_SHORTCUT)}
-            />
+            <Sidebar onCollapse={toggle} collapseLabel={t.sidebar.hide(SIDEBAR_SHORTCUT)} />
           </div>
           {collapsed ? null : <SidebarEdge width={width} />}
         </div>
@@ -184,19 +173,13 @@ export function Layout() {
         ) : null}
         <main className="flex min-w-0 flex-1 flex-col">
           {overlay ? (
-            <div
-              data-app-header
-              className="app-drag window-controls-inset flex h-10 shrink-0 items-center gap-2 px-2"
-            >
+            <div data-app-header className="app-drag window-controls-inset flex h-10 shrink-0 items-center gap-2 px-2">
               {menu}
             </div>
           ) : (
             <div
               data-app-header
-              className={cn(
-                "flex items-center gap-2 border-b px-2 py-1.5",
-                !collapsed && "md:hidden",
-              )}
+              className={cn("flex items-center gap-2 border-b px-2 py-1.5", !collapsed && "md:hidden")}
             >
               {menu}
             </div>

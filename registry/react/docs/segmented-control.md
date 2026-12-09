@@ -12,7 +12,7 @@ A strip of side-by-side choices where exactly one is on, to switch a view or a m
 <SegmentedControl label={texts.layout} options={layouts} value={layout} onValueChange={setLayout} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L162), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SegmentedControl
 

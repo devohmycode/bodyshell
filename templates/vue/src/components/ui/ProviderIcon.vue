@@ -6,21 +6,24 @@
 import { computed } from 'vue'
 import { findProvider } from './shared/providers'
 
-const props = withDefaults(defineProps<{
-  /** The provider's id in `shared/providers.ts`: "openai", "claudecode", "cursor"… */
-  provider: string
-  /** Side of the icon, in pixels. */
-  size?: number
-  /** Draws the mark in the provider's colour instead of the text's. */
-  colored?: boolean
-  /** Says the provider's name; without it, the icon is for the eye only. */
-  label?: string
-}>(), {
-  size: 16,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The provider's id in `shared/providers.ts`: "openai", "claudecode", "cursor"… */
+    provider: string
+    /** Side of the icon, in pixels. */
+    size?: number
+    /** Draws the mark in the provider's colour instead of the text's. */
+    colored?: boolean
+    /** Says the provider's name; without it, the icon is for the eye only. */
+    label?: string
+  }>(),
+  {
+    size: 16,
+  },
+)
 
 const known = computed(() => findProvider(props.provider))
-const color = computed(() => (props.colored ? known.value?.color ?? undefined : undefined))
+const color = computed(() => (props.colored ? (known.value?.color ?? undefined) : undefined))
 </script>
 
 <template>

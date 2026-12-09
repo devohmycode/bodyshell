@@ -17,8 +17,7 @@ function asFileError(error: unknown): FileError {
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   try {
     return await invoke<T>(command, args)
-  }
-  catch (error) {
+  } catch (error) {
     throw asFileError(error)
   }
 }
@@ -37,6 +36,6 @@ export const tauriSource: FileSource = {
     const bytes = await call<ArrayBuffer>('files_read_image', { path, maxBytes: MAX_IMAGE_BYTES })
     return bytes.byteLength ? new Blob([bytes]) : null
   },
-  open: path => call<void>('files_open', { path }),
-  reveal: path => call<void>('files_open', { path }),
+  open: (path) => call<void>('files_open', { path }),
+  reveal: (path) => call<void>('files_open', { path }),
 }

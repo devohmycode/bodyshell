@@ -14,7 +14,9 @@ const ts = require('typescript')
 
 function load(file) {
   const source = readFileSync(join(root, file), 'utf8')
-  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+  const js = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText
   const module = { exports: {} }
   new Function('module', 'exports', 'require', js)(module, module.exports, () => ({}))
   return module.exports.default
@@ -46,16 +48,22 @@ for (const file of walk('src')) {
   const text = readFileSync(join(root, file), 'utf8')
   for (const m of text.matchAll(/\bt(?:Split)?\(\s*'([\w.-]+)'/g)) {
     used.add(m[1])
-    if (!keys.has(m[1])) { console.log(`${file}: unknown message "${m[1]}"`); errors++ }
+    if (!keys.has(m[1])) {
+      console.log(`${file}: unknown message "${m[1]}"`)
+      errors++
+    }
   }
   for (const m of text.matchAll(/\bt(?:Split)?\(\s*`([\w.-]+)\.\$\{/g)) {
     prefixes.add(`${m[1]}.`)
-    if (![...keys].some(k => k.startsWith(`${m[1]}.`))) { console.log(`${file}: no messages under "${m[1]}"`); errors++ }
+    if (![...keys].some((k) => k.startsWith(`${m[1]}.`))) {
+      console.log(`${file}: no messages under "${m[1]}"`)
+      errors++
+    }
   }
   // Keys kept in the store or in data and translated later: 'section.key' strings.
   for (const m of text.matchAll(/'([a-z]+(?:\.[\w-]+)+)'/g)) if (keys.has(m[1])) used.add(m[1])
 }
-const unused = [...keys].filter(k => !used.has(k) && ![...prefixes].some(p => k.startsWith(p)))
+const unused = [...keys].filter((k) => !used.has(k) && ![...prefixes].some((p) => k.startsWith(p)))
 for (const k of unused) console.log(`unused message "${k}"`)
 console.log(`${keys.size} messages, ${errors} unknown, ${unused.length} unused`)
 process.exit(errors || unused.length ? 1 : 0)

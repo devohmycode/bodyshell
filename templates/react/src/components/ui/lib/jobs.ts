@@ -157,7 +157,10 @@ export interface ProviderAdapter {
   /** "fal", "replicate", "elevenlabs", "offline"… */
   readonly id: string;
   /** Sends the request; the provider's id comes back, to be saved with the job. */
-  submit(request: GenerationRequest, signal?: AbortSignal): Promise<{ readonly requestId: string; readonly snapshot: JobSnapshot }>;
+  submit(
+    request: GenerationRequest,
+    signal?: AbortSignal,
+  ): Promise<{ readonly requestId: string; readonly snapshot: JobSnapshot }>;
   /** Asks where a request stands; also what resumes a job after a reload. */
   status(requestId: string, signal?: AbortSignal): Promise<JobSnapshot>;
   cancel(requestId: string): Promise<void>;

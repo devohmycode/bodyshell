@@ -57,7 +57,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 123,
+        "line": 145,
         "code": "<AppAlert title={t('gallery.display.alerts.update.title')}>\n  {t('gallery.display.alerts.update.text')}\n  {#snippet actions()}\n    <AppButton size=\"sm\">{t('gallery.display.alerts.restart')}</AppButton>\n  {/snippet}\n</AppAlert>\n<AppAlert variant=\"success\" title={t('gallery.display.alerts.backup.title')}>\n  {t('gallery.display.alerts.backup.text')}\n</AppAlert>\n<AppAlert variant=\"warning\" title={t('gallery.display.alerts.disk.title')}>\n  {t('gallery.display.alerts.disk.text')}\n</AppAlert>\n<AppAlert variant=\"danger\" title={t('gallery.display.alerts.offline.title')}>\n  {t('gallery.display.alerts.offline.text')}\n</AppAlert>"
       }
     ]

@@ -6,11 +6,30 @@
 // call `notify` on the handle its `ref` receives. Values from the liquid-glass kit (glass-toast.tsx, and
 // glass-gather.ts as formulas in the lens's lean).
 import { cn } from "cn";
-import { createEffect, createSignal, createUniqueId, For, type JSX, onCleanup, onMount, type Ref, Show } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  For,
+  type JSX,
+  onCleanup,
+  onMount,
+  type Ref,
+  Show,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import { type Geo, MAXP, PANE_LOOK, type Prim } from "./lib/glass/lens.ts";
-import { cardBend, ease3, type Light, light, lightVec, reduced, springEasing, stepLight } from "./lib/glass/motion.ts";
+import {
+  cardBend,
+  ease3,
+  type Light,
+  light,
+  lightVec,
+  reduced,
+  springEasing,
+  stepLight,
+} from "./lib/glass/motion.ts";
 import { bindPress, listen, Press } from "./lib/glass/press.ts";
 import { ask, type Part, type Stage } from "./lib/glass/stage.ts";
 
@@ -162,7 +181,12 @@ class ToasterPart implements Part {
         this.layout();
       }, 228);
       const r = this.stage.rectOf(this.region);
-      this.lean = { at: performance.now() + 48, x: r.x + r.w / 2, y: r.y + 34, from: this.lean ? this.leanG() : 0 };
+      this.lean = {
+        at: performance.now() + 48,
+        x: r.x + r.w / 2,
+        y: r.y + 34,
+        from: this.lean ? this.leanG() : 0,
+      };
     }
     this.arm(toast);
     ask();
@@ -184,7 +208,10 @@ class ToasterPart implements Part {
     for (const toast of this.live()) {
       if (on) {
         clearTimeout(toast.timer);
-        toast.left = Math.max(800, toast.left - (performance.now() - (toast.start || performance.now())));
+        toast.left = Math.max(
+          800,
+          toast.left - (performance.now() - (toast.start || performance.now())),
+        );
       } else this.arm(toast);
     }
   }
@@ -194,7 +221,14 @@ class ToasterPart implements Part {
     const p = this.stage.toBox(e);
     toast.held = true;
     toast.light.liAt = toast.g ? [p[0] - toast.g.cx, p[1] - toast.g.cy] : [0, 0];
-    toast.swipe = { x: e.clientX, id: e.pointerId, dx: 0, lastX: e.clientX, lastT: performance.now(), v: 0 };
+    toast.swipe = {
+      x: e.clientX,
+      id: e.pointerId,
+      dx: 0,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      v: 0,
+    };
     const el = toast.el;
     el.setPointerCapture(e.pointerId);
     const move = (ev: PointerEvent) => {
@@ -218,7 +252,8 @@ class ToasterPart implements Part {
       const s = toast.swipe;
       toast.swipe = null;
       // Swiped far enough, or fast enough, it leaves sideways; otherwise it snaps back.
-      if (s && ev.type === "pointerup" && (s.dx >= 40 || (s.dx > 8 && s.v >= 0.3))) this.dismiss(toast, true);
+      if (s && ev.type === "pointerup" && (s.dx >= 40 || (s.dx > 8 && s.v >= 0.3)))
+        this.dismiss(toast, true);
       else {
         el.style.transition = `opacity .25s ease-out, translate .45s ${PILE_EASE}, scale .45s ${PILE_EASE}, height .45s ${PILE_EASE}`;
         this.layout();
@@ -357,7 +392,10 @@ class ToasterPart implements Part {
     for (const toast of this.toasts) {
       const r = this.stage.rectOf(toast.el);
       const k = r.w / Math.max(1, toast.el.offsetWidth);
-      toast.g = r.w > 1 && toast.el.style.display !== "none" ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k } : null;
+      toast.g =
+        r.w > 1 && toast.el.style.display !== "none"
+          ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k }
+          : null;
       toast.alpha = Number(getComputedStyle(toast.el).opacity);
     }
   }
@@ -367,7 +405,13 @@ class ToasterPart implements Part {
       for (const h of this.heads) {
         const g = h.pr.g;
         list.push(
-          this.stage.prim(g, { group: h.group, k: 1e-3, tint: this.stage.tint(1), light: h.pr.lightVec(g), flash: h.pr.flashVec(g) }),
+          this.stage.prim(g, {
+            group: h.group,
+            k: 1e-3,
+            tint: this.stage.tint(1),
+            light: h.pr.lightVec(g),
+            flash: h.pr.flashVec(g),
+          }),
         );
       }
     }
@@ -395,7 +439,9 @@ class ToasterPart implements Part {
 export interface GlassToast {
   readonly title: JSX.Element;
   readonly description?: JSX.Element;
-  readonly action?: { readonly label: JSX.Element; readonly onClick?: (() => void) | undefined } | undefined;
+  readonly action?:
+    | { readonly label: JSX.Element; readonly onClick?: (() => void) | undefined }
+    | undefined;
   /** What a screen reader says when it arrives; the title by default when it is text. */
   readonly said?: string | undefined;
 }
@@ -414,7 +460,11 @@ function GlassToaster(props: {
   /** The region's accessible name. */
   readonly label: string;
   /** The list's header and its buttons. */
-  readonly labels: { readonly title: JSX.Element; readonly showLess: JSX.Element; readonly clear: JSX.Element };
+  readonly labels: {
+    readonly title: JSX.Element;
+    readonly showLess: JSX.Element;
+    readonly clear: JSX.Element;
+  };
   readonly class?: string | undefined;
 }) {
   const stage = useGlassStage();
@@ -467,7 +517,11 @@ function GlassToaster(props: {
         data-glass-skip=""
         class={cn("absolute top-4 right-4 z-3 h-0 w-[min(360px,100%-32px)]", props.class)}
       >
-        <div ref={head} hidden class="absolute inset-x-0 top-0 flex h-11 items-center gap-2 pl-4 text-foreground">
+        <div
+          ref={head}
+          hidden
+          class="absolute inset-x-0 top-0 flex h-11 items-center gap-2 pl-4 text-foreground"
+        >
           <b class="flex-1 text-[15px] font-semibold">{props.labels.title}</b>
           <span class="inline-block">
             <button type="button" data-glass-act="less" class={HEAD_BUTTON}>

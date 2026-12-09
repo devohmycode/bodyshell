@@ -18,12 +18,10 @@ A button that stays pressed: it holds a label or an icon, and its look shows whe
 <ToggleButton v-model="underline" size="icon" :label="t('gallery.controls.toggles.underline')">
   <Underline :size="16" />
 </ToggleButton>
-<ToggleButton v-model="pinned">
-  <Pin :size="15" /> {{ t('gallery.controls.toggles.pin') }}
-</ToggleButton>
+<ToggleButton v-model="pinned"> <Pin :size="15" /> {{ t('gallery.controls.toggles.pin') }} </ToggleButton>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L143), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L154), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToggleButton
 

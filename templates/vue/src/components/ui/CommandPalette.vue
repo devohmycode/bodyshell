@@ -42,15 +42,17 @@ export interface CommandGroup {
   items: CommandEntry[]
 }
 
-const props = withDefaults(defineProps<{
-  groups: CommandGroup[]
-  /** Names the palette for a screen reader. */
-  title?: string
-  placeholder?: string
-  /** Shown when no command matches what was typed. */
-  emptyText?: string
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    groups: CommandGroup[]
+    /** Names the palette for a screen reader. */
+    title?: string
+    placeholder?: string
+    /** Shown when no command matches what was typed. */
+    emptyText?: string
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const titleText = computed(() => props.title ?? t('controls.commandPalette.title'))
@@ -81,12 +83,7 @@ function run(id: string) {
         <ComboboxRoot class="command__root" :open="true">
           <div class="command__search">
             <Search :size="16" aria-hidden="true" />
-            <ComboboxInput
-              class="command__input"
-              :placeholder="placeholderText"
-              :aria-label="titleText"
-              auto-focus
-            />
+            <ComboboxInput class="command__input" :placeholder="placeholderText" :aria-label="titleText" auto-focus />
           </div>
           <ListboxContent class="command__list">
             <ComboboxEmpty class="popup__empty">{{ emptyTextText }}</ComboboxEmpty>

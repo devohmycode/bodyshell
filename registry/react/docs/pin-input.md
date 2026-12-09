@@ -21,7 +21,7 @@ A code typed one character per cell: six cells by default, digits only by defaul
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L191), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L193), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PinInput
 

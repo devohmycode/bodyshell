@@ -85,7 +85,14 @@ function dragged(event: DragEvent): { readonly file: File } | { readonly image: 
   if (json !== "") {
     try {
       const image = JSON.parse(json) as Partial<ReferenceImage>;
-      if (typeof image.url === "string") return { image: { url: image.url, name: typeof image.name === "string" ? image.name : image.url, ...(typeof image.type === "string" ? { type: image.type } : {}) } };
+      if (typeof image.url === "string")
+        return {
+          image: {
+            url: image.url,
+            name: typeof image.name === "string" ? image.name : image.url,
+            ...(typeof image.type === "string" ? { type: image.type } : {}),
+          },
+        };
     } catch {
       return null;
     }
@@ -138,7 +145,14 @@ function Slot({
   const off = untaken !== null;
   // The formats taken, by their short names: "PNG, JPEG, WEBP"; a whole family stays as written, "image/*".
   const accepted = (rules.accept ?? ["image/png", "image/jpeg", "image/webp"])
-    .map((type) => (type.endsWith("/*") ? type : type.replace(/^\w+\//, "").replace(/^\./, "").toUpperCase()))
+    .map((type) =>
+      type.endsWith("/*")
+        ? type
+        : type
+            .replace(/^\w+\//, "")
+            .replace(/^\./, "")
+            .toUpperCase(),
+    )
     .join(", ");
   const reason = (refusal: ReferenceRefusal) =>
     refusal === "type"
@@ -188,9 +202,16 @@ function Slot({
     >
       <span className="flex items-center justify-between gap-1 px-0.5 font-medium">
         {name}
-        {reference !== undefined && reference.state === "ready" && <span className="truncate text-muted-foreground">{reference.name}</span>}
+        {reference !== undefined && reference.state === "ready" && (
+          <span className="truncate text-muted-foreground">{reference.name}</span>
+        )}
       </span>
-      <div className={cn("relative grid place-items-center overflow-hidden rounded-md bg-muted", mode === "images" ? "aspect-video" : "aspect-square")}>
+      <div
+        className={cn(
+          "relative grid place-items-center overflow-hidden rounded-md bg-muted",
+          mode === "images" ? "aspect-video" : "aspect-square",
+        )}
+      >
         {reference === undefined ? (
           <button
             type="button"
@@ -222,7 +243,10 @@ function Slot({
               </span>
             )}
             {reference.state === "refused" && (
-              <span role="alert" className="absolute inset-0 grid place-items-center content-center gap-1 bg-background/70 p-2 text-center text-foreground">
+              <span
+                role="alert"
+                className="absolute inset-0 grid place-items-center content-center gap-1 bg-background/70 p-2 text-center text-foreground"
+              >
                 <ShieldAlertIcon aria-hidden className="size-4 text-destructive" />
                 {reason(reference.refusal ?? "failed")}
               </span>
@@ -258,7 +282,13 @@ function Slot({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            <Button variant="ghost" size="icon-xs" aria-label={labels.remove(name)} onClick={onRemove} className="ml-auto">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={labels.remove(name)}
+              onClick={onRemove}
+              className="ml-auto"
+            >
               <XIcon />
             </Button>
           </>
@@ -334,7 +364,16 @@ function ReferenceSlots({
     const id = newId();
     const url = URL.createObjectURL(file);
     owned.current.add(url);
-    const base: Reference = { id, role, name: file.name, type: file.type, size: file.size, url, state: "sending", origin: "file" };
+    const base: Reference = {
+      id,
+      role,
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      url,
+      state: "sending",
+      origin: "file",
+    };
     const early = refusalOf(file, role, rules);
     if (early !== null) {
       commit((set) => putReference(set, { ...base, state: "refused", refusal: early }));
@@ -342,7 +381,10 @@ function ReferenceSlots({
     }
     commit((set) => putReference(set, base));
     try {
-      const face = detectFace === undefined ? undefined : await detectFace({ url, name: file.name, type: file.type, size: file.size, file });
+      const face =
+        detectFace === undefined
+          ? undefined
+          : await detectFace({ url, name: file.name, type: file.type, size: file.size, file });
       const late = refusalOf(file, role, rules, face);
       if (late !== null) {
         commit((set) => changeReference(set, id, { state: "refused", refusal: late }));
@@ -359,7 +401,16 @@ function ReferenceSlots({
     const id = newId();
     const type = image.type ?? mediaTypeOf(image.url);
     const facts = { name: image.name, type, size: image.size ?? 0 };
-    const base: Reference = { id, role, name: image.name, type, size: facts.size, url: image.url, state: "sending", origin: "gallery" };
+    const base: Reference = {
+      id,
+      role,
+      name: image.name,
+      type,
+      size: facts.size,
+      url: image.url,
+      state: "sending",
+      origin: "gallery",
+    };
     const early = refusalOf(facts, role, rules);
     if (early !== null) {
       commit((set) => putReference(set, { ...base, state: "refused", refusal: early }));
@@ -369,7 +420,9 @@ function ReferenceSlots({
     try {
       const face = detectFace === undefined ? undefined : await detectFace({ ...image, type });
       const late = refusalOf(facts, role, rules, face);
-      commit((set) => changeReference(set, id, late === null ? { state: "ready" } : { state: "refused", refusal: late }));
+      commit((set) =>
+        changeReference(set, id, late === null ? { state: "ready" } : { state: "refused", refusal: late }),
+      );
     } catch {
       commit((set) => changeReference(set, id, { state: "refused", refusal: "failed" }));
     }
@@ -378,7 +431,18 @@ function ReferenceSlots({
   const generate = async (role: ReferenceRole) => {
     if (onGenerate === undefined) return;
     const id = newId();
-    commit((set) => putReference(set, { id, role, name: labels.generate, type: "", size: 0, url: "", state: "sending", origin: "generated" }));
+    commit((set) =>
+      putReference(set, {
+        id,
+        role,
+        name: labels.generate,
+        type: "",
+        size: 0,
+        url: "",
+        state: "sending",
+        origin: "generated",
+      }),
+    );
     try {
       const image = await onGenerate(role);
       const type = image.type ?? mediaTypeOf(image.url);
@@ -400,7 +464,12 @@ function ReferenceSlots({
 
   const slots = slotsFor(mode);
   return (
-    <div role="group" aria-label={labels.references} data-slot="reference-slots" className={cn("grid gap-2", className)}>
+    <div
+      role="group"
+      aria-label={labels.references}
+      data-slot="reference-slots"
+      className={cn("grid gap-2", className)}
+    >
       {modes.length > 1 && (
         <SegmentedControl
           label={labels.mode}
@@ -416,7 +485,8 @@ function ReferenceSlots({
         <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
           {slots.map((role) => {
             const reference = inSlot(value, role);
-            const untaken = roles === undefined || roles.includes(role) ? null : labels.untaken(labels.roles[role], model ?? "");
+            const untaken =
+              roles === undefined || roles.includes(role) ? null : labels.untaken(labels.roles[role], model ?? "");
             return (
               <Slot
                 key={role}

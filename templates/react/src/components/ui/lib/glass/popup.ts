@@ -80,7 +80,14 @@ export abstract class Popup implements Part {
   constructor(stage: Stage, elements: PopupElements) {
     this.stage = stage;
     this.group = stage.group();
-    ({ root: this.root, trigger: this.trigger, wrap: this.wrap, panel: this.panel, list: this.list, shadow: this.shadow } = elements);
+    ({
+      root: this.root,
+      trigger: this.trigger,
+      wrap: this.wrap,
+      panel: this.panel,
+      list: this.list,
+      shadow: this.shadow,
+    } = elements);
     const unbind = bindPress(this.trigger, this.pr, stage, { keys: true, geo: () => this.pr.g });
     const trigger = listen(this.trigger);
     // A click the press let through opens or closes it; from the keys (no pointer) at once.
@@ -446,7 +453,9 @@ export class MorphPopup extends Popup {
     this.shadowTo(this.sg, r, smooth(0, 48, 2 * Math.max(hx - b.hx, hy - b.hy)));
     // The content: fitted to the glass as it grows, clipped to it, out of a blur; closing, it goes first, in 0.12 s.
     const calm = this.calm.v;
-    const t = this.isOpen ? smooth(0, 0.75, calm) : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0, 0.75, calm));
+    const t = this.isOpen
+      ? smooth(0, 0.75, calm)
+      : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0, 0.75, calm));
     const k = clamp(Math.sqrt((hx / (C.w / 2)) * (hy / (C.h / 2))), 0.01, 1.06);
     const blur = 5.5 * (1 - smooth(0, 1, calm));
     this.list.style.opacity = t.toFixed(3);
@@ -462,7 +471,14 @@ export class MorphPopup extends Popup {
     const g = this.pr.g;
     const body = this.body ?? g;
     if (!s) {
-      list.push(this.stage.prim(body, { group: this.group, ...this.buttonLook(), light: this.pr.lightVec(g), flash: this.pr.flashVec(g) }));
+      list.push(
+        this.stage.prim(body, {
+          group: this.group,
+          ...this.buttonLook(),
+          light: this.pr.lightVec(g),
+          flash: this.pr.flashVec(g),
+        }),
+      );
       return;
     }
     // The opening press's light grows with the surface until it covers it.
@@ -471,9 +487,23 @@ export class MorphPopup extends Popup {
     else {
       const f = this.pr.flashVec(this.body ?? g);
       const o = this.op.v;
-      flash = [lerp(f[0], s.cx, o), lerp(f[1], s.cy, o), Math.max(f[2], lerp(f[2], 1.8 * Math.hypot(s.hx, s.hy), o)), f[3]];
+      flash = [
+        lerp(f[0], s.cx, o),
+        lerp(f[1], s.cy, o),
+        Math.max(f[2], lerp(f[2], 1.8 * Math.hypot(s.hx, s.hy), o)),
+        f[3],
+      ];
     }
     if (s.card < 0.999) list.push(this.stage.prim(body, { group: this.group, ...this.buttonLook() }));
-    list.push(this.stage.prim(s, { group: this.group, k: 0.05, r: s.r, ...this.surfaceLook(s.card), light: this.lightOn(s), flash }));
+    list.push(
+      this.stage.prim(s, {
+        group: this.group,
+        k: 0.05,
+        r: s.r,
+        ...this.surfaceLook(s.card),
+        light: this.lightOn(s),
+        flash,
+      }),
+    );
   }
 }

@@ -13,17 +13,20 @@ import { type GlassSweepColors, type GlassSweepFrom, sleep, SweepPart } from './
 
 export type { GlassSweepColors, GlassSweepFrom } from './shared/glass/parts/sweep'
 
-const props = withDefaults(defineProps<{
-  /** The work the button starts: the stage leans in until it settles (a rejection lets the stage go). */
-  onAction?: () => unknown
-  /** The wave's colours: deep, vivid, light, pale (any CSS colour or theme token); the kit's own palette by default. */
-  colors?: GlassSweepColors
-  type?: 'button' | 'submit' | 'reset'
-}>(), {
-  onAction: undefined,
-  colors: undefined,
-  type: 'button',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The work the button starts: the stage leans in until it settles (a rejection lets the stage go). */
+    onAction?: () => unknown
+    /** The wave's colours: deep, vivid, light, pale (any CSS colour or theme token); the kit's own palette by default. */
+    colors?: GlassSweepColors
+    type?: 'button' | 'submit' | 'reset'
+  }>(),
+  {
+    onAction: undefined,
+    colors: undefined,
+    type: 'button',
+  },
+)
 
 const emit = defineEmits<{
   /** The work is done: change what the stage shows now, and the wave uncovers it. */
@@ -62,7 +65,9 @@ onBeforeUnmount(() => {
 
 /** The colours as the lens takes them. */
 function resolve(list: GlassSweepColors | undefined): readonly [Rgb, Rgb, Rgb, Rgb] | null {
-  return list ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb] : null
+  return list
+    ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb]
+    : null
 }
 
 // The part changes the page, then takes its picture after awaiting the page's fonts: Vue has updated the page
@@ -152,7 +157,7 @@ defineExpose({ turn })
   outline-offset: 2px;
 }
 
-.glass-sweep__button[aria-disabled="true"] {
+.glass-sweep__button[aria-disabled='true'] {
   cursor: default;
 }
 
@@ -167,12 +172,12 @@ defineExpose({ turn })
   flex-shrink: 0;
 }
 
-[data-glass="css"] .glass-sweep__button {
+[data-glass='css'] .glass-sweep__button {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-sweep__button {
+[data-glass='wait'] .glass-sweep__button {
   background: hsl(var(--bg) / 60%);
 }
 </style>

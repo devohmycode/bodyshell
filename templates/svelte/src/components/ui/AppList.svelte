@@ -61,18 +61,19 @@
   let typedAt = 0
   let element = $state<HTMLUListElement>()
 
-  const enabled = $derived(items.filter(item => !item.disabled))
-  const activeIndex = $derived(items.findIndex(item => item.value === active && !item.disabled))
+  const enabled = $derived(items.filter((item) => !item.disabled))
+  const activeIndex = $derived(items.findIndex((item) => item.value === active && !item.disabled))
 
   const optionId = (index: number) => `${id}-item-${index}`
 
   // Keeps the item under the cursor in sight when the list scrolls.
   $effect(() => {
-    if (activeIndex >= 0) document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' })
+    if (activeIndex >= 0)
+      document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' })
   })
 
   function commit(next: string[]) {
-    if (next.length === value.length && next.every(v => value.includes(v))) return
+    if (next.length === value.length && next.every((v) => value.includes(v))) return
     value = next
     onchange?.(next)
   }
@@ -87,13 +88,18 @@
       const chosen = new Set(value)
       if (chosen.has(item.value)) chosen.delete(item.value)
       else chosen.add(item.value)
-      commit(items.filter(entry => chosen.has(entry.value)).map(entry => entry.value))
+      commit(items.filter((entry) => chosen.has(entry.value)).map((entry) => entry.value))
     } else {
-      const from = items.findIndex(entry => entry.value === anchor)
+      const from = items.findIndex((entry) => entry.value === anchor)
       const to = items.indexOf(item)
       if (from < 0) return select(item, 'toggle')
       const [start, end] = from < to ? [from, to] : [to, from]
-      commit(items.slice(start, end + 1).filter(entry => !entry.disabled).map(entry => entry.value))
+      commit(
+        items
+          .slice(start, end + 1)
+          .filter((entry) => !entry.disabled)
+          .map((entry) => entry.value),
+      )
     }
   }
 
@@ -111,22 +117,24 @@
     typedAt = now
     const query = typed.toLocaleLowerCase()
     // The same letter again goes to the next item that starts with it.
-    const repeated = [...query].every(letter => letter === query[0])
+    const repeated = [...query].every((letter) => letter === query[0])
     const needle = repeated ? query[0] : query
-    const current = enabled.findIndex(item => item.value === active)
+    const current = enabled.findIndex((item) => item.value === active)
     const from = repeated || current < 0 ? current + 1 : current
     const ordered = [...enabled.slice(from), ...enabled.slice(0, from)]
-    moveTo(ordered.find(item => item.label.toLocaleLowerCase().startsWith(needle)))
+    moveTo(ordered.find((item) => item.label.toLocaleLowerCase().startsWith(needle)))
   }
 
   function pageSize() {
     const option = element?.querySelector<HTMLElement>('[role="option"]')
-    return option && element ? Math.max(1, Math.floor(element.clientHeight / option.offsetHeight)) : 10
+    return option && element
+      ? Math.max(1, Math.floor(element.clientHeight / option.offsetHeight))
+      : 10
   }
 
   function onkeydown(event: KeyboardEvent) {
     if (disabled || enabled.length === 0) return
-    const current = enabled.findIndex(item => item.value === active)
+    const current = enabled.findIndex((item) => item.value === active)
     const at = (index: number) => enabled[Math.min(Math.max(index, 0), enabled.length - 1)]
     const typing = performance.now() - typedAt < 700 && typed !== ''
     let target: ListItem | undefined
@@ -164,7 +172,7 @@
         }
         if (multiple && event.key.toLowerCase() === 'a' && (event.ctrlKey || event.metaKey)) {
           event.preventDefault()
-          commit(enabled.map(item => item.value))
+          commit(enabled.map((item) => item.value))
           return
         }
         if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -180,7 +188,7 @@
   // The keyboard's cursor starts on the first item selected, or on the first item.
   function onfocus() {
     if (activeIndex >= 0) return
-    active = (enabled.find(item => value.includes(item.value)) ?? enabled[0])?.value ?? null
+    active = (enabled.find((item) => value.includes(item.value)) ?? enabled[0])?.value ?? null
   }
 
   function itemAt(event: MouseEvent): ListItem | undefined {
@@ -283,7 +291,7 @@
     border-color: hsl(var(--accent) / 70%);
   }
 
-  .list[aria-disabled="true"] {
+  .list[aria-disabled='true'] {
     opacity: 0.45;
   }
 
@@ -307,16 +315,16 @@
     color: hsl(var(--icon));
   }
 
-  .list:not([aria-disabled="true"]) .list__item:not([aria-disabled="true"]):hover {
+  .list:not([aria-disabled='true']) .list__item:not([aria-disabled='true']):hover {
     background: hsl(var(--fg) / 6%);
   }
 
   /* The selection: an accent tint and an accent bar at the start. */
-  .list .list__item[aria-selected="true"] {
+  .list .list__item[aria-selected='true'] {
     background: hsl(var(--accent) / 18%);
   }
 
-  .list__item[aria-selected="true"]::before {
+  .list__item[aria-selected='true']::before {
     position: absolute;
     top: 7px;
     bottom: 7px;
@@ -324,10 +332,10 @@
     width: 3px;
     border-radius: 2px;
     background: hsl(var(--accent));
-    content: "";
+    content: '';
   }
 
-  .list__item[aria-selected="true"] :global(svg) {
+  .list__item[aria-selected='true'] :global(svg) {
     color: hsl(var(--accent));
   }
 
@@ -336,7 +344,7 @@
     outline-offset: -2px;
   }
 
-  .list__item[aria-disabled="true"] {
+  .list__item[aria-disabled='true'] {
     opacity: 0.45;
   }
 

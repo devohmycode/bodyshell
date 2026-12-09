@@ -25,7 +25,7 @@ A list of headings that each fold open onto their content, one at a time or seve
 </Accordion>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L244), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L252), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Accordion
 

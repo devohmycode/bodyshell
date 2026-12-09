@@ -21,16 +21,19 @@ export interface StackFrame {
   raw: string
 }
 
-const props = withDefaults(defineProps<{
-  /** The trace as it was thrown: `error.stack`. */
-  trace: string
-  /** Makes each call's place a button that asks to open it. */
-  linkable?: boolean
-  /** Any CSS length from which the calls scroll. */
-  maxHeight?: string
-}>(), {
-  maxHeight: '240px',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The trace as it was thrown: `error.stack`. */
+    trace: string
+    /** Makes each call's place a button that asks to open it. */
+    linkable?: boolean
+    /** Any CSS length from which the calls scroll. */
+    maxHeight?: string
+  }>(),
+  {
+    maxHeight: '240px',
+  },
+)
 
 const { t } = useI18n()
 
@@ -81,7 +84,7 @@ const parsed = computed(() => {
 
 function placeOf(frame: StackFrame) {
   if (frame.file === undefined) return undefined
-  return [frame.file, frame.line, frame.column].filter(part => part !== undefined).join(':')
+  return [frame.file, frame.line, frame.column].filter((part) => part !== undefined).join(':')
 }
 </script>
 
@@ -90,7 +93,9 @@ function placeOf(frame: StackFrame) {
     <div class="stack-trace__head">
       <CircleAlert class="stack-trace__sign tone-danger" :size="16" aria-hidden="true" />
       <p class="stack-trace__message">
-        <span v-if="parsed.type" class="stack-trace__type tone-danger">{{ parsed.type }}{{ parsed.message === '' ? '' : ': ' }}</span>{{ parsed.message }}
+        <span v-if="parsed.type" class="stack-trace__type tone-danger"
+          >{{ parsed.type }}{{ parsed.message === '' ? '' : ': ' }}</span
+        >{{ parsed.message }}
       </p>
       <button
         type="button"

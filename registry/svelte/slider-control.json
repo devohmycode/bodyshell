@@ -62,8 +62,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 149,
-        "code": "<SliderControl bind:value={volume} min={0} max={100} step={1} label={t('gallery.controls.choices.volume')} />"
+        "line": 169,
+        "code": "<SliderControl\n  bind:value={volume}\n  min={0}\n  max={100}\n  step={1}\n  label={t('gallery.controls.choices.volume')}\n/>"
       }
     ]
   },

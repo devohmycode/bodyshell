@@ -10,21 +10,24 @@ import './shared/agent.css'
 
 export type UsageTrend = 'up' | 'down' | 'steady'
 
-const props = withDefaults(defineProps<{
-  /** Which allowance: "Weekly", "Session"… */
-  label: string
-  value: number
-  max?: number
-  /** The word after the figure. */
-  caption?: string
-  /** Which way the spending goes. */
-  trend?: UsageTrend
-  color?: string
-  marker?: number
-  reset?: string
-}>(), {
-  max: 100,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Which allowance: "Weekly", "Session"… */
+    label: string
+    value: number
+    max?: number
+    /** The word after the figure. */
+    caption?: string
+    /** Which way the spending goes. */
+    trend?: UsageTrend
+    color?: string
+    marker?: number
+    reset?: string
+  }>(),
+  {
+    max: 100,
+  },
+)
 
 const { t, n } = useI18n()
 const captionText = computed(() => props.caption ?? t('usage.card.caption'))

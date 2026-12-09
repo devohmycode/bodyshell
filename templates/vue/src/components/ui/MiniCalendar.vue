@@ -18,17 +18,20 @@ import {
   today as realToday,
 } from './shared/dates'
 
-const props = withDefaults(defineProps<{
-  /** How many days show: with seven, the strip is a week of the language. */
-  days?: number
-  /** The first and the last day that can be picked. */
-  min?: IsoDate
-  max?: IsoDate
-  /** The day marked as today: the real one when left out. */
-  today?: IsoDate
-}>(), {
-  days: 7,
-})
+const props = withDefaults(
+  defineProps<{
+    /** How many days show: with seven, the strip is a week of the language. */
+    days?: number
+    /** The first and the last day that can be picked. */
+    min?: IsoDate
+    max?: IsoDate
+    /** The day marked as today: the real one when left out. */
+    today?: IsoDate
+  }>(),
+  {
+    days: 7,
+  },
+)
 
 /** The day picked. */
 const date = defineModel<IsoDate | null>({ default: null })
@@ -52,11 +55,15 @@ const tabbable = computed(() => {
 })
 
 // A day picked outside the strip brings its own strip, before the next draw: the keyboard's focus follows it.
-watch(date, (now) => {
-  if (now === null) return
-  const offset = daysBetween(first.value, now)
-  if (offset < 0 || offset >= count.value) first.value = stripOf(now)
-}, { flush: 'sync' })
+watch(
+  date,
+  (now) => {
+    if (now === null) return
+    const offset = daysBetween(first.value, now)
+    if (offset < 0 || offset >= count.value) first.value = stripOf(now)
+  },
+  { flush: 'sync' },
+)
 
 function allowed(day: IsoDate): boolean {
   return (props.min === undefined || day >= props.min) && (props.max === undefined || day <= props.max)
@@ -67,15 +74,16 @@ function pick(day: IsoDate) {
 }
 
 async function onKeyDown(event: KeyboardEvent, day: IsoDate) {
-  const next = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-    ? addDays(day, -1)
-    : event.key === 'ArrowRight' || event.key === 'ArrowDown'
-      ? addDays(day, 1)
-      : event.key === 'Home'
-        ? first.value
-        : event.key === 'End'
-          ? last.value
-          : undefined
+  const next =
+    event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+      ? addDays(day, -1)
+      : event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? addDays(day, 1)
+        : event.key === 'Home'
+          ? first.value
+          : event.key === 'End'
+            ? last.value
+            : undefined
   if (next === undefined) return
   event.preventDefault()
   const target = clampDate(next, props.min, props.max)

@@ -20,7 +20,7 @@ A checkbox under a cap of clear glass: the cap swells while pressed and lights w
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L953), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1013), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCheckbox
 

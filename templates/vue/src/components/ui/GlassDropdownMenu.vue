@@ -10,24 +10,27 @@ import { MorphPopup } from './shared/glass/popup'
 /** One entry of a glass menu: an item, or a line between items. */
 export type GlassMenuItem =
   | {
-    readonly label: string
-    readonly icon?: Component
-    /** Shown in the danger colour. */
-    readonly danger?: boolean
-    readonly disabled?: boolean
-    readonly onSelect?: () => void
-  }
+      readonly label: string
+      readonly icon?: Component
+      /** Shown in the danger colour. */
+      readonly danger?: boolean
+      readonly disabled?: boolean
+      readonly onSelect?: () => void
+    }
   | 'separator'
 
-withDefaults(defineProps<{
-  /** The button's accessible name, when what it shows is not text. */
-  triggerLabel?: string
-  /** The menu's accessible name. */
-  label: string
-  items: readonly GlassMenuItem[]
-}>(), {
-  triggerLabel: undefined,
-})
+withDefaults(
+  defineProps<{
+    /** The button's accessible name, when what it shows is not text. */
+    triggerLabel?: string
+    /** The menu's accessible name. */
+    label: string
+    items: readonly GlassMenuItem[]
+  }>(),
+  {
+    triggerLabel: undefined,
+  },
+)
 
 const emit = defineEmits<{
   /** Told when it opens or closes. */
@@ -61,7 +64,7 @@ onMounted(() => {
     shadow: shadow.value,
   }
   part = new MorphPopup(stage, elements, 1, 24)
-  part.onOpenChange = open => emit('openChange', open)
+  part.onOpenChange = (open) => emit('openChange', open)
   remove = stage.add(part)
 })
 
@@ -164,12 +167,12 @@ function select(item: Exclude<GlassMenuItem, 'separator'>) {
   flex-shrink: 0;
 }
 
-[data-glass="css"] .glass-dropdown__trigger {
+[data-glass='css'] .glass-dropdown__trigger {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-dropdown__trigger {
+[data-glass='wait'] .glass-dropdown__trigger {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -178,7 +181,9 @@ function select(item: Exclude<GlassMenuItem, 'separator'>) {
   position: absolute;
   top: 0;
   left: 0;
-  box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+  box-shadow:
+    0 20px 48px hsl(0 0% 0% / 10.5%),
+    0 3px 10px hsl(0 0% 0% / 4.5%);
   opacity: 0;
   pointer-events: none;
 }
@@ -200,7 +205,7 @@ function select(item: Exclude<GlassMenuItem, 'separator'>) {
   display: none;
 }
 
-[data-glass="css"] .glass-dropdown__panel {
+[data-glass='css'] .glass-dropdown__panel {
   border: 1px solid hsl(var(--line));
   border-radius: 24px;
   backdrop-filter: blur(16px);
@@ -237,7 +242,7 @@ function select(item: Exclude<GlassMenuItem, 'separator'>) {
   outline-offset: 2px;
 }
 
-.glass-dropdown__item[aria-disabled="true"] {
+.glass-dropdown__item[aria-disabled='true'] {
   cursor: default;
   opacity: 0.4;
 }

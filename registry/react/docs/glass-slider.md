@@ -25,7 +25,7 @@ A slider whose thumb is liquid glass: a small pill at rest that opens into a wid
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L966), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L1026), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSlider
 

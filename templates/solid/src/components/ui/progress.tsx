@@ -44,7 +44,10 @@ function Progress<T extends ValidComponent = "div">(props: PolymorphicProps<T, P
 
 function ProgressLabel(props: { readonly class?: string; readonly children: JSX.Element }) {
   return (
-    <ProgressPrimitive.Label data-slot="progress-label" class={cn("text-sm font-medium", props.class)}>
+    <ProgressPrimitive.Label
+      data-slot="progress-label"
+      class={cn("text-sm font-medium", props.class)}
+    >
       {props.children}
     </ProgressPrimitive.Label>
   );
@@ -74,8 +77,7 @@ function ProgressRing(props: {
   const size = () => props.size ?? 16;
   const stroke = () => props.strokeWidth ?? 2;
   const radius = () => (size() - stroke()) / 2;
-  const share = () =>
-    props.value === null ? 0.28 : Math.min(Math.max(props.value, 0), 100) / 100;
+  const share = () => (props.value === null ? 0.28 : Math.min(Math.max(props.value, 0), 100) / 100);
   return (
     <svg
       data-slot="progress-ring"

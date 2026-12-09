@@ -12,7 +12,7 @@ Buttons to move through the pages of a long list: previous, the first and last p
 <AppPagination bind:page total={240} pageSize={10} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L117), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L142), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPagination
 

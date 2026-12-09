@@ -40,7 +40,7 @@
   let panel = $state<HTMLDivElement | null>(null)
   let list = $state<HTMLDivElement | null>(null)
   const chosen = $derived(value ?? defaultValue)
-  const selected = $derived(options.find(option => option.value === chosen))
+  const selected = $derived(options.find((option) => option.value === chosen))
   const id = $props.id()
 
   onMount(() => {
@@ -71,7 +71,9 @@
       aria-controls="{id}-list"
       aria-labelledby="{id}-label {id}-value"
     >
-      <span id="{id}-value" class={{ 'glass-select__placeholder': !selected }}>{selected ? selected.label : placeholder}</span>
+      <span id="{id}-value" class={{ 'glass-select__placeholder': !selected }}
+        >{selected ? selected.label : placeholder}</span
+      >
       <ChevronDown class="glass-select__chevron" aria-hidden="true" />
     </button>
   </span>
@@ -145,12 +147,12 @@
     outline-offset: 2px;
   }
 
-  :global([data-glass="css"]) .glass-select__trigger {
+  :global([data-glass='css']) .glass-select__trigger {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-select__trigger {
+  :global([data-glass='wait']) .glass-select__trigger {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -170,7 +172,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+    box-shadow:
+      0 20px 48px hsl(0 0% 0% / 10.5%),
+      0 3px 10px hsl(0 0% 0% / 4.5%);
     opacity: 0;
     pointer-events: none;
   }
@@ -191,7 +195,7 @@
     display: none;
   }
 
-  :global([data-glass="css"]) .glass-select__panel {
+  :global([data-glass='css']) .glass-select__panel {
     border: 1px solid hsl(var(--line));
     border-radius: 24px;
     backdrop-filter: blur(16px);
@@ -214,7 +218,9 @@
     cursor: pointer;
     opacity: 0;
     outline: none;
-    transition: opacity 70ms cubic-bezier(0.4, 0, 0.2, 1), translate 70ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+      opacity 70ms cubic-bezier(0.4, 0, 0.2, 1),
+      translate 70ms cubic-bezier(0.4, 0, 0.2, 1);
     translate: 0 6px;
     white-space: nowrap;
   }
@@ -224,11 +230,11 @@
     outline-offset: 2px;
   }
 
-  .glass-select__option[aria-disabled="true"] {
+  .glass-select__option[aria-disabled='true'] {
     cursor: default;
   }
 
-  .glass-select__option[aria-selected="true"] {
+  .glass-select__option[aria-selected='true'] {
     font-weight: 600;
   }
 
@@ -244,12 +250,12 @@
     translate: 0 0;
   }
 
-  .glass-select__panel:global([data-items-in]) .glass-select__option[aria-disabled="true"],
-  :global([data-glass="css"]) .glass-select__option[aria-disabled="true"] {
+  .glass-select__panel:global([data-items-in]) .glass-select__option[aria-disabled='true'],
+  :global([data-glass='css']) .glass-select__option[aria-disabled='true'] {
     opacity: 0.4;
   }
 
-  :global([data-glass="css"]) .glass-select__option {
+  :global([data-glass='css']) .glass-select__option {
     opacity: 1;
     translate: 0 0;
   }

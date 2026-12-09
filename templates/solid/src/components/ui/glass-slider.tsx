@@ -2,7 +2,15 @@
 // stretches as it moves. Drag it, click the track to jump, or use the arrow keys (a native range input).
 // Sizes and optics are the liquid-glass kit's (controls/glass: physics.ts, RangeSlider.tsx).
 import { cn } from "cn";
-import { createEffect, createSignal, createUniqueId, type JSX, onCleanup, onMount, untrack } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  type JSX,
+  onCleanup,
+  onMount,
+  untrack,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
@@ -63,7 +71,8 @@ class SliderPart implements Part {
       this.pressVal = this.target;
       this.startX = p[0];
       // On the glass the drag is relative; elsewhere on the track the value jumps there first.
-      if (Math.abs(p[0] - this.g.cx) > this.g.hx + 8 * U) this.setFrac(this.snap((p[0] - this.r.x) / this.r.w));
+      if (Math.abs(p[0] - this.g.cx) > this.g.hx + 8 * U)
+        this.setFrac(this.snap((p[0] - this.r.x) / this.r.w));
       this.startFrac = this.target;
       this.lit = Math.abs(p[0] - this.g.cx) <= this.g.hx && Math.abs(p[1] - this.g.cy) <= this.g.hy;
       if (this.lit) this.light.liAt = [p[0] - this.g.cx, p[1] - this.g.cy];
@@ -116,7 +125,10 @@ class SliderPart implements Part {
 
   private snap(fraction: number): number {
     const raw = this.min + clamp(fraction) * (this.max - this.min);
-    return (clamp(Math.round(raw / this.stepSize) * this.stepSize, this.min, this.max) - this.min) / (this.max - this.min);
+    return (
+      (clamp(Math.round(raw / this.stepSize) * this.stepSize, this.min, this.max) - this.min) /
+      (this.max - this.min)
+    );
   }
 
   private setFrac(fraction: number): void {
@@ -261,7 +273,13 @@ function GlassSlider(props: GlassSliderProps) {
   });
 
   createEffect(() => {
-    const look = { min: min(), max: max(), stepSize: stepSize(), color: color(), target: fraction() };
+    const look = {
+      min: min(),
+      max: max(),
+      stepSize: stepSize(),
+      color: color(),
+      target: fraction(),
+    };
     if (!part) return;
     Object.assign(part, look);
     stage.repaint = true;

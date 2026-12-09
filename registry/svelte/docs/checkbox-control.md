@@ -12,7 +12,7 @@ A checkbox with its label to the right; a click on the label or Space ticks it.
 <CheckboxControl bind:checked={remember} label={t('gallery.controls.choices.remember')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L161), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L190), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CheckboxControl
 

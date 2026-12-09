@@ -22,11 +22,19 @@
     onclose?: () => void
   }
 
-  let { value = $bindable(), options, groups, label, onchange, onpreview, onclose }: Props = $props()
+  let {
+    value = $bindable(),
+    options,
+    groups,
+    label,
+    onchange,
+    onpreview,
+    onclose,
+  }: Props = $props()
 
   const lists = $derived(groups ?? [options ?? []])
   const items = $derived(lists.flat())
-  const current = $derived(items.find(option => option.value === value)?.label ?? value)
+  const current = $derived(items.find((option) => option.value === value)?.label ?? value)
 
   function pick(next: string | undefined) {
     if (next === undefined || next === value) return

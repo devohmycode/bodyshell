@@ -12,7 +12,7 @@ A set of radio buttons to choose one option: each has a label and an optional li
 <RadioGroup label={texts.sync} options={syncs} value={sync} onValueChange={setSync} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L163), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L165), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RadioGroup
 

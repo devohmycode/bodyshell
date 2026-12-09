@@ -24,7 +24,7 @@ An agent asks before it acts: what it wants to do, how risky it is, the tool's a
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L194), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L211), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolApproval
 

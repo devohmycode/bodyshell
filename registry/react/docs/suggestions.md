@@ -20,7 +20,7 @@ What to ask next, as a row of chips under an answer or over an empty conversatio
 )}
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L252), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L239), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Suggestions
 

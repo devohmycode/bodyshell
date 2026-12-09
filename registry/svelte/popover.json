@@ -65,8 +65,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 160,
-        "code": "<AppPopover align=\"start\" width=\"260px\">\n  {#snippet trigger(props)}\n    <AppButton {...props}>{t('gallery.overlays.popovers.dimensions')}</AppButton>\n  {/snippet}\n  {#snippet children(close)}\n    <div class=\"gallery-stack\">\n      <TextField bind:value={width} label={t('gallery.overlays.popovers.width')} />\n      <TextField bind:value={height} label={t('gallery.overlays.popovers.height')} />\n      <AppButton variant=\"primary\" size=\"sm\" onclick={close}>{t('gallery.overlays.popovers.apply')}</AppButton>\n    </div>\n  {/snippet}\n</AppPopover>"
+        "line": 182,
+        "code": "<AppPopover align=\"start\" width=\"260px\">\n  {#snippet trigger(props)}\n    <AppButton {...props}>{t('gallery.overlays.popovers.dimensions')}</AppButton>\n  {/snippet}\n  {#snippet children(close)}\n    <div class=\"gallery-stack\">\n      <TextField bind:value={width} label={t('gallery.overlays.popovers.width')} />\n      <TextField bind:value={height} label={t('gallery.overlays.popovers.height')} />\n      <AppButton variant=\"primary\" size=\"sm\" onclick={close}\n        >{t('gallery.overlays.popovers.apply')}</AppButton\n      >\n    </div>\n  {/snippet}\n</AppPopover>"
       }
     ]
   },

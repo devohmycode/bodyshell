@@ -10,13 +10,11 @@ A menu that opens from the button it wraps: entries with an icon if wished, in r
 
 ```vue
 <DropdownMenu :items="menuItems" align="start" @select="onMenu">
-  <AppButton>
-    {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" />
-  </AppButton>
+  <AppButton> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" /> </AppButton>
 </DropdownMenu>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L199), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L225), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 

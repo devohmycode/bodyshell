@@ -59,7 +59,12 @@ function GlassPopover({
   }, [stage]);
 
   return (
-    <div ref={root} data-slot="glass-popover" data-glass-skip="" className={cn("relative z-2 flex flex-col items-center", className)}>
+    <div
+      ref={root}
+      data-slot="glass-popover"
+      data-glass-skip=""
+      className={cn("relative z-2 flex flex-col items-center", className)}
+    >
       <span ref={wrap} className="block">
         <button
           ref={triggerRef}

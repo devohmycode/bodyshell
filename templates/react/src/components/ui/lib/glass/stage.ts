@@ -35,7 +35,13 @@ export interface Part {
   /** The stage's lean: point, pull, haze; ripple front, ripple strength, ring blur, span. */
   leanField?(): readonly number[] | null;
   /** A picture of its own for the lens to bend instead of the stage's. */
-  backTexture?(gl: WebGL2RenderingContext, canvasWidth: number, canvasHeight: number, width: number, height: number): WebGLTexture | null;
+  backTexture?(
+    gl: WebGL2RenderingContext,
+    canvasWidth: number,
+    canvasHeight: number,
+    width: number,
+    height: number,
+  ): WebGLTexture | null;
 }
 
 /** Where the stage is: waiting for its picture, showing its glass, or falling back on CSS. */
@@ -112,9 +118,14 @@ function watchTheme(on: boolean): void {
       for (const timer of themeTimers) clearTimeout(timer);
       for (const stage of stages) stage.themeChanged(false);
       // Once at once for the tint, then after the page's colour transitions have settled.
-      themeTimers = [80, 500].map((delay) => window.setTimeout(() => stages.forEach((stage) => stage.themeChanged(true)), delay));
+      themeTimers = [80, 500].map((delay) =>
+        window.setTimeout(() => stages.forEach((stage) => stage.themeChanged(true)), delay),
+      );
     });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-font", "data-theme"] });
+    themeWatch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-font", "data-theme"],
+    });
   } else if (!on && themeWatch) {
     themeWatch.disconnect();
     themeWatch = undefined;
@@ -306,7 +317,12 @@ export class Stage {
     if (!host) return { x: 0, y: 0, w: 1, h: 1 };
     const box = host.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
-    return { x: rect.left - box.left - host.clientLeft, y: rect.top - box.top - host.clientTop, w: rect.width, h: rect.height };
+    return {
+      x: rect.left - box.left - host.clientLeft,
+      y: rect.top - box.top - host.clientTop,
+      w: rect.width,
+      h: rect.height,
+    };
   }
 
   /** A colour as the stage resolves it (a token such as `var(--primary)`, or any CSS colour). */
@@ -532,7 +548,9 @@ export class Stage {
     gl.uniform4fv(u.uLook, a.look);
     gl.uniform4fv(u.uCorner, a.corner);
     // A part may lean the picture, or hand the stage a picture of its own to bend.
-    const field = this.parts.find((part) => typeof part.leanField === "function")?.leanField?.() ?? [0, 0, 0, 0, 0, 0, 0, 1];
+    const field = this.parts.find((part) => typeof part.leanField === "function")?.leanField?.() ?? [
+      0, 0, 0, 0, 0, 0, 0, 1,
+    ];
     gl.uniform4f(u.uField, field[0] ?? 0, field[1] ?? 0, field[2] ?? 0, field[3] ?? 0);
     gl.uniform4f(u.uField2, field[4] ?? 0, field[5] ?? 0, field[6] ?? 0, field[7] ?? 1);
     let back = this.texture;

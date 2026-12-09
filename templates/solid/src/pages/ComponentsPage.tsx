@@ -19,7 +19,9 @@ const UI_FOLDER = "src/components/ui";
 
 // @bodyshell:if glass
 // The Glass tab, its components and their engine come in a file of their own, loaded when the tab first opens.
-const GlassSections = lazy(async () => ({ default: (await import("./gallery/GlassSections.tsx")).GlassSections }));
+const GlassSections = lazy(async () => ({
+  default: (await import("./gallery/GlassSections.tsx")).GlassSections,
+}));
 // @bodyshell:end
 
 /** The gallery's families; the address keeps the one in view (`family`). */
@@ -43,7 +45,11 @@ export function ComponentsPage() {
             {t().gallery.leadAfter}
           </p>
         </header>
-        <Tabs value={family()} onChange={(next: string) => setSearch({ family: next }, { replace: true })} class="gap-6">
+        <Tabs
+          value={family()}
+          onChange={(next: string) => setSearch({ family: next }, { replace: true })}
+          class="gap-6"
+        >
           <TabsList variant="pill" aria-label={t().gallery.families}>
             <TabsTab value="interface">{t().gallery.interface}</TabsTab>
             {/* @bodyshell:if glass */}

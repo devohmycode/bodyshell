@@ -13,22 +13,25 @@ import './shared/agent.css'
 export type ApprovalStatus = 'pending' | 'approved' | 'denied'
 export type ApprovalRisk = 'low' | 'medium' | 'high'
 
-withDefaults(defineProps<{
-  /** The tool's name, as the model calls it. */
-  tool: string
-  /** What the agent wants to do, in a sentence. */
-  title: string
-  description?: string
-  /** The call's arguments, as text; they fold under "Show details". */
-  parameters?: string
-  risk?: ApprovalRisk
-  status?: ApprovalStatus
-  /** Offers to allow the tool for good. */
-  allowAlways?: boolean
-}>(), {
-  risk: 'low',
-  status: 'pending',
-})
+withDefaults(
+  defineProps<{
+    /** The tool's name, as the model calls it. */
+    tool: string
+    /** What the agent wants to do, in a sentence. */
+    title: string
+    description?: string
+    /** The call's arguments, as text; they fold under "Show details". */
+    parameters?: string
+    risk?: ApprovalRisk
+    status?: ApprovalStatus
+    /** Offers to allow the tool for good. */
+    allowAlways?: boolean
+  }>(),
+  {
+    risk: 'low',
+    status: 'pending',
+  },
+)
 
 const { t } = useI18n()
 
@@ -49,7 +52,9 @@ const RISKS = {
   <!-- Once answered, the card folds to one line. -->
   <div v-if="status !== 'pending'" class="approval approval--resolved" :data-status="status">
     <component :is="status === 'approved' ? Check : X" :size="14" :stroke-width="3" aria-hidden="true" />
-    <span class="approval__verdict">{{ status === 'approved' ? t('agents.approval.allowed') : t('agents.approval.denied') }}</span>
+    <span class="approval__verdict">{{
+      status === 'approved' ? t('agents.approval.allowed') : t('agents.approval.denied')
+    }}</span>
     <span class="approval__tool">{{ tool }}</span>
     <span class="approval__rest">{{ title }}</span>
   </div>
@@ -100,11 +105,11 @@ const RISKS = {
   gap: 8px;
 }
 
-.approval--resolved[data-status="approved"] svg {
+.approval--resolved[data-status='approved'] svg {
   color: hsl(var(--success));
 }
 
-.approval--resolved[data-status="denied"] svg {
+.approval--resolved[data-status='denied'] svg {
   color: hsl(var(--danger));
 }
 
@@ -141,11 +146,11 @@ const RISKS = {
   color: hsl(var(--muted));
 }
 
-.approval__shield[data-risk="medium"] {
+.approval__shield[data-risk='medium'] {
   color: hsl(var(--warning));
 }
 
-.approval__shield[data-risk="high"] {
+.approval__shield[data-risk='high'] {
   color: hsl(var(--danger));
 }
 

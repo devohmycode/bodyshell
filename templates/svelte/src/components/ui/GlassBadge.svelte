@@ -66,7 +66,9 @@
   style:background={color}
   style:color={ink}
 >
-  <span class="glass-badge__word" aria-hidden="true">{text}</span><span class="glass-badge__text">{text}</span>
+  <span class="glass-badge__word" aria-hidden="true">{text}</span><span class="glass-badge__text"
+    >{text}</span
+  >
 </span>
 
 <style>
@@ -83,7 +85,7 @@
   }
 
   /* On a ready stage the word is painted under the glass. */
-  :global([data-glass="ready"]) .glass-badge__word {
+  :global([data-glass='ready']) .glass-badge__word {
     visibility: hidden;
   }
 

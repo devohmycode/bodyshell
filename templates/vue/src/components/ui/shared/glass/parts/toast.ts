@@ -7,102 +7,102 @@
 // formulas in the lens's lean).
 // GlassToast.vue puts this part on its stage and keeps it in step with its properties.
 
-import { type Geo, MAXP, PANE_LOOK, type Prim } from "../lens";
-import { cardBend, ease3, type Light, light, lightVec, reduced, springEasing, stepLight } from "../motion";
-import { bindPress, listen, Press } from "../press";
-import { ask, type Part, type Stage } from "../stage";
+import { type Geo, MAXP, PANE_LOOK, type Prim } from '../lens'
+import { cardBend, ease3, type Light, light, lightVec, reduced, springEasing, stepLight } from '../motion'
+import { bindPress, listen, Press } from '../press'
+import { ask, type Part, type Stage } from '../stage'
 
 /** How a toast comes up, and how the pile moves. */
-const TOAST_IN = springEasing(16, 0.6, 24);
-const PILE_EASE = "cubic-bezier(.22,1,.36,1)";
+const TOAST_IN = springEasing(16, 0.6, 24)
+const PILE_EASE = 'cubic-bezier(.22,1,.36,1)'
 
 interface Toast {
-  readonly id: string;
-  readonly el: HTMLElement;
-  readonly group: number;
-  left: number;
-  start: number;
-  timer: number;
-  leaving: boolean;
-  readonly light: Light;
-  held: boolean;
-  g: (Geo & { k: number }) | null;
-  alpha: number;
-  swipe: { x: number; id: number; dx: number; lastX: number; lastT: number; v: number } | null;
-  y: number;
-  scale: number;
+  readonly id: string
+  readonly el: HTMLElement
+  readonly group: number
+  left: number
+  start: number
+  timer: number
+  leaving: boolean
+  readonly light: Light
+  held: boolean
+  g: (Geo & { k: number }) | null
+  alpha: number
+  swipe: { x: number; id: number; dx: number; lastX: number; lastT: number; v: number } | null
+  y: number
+  scale: number
 }
 
 interface HeadButton {
-  readonly el: HTMLButtonElement;
-  readonly pr: Press;
-  readonly group: number;
-  w: number;
-  h: number;
-  rest: [number, number];
+  readonly el: HTMLButtonElement
+  readonly pr: Press
+  readonly group: number
+  w: number
+  h: number
+  rest: [number, number]
 }
 
 export class ToasterPart implements Part {
-  readonly stage: Stage;
-  readonly region: HTMLElement;
-  readonly head: HTMLElement;
+  readonly stage: Stage
+  readonly region: HTMLElement
+  readonly head: HTMLElement
   /** Told once a toast has left, so the page lets go of it. */
-  onRemove: (id: string) => void = () => {};
-  private toasts: Toast[] = [];
-  private listOpen = false;
-  private hovered = false;
-  private lean: { at: number; x: number; y: number; from: number } | null = null;
-  private busyUntil = 0;
-  private readonly heads: HeadButton[];
-  private readonly off: () => void;
+  onRemove: (id: string) => void = () => {}
+  private toasts: Toast[] = []
+  private listOpen = false
+  private hovered = false
+  private lean: { at: number; x: number; y: number; from: number } | null = null
+  private busyUntil = 0
+  private readonly heads: HeadButton[]
+  private readonly off: () => void
 
   constructor(stage: Stage, region: HTMLElement, head: HTMLElement) {
-    this.stage = stage;
-    this.region = region;
-    this.head = head;
-    const unbinds: (() => void)[] = [];
-    this.heads = Array.from(head.querySelectorAll<HTMLButtonElement>("button")).map((el) => {
-      const pr = new Press();
-      unbinds.push(bindPress(el, pr, stage, { keys: true, geo: () => pr.g }));
-      return { el, pr, group: stage.group(), w: 1, h: 32, rest: [0, 0] };
-    });
-    const events = listen(region);
-    events.on("pointerenter", () => {
-      this.hovered = true;
-      this.pause(true);
-    });
-    events.on("pointerleave", () => {
-      this.hovered = false;
-      this.pause(false);
-    });
-    events.on("click", (e) => {
-      const target = e.target instanceof Element ? e.target : null;
-      const button = target?.closest("button");
-      if (button?.dataset["glassAct"] === "clear" && !e.defaultPrevented) this.clearAll();
-      else if (button?.dataset["glassAct"] === "less" && !e.defaultPrevented) this.setList(false);
-      else if (button?.hasAttribute("data-glass-dismiss")) {
-        const toast = this.toasts.find((entry) => entry.el.contains(button));
-        if (toast) this.dismiss(toast);
-      } else if (!button && !this.listOpen && this.live().length >= 2) this.setList(true);
-    });
-    events.on("keydown", (e) => {
-      const toast = this.toasts.find((entry) => entry.el === e.target);
-      if (e.key === "Escape" && toast) this.dismiss(toast);
-    });
-    events.on("pointerdown", (e) => {
-      const target = e.target instanceof Element ? e.target : null;
-      const toast = this.toasts.find((entry) => entry.el.contains(target));
-      if (toast && !target?.closest("button")) this.press(toast, e);
-    });
+    this.stage = stage
+    this.region = region
+    this.head = head
+    const unbinds: (() => void)[] = []
+    this.heads = Array.from(head.querySelectorAll<HTMLButtonElement>('button')).map((el) => {
+      const pr = new Press()
+      unbinds.push(bindPress(el, pr, stage, { keys: true, geo: () => pr.g }))
+      return { el, pr, group: stage.group(), w: 1, h: 32, rest: [0, 0] }
+    })
+    const events = listen(region)
+    events.on('pointerenter', () => {
+      this.hovered = true
+      this.pause(true)
+    })
+    events.on('pointerleave', () => {
+      this.hovered = false
+      this.pause(false)
+    })
+    events.on('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null
+      const button = target?.closest('button')
+      if (button?.dataset['glassAct'] === 'clear' && !e.defaultPrevented) this.clearAll()
+      else if (button?.dataset['glassAct'] === 'less' && !e.defaultPrevented) this.setList(false)
+      else if (button?.hasAttribute('data-glass-dismiss')) {
+        const toast = this.toasts.find((entry) => entry.el.contains(button))
+        if (toast) this.dismiss(toast)
+      } else if (!button && !this.listOpen && this.live().length >= 2) this.setList(true)
+    })
+    events.on('keydown', (e) => {
+      const toast = this.toasts.find((entry) => entry.el === e.target)
+      if (e.key === 'Escape' && toast) this.dismiss(toast)
+    })
+    events.on('pointerdown', (e) => {
+      const target = e.target instanceof Element ? e.target : null
+      const toast = this.toasts.find((entry) => entry.el.contains(target))
+      if (toast && !target?.closest('button')) this.press(toast, e)
+    })
     this.off = () => {
-      events.off();
-      for (const unbind of unbinds) unbind();
-      for (const toast of this.toasts) clearTimeout(toast.timer);
-    };
+      events.off()
+      for (const unbind of unbinds) unbind()
+      for (const toast of this.toasts) clearTimeout(toast.timer)
+    }
   }
 
   dispose(): void {
-    this.off();
+    this.off()
   }
 
   /** The stage draws its whole picture, so it can lean it. */
@@ -110,17 +110,17 @@ export class ToasterPart implements Part {
 
   /** The page's toasts, newest first: a new one comes up, the others keep their place. */
   sync(): void {
-    const known = new Map(this.toasts.map((toast) => [toast.id, toast]));
-    const next: Toast[] = [];
-    const added: Toast[] = [];
-    for (const el of Array.from(this.region.querySelectorAll<HTMLElement>("[data-glass-toast]"))) {
-      const id = el.dataset["id"] ?? "";
-      const toast = known.get(id) ?? this.make(id, el);
-      if (!known.has(id)) added.push(toast);
-      next.push(toast);
+    const known = new Map(this.toasts.map((toast) => [toast.id, toast]))
+    const next: Toast[] = []
+    const added: Toast[] = []
+    for (const el of Array.from(this.region.querySelectorAll<HTMLElement>('[data-glass-toast]'))) {
+      const id = el.dataset['id'] ?? ''
+      const toast = known.get(id) ?? this.make(id, el)
+      if (!known.has(id)) added.push(toast)
+      next.push(toast)
     }
-    this.toasts = next;
-    for (const toast of added) this.arrive(toast);
+    this.toasts = next
+    for (const toast of added) this.arrive(toast)
   }
 
   private make(id: string, el: HTMLElement): Toast {
@@ -139,240 +139,249 @@ export class ToasterPart implements Part {
       swipe: null,
       y: 0,
       scale: 1,
-    };
+    }
   }
 
   /** In: opacity 0 and scale 0.8; 228 ms later it rises on a spring while the stage leans in. */
   private arrive(toast: Toast): void {
-    const el = toast.el;
-    el.style.opacity = "0";
-    el.style.scale = "0.8";
-    this.layout();
+    const el = toast.el
+    el.style.opacity = '0'
+    el.style.scale = '0.8'
+    this.layout()
     if (reduced()) {
-      el.style.transition = "opacity .2s";
-      el.style.opacity = "1";
-      el.style.scale = "1";
+      el.style.transition = 'opacity .2s'
+      el.style.opacity = '1'
+      el.style.scale = '1'
     } else {
       window.setTimeout(() => {
-        el.style.transition = `opacity .2s ease-out, scale ${TOAST_IN.ms}ms ${TOAST_IN.easing}, translate .45s ${PILE_EASE}, height .45s ${PILE_EASE}`;
-        el.style.opacity = "";
-        el.style.scale = "";
-        this.layout();
-      }, 228);
-      const r = this.stage.rectOf(this.region);
-      this.lean = { at: performance.now() + 48, x: r.x + r.w / 2, y: r.y + 34, from: this.lean ? this.leanG() : 0 };
+        el.style.transition = `opacity .2s ease-out, scale ${TOAST_IN.ms}ms ${TOAST_IN.easing}, translate .45s ${PILE_EASE}, height .45s ${PILE_EASE}`
+        el.style.opacity = ''
+        el.style.scale = ''
+        this.layout()
+      }, 228)
+      const r = this.stage.rectOf(this.region)
+      this.lean = { at: performance.now() + 48, x: r.x + r.w / 2, y: r.y + 34, from: this.lean ? this.leanG() : 0 }
     }
-    this.arm(toast);
-    ask();
+    this.arm(toast)
+    ask()
   }
 
   private live(): Toast[] {
-    return this.toasts.filter((toast) => !toast.leaving);
+    return this.toasts.filter((toast) => !toast.leaving)
   }
 
   /** Leaves on its own after 5 s, paused while the pointer is in the region. */
   private arm(toast: Toast): void {
-    clearTimeout(toast.timer);
-    if (this.hovered || this.listOpen) return;
-    toast.start = performance.now();
-    toast.timer = window.setTimeout(() => this.dismiss(toast), toast.left);
+    clearTimeout(toast.timer)
+    if (this.hovered || this.listOpen) return
+    toast.start = performance.now()
+    toast.timer = window.setTimeout(() => this.dismiss(toast), toast.left)
   }
 
   private pause(on: boolean): void {
     for (const toast of this.live()) {
       if (on) {
-        clearTimeout(toast.timer);
-        toast.left = Math.max(800, toast.left - (performance.now() - (toast.start || performance.now())));
-      } else this.arm(toast);
+        clearTimeout(toast.timer)
+        toast.left = Math.max(800, toast.left - (performance.now() - (toast.start || performance.now())))
+      } else this.arm(toast)
     }
   }
 
   private press(toast: Toast, e: PointerEvent): void {
-    if (e.button !== 0) return;
-    const p = this.stage.toBox(e);
-    toast.held = true;
-    toast.light.liAt = toast.g ? [p[0] - toast.g.cx, p[1] - toast.g.cy] : [0, 0];
-    toast.swipe = { x: e.clientX, id: e.pointerId, dx: 0, lastX: e.clientX, lastT: performance.now(), v: 0 };
-    const el = toast.el;
-    el.setPointerCapture(e.pointerId);
+    if (e.button !== 0) return
+    const p = this.stage.toBox(e)
+    toast.held = true
+    toast.light.liAt = toast.g ? [p[0] - toast.g.cx, p[1] - toast.g.cy] : [0, 0]
+    toast.swipe = { x: e.clientX, id: e.pointerId, dx: 0, lastX: e.clientX, lastT: performance.now(), v: 0 }
+    const el = toast.el
+    el.setPointerCapture(e.pointerId)
     const move = (ev: PointerEvent) => {
-      const s = toast.swipe;
-      if (!s || ev.pointerId !== s.id) return;
-      const dx = ev.clientX - s.x;
-      const now = performance.now();
-      s.v = (ev.clientX - s.lastX) / Math.max(1, now - s.lastT);
-      s.lastX = ev.clientX;
-      s.lastT = now;
-      if (Math.abs(dx) > 8) s.dx = dx > 0 ? dx : -4 * Math.log(1 + -dx / 4);
-      el.style.transition = "none";
-      el.style.translate = `${s.dx.toFixed(1)}px ${toast.y}px`;
-      ask();
-    };
+      const s = toast.swipe
+      if (!s || ev.pointerId !== s.id) return
+      const dx = ev.clientX - s.x
+      const now = performance.now()
+      s.v = (ev.clientX - s.lastX) / Math.max(1, now - s.lastT)
+      s.lastX = ev.clientX
+      s.lastT = now
+      if (Math.abs(dx) > 8) s.dx = dx > 0 ? dx : -4 * Math.log(1 + -dx / 4)
+      el.style.transition = 'none'
+      el.style.translate = `${s.dx.toFixed(1)}px ${toast.y}px`
+      ask()
+    }
     const up = (ev: PointerEvent) => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", up);
-      toast.held = false;
-      const s = toast.swipe;
-      toast.swipe = null;
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+      toast.held = false
+      const s = toast.swipe
+      toast.swipe = null
       // Swiped far enough, or fast enough, it leaves sideways; otherwise it snaps back.
-      if (s && ev.type === "pointerup" && (s.dx >= 40 || (s.dx > 8 && s.v >= 0.3))) this.dismiss(toast, true);
+      if (s && ev.type === 'pointerup' && (s.dx >= 40 || (s.dx > 8 && s.v >= 0.3))) this.dismiss(toast, true)
       else {
-        el.style.transition = `opacity .25s ease-out, translate .45s ${PILE_EASE}, scale .45s ${PILE_EASE}, height .45s ${PILE_EASE}`;
-        this.layout();
+        el.style.transition = `opacity .25s ease-out, translate .45s ${PILE_EASE}, scale .45s ${PILE_EASE}, height .45s ${PILE_EASE}`
+        this.layout()
       }
-      ask();
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
-    ask();
+      ask()
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    ask()
   }
 
   dismiss(toast: Toast, swiped = false): void {
-    if (toast.leaving) return;
-    toast.leaving = true;
-    clearTimeout(toast.timer);
-    const el = toast.el;
+    if (toast.leaving) return
+    toast.leaving = true
+    clearTimeout(toast.timer)
+    const el = toast.el
     el.style.transition = reduced()
-      ? "opacity .15s ease-out"
-      : "opacity .15s ease-out, scale .15s ease-out, translate .3s cubic-bezier(.32,.72,0,1)";
-    el.style.opacity = "0";
+      ? 'opacity .15s ease-out'
+      : 'opacity .15s ease-out, scale .15s ease-out, translate .3s cubic-bezier(.32,.72,0,1)'
+    el.style.opacity = '0'
     if (!reduced()) {
-      el.style.scale = String(toast.scale * 1.03);
-      el.toggleAttribute("data-leaving", true);
-      if (swiped) el.style.translate = `110% ${toast.y}px`;
+      el.style.scale = String(toast.scale * 1.03)
+      el.toggleAttribute('data-leaving', true)
+      if (swiped) el.style.translate = `110% ${toast.y}px`
     }
     window.setTimeout(() => {
-      this.toasts = this.toasts.filter((other) => other !== toast);
-      this.onRemove(toast.id);
-      if (this.live().length <= 1 && this.listOpen) this.setList(false);
-      else this.layout();
-      ask();
-    }, 320);
-    this.layout();
-    ask();
+      this.toasts = this.toasts.filter((other) => other !== toast)
+      this.onRemove(toast.id)
+      if (this.live().length <= 1 && this.listOpen) this.setList(false)
+      else this.layout()
+      ask()
+    }, 320)
+    this.layout()
+    ask()
   }
 
   private clearAll(): void {
-    for (const toast of this.live()) this.dismiss(toast);
-    this.setList(false);
+    for (const toast of this.live()) this.dismiss(toast)
+    this.setList(false)
   }
 
   private setList(open: boolean): void {
-    this.listOpen = open;
-    this.region.toggleAttribute("data-list", open);
-    this.head.hidden = !open;
+    this.listOpen = open
+    this.region.toggleAttribute('data-list', open)
+    this.head.hidden = !open
     for (const toast of this.live()) {
-      if (open) clearTimeout(toast.timer);
-      else this.arm(toast);
+      if (open) clearTimeout(toast.timer)
+      else this.arm(toast)
     }
-    this.layout();
-    ask();
+    this.layout()
+    ask()
   }
 
   /** The pile: the newest in front, two behind it, smaller and lower; the list: each at its own height, under the header. */
   private layout(): void {
-    const live = this.live();
-    const frontH = live[0]?.el.scrollHeight ?? 0;
-    let off = 0;
+    const live = this.live()
+    const frontH = live[0]?.el.scrollHeight ?? 0
+    let off = 0
     live.forEach((toast, i) => {
-      const el = toast.el;
+      const el = toast.el
       if (this.listOpen) {
-        toast.y = off + 10 * i + 54;
-        toast.scale = 1;
-        el.style.height = "";
-        off += el.scrollHeight;
-        el.toggleAttribute("data-behind", false);
-        el.style.display = "";
+        toast.y = off + 10 * i + 54
+        toast.scale = 1
+        el.style.height = ''
+        off += el.scrollHeight
+        el.toggleAttribute('data-behind', false)
+        el.style.display = ''
       } else {
-        toast.y = 10 * Math.min(i, 2);
-        toast.scale = 1 - 0.05 * Math.min(i, 2);
-        el.style.height = i ? `${frontH}px` : "";
-        el.toggleAttribute("data-behind", i > 0);
-        el.style.display = i > 2 ? "none" : "";
+        toast.y = 10 * Math.min(i, 2)
+        toast.scale = 1 - 0.05 * Math.min(i, 2)
+        el.style.height = i ? `${frontH}px` : ''
+        el.toggleAttribute('data-behind', i > 0)
+        el.style.display = i > 2 ? 'none' : ''
       }
-      el.style.zIndex = String(100 - i);
+      el.style.zIndex = String(100 - i)
       if (!toast.swipe) {
-        el.style.translate = `0 ${toast.y}px`;
-        if (el.style.opacity !== "0") el.style.scale = String(toast.scale);
+        el.style.translate = `0 ${toast.y}px`
+        if (el.style.opacity !== '0') el.style.scale = String(toast.scale)
       }
-    });
-    this.busyUntil = performance.now() + 700;
+    })
+    this.busyUntil = performance.now() + 700
   }
 
   private leanG(): number {
-    const L = this.lean;
-    if (!L) return 0;
-    const t = performance.now() - L.at;
-    if (t < 0) return L.from;
+    const L = this.lean
+    if (!L) return 0
+    const t = performance.now() - L.at
+    if (t < 0) return L.from
     if (t < 360) {
-      const p = t / 360;
-      return L.from + (1 - L.from) * ease3(p) * p;
+      const p = t / 360
+      return L.from + (1 - L.from) * ease3(p) * p
     }
-    return Math.max(0, 1 - (t - 360) / 220) ** 2;
+    return Math.max(0, 1 - (t - 360) / 220) ** 2
   }
 
   leanField(): readonly number[] | null {
-    const L = this.lean;
-    if (!L) return null;
-    const t = performance.now() - L.at;
-    const span = 420;
-    const reach = 1.15 * span;
-    const G = this.leanG();
-    let front = 0;
-    let ring = 0;
+    const L = this.lean
+    if (!L) return null
+    const t = performance.now() - L.at
+    const span = 420
+    const reach = 1.15 * span
+    const G = this.leanG()
+    let front = 0
+    let ring = 0
     if (t >= 360) {
-      const s = t - 360;
-      const k = s / 1100;
+      const s = t - 360
+      const k = s / 1100
       if (k >= 1) {
-        this.lean = null;
-        return null;
+        this.lean = null
+        return null
       }
-      front = (0.08 + 0.92 * (1 - (1 - k) ** 2.4)) * reach;
-      ring = (1 - k) ** 1.2 * ease3(Math.min(1, s / 140)) * ease3(Math.min(1, s / 120));
+      front = (0.08 + 0.92 * (1 - (1 - k) ** 2.4)) * reach
+      ring = (1 - k) ** 1.2 * ease3(Math.min(1, s / 140)) * ease3(Math.min(1, s / 120))
     }
-    return [L.x, L.y, G, G, front, ring, 40, span];
+    return [L.x, L.y, G, G, front, ring, 40, span]
   }
 
   step(dt: number): boolean {
-    let m = this.busyUntil > performance.now() || this.lean !== null;
+    let m = this.busyUntil > performance.now() || this.lean !== null
     if (!this.head.hidden) {
       for (const h of this.heads) {
-        const r = this.stage.rectOf(h.el.parentElement ?? h.el);
-        h.w = r.w;
-        h.h = r.h;
-        h.rest = [r.x + r.w / 2, r.y + r.h / 2];
-        if (h.pr.step(dt, h.w, h.h, h.rest[0], h.rest[1], false)) m = true;
+        const r = this.stage.rectOf(h.el.parentElement ?? h.el)
+        h.w = r.w
+        h.h = r.h
+        h.rest = [r.x + r.w / 2, r.y + r.h / 2]
+        if (h.pr.step(dt, h.w, h.h, h.rest[0], h.rest[1], false)) m = true
       }
     }
-    for (const toast of this.toasts) if (stepLight(toast.light, toast.held, dt)) m = true;
-    return m;
+    for (const toast of this.toasts) if (stepLight(toast.light, toast.held, dt)) m = true
+    return m
   }
 
   place(): void {
-    if (!this.head.hidden) for (const h of this.heads) h.pr.geo(h.w, h.h, h.rest[0], h.rest[1]);
+    if (!this.head.hidden) for (const h of this.heads) h.pr.geo(h.w, h.h, h.rest[0], h.rest[1])
     for (const toast of this.toasts) {
-      const r = this.stage.rectOf(toast.el);
-      const k = r.w / Math.max(1, toast.el.offsetWidth);
-      toast.g = r.w > 1 && toast.el.style.display !== "none" ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k } : null;
-      toast.alpha = Number(getComputedStyle(toast.el).opacity);
+      const r = this.stage.rectOf(toast.el)
+      const k = r.w / Math.max(1, toast.el.offsetWidth)
+      toast.g =
+        r.w > 1 && toast.el.style.display !== 'none'
+          ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k }
+          : null
+      toast.alpha = Number(getComputedStyle(toast.el).opacity)
     }
   }
 
   shapes(list: Prim[]): void {
     if (!this.head.hidden) {
       for (const h of this.heads) {
-        const g = h.pr.g;
+        const g = h.pr.g
         list.push(
-          this.stage.prim(g, { group: h.group, k: 1e-3, tint: this.stage.tint(1), light: h.pr.lightVec(g), flash: h.pr.flashVec(g) }),
-        );
+          this.stage.prim(g, {
+            group: h.group,
+            k: 1e-3,
+            tint: this.stage.tint(1),
+            light: h.pr.lightVec(g),
+            flash: h.pr.flashVec(g),
+          }),
+        )
       }
     }
     // Back to front, so the newest is drawn last and wins where they overlap.
     for (const toast of [...this.toasts].reverse()) {
-      const g = toast.g;
-      if (!g || toast.alpha < 0.002 || list.length >= MAXP) continue;
+      const g = toast.g
+      if (!g || toast.alpha < 0.002 || list.length >= MAXP) continue
       list.push(
         this.stage.prim(g, {
           group: toast.group,
@@ -384,7 +393,7 @@ export class ToasterPart implements Part {
           alpha: toast.alpha,
           light: lightVec(toast.light, g),
         }),
-      );
+      )
     }
   }
 }

@@ -38,7 +38,7 @@ The keyboard shortcuts of a player, and the sheet that lists them. Space or K pl
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L142), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L158), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MediaShortcuts
 

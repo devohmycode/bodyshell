@@ -183,8 +183,8 @@
   }
 
   /* The range input itself shows before the first picture and without WebGL2. */
-  :global([data-glass="css"]) .glass-slider__input,
-  :global([data-glass="wait"]) .glass-slider__input {
+  :global([data-glass='css']) .glass-slider__input,
+  :global([data-glass='wait']) .glass-slider__input {
     opacity: 1;
     pointer-events: auto;
   }

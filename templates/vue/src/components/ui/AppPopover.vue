@@ -5,15 +5,18 @@
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import './shared/popup.css'
 
-withDefaults(defineProps<{
-  side?: 'top' | 'right' | 'bottom' | 'left'
-  align?: 'start' | 'center' | 'end'
-  /** Any CSS length; the content sets the width without one. */
-  width?: string
-}>(), {
-  side: 'bottom',
-  align: 'center',
-})
+withDefaults(
+  defineProps<{
+    side?: 'top' | 'right' | 'bottom' | 'left'
+    align?: 'start' | 'center' | 'end'
+    /** Any CSS length; the content sets the width without one. */
+    width?: string
+  }>(),
+  {
+    side: 'bottom',
+    align: 'center',
+  },
+)
 
 const open = defineModel<boolean>('open', { default: false })
 
@@ -41,7 +44,14 @@ const emit = defineEmits<{
         @open-auto-focus="emit('openAutoFocus', $event)"
         @close-auto-focus="emit('closeAutoFocus', $event)"
       >
-        <slot name="content" :close="() => { open = false }" />
+        <slot
+          name="content"
+          :close="
+            () => {
+              open = false
+            }
+          "
+        />
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>

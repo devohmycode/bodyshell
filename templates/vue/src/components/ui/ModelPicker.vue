@@ -30,7 +30,11 @@ const props = defineProps<{
 const model = defineModel<string>({ required: true })
 
 const { t, locale } = useI18n()
-const listed = computed(() => (props.mode === undefined ? props.models : props.models.filter((item) => item.modes.includes(props.mode as GenerationMode))))
+const listed = computed(() =>
+  props.mode === undefined
+    ? props.models
+    : props.models.filter((item) => item.modes.includes(props.mode as GenerationMode)),
+)
 const current = computed(() => props.models.find((item) => item.id === model.value))
 const BADGES = { deprecated: 'warning', unavailable: 'outline', paid: 'neutral' } as const
 
@@ -49,7 +53,9 @@ function abilities(item: GenerationModel): string {
     resolution,
     item.pricing === undefined
       ? null
-      : t(item.pricing.per === 'second' ? 'generation.models.perSecond' : 'generation.models.perOutput', { price: money(item.pricing.amount, item.pricing.unit) }),
+      : t(item.pricing.per === 'second' ? 'generation.models.perSecond' : 'generation.models.perOutput', {
+          price: money(item.pricing.amount, item.pricing.unit),
+        }),
   ]
   return parts.filter((part): part is string => part !== null).join(' · ')
 }

@@ -17,16 +17,16 @@ Where a prompt is written: a field that grows with its text, a menu to add somet
   loading={busy}
   onSubmit={ask}
   onStop={() =>
-    setTurns((all) =>
-      all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)),
-    )
+    setTurns((all) => all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)))
   }
-  toolbar={<ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />}
+  toolbar={
+    <ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />
+  }
   labels={promptLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L263), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L250), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PromptInput
 

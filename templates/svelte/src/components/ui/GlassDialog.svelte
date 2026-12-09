@@ -24,7 +24,16 @@
     children?: Snippet
   }
 
-  let { open = $bindable(), triggerLabel, title, description, trigger: triggerContent, class: className, children, ...rest }: Props = $props()
+  let {
+    open = $bindable(),
+    triggerLabel,
+    title,
+    description,
+    trigger: triggerContent,
+    class: className,
+    children,
+    ...rest
+  }: Props = $props()
 
   const stage = useGlassStage()
   let trigger = $state<HTMLButtonElement | null>(null)
@@ -132,12 +141,12 @@
     flex-shrink: 0;
   }
 
-  :global([data-glass="css"]) .glass-dialog__trigger {
+  :global([data-glass='css']) .glass-dialog__trigger {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-dialog__trigger {
+  :global([data-glass='wait']) .glass-dialog__trigger {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -157,7 +166,10 @@
     padding: 23px 22px 14px;
     margin: auto;
     border-radius: 38px;
-    box-shadow: 0 16.5px 36px hsl(0 0% 0% / 8%), 0 26.4px 55.9px hsl(0 0% 0% / 8%), 0 28px 70px hsl(0 0% 0% / 16%);
+    box-shadow:
+      0 16.5px 36px hsl(0 0% 0% / 8%),
+      0 26.4px 55.9px hsl(0 0% 0% / 8%),
+      0 28px 70px hsl(0 0% 0% / 16%);
     color: hsl(var(--fg));
     font-size: 15px;
     gap: 16px;
@@ -170,12 +182,12 @@
     display: none;
   }
 
-  :global([data-glass="css"]) .glass-dialog {
+  :global([data-glass='css']) .glass-dialog {
     backdrop-filter: blur(10px);
     background: hsl(var(--bg) / 60%);
   }
 
-  :global([data-glass="wait"]) .glass-dialog {
+  :global([data-glass='wait']) .glass-dialog {
     background: hsl(var(--bg) / 85%);
   }
 

@@ -93,7 +93,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 415,
+        "line": 409,
         "code": "<Popover>\n  <PopoverTrigger render={<Button variant=\"outline\" />}>{texts.openPopover}</PopoverTrigger>\n  <PopoverContent align=\"start\">\n    <p className=\"font-medium\">{texts.share}</p>\n    <p className=\"text-muted-foreground\">{texts.shareText}</p>\n    <Input readOnly value={SHARE_LINK} aria-label={texts.shareLink} />\n  </PopoverContent>\n</Popover>"
       }
     ]

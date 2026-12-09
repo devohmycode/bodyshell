@@ -44,7 +44,7 @@ From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmy
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L234), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L230), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

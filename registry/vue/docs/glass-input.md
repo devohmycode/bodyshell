@@ -12,8 +12,21 @@ A text field of liquid glass on a GlassStage. Type and its clear button pinches 
 ```vue
 <GlassStage class="glass-demo">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))" />
-    <div class="glass-shape" style="right: 10%; bottom: 32px; width: 112px; height: 48px; border-radius: 999px; background: hsl(var(--danger))" />
+    <div
+      class="glass-shape"
+      style="top: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))"
+    />
+    <div
+      class="glass-shape"
+      style="
+        right: 10%;
+        bottom: 32px;
+        width: 112px;
+        height: 48px;
+        border-radius: 999px;
+        background: hsl(var(--danger));
+      "
+    />
   </div>
   <form class="glass-subscribe" novalidate @submit.prevent="subscribe">
     <GlassInput
@@ -31,13 +44,15 @@ A text field of liquid glass on a GlassStage. Type and its clear button pinches 
       <template #icon><Mail aria-hidden="true" /></template>
     </GlassInput>
     <GlassButton type="submit" :cover="0.6" class="glass-subscribe__button">
-      <GlassSwap :text="subscribed ? t('gallery.glassDemo.input.subscribed') : t('gallery.glassDemo.input.subscribe')" />
+      <GlassSwap
+        :text="subscribed ? t('gallery.glassDemo.input.subscribed') : t('gallery.glassDemo.input.subscribe')"
+      />
     </GlassButton>
   </form>
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L689), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L809), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassInput
 

@@ -4,7 +4,19 @@
 // clears the text, then the layer. Values from the liquid-glass kit (glass-search.tsx, BUD in engine.ts).
 import { cn } from "cn";
 import SearchIcon from "lucide-solid/icons/search";
-import { batch, createEffect, createMemo, createSignal, createUniqueId, For, Index, type JSX, onCleanup, onMount, Show } from "solid-js";
+import {
+  batch,
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  Index,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 
 import { useGlassStage } from "./glass-stage.tsx";
@@ -128,7 +140,10 @@ class SearchPart implements Part {
     const buttons = Array.from(this.el.drops.children) as HTMLElement[];
     const room = Math.min(4, buttons.length, Math.floor((this.el.host.offsetWidth - 120) / 56));
     this.n = room >= 2 ? room : 0;
-    this.drops = buttons.map((button, index) => ({ el: button, s: this.drops[index]?.s ?? spring() }));
+    this.drops = buttons.map((button, index) => ({
+      el: button,
+      s: this.drops[index]?.s ?? spring(),
+    }));
     buttons.forEach((button, index) => {
       button.style.right = `${(this.n - 1 - index) * 56}px`;
       button.style.display = index < this.n ? "" : "none";
@@ -176,7 +191,8 @@ class SearchPart implements Part {
     }
     // The field grows down into its results.
     const goal = 48 + (this.open ? this.el.body.offsetHeight : 0);
-    if (this.open && Math.abs(this.hgt.vel) <= 0.5 && this.hgt.v > 48.5) Object.assign(this.hgt, { v: goal, vel: 0 });
+    if (this.open && Math.abs(this.hgt.vel) <= 0.5 && this.hgt.v > 48.5)
+      Object.assign(this.hgt, { v: goal, vel: 0 });
     else if (step(this.hgt, goal, goal > this.hgt.v ? 9.149 : 8.761, 1, dt, 0.05)) m = true;
     if (stepLight(this.light, this.held, dt)) m = true;
     if (stepChoice(this.fl, dt)) m = true;
@@ -195,12 +211,23 @@ class SearchPart implements Part {
     const t = clamp(this.b.v, 0, 1.2);
     const P = this.n * 56 * t;
     // While the droplets are out, the body's end recedes; once open, the body is the whole field.
-    this.g = { cx: cx - P / 2, cy: r.y + H / 2, hx: w / 2 - P / 2, hy: H / 2, w, h: H, r: H > 49 ? 24 : H / 2 - 0.5 };
+    this.g = {
+      cx: cx - P / 2,
+      cy: r.y + H / 2,
+      hx: w / 2 - P / 2,
+      hy: H / 2,
+      w,
+      h: H,
+      r: H > 49 ? 24 : H / 2 - 0.5,
+    };
     const X = (i: number) => w / 2 - 24 - (this.n - 1 - i) * 56;
     this.dg = this.drops.map((d, i) => {
       const k = Math.min(d.s.v, 1.06);
       const icon =
-        d.el.firstElementChild instanceof SVGElement || d.el.firstElementChild instanceof HTMLElement ? d.el.firstElementChild : null;
+        d.el.firstElementChild instanceof SVGElement ||
+        d.el.firstElementChild instanceof HTMLElement
+          ? d.el.firstElementChild
+          : null;
       if (i >= this.n || k <= 0.001) {
         d.el.style.opacity = "0";
         d.el.style.pointerEvents = "none";
@@ -243,9 +270,19 @@ class SearchPart implements Part {
       shadow: 0.7,
     };
     list.push(
-      this.stage.prim(g, { group: this.group, r: g.r, ...look, light: lightVec(this.light, g), flash: choiceVec(this.fl, g, this.flH) }),
+      this.stage.prim(g, {
+        group: this.group,
+        r: g.r,
+        ...look,
+        light: lightVec(this.light, g),
+        flash: choiceVec(this.fl, g, this.flH),
+      }),
     );
-    for (const d of this.dg) if (d) list.push(this.stage.prim(d, { group: this.group, k: Math.max(d.k, 1e-3), r: d.hy, ...look }));
+    for (const d of this.dg)
+      if (d)
+        list.push(
+          this.stage.prim(d, { group: this.group, k: Math.max(d.k, 1e-3), r: d.hy, ...look }),
+        );
   }
 }
 
@@ -271,7 +308,8 @@ interface Found {
 }
 
 /** Text without its accents and case, to compare. */
-const fold = (text: string) => text.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
+const fold = (text: string) =>
+  text.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").toLowerCase();
 
 function GlassSearch(props: {
   readonly layers: readonly GlassSearchLayer[];
@@ -284,7 +322,10 @@ function GlassSearch(props: {
   readonly emptyText: JSX.Element;
   /** A result was opened (Enter, or a press on it). */
   readonly onRun?:
-    | ((item: { readonly label: string; readonly description?: string }, layer: GlassSearchLayer) => void)
+    | ((
+        item: { readonly label: string; readonly description?: string },
+        layer: GlassSearchLayer,
+      ) => void)
     | undefined;
   readonly class?: string | undefined;
 }) {
@@ -300,7 +341,9 @@ function GlassSearch(props: {
   const [layerValue, setLayerValue] = createSignal<string | null>(null);
   const [hi, setHi] = createSignal(0);
   const id = createUniqueId();
-  const layer = createMemo(() => props.layers.find((entry) => entry.value === layerValue()) ?? null);
+  const layer = createMemo(
+    () => props.layers.find((entry) => entry.value === layerValue()) ?? null,
+  );
   const q = createMemo(() => fold(query().trim()));
   const open = createMemo(() => q() !== "" || layer() !== null);
 
@@ -322,15 +365,21 @@ function GlassSearch(props: {
               : f.includes(text)
                 ? 3
                 : 0;
-        if (rank) rows.push({ label: item.label, description: item.description, layer: place, rank });
+        if (rank)
+          rows.push({ label: item.label, description: item.description, layer: place, rank });
       }
     }
     rows.sort((a, b) => b.rank - a.rank);
     const answered = [...new Set(rows.map((entry) => entry.layer))];
-    return { rows: rows.slice(0, chosen ? 6 : 3), chips: !chosen && answered.length >= 2 ? answered : [] };
+    return {
+      rows: rows.slice(0, chosen ? 6 : 3),
+      chips: !chosen && answered.length >= 2 ? answered : [],
+    };
   });
   // Closing, the field keeps showing what it showed while it shrinks.
-  const shown = createMemo<Found | undefined>((previous) => (open() || previous === undefined ? found() : previous));
+  const shown = createMemo<Found | undefined>((previous) =>
+    open() || previous === undefined ? found() : previous,
+  );
   const rows = () => shown()?.rows ?? [];
   const chips = () => shown()?.chips ?? [];
 
@@ -378,11 +427,22 @@ function GlassSearch(props: {
       setLayerValue(null);
       setHi(0);
     });
-    props.onRun?.({ label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) }, chosen.layer);
+    props.onRun?.(
+      {
+        label: chosen.label,
+        ...(chosen.description === undefined ? {} : { description: chosen.description }),
+      },
+      chosen.layer,
+    );
   };
 
   return (
-    <div ref={root} data-slot="glass-search" data-glass-skip="" class={cn("relative z-2 h-12 w-[min(400px,100%-32px)]", props.class)}>
+    <div
+      ref={root}
+      data-slot="glass-search"
+      data-glass-skip=""
+      class={cn("relative z-2 h-12 w-[min(400px,100%-32px)]", props.class)}
+    >
       <div
         ref={host}
         class="absolute inset-x-0 top-0 h-12 overflow-hidden rounded-3xl text-foreground has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring in-data-[glass=css]:bg-background/75 in-data-[glass=css]:ring-1 in-data-[glass=css]:ring-foreground/15 in-data-[glass=wait]:bg-background/75"
@@ -455,7 +515,13 @@ function GlassSearch(props: {
                 </For>
               </div>
             </Show>
-            <div role="listbox" id={`${id}-list`} aria-label={props.resultsLabel} hidden={!rows().length} class="flex flex-col p-1.5">
+            <div
+              role="listbox"
+              id={`${id}-list`}
+              aria-label={props.resultsLabel}
+              hidden={!rows().length}
+              class="flex flex-col p-1.5"
+            >
               <For each={rows()}>
                 {(entry, index) => (
                   <div
@@ -471,7 +537,9 @@ function GlassSearch(props: {
                     <span class="flex min-w-0 flex-1 flex-col">
                       <span class="text-[15px] leading-5 font-medium">{entry.label}</span>
                       <Show when={entry.description}>
-                        <span class="text-xs leading-4 text-muted-foreground">{entry.description}</span>
+                        <span class="text-xs leading-4 text-muted-foreground">
+                          {entry.description}
+                        </span>
                       </Show>
                     </span>
                     <Show when={!layer()}>

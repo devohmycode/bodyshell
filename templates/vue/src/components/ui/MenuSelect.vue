@@ -33,9 +33,9 @@ const panelStyle = ref<Record<string, string>>({})
 const scrollers: EventTarget[] = []
 
 const flatOptions = computed(() => props.groups?.flat() ?? props.options ?? [])
-const currentLabel = computed(() => (
-  flatOptions.value.find(option => option.value === props.modelValue)?.label ?? props.modelValue
-))
+const currentLabel = computed(
+  () => flatOptions.value.find((option) => option.value === props.modelValue)?.label ?? props.modelValue,
+)
 
 function place() {
   const trigger = root.value?.querySelector('button')
@@ -75,7 +75,7 @@ function focusOption(index: number) {
 }
 
 function focusedIndex() {
-  return optionButtons().findIndex(option => option === document.activeElement)
+  return optionButtons().findIndex((option) => option === document.activeElement)
 }
 
 // The letters typed in a row, to reach an option by its first letters.
@@ -87,11 +87,11 @@ function typeAhead(letter: string) {
   typed = now - typedAt > 700 ? letter : typed + letter
   typedAt = now
   const all = optionButtons()
-  const labels = all.map(option => option.textContent?.trim().toLowerCase() ?? '')
+  const labels = all.map((option) => option.textContent?.trim().toLowerCase() ?? '')
   // One letter again moves to the next option it starts; more letters narrow the search.
   const from = typed.length === 1 ? focusedIndex() + 1 : Math.max(focusedIndex(), 0)
-  const order = [...all.keys()].map(step => (from + step) % all.length)
-  const found = order.find(index => labels[index]?.startsWith(typed.toLowerCase()))
+  const order = [...all.keys()].map((step) => (from + step) % all.length)
+  const found = order.find((index) => labels[index]?.startsWith(typed.toLowerCase()))
   if (found !== undefined) focusOption(found)
 }
 
@@ -112,17 +112,14 @@ function onPanelKeydown(event: KeyboardEvent) {
   if (move) {
     event.preventDefault()
     focusOption(move())
-  }
-  else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
     close(true)
-  }
-  else if (event.key === 'Tab') {
+  } else if (event.key === 'Tab') {
     // Back on the button, the browser moves the focus on from there.
     close(true)
-  }
-  else if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+  } else if (event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault()
     typeAhead(event.key)
   }
@@ -181,7 +178,12 @@ async function toggle() {
   place()
   // The list opens on the current choice, or on its first option.
   const all = optionButtons()
-  focusOption(Math.max(all.findIndex(option => option.getAttribute('aria-selected') === 'true'), 0))
+  focusOption(
+    Math.max(
+      all.findIndex((option) => option.getAttribute('aria-selected') === 'true'),
+      0,
+    ),
+  )
   window.addEventListener('pointerdown', onPointerDown, true)
   window.addEventListener('resize', place)
   watchScroll()
@@ -217,34 +219,34 @@ onBeforeUnmount(() => close())
         :style="panelStyle"
         @keydown="onPanelKeydown"
       >
-      <template v-if="groups">
-        <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="menu__group">
+        <template v-if="groups">
+          <div v-for="(group, groupIndex) in groups" :key="groupIndex" class="menu__group">
+            <button
+              v-for="option in group"
+              :key="option.value"
+              type="button"
+              role="option"
+              :aria-selected="option.value === modelValue"
+              @mouseenter="emit('preview', option.value)"
+              @focus="emit('preview', option.value)"
+              @click="choose(option.value)"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+        </template>
+        <template v-else>
           <button
-            v-for="option in group"
+            v-for="option in options"
             :key="option.value"
             type="button"
             role="option"
             :aria-selected="option.value === modelValue"
-            @mouseenter="emit('preview', option.value)"
-            @focus="emit('preview', option.value)"
             @click="choose(option.value)"
           >
             {{ option.label }}
           </button>
-        </div>
-      </template>
-      <template v-else>
-        <button
-          v-for="option in options"
-          :key="option.value"
-          type="button"
-          role="option"
-          :aria-selected="option.value === modelValue"
-          @click="choose(option.value)"
-        >
-          {{ option.label }}
-        </button>
-      </template>
+        </template>
       </div>
     </Teleport>
   </div>
@@ -289,7 +291,7 @@ onBeforeUnmount(() => close())
 }
 
 .menu__panel button:hover,
-.menu__panel button[aria-selected="true"] {
+.menu__panel button[aria-selected='true'] {
   background: hsl(var(--accent) / 18%);
 }
 </style>

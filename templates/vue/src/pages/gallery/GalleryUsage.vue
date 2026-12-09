@@ -17,7 +17,7 @@ import GallerySection from './GallerySection.vue'
 type AllowanceKind = 'weekly' | 'auto' | 'api' | 'session' | 'monthly'
 
 /** A time left before a reset: days and hours, or hours and minutes. */
-type Left = { d: number, h: number } | { h: number, m: number }
+type Left = { d: number; h: number } | { h: number; m: number }
 
 interface Allowance {
   kind: AllowanceKind
@@ -93,17 +93,19 @@ function left(time: Left): string {
   return 'd' in time ? t('gallery.usage.days', time) : t('gallery.usage.hours', time)
 }
 
-const accounts = computed(() => ACCOUNTS.map(account => ({
-  ...account,
-  allowances: account.allowances.map(allowance => ({
-    ...allowance,
-    label: t(`gallery.usage.allowances.${allowance.kind}`),
-    reset: allowance.reset === undefined ? undefined : left(allowance.reset),
+const accounts = computed(() =>
+  ACCOUNTS.map((account) => ({
+    ...account,
+    allowances: account.allowances.map((allowance) => ({
+      ...allowance,
+      label: t(`gallery.usage.allowances.${allowance.kind}`),
+      reset: allowance.reset === undefined ? undefined : left(allowance.reset),
+    })),
   })),
-})))
+)
 
 const ids = Object.keys(PROVIDERS) as ProviderId[]
-const colored = ids.filter(id => PROVIDERS[id].color !== null)
+const colored = ids.filter((id) => PROVIDERS[id].color !== null)
 
 const spent = ref(42)
 const used = ref(32)

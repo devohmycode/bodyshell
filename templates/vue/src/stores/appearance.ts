@@ -1,11 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import {
-  createAppearanceState,
-  isPageId,
-  OVERLAY_KEYS,
-  STORAGE_KEY,
-} from '@/appearance/defaults'
+import { createAppearanceState, isPageId, OVERLAY_KEYS, STORAGE_KEY } from '@/appearance/defaults'
 import type {
   AppearanceState,
   BlendMode,
@@ -43,19 +38,21 @@ function readState(): AppearanceState {
       overlays: {
         ...defaults.overlays,
         ...Object.fromEntries(
-          OVERLAY_KEYS.map(key => [key, {
-            ...defaults.overlays[key],
-            ...parsed.overlays?.[key],
-            media: {
-              ...defaults.overlays[key].media,
-              ...parsed.overlays?.[key]?.media,
+          OVERLAY_KEYS.map((key) => [
+            key,
+            {
+              ...defaults.overlays[key],
+              ...parsed.overlays?.[key],
+              media: {
+                ...defaults.overlays[key].media,
+                ...parsed.overlays?.[key]?.media,
+              },
             },
-          }]),
+          ]),
         ),
       },
     }
-  }
-  catch {
+  } catch {
     return defaults
   }
 }
@@ -79,9 +76,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
   /** Message key of the last import error, or empty. */
   const mediaError = ref('')
 
-  const overlayKey = computed<OverlayKey>(() => (
-    state.value.sameSettings ? 'shared' : state.value.page
-  ))
+  const overlayKey = computed<OverlayKey>(() => (state.value.sameSettings ? 'shared' : state.value.page))
 
   const activeOverlay = computed(() => {
     const overlay = state.value.overlays[overlayKey.value]
@@ -113,12 +108,11 @@ export const useAppearanceStore = defineStore('appearance', () => {
   async function loadInstalledFonts() {
     fontError.value = ''
     try {
-      const fonts = await window.queryLocalFonts?.() ?? []
-      installedFonts.value = [...new Set(fonts.map(font => font.family))].sort(
-        (left, right) => left.localeCompare(right),
+      const fonts = (await window.queryLocalFonts?.()) ?? []
+      installedFonts.value = [...new Set(fonts.map((font) => font.family))].sort((left, right) =>
+        left.localeCompare(right),
       )
-    }
-    catch {
+    } catch {
       fontError.value = 'appearance.fontsDenied'
     }
   }
@@ -160,9 +154,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
       foret: 'Forest',
       aquarelle: 'Watercolor',
     }
-    const current = target === 'banner'
-      ? state.value.bannerMedia.id
-      : state.value.overlays[overlayKey.value].media.id
+    const current = target === 'banner' ? state.value.bannerMedia.id : state.value.overlays[overlayKey.value].media.id
     const next = order[(Math.max(order.indexOf(current), 0) + 1) % order.length] ?? 'brume'
     const media: MediaRef = {
       source: 'builtin',
@@ -182,9 +174,7 @@ export const useAppearanceStore = defineStore('appearance', () => {
       return
     }
     if (file.size > limit) {
-      mediaError.value = kind === 'video'
-        ? 'media.errors.videoTooBig'
-        : 'media.errors.imageTooBig'
+      mediaError.value = kind === 'video' ? 'media.errors.videoTooBig' : 'media.errors.imageTooBig'
       return
     }
 
@@ -207,10 +197,14 @@ export const useAppearanceStore = defineStore('appearance', () => {
     else root.style.removeProperty('--font-ui')
   }
 
-  watch(state, (value) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-    applyThemeClass()
-  }, { deep: true, immediate: true })
+  watch(
+    state,
+    (value) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      applyThemeClass()
+    },
+    { deep: true, immediate: true },
+  )
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeClass)
 
@@ -236,12 +230,26 @@ export const useAppearanceStore = defineStore('appearance', () => {
     applyMedia,
     cycleBuiltin,
     importFile,
-    setTheme: (theme: ThemeMode) => { state.value.theme = theme },
-    setFont: (family: string) => { state.value.uiFont = family },
-    setFolderIcons: (value: IconTheme) => { state.value.folderIcons = value },
-    setFileIcons: (value: IconTheme) => { state.value.fileIcons = value },
-    setDriveStyle: (value: DriveStyle) => { state.value.driveStyle = value },
-    setBlendPreview: (value: BlendMode | null) => { blendPreview.value = value },
-    selectPage: (value: string) => { if (isPageId(value)) state.value.page = value },
+    setTheme: (theme: ThemeMode) => {
+      state.value.theme = theme
+    },
+    setFont: (family: string) => {
+      state.value.uiFont = family
+    },
+    setFolderIcons: (value: IconTheme) => {
+      state.value.folderIcons = value
+    },
+    setFileIcons: (value: IconTheme) => {
+      state.value.fileIcons = value
+    },
+    setDriveStyle: (value: DriveStyle) => {
+      state.value.driveStyle = value
+    },
+    setBlendPreview: (value: BlendMode | null) => {
+      blendPreview.value = value
+    },
+    selectPage: (value: string) => {
+      if (isPageId(value)) state.value.page = value
+    },
   }
 })

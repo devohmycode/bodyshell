@@ -27,26 +27,29 @@ export interface DatePreset {
   range: DateRange
 }
 
-const props = withDefaults(defineProps<{
-  /** One day to pick, or a range. */
-  mode?: 'single' | 'range'
-  /** The ranges offered with the calendar: a usual one by its name, or one of the application's own. */
-  presets?: (RangePreset | DatePreset)[]
-  /** The first and the last day that can be picked. */
-  min?: IsoDate
-  max?: IsoDate
-  /** Days that cannot be picked. */
-  isDisabled?: (date: IsoDate) => boolean
-  /** The day marked as today: the real one when left out. */
-  today?: IsoDate
-  /** Offers to pick nothing again. */
-  clearable?: boolean
-  disabled?: boolean
-}>(), {
-  mode: 'single',
-  clearable: false,
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** One day to pick, or a range. */
+    mode?: 'single' | 'range'
+    /** The ranges offered with the calendar: a usual one by its name, or one of the application's own. */
+    presets?: (RangePreset | DatePreset)[]
+    /** The first and the last day that can be picked. */
+    min?: IsoDate
+    max?: IsoDate
+    /** Days that cannot be picked. */
+    isDisabled?: (date: IsoDate) => boolean
+    /** The day marked as today: the real one when left out. */
+    today?: IsoDate
+    /** Offers to pick nothing again. */
+    clearable?: boolean
+    disabled?: boolean
+  }>(),
+  {
+    mode: 'single',
+    clearable: false,
+    disabled: false,
+  },
+)
 
 /** The day picked, in the single mode. */
 const date = defineModel<IsoDate | null>({ default: null })
@@ -65,15 +68,17 @@ const text = computed(() => {
   return date.value === null ? t('controls.datePicker.placeholder') : formatDate(date.value, locale.value)
 })
 // A usual range is named by the texts and counted from today.
-const offered = computed<DatePreset[]>(() => (props.presets ?? []).map((preset) => (
-  typeof preset === 'string'
-    ? {
-        id: preset,
-        label: t(`controls.datePicker.preset.${preset}`),
-        range: presetRange(preset, props.today ?? realToday(), firstDayOfWeek(locale.value)),
-      }
-    : preset
-)))
+const offered = computed<DatePreset[]>(() =>
+  (props.presets ?? []).map((preset) =>
+    typeof preset === 'string'
+      ? {
+          id: preset,
+          label: t(`controls.datePicker.preset.${preset}`),
+          range: presetRange(preset, props.today ?? realToday(), firstDayOfWeek(locale.value)),
+        }
+      : preset,
+  ),
+)
 // What the calendar is given of the limits: only those that are set.
 const limits = computed(() => ({
   ...(props.min === undefined ? {} : { min: props.min }),
@@ -82,7 +87,8 @@ const limits = computed(() => ({
   ...(props.today === undefined ? {} : { today: props.today }),
 }))
 
-const isCurrent = (preset: DatePreset) => range.value?.start === preset.range.start && range.value.end === preset.range.end
+const isCurrent = (preset: DatePreset) =>
+  range.value?.start === preset.range.start && range.value.end === preset.range.end
 
 function setDate(next: IsoDate | null) {
   date.value = next

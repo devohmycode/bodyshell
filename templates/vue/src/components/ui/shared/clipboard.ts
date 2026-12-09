@@ -14,15 +14,14 @@ function copyThroughField(text: string) {
   let done = false
   try {
     done = document.execCommand('copy')
-  }
-  catch {
+  } catch {
     done = false
   }
   field.remove()
   return done
 }
 
-export function useCopied(resetAfter = 1600): { copied: Ref<boolean>, copy: (text: string) => void } {
+export function useCopied(resetAfter = 1600): { copied: Ref<boolean>; copy: (text: string) => void } {
   const copied = ref(false)
   let timer: number | undefined
 

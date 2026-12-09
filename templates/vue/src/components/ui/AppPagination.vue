@@ -14,17 +14,20 @@ import {
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  /** How many entries there are in all. */
-  total: number
-  pageSize?: number
-  /** How many pages show on each side of the current one. */
-  siblingCount?: number
-  label?: string
-}>(), {
-  pageSize: 10,
-  siblingCount: 1,
-})
+const props = withDefaults(
+  defineProps<{
+    /** How many entries there are in all. */
+    total: number
+    pageSize?: number
+    /** How many pages show on each side of the current one. */
+    siblingCount?: number
+    label?: string
+  }>(),
+  {
+    pageSize: 10,
+    siblingCount: 1,
+  },
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('controls.pagination.label'))
@@ -92,7 +95,9 @@ const page = defineModel<number>('page', { required: true })
   border: 1px solid transparent;
   background: transparent;
   color: hsl(var(--fg));
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 .pagination__button:hover:not(:disabled) {

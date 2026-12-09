@@ -11,25 +11,28 @@ import './shared/agent.css'
 
 export type ToolCallStatus = 'running' | 'success' | 'error' | 'cancelled'
 
-withDefaults(defineProps<{
-  /** The tool's name, as the model calls it. */
-  name: string
-  /** What this call does, in a few words. */
-  summary?: string
-  status?: ToolCallStatus
-  /** How long it took, written out: "1.5 s". */
-  duration?: string
-  /** The arguments, as text (JSON, most often). */
-  input?: string
-  /** The result, as text. */
-  output?: string
-  /** Why the call failed. */
-  error?: string
-  /** Shows a button to run the call again under the error. */
-  retryable?: boolean
-}>(), {
-  status: 'running',
-})
+withDefaults(
+  defineProps<{
+    /** The tool's name, as the model calls it. */
+    name: string
+    /** What this call does, in a few words. */
+    summary?: string
+    status?: ToolCallStatus
+    /** How long it took, written out: "1.5 s". */
+    duration?: string
+    /** The arguments, as text (JSON, most often). */
+    input?: string
+    /** The result, as text. */
+    output?: string
+    /** Why the call failed. */
+    error?: string
+    /** Shows a button to run the call again under the error. */
+    retryable?: boolean
+  }>(),
+  {
+    status: 'running',
+  },
+)
 
 const { t } = useI18n()
 
@@ -39,7 +42,6 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>('open', { default: false })
 const { copied, copy } = useCopied()
-
 </script>
 
 <template>
@@ -58,7 +60,9 @@ const { copied, copy } = useCopied()
         <CircleCheck v-else-if="status === 'success'" class="tool__ok" :size="14" aria-hidden="true" />
         <CircleAlert v-else-if="status === 'error'" class="tone-danger" :size="14" aria-hidden="true" />
         <Ban v-else :size="14" aria-hidden="true" />
-        <span :class="status === 'error' ? 'tool__failed tone-danger' : 'visually-hidden'">{{ t(`agents.tool.states.${status}`) }}</span>
+        <span :class="status === 'error' ? 'tool__failed tone-danger' : 'visually-hidden'">{{
+          t(`agents.tool.states.${status}`)
+        }}</span>
         <span v-if="duration" class="tool__duration">{{ duration }}</span>
       </span>
       <ChevronDown class="fold-chevron tool__icon" :size="14" aria-hidden="true" />

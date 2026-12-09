@@ -21,7 +21,7 @@ A menu of actions that opens on a right click, a long press or the Menu key over
 </ContextMenu>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L146), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L164), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMenu
 

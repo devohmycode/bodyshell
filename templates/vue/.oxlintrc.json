@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // Listeners and timers are copied before a loop on purpose: one may add or remove another while it runs.
+    "unicorn/no-useless-spread": "off"
+  },
+  "ignorePatterns": ["dist/**", "src-tauri/**"]
+}

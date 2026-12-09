@@ -3,12 +3,7 @@
 // (the `gallery` module) and the settings. The address keeps
 // the page in its fragment (`#/settings`), so the built page works from any
 // folder and from the Electron shell alike.
-import {
-  createHashHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router";
+import { createHashHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
 
 import { Layout, NotFound } from "./Layout.tsx";
 // @bodyshell:if gallery

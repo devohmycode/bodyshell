@@ -78,7 +78,19 @@ class GroupPart implements Part {
         const pr = new Press();
         // The whole body answers, wherever on it the pointer is; hover counts from a mouse only.
         const unbind = bindPress(element, pr, this.stage, { mouseOnly: true, geo: () => pr.g });
-        body = { element, pr, group: this.stage.group(), unbind, w: 1, h: 1, x: 0, y: 0, applied: [0, 0], toneKey: "", toneSource: null };
+        body = {
+          element,
+          pr,
+          group: this.stage.group(),
+          unbind,
+          w: 1,
+          h: 1,
+          x: 0,
+          y: 0,
+          applied: [0, 0],
+          toneKey: "",
+          toneSource: null,
+        };
         this.bodies.set(element, body);
       }
       return body;
@@ -119,11 +131,20 @@ class GroupPart implements Part {
       const k = source.width / s.texSize[0];
       const pixels = source
         .getContext("2d", { willReadFrequently: true })
-        ?.getImageData(Math.max(0, Math.round((b.x - b.w / 2) * k)), Math.round(b.y * k), Math.max(1, Math.round(b.w * k)), 1).data;
+        ?.getImageData(
+          Math.max(0, Math.round((b.x - b.w / 2) * k)),
+          Math.round(b.y * k),
+          Math.max(1, Math.round(b.w * k)),
+          1,
+        ).data;
       if (!pixels) return;
       let sum = 0;
       for (let i = 0; i < pixels.length; i += 4) {
-        sum += (0.2126 * (pixels[i] ?? 0) + 0.7152 * (pixels[i + 1] ?? 0) + 0.0722 * (pixels[i + 2] ?? 0)) / 255;
+        sum +=
+          (0.2126 * (pixels[i] ?? 0) +
+            0.7152 * (pixels[i + 1] ?? 0) +
+            0.0722 * (pixels[i + 2] ?? 0)) /
+          255;
       }
       const under = sum / (pixels.length / 4);
       const seen = lerp(under, s.dark ? 0 : 1, s.lens.tint * 0.85);
@@ -151,7 +172,10 @@ class GroupPart implements Part {
       let join = 0;
       for (const o of bodies) {
         if (o === b) continue;
-        const gap = Math.max(Math.abs(o.pr.g.cx - g.cx) - o.pr.g.hx - g.hx, Math.abs(o.pr.g.cy - g.cy) - o.pr.g.hy - g.hy);
+        const gap = Math.max(
+          Math.abs(o.pr.g.cx - g.cx) - o.pr.g.hx - g.hx,
+          Math.abs(o.pr.g.cy - g.cy) - o.pr.g.hy - g.hy,
+        );
         join = Math.max(join, smooth(k / 2, 0, gap));
       }
       const material = b.element.dataset["material"];
@@ -162,7 +186,14 @@ class GroupPart implements Part {
             ? ([...this.stage.color("var(--card)").rgb, 1.1] as const)
             : this.stage.tint(this.stage.lens.tint);
       list.push(
-        this.stage.prim(g, { group: b.group, k, tint, light: b.pr.lightVec(g), flash: b.pr.flashVec(g), cross: COHESION.light * join }),
+        this.stage.prim(g, {
+          group: b.group,
+          k,
+          tint,
+          light: b.pr.lightVec(g),
+          flash: b.pr.flashVec(g),
+          cross: COHESION.light * join,
+        }),
       );
     }
   }
@@ -197,7 +228,12 @@ function GlassButtonGroup(props: GlassButtonGroupProps) {
     const list = items();
     const index = list.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
-    const to = ({ ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: list.length - 1 } as Record<string, number>)[event.key];
+    const to = (
+      { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: list.length - 1 } as Record<
+        string,
+        number
+      >
+    )[event.key];
     if (to === undefined) return;
     event.preventDefault();
     list[(to + list.length) % list.length]?.focus();
@@ -269,8 +305,10 @@ function GlassButtonGroupBody(props: GlassButtonGroupBodyProps) {
       data-material={material()}
       class={cn(
         "inline-flex h-10 origin-center touch-none items-center rounded-full p-1 select-none",
-        material() === "inverse" && "text-card in-data-[glass=css]:bg-foreground in-data-[glass=wait]:bg-foreground",
-        material() === "surface" && "text-card-foreground in-data-[glass=css]:bg-card in-data-[glass=wait]:bg-card",
+        material() === "inverse" &&
+          "text-card in-data-[glass=css]:bg-foreground in-data-[glass=wait]:bg-foreground",
+        material() === "surface" &&
+          "text-card-foreground in-data-[glass=css]:bg-card in-data-[glass=wait]:bg-card",
         material() === "clear" &&
           "text-foreground data-[tone=dark]:text-foreground data-[tone=light]:text-background dark:data-[tone=dark]:text-background dark:data-[tone=light]:text-foreground in-data-[glass=css]:bg-background/60 in-data-[glass=css]:backdrop-blur-[6px] in-data-[glass=wait]:bg-background/60 in-data-[glass=wait]:backdrop-blur-[6px]",
         local.class,
@@ -298,14 +336,17 @@ function GlassButtonGroupItem(props: GlassButtonGroupItemProps) {
   let element!: HTMLButtonElement;
   let word: HTMLSpanElement | undefined;
   let later = 0;
-  const open = () => (local.reveal ?? false) && (pointed() || ((local.keep ?? false) && group.keep));
+  const open = () =>
+    (local.reveal ?? false) && (pointed() || ((local.keep ?? false) && group.keep));
 
   // An icon opens into its word and back in 320 ms; the body's glass follows its new size.
   createEffect(() => {
     const opened = open();
     void local.label;
     if (!word) return;
-    word.style.width = opened ? `${(word.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px` : "0px";
+    word.style.width = opened
+      ? `${(word.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px`
+      : "0px";
     group.follow();
   });
 

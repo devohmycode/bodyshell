@@ -3,14 +3,7 @@
 // (visualEffects.css). The component that draws it is VisualEffects.tsx.
 
 /** What an overlay may blend with. `normal` draws the image as it is. */
-export const blendModes = [
-  "normal",
-  "multiply",
-  "screen",
-  "overlay",
-  "soft-light",
-  "difference",
-] as const;
+export const blendModes = ["normal", "multiply", "screen", "overlay", "soft-light", "difference"] as const;
 type BlendMode = (typeof blendModes)[number];
 
 /**
@@ -79,8 +72,7 @@ function readSource(value: unknown): string {
 
 /** What was saved, field by field: a field that is no longer valid keeps its default. */
 export function readVisualEffects(value: unknown): VisualEffects {
-  const saved =
-    typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+  const saved = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   const blend = blendModes.find((mode) => mode === saved["blend"]);
   return {
     enabled: saved["enabled"] === true,
@@ -109,8 +101,7 @@ export function visualEffectVars(effects: VisualEffects): Record<string, string>
     "--wash-grain": String(effects.grain / 100),
     "--wash-grain-scale": String(effects.grainScale),
     "--wash-blend": effects.blend,
-    "--wash-image":
-      effects.source.startsWith("#") || effects.source === "" ? "none" : `url("${effects.source}")`,
+    "--wash-image": effects.source.startsWith("#") || effects.source === "" ? "none" : `url("${effects.source}")`,
     "--wash-fill": effects.source.startsWith("#")
       ? effects.source
       : effects.source === ""

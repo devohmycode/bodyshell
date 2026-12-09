@@ -8,22 +8,25 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  /** What the agent does, step after step: "Thinking", "Reading the project"… */
-  phases: string[]
-  /** Milliseconds each phase stays on screen. */
-  interval?: number
-  /** Starts again from the first phase after the last one. */
-  loop?: boolean
-  /** True once the work is over: the loader says how long it took. */
-  done?: boolean
-  /** The seconds it took, when they are known. */
-  duration?: number
-  variant?: 'pill' | 'plain'
-}>(), {
-  interval: 2200,
-  variant: 'pill',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the agent does, step after step: "Thinking", "Reading the project"… */
+    phases: string[]
+    /** Milliseconds each phase stays on screen. */
+    interval?: number
+    /** Starts again from the first phase after the last one. */
+    loop?: boolean
+    /** True once the work is over: the loader says how long it took. */
+    done?: boolean
+    /** The seconds it took, when they are known. */
+    duration?: number
+    variant?: 'pill' | 'plain'
+  }>(),
+  {
+    interval: 2200,
+    variant: 'pill',
+  },
+)
 
 const { t } = useI18n()
 
@@ -55,7 +58,9 @@ function formatSeconds(seconds: number) {
 }
 
 const doneText = computed(() =>
-  props.duration === undefined ? t('agents.thought.done') : t('agents.thought.doneFor', { duration: formatSeconds(props.duration) }),
+  props.duration === undefined
+    ? t('agents.thought.done')
+    : t('agents.thought.doneFor', { duration: formatSeconds(props.duration) }),
 )
 </script>
 

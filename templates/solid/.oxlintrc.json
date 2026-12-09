@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    // Solid assigns a `ref={element}` variable itself when the element mounts.
+    "no-unassigned-vars": "off"
+  },
+  "ignorePatterns": ["dist/**", "src-tauri/**"]
+}

@@ -9,15 +9,18 @@ import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useGlassStage } from './GlassStage.vue'
 import { DialogPart } from './shared/glass/parts/dialog'
 
-withDefaults(defineProps<{
-  /** The button's accessible name, when what it shows is not text. */
-  triggerLabel?: string
-  title: string
-  description?: string
-}>(), {
-  triggerLabel: undefined,
-  description: undefined,
-})
+withDefaults(
+  defineProps<{
+    /** The button's accessible name, when what it shows is not text. */
+    triggerLabel?: string
+    title: string
+    description?: string
+  }>(),
+  {
+    triggerLabel: undefined,
+    description: undefined,
+  },
+)
 
 /** Whether the pane is open (v-model:open). */
 const open = defineModel<boolean>('open', { required: true })
@@ -58,10 +61,14 @@ onBeforeUnmount(() => {
 })
 
 // Once the page has rendered what the pane holds, so its first field takes the focus.
-watch(open, (now) => {
-  if (now) part?.show()
-  else part?.hide()
-}, { flush: 'post' })
+watch(
+  open,
+  (now) => {
+    if (now) part?.show()
+    else part?.hide()
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -93,7 +100,9 @@ watch(open, (now) => {
     data-glass-skip=""
   >
     <h2 :id="`${id}-title`" class="glass-dialog__title">{{ title }}</h2>
-    <p v-if="description !== undefined" :id="`${id}-description`" class="glass-dialog__description">{{ description }}</p>
+    <p v-if="description !== undefined" :id="`${id}-description`" class="glass-dialog__description">
+      {{ description }}
+    </p>
     <slot />
   </div>
 </template>
@@ -136,12 +145,12 @@ watch(open, (now) => {
   flex-shrink: 0;
 }
 
-[data-glass="css"] .glass-dialog__trigger {
+[data-glass='css'] .glass-dialog__trigger {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-dialog__trigger {
+[data-glass='wait'] .glass-dialog__trigger {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -161,7 +170,10 @@ watch(open, (now) => {
   padding: 23px 22px 14px;
   margin: auto;
   border-radius: 38px;
-  box-shadow: 0 16.5px 36px hsl(0 0% 0% / 8%), 0 26.4px 55.9px hsl(0 0% 0% / 8%), 0 28px 70px hsl(0 0% 0% / 16%);
+  box-shadow:
+    0 16.5px 36px hsl(0 0% 0% / 8%),
+    0 26.4px 55.9px hsl(0 0% 0% / 8%),
+    0 28px 70px hsl(0 0% 0% / 16%);
   color: hsl(var(--fg));
   font-size: 15px;
   gap: 16px;
@@ -174,12 +186,12 @@ watch(open, (now) => {
   display: none;
 }
 
-[data-glass="css"] .glass-dialog {
+[data-glass='css'] .glass-dialog {
   backdrop-filter: blur(10px);
   background: hsl(var(--bg) / 60%);
 }
 
-[data-glass="wait"] .glass-dialog {
+[data-glass='wait'] .glass-dialog {
   background: hsl(var(--bg) / 85%);
 }
 

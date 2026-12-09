@@ -69,7 +69,12 @@ function GlassDropdownMenu({
   }, [stage]);
 
   return (
-    <div ref={root} data-slot="glass-dropdown-menu" data-glass-skip="" className={cn("relative z-2 flex flex-col items-center", className)}>
+    <div
+      ref={root}
+      data-slot="glass-dropdown-menu"
+      data-glass-skip=""
+      className={cn("relative z-2 flex flex-col items-center", className)}
+    >
       <span ref={wrap} className="block">
         <button
           ref={triggerRef}

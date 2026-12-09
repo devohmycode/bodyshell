@@ -1,5 +1,18 @@
 <script setup lang="ts">
-import { Bold, Ellipsis, FileText, Film, Image, Italic, LayoutGrid, Music, Pin, Plus, Trash2, Underline } from '@lucide/vue'
+import {
+  Bold,
+  Ellipsis,
+  FileText,
+  Film,
+  Image,
+  Italic,
+  LayoutGrid,
+  Music,
+  Pin,
+  Plus,
+  Trash2,
+  Underline,
+} from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -33,7 +46,7 @@ const formats = ref([
 // Ticked when every format is, mixed when some are; ticking it sets them all.
 const allFormats = computed({
   get: () => {
-    const on = formats.value.filter(format => format.on).length
+    const on = formats.value.filter((format) => format.on).length
     return on === formats.value.length ? true : on > 0 ? 'indeterminate' : false
   },
   set: (value: boolean | 'indeterminate') => {
@@ -78,15 +91,17 @@ const FILES = [
   { value: 'storyboard', icon: Image },
   { value: 'teaser', icon: Film },
 ] as const
-const fileItems = computed<ListItem[]>(() => FILES.map(({ value, icon }) => ({
-  value,
-  label: t(`gallery.controls.lists.items.${value}.label`),
-  description: t(`gallery.controls.lists.items.${value}.description`),
-  icon,
-})))
+const fileItems = computed<ListItem[]>(() =>
+  FILES.map(({ value, icon }) => ({
+    value,
+    label: t(`gallery.controls.lists.items.${value}.label`),
+    description: t(`gallery.controls.lists.items.${value}.description`),
+    icon,
+  })),
+)
 const file = ref('cover')
 const opened = ref('')
-const openedName = computed(() => fileItems.value.find(item => item.value === opened.value)?.label ?? opened.value)
+const openedName = computed(() => fileItems.value.find((item) => item.value === opened.value)?.label ?? opened.value)
 const channelItems = computed<ListItem[]>(() => [
   { value: 'general', label: t('gallery.controls.lists.channelItems.general') },
   { value: 'design', label: t('gallery.controls.lists.channelItems.design') },
@@ -119,14 +134,10 @@ const syncOptions = computed(() => [
 <template>
   <div class="stack">
     <GallerySection :title="t('gallery.controls.sections.buttons')" files="AppButton" layout="row">
-      <AppButton variant="primary">
-        <Plus :size="15" /> {{ t('gallery.controls.buttons.new') }}
-      </AppButton>
+      <AppButton variant="primary"> <Plus :size="15" /> {{ t('gallery.controls.buttons.new') }} </AppButton>
       <AppButton>{{ t('gallery.controls.buttons.outline') }}</AppButton>
       <AppButton variant="ghost">{{ t('gallery.controls.buttons.subtle') }}</AppButton>
-      <AppButton variant="danger">
-        <Trash2 :size="15" /> {{ t('gallery.controls.buttons.delete') }}
-      </AppButton>
+      <AppButton variant="danger"> <Trash2 :size="15" /> {{ t('gallery.controls.buttons.delete') }} </AppButton>
       <AppButton size="sm">{{ t('gallery.controls.buttons.small') }}</AppButton>
       <AppButton disabled>{{ t('gallery.controls.buttons.disabled') }}</AppButton>
       <!-- @bodyshell-example tooltip -->
@@ -149,9 +160,7 @@ const syncOptions = computed(() => [
       <ToggleButton v-model="underline" size="icon" :label="t('gallery.controls.toggles.underline')">
         <Underline :size="16" />
       </ToggleButton>
-      <ToggleButton v-model="pinned">
-        <Pin :size="15" /> {{ t('gallery.controls.toggles.pin') }}
-      </ToggleButton>
+      <ToggleButton v-model="pinned"> <Pin :size="15" /> {{ t('gallery.controls.toggles.pin') }} </ToggleButton>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 

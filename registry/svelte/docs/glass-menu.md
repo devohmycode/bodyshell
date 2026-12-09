@@ -12,8 +12,14 @@ A menu of liquid glass on a GlassStage: the button's own glass pours down into t
 ```svelte
 <GlassStage class="glass-demo glass-demo--taller glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 30%; left: 8%; width: 160px; height: 96px; border-radius: 16px; background: hsl(var(--warning)); rotate: -6deg"></div>
-    <div class="glass-shape" style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"></div>
+    <div
+      class="glass-shape"
+      style="top: 30%; left: 8%; width: 160px; height: 96px; border-radius: 16px; background: hsl(var(--warning)); rotate: -6deg"
+    ></div>
+    <div
+      class="glass-shape"
+      style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+    ></div>
   </div>
   <GlassMenu label={t('gallery.glassDemo.menu.more')} items={trackActions}>
     {#snippet icon()}<Ellipsis aria-hidden="true" />{/snippet}
@@ -21,7 +27,7 @@ A menu of liquid glass on a GlassStage: the button's own glass pours down into t
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L679), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L846), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassMenu
 

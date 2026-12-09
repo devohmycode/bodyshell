@@ -20,7 +20,7 @@ A key of the keyboard, drawn as a small keycap, for a command's row or a line of
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L234), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L241), where it builds and runs; the names it uses without defining them come from that page.
 
 ## KbdKey
 

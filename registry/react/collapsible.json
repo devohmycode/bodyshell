@@ -52,7 +52,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 317,
+        "line": 300,
         "code": "<Collapsible className=\"rounded-lg border\">\n  <CollapsibleTrigger className=\"group/trigger flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50\">\n    {texts.advanced}\n    <ChevronDownIcon\n      aria-hidden\n      className=\"size-4 text-muted-foreground transition-transform duration-200 group-data-panel-open/trigger:rotate-180\"\n    />\n  </CollapsibleTrigger>\n  <CollapsibleContent>\n    <p className=\"border-t px-3 py-2 text-sm text-muted-foreground\">{texts.advancedText}</p>\n  </CollapsibleContent>\n</Collapsible>"
       }
     ]

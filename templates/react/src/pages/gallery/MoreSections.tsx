@@ -24,25 +24,10 @@ import {
   CardTitle,
 } from "../../components/ui/card.tsx";
 import { Checkbox } from "../../components/ui/checkbox.tsx";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "../../components/ui/collapsible.tsx";
-import {
-  Empty,
-  EmptyActions,
-  EmptyDescription,
-  EmptyIcon,
-  EmptyTitle,
-} from "../../components/ui/empty-state.tsx";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible.tsx";
+import { Empty, EmptyActions, EmptyDescription, EmptyIcon, EmptyTitle } from "../../components/ui/empty-state.tsx";
 import { Kbd } from "../../components/ui/kbd.tsx";
-import {
-  Progress,
-  ProgressLabel,
-  ProgressRing,
-  ProgressValue,
-} from "../../components/ui/progress.tsx";
+import { Progress, ProgressLabel, ProgressRing, ProgressValue } from "../../components/ui/progress.tsx";
 import { ScrollArea } from "../../components/ui/scroll-area.tsx";
 import { Skeleton } from "../../components/ui/skeleton.tsx";
 import { Switch } from "../../components/ui/switch.tsx";
@@ -246,9 +231,7 @@ function Choices() {
               <TooltipContent>{texts.savesDraft}</TooltipContent>
             </Tooltip>
             <Tooltip>
-              <TooltipTrigger
-                render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}
-              >
+              <TooltipTrigger render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}>
                 <PlusIcon />
               </TooltipTrigger>
               <TooltipContent side="right">

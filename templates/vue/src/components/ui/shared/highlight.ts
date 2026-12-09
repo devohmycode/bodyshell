@@ -11,12 +11,12 @@ export interface Token {
   kind: TokenKind
 }
 
-const SCRIPT_WORDS
-  = 'as async await break case catch class const continue default delete do else enum export extends false finally for from function if implements import in instanceof interface let new null of private protected public readonly return static super switch this throw true try type typeof undefined var void while yield'
-const SHELL_WORDS
-  = 'case cd do done echo elif else esac exit export fi for function if in local return set then unset until while'
-const PYTHON_WORDS
-  = 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield'
+const SCRIPT_WORDS =
+  'as async await break case catch class const continue default delete do else enum export extends false finally for from function if implements import in instanceof interface let new null of private protected public readonly return static super switch this throw true try type typeof undefined var void while yield'
+const SHELL_WORDS =
+  'case cd do done echo elif else esac exit export fi for function if in local return set then unset until while'
+const PYTHON_WORDS =
+  'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield'
 
 interface Grammar {
   words: ReadonlySet<string>
@@ -66,7 +66,7 @@ function kindOf(text: string, grammar: Grammar, rest: string): TokenKind {
     return 'comment'
   }
   if (grammar.comments === 'hash' && first === '#') return 'comment'
-  if (first === '"' || first === '\'' || first === '`') {
+  if (first === '"' || first === "'" || first === '`') {
     // A quoted name before a colon is a key, as in JSON.
     return /^\s*:/.test(rest) && first === '"' ? 'property' : 'string'
   }
@@ -80,7 +80,7 @@ function kindOf(text: string, grammar: Grammar, rest: string): TokenKind {
 export function tokenize(code: string, language: string): Token[][] {
   const grammar = GRAMMARS[language.toLowerCase()]
   if (grammar === undefined) {
-    return code.split('\n').map(line => [{ text: line, kind: 'plain' as const }])
+    return code.split('\n').map((line) => [{ text: line, kind: 'plain' as const }])
   }
   const lines: Token[][] = [[]]
   const pattern = new RegExp(PATTERNS[grammar.comments])
@@ -97,8 +97,7 @@ export function tokenize(code: string, language: string): Token[][] {
       if (line === undefined) return
       if (last !== undefined && last.kind === kind && kind === 'plain') {
         line[line.length - 1] = { text: last.text + part, kind }
-      }
-      else {
+      } else {
         line.push({ text: part, kind })
       }
     })

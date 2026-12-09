@@ -10,8 +10,8 @@ export type PageId =
   // @bodyshell:if gallery
   | 'components'
   // @bodyshell:end
-  | 'settings'
   // New pages above (create-bodyshell new page).
+  | 'settings'
 
 export type OverlayKey = 'shared' | PageId
 

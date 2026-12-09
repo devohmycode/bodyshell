@@ -4,7 +4,16 @@
 // eight tiles. Values from the liquid-glass kit (glass-accordion.tsx, its tiles).
 import { cn } from "cn";
 import ChevronDownIcon from "lucide-solid/icons/chevron-down";
-import { createEffect, createMemo, createUniqueId, Index, type JSX, onCleanup, onMount, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createUniqueId,
+  Index,
+  type JSX,
+  onCleanup,
+  onMount,
+  untrack,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import { type Geo, PANE_LOOK, type Prim } from "./lib/glass/lens.ts";
@@ -50,27 +59,29 @@ class TilesPart implements Part {
 
   constructor(stage: Stage, root: HTMLElement) {
     this.stage = stage;
-    this.tiles = Array.from(root.querySelectorAll<HTMLElement>("[data-glass-tile]")).flatMap((el, i) => {
-      const q = el.querySelector<HTMLButtonElement>("button[aria-controls]");
-      const panel = el.querySelector<HTMLElement>("[role=region]");
-      if (!q || !panel) return [];
-      const s = { h: spring(), mt: spring(), mb: spring(), rt: spring(), rb: spring() };
-      return [
-        {
-          i,
-          el,
-          q,
-          panel,
-          open: el.hasAttribute("data-open"),
-          s,
-          light: light(),
-          held: false,
-          fl: choiceFlash(),
-          g: null,
-          group: stage.group(),
-        },
-      ];
-    });
+    this.tiles = Array.from(root.querySelectorAll<HTMLElement>("[data-glass-tile]")).flatMap(
+      (el, i) => {
+        const q = el.querySelector<HTMLButtonElement>("button[aria-controls]");
+        const panel = el.querySelector<HTMLElement>("[role=region]");
+        if (!q || !panel) return [];
+        const s = { h: spring(), mt: spring(), mb: spring(), rt: spring(), rb: spring() };
+        return [
+          {
+            i,
+            el,
+            q,
+            panel,
+            open: el.hasAttribute("data-open"),
+            s,
+            light: light(),
+            held: false,
+            fl: choiceFlash(),
+            g: null,
+            group: stage.group(),
+          },
+        ];
+      },
+    );
     const events = listen(root);
     events.on("click", (e) => {
       const q = e.target instanceof Element ? e.target.closest("button[aria-controls]") : null;
@@ -278,8 +289,16 @@ function GlassAccordionTiles(props: {
                   <ChevronDownIcon aria-hidden="true" />
                 </button>
               </h3>
-              <div id={`${id}-p${index}`} role="region" aria-labelledby={`${id}-q${index}`} inert={!open} class="h-0 overflow-hidden">
-                <div class="pb-2.5 text-base leading-[26px] text-muted-foreground">{item().content}</div>
+              <div
+                id={`${id}-p${index}`}
+                role="region"
+                aria-labelledby={`${id}-q${index}`}
+                inert={!open}
+                class="h-0 overflow-hidden"
+              >
+                <div class="pb-2.5 text-base leading-[26px] text-muted-foreground">
+                  {item().content}
+                </div>
               </div>
             </div>
           );

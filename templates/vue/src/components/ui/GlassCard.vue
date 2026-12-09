@@ -6,12 +6,15 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useGlassStage } from './GlassStage.vue'
 import { CardPart } from './shared/glass/parts/card'
 
-const props = withDefaults(defineProps<{
-  /** The corner radius in pixels, for the card and its glass. */
-  radius?: number
-}>(), {
-  radius: 28,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The corner radius in pixels, for the card and its glass. */
+    radius?: number
+  }>(),
+  {
+    radius: 28,
+  },
+)
 
 defineSlots<{
   /** What sits on the card. */
@@ -36,10 +39,13 @@ onBeforeUnmount(() => {
   part = null
 })
 
-watch(() => props.radius, (radius) => {
-  if (part) part.radius = radius
-  stage.mark()
-})
+watch(
+  () => props.radius,
+  (radius) => {
+    if (part) part.radius = radius
+    stage.mark()
+  },
+)
 </script>
 
 <template>
@@ -60,14 +66,16 @@ watch(() => props.radius, (radius) => {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 16.5px 36px hsl(0 0% 0% / 8%), 0 26.4px 55.9px hsl(0 0% 0% / 8%);
+  box-shadow:
+    0 16.5px 36px hsl(0 0% 0% / 8%),
+    0 26.4px 55.9px hsl(0 0% 0% / 8%);
   color: hsl(var(--fg));
   user-select: none;
 }
 
 /* Before the first picture, and without WebGL2: a pane of CSS glass. */
-[data-glass="css"] .glass-card,
-[data-glass="wait"] .glass-card {
+[data-glass='css'] .glass-card,
+[data-glass='wait'] .glass-card {
   backdrop-filter: blur(3px) saturate(1.5);
   background: hsl(var(--bg) / 85%);
 }

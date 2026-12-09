@@ -15,7 +15,7 @@ The bar that drives a player, video or sound. It plays and pauses, steps back an
 <TransportBar :clock="clock" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L142), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryMedia.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryMedia.vue#L188), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TransportBar
 

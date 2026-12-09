@@ -217,7 +217,14 @@ export function createUploads<F extends FileFacts>(
         const refusal = refusalOf(file, rules, held());
         const limit = refusal === "size" ? rules.maxSize : refusal === "count" ? rules.maxFiles : undefined;
         count += 1;
-        const item: UploadItem = { id: `upload-${count}`, name: file.name, size: file.size, type: file.type, state: "queued", progress: 0 };
+        const item: UploadItem = {
+          id: `upload-${count}`,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          state: "queued",
+          progress: 0,
+        };
         const refused: UploadItem | null =
           refusal === null ? null : { ...item, state: "refused", refusal, ...(limit === undefined ? {} : { limit }) };
         entries.push({ file, stop: null, run: 0, item: refused ?? item });

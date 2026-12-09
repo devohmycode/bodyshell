@@ -12,8 +12,22 @@ An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. 
 ```vue
 <GlassStage class="glass-demo glass-demo--roomy">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; left: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--danger))" />
-    <div class="glass-shape" style="right: 6%; bottom: 40px; width: 144px; height: 80px; border-radius: 16px; background: hsl(var(--icon)); rotate: 12deg" />
+    <div
+      class="glass-shape"
+      style="top: 24px; left: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--danger))"
+    />
+    <div
+      class="glass-shape"
+      style="
+        right: 6%;
+        bottom: 40px;
+        width: 144px;
+        height: 80px;
+        border-radius: 16px;
+        background: hsl(var(--icon));
+        rotate: 12deg;
+      "
+    />
   </div>
   <GlassAccordionTiles :items="tiles" :default-value="TILES[0]">
     <template v-for="tile in tiles" #[tile.value]>
@@ -23,7 +37,7 @@ An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. 
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L873), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1145), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordionTiles
 

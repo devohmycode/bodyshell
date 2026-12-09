@@ -8,7 +8,17 @@ import { cn } from "cn";
 import ChevronDownIcon from "lucide-solid/icons/chevron-down";
 import ChevronUpIcon from "lucide-solid/icons/chevron-up";
 import XIcon from "lucide-solid/icons/x";
-import { createEffect, createMemo, createUniqueId, Index, type JSX, onCleanup, onMount, Show, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createUniqueId,
+  Index,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+  untrack,
+} from "solid-js";
 import { Dynamic } from "solid-js/web";
 
 import { useGlassStage } from "./glass-stage.tsx";
@@ -67,21 +77,40 @@ class AccordionPart implements Part {
   constructor(stage: Stage, root: HTMLElement) {
     this.stage = stage;
     this.root = root;
-    this.items = Array.from(root.querySelectorAll<HTMLElement>("[data-glass-item]")).flatMap((el) => {
-      const pill = el.querySelector<HTMLElement>("[data-glass-pill]");
-      const label = el.querySelector<HTMLButtonElement>("[data-glass-label]");
-      const panel = el.querySelector<HTMLElement>("[role=region]");
-      if (!pill || !label || !panel) return [];
-      return [
-        { el, pill, label, panel, open: el.hasAttribute("data-open"), tw: null, light: light(), held: false, fl: choiceFlash(), g: null },
-      ];
-    });
-    this.buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-glass-act]")).map((el) => {
-      const pr = new Press();
-      const act = (el.dataset["glassAct"] ?? "close") as Act;
-      const unbind = bindPress(el, pr, stage, { keys: true, geo: () => pr.g, can: () => el.getAttribute("aria-disabled") !== "true" });
-      return { el, act, pr, rest: [0, 0], unbind };
-    });
+    this.items = Array.from(root.querySelectorAll<HTMLElement>("[data-glass-item]")).flatMap(
+      (el) => {
+        const pill = el.querySelector<HTMLElement>("[data-glass-pill]");
+        const label = el.querySelector<HTMLButtonElement>("[data-glass-label]");
+        const panel = el.querySelector<HTMLElement>("[role=region]");
+        if (!pill || !label || !panel) return [];
+        return [
+          {
+            el,
+            pill,
+            label,
+            panel,
+            open: el.hasAttribute("data-open"),
+            tw: null,
+            light: light(),
+            held: false,
+            fl: choiceFlash(),
+            g: null,
+          },
+        ];
+      },
+    );
+    this.buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-glass-act]")).map(
+      (el) => {
+        const pr = new Press();
+        const act = (el.dataset["glassAct"] ?? "close") as Act;
+        const unbind = bindPress(el, pr, stage, {
+          keys: true,
+          geo: () => pr.g,
+          can: () => el.getAttribute("aria-disabled") !== "true",
+        });
+        return { el, act, pr, rest: [0, 0], unbind };
+      },
+    );
     this.groups = [...this.items, ...this.buttons].map(() => stage.group());
     const events = listen(root);
     events.on("pointerdown", (e) => {
@@ -105,7 +134,8 @@ class AccordionPart implements Part {
       const index = this.items.findIndex((entry) => entry.label === label);
       if (index >= 0) this.toggle(index, true);
       const button = this.buttons.find((entry) => entry.el === target?.closest("[data-glass-act]"));
-      if (button && !e.defaultPrevented && button.el.getAttribute("aria-disabled") !== "true") this.button(button.act);
+      if (button && !e.defaultPrevented && button.el.getAttribute("aria-disabled") !== "true")
+        this.button(button.act);
     });
     events.on("keydown", (e) => {
       if (e.key === "Escape" && this.current() >= 0) {
@@ -174,7 +204,9 @@ class AccordionPart implements Part {
     item.label.setAttribute("aria-expanded", String(open));
     const cardW = this.cardWidth();
     item.panel.style.width = `${cardW}px`;
-    const to: [number, number] = open ? [cardW, item.panel.scrollHeight] : [item.label.offsetWidth, 56];
+    const to: [number, number] = open
+      ? [cardW, item.panel.scrollHeight]
+      : [item.label.offsetWidth, 56];
     item.tw = { t: 0, from: [from.width, from.height], to, d: reduced() ? 0 : 0.45 };
     if (open) landChoice(item.fl);
     this.sync();
@@ -201,7 +233,10 @@ class AccordionPart implements Part {
     for (const button of this.buttons) {
       const wrap = button.el.parentElement;
       if (wrap) wrap.inert = current < 0;
-      const off = current < 0 || (button.act === "prev" && current === 0) || (button.act === "next" && current === this.items.length - 1);
+      const off =
+        current < 0 ||
+        (button.act === "prev" && current === 0) ||
+        (button.act === "next" && current === this.items.length - 1);
       button.el.setAttribute("aria-disabled", String(off));
     }
   }
@@ -334,10 +369,20 @@ function GlassAccordion(props: {
   });
 
   return (
-    <div ref={root} data-slot="glass-accordion" data-glass-skip="" class={cn("flex max-w-full items-center gap-6", props.class)}>
+    <div
+      ref={root}
+      data-slot="glass-accordion"
+      data-glass-skip=""
+      class={cn("flex max-w-full items-center gap-6", props.class)}
+    >
       <div class="flex flex-col gap-5">
         <span class={cn(BUTTON_WRAP, "relative z-2")}>
-          <button type="button" data-glass-act="prev" aria-label={props.labels.previous} class={BUTTON}>
+          <button
+            type="button"
+            data-glass-act="prev"
+            aria-label={props.labels.previous}
+            class={BUTTON}
+          >
             <ChevronUpIcon aria-hidden="true" strokeWidth={2.5} />
           </button>
         </span>
@@ -365,7 +410,9 @@ function GlassAccordion(props: {
                     aria-controls={`${id}-${index}`}
                     class="flex h-14 origin-left cursor-pointer items-center gap-3 border-0 bg-transparent pr-8 pl-3.5 text-base font-medium whitespace-nowrap text-inherit outline-none [transition:opacity_.3s_cubic-bezier(0,0,.2,1)_.2s,scale_.3s_cubic-bezier(0,0,.2,1)_.2s] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring group-data-open/item:pointer-events-none group-data-open/item:absolute group-data-open/item:scale-90 group-data-open/item:opacity-0 group-data-open/item:[transition:opacity_.15s,scale_.15s] motion-reduce:transition-none [&_svg]:size-7 [&_svg]:shrink-0"
                   >
-                    <Show when={item().icon}>{(icon) => <Dynamic component={icon()} aria-hidden="true" />}</Show>
+                    <Show when={item().icon}>
+                      {(icon) => <Dynamic component={icon()} aria-hidden="true" />}
+                    </Show>
                     {item().label}
                   </button>
                   <div

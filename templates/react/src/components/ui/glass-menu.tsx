@@ -209,7 +209,9 @@ class MenuPart extends Popup {
     this.mg = { cx, cy, hx, hy, w: M.w, h: M.h, r, card: smooth(0, 0.3, p) };
     // The items show through as the glass reaches them, clipped to it while it is smaller than the menu.
     // Closing, the items go first, in 0.12 s.
-    const t = this.isOpen ? smooth(0.4, 0.9, p) : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0.4, 0.9, p));
+    const t = this.isOpen
+      ? smooth(0.4, 0.9, p)
+      : Math.min(clamp(1 - (performance.now() - this.closeAt) / 120), smooth(0.4, 0.9, p));
     list.style.opacity = t.toFixed(3);
     list.style.filter = t < 0.999 ? `blur(${(6 * (1 - t)).toFixed(2)}px)` : "";
     const top = cy - hy - M.y;
@@ -235,7 +237,14 @@ class MenuPart extends Popup {
     const m = this.mg;
     const g = this.pr.g;
     if (!m) {
-      list.push(this.stage.prim(g, { group: this.group, ...this.buttonLook(), light: this.pr.lightVec(g), flash: this.pr.flashVec(g) }));
+      list.push(
+        this.stage.prim(g, {
+          group: this.group,
+          ...this.buttonLook(),
+          light: this.pr.lightVec(g),
+          flash: this.pr.flashVec(g),
+        }),
+      );
       return;
     }
     list.push(
@@ -247,7 +256,10 @@ class MenuPart extends Popup {
         flash: this.choosing ? this.choiceFlash(m) : this.pr.flashVec({ ...g, w: this.tw, h: this.th }),
       }),
     );
-    if (this.sg) list.push(this.stage.prim(this.sg, { group: this.subGroup, k: 1e-3, r: 24, ...this.surfaceLook(), alpha: this.sg.a }));
+    if (this.sg)
+      list.push(
+        this.stage.prim(this.sg, { group: this.subGroup, k: 1e-3, r: 24, ...this.surfaceLook(), alpha: this.sg.a }),
+      );
   }
 }
 
@@ -340,7 +352,12 @@ function GlassMenu({
   }, [stage]);
 
   return (
-    <div ref={root} data-slot="glass-menu" data-glass-skip="" className={cn("relative z-2 flex flex-col items-center", className)}>
+    <div
+      ref={root}
+      data-slot="glass-menu"
+      data-glass-skip=""
+      className={cn("relative z-2 flex flex-col items-center", className)}
+    >
       <span ref={wrap} className="block">
         <button
           ref={trigger}

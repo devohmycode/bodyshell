@@ -27,19 +27,22 @@ import {
   weekdayNames,
 } from './shared/dates'
 
-const props = withDefaults(defineProps<{
-  /** One day to pick, or a range that two picks make: the first day, then the last, in either order. */
-  mode?: 'single' | 'range'
-  /** The first and the last day that can be picked. */
-  min?: IsoDate
-  max?: IsoDate
-  /** Days that cannot be picked. */
-  isDisabled?: (date: IsoDate) => boolean
-  /** The day marked as today: the real one when left out. */
-  today?: IsoDate
-}>(), {
-  mode: 'single',
-})
+const props = withDefaults(
+  defineProps<{
+    /** One day to pick, or a range that two picks make: the first day, then the last, in either order. */
+    mode?: 'single' | 'range'
+    /** The first and the last day that can be picked. */
+    min?: IsoDate
+    max?: IsoDate
+    /** Days that cannot be picked. */
+    isDisabled?: (date: IsoDate) => boolean
+    /** The day marked as today: the real one when left out. */
+    today?: IsoDate
+  }>(),
+  {
+    mode: 'single',
+  },
+)
 
 /** The day picked, in the single mode. */
 const date = defineModel<IsoDate | null>({ default: null })
@@ -69,9 +72,9 @@ const weeks = computed(() => monthGrid(month.value, firstDay.value))
 const short = computed(() => weekdayNames(locale.value, firstDay.value, 'short'))
 const long = computed(() => weekdayNames(locale.value, firstDay.value, 'long'))
 // While a range is being picked, it runs from the first pick to the day under the pointer or the keyboard.
-const shownRange = computed(() => (
-  anchor.value === null ? picked.value : orderedRange(anchor.value, hovered.value ?? focused.value ?? anchor.value)
-))
+const shownRange = computed(() =>
+  anchor.value === null ? picked.value : orderedRange(anchor.value, hovered.value ?? focused.value ?? anchor.value),
+)
 // One day takes the Tab key: the one the keyboard was on, else the picked one, today, or the first of the month.
 const tabbable = computed(() => {
   const start = picked.value?.start ?? null
@@ -82,8 +85,11 @@ const tabbable = computed(() => {
 })
 
 function allowed(day: IsoDate): boolean {
-  return (props.min === undefined || day >= props.min) && (props.max === undefined || day <= props.max)
-    && props.isDisabled?.(day) !== true
+  return (
+    (props.min === undefined || day >= props.min) &&
+    (props.max === undefined || day <= props.max) &&
+    props.isDisabled?.(day) !== true
+  )
 }
 
 function show(next: IsoDate) {
@@ -101,11 +107,9 @@ function pick(day: IsoDate) {
   if (!sameMonth(day, month.value)) show(day)
   if (props.mode !== 'range') {
     date.value = day
-  }
-  else if (anchor.value === null) {
+  } else if (anchor.value === null) {
     anchor.value = day
-  }
-  else {
+  } else {
     const next = orderedRange(anchor.value, day)
     anchor.value = null
     range.value = next

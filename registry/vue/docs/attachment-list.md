@@ -15,7 +15,7 @@ The files joined to a message: as tiles with a preview, as chips in a line, or a
 <AttachmentList class="demo-narrow" :items="rows" variant="list" removable />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L314), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L336), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AttachmentList
 

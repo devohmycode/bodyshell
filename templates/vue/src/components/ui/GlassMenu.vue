@@ -11,15 +11,15 @@ import { MenuPart } from './shared/glass/parts/menu'
 /** One entry of a GlassMenu: an item (one may hold a submenu's items), or a line between items. */
 export type GlassMenuEntry =
   | {
-    readonly label: string
-    readonly icon?: Component
-    /** Shown in the danger colour. */
-    readonly danger?: boolean
-    readonly disabled?: boolean
-    readonly onSelect?: () => void
-    /** The submenu's items: they open beside this entry. */
-    readonly items?: readonly GlassMenuEntry[]
-  }
+      readonly label: string
+      readonly icon?: Component
+      /** Shown in the danger colour. */
+      readonly danger?: boolean
+      readonly disabled?: boolean
+      readonly onSelect?: () => void
+      /** The submenu's items: they open beside this entry. */
+      readonly items?: readonly GlassMenuEntry[]
+    }
   | 'separator'
 
 const props = defineProps<{
@@ -48,7 +48,7 @@ const list = ref<HTMLDivElement | null>(null)
 const sub = ref<HTMLDivElement | null>(null)
 const id = useId()
 const subItems = computed(() => {
-  const parent = props.items.find(entry => entry !== 'separator' && entry.items !== undefined)
+  const parent = props.items.find((entry) => entry !== 'separator' && entry.items !== undefined)
   return parent !== undefined && parent !== 'separator' ? parent.items : undefined
 })
 let part: MenuPart | null = null
@@ -65,7 +65,7 @@ onMounted(() => {
     shadow: shadow.value,
   }
   part = new MenuPart(stage, elements, sub.value)
-  part.onOpenChange = open => emit('openChange', open)
+  part.onOpenChange = (open) => emit('openChange', open)
   remove = stage.add(part)
 })
 
@@ -191,12 +191,12 @@ function select(entry: Exclude<GlassMenuEntry, 'separator'>) {
   flex-shrink: 0;
 }
 
-[data-glass="css"] .glass-menu__trigger {
+[data-glass='css'] .glass-menu__trigger {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-menu__trigger {
+[data-glass='wait'] .glass-menu__trigger {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -210,7 +210,9 @@ function select(entry: Exclude<GlassMenuEntry, 'separator'>) {
   position: absolute;
   top: 0;
   left: 0;
-  box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+  box-shadow:
+    0 20px 48px hsl(0 0% 0% / 10.5%),
+    0 3px 10px hsl(0 0% 0% / 4.5%);
   opacity: 0;
   pointer-events: none;
 }
@@ -241,8 +243,8 @@ function select(entry: Exclude<GlassMenuEntry, 'separator'>) {
   display: none;
 }
 
-[data-glass="css"] .glass-menu__panel,
-[data-glass="css"] .glass-menu__sub {
+[data-glass='css'] .glass-menu__panel,
+[data-glass='css'] .glass-menu__sub {
   border: 1px solid hsl(var(--line));
   border-radius: 24px;
   backdrop-filter: blur(16px);
@@ -279,7 +281,7 @@ function select(entry: Exclude<GlassMenuEntry, 'separator'>) {
   outline-offset: 2px;
 }
 
-.glass-menu__item[aria-disabled="true"] {
+.glass-menu__item[aria-disabled='true'] {
   cursor: default;
   opacity: 0.4;
 }

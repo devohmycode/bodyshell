@@ -39,7 +39,7 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 </ToolCall>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L157), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L174), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 
