@@ -63,6 +63,13 @@ impl Lang {
 
 static LANG: AtomicU8 = AtomicU8::new(0);
 static FR: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+static OWN_WORDS: OnceLock<fn(Lang, &str) -> Option<&'static str>> = OnceLock::new();
+
+/// Where the app keeps words of its own for some texts, which come before the catalogue's (the user layer's:
+/// `custom::labels`). Without it, the catalogue's.
+pub fn set_own_words(words: fn(Lang, &str) -> Option<&'static str>) {
+    let _ = OWN_WORDS.set(words);
+}
 
 /// Sets the language of the interface (from the settings).
 pub fn set(lang: Lang) {
@@ -98,11 +105,11 @@ fn table(lang: Lang) -> Option<&'static HashMap<&'static str, &'static str>> {
     }
 }
 
-/// The text in the language of the interface: the user layer's words for it if it renames it (`custom::labels`), else
+/// The text in the language of the interface: the app's own words for it if it has some (see [`set_own_words`]), else
 /// the catalogue's, else `en` itself.
 pub fn tr(en: &'static str) -> &'static str {
     let lang = lang();
-    if let Some(own) = crate::custom::labels::get(lang, en) {
+    if let Some(own) = OWN_WORDS.get().and_then(|words| words(lang, en)) {
         return own;
     }
     table(lang).and_then(|t| t.get(en).copied()).unwrap_or(en)

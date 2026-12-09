@@ -17,7 +17,7 @@ Each one stays under its own licence. When you distribute a build of your app, s
 Taken from rustyfiles, renamed and trimmed: the shape of the palette and `Palette::for_window` in `src/theme.rs`
 (`rf-app/src/theme.rs`), the theme folders of `src/themes.rs` (`rf-app/src/themes.rs`), the way an accent colour is
 written in `src/accent.rs` (`rf-win/src/accent.rs`), the appearance settings of `src/settings.rs`
-(`rf-app/src/settings.rs`), the controls' functions, the expander and the slider's handling in `src/controls.rs`
+(`rf-app/src/settings.rs`), the controls' functions, the expander and the slider's handling in `src/controls/`
 (`rf-app/src/settings_view.rs`), the build script and the resource file, and `docs/themes.md`.
 
 The built-in look, "Verre teinté" (its colours, shapes, sheen and the page resting on the glass), is the template's

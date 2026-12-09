@@ -11,7 +11,9 @@ use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::{focus_of, focus_ring, scroll_of, step};
+use super::common::focus_ring;
+use super::keys::step;
+use super::{focus_of, scroll_of};
 use crate::theme::{self, Palette};
 
 /// A column: its title, a fixed width (logical px) or the room left, and whether its cells are figures (set at the

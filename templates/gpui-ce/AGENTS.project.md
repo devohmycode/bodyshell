@@ -25,7 +25,9 @@ readable on what it stands on (the pairs of `docs/tokens.md`, 3:1 at least). A c
 - Every text, in English and French: written in English through `tr(...)` in the code, its French in
   `locales/fr.toml`; `src/i18n.rs`.
 - Pages and navigation: `src/pages/`, `Page` and `Shell::page_body` in `src/app.rs`.
-- Controls: `src/controls.rs` and `src/controls/` (the 24 base components). Settings: `src/settings.rs`. Window and title bar: `src/app.rs`, `src/chrome.rs`.
+- Controls: `src/controls/`, one file per base component, declared in `src/controls.rs`. They stand on a base that
+  reads no setting: `theme.rs`, `accent.rs`, `fonts.rs`, `i18n.rs` and the `Ui` state of `controls.rs` (the settings
+  reach the look through `theme::set_source`). Settings: `src/settings.rs`. Window and title bar: `src/app.rs`, `src/chrome.rs`.
 - The user layer and its MCP server: `src/custom/`, `docs/customization.md`, the skill `skills/bodyshell-customize/`.
 <!-- @bodyshell:if agents -->
 - AI agents pages: `src/pages/agents.rs` (their demonstration state), `chat.rs`, `orchestration.rs`, `compare.rs`,
@@ -59,8 +61,8 @@ live in plain files in `<settings folder>/custom/`.
 2. Colours come from the `Palette` fields, never a written colour. A new text on a background must stay readable:
    `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
-4. Keep the template's shape: one page per file in `src/pages/`, controls in `src/controls.rs` (a larger one in a
-   file of its own in `src/controls/`).
+4. Keep the template's shape: one page per file in `src/pages/`, one control per file in `src/controls/`, declared
+   and re-exported in `src/controls.rs` (what several controls share has a file of its own there too).
 5. Run `npx create-bodyshell verify` before saying a change is done.
 6. A module of the template that this project left out comes in with `npx create-bodyshell add <module>`, which
    merges the template's code with `git apply --3way`: commit your work first.
