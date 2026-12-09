@@ -29,19 +29,42 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - `tokens`, `registry` and `docs` write the colour contracts, the component registries and the generated tables,
     and `--check` verifies them.
 - **For agents.** Every command answers in JSON with `--json`, with stable error codes.
-- **Native components:**
-  - component markers, `@bodyshell:if component:<name>`, mark what a component adds to shared files (a `pub mod`
-    line, a crate, its French texts); `add <component>` brings those blocks with the component;
-  - `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates today), and `check`
-    compares them with its block of `Cargo.toml`;
-  - a registry item format for native components (`schema/registry-item.native.schema.json`): shadcn's fields, plus
-    `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md);
-  - `registry` writes a native template's registry (`"format": "native"`): the base item, an item and a page per
-    component, derived from the component blocks; `registry --check` compares them;
-  - `add <name|file|url>` installs native items in a project of the same toolkit not made by create-bodyshell: it
-    checks the toolkit's version in `Cargo.lock`, installs the base item and the items needed first, and copies files,
-    adds crates, merges texts and inserts registration lines only once (`--dry-run`, `--json`, and the codes
-    `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM`, `E_INVALID_ITEM`).
+- **Native components**: component markers, a native registry and its installer, described below.
+
+#### Native components and the native registry
+
+A native template's components now come one by one, like those of the web templates: into a project made by
+create-bodyshell, and into any other project of the same toolkit. gpui-ce is the first.
+
+- **Component markers.** `@bodyshell:if component:<name>` … `@bodyshell:end` marks what a component adds to shared
+  files (its `mod` lines, its crates, its French texts). The block stays when the project keeps the component, through
+  its module or one by one with `add`. `check` refuses a marker that names no component (item F1).
+- **Declared packages.** `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates
+  today), and `check` compares them with its block of `Cargo.toml` (item E5).
+- **Item format.** `schema/registry-item.native.schema.json` keeps shadcn's fields and adds `toolkit`, `packages`,
+  `messages` and `register` ([registry/README.md](registry/README.md#native-registries)).
+- **Registry.** For a manifest whose `components.registry` has `"format": "native"`, `registry` writes
+  `registry/<stack>/`: the base item, an item and a page per component, read from the component blocks; `registry
+  --check` compares them.
+- **Installer.** In a project not made by create-bodyshell, `add <name|file|url>` checks the toolkit's version in
+  `Cargo.lock`, installs the base item and the items needed first, then copies the files, adds the crates, merges the
+  texts and inserts the registration lines, each once, so that installing again changes nothing. It works everything
+  out before writing (`--dry-run`), and has the codes `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM` and
+  `E_INVALID_ITEM`. In a project made by create-bodyshell, an item's file or address is added by its name.
+- **gpui-ce's registry.** `registry/gpui-ce/` holds the base item (theme, accent, translation code, the controls'
+  shared state) and 30 components for `gpui_ce_kit` 0.3: the 24 base components, one file each in `src/controls/`;
+  the five agent components (`conversation`, `composer`, `markdown`, `usage`, `provider-identity`) in `src/ai/`; and
+  `agent-look`, which those five share. How to install them, from `cargo new` to the first build, is in
+  [registry/README.md](registry/README.md#installing-a-gpui-ce-component).
+- **Tested.** `scripts/test-native-registry.sh gpui-ce` adds every item to a project made by create-bodyshell
+  (`minimal`) and to one made by `cargo new`. Both must build without a warning and pass their tests, and adding the
+  items again must change nothing. The CI job `registry gpui-ce` runs it.
+- **Fixed in `add` along the way:**
+  - a translation file with component markers took every text of the component's modules: a `minimal` gpui-ce
+    project got the agents pages' French texts, and failed its translation test. It now gets the component's texts
+    alone;
+  - in a project with no `.git` of its own inside another repository, `add` reported the files it changed but wrote
+    none.
 
 #### Templates
 
@@ -89,7 +112,7 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
 #### Registries, skill and CI
 
 - **Registries.** The React, Vue and Svelte components install one by one in any shadcn, shadcn-vue or shadcn-svelte
-  project (`registry/`).
+  project, and gpui-ce's in any `gpui_ce_kit` 0.3 project (`registry/`).
 - **Slint's native registry.** Each of slint's 24 base components has its own `.slint` file and installs alone, with
   `create-bodyshell add`, into any Slint 1.19.1 project (`registry/slint/`), its French texts merged into the
   project's gettext catalogue. CI installs every item into a project the tool made and into one made by `cargo new`.
@@ -97,8 +120,8 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
   template that lists it, `flutter` aside. A pull request builds only the templates it changes (`templates/<stack>/`,
-  `registry/<stack>/`), and all of them when it changes the tool, the workflow, `scripts/` or `docs/*.md`; the tool's
-  own job runs every time. A push to main and a run started by hand build everything. The `templates passed` job
+  `registry/<stack>/`), and all of them when it changes the tool's sources, the workflow or a script the template jobs
+  run; the tool's own job runs every time, and checks `docs/*.md`. A push to main and a run started by hand build everything. The `templates passed` job
   fails when any job failed, so it and `create-bodyshell` are the checks to require.
 - **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
   Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the

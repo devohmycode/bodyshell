@@ -287,7 +287,7 @@ the first reading of the six original templates. L3 "6 of 9": `tokens.common` la
 Notes on the four added on 2026-12-05. A1 for `flutter` and `pyside` is a choice (README, `cons`); `angular` draws its
 bar under Tauri (`decorations: false`, `src/title-bar.ts`), `egui` with `with_decorations(false)` (`src/app.rs`, drag
 by `StartDrag`, eight resize zones). A4: angular's `web-angular` job builds `minimal` `--without desktop`
-(`templates.yml:255`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
+(its matrix entry `without: desktop` in `templates.yml`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
 say they have none (README, `cons`), flutter does not say (gap 14). D1: pyside's text-field menu (gap 16). D2:
 angular, flutter, pyside follow the device, English otherwise; egui defaults to English and has no "System". E6:
 flutter's one component is `confirm-dialog`, declared by `items`, so no L5 note. G1: angular's `{id}` is only in
@@ -428,10 +428,10 @@ The eight added on 2026-12-05:
 24. **`terminalgui`: the minimal README names the gallery's catalogues (F3).** `README.md:183-184` ("one pair per
     module (`gallery.en.json`, `gallery.fr.json`)") is outside markers and stays in a `minimal` project.
 25. **`tview`: `go vet` and `gofmt` run in CI, not in `verify`.** `verify` is `go build ./...` and `go test ./...`
-    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:702-704`): an agent that runs `verify` can pass
+    (manifest), the job adds `gofmt -l` and `go vet` (the `tview` job's step "Vet and format"): an agent that runs `verify` can pass
     code CI rejects. bubbletea's `verify` is the same.
 26. **`opentui`: the Bun floor is never tried.** README, manifest and `engines` say Bun 1.3.14 (1.4 on Windows arm64);
-    CI pins 1.4.5 (`templates.yml:654`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
+    CI pins 1.4.5 (the `opentui` job's `oven-sh/setup-bun` step) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
 27. **Crash restore partly untested.** opentui's crash path (`src/main.tsx:56-81`) was tried by hand only; its tests
     cover q and Ctrl+C. ftxui on Windows: after SIGSEGV, SIGILL or SIGFPE, FTXUI 7.0.3's `RestoreTerminalEmergency`
     resets the console modes but sends no escape sequence, so the alternate screen may stay. Not run.

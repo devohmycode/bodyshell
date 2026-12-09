@@ -20,7 +20,8 @@ object when given `--json`.
 3. **Check it.** `npx create-bodyshell verify --json` in the project once its dependencies are installed, and again
    after every change.
 4. **Take components.** `list --stack <stack> --components --json`, `show <component> --json`, `add <name> --json`.
-   [Components](references/components.md)
+   gpui-ce's components also install into a Rust project not made by create-bodyshell: `add <name> --stack gpui-ce
+   --json` at its root brings the base item first. [Components](references/components.md)
 5. **Customize it.** Colours from the project's `docs/tokens.md`, texts in English and in French.
    [Customizing](references/customize.md)
 6. **Extend it.** `new page` and `new component` in React and Vue; the recipes of the project's `AGENTS.md` elsewhere.
