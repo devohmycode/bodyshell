@@ -177,10 +177,16 @@ class NativeRegistryBuilder {
   private base(): NativeItem {
     const base = this.def.base;
     const selected = this.selection(this.baseModules, []);
-    const files = base.files.map((path) => {
+    const files: NativeFile[] = [];
+    const messages: NativeMessages[] = [];
+    for (const path of base.files) {
       if (!this.files.includes(path) || !isText(join(this.templateDir, path))) this.fail(`base: "${path}" is not a text file of the template`);
-      return { path, content: applyMarkers(this.read(path), selected, path) ?? this.read(path), target: path };
-    });
+      const content = applyMarkers(this.read(path), selected, path) ?? this.read(path);
+      // A translation file is merged into the project's, not copied over it.
+      if (this.isMessages(path) && path.endsWith('.toml')) {
+        messages.push({ language: posix.basename(path).replace(/\.[^.]+$/, ''), target: path, texts: Object.fromEntries(tomlTexts(content)) });
+      } else files.push({ path, content, target: path });
+    }
     return {
       $schema: NATIVE_ITEM_SCHEMA,
       name: BASE_ITEM,
@@ -189,6 +195,7 @@ class NativeRegistryBuilder {
       description: base.description ?? `What every ${this.manifest.title} component reads: the theme, the fonts and the translations.`,
       toolkit: this.def.toolkit,
       ...(base.packages ? { packages: base.packages } : {}),
+      ...(messages.length ? { messages } : {}),
       ...(base.docs ? { docs: base.docs } : {}),
       meta: { template: this.manifest.stack },
       files,

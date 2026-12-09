@@ -37,7 +37,11 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - a registry item format for native components (`schema/registry-item.native.schema.json`): shadcn's fields, plus
     `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md);
   - `registry` writes a native template's registry (`"format": "native"`): the base item, an item and a page per
-    component, derived from the component blocks; `registry --check` compares them.
+    component, derived from the component blocks; `registry --check` compares them;
+  - `add <name|file|url>` installs native items in a project of the same toolkit not made by create-bodyshell: it
+    checks the toolkit's version in `Cargo.lock`, installs the base item and the items needed first, and copies files,
+    adds crates, merges texts and inserts registration lines only once (`--dry-run`, `--json`, and the codes
+    `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM`, `E_INVALID_ITEM`).
 
 #### Templates
 

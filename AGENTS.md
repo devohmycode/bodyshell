@@ -64,6 +64,9 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   component: through its module, or one by one with `add`.
 - **Component packages.** The crates a component's block adds to `Cargo.toml` are declared in
   `components.items.<name>.packages.cargo` (name, version, features); `check` compares the two (item E5).
+- **Native items.** A native template's manifest with `"registry": { "format": "native", … }` gets
+  `registry/<stack>/` in Bodyshell's own item format (`registry/README.md`), which `add` installs in any project of
+  the same toolkit. Run `registry` after changing a component or its blocks.
 - **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
   written by hand. `bodyshell` must not leak into a generated project.
 - **Folders never copied.** The tool never copies folders named `node_modules`, `target`, `bin`, `obj`, `dist`,

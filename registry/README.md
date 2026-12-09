@@ -222,7 +222,19 @@ declares (`check` makes sure they agree).
 
 The base item holds what every component reads: the theme, the fonts, the translation code. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
-has it.
+has it. Its translation files come as `messages`, merged into the project's own.
+
+Install an item at the root of the project, by name, file or address:
+
+```bash
+npx create-bodyshell add slider --stack gpui-ce
+npx create-bodyshell add ../bodyshell/registry/gpui-ce/slider.json
+```
+
+The installer checks the toolkit's version in `Cargo.lock`, installs the items it needs (the base item first),
+copies the files, adds the crates, merges the texts and inserts the registration lines, each once: installing again
+changes nothing. See [Native components in a project made
+otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
 ## Updating
 

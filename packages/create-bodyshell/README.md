@@ -81,6 +81,7 @@ the templates expected first.
 | `--ref <ref>` | a branch, tag or commit instead of a release |
 | `--repo <owner/name>` | template repository (default: `devohmycode/bodyshell`) |
 | `--source <path>` | a local checkout of the repository instead of GitHub |
+| `--registry <where>` | `add` outside a project made by create-bodyshell: the folder or address of the native registry whose items are named by name (default: the registry of `--stack`) |
 | `--install` | install dependencies once created |
 | `--dry-run` | creating a project, `add`: say what would be written (the files, the modules and why each is kept, the npm packages, for `add` the files that would need a merge), and write nothing |
 | `--no-git` | do not create a git repository |
@@ -165,6 +166,32 @@ confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates ke
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
 [the registry](../../registry/README.md).
+
+### Native components in a project made otherwise
+
+A Rust project of the same toolkit takes the components of a native registry
+([its format](../../registry/README.md#native-registries)), with `add` run at its root:
+
+```bash
+npx create-bodyshell add slider --stack gpui-ce                    # by name, from the registry on GitHub
+npx create-bodyshell add slider --registry ../bodyshell/registry/gpui-ce    # from a folder (or an address)
+npx create-bodyshell add ./slider.json https://example.com/r/stepper.json  # by file or address
+```
+
+With `--source <repository>` and no `--stack`, the registry is that of the one template written for the toolkit the
+project's `Cargo.lock` names. `add` then:
+
+1. checks the toolkit's version in `Cargo.lock` against the one the items accept (`E_TOOLKIT_VERSION` when it differs,
+   `E_TOOLKIT_MISSING` when the project does not lock it);
+2. installs the items they need first, the base item (theme, fonts, translations) included;
+3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
+4. adds the crates to `Cargo.toml`'s `[dependencies]`, leaving a crate the project already has as it is;
+5. merges the French texts into the translation file, without writing one twice;
+6. inserts each registration line (`pub mod slider;`) once, after the line it follows in the template.
+
+Running it again changes nothing. `--dry-run` says what would come; `--json` answers as for any `add`, with the
+toolkit, the crates and the number of texts under `native`. In a project made by create-bodyshell, an item's file or
+address is added by its name, as above.
 
 ## Making a page or a component
 
@@ -280,8 +307,12 @@ standard error. The codes are stable (this table is written from `src/errors.ts`
 | `E_DIRTY_TREE` | `add`: tracked files have changes not yet committed | Commit or stash the changes first: "add" merges the template's code into the project. |
 | `E_CONFLICT` | `add`: the template's change meets the project's on the same lines; the patch is saved in the project | Resolve the conflicts in the files git lists, then delete the saved patch. |
 | `E_UNSUPPORTED` | `new`: not a React or Vue project | Follow the recipes of the project's AGENTS.md instead. |
-| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts) | Choose another name. |
+| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts); `add`: a file of a native item is in the project with other content | Choose another name. |
 | `E_MISSING_ANCHOR` | `new`: a file, or a marked line, that it writes to is missing | Follow the recipe of the project's AGENTS.md instead. |
+| `E_UNKNOWN_ITEM` | `add`: no native registry item at that name, file or address | Check the name against the registry's registry.json, or the file or address. |
+| `E_INVALID_ITEM` | `add`: the file is not a native registry item, or writes outside the project | Take the item from a registry that create-bodyshell wrote (registry/<stack>/). |
+| `E_TOOLKIT_MISSING` | `add`: the project does not lock the toolkit a native item is written for (no Cargo.lock, or not that crate) | Add the toolkit's crate to the project and build it once, so that Cargo.lock names it. |
+| `E_TOOLKIT_VERSION` | `add`: the project locks a version of the toolkit that the native item does not accept | Move the project to the version the item is written for, or take the items of a release written for its version. |
 | `E_CHECK_FAILED` | `verify`: a check failed (the answer also has the steps) | Read the output of the failed checks (steps[].output with --json), fix the project and run verify again. |
 | `E_AUTH` | GitHub refused: a private repository needs a token | A private repository needs GITHUB_TOKEN (or GH_TOKEN) in the environment, or "gh auth login". |
 | `E_RATE_LIMIT` | GitHub's rate limit is reached | Wait for the limit to reset, or set GITHUB_TOKEN, which raises it. |

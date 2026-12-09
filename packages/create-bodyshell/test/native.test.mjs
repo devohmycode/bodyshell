@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -140,11 +140,12 @@ test('registry writes a native registry, its base item and pages, and --check co
   assert.deepEqual(index.items.map((i) => i.name), ['base', 'button', 'slider', 'stepper']);
   assert.deepEqual(index.toolkit, { crate: 'gpui_ce_kit', version: '0.3.0' });
 
-  // The base item: the files every component reads, as a project with the core alone has them.
+  // The base item: the files every component reads, as a project with the core alone has them; its translation
+  // file comes as texts to merge.
   const base = item('base');
   assert.equal(base.type, 'registry:style');
-  assert.deepEqual(base.files.map((f) => f.target), ['src/theme.rs', 'locales/fr.toml']);
-  assert.doesNotMatch(base.files[1].content, /Volume|@bodyshell/);
+  assert.deepEqual(base.files.map((f) => f.target), ['src/theme.rs']);
+  assert.deepEqual(base.messages, [{ language: 'fr', target: 'locales/fr.toml', texts: { Settings: 'Réglages' } }]);
   // A component: its own file, the lines of its blocks, its crates, its texts.
   const slider = item('slider');
   assert.deepEqual(slider.registryDependencies, ['base']);
@@ -173,5 +174,91 @@ test('a native registry refuses a toolkit its Cargo.toml does not ask for', () =
   manifest.components.registry.toolkit.version = '0.4.0';
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   assert.throws(() => run(['registry', '--source', src]), (e) => /Cargo\.toml asks for gpui_ce_kit 0\.3\.0, components\.registry\.toolkit says 0\.4\.0/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+/** A Rust project of the toolkit that create-bodyshell did not make, and the fixture's registry beside it. */
+function foreignProject({ toolkit = '0.3.2' } = {}) {
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'src', 'controls'), { recursive: true });
+  writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n\n[dev-dependencies]\npretty_assertions = "1"\n');
+  writeFileSync(join(project, 'Cargo.lock'), `version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "${toolkit}"\n\n[[package]]\nname = "other"\nversion = "0.1.0"\n`);
+  writeFileSync(join(project, 'src', 'controls', 'mod.rs'), '// Our own controls.\npub mod knob;\n');
+  return { src, project, registry: join(src, 'registry', 'kit') };
+}
+
+test('add installs native items into a project not made by create-bodyshell, and twice changes nothing', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const { src, project, registry } = foreignProject();
+  // A dry run says what would come and writes nothing.
+  const preview = JSON.parse(run(['add', 'stepper', 'slider', '--registry', registry, '--dry-run', '--json'], project));
+  assert.deepEqual(validate(preview, 'add.schema.json'), []);
+  assert.equal(preview.dryRun, true);
+  assert.deepEqual(preview.added, { modules: [], components: ['stepper', 'slider'], brought: ['base', 'button'] });
+  assert.ok(!existsSync(join(project, 'src', 'theme.rs')));
+
+  const first = JSON.parse(run(['add', 'stepper', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual(validate(first, 'add.schema.json'), []);
+  assert.deepEqual(first.native, { toolkit: { crate: 'gpui_ce_kit', version: '0.3.2' }, crates: ['serde', 'num-traits'], texts: 5 });
+  assert.deepEqual(first.files, ['Cargo.toml', 'locales/fr.toml', 'src/controls/button.rs', 'src/controls/mod.rs', 'src/controls/slider.rs', 'src/controls/stepper.rs', 'src/theme.rs']);
+  // The base item first, then the files, the crates, the texts and the registration lines.
+  assert.match(read(project, 'src', 'theme.rs'), /ACCENT/);
+  assert.match(read(project, 'src', 'controls', 'stepper.rs'), /use super::button::button/);
+  const cargo = read(project, 'Cargo.toml');
+  assert.match(cargo, /gpui_ce_kit", version = "0\.3" \}\nserde = "1"\nnum-traits = \{ version = "0\.2", default-features = false, features = \["std"\] \}\n\n\[dev-dependencies\]/);
+  const fr = read(project, 'locales', 'fr.toml');
+  for (const [en, tr] of [['Settings', 'Réglages'], ['Press', 'Appuyer'], ['Step', 'Pas'], ['Volume', 'Volume'], ['Muted', 'Muet']]) {
+    assert.equal(fr.split(`"${en}" = "${tr}"`).length, 2, en);
+  }
+  assert.equal(read(project, 'src', 'controls', 'mod.rs'), '// Our own controls.\npub mod knob;\npub mod button;\npub mod stepper;\npub mod slider;\n');
+
+  // Again: everything is there, nothing changes.
+  const snapshot = ['Cargo.toml', 'locales/fr.toml', 'src/controls/mod.rs'].map((f) => read(project, f));
+  const second = JSON.parse(run(['add', 'stepper', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual(validate(second, 'add.schema.json'), []);
+  assert.deepEqual([second.added.components, second.added.brought, second.present, second.files], [[], [], ['stepper', 'slider'], []]);
+  assert.deepEqual(['Cargo.toml', 'locales/fr.toml', 'src/controls/mod.rs'].map((f) => read(project, f)), snapshot);
+
+  // By file, by --source and --stack, and by the toolkit the project uses: the same items.
+  assert.match(run(['add', join(registry, 'slider.json')], project), /slider is already in the project/);
+  assert.match(run(['add', 'button', '--source', src, '--stack', 'kit'], project), /button is already in the project/);
+  assert.match(run(['add', 'button', '--source', src], project), /button is already in the project/);
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('add refuses another version of the toolkit, a file of other content and an unknown item, writing nothing', () => {
+  const { src, project, registry } = foreignProject({ toolkit: '0.4.1' });
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  const version = error(['add', 'slider', '--registry', registry]);
+  assert.equal(version.code, 'E_TOOLKIT_VERSION');
+  assert.deepEqual(version.details, { crate: 'gpui_ce_kit', locked: ['0.4.1'], accepts: '0.3.0' });
+  writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n');
+  assert.equal(error(['add', 'slider', '--registry', registry]).code, 'E_TOOLKIT_MISSING');
+  writeFileSync(join(project, 'Cargo.lock'), '[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.0"\n');
+  writeFileSync(join(project, 'src', 'theme.rs'), '// Our own theme.\n');
+  const exists = error(['add', 'slider', '--registry', registry]);
+  assert.equal(exists.code, 'E_EXISTS');
+  assert.deepEqual(exists.details.files, ['src/theme.rs']);
+  assert.ok(!existsSync(join(project, 'src', 'controls', 'slider.rs')));
+  assert.equal(error(['add', 'nope', '--registry', registry]).code, 'E_UNKNOWN_ITEM');
+  assert.equal(error(['add', 'slider']).code, 'E_USAGE');
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('in a project made by create-bodyshell, an item of its template is added by its name', () => {
+  const dir = tmp();
+  run(['app', '-s', 'kit', '-p', 'minimal', '--source', fixture, '-y'], dir);
+  const target = join(dir, 'app');
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  assert.match(run(['add', join(src, 'registry', 'kit', 'slider.json'), '--source', fixture], target), /Added slider/);
+  assert.match(read(target, 'src/controls/mod.rs'), /^pub mod slider;$/m);
+  rmSync(dir, { recursive: true, force: true });
   rmSync(src, { recursive: true, force: true });
 });
