@@ -330,7 +330,7 @@ fn TabsDemo() -> Element {
 #[component]
 fn Lists() -> Element {
     let mut selected = use_signal(|| 0usize);
-    let items: Vec<String> = [tr("Inbox"), tr("Drafts"), tr("Sent"), tr("Archive"), tr("Bin")].iter().map(|s| s.to_string()).collect();
+    let items: Vec<String> = [tr("Inbox"), tr("Drafts"), tr("Sent items"), tr("Archives"), tr("Bin")].iter().map(|s| s.to_string()).collect();
     let chosen = items.get(selected()).cloned().unwrap_or_default();
     let names = items.clone();
     rsx! {

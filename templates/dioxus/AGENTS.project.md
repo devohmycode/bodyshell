@@ -29,10 +29,18 @@ passes; `--json` gives its result to a program.
   `locales/fr.toml`; `src/i18n.rs`. Two tests in `cargo test` keep both in step.
 - Window, title bar, navigation pane and the pages' list: `src/app.rs`. Pages: `src/pages/`.
 - Components (`rsx!`) and icons: `src/components/`.
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/glass/`, each component inside a `GlassStage`; the WebGL2 engine and each
+  component's motion in JavaScript in `src/components/glass/js/`, put in the page's head as the global `Glass`;
+  the look in `src/styles/glass.css` ([Liquid glass](README.md#liquid-glass)).
+<!-- @bodyshell:end -->
 - Settings and their file `settings.toml` (the `SETTINGS` signal): `src/settings.rs`; the Appearance page:
   `src/pages/appearance.rs`. Theme class and accent colour: `src/theme.rs`.
 <!-- @bodyshell:if gallery -->
 - The Gallery page, which shows every component: `src/pages/gallery.rs`.
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass && gallery -->
+- The Glass page, every glass component on its stage after the lens settings: `src/pages/glass.rs`.
 <!-- @bodyshell:end -->
 - What this project started from (template, version, modules, checks): `bodyshell.json`.
 

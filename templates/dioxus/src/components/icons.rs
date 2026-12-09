@@ -34,11 +34,40 @@ pub enum IconName {
     ArrowUpDown,
     Inbox,
     Ellipsis,
+    // @bodyshell:if glass
+    // (the glass components)
+    ChevronUp,
+    Search,
+    // @bodyshell:end
+    // @bodyshell:if glass && gallery
+    // (the Glass page's demos)
+    Plus,
+    ArrowLeft,
+    Archive,
+    Flag,
+    Clock,
+    Moon,
+    Sun,
+    Cloud,
+    Mail,
+    Pencil,
+    Copy,
+    Share,
+    Trash,
+    AlarmClock,
+    Sunrise,
+    Bookmark,
+    Download,
+    Users,
+    Zap,
+    CirclePlus,
+    // @bodyshell:end
 }
 
-/// An icon, `size` pixels square, hidden from screen readers (the control that holds it carries the label).
+/// An icon, `size` pixels square, its lines `stroke` wide (2 by default), hidden from screen readers (the control
+/// that holds it carries the label).
 #[component]
-pub fn Icon(name: IconName, #[props(default = 18)] size: u32) -> Element {
+pub fn Icon(name: IconName, #[props(default = 18)] size: u32, #[props(default = 2.0)] stroke: f64) -> Element {
     rsx! {
         svg {
             class: "icon",
@@ -47,7 +76,7 @@ pub fn Icon(name: IconName, #[props(default = 18)] size: u32) -> Element {
             view_box: "0 0 24 24",
             fill: "none",
             stroke: "currentColor",
-            stroke_width: "2",
+            stroke_width: "{stroke}",
             stroke_linecap: "round",
             stroke_linejoin: "round",
             "aria-hidden": "true",
@@ -180,6 +209,118 @@ pub fn Icon(name: IconName, #[props(default = 18)] size: u32) -> Element {
                     circle { cx: "19", cy: "12", r: "1" }
                     circle { cx: "5", cy: "12", r: "1" }
                 },
+                // @bodyshell:if glass
+                IconName::ChevronUp => rsx! {
+                    path { d: "m18 15-6-6-6 6" }
+                },
+                IconName::Search => rsx! {
+                    path { d: "m21 21-4.34-4.34" }
+                    circle { cx: "11", cy: "11", r: "8" }
+                },
+                // @bodyshell:end
+                // @bodyshell:if glass && gallery
+                IconName::Plus => rsx! {
+                    path { d: "M5 12h14" }
+                    path { d: "M12 5v14" }
+                },
+                IconName::ArrowLeft => rsx! {
+                    path { d: "m12 19-7-7 7-7" }
+                    path { d: "M19 12H5" }
+                },
+                IconName::Archive => rsx! {
+                    rect { width: "20", height: "5", x: "2", y: "3", rx: "1" }
+                    path { d: "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" }
+                    path { d: "M10 12h4" }
+                },
+                IconName::Flag => rsx! {
+                    path { d: "M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" }
+                },
+                IconName::Clock => rsx! {
+                    circle { cx: "12", cy: "12", r: "10" }
+                    path { d: "M12 6v6l4 2" }
+                },
+                IconName::Moon => rsx! {
+                    path { d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" }
+                },
+                IconName::Sun => rsx! {
+                    circle { cx: "12", cy: "12", r: "4" }
+                    path { d: "M12 2v2" }
+                    path { d: "M12 20v2" }
+                    path { d: "m4.93 4.93 1.41 1.41" }
+                    path { d: "m17.66 17.66 1.41 1.41" }
+                    path { d: "M2 12h2" }
+                    path { d: "M20 12h2" }
+                    path { d: "m6.34 17.66-1.41 1.41" }
+                    path { d: "m19.07 4.93-1.41 1.41" }
+                },
+                IconName::Cloud => rsx! {
+                    path { d: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" }
+                },
+                IconName::Mail => rsx! {
+                    path { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" }
+                    rect { x: "2", y: "4", width: "20", height: "16", rx: "2" }
+                },
+                IconName::Pencil => rsx! {
+                    path { d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }
+                    path { d: "m15 5 4 4" }
+                },
+                IconName::Copy => rsx! {
+                    rect { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }
+                    path { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }
+                },
+                IconName::Share => rsx! {
+                    path { d: "M12 2v13" }
+                    path { d: "m16 6-4-4-4 4" }
+                    path { d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" }
+                },
+                IconName::Trash => rsx! {
+                    path { d: "M10 11v6" }
+                    path { d: "M14 11v6" }
+                    path { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" }
+                    path { d: "M3 6h18" }
+                    path { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" }
+                },
+                IconName::AlarmClock => rsx! {
+                    circle { cx: "12", cy: "13", r: "8" }
+                    path { d: "M12 9v4l2 2" }
+                    path { d: "M5 3 2 6" }
+                    path { d: "m22 6-3-3" }
+                    path { d: "M6.38 18.7 4 21" }
+                    path { d: "M17.64 18.67 20 21" }
+                },
+                IconName::Sunrise => rsx! {
+                    path { d: "M12 3v6" }
+                    path { d: "M16 17a4 4 0 0 0-8 0" }
+                    path { d: "m19.07 9.93-1.41 1.41" }
+                    path { d: "M2 17h2" }
+                    path { d: "M20 17h2" }
+                    path { d: "M22 21H2" }
+                    path { d: "m4.93 9.93 1.41 1.41" }
+                    path { d: "m9 6 3-3 3 3" }
+                },
+                IconName::Bookmark => rsx! {
+                    path { d: "M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" }
+                },
+                IconName::Download => rsx! {
+                    path { d: "M12 15V3" }
+                    path { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }
+                    path { d: "m7 10 5 5 5-5" }
+                },
+                IconName::Users => rsx! {
+                    path { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }
+                    path { d: "M16 3.128a4 4 0 0 1 0 7.744" }
+                    path { d: "M22 21v-2a4 4 0 0 0-3-3.87" }
+                    circle { cx: "9", cy: "7", r: "4" }
+                },
+                IconName::Zap => rsx! {
+                    path { d: "M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" }
+                },
+                IconName::CirclePlus => rsx! {
+                    circle { cx: "12", cy: "12", r: "10" }
+                    path { d: "M8 12h8" }
+                    path { d: "M12 8v8" }
+                },
+                // @bodyshell:end
             }
         }
     }
