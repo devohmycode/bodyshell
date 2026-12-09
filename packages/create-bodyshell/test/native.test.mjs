@@ -111,3 +111,17 @@ test('check compares the crates a component declares with its block of Cargo.tom
   fails(/E5 component "slider": crate "num-traits" of its block of Cargo\.toml is not declared/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('the example item of the registry README matches the native item schema', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const readme = read(here, '..', '..', '..', 'registry', 'README.md');
+  const section = readme.slice(readme.indexOf('## Native registries'));
+  const example = JSON.parse(/```json\r?\n([\s\S]*?)\r?\n```/.exec(section)[1]);
+  assert.deepEqual(validate(example, 'registry-item.native.schema.json'), []);
+  // The schema refuses an item without its toolkit, or with a field of its own.
+  const { toolkit, ...without } = example;
+  assert.ok(toolkit);
+  assert.match(validate(without, 'registry-item.native.schema.json').join('\n'), /"toolkit" is missing/);
+  assert.match(validate({ ...example, extra: 1 }, 'registry-item.native.schema.json').join('\n'), /"extra" is not in the schema/);
+});
+

@@ -33,7 +33,9 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - component markers, `@bodyshell:if component:<name>`, mark what a component adds to shared files (a `pub mod`
     line, a crate, its French texts); `add <component>` brings those blocks with the component;
   - `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates today), and `check`
-    compares them with its block of `Cargo.toml`.
+    compares them with its block of `Cargo.toml`;
+  - a registry item format for native components (`schema/registry-item.native.schema.json`): shadcn's fields, plus
+    `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md).
 
 #### Templates
 

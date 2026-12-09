@@ -361,6 +361,8 @@ test('every code is provoked above, the schema lists the same codes as the tool,
   const schema = JSON.parse(readFileSync(join(schemaDir, 'error.schema.json'), 'utf8'));
   assert.deepEqual(schema.$defs.error.properties.code.enum, [...ERROR_CODES]);
   assert.deepEqual(ERROR_CODES.filter((c) => !provoked.has(c)), [], 'codes no test provokes');
-  const answers = readdirSync(schemaDir).filter((f) => f.endsWith('.schema.json') && f !== 'bodyshell.template.schema.json');
+  // The template manifest and the native registry item are files, not answers; native.test.mjs checks the item.
+  const files = ['bodyshell.template.schema.json', 'registry-item.native.schema.json'];
+  const answers = readdirSync(schemaDir).filter((f) => f.endsWith('.schema.json') && !files.includes(f));
   assert.deepEqual(answers.filter((f) => !used.has(f)), [], 'schemas no test checks an answer against');
 });
