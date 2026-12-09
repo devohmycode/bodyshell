@@ -5,9 +5,11 @@
 //
 //   1. the toolkit's version locked in Cargo.lock must be one the items accept;
 //   2. the items they need are installed first, the base item included;
-//   3. files are copied (one already there with other content stops everything, before anything is written);
+//   3. files are copied (one already there with other content stops everything, before anything is written; one
+//      that holds the item's lines with registration lines among them is the item's);
 //   4. crates are added to Cargo.toml's [dependencies];
-//   5. texts are merged into the translation files, without duplicates;
+//   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
+//      even with no text, since the code may read it);
 //   6. each registration line is inserted once, after its anchor.
 //
 // Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing either.
@@ -208,7 +210,17 @@ function safeTarget(target: string, from: string): string {
 }
 
 const eolOf = (text: string) => (text.includes('\r\n') ? '\r\n' : '\n');
-const sameText = (a: string, b: string) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+/**
+ * Whether a file there is the item's: its lines, in their order, with others among them. Registration inserts lines
+ * into files the project already has, and one of them may come from an item (the base's module file, which its
+ * components declare themselves in).
+ */
+function holds(there: string, content: string): boolean {
+  const want = content.replace(/\r\n/g, '\n').split('\n');
+  let i = 0;
+  for (const line of there.replace(/\r\n/g, '\n').split('\n')) if (i < want.length && line === want[i]) i++;
+  return i === want.length;
+}
 
 /** Lines appended at the end of a text, which ends with a line break. */
 function append(text: string, lines: string[]): string {
@@ -256,7 +268,7 @@ export async function addNativeItems(o: {
       if (there === null) {
         files.set(target, f.content);
         changes.files++;
-      } else if (!sameText(there, f.content)) conflicts.push(target);
+      } else if (!holds(there, f.content)) conflicts.push(target);
     }
     const cargo = item.packages?.cargo ?? [];
     if (cargo.length) {
@@ -274,6 +286,7 @@ export async function addNativeItems(o: {
       const text = files.get(target) ?? '';
       const have = tomlTexts(text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
+      if (files.get(target) === null) files.set(target, '');
       if (missing.length) {
         files.set(target, append(text, missing.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`)));
         texts += missing.length;

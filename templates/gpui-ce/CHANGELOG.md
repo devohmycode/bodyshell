@@ -5,6 +5,13 @@ from the default branch.
 
 ## Unreleased
 
+### Added
+
+- Each base component installs alone into another `gpui_ce_kit` 0.3 project:
+  `npx create-bodyshell add <component> --stack gpui-ce` brings the base item first, then the component's files, the
+  components it needs, its lines in `src/controls.rs` and its French texts. `registry/gpui-ce/` in the Bodyshell
+  repository holds an item and a page per component, and the base item.
+
 ### Changed
 
 - Each of the 24 base components has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …).
@@ -14,10 +21,13 @@ from the default branch.
   `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup)
   and `context_menu.rs` (the menu a right click opens, and a text field's edit menu).
 - The manifest lists, for each component, its own file first, then the shared files it uses, and the components it
-  needs (`requires`: the dialog needs the button, the collapsible the card …).
-- The base the components stand on works alone: `src/theme.rs`, `src/accent.rs`, `src/fonts.rs` (with
-  `assets/fonts/`), `src/i18n.rs` (with `locales/fr.toml`) and the shared `Ui` state of `src/controls.rs` no longer
-  read the settings, the theme folders or the user layer.
+  needs (`requires`: the dialog needs the button, the collapsible the card, the text area the text field …). What the
+  base holds (`src/controls.rs`, `common.rs`, `keys.rs`, `tone.rs`) is listed once, in the base item.
+- The base the components stand on works alone: `src/theme.rs`, `src/accent.rs`, `src/i18n.rs` (with
+  `locales/fr.toml`), the shared `Ui` state of `src/controls.rs` and the helpers `common.rs`, `keys.rs`, `tone.rs`,
+  `heading.rs` and `island.rs` no longer read the settings, the theme folders or the user layer.
+  - The fonts' names (`SANS`, `MONO`, `SYSTEM_MONO`) moved from `fonts.rs` to `theme.rs`: the base needs neither
+    `fonts.rs` nor `assets/fonts/`, which build the fonts into the app.
   - The look reads the appearance through `theme::set_source`, which `settings::init` calls; without it,
     `theme::Appearance::default()`: the system's light or dark, frosted glass, the theme's tint, animations, a solid
     window. `ThemePref` and `BackdropPref` moved to `theme.rs` (`settings` re-exports them).
@@ -26,3 +36,7 @@ from the default branch.
   - The user layer's words reach `i18n::tr` through `i18n::set_own_words`.
   - The toasts and the open context menu keep their state in a global of their own, beside `Ui`; `Ui::context` is
     now a `bool`.
+- In `src/controls.rs`, each component's `mod` and `pub use` lines sit in a block of their own, which a project keeps
+  with the component; `popup.rs` and `context_menu.rs` come with the components that use them. The components' French
+  texts are grouped the same way in `locales/fr.toml`: the toast's, and the edit menu's for the text field, the text
+  area and the drop-down menu.

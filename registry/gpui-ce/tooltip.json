@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use tone::Tone;",
+      "line": "mod tooltip;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod tooltip;",
+      "line": "pub use tooltip::tooltip_button;"
+    }
+  ],
+  "docs": "Tooltip is in src/controls/tooltip.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/tooltip.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/tooltip.rs",
+      "content": "//! The tooltip: a short text about a control, on hover (GPUI Kit's) and while the keyboard's focus is on it.\n\nuse std::time::Duration;\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::component::tooltip::Tooltip;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::{focus_of, ui};\nuse crate::theme::{self, Glass, Palette};\n\n/// An icon button whose name shows in a tooltip: on hover (GPUI Kit's), and also while the keyboard's focus is on it,\n/// after a short delay; Escape hides it until the focus leaves.\npub fn tooltip_button(id: &'static str, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static, window: &Window, cx: &mut App) -> AnyElement {\n    let tip: SharedString = tip.into();\n    let focus = focus_of(id, cx);\n    let focused = focus.is_focused(window);\n    let u = ui(cx);\n    if !focused && u.tip_hidden == Some(id) {\n        u.tip_hidden = None;\n    }\n    let show = focused && window.last_input_was_keyboard() && u.tip_hidden != Some(id);\n    let (hover, ring) = (p.secondary_hover, focus_ring(p));\n    let hover_tip = tip.clone();\n    let button = div()\n        .id(id)\n        .track_focus(&focus)\n        .role(Role::Button)\n        .aria_label(tip.clone())\n        .size(px(32.))\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .active(|s| s.opacity(0.8))\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .bg(p.secondary_bg)\n        .border_1()\n        .border_color(transparent_black())\n        .hover(move |s| s.bg(hover))\n        .focus_visible(move |s| s.border_color(ring))\n        .tooltip(move |w, cx| Tooltip::new(hover_tip.clone()).build(w, cx))\n        .on_key_down(move |ev: &KeyDownEvent, window, cx| {\n            if ev.keystroke.key == \"escape\" && ui(cx).tip_hidden != Some(id) {\n                ui(cx).tip_hidden = Some(id);\n                window.refresh();\n                cx.stop_propagation();\n            }\n        })\n        .child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary))\n        .on_click(move |_, window, cx| run(window, cx));\n    let mut root = div().relative().child(button);\n    if show {\n        let panel = theme::glass(div(), p, Glass::Menu)\n            .id((id, 1usize))\n            .role(Role::Tooltip)\n            .aria_label(tip.clone())\n            .px_2()\n            .py_1()\n            .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n            .text_xs()\n            .text_color(p.text)\n            .whitespace_nowrap()\n            .child(tip)\n            // (shown after half a second of focus)\n            .with_animation(\"tip\", Animation::new(Duration::from_millis(800)), |d, t| d.opacity(((t - 0.6) / 0.4).clamp(0., 1.)));\n        root = root.child(div().absolute().top(px(36.)).left_0().child(deferred(anchored().snap_to_window_with_margin(px(8.)).child(panel)).priority(1)));\n    }\n    root.into_any_element()\n}\n",
+      "target": "src/controls/tooltip.rs"
+    }
+  ]
+}

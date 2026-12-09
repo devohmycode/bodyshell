@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod button;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod button;",
+      "line": "pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button};"
+    }
+  ],
+  "docs": "Button is in src/controls/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/button.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/button.rs",
+      "content": "//! The buttons: standard, primary, accent, subtle and danger, with an optional icon; a disabled one; a square one\n//! with only an icon, named by its tooltip; a small one for an island or a title bar. Tab reaches them, Enter or Space\n//! presses them.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::component::tooltip::Tooltip;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse crate::theme::{self, AccentButton, Palette};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\npub enum ButtonKind {\n    /// The neutral button of a settings row.\n    Standard,\n    /// The one action a surface is about: amber in Verre teinté (`primary_bg`, which a theme folder may change).\n    Primary,\n    /// An action in the accent colour, quieter than the main one: the accent's ink on its wash.\n    Accent,\n    /// No fill until the pointer is over it.\n    Subtle,\n    /// Something that cannot be undone.\n    Danger,\n}\n\npub fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    button_of(id, p, ButtonKind::Standard, None, label, run)\n}\n\n/// A button's face, named by its label, without what it does.\npub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: SharedString) -> Stateful<Div> {\n    let (secondary, secondary_hover, text, ring) = (p.secondary_bg, p.secondary_hover, p.text, focus_ring(p));\n    let base = div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(label.clone())\n        .h(px(32.))\n        .px_3()\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .gap_2()\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        // (no edge of its own: the border is the room the focus ring takes)\n        .border_1()\n        .border_color(transparent_black())\n        .text_sm()\n        .font_weight(FontWeight::MEDIUM)\n        .whitespace_nowrap()\n        .cursor_pointer()\n        .tab_index(0)\n        .active(|s| s.opacity(0.8));\n    let styled = match kind {\n        ButtonKind::Standard => base.bg(secondary).hover(move |s| s.bg(secondary_hover)),\n        ButtonKind::Primary => base.bg(p.primary_bg).text_color(p.primary_text).hover(|s| s.opacity(0.9)),\n        ButtonKind::Accent => match theme::style().accent_button {\n            AccentButton::Wash => {\n                let (wash, wash_hover) = (Hsla { alpha: 0.16, ..p.accent }, Hsla { alpha: 0.24, ..p.accent });\n                base.bg(wash).text_color(p.accent).hover(move |s| s.bg(wash_hover))\n            }\n            AccentButton::Solid => base.bg(p.accent).text_color(p.accent_text).hover(|s| s.opacity(0.9)),\n        },\n        ButtonKind::Subtle => base.text_color(p.text_secondary).hover(move |s| s.bg(secondary).text_color(text)),\n        ButtonKind::Danger => base.bg(p.destructive_bg).text_color(white()).hover(|s| s.opacity(0.9)),\n    };\n    let icon_color = match kind {\n        ButtonKind::Primary => p.primary_text,\n        ButtonKind::Accent => match theme::style().accent_button {\n            AccentButton::Wash => p.accent,\n            AccentButton::Solid => p.accent_text,\n        },\n        ButtonKind::Danger => white(),\n        _ => p.text_secondary,\n    };\n    styled.focus_visible(move |s| s.border_color(ring)).children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color))).child(label)\n}\n\n/// A button of a kind, with an optional icon before its label. Tab reaches it, Enter / Space presses it.\npub fn button_of(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    button_face(id, p, kind, icon, label.into()).on_click(move |_, window, cx| run(window, cx)).into_any_element()\n}\n\n/// A button that cannot be pressed.\npub fn disabled_button(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    div()\n        .h(px(32.))\n        .px_3()\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .bg(p.secondary_bg)\n        .text_sm()\n        .font_weight(FontWeight::MEDIUM)\n        .whitespace_nowrap()\n        .opacity(0.4)\n        .child(label.into())\n        .into_any_element()\n}\n\n/// A square button with only an icon; its name is its tooltip (and what assistive technology reads).\npub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let tip: SharedString = tip.into();\n    let (hover, ring) = (p.secondary_hover, focus_ring(p));\n    div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(tip.clone())\n        .size(px(32.))\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .active(|s| s.opacity(0.8))\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .bg(p.secondary_bg)\n        .border_1()\n        .border_color(transparent_black())\n        .hover(move |s| s.bg(hover))\n        .focus_visible(move |s| s.border_color(ring))\n        .tooltip(move |w, cx| Tooltip::new(tip.clone()).build(w, cx))\n        .child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary))\n        .on_click(move |_, window, cx| run(window, cx))\n        .into_any_element()\n}\n\n/// A small button with only an icon and no fill of its own, for an island or a title bar.\npub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let tip: SharedString = tip.into();\n    let (hover, ring) = (p.secondary_hover, focus_ring(p));\n    div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(tip.clone())\n        .size(px(26.))\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .justify_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .hover(move |s| s.bg(hover))\n        .focus_visible(move |s| s.border_color(ring))\n        .tooltip(move |w, cx| Tooltip::new(tip.clone()).build(w, cx))\n        .child(Icon::new(icon).size(px(15.)).text_color(p.text_secondary))\n        // (a bar under it may drag the window: the press stays here)\n        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())\n        .on_click(move |_, window, cx| run(window, cx))\n        .into_any_element()\n}\n",
+      "target": "src/controls/button.rs"
+    }
+  ]
+}

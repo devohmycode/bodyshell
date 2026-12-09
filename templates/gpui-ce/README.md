@@ -366,9 +366,11 @@ they offer, so a page calls `controls::button` or `controls::dialog`, and keeps 
 shared files it uses and the components it needs.
 
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
-pages or user layer: `src/theme.rs` (the palette, the style, the glasses), `src/accent.rs`, `src/fonts.rs` with
-`assets/fonts/`, `src/i18n.rs` with `locales/fr.toml`, and `src/controls.rs` without its `mod` and `pub use` lines (the
-`Ui` state). It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
+pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
+`src/i18n.rs` with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers
+of `src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
+fonts are not part of it: `src/fonts.rs` builds Instrument Sans and JetBrains Mono into the app, and where they are not,
+the system's fonts stand in. It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
 `theme::set_source`, which `settings::init` calls with the saved settings and the colours of the theme folder and the
 user layer; without it, the look takes `theme::Appearance::default()`: the system's light or dark, frosted glass, the
 theme's own tint, animations, and a solid window. In the same way `i18n::set_own_words` gives the user layer's words
@@ -412,6 +414,14 @@ tabs, a list and a table's body are one stop each, moved through with the arrows
 `controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner and
 the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
 back out of it when it closes.
+
+Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
+root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
+`serde`, `toml` and `log`), then the component's files, the components it needs, its lines in `src/controls.rs` and
+its French texts in `locales/fr.toml`; installing again changes nothing. The project names the toolkit `gpui_kit`
+(`gpui-kit = { package = "gpui_ce_kit", version = "0.3.0" }`), declares `mod controls;` and the base's other modules,
+and calls `controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
+repository, under `registry/gpui-ce/docs/`.
 
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),

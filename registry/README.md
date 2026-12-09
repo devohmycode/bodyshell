@@ -222,7 +222,10 @@ declares (`check` makes sure they agree).
 
 The base item holds what every component reads: the theme, the fonts, the translation code. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
-has it. Its translation files come as `messages`, merged into the project's own.
+has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
+(the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
+base's code may read it. A template whose components belong to its core keeps them all in every project it makes; the
+registry still reads each item with its own components only, so their blocks tell them apart.
 
 Install an item at the root of the project, by name, file or address:
 

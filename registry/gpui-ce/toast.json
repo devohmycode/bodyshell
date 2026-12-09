@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Close": "Fermer"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod toast;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod toast;",
+      "line": "pub use toast::{toast, toast_layer};"
+    }
+  ],
+  "docs": "Toast is in src/controls/toast.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/toast.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/toast.rs",
+      "content": "//! Toasts: notifications that go away by themselves. [`toast`] shows one at the foot of the window, on glass, with\n//! its tone's icon, an optional action and a close button; it leaves after a few seconds, and waits while the pointer\n//! rests on it. A toast never takes the focus; the stack is a polite live region, so assistive technology reads each\n//! one as it comes. Put [`toast_layer`] once at the window's root.\n\nuse std::time::{Duration, Instant};\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex, v_flex};\nuse gpui_kit::*;\n\nuse super::button::{ButtonKind, button_of, icon_button};\nuse super::common::MenuRun;\nuse super::tone::Tone;\nuse crate::i18n::tr;\nuse crate::theme::{self, Glass, Palette};\n\n/// How long a toast stays when nothing holds it.\npub const TOAST_LIFE: Duration = Duration::from_secs(5);\n\n/// A toast on screen.\n#[derive(Clone)]\npub struct Toast {\n    id: u64,\n    tone: Tone,\n    title: SharedString,\n    text: Option<SharedString>,\n    action: Option<(SharedString, MenuRun)>,\n    /// The time it has left, as of `since` (None while the pointer holds it).\n    left: Duration,\n    since: Option<Instant>,\n}\n\nimpl Toast {\n    /// The time it has left at `now`. Pure.\n    fn left_at(&self, now: Instant) -> Duration {\n        match self.since {\n            Some(since) => self.left.saturating_sub(now.saturating_duration_since(since)),\n            None => self.left,\n        }\n    }\n\n    /// The pointer rests on it (the clock stops) or leaves it (the clock runs again). Pure.\n    fn hold(&mut self, held: bool, now: Instant) {\n        if held && self.since.is_some() {\n            self.left = self.left_at(now);\n            self.since = None;\n        } else if !held && self.since.is_none() {\n            self.since = Some(now);\n        }\n    }\n}\n\n/// The toasts on screen, the last one's number, and whether their clock runs.\n#[derive(Default)]\nstruct Toasts {\n    on_screen: Vec<Toast>,\n    last: u64,\n    clock: bool,\n}\n\nimpl Global for Toasts {}\n\nfn toasts(cx: &mut App) -> &mut Toasts {\n    cx.default_global::<Toasts>()\n}\n\n/// Shows a toast: a title, an optional line, and an optional action (its label and what it does).\npub fn toast(tone: Tone, title: impl Into<SharedString>, text: Option<SharedString>, action: Option<(SharedString, MenuRun)>, window: &mut Window, cx: &mut App) {\n    let t = toasts(cx);\n    t.last += 1;\n    let id = t.last;\n    t.on_screen.push(Toast { id, tone, title: title.into(), text, action, left: TOAST_LIFE, since: Some(Instant::now()) });\n    // (at most four at once: the oldest leaves first)\n    if t.on_screen.len() > 4 {\n        t.on_screen.remove(0);\n    }\n    if !t.clock {\n        t.clock = true;\n        // a clock that takes the toasts whose time is up away, and stops with the last one\n        window\n            .spawn(cx, async move |cx| {\n                loop {\n                    cx.background_executor().timer(Duration::from_millis(200)).await;\n                    let more = cx\n                        .update(|window, cx| {\n                            let now = Instant::now();\n                            let t = toasts(cx);\n                            let before = t.on_screen.len();\n                            t.on_screen.retain(|t| !t.left_at(now).is_zero());\n                            let more = !t.on_screen.is_empty();\n                            t.clock = more;\n                            if t.on_screen.len() != before {\n                                window.refresh();\n                            }\n                            more\n                        })\n                        .unwrap_or(false);\n                    if !more {\n                        break;\n                    }\n                }\n            })\n            .detach();\n    }\n    window.refresh();\n}\n\nfn close(id: u64, window: &mut Window, cx: &mut App) {\n    toasts(cx).on_screen.retain(|t| t.id != id);\n    window.refresh();\n}\n\n/// The toasts on screen, stacked at the foot of the window, over the page (and the dialog).\npub fn toast_layer(p: &Palette, cx: &mut App) -> AnyElement {\n    let on_screen = toasts(cx).on_screen.clone();\n    let cards = on_screen.into_iter().map(|t| {\n        let id = t.id;\n        let tint = t.tone.color(p);\n        let action = t.action.map(|(label, run)| {\n            button_of((\"toast-action\", id as usize), p, ButtonKind::Subtle, None, label, move |window, cx| {\n                run(window, cx);\n                close(id, window, cx);\n            })\n        });\n        theme::glass(h_flex(), p, Glass::Menu)\n            .id((\"toast\", id as usize))\n            .occlude()\n            .w(px(360.))\n            .max_w_full()\n            .pl_4()\n            .pr_2()\n            .py_2()\n            .gap_3()\n            .items_center()\n            .rounded(theme::radius())\n            .rounded_smoothing(theme::smoothing())\n            .text_color(p.text)\n            .on_hover(move |held, _, cx| {\n                if let Some(t) = toasts(cx).on_screen.iter_mut().find(|t| t.id == id) {\n                    t.hold(*held, Instant::now());\n                }\n            })\n            .child(Icon::new(t.tone.icon()).size(px(16.)).flex_shrink_0().text_color(tint))\n            .child(\n                v_flex()\n                    .flex_1()\n                    .min_w_0()\n                    .py_1()\n                    .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(t.title))\n                    .children(t.text.map(|text| div().text_xs().text_color(p.text_secondary).child(text))),\n            )\n            .children(action)\n            .child(icon_button((\"toast-close\", id as usize), p, L::X, tr(\"Close\"), move |window, cx| close(id, window, cx)))\n    });\n    deferred(\n        v_flex()\n            .id(\"toasts\")\n            .role(Role::Status)\n            .aria_live(accesskit::Live::Polite)\n            .absolute()\n            .bottom(px(16.))\n            .right(px(16.))\n            .gap_2()\n            .items_end()\n            .children(cards),\n    )\n    .priority(4)\n    .into_any_element()\n}\n\n#[cfg(test)]\nmod tests {\n    use std::time::{Duration, Instant};\n\n    use super::{TOAST_LIFE, Toast, Tone};\n\n    #[test]\n    fn a_toast_waits_while_the_pointer_holds_it() {\n        let start = Instant::now();\n        let mut t = Toast { id: 1, tone: Tone::Info, title: \"x\".into(), text: None, action: None, left: TOAST_LIFE, since: Some(start) };\n        assert_eq!(t.left_at(start + Duration::from_secs(2)), Duration::from_secs(3));\n        t.hold(true, start + Duration::from_secs(2));\n        assert_eq!(t.left_at(start + Duration::from_secs(60)), Duration::from_secs(3), \"held, the clock stops\");\n        t.hold(false, start + Duration::from_secs(60));\n        assert_eq!(t.left_at(start + Duration::from_secs(62)), Duration::from_secs(1));\n        assert!(t.left_at(start + Duration::from_secs(70)).is_zero());\n    }\n}\n",
+      "target": "src/controls/toast.rs"
+    }
+  ]
+}

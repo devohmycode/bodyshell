@@ -177,6 +177,39 @@ test('a native registry refuses a toolkit its Cargo.toml does not ask for', () =
   rmSync(src, { recursive: true, force: true });
 });
 
+test('a native registry tells apart components that belong to the core, and leaves out texts the base does not show', () => {
+  const src = copyFixture();
+  const manifestPath = join(src, 'templates/kit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  // Every project keeps the controls: their files belong to the core.
+  delete manifest.modules.controls;
+  delete manifest.modules.gallery.requires;
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  run(['registry', '--source', src]);
+  const item = (name) => JSON.parse(read(src, 'registry', 'kit', `${name}.json`));
+  // The base has none of their blocks, and of the texts only those its files show ("Quit" is the app's).
+  assert.deepEqual(item('base').messages, [{ language: 'fr', target: 'locales/fr.toml', texts: { Settings: 'Réglages' } }]);
+  assert.deepEqual(item('slider').register, [{ file: 'src/controls/mod.rs', anchor: '// The controls, one file each.', line: 'pub mod slider;' }]);
+  assert.deepEqual(item('slider').messages[0].texts, { Volume: 'Volume', Muted: 'Muet' });
+  assert.deepEqual(item('stepper').register.map((r) => r.line), ['pub mod stepper;']);
+
+  // A base that shows no text still makes the translation file its code reads.
+  const theme = join(src, 'templates/kit/src/theme.rs');
+  writeFileSync(theme, read(theme).replace(/\/\/\/ The title[\s\S]*$/, ''));
+  const fr = join(src, 'templates/kit/locales/fr.toml');
+  writeFileSync(fr, read(fr).replace('"Press" = "Appuyer"\n', ''));
+  run(['registry', '--source', src]);
+  assert.deepEqual(item('base').messages, [{ language: 'fr', target: 'locales/fr.toml', texts: {} }]);
+  const project = join(src, 'other');
+  mkdirSync(project);
+  writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n');
+  writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.0"\n');
+  run(['add', 'button', '--registry', join(src, 'registry', 'kit')], project);
+  assert.equal(read(project, 'locales', 'fr.toml'), '');
+  assert.equal(read(project, 'src', 'controls', 'mod.rs'), 'pub mod button;\n');
+  rmSync(src, { recursive: true, force: true });
+});
+
 /** A Rust project of the toolkit that create-bodyshell did not make, and the fixture's registry beside it. */
 function foreignProject({ toolkit = '0.3.2' } = {}) {
   const src = copyFixture();
@@ -220,6 +253,10 @@ test('add installs native items into a project not made by create-bodyshell, and
   assert.deepEqual(validate(second, 'add.schema.json'), []);
   assert.deepEqual([second.added.components, second.added.brought, second.present, second.files], [[], [], ['stepper', 'slider'], []]);
   assert.deepEqual(['Cargo.toml', 'locales/fr.toml', 'src/controls/mod.rs'].map((f) => read(project, f)), snapshot);
+  // A file of an item with lines inserted among its own (registration lines) is still that item's.
+  const theme = join(project, 'src', 'theme.rs');
+  writeFileSync(theme, read(theme).replace('pub const ACCENT', 'pub mod extra;\npub const ACCENT'));
+  assert.deepEqual(JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project)).present, ['slider']);
 
   // By file, by --source and --stack, and by the toolkit the project uses: the same items.
   assert.match(run(['add', join(registry, 'slider.json')], project), /slider is already in the project/);

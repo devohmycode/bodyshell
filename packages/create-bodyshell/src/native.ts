@@ -6,12 +6,16 @@
 // `@bodyshell:if component:<name>`: the lines a component keeps there, beyond what the components it needs keep,
 // become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml are the
 // crates its manifest declares (`check` compares them). The base item holds the files every component reads (theme,
-// fonts, translation code), as a project with the required modules has them.
+// fonts, translation code), as a project with the required modules and none of the components has them, and of its
+// translation files the texts those files show.
+//
+// Each item is read with exactly the components it is made of: a template whose components belong to its core keeps
+// them all in every project it makes, and their blocks still tell them apart here.
 
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { declaredCrates, parseDependency } from './cargo.js';
-import { componentFlag, keptComponents, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
+import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
 import { hasComponentMarkers, isText, templateFiles } from './generate.js';
@@ -158,10 +162,12 @@ class NativeRegistryBuilder {
     return (this.manifest.components?.messages ?? []).some((g) => matches(g, file));
   }
 
-  /** What the markers test for a project with these modules and these components kept one by one. */
+  /**
+   * What the markers test for a project with these modules and these components, those they need included, and no
+   * other: not the components the modules bring, which would be all of them where they belong to the core.
+   */
   private selection(modules: string[], components: string[]): Set<string> {
-    const kept = keptComponents(this.manifest, this.catalog, this.baseModules, components);
-    return new Set([...modules, ...kept.map(componentFlag)]);
+    return new Set([...modules, ...this.catalog.closure(components).components.map(componentFlag)]);
   }
 
   /** The template's Cargo.toml asks for the toolkit the registry names. */
@@ -178,15 +184,29 @@ class NativeRegistryBuilder {
     const base = this.def.base;
     const selected = this.selection(this.baseModules, []);
     const files: NativeFile[] = [];
-    const messages: NativeMessages[] = [];
+    const translations: { path: string; content: string }[] = [];
     for (const path of base.files) {
       if (!this.files.includes(path) || !isText(join(this.templateDir, path))) this.fail(`base: "${path}" is not a text file of the template`);
       const content = applyMarkers(this.read(path), selected, path) ?? this.read(path);
       // A translation file is merged into the project's, not copied over it.
-      if (this.isMessages(path) && path.endsWith('.toml')) {
-        messages.push({ language: posix.basename(path).replace(/\.[^.]+$/, ''), target: path, texts: Object.fromEntries(tomlTexts(content)) });
-      } else files.push({ path, content, target: path });
+      if (this.isMessages(path) && path.endsWith('.toml')) translations.push({ path, content });
+      else files.push({ path, content, target: path });
     }
+    // Of a translation file, the texts the base's files show: the rest belong to the template's pages. The entry stays
+    // when none is left, so that the installer makes the file the base's code reads. A text quoted in a comment is not
+    // shown.
+    const code = files.map((f) =>
+      f.content
+        .split('\n')
+        .filter((l) => !/^\s*(\/\/|\/\*|\*|#(?!\[))/.test(l))
+        .join('\n'),
+    );
+    const shown = (en: string) => code.some((c) => c.includes(`"${escapeToml(en)}"`));
+    const messages: NativeMessages[] = translations.map(({ path, content }) => ({
+      language: posix.basename(path).replace(/\.[^.]+$/, ''),
+      target: path,
+      texts: Object.fromEntries([...tomlTexts(content)].filter(([en]) => shown(en))),
+    }));
     return {
       $schema: NATIVE_ITEM_SCHEMA,
       name: BASE_ITEM,

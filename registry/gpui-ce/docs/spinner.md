@@ -1,0 +1,33 @@
+# Spinner
+
+Something is going on: named for assistive technology, it turns, or only breathes where the system asks for less motion (`spinner`).
+
+## Installing
+
+```bash
+npx create-bodyshell add spinner                 # in a project made by create-bodyshell (gpui-ce)
+npx create-bodyshell add https://raw.githubusercontent.com/devohmycode/bodyshell/main/registry/gpui-ce/spinner.json   # in any gpui_ce_kit 0.3.0 project
+```
+
+In a project not made by create-bodyshell, the [base item](base.md) comes first.
+
+## What it brings
+
+- `src/controls/spinner.rs`
+- `mod spinner;` in `src/controls.rs`
+- `pub use spinner::spinner;` in `src/controls.rs`
+
+## Example
+
+From `src/pages/components.rs`, line 245:
+
+```rust
+let spinner = controls::panel(p).child(
+    h_flex()
+        .gap_3()
+        .items_center()
+        .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
+        .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
+        .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
+);
+```

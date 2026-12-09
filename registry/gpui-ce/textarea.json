@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "text-field"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use text_field::{Note, field, text_field, text_input};",
+      "line": "mod textarea;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod textarea;",
+      "line": "pub use textarea::textarea;"
+    }
+  ],
+  "docs": "Text area is in src/controls/textarea.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/textarea.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "text-field"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/textarea.rs",
+      "content": "//! The text area: several lines of text, GPUI Kit's `Textarea` on the field's own look. It grows with its text from the\n//! rows the caller's state asks for up to its limit, then scrolls:\n//! `cx.new(|cx| TextareaState::new(window, cx).auto_grow(2, 6))`. Put it in [`super::field`] for its label, hint and\n//! error.\n\nuse gpui_kit::component::input::{Textarea, TextareaState};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse crate::theme::{self, Palette};\n\n/// The text area around `state` (kept by the caller, so the text survives a redraw). `name` is what assistive\n/// technology reads; `invalid` draws its edge in the danger colour; `disabled` greys it and refuses the focus.\npub fn textarea(p: &Palette, state: &Entity<TextareaState>, name: impl Into<SharedString>, invalid: bool, disabled: bool) -> AnyElement {\n    div()\n        .w_full()\n        .px_1()\n        .py_1()\n        .rounded(theme::radius_sm())\n        .rounded_smoothing(theme::smoothing())\n        .bg(p.field_bg)\n        .border_1()\n        .border_color(if invalid { p.danger } else { p.field_edge })\n        .when(disabled, |d| d.opacity(0.5))\n        .text_sm()\n        .child(Textarea::new(state).appearance(false).disabled(disabled).aria_label(name).context_menu(crate::field_menu!(state)))\n        .into_any_element()\n}\n",
+      "target": "src/controls/textarea.rs"
+    }
+  ]
+}

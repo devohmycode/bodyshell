@@ -9,6 +9,10 @@
 //! glass (`theme::glass`): they blur what is under them. Each control has a role and a name for assistive technology
 //! (gpui-ce's AccessKit tree), and the keys the base asks.
 //!
+//! Each component's two lines below (its `mod` and its `pub use`) sit in a block of its own, so that the component
+//! can be installed alone (`create-bodyshell add`); `popup.rs` and `context_menu.rs` come with the components that use
+//! them. `common.rs`, `keys.rs`, `tone.rs`, `heading.rs` and `island.rs` belong to the base, with this file's state.
+//!
 //! The functions themselves, the expander and the slider's handling come from rustyfiles
 //! (`rf-app/src/settings_view.rs`, MIT).
 // @bodyshell:if !gallery
@@ -22,67 +26,118 @@ use std::time::Instant;
 
 use gpui_kit::*;
 
+// @bodyshell:if component:alert
 mod alert;
-mod badge;
-mod button;
-mod card;
-mod checkbox;
-mod collapsible;
-mod common;
-mod confirm_dialog;
-mod context_menu;
-mod dialog;
-mod dropdown_menu;
-mod empty_state;
-mod heading;
-mod island;
-mod keys;
-mod list;
-mod popup;
-mod progress_bar;
-mod radio_group;
-mod select;
-mod separator;
-mod slider;
-mod spinner;
-mod switch;
-mod table;
-mod tabs;
-mod text_field;
-mod textarea;
-mod toast;
-mod tone;
-mod tooltip;
-
 pub use alert::{alert, banner, info_bar};
+// @bodyshell:end
+// @bodyshell:if component:badge
+mod badge;
 pub use badge::{badge, badge_of, chip};
+// @bodyshell:end
+// @bodyshell:if component:button
+mod button;
 pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button};
+// @bodyshell:end
+// @bodyshell:if component:card
+mod card;
 pub use card::{card, card_body, card_with, panel, shell};
+// @bodyshell:end
+// @bodyshell:if component:checkbox
+mod checkbox;
 pub use checkbox::{Check, checkbox, checkbox_of};
+// @bodyshell:end
+// @bodyshell:if component:collapsible
+mod collapsible;
 pub use collapsible::{expander, sub};
+// @bodyshell:end
+mod common;
 pub use common::{MenuRun, focus_ring};
+// @bodyshell:if component:confirm-dialog
+mod confirm_dialog;
 pub use confirm_dialog::confirm_dialog;
+// @bodyshell:end
+// @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+mod context_menu;
 pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};
+// @bodyshell:end
+// @bodyshell:if component:dialog
+mod dialog;
 pub use dialog::{dialog, dialog_button, dialog_with};
+// @bodyshell:end
+// @bodyshell:if component:dropdown-menu
+mod dropdown_menu;
 pub use dropdown_menu::{Choice, dropdown_menu, menu_button};
+// @bodyshell:end
+// @bodyshell:if component:empty-state
+mod empty_state;
 pub use empty_state::empty_state;
+// @bodyshell:end
+mod heading;
 pub use heading::{page_header, section};
+mod island;
 pub use island::island;
+mod keys;
+// @bodyshell:if component:list
+mod list;
 pub use list::{ListRow, Selection, list};
+// @bodyshell:end
+// @bodyshell:if component:dropdown-menu || component:select
+mod popup;
+// @bodyshell:end
+// @bodyshell:if component:progress-bar
+mod progress_bar;
 pub use progress_bar::progress_bar;
+// @bodyshell:end
+// @bodyshell:if component:radio-group
+mod radio_group;
 pub use radio_group::radio_group;
+// @bodyshell:end
+// @bodyshell:if component:select
+mod select;
 pub use select::dropdown;
+// @bodyshell:end
+// @bodyshell:if component:separator
+mod separator;
 pub use separator::{separator, separator_vertical};
+// @bodyshell:end
+// @bodyshell:if component:slider
+mod slider;
 pub use slider::slider;
+// @bodyshell:end
+// @bodyshell:if component:spinner
+mod spinner;
 pub use spinner::spinner;
+// @bodyshell:end
+// @bodyshell:if component:switch
+mod switch;
 pub use switch::{switch, switch_labeled};
+// @bodyshell:end
+// @bodyshell:if component:table
+mod table;
 pub use table::{Column, Sort, table};
+// @bodyshell:end
+// @bodyshell:if component:tabs
+mod tabs;
 pub use tabs::{tabs, tabs_icons};
+// @bodyshell:end
+// @bodyshell:if component:text-field
+mod text_field;
 pub use text_field::{Note, field, text_field, text_input};
+// @bodyshell:end
+// @bodyshell:if component:textarea
+mod textarea;
 pub use textarea::textarea;
+// @bodyshell:end
+// @bodyshell:if component:toast
+mod toast;
 pub use toast::{toast, toast_layer};
+// @bodyshell:end
+mod tone;
 pub use tone::Tone;
+// @bodyshell:if component:tooltip
+mod tooltip;
 pub use tooltip::tooltip_button;
+// @bodyshell:end
 
 // ---------------------------------------------------------------- interface state
 

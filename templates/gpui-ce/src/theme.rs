@@ -9,7 +9,7 @@
 //!
 //! The look reads the appearance chosen (light or dark, material, glass, tint) through [`set_source`], which the
 //! app's settings call at start-up; without it, it takes [`Appearance::default`]. So this file, with `accent.rs`,
-//! `fonts.rs`, `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
+//! `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
 
 use std::sync::RwLock;
 
@@ -208,11 +208,25 @@ pub struct Style {
     pub page_padding: f32,
 }
 
+/// The family the interface is set in when neither the user nor a theme folder chooses one. It and [`MONO`] are built
+/// into the app (`fonts.rs`); where they are not, the system puts its own in their place.
+pub const SANS: &str = "Instrument Sans";
+/// The family code, paths and figures are set in, unless a theme folder chooses another.
+pub const MONO: &str = "JetBrains Mono";
+/// The monospace face every system has, which a theme or the user asks for as `system`.
+pub const SYSTEM_MONO: &str = if cfg!(windows) {
+    "Consolas"
+} else if cfg!(target_os = "macos") {
+    "Menlo"
+} else {
+    "DejaVu Sans Mono"
+};
+
 impl Default for Style {
     fn default() -> Self {
         Self {
-            font: crate::fonts::SANS.into(),
-            mono: crate::fonts::MONO.into(),
+            font: SANS.into(),
+            mono: MONO.into(),
             radius: 16.,
             radius_small: 10.,
             radius_dialog: 22.,
@@ -449,7 +463,7 @@ pub fn page_padding() -> f32 {
 /// The family code, paths and figures are set in: the style's, or the system's own for `system`.
 pub fn mono_family() -> String {
     let mono = read_style(|s| s.mono.clone());
-    if mono.eq_ignore_ascii_case("system") { crate::fonts::SYSTEM_MONO.to_string() } else { mono }
+    if mono.eq_ignore_ascii_case("system") { SYSTEM_MONO.to_string() } else { mono }
 }
 
 /// The thin line of light along the top edge of a glass panel or a card: brightest in its middle, fading to nothing
