@@ -1,0 +1,123 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// One choice among a few, one under the other. Tab reaches the group once; the arrow keys, Home and End move the
+// choice, as in Windows.
+export component RadioGroup {
+    in property <[string]> options;
+    in-out property <int> current-index;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback selected(int);
+
+    property <bool> keyboard-focus;
+    function choose(index: int) {
+        if (!root.enabled || index < 0 || index >= root.options.length) {
+            return;
+        }
+        if (index != root.current-index) {
+            root.current-index = index;
+            root.selected(index);
+        }
+    }
+
+    min-height: layout.min-height;
+    min-width: layout.min-width;
+    preferred-width: layout.preferred-width;
+    preferred-height: layout.preferred-height;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: groupbox;
+    accessible-label: root.label;
+    forward-focus: fs;
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+                root.keyboard-focus = true;
+                root.choose(Math.mod(root.current-index + 1, root.options.length));
+                return accept;
+            }
+            if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+                root.keyboard-focus = true;
+                root.choose(Math.mod(root.current-index - 1 + root.options.length, root.options.length));
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                root.choose(0);
+                return accept;
+            }
+            if (event.text == Key.End) {
+                root.choose(root.options.length - 1);
+                return accept;
+            }
+            return reject;
+        }
+        layout := VerticalLayout {
+            for option[index] in root.options: Rectangle {
+                height: Theme.control-height;
+                min-width: option-row.min-width;
+                preferred-width: option-row.preferred-width;
+                accessible-role: radio-button;
+                accessible-label: option;
+                accessible-checkable: true;
+                accessible-checked: index == root.current-index;
+                accessible-enabled: root.enabled;
+                accessible-action-default => {
+                    root.choose(index);
+                }
+                property <bool> on: index == root.current-index;
+                option-row := HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        circle := Rectangle {
+                            width: 20px;
+                            height: 20px;
+                            border-radius: 10px;
+                            border-width: on && root.enabled ? 0px : 1px;
+                            border-color: root.enabled ? Theme.c.control-strong : Theme.c.text-tertiary;
+                            background: !root.enabled ? transparent : on ? Theme.accent : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg;
+                            Rectangle {
+                                width: !on ? (ta.pressed ? 10px : 0px) : ta.pressed ? 8px : ta.has-hover ? 12px : 10px;
+                                height: self.width;
+                                border-radius: self.width / 2;
+                                background: !root.enabled ? Theme.c.text-tertiary : on ? Theme.c.accent-text : Theme.c.control-strong;
+                                animate width { duration: Theme.fast; }
+                            }
+                            FocusRing {
+                                x: -3px;
+                                y: -3px;
+                                width: parent.width + 6px;
+                                height: parent.height + 6px;
+                                radius: 10px;
+                                shown: on && fs.has-focus && root.keyboard-focus;
+                            }
+                        }
+                    }
+                    Text {
+                        text: option;
+                        color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+                        vertical-alignment: center;
+                    }
+                }
+                ta := TouchArea {
+                    enabled: root.enabled;
+                    pointer-event(event) => {
+                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                            fs.focus();
+                            root.keyboard-focus = false;
+                        }
+                    }
+                    clicked => {
+                        root.choose(index);
+                    }
+                }
+            }
+        }
+    }
+}

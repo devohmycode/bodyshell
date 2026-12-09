@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "TextArea: several lines of text with its label above (a click on it focuses the area), a placeholder, and a hint or an error under it; it grows with its text from `min-lines` to `max-lines`, then scrolls and keeps the caret in view.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { TextArea } from \"components/text-area.slint\";"
+    }
+  ],
+  "docs": "Text area is in ui/components/text-area.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/textarea.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/text-area.slint",
+      "content": "import { ScrollView } from \"std-widgets.slint\";\nimport { Theme } from \"../theme.slint\";\n\n// Several lines of text, with its label above, and a hint or an error message under it. It grows with its text from\n// `min-lines` to `max-lines`, then scrolls and keeps the caret in view. A click on the label puts the focus in it.\nexport component TextArea {\n    in property <string> label;\n    in property <string> placeholder;\n    in property <string> hint;\n    in property <string> error;\n    in-out property <string> text;\n    in property <bool> enabled: true;\n    in property <int> min-lines: 3;\n    in property <int> max-lines: 8;\n    out property <bool> has-focus: input.has-focus;\n    callback edited(string);\n\n    // the height of a line, measured on the body text\n    property <length> line: probe.preferred-height;\n    property <length> padding-v: 6px;\n    property <bool> has-error: root.error != \"\";\n\n    horizontal-stretch: 1;\n    vertical-stretch: 0;\n    min-width: 160px;\n    accessible-role: text-input;\n    accessible-label: root.label;\n    accessible-value: root.text;\n    accessible-placeholder-text: root.placeholder;\n    accessible-description: root.has-error ? root.error : root.hint;\n    accessible-enabled: root.enabled;\n    accessible-action-set-value(value) => {\n        root.text = value;\n        root.edited(value);\n    }\n    forward-focus: input;\n\n    probe := Text {\n        visible: false;\n        text: \" \";\n        font-size: Theme.body;\n        accessible-role: none;\n    }\n\n    VerticalLayout {\n        spacing: 4px;\n        if root.label != \"\": Rectangle {\n            height: caption.preferred-height;\n            caption := Text {\n                x: 0;\n                width: parent.width;\n                text: root.label;\n                color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n                wrap: word-wrap;\n                accessible-role: none;\n            }\n            TouchArea {\n                enabled: root.enabled;\n                clicked => {\n                    input.focus();\n                }\n            }\n        }\n        box := Rectangle {\n            height: Math.clamp(input.preferred-height, root.min-lines * root.line, root.max-lines * root.line) + 2 * root.padding-v;\n            border-radius: Theme.radius-sm;\n            border-width: 1px;\n            border-color: root.has-error ? Theme.c.danger : Theme.c.border;\n            background: !root.enabled ? transparent : input.has-focus ? Theme.c.card-bg : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg;\n            clip: true;\n            ta := TouchArea {\n                enabled: root.enabled;\n                mouse-cursor: MouseCursor.text;\n                clicked => {\n                    input.focus();\n                }\n            }\n            Text {\n                x: 11px;\n                y: root.padding-v;\n                width: parent.width - 22px;\n                text: root.placeholder;\n                visible: root.text == \"\";\n                color: Theme.c.text-tertiary;\n                wrap: word-wrap;\n                accessible-role: none;\n            }\n            scroll := ScrollView {\n                x: 1px;\n                y: 1px;\n                width: parent.width - 2px;\n                height: parent.height - 3px;\n                content-width: self.visible-width;\n                content-height: Math.max(self.visible-height, input.preferred-height + 2 * root.padding-v - 2px);\n                input := TextInput {\n                    x: 10px;\n                    y: root.padding-v - 1px;\n                    width: parent.width - 20px;\n                    height: self.preferred-height;\n                    text <=> root.text;\n                    enabled: root.enabled;\n                    single-line: false;\n                    wrap: word-wrap;\n                    color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n                    font-size: Theme.body;\n                    selection-background-color: Theme.accent;\n                    selection-foreground-color: Theme.c.accent-text;\n                    // the text area speaks for it\n                    accessible-role: none;\n                    edited => {\n                        root.edited(self.text);\n                    }\n                    // keep the caret in view: scroll as little as it takes\n                    cursor-position-changed(caret) => {\n                        let top = caret.y + self.y;\n                        let bottom = top + root.line;\n                        if (top + scroll.content-y < 0px) {\n                            scroll.content-y = -top;\n                        } else if (bottom + scroll.content-y > scroll.visible-height) {\n                            scroll.content-y = Math.min(0px, scroll.visible-height - bottom - root.padding-v);\n                        }\n                    }\n                }\n            }\n            // the line under the text: thicker and in the accent while the area has the focus, red on an error\n            Rectangle {\n                y: parent.height - self.height;\n                height: input.has-focus ? 2px : 1px;\n                background: root.has-error ? Theme.c.danger : input.has-focus ? Theme.accent : Theme.c.control-strong;\n            }\n        }\n        if root.has-error: Text {\n            text: root.error;\n            color: Theme.c.danger;\n            font-size: Theme.caption;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n        if !root.has-error && root.hint != \"\": Text {\n            text: root.hint;\n            color: Theme.c.text-secondary;\n            font-size: Theme.caption;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n    }\n}\n",
+      "target": "ui/components/text-area.slint"
+    }
+  ]
+}

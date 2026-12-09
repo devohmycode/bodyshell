@@ -33,7 +33,7 @@
     },
     "packages": { "$ref": "bodyshell.template.schema.json#/$defs/componentPackages" },
     "messages": {
-      "description": "Its interface texts in other languages, keyed by their English text, merged into the project's translation files without duplicates.",
+      "description": "Its interface texts in other languages, keyed by their English text, merged into the project's translation files without duplicates: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), in the file's own format.",
       "type": "array",
       "items": {
         "type": "object",
@@ -41,7 +41,7 @@
         "additionalProperties": false,
         "properties": {
           "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
-          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\".", "type": "string", "minLength": 1 },
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 },
           "texts": { "description": "English text to translated text.", "type": "object", "additionalProperties": { "type": "string" } }
         }
       }
@@ -84,7 +84,7 @@
         "properties": {
           "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
           "content": { "type": "string" },
-          "target": { "description": "Where it lands, relative to the project.", "type": "string", "minLength": 1 }
+          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 }
         }
       }
     }

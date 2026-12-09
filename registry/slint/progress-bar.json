@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "ProgressBar: how far a task has gone, from 0 to 1, with its value for screen readers, or a bar that runs across it while the total is unknown (`indeterminate`), still where the system asks for less motion.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { ProgressBar } from \"components/progress-bar.slint\";"
+    }
+  ],
+  "docs": "Progress bar is in ui/components/progress-bar.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/progress-bar.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/progress-bar.slint",
+      "content": "import { Theme } from \"../theme.slint\";\n\n// How far a task has gone, from 0 to 1. While the total is unknown, `indeterminate` runs a short bar across the track,\n// again and again; where the system asks for less motion, that bar stands still in the middle.\nexport component ProgressBar {\n    in property <float> progress;\n    in property <bool> indeterminate;\n    in property <string> label;\n\n    // how far the running bar has gone across the track, from 0 to 1 (its left edge from -30% to 100% of the width)\n    property <float> phase: root.indeterminate && !Theme.reduced-motion ? Math.mod(animation-tick() / 1600ms, 1) : 0.5;\n\n    min-height: 8px;\n    min-width: 120px;\n    horizontal-stretch: 1;\n    vertical-stretch: 0;\n    accessible-role: progress-indicator;\n    accessible-label: root.label;\n    // an unknown total has no value to tell\n    accessible-value: root.indeterminate ? \"\" : Math.round(Math.clamp(root.progress, 0, 1) * 100) + \"%\";\n    Rectangle {\n        height: 1px;\n        y: (root.height - self.height) / 2;\n        background: Theme.c.control-strong;\n    }\n    Rectangle {\n        x: 0;\n        width: root.width * Math.clamp(root.progress, 0, 1);\n        height: 3px;\n        y: (root.height - self.height) / 2;\n        border-radius: 1.5px;\n        background: Theme.accent;\n        visible: !root.indeterminate;\n        animate width { duration: Theme.fast; }\n    }\n    Rectangle {\n        height: 3px;\n        y: (root.height - self.height) / 2;\n        clip: true;\n        visible: root.indeterminate;\n        segment := Rectangle {\n            x: parent.width * (1.3 * root.phase - 0.3);\n            width: parent.width * 0.3;\n            border-radius: 1.5px;\n            background: Theme.accent;\n        }\n    }\n}\n",
+      "target": "ui/components/progress-bar.slint"
+    }
+  ]
+}

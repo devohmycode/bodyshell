@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "Alert: a message inside the page, as Windows' info bar, with info, success, warning and error looks and their icons, a title, a text and an optional action.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr/LC_MESSAGES/{slug}.po",
+      "texts": {
+        "Error": "Erreur",
+        "Information": "Information",
+        "Success": "Réussite",
+        "Warning": "Avertissement",
+        "{0}: {1}": "{0} : {1}"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "export { TooltipState, TooltipTrigger, TooltipLayer } from \"components/tooltip.slint\";",
+      "line": "export { Severity, SeverityStyle, Alert } from \"components/alert.slint\";"
+    }
+  ],
+  "docs": "Alert is in ui/components/alert.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/alert.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/components/alert.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { Button } from \"button.slint\";\n\n// How serious a message is: its colour, its icon and the word screen readers hear with it. The alert and the\n// toast share it.\nexport enum Severity {\n    info,\n    success,\n    warning,\n    error,\n}\n\n// The colour and the icon of each severity.\nexport global SeverityStyle {\n    public pure function tint(severity: Severity) -> color {\n        return severity == Severity.success ? Theme.c.success-bg\n            : severity == Severity.warning ? Theme.c.warning-bg\n            : severity == Severity.error ? Theme.c.danger-bg\n            : Theme.c.info-bg;\n    }\n    public pure function ink(severity: Severity) -> color {\n        return severity == Severity.success ? Theme.c.success\n            : severity == Severity.warning ? Theme.c.warning\n            : severity == Severity.error ? Theme.c.danger\n            : Theme.accent;\n    }\n    public pure function icon(severity: Severity) -> image {\n        return severity == Severity.success ? @image-url(\"../icons/success.svg\")\n            : severity == Severity.warning ? @image-url(\"../icons/warning.svg\")\n            : severity == Severity.error ? @image-url(\"../icons/error.svg\")\n            : @image-url(\"../icons/info.svg\");\n    }\n    public pure function word(severity: Severity) -> string {\n        return severity == Severity.success ? @tr(\"Success\")\n            : severity == Severity.warning ? @tr(\"Warning\")\n            : severity == Severity.error ? @tr(\"Error\")\n            : @tr(\"Information\");\n    }\n}\n\n// A message inside the page, as Windows' info bar: the icon of its severity, a title, a text and an optional\n// action on the right.\nexport component Alert inherits Rectangle {\n    in property <Severity> severity: Severity.info;\n    in property <string> title;\n    in property <string> text;\n    in property <string> action-text;\n    callback action();\n\n    background: SeverityStyle.tint(root.severity);\n    border-radius: Theme.radius;\n    border-width: 1px;\n    border-color: Theme.c.border;\n    min-height: layout.min-height;\n    accessible-role: groupbox;\n    accessible-label: @tr(\"{0}: {1}\", SeverityStyle.word(root.severity), root.title);\n    accessible-description: root.text;\n\n    layout := HorizontalLayout {\n        padding-left: 16px;\n        padding-right: 12px;\n        padding-top: 12px;\n        padding-bottom: 12px;\n        spacing: 12px;\n        VerticalLayout {\n            alignment: start;\n            padding-top: 2px;\n            Image {\n                source: SeverityStyle.icon(root.severity);\n                colorize: SeverityStyle.ink(root.severity);\n                width: 16px;\n                height: 16px;\n                accessible-role: none;\n            }\n        }\n        VerticalLayout {\n            alignment: center;\n            spacing: 2px;\n            horizontal-stretch: 1;\n            if root.title != \"\": Text {\n                text: root.title;\n                color: Theme.c.text;\n                font-weight: 600;\n                wrap: word-wrap;\n                accessible-role: none;\n            }\n            if root.text != \"\": Text {\n                text: root.text;\n                color: Theme.c.text;\n                wrap: word-wrap;\n                accessible-role: none;\n            }\n        }\n        if root.action-text != \"\": VerticalLayout {\n            alignment: center;\n            Button {\n                text: root.action-text;\n                clicked => {\n                    root.action();\n                }\n            }\n        }\n    }\n}\n",
+      "target": "ui/components/alert.slint"
+    },
+    {
+      "path": "ui/icons/error.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.4\"/><path d=\"M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4\"/></svg>\n",
+      "target": "ui/icons/error.svg"
+    },
+    {
+      "path": "ui/icons/info.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.4\"/><path d=\"M8 7.2v4\"/><circle cx=\"8\" cy=\"4.9\" r=\".4\" fill=\"#000\"/></svg>\n",
+      "target": "ui/icons/info.svg"
+    },
+    {
+      "path": "ui/icons/success.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6.4\"/><path d=\"M5.3 8.2l1.9 1.9 3.6-4\"/></svg>\n",
+      "target": "ui/icons/success.svg"
+    },
+    {
+      "path": "ui/icons/warning.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2.2 14.3 13.3H1.7z\"/><path d=\"M8 6.4v3.4\"/><circle cx=\"8\" cy=\"11.6\" r=\".4\" fill=\"#000\"/></svg>\n",
+      "target": "ui/icons/warning.svg"
+    }
+  ]
+}

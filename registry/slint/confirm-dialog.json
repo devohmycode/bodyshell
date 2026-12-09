@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "ConfirmDialog: a dialog before an action that cannot be undone, with the action in the danger colour and the focus on the safe answer; Escape answers it too.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "dialog"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "export { Dialog } from \"components/dialog.slint\";",
+      "line": "export { ConfirmDialog } from \"components/confirm-dialog.slint\";"
+    }
+  ],
+  "docs": "Confirm dialog is in ui/components/confirm-dialog.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/confirm-dialog.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/components/confirm-dialog.slint",
+      "content": "import { ButtonKind } from \"button.slint\";\nimport { Dialog } from \"dialog.slint\";\n\n// A dialog that asks before an action that cannot be undone: the action is in the danger colour, the focus starts\n// on the safe answer (the second button), and Escape answers it too.\nexport component ConfirmDialog inherits Dialog {\n    primary-kind: ButtonKind.danger;\n    focus-secondary: true;\n}\n",
+      "target": "ui/components/confirm-dialog.slint"
+    }
+  ]
+}

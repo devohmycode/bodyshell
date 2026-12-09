@@ -159,3 +159,17 @@ export function lockedVersions(lock: string, crate: string): string[] {
   }
   return out;
 }
+
+/** The name of the package a Cargo.toml declares (its `[package]` table), or null. */
+export function packageName(text: string): string | null {
+  let section = '';
+  for (const line of text.split(/\r?\n/)) {
+    const s = SECTION.exec(line);
+    if (s) section = s[1]!.trim();
+    else if (section === 'package') {
+      const m = /^\s*name\s*=\s*"([^"]+)"/.exec(line);
+      if (m) return m[1]!;
+    }
+  }
+  return null;
+}
