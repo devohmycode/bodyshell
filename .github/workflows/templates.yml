@@ -223,6 +223,10 @@ jobs:
         run: >
           node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }}
           ${{ matrix.without && format('--without {0}', matrix.without) || '' }} --source . --no-git --yes
+      # A repository of its own, as a project made without --no-git has: out/ is in this repository's .gitignore,
+      # which Oxlint would otherwise apply to every file of the project, leaving it nothing to lint.
+      - name: Repository of its own
+        run: git init -q out/app
       - name: Install
         working-directory: out/app
         run: npm install --no-audit --no-fund
