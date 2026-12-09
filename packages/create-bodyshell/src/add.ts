@@ -3,7 +3,9 @@
 // patch, with a three-way merge where the project changed the same lines.
 //
 // A component brings its files, the components and shared files it needs, its npm packages, and the
-// translation files as its module has them, so that its texts exist in every language.
+// translation files as its module has them, so that its texts exist in every language. What it brings to
+// shared files (a registration line, a crate, its texts) sits in blocks marked `component:<name>`, which
+// the second generation keeps.
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -170,12 +172,15 @@ interface StateContext {
  */
 function buildState(ctx: StateContext, dir: string, modules: string[], components: string[]): void {
   const { manifest: m, record } = ctx;
+  // Blocks marked `component:<name>` stay for the components the project keeps, whichever modules a generation has.
   const gen = (target: string, mods: string[]) =>
     generate({
       manifest: m,
       templateDir: ctx.templateDir,
       targetDir: target,
       modules: mods,
+      components,
+      componentModules: modules,
       profile: record.profile,
       names: ctx.names,
       origin: { version: record.version, ref: record.ref, commit: record.commit, repo: record.repository },

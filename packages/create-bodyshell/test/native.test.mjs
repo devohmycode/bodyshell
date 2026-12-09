@@ -1,0 +1,84 @@
+// Native components: blocks marked by component in shared files, the crates a component declares, the native
+// registry and its installer. The fixture template "kit" stands for a Rust toolkit (gpui-ce's shape).
+
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const fixture = join(here, 'fixture-native');
+const cli = join(here, '..', 'dist', 'cli.js');
+
+const run = (args, cwd) => execFileSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const tmp = () => mkdtempSync(join(tmpdir(), 'ca-native-'));
+const read = (...parts) => readFileSync(join(...parts), 'utf8');
+
+/** A copy of the fixture repository, to change without touching the original. */
+function copyFixture() {
+  const dir = tmp();
+  cpSync(fixture, dir, { recursive: true });
+  return dir;
+}
+
+test('a module keeps the blocks of all its components', () => {
+  const dir = tmp();
+  run(['full', '-s', 'kit', '-p', 'full', '--source', fixture, '--no-git', '-y'], dir);
+  const target = join(dir, 'full');
+  const mods = read(target, 'src/controls/mod.rs');
+  for (const name of ['button', 'slider', 'stepper']) assert.match(mods, new RegExp(`^pub mod ${name};$`, 'm'));
+  assert.doesNotMatch(mods, /@bodyshell/);
+  assert.match(read(target, 'Cargo.toml'), /^num-traits = /m);
+  assert.match(read(target, 'locales/fr.toml'), /"Step" = "Pas"/);
+  run(['minimal', '-s', 'kit', '-p', 'minimal', '--source', fixture, '--no-git', '-y'], dir);
+  const minimal = join(dir, 'minimal');
+  assert.doesNotMatch(read(minimal, 'src/controls/mod.rs'), /pub mod/);
+  assert.doesNotMatch(read(minimal, 'Cargo.toml'), /num-traits/);
+  assert.doesNotMatch(read(minimal, 'locales/fr.toml'), /Volume|Press|Step/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('add a native component: its file, its registration line, its crate, its French texts', () => {
+  const dir = tmp();
+  run(['app', '-s', 'kit', '-p', 'minimal', '--source', fixture, '-y'], dir);
+  const target = join(dir, 'app');
+  assert.match(run(['add', 'slider', '--source', fixture], target), /Added slider/);
+  assert.ok(existsSync(join(target, 'src/controls/slider.rs')));
+  assert.ok(!existsSync(join(target, 'src/controls/button.rs')));
+  const mods = read(target, 'src/controls/mod.rs');
+  assert.match(mods, /^pub mod slider;$/m);
+  assert.doesNotMatch(mods, /button|stepper/);
+  assert.match(read(target, 'Cargo.toml'), /^num-traits = \{ version = "0.2"/m);
+  const fr = read(target, 'locales/fr.toml');
+  assert.match(fr, /"Volume" = "Volume"/);
+  assert.match(fr, /"Settings" = "Réglages"/);
+  assert.doesNotMatch(fr, /Press|Step/);
+  assert.deepEqual(JSON.parse(read(target, 'bodyshell.json')).components, ['slider']);
+
+  // A component that needs another brings it, with the other's lines.
+  execFileSync('git', ['add', '-A'], { cwd: target });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'slider'], { cwd: target });
+  assert.match(run(['add', 'stepper', '--source', fixture], target), /Added stepper \(with button\)/);
+  const after = read(target, 'src/controls/mod.rs');
+  assert.deepEqual([...after.matchAll(/^pub mod (\w+);$/gm)].map((m) => m[1]), ['button', 'slider', 'stepper']);
+  assert.match(read(target, 'locales/fr.toml'), /"Press" = "Appuyer"[\s\S]*"Step" = "Pas"/);
+
+  // The module folds them in without repeating a line.
+  execFileSync('git', ['add', '-A'], { cwd: target });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'stepper'], { cwd: target });
+  run(['add', 'controls', '--source', fixture], target);
+  assert.equal([...read(target, 'src/controls/mod.rs').matchAll(/^pub mod /gm)].length, 3);
+  assert.equal(JSON.parse(read(target, 'bodyshell.json')).components, undefined);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('check names a component marker that names no component', () => {
+  const dir = copyFixture();
+  const mods = join(dir, 'templates/kit/src/controls/mod.rs');
+  writeFileSync(mods, read(mods).replace('component:stepper', 'component:steper'));
+  assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => /F1 .*unknown component "steper"/.test(e.stdout));
+  rmSync(dir, { recursive: true, force: true });
+});

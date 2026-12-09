@@ -139,6 +139,12 @@ translation files as its module has them, so that its texts exist in English and
 it under `components`; adding its module later folds it back into the module. A component the project already
 has (a core one, or one of a kept module) is left alone.
 
+What a native component adds to shared files sits in blocks marked by component, `@bodyshell:if component:<name>`
+… `@bodyshell:end`: its registration line (`pub mod slider;` in `mod.rs`), its crates in `Cargo.toml`, its French
+texts in `locales/fr.toml`. A block stays when the project keeps the component, through its module (a module keeps
+all its components) or one by one with `add`, which generates the template with the component kept and applies the
+difference like any other.
+
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
 confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates keep their design system in the core, so their pieces come with modules.
 

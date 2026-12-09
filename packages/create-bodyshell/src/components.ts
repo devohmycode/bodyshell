@@ -341,3 +341,20 @@ export function coveredBy(manifest: Manifest, closure: Closure, modules: readonl
     return owners.length === 0 || owners.some((o) => modules.includes(o));
   });
 }
+
+/** The condition name that holds when a project keeps a component: `component:<name>`. */
+export function componentFlag(name: string): string {
+  return `component:${name}`;
+}
+
+/**
+ * The components a project keeps: those its modules bring (a module keeps all its components, the core keeps its
+ * own), and those added one by one with the components they need. Sorted.
+ */
+export function keptComponents(manifest: Manifest, catalog: Catalog, modules: readonly string[], added: readonly string[] = []): string[] {
+  const kept = new Set(catalog.closure(added.filter((c) => catalog.components.has(c))).components);
+  for (const name of catalog.components.keys()) {
+    if (!kept.has(name) && coveredBy(manifest, catalog.closure([name]), modules)) kept.add(name);
+  }
+  return [...kept].sort();
+}

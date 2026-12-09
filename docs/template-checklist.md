@@ -94,7 +94,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 
 ### F. Markers
 
-- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, in the file's own comment syntax.
+- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, or components as `component:<name>`,
+  in the file's own comment syntax.
 - F2. **[check]** Every marker is closed (`@bodyshell:end`), and none, nor any `@bodyshell-example`, is left in a
   generated project.
 - F3. The README's optional parts (profile table, module sections) are behind markers too.

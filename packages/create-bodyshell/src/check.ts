@@ -131,12 +131,28 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
     if (!m.modules['gallery']) error('B4', 'no "gallery" module that shows the controls');
     else if (m.modules['gallery'].required) error('B4', 'the "gallery" module is required: --without gallery must leave it out');
 
-    // F1. Markers name modules of the manifest.
+    // F1. Markers name modules of the manifest, or its components (`component:<name>`).
+    // Read once, at the first marker that names a component; null when the components cannot be read (E6 says why).
+    let componentNames: Set<string> | null | undefined;
     for (const f of files) {
       const full = join(staging, f);
       if (!isText(full)) continue;
       for (const cond of markerConditions(readFileSync(full, 'utf8'))) {
-        for (const n of namesIn(cond)) if (!moduleNames.has(n)) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
+        for (const n of namesIn(cond)) {
+          if (!n.startsWith('component:')) {
+            if (!moduleNames.has(n)) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
+            continue;
+          }
+          if (componentNames === undefined) {
+            try {
+              componentNames = new Set(m.components ? loadCatalog(m, templateDir).components.keys() : []);
+            } catch {
+              componentNames = null;
+            }
+          }
+          const name = n.slice('component:'.length);
+          if (componentNames && !componentNames.has(name)) error('F1', `${f}: unknown component "${name}" in marker "${cond}"`);
+        }
       }
     }
 

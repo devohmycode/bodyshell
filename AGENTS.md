@@ -59,6 +59,9 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   format is `packages/create-bodyshell/schema/bodyshell.template.schema.json`.
 - **Module markers.** Code that belongs to a module sits between `@bodyshell:if <module>` and `@bodyshell:end`, in
   the file's comment syntax, each alone on its line.
+- **Component markers.** What a component adds to a shared file (`mod.rs`, `Cargo.toml`, `locales/fr.toml`…) sits
+  between `@bodyshell:if component:<name>` and `@bodyshell:end`. The block stays when the project keeps the
+  component: through its module, or one by one with `add`.
 - **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
   written by hand. `bodyshell` must not leak into a generated project.
 - **Folders never copied.** The tool never copies folders named `node_modules`, `target`, `bin`, `obj`, `dist`,

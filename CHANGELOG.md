@@ -29,6 +29,9 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - `tokens`, `registry` and `docs` write the colour contracts, the component registries and the generated tables,
     and `--check` verifies them.
 - **For agents.** Every command answers in JSON with `--json`, with stable error codes.
+- **Native components:**
+  - component markers, `@bodyshell:if component:<name>`, mark what a component adds to shared files (a `pub mod`
+    line, a crate, its French texts); `add <component>` brings those blocks with the component.
 
 #### Templates
 
