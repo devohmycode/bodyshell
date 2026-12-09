@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label or count: neutral, accent, success, warning or danger, each keeping a contrast of 4.5:1.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Badge is in src/{snake}/qml/components/Badge.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/badge.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Badge.qml",
+      "content": "// A small label or a count (badge): neutral, accent, success, warning or danger. The accent one is filled; the others\n// write their colour on a tint of it, and keep a contrast of 4.5:1.\n\nimport QtQuick\nimport QtQuick.Controls\n\nLabel {\n    id: badge\n\n    // \"neutral\", \"accent\", \"success\", \"warning\" or \"danger\".\n    property string kind: \"neutral\"\n    readonly property color tone: kind === \"accent\" ? theme.accent : kind === \"success\" ? theme.success : kind === \"warning\" ? theme.warning : kind === \"danger\" ? theme.danger : theme.textMuted\n    readonly property color ground: kind === \"accent\" ? theme.accent : Qt.tint(theme.surface, Qt.alpha(tone, 0.12))\n\n    leftPadding: 8\n    rightPadding: 8\n    topPadding: 2\n    bottomPadding: 2\n    font.pixelSize: 12\n    font.weight: Font.DemiBold\n    color: kind === \"accent\" ? theme.accentText : tone\n\n    background: Rectangle {\n        radius: height / 2\n        color: badge.ground\n        border.color: badge.kind === \"accent\" ? badge.ground : Qt.alpha(badge.tone, 0.45)\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Badge.qml"
+    }
+  ]
+}

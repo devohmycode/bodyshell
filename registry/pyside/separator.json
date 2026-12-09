@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "Qt Quick's ToolSeparator in the theme's border colour, horizontal or vertical.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Separator is in src/{snake}/qml/components/Separator.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/separator.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Separator.qml",
+      "content": "// A line between groups (separator), horizontal or vertical (`orientation: Qt.Vertical`): Qt Quick's ToolSeparator\n// drawn in the theme's border colour. In a layout, a horizontal one takes the whole width, a vertical one the whole\n// height.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nToolSeparator {\n    id: separator\n\n    orientation: Qt.Horizontal\n    padding: 0\n    topPadding: vertical ? 0 : 4\n    bottomPadding: vertical ? 0 : 4\n    leftPadding: vertical ? 4 : 0\n    rightPadding: vertical ? 4 : 0\n    Layout.fillWidth: !vertical\n    Layout.fillHeight: vertical\n\n    contentItem: Rectangle {\n        implicitWidth: separator.vertical ? 1 : 24\n        implicitHeight: separator.vertical ? 24 : 1\n        color: theme.border\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Separator.qml"
+    }
+  ]
+}

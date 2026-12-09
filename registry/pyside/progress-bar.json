@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "Qt Quick's ProgressBar, dressed by the window's palette: a value, or indeterminate when the total is unknown.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "ProgressBar 1.0 ProgressBar.qml"
+    }
+  ],
+  "docs": "Progress bar is in src/{snake}/qml/AppStyle/ProgressBar.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/progress-bar.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/ProgressBar.qml",
+      "content": "// The app's progress bar: Fusion's own, dressed by the window's palette (ThemedWindow): a value, or indeterminate\n// when the total is unknown.\n\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.ProgressBar {}\n",
+      "target": "src/{snake}/qml/AppStyle/ProgressBar.qml"
+    }
+  ]
+}

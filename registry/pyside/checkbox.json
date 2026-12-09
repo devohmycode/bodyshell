@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Qt Quick's CheckBox, dressed by the window's palette: on, off and mixed (tristate), its label toggling it too, Space.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "CheckBox 1.0 CheckBox.qml"
+    }
+  ],
+  "docs": "Checkbox is in src/{snake}/qml/AppStyle/CheckBox.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/checkbox.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/CheckBox.qml",
+      "content": "// The app's check box: Fusion's own, dressed by the window's palette (ThemedWindow): on, off and mixed\n// (tristate), its label toggling it too, Space.\n\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.CheckBox {}\n",
+      "target": "src/{snake}/qml/AppStyle/CheckBox.qml"
+    }
+  ]
+}

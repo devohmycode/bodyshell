@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A message inside the page: info, success, warning or error with its colour and icon, a title, a text and an optional action.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Alert is in src/{snake}/qml/components/Alert.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/alert.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Alert.qml",
+      "content": "// A message inside the page (alert): info, success, warning or error, each with its colour and its icon, a title, a\n// text and an optional action (`actionText`, then `action`).\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Controls.impl\nimport QtQuick.Layouts\n\nRectangle {\n    id: alert\n\n    // \"info\", \"success\", \"warning\" or \"error\".\n    property string kind: \"info\"\n    property string title\n    property string text\n    property string actionText\n    readonly property color tone: kind === \"success\" ? theme.success : kind === \"warning\" ? theme.warning : kind === \"error\" ? theme.danger : theme.accent\n\n    signal action\n\n    Layout.fillWidth: true\n    implicitWidth: row.implicitWidth + 32\n    implicitHeight: row.implicitHeight + 24\n    radius: 6\n    color: Qt.tint(theme.surface, Qt.alpha(tone, 0.08))\n    border.color: Qt.alpha(tone, 0.6)\n\n    Accessible.role: Accessible.AlertMessage\n    Accessible.name: title\n    Accessible.description: text\n\n    Rectangle {\n        width: 4\n        height: parent.height\n        radius: 2\n        color: alert.tone\n    }\n\n    RowLayout {\n        id: row\n\n        anchors.fill: parent\n        anchors.leftMargin: 18\n        anchors.rightMargin: 12\n        anchors.topMargin: 12\n        anchors.bottomMargin: 12\n        spacing: 12\n\n        IconImage {\n            Layout.alignment: Qt.AlignTop\n            source: \"../icons/\" + alert.kind + \".svg\"\n            sourceSize: Qt.size(20, 20)\n            color: alert.tone\n        }\n\n        ColumnLayout {\n            Layout.fillWidth: true\n            spacing: 2\n\n            Label {\n                Layout.fillWidth: true\n                visible: text !== \"\"\n                text: alert.title\n                font.weight: Font.DemiBold\n                wrapMode: Text.WordWrap\n            }\n\n            Label {\n                Layout.fillWidth: true\n                visible: text !== \"\"\n                text: alert.text\n                wrapMode: Text.WordWrap\n            }\n        }\n\n        Button {\n            objectName: alert.objectName + \"-action\"\n            Layout.alignment: Qt.AlignVCenter\n            visible: alert.actionText !== \"\"\n            text: alert.actionText\n            onClicked: alert.action()\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Alert.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/error.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"m9 9 6 6\"/>\n  <path d=\"m15 9-6 6\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/error.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/info.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"M12 11v5.5\"/>\n  <path d=\"M12 7.5v.01\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/info.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/success.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"m8 12.5 2.8 2.8L16.5 9.5\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/success.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/warning.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 3.5 21.5 20h-19z\"/>\n  <path d=\"M12 10v4.5\"/>\n  <path d=\"M12 17.5v.01\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/warning.svg"
+    }
+  ]
+}

@@ -225,6 +225,9 @@
     ]
   },
   "components": {
+    "messages": [
+      "src/bodyshell/locales/*.toml"
+    ],
     "examples": [
       "src/bodyshell/qml/pages/ComponentsPage.qml"
     ],
@@ -251,9 +254,9 @@
         ]
       },
       "checkbox": {
-        "description": "Qt Quick's CheckBox, dressed by the palette of Main.qml: on, off and mixed (tristate), its label toggling it too, Space.",
+        "description": "Qt Quick's CheckBox, dressed by the window's palette: on, off and mixed (tristate), its label toggling it too, Space.",
         "files": [
-          "src/bodyshell/qml/Main.qml"
+          "src/bodyshell/qml/AppStyle/CheckBox.qml"
         ]
       },
       "switch": {
@@ -325,9 +328,9 @@
         ]
       },
       "progress-bar": {
-        "description": "Qt Quick's ProgressBar, dressed by the palette of Main.qml: a value, or indeterminate when the total is unknown.",
+        "description": "Qt Quick's ProgressBar, dressed by the window's palette: a value, or indeterminate when the total is unknown.",
         "files": [
-          "src/bodyshell/qml/Main.qml"
+          "src/bodyshell/qml/AppStyle/ProgressBar.qml"
         ]
       },
       "spinner": {
@@ -388,6 +391,31 @@
           "src/bodyshell/qml/components/Collapsible.qml",
           "src/bodyshell/qml/icons/chevron.svg"
         ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-pyside",
+      "toolkit": {
+        "crate": "pyside6-essentials",
+        "version": ">=6.12.1,<6.13",
+        "ecosystem": "pip"
+      },
+      "base": {
+        "title": "pyside base",
+        "description": "What every pyside component stands on: the palettes and the theme (theme.py, palette/), the translation code and its catalogues (i18n.py, locales/), the style of Qt Quick's controls and what the QML is given (ui.py, the AppStyle module's qmldir), and the window that dresses the controls (ThemedWindow.qml). It reads no setting of the template.",
+        "files": [
+          "src/bodyshell/ui.py",
+          "src/bodyshell/theme.py",
+          "src/bodyshell/palette/light.json",
+          "src/bodyshell/palette/dark.json",
+          "src/bodyshell/i18n.py",
+          "src/bodyshell/locales/en.toml",
+          "src/bodyshell/locales/fr.toml",
+          "src/bodyshell/qml/AppStyle/qmldir",
+          "src/bodyshell/qml/components/ThemedWindow.qml"
+        ],
+        "docs": "The files land in the project's package, src/<package>/ as pyproject.toml names it. Call ui.use_style() before the QML engine loads anything, then give the engine what the components read: ui.expose(engine, theme.Theme(parent=engine), i18n.text_map(\"en\", engine)). Make the main window a ThemedWindow (import \"components\" in a QML file of qml/), which dresses Qt Quick's controls with the theme. The components read theme and tr; a control of qml/AppStyle replaces Fusion's once its item lists it in qml/AppStyle/qmldir. i18n.text_map(language).insert(i18n.texts(other)) changes the language of every text on screen."
       }
     }
   }

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Qt Quick's Switch, which tells assistive technology its state in words; Space and its label toggle it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "control.on": "On",
+        "control.off": "Off"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "control.on": "Activé",
+        "control.off": "Désactivé"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "Switch 1.0 Switch.qml"
+    }
+  ],
+  "docs": "Switch is in src/{snake}/qml/AppStyle/Switch.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/switch.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/Switch.qml",
+      "content": "// The app's switch: Fusion's own, which also tells assistive technology its state in words (\"On\", \"Off\").\n\nimport QtQuick\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.Switch {\n    Accessible.description: checked ? tr[\"control.on\"] : tr[\"control.off\"]\n}\n",
+      "target": "src/{snake}/qml/AppStyle/Switch.qml"
+    }
+  ]
+}
