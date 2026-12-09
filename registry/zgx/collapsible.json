@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A header that shows or hides what is under it: a click, Enter or Space opens and closes it, its chevron turns, and assistive technology hears whether it is open.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tCollapsible = require(\"@self/collapsible\"),"
+    }
+  ],
+  "docs": "Collapsible is in ui/ds/collapsible.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/collapsible.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/collapsible.luau",
+      "content": "-- A collapsible: a header that shows or hides what is under it. The header\n-- is a button that a click, Enter or Space opens and closes, its chevron\n-- turning a quarter as it opens; it tells assistive technology whether it\n-- is open (`expanded`) and is named by its title. Under the title, a line\n-- may say more. What it holds is built as it opens, set in under the title.\n--\n-- zgx has a disclosure of its own (`ui.disclosure`), but its chevron is a\n-- glyph that assistive technology reads as part of the header's name; this\n-- one hides its chevron, as every glyph of the design system is hidden.\n--\n-- `Collapsible { open = state, title = \"Advanced\", description = \"…\", …content }`.\n\nlocal motion = require(\"@self/motion\")\nlocal Icon = require(\"@self/icon\")\nlocal control = require(\"@self/control\")\n\n-- (Its words may be messages, `ui.t`, drawn as they are.)\nexport type Props = {\n\t[number]: Child,\n\topen: State<boolean>,\n\ttitle: string | Message,\n\tdescription: (string | Message)?,\n\tw: number?,\n\tw_full: boolean?,\n}\n\n-- The chevron's box: with the header's inset and gap, where the content\n-- starts (`space.2` + 16 + `space.2` = `space.6`).\nlocal GLYPH = 16\n\nreturn function(props: Props): Node\n\tlocal open = props.open\n\tlocal content: { Child } = {}\n\tfor _, child in ipairs(props) do\n\t\ttable.insert(content, child)\n\tend\n\tlocal header = ui.row {\n\t\trole = \"button\",\n\t\tlabel = props.title,\n\t\tdescription = control.text(props.description),\n\t\texpanded = function(): boolean\n\t\t\treturn open:get()\n\t\tend,\n\t\tfocusable = true,\n\t\tcursor = \"pointer\",\n\t\tw_full = true,\n\t\tgap = \"$space.2\",\n\t\tpx = \"$space.2\",\n\t\tpy = \"$zeron.space.tight\",\n\t\titems = \"center\",\n\t\trounded = \"$radius.md\",\n\t\thover = { bg = \"$hover\" },\n\t\tactive = { bg = \"$pressed\" },\n\t\tfocus = control.ring,\n\t\ton_click = function()\n\t\t\topen:set(not open:peek())\n\t\tend,\n\t\tui.div {\n\t\t\tw = GLYPH,\n\t\t\th = GLYPH,\n\t\t\tshrink = 0,\n\t\t\titems = \"center\",\n\t\t\tjustify = \"center\",\n\t\t\taria_hidden = true,\n\t\t\tcolor = \"$text.tertiary\",\n\t\t\trotate = motion.spring(open, { from = 0, to = 90, stiffness = 380, damping = 30 }),\n\t\t\tIcon { name = \"alt-arrow-right\", size = 14 },\n\t\t},\n\t\tui.column {\n\t\t\tgrow = 1,\n\t\t\tgap = \"$zeron.space.hair\",\n\t\t\tui.text { props.title, text_size = \"$font.size.md\", weight = \"$font.weight.medium\", color = \"$text.primary\" },\n\t\t\tif props.description\n\t\t\t\tthen ui.text { props.description, wrap = true, text_size = \"$font.size.sm\", color = \"$text.secondary\" }\n\t\t\t\telse nil,\n\t\t},\n\t}\n\treturn ui.column {\n\t\tw = props.w,\n\t\tw_full = if props.w then nil else (props.w_full ~= false),\n\t\tgap = \"$space.1\",\n\t\theader,\n\t\tui.show(function(): boolean\n\t\t\treturn open:get()\n\t\tend, function(): Node\n\t\t\treturn ui.column { pl = \"$space.6\", pr = \"$space.2\", pb = \"$space.2\", gap = \"$space.2\", table.unpack(content) }\n\t\tend),\n\t}\nend\n",
+      "target": "ui/ds/collapsible.luau"
+    }
+  ]
+}

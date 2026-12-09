@@ -16,7 +16,7 @@
     ],
     "cons": [
       "Run on Windows 11 only; compiled in CI (`cargo check`) on Windows and macOS. Linux is untried.",
-      "zgx is young and pinned to a commit; components come with modules, not one by one."
+      "zgx is young and pinned to a commit; no build checks the Luau, only zgx's own lint and tests, which verify does not run."
     ]
   },
   "requirements": [
@@ -232,6 +232,7 @@
   },
   "components": {
     "examples": ["ui/pages/*.luau"],
+    "messages": ["ui/locales/*.json"],
     "items": {
       "button": {
         "description": "A button that runs an action: primary, secondary, ghost and danger tones, three sizes, an icon beside its text or alone with an accessible name, and a busy state.",
@@ -239,11 +240,15 @@
       },
       "text-field": {
         "description": "One line of text under its label, with a placeholder, a hint and an error message under it, sizes and a disabled state.",
-        "files": ["ui/ds/text_field.luau", "ui/ds/field.luau"]
+        "files": ["ui/ds/text_field.luau", "ui/ds/field.luau", "ui/ds/editor_menu.luau", "ui/ds/menu_at.luau", "ui/ds/context_menu.luau", "ui/ds/selection_menu.luau"],
+        "requires": ["dropdown-menu"],
+        "messageKeys": ["ds.text_field", "ds.editor_menu", "ds.selection_menu", "ds.context_menu"]
       },
       "textarea": {
         "description": "Several lines of text that grow with what is typed up to a cap and then scroll, with the text field's label, hint and error.",
-        "files": ["ui/ds/text_area.luau", "ui/ds/field.luau"],
+        "files": ["ui/ds/text_area.luau", "ui/ds/field.luau", "ui/ds/editor_menu.luau", "ui/ds/menu_at.luau", "ui/ds/context_menu.luau", "ui/ds/selection_menu.luau"],
+        "requires": ["dropdown-menu"],
+        "messageKeys": ["ds.text_area", "ds.editor_menu", "ds.selection_menu", "ds.context_menu"],
         "aliases": ["text-area"]
       },
       "checkbox": {
@@ -261,11 +266,14 @@
       },
       "select": {
         "description": "One choice from a drop-down list: a field-shaped button showing the chosen option, opening the options as a menu, with a label, hint and error.",
-        "files": ["ui/ds/select.luau"]
+        "files": ["ui/ds/select.luau", "ui/ds/field.luau", "ui/ds/editor_menu.luau", "ui/ds/menu_at.luau", "ui/ds/context_menu.luau", "ui/ds/selection_menu.luau", "ui/ds/mark.luau", "ui/ds/registry_mark.luau", "ui/ds/agent_look.luau"],
+        "requires": ["dropdown-menu"],
+        "messageKeys": ["ds.select", "ds.editor_menu", "ds.selection_menu", "ds.context_menu"]
       },
       "slider": {
         "description": "A value within a range, with a step and its value shown; the arrows, Page Up and Page Down, Home and End move it.",
-        "files": ["ui/ds/slider.luau"]
+        "files": ["ui/ds/slider.luau"],
+        "messageKeys": ["ds.slider"]
       },
       "tabs": {
         "description": "Switches between the views of one thing, underline or pill, the chosen tab marked by an indicator; one Tab stop, the arrows move between tabs.",
@@ -282,11 +290,14 @@
       },
       "dialog": {
         "description": "A window over the app with a title, content and actions: the focus stays inside, Escape closes it and the focus goes back to what opened it.",
-        "files": ["ui/ds/dialog.luau"]
+        "files": ["ui/ds/dialog.luau"],
+        "requires": ["button", "text-field", "tooltip"],
+        "messageKeys": ["ds.dialog"]
       },
       "confirm-dialog": {
         "description": "A dialog that asks before an action: a destructive one has its confirm in the danger colour and starts on Cancel, and Escape cancels.",
-        "files": ["ui/ds/dialog.luau"]
+        "files": ["ui/ds/confirm_dialog.luau"],
+        "requires": ["dialog"]
       },
       "dropdown-menu": {
         "description": "A menu opened from a button, with headings, separators, checked, disabled and danger items and their shortcuts, moved with the arrows.",
@@ -295,34 +306,40 @@
       },
       "tooltip": {
         "description": "A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale.",
-        "files": ["ui/ds/tooltip.luau", "ui/ds/hover_card.luau"]
+        "files": ["ui/ds/tooltip.luau", "ui/ds/hover_card.luau", "ui/ds/icon_button.luau"]
       },
       "progress-bar": {
         "description": "How far a task has gone, as a bar: its value shown, or an indeterminate sweep while the total is unknown.",
-        "files": ["ui/ds/progress.luau"],
+        "files": ["ui/ds/progress.luau", "ui/ds/progress_common.luau"],
+        "messageKeys": ["ds.progress"],
         "aliases": ["progress"]
       },
       "spinner": {
         "description": "Something is going on, for how long nobody knows: an indeterminate ring with a label for assistive technology, still where motion is reduced.",
-        "files": ["ui/ds/progress.luau"],
+        "files": ["ui/ds/spinner.luau", "ui/ds/progress_common.luau"],
+        "messageKeys": ["ds.progress"],
         "aliases": ["progress-ring"]
       },
       "toast": {
         "description": "A notification that goes away by itself, kept while hovered, with info, success, warning and error tones and an optional action; it never takes the focus.",
-        "files": ["ui/ds/toast.luau"]
+        "files": ["ui/ds/toast.luau"],
+        "requires": ["button", "tooltip"]
       },
       "alert": {
         "description": "A message inside the page, a callout or a banner: info, success, warning, error and neutral tones with their icons, a title, a text and an optional action.",
         "files": ["ui/ds/banner.luau"],
+        "requires": ["button", "tooltip"],
         "aliases": ["callout"]
       },
       "badge": {
         "description": "A small label or count: tones, looks and shapes, counts, dots and tags.",
-        "files": ["ui/ds/badge.luau"]
+        "files": ["ui/ds/badge.luau"],
+        "messageKeys": ["ds.badge"]
       },
       "empty-state": {
         "description": "What a page shows when it has nothing yet: an icon, a title, a text and optional actions.",
-        "files": ["ui/ds/empty_state.luau"]
+        "files": ["ui/ds/empty_state.luau"],
+        "requires": ["button"]
       },
       "card": {
         "description": "A framed group on the theme's surface colour (raised, sunken or overlay) that holds a title, content and actions, and may be selected.",
@@ -338,6 +355,53 @@
         "description": "A header that shows or hides what is under it: a click, Enter or Space opens and closes it, its chevron turns, and assistive technology hears whether it is open.",
         "files": ["ui/ds/collapsible.luau"],
         "aliases": ["disclosure"]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-zgx",
+      "toolkit": {
+        "crate": "zgx",
+        "version": "0.1.10"
+      },
+      "base": {
+        "title": "zgx base",
+        "description": "What every zgx component stands on, in Luau under ui/: Zeron's two themes and the tokens, the palette, the words' catalog with its English and French, the motion and Reduce motion, the glass and its material, the look (accent, text size, fonts), and the pieces the components share (text, icons, hints, keys, status). It reads no setting of the template, and ui/ds/components.luau gathers it and the components installed.",
+        "files": [
+          "ui/ds/components.luau",
+          "ui/ds/locale.luau",
+          "ui/ds/tokens.luau",
+          "ui/ds/palette.luau",
+          "ui/ds/palettes.luau",
+          "ui/ds/control.luau",
+          "ui/ds/prefers.luau",
+          "ui/ds/glass_tint.luau",
+          "ui/ds/material.luau",
+          "ui/ds/motion.luau",
+          "ui/ds/look.luau",
+          "ui/ds/text.luau",
+          "ui/ds/icon.luau",
+          "ui/ds/icon_svgs.luau",
+          "ui/ds/hint.luau",
+          "ui/ds/kbd.luau",
+          "ui/ds/roll_text.luau",
+          "ui/ds/fade_text.luau",
+          "ui/ds/glass.luau",
+          "ui/ds/status.luau",
+          "ui/ds/themes/zeron-dark.json",
+          "ui/ds/themes/zeron-light.json",
+          "ui/locales/en.json",
+          "ui/locales/fr.json"
+        ],
+        "messageKeys": [
+          "language",
+          "time",
+          "common",
+          "ds.status",
+          "ds.kbd",
+          "ds.look"
+        ],
+        "docs": "The interface is Luau under ui/, run by zgx: depend on zgx, zgx-desktop and zgx-script from https://github.com/zeronsh/zgx at one rev, repeat zgx's [patch.crates-io], and optimize the dependencies ([profile.dev.package.\"*\"] opt-level = 3), as the template's Cargo.toml does. The host loads ui/app.luau with the words: ScriptHost::new(&cx.ui.runtime, ui.join(\"app.luau\")).i18n(ui.join(\"locales\"), \"en\"). Name the design system in ui/.luaurc (\"aliases\": { \"ds\": \"./ds\" }). The entry calls require(\"@ds/components\").setup() before it builds anything, then takes the components from that table, or each from its file (require(\"@ds/button\")). The themes name Geist and Geist Mono: register them with the host (Application::font), or the system's fonts stand in. A ui/theme.luau of the app's own restyles the themes; without one, Zeron's."
       }
     }
   }

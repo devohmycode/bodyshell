@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A hairline between groups, across or down, stronger for the rule that divides a page, or with a word in it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tSeparator = require(\"@self/separator\"),"
+    }
+  ],
+  "docs": "Separator is in ui/ds/separator.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/separator.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/separator.luau",
+      "content": "-- A separator: a hairline between groups, across or down. `strong` for the\n-- one rule that divides a whole page; a `label` puts a word in a gap in it\n-- (\"or\"). Down, it is 16 points tall (a bar's groups) or `length` long, and\n-- `length = \"full\"` stretches it down its whole row. It is decoration,\n-- hidden from assistive technology, as zgx's own `ui.separator` is; this\n-- one leaves the room round it to its container, as the rest of the design\n-- system does. `ds.Divider` is the same component, under its first name.\n--\n--   Separator {}                                    across\n--   Separator { label = ui.t(\"…\") }                 with a word in it\n--   Separator { vertical = true }                   between a bar's groups\n--   Separator { vertical = true, length = \"full\" }  down a whole row\n\n-- (Its word may be a message, `ui.t`, drawn as it is.)\nexport type Props = {\n\tvertical: boolean?,\n\tlabel: (string | Message)?,\n\tstrong: boolean?,\n\t-- Down: its length in points, or \"full\" for its row's height.\n\tlength: (number | \"full\")?,\n}\n\nreturn function(props: Props?): Node\n\tlocal p: Props = props or {}\n\tlocal ink = if p.strong then \"$border\" else \"$border.subtle\"\n\tif p.vertical then\n\t\tif p.length == \"full\" then\n\t\t\treturn ui.div { w = 1, shrink = 0, self = \"stretch\", bg = ink, aria_hidden = true }\n\t\tend\n\t\treturn ui.div { w = 1, h = (p.length :: number?) or 16, shrink = 0, self = \"center\", bg = ink, aria_hidden = true }\n\tend\n\tif p.label then\n\t\treturn ui.row {\n\t\t\tw_full = true,\n\t\t\tgap = \"$space.3\",\n\t\t\titems = \"center\",\n\t\t\tui.div { h = 1, grow = 1, bg = ink, aria_hidden = true },\n\t\t\tui.text { p.label, shrink = 0, text_size = \"$font.size.xs\", weight = \"$font.weight.medium\", color = \"$text.tertiary\" },\n\t\t\tui.div { h = 1, grow = 1, bg = ink, aria_hidden = true },\n\t\t}\n\tend\n\treturn ui.div { h = 1, w_full = true, shrink = 0, bg = ink, aria_hidden = true }\nend\n",
+      "target": "ui/ds/separator.luau"
+    }
+  ]
+}

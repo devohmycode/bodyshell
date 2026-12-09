@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A yes or no applied later, in a form: on, off and mixed, its label toggling it too, with a line under the label saying more.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tCheckbox = require(\"@self/checkbox\"),"
+    }
+  ],
+  "docs": "Checkbox is in ui/ds/checkbox.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/checkbox.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/checkbox.luau",
+      "content": "-- A checkbox: a small rounded box, a quiet well while off; on, it fills\n-- with the accent and its check springs in; mixed (some of what it stands\n-- for is on: a folder of files partly staged), a dash in the same fill.\n-- Beside it its label, and a line under the label saying more. The whole\n-- row takes the click; hover firms the box's edge.\n--\n-- `Checkbox { value = state, label = \"Stage all\" }`. Controlled, as zgx's\n-- controls are: `value` a function and `on_change` hearing the click (a\n-- folder's box, worked out from its files). `mixed` (a function or state)\n-- shows the dash while true; clicking a mixed box turns it on.\n\nlocal motion = require(\"@self/motion\")\nlocal control = require(\"@self/control\")\n\nexport type Props = {\n\tvalue: State<boolean> | () -> boolean,\n\tmixed: (State<boolean> | () -> boolean)?,\n\ton_change: ((on: boolean) -> ())?,\n\t-- (Its words may be messages, `ui.t`.)\n\tlabel: (string | Message | () -> string)?,\n\tdescription: (string | Message)?,\n\tdisabled: boolean?,\n\t-- Its accessible name when it has no label.\n\tname: Label?,\n\t-- The box alone, no padding round it (a list row's, which takes the\n\t-- click itself).\n\tbare: boolean?,\n}\n\nlocal BOX = 16\n\n-- The box, drawn from whether it is on and mixed, and whether the row is\n-- under the pointer. Shared with the radio's look.\nlocal function box(on: () -> boolean, mixed: () -> boolean, hovered: () -> boolean): Node\n\tlocal filled = ui.computed(function(): boolean\n\t\treturn on() or mixed()\n\tend)\n\treturn ui.div {\n\t\tw = BOX,\n\t\th = BOX,\n\t\tshrink = 0,\n\t\trelative = true,\n\t\trounded = \"$radius.sm\",\n\t\tborder = 1,\n\t\tbg = function()\n\t\t\treturn if filled:get() then \"$zeron.check.on\" else \"$zeron.check.bg\"\n\t\tend,\n\t\tborder_color = function()\n\t\t\tif filled:get() then\n\t\t\t\treturn \"$zeron.check.on\"\n\t\t\tend\n\t\t\treturn if hovered() then \"$text.tertiary\" else \"$zeron.check.edge\"\n\t\tend,\n\t\tcolor = \"$zeron.check.mark\",\n\t\titems = \"center\",\n\t\tjustify = \"center\",\n\t\t-- The check: springing in from a little smaller as it turns on.\n\t\tui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = 0,\n\t\t\ttop = 0,\n\t\t\tw = BOX - 2,\n\t\t\th = BOX - 2,\n\t\t\titems = \"center\",\n\t\t\tjustify = \"center\",\n\t\t\topacity = ui.tween(ui.computed(function(): number\n\t\t\t\treturn if on() and not mixed() then 1 else 0\n\t\t\tend), { duration = 120 }),\n\t\t\tscale = motion.spring(ui.computed(function(): number\n\t\t\t\treturn if on() and not mixed() then 1 else 0.5\n\t\t\tend), { stiffness = 520, damping = 26 }),\n\t\t\tui.svg {\n\t\t\t\t-- (As code, as ds/icon draws: a plugin's copy draws it too.)\n\t\t\t\tsrc = `code:{require(\"@ds/icon_svgs\").check}`,\n\t\t\t\tw = 12,\n\t\t\t\th = 12,\n\t\t\t\ttint = \"currentColor\",\n\t\t\t},\n\t\t},\n\t\t-- The dash.\n\t\tui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = 3,\n\t\t\ttop = 6,\n\t\t\tw = 8,\n\t\t\th = 2,\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = \"$zeron.check.mark\",\n\t\t\topacity = ui.tween(ui.computed(function(): number\n\t\t\t\treturn if mixed() then 1 else 0\n\t\t\tend), { duration = 120 }),\n\t\t\tscale = motion.spring(ui.computed(function(): number\n\t\t\t\treturn if mixed() then 1 else 0.4\n\t\t\tend), { stiffness = 520, damping = 26 }),\n\t\t},\n\t}\nend\n\nlocal function reader(v: any): () -> boolean\n\tif v == nil then\n\t\treturn function()\n\t\t\treturn false\n\t\tend\n\telseif type(v) == \"function\" then\n\t\treturn v\n\tend\n\treturn function()\n\t\treturn v:get()\n\tend\nend\n\nlocal Checkbox = ui.component(function(props: Props): Node\n\tlocal hovered = ui.use_state(false)\n\tlocal on = reader(props.value)\n\tlocal mixed = reader(props.mixed)\n\tlocal function flip()\n\t\tif props.disabled then\n\t\t\treturn\n\t\tend\n\t\tlocal next = if mixed() then true else not on()\n\t\tlocal v = props.value\n\t\tif type(v) ~= \"function\" then\n\t\t\t(v :: State<boolean>):set(next)\n\t\tend\n\t\tif props.on_change then\n\t\t\tprops.on_change(next)\n\t\tend\n\tend\n\tlocal label = props.label\n\tlocal text: Node? = nil\n\tif label then\n\t\ttext = ui.column {\n\t\t\tgap = \"$zeron.space.hair\",\n\t\t\tmin_w = 0,\n\t\t\tgrow = 1,\n\t\t\tui.text {\n\t\t\t\tlabel,\n\t\t\t\ttext_size = \"$font.size.md\",\n\t\t\t\tline_height = \"$font.line.md\",\n\t\t\t\tcolor = \"$text.primary\",\n\t\t\t\twrap = true,\n\t\t\t},\n\t\t\tif props.description\n\t\t\t\tthen ui.text {\n\t\t\t\t\tprops.description,\n\t\t\t\t\ttext_size = \"$font.size.sm\",\n\t\t\t\t\tline_height = \"$font.line.sm\",\n\t\t\t\t\tcolor = \"$text.tertiary\",\n\t\t\t\t\twrap = true,\n\t\t\t\t}\n\t\t\t\telse nil,\n\t\t}\n\tend\n\treturn ui.row {\n\t\trole = \"checkbox\",\n\t\tlabel = props.name or label,\n\t\tchecked = on,\n\t\tfocusable = not props.disabled,\n\t\tdisabled = props.disabled,\n\t\topacity = if props.disabled then \"$zeron.disabled\" else nil,\n\t\tcursor = if props.disabled then nil else \"pointer\",\n\t\tgap = \"$space.2\",\n\t\t-- The box sits on the label's first line (18 high at md).\n\t\titems = \"start\",\n\t\trounded = \"$radius.sm\",\n\t\tfocus = control.ring,\n\t\ton_hover = function(inside: boolean)\n\t\t\thovered:set(inside)\n\t\tend,\n\t\ton_click = flip,\n\t\ton_key = function(e)\n\t\t\tif e.key == \" \" then\n\t\t\t\tflip()\n\t\t\t\treturn true\n\t\t\tend\n\t\t\treturn false\n\t\tend,\n\t\tui.div {\n\t\t\t-- (The label's line is 18: the box centred on it.)\n\t\t\tpt = if text then ui.raw(1, \"centres the 16 box on an 18 line\") else 0,\n\t\t\tshrink = 0,\n\t\t\tbox(on, mixed, function()\n\t\t\t\treturn hovered:get()\n\t\t\tend),\n\t\t},\n\t\ttext,\n\t}\nend)\n\nreturn Checkbox\n",
+      "target": "ui/ds/checkbox.luau"
+    }
+  ]
+}

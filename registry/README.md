@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte and gpui-ce templates, one by one, for projects that were not made by
+The components of the React, Vue, Svelte, gpui-ce and zgx templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -9,6 +9,7 @@ The components of the React, Vue, Svelte and gpui-ce templates, one by one, for 
 | [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
+| [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -18,8 +19,9 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui-ce's items install with create-bodyshell (see
-[Installing a gpui-ce component](#installing-a-gpui-ce-component)).
+This section is about the React, Vue and Svelte registries; gpui-ce's and zgx's items install with create-bodyshell
+(see [Installing a gpui-ce component](#installing-a-gpui-ce-component) and [Installing a zgx
+component](#installing-a-zgx-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -183,11 +185,15 @@ The fields shadcn has keep its names and meaning:
 Four fields are Bodyshell's own:
 
 - **`toolkit`**: the toolkit's crate and the versions the item accepts, as Cargo reads a requirement (`0.3.0`
-  accepts 0.3.x). The installer reads the version in the project's `Cargo.lock` and stops on another one.
+  accepts 0.3.x). The installer reads the version in the project's `Cargo.lock` and stops on another one. A toolkit
+  the template takes from git (zgx, pinned by its `rev`) is checked the same way: the template's `Cargo.lock` must
+  lock a version the item accepts.
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), by ecosystem, as the template's
   manifest declares them.
-- **`messages`**: the item's texts in other languages, keyed by their English text, as gpui-ce's `locales/fr.toml`
-  holds them. They are merged into the project's file, and a text already there is not written twice.
+- **`messages`**: the item's texts, as the template's translation files hold them: in a TOML file (gpui-ce's
+  `locales/fr.toml`), its texts in another language keyed by their English text; in a JSON file (zgx's
+  `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their dotted path
+  (`"ds.select.placeholder"`). They are merged into the project's file, and a text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line already in the file is not inserted again.
@@ -222,10 +228,14 @@ Four fields are Bodyshell's own:
 The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
 insertions, those of a translation file become `messages`, and those of `Cargo.toml` are the crates its manifest
-declares (`check` makes sure they agree).
+declares (`check` makes sure they agree). A JSON translation file holds no comment, so no marker: the manifest lists
+the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the base's in
+`components.registry.base.messageKeys`), and the item carries what is under them in each file, but for the keys of
+the components it needs.
 
 The base item holds what every component reads: for gpui-ce, the theme, the accent, the translation code and the
-state the controls share (its fonts are not in it: the app registers them, or the system's stand in). In a project not made
+state the controls share (its fonts are not in it: the app registers them, or the system's stand in); for zgx,
+Zeron's themes and tokens, the words' catalog, the motion, the glass and the pieces the components share. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
 has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
@@ -318,10 +328,55 @@ Adding an item again changes nothing, and a later item reuses the base and the c
 texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
+### Installing a zgx component
+
+[`zgx/`](zgx/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md), from Zeron's design system in Luau (`ui/ds/`). Each has a page
+in [`zgx/docs/`](zgx/docs/), which `npx create-bodyshell show <name> --stack zgx` prints, with what it brings and an
+example from the gallery. `ui/ds/components.luau` gathers the base and the components installed: a script takes them
+with `local ds = require("@ds/components")`, or each from its file (`require("@ds/button")`).
+
+In a project made by create-bodyshell, every profile already has all 24: they belong to the template's core, and
+`add` reports them as present.
+
+The same items install into a Rust app on zgx whose interface is Luau under `ui/`. From a new one:
+
+1. **Set up the app as the template's.** zgx comes from git, pinned by its `rev`: depend on `zgx`, `zgx-desktop` and
+   `zgx-script` at that rev, repeat zgx's `[patch.crates-io]` and its optimized `[profile.dev.package."*"]`, and set
+   `LUAU_CXXFLAGS = "-DNDEBUG"` in `.cargo/config.toml`, as the template's `Cargo.toml` and `.cargo/config.toml` do.
+   Build once, or run `cargo generate-lockfile`: `add` reads zgx's version (0.1.x from 0.1.10) in `Cargo.lock`. The host
+   loads `ui/app.luau` with its words:
+
+   ```rust
+   let host = ScriptHost::new(&cx.ui.runtime, ui.join("app.luau")).i18n(ui.join("locales"), "en");
+   ```
+
+   and `ui/.luaurc` names the design system: `{ "aliases": { "ds": "./ds" } }`.
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add select dialog --stack zgx                      # from the registry on GitHub
+   npx create-bodyshell add select dialog --registry ../bodyshell/registry/zgx  # from a clone
+   ```
+
+   The base brings `ui/ds/components.luau` and the files it gathers, Zeron's two themes (`ui/ds/themes/`) and the
+   words it shows in `ui/locales/en.json` and `fr.json`. Each component brings its files into `ui/ds/`, its line in
+   `ui/ds/components.luau`, and its words, English and French, into the two locale files, merged by key with the
+   project's own.
+
+3. **Use them.** The entry calls `require("@ds/components").setup()` before it builds anything, then builds with the
+   components. The themes name Geist and Geist Mono: register them with the host (`Application::font`), or the
+   system's fonts stand in. A `ui/theme.luau` of the app's own restyles the themes; without one, Zeron's.
+
+Adding an item again changes nothing. zgx's own command line checks the scripts: `cargo build -p zgx-script --bin zgx`,
+then `zgx lint ui` and `zgx test ui`.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
-the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce):
+the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, zgx):
 
 ```bash
 cd packages/create-bodyshell
@@ -335,11 +390,13 @@ and commit the result with the change. CI fails when the registries no longer ma
 type-check and build (`scripts/test-registry.sh react|vue|svelte`). For Svelte, the script serves the folder over
 HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
-A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh gpui-ce`), into two
+A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh gpui-ce|zgx`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` and set up as the base
 item says. Every item is added one by one (the base item first in the second project). Both projects must build
 without a warning and pass their tests, and adding every item again must change nothing. When an item breaks, the
-script names it. Run it before pushing a change to a native component:
+script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
+and a page of every component (`scripts/native-registry/zgx`) must build headless in English and in French with all
+its words found. Run it before pushing a change to a native component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

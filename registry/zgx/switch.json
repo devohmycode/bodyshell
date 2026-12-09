@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on or off applied at once, as a setting is: the label toggles it too, and assistive technology hears its state.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tSwitch = require(\"@self/switch\"),"
+    }
+  ],
+  "docs": "Switch is in ui/ds/switch.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/switch.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/switch.luau",
+      "content": "-- A switch, flat and glassy: a translucent track (the glass shows through\n-- it; on, the accent's) and a plain white knob that springs across.\n-- `Switch { value = state, label = \"Frosted\" }`.\n\nexport type Props = {\n\tvalue: State<boolean>,\n\t-- What assistive technology calls it.\n\tlabel: Label?,\n\ton_change: ((on: boolean) -> ())?,\n}\n\nlocal motion = require(\"@self/motion\")\n\nlocal W, H, KNOB, INSET = 40, 24, 18, 3\n\nreturn function(props: Props): Node\n\tlocal value = props.value\n\tlocal function flip()\n\t\tvalue:toggle()\n\t\tif props.on_change then\n\t\t\tprops.on_change(value:peek())\n\t\tend\n\tend\n\treturn ui.div {\n\t\trole = \"switch\",\n\t\tchecked = value,\n\t\tlabel = props.label,\n\t\tfocusable = true,\n\t\tcursor = \"pointer\",\n\t\t-- Focused from the keys, zgx's control ring (a point of the focus\n\t\t-- colour), just outside the track: inside, the accent track would\n\t\t-- swallow it while on.\n\t\tfocus = { outline = 1, outline_offset = 1, outline_color = \"$focus.ring\" },\n\t\ton_click = flip,\n\t\ton_key = function(e)\n\t\t\tif e.key == \" \" or e.key == \"Enter\" then\n\t\t\t\tflip()\n\t\t\t\treturn true\n\t\t\tend\n\t\t\treturn false\n\t\tend,\n\t\tw = W,\n\t\th = H,\n\t\tshrink = 0,\n\t\t-- The knob's box: it is placed in the track, whatever is around it.\n\t\trelative = true,\n\t\trounded = \"$radius.full\",\n\t\tbg = ui.tween(value, { from = \"$zeron.switch.track\", to = \"$zeron.switch.on\", duration = 180 }),\n\t\tui.div {\n\t\t\t-- (Its place, for a test: it travels by `x`.)\n\t\t\tid = \"switch-knob\",\n\t\t\tabsolute = true,\n\t\t\tleft = INSET,\n\t\t\ttop = INSET,\n\t\t\tw = KNOB,\n\t\t\th = KNOB,\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = \"$zeron.switch.knob\",\n\t\t\tshadow = \"$zeron.switch.knob_lift\",\n\t\t\tx = motion.spring(value, { from = 0, to = W - KNOB - INSET * 2, stiffness = 420, damping = 30 }),\n\t\t},\n\t}\nend\n",
+      "target": "ui/ds/switch.luau"
+    }
+  ]
+}

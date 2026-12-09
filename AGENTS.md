@@ -17,7 +17,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-native-registry.sh` (adds every item of a native registry to a project made by the tool and to one made by `cargo new`, which must build without a warning, pass their tests and not change when the items are added again), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
-| `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile, and each registry installed with its stack (`test-registry.sh` in the jobs `registry react`, `registry vue` and `registry svelte`, `test-native-registry.sh` in `registry gpui-ce`). A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool's sources, the workflow or a script the template jobs run change (not the tool's tests and README, `docs/*.md` or the scripts `create-bodyshell` runs alone). A change to `test-registry.sh` builds react, vue and svelte; one to `test-native-registry.sh`, gpui-ce. It builds each template on one system: Linux, or Windows for the desktop shells Linux does not build. A push to main, a run started by hand and a pull request labelled `full-ci` build everything on every system. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
+| `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile, and each registry installed with its stack (`test-registry.sh` in the jobs `registry react`, `registry vue` and `registry svelte`, `test-native-registry.sh` in `registry gpui-ce` and `registry zgx`). A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool's sources, the workflow or a script the template jobs run change (not the tool's tests and README, `docs/*.md` or the scripts `create-bodyshell` runs alone). A change to `test-registry.sh` builds react, vue and svelte; one to `test-native-registry.sh`, gpui-ce and zgx; one to `scripts/native-registry/<stack>/`, that stack. It builds each template on one system: Linux, or Windows for the desktop shells Linux does not build. A push to main, a run started by hand and a pull request labelled `full-ci` build everything on every system. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
 
 ## Commands
 
@@ -67,13 +67,14 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   `components.items.<name>.packages.cargo` (name, version, features, and `package` or `defaultFeatures` when needed);
   `check` compares the two (item E5).
 - **Native items.** A native template whose manifest has `components.registry` with `"format": "native"` (gpui-ce
-  today) gets `registry/<stack>/` in Bodyshell's own item format (`registry/README.md`): the base item that
+  and zgx) gets `registry/<stack>/` in Bodyshell's own item format (`registry/README.md`): the base item that
   `components.registry.base` lists, and an item per component. `add` installs them in a project of the template and
   in any other project of the same toolkit. An item is read from its component's blocks: lines in a translation file
   become its texts, lines in `Cargo.toml` must be its declared crates, other lines become insertions after the line
   before them. An item is read with the modules of its own files kept, so a block whose condition also names the
   component's module (`agents || component:usage`) is not in the item: mark with the component alone what the item
-  must carry. After changing a component or its blocks, run
+  must carry. A JSON translation file (zgx's) holds no marker: `components.items.<name>.messageKeys` and
+  `components.registry.base.messageKeys` list the keys that hold the texts. After changing a component or its blocks, run
   `registry`, then `scripts/test-native-registry.sh <stack>`, which the CI job `registry <stack>` runs.
 - **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
   written by hand. `bodyshell` must not leak into a generated project.

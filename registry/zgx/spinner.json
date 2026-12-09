@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Something is going on, for how long nobody knows: an indeterminate ring with a label for assistive technology, still where motion is reduced.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "ui/locales/en.json",
+      "texts": {
+        "ds.progress.name": "Progress",
+        "ds.progress.value": "{name}, {percent}%",
+        "ds.progress.working": "{name}, working"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "ui/locales/fr.json",
+      "texts": {
+        "ds.progress.name": "Progression",
+        "ds.progress.value": "{name}, {percent} %",
+        "ds.progress.working": "{name}, en cours"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tProgressRing = require(\"@self/spinner\"),"
+    }
+  ],
+  "docs": "Spinner is in ui/ds/spinner.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/spinner.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/progress_common.luau",
+      "content": "-- What the progress bar (ds/progress) and the progress ring (ds/spinner)\n-- share: their tones, how they read a value, the ink they fill in, and\n-- what they say to assistive technology.\n\nlocal control = require(\"@self/control\")\nlocal locale = require(\"@self/locale\")\n\nlocal M = {}\n\nexport type Tone = \"accent\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"neutral\"\nexport type Value = (State<number?> | () -> number?)?\n\nfunction M.reader(v: Value): () -> number?\n\tif v == nil then\n\t\treturn function()\n\t\t\treturn nil\n\t\tend\n\telseif type(v) == \"function\" then\n\t\treturn v\n\tend\n\treturn function()\n\t\treturn (v :: State<number?>):get()\n\tend\nend\n\n-- A tone, or a function of one (a usage meter's, warning then danger as it\n-- fills): the bar follows a function as it changes; the ring reads it once.\nexport type ToneValue = Tone | () -> Tone\n\nfunction M.ink(tone: ToneValue?): string\n\tlocal t: Tone? = if type(tone) == \"function\" then (tone :: any)() else tone :: any\n\tif t == nil or t == \"accent\" then\n\t\treturn \"$zeron.switch.on\"\n\telseif t == \"neutral\" then\n\t\treturn \"$text.secondary\"\n\tend\n\treturn `$zeron.tone.{t}.ink`\nend\n\n-- What it says to assistive technology: its name (a message too) and how\n-- far along, or that it's working (\"Progress, 42%\"). Read in its label's\n-- function, so it follows the locale.\nfunction M.said(label: Label?, v: number?): string\n\tlocal name = control.text(label) or locale.s(\"ds.progress.name\")\n\tif v then\n\t\treturn locale.s(\"ds.progress.value\", { name = name, percent = math.floor(v * 100 + 0.5) })\n\tend\n\treturn locale.s(\"ds.progress.working\", { name = name })\nend\n\nreturn M\n",
+      "target": "ui/ds/progress_common.luau"
+    },
+    {
+      "path": "ui/ds/spinner.luau",
+      "content": "-- A spinner: a progress ring (a check running, a clone in a row's\n-- corner). Given a value from 0 to 1 its arc fills to it, easing as it\n-- moves; given none it says work of unknown size is going on: the arc runs\n-- round, growing and shrinking. It draws on the switch's translucent\n-- groove, filled in a tone's ink (the accent's by default). The bar is\n-- ds/progress.\n--\n-- `ProgressRing { value = fraction, size = 16 }`, `ProgressRing {}`.\n\nlocal common = require(\"@self/progress_common\")\n\nexport type RingProps = { value: common.Value, tone: common.ToneValue?, size: number?, label: Label? }\n\n-- The ring, drawn per pixel: a faint full circle (the groove) and an arc\n-- of the ink over it with round ends, from the top, clockwise.\n-- params[0]: the ink (zgx resolves a theme token only in a shader's first\n-- parameter); params[1]: the fraction (or, spinning, nothing: the time\n-- moves it), whether it spins, the stroke (points), the groove's strength.\nlocal ARC = [[\nfn zp_arc(d:vec2<f32>,R:f32,c:f32,ha:f32,hw:f32)->f32 {\n var th=degrees(atan2(d.x,-d.y));\n var da=th-c; da=da-360.*round(da/360.);\n if abs(da)<=ha { return abs(length(d)-R)-hw; }\n let e=radians(c+sign(da)*ha);\n return length(d-vec2(sin(e),-cos(e))*R)-hw;\n}\nfn fill(input:FillInput)->vec4<f32> {\n let ink=input.params[0];\n let q=input.params[1];\n let hw=q.z*.5;\n let d=input.p-input.size*.5;\n let R=min(input.size.x,input.size.y)*.5-hw;\n let groove=clamp(.5-(abs(length(d)-R)-hw)*input.scale,0.,1.)*q.w;\n var c=0.; var ha=0.;\n if q.y>.5 {\n  let t=input.time;\n  let len=30.+240.*(.5-.5*cos(t*2.4));\n  c=t*300.+len*.5;\n  ha=len*.5;\n } else {\n  let v=clamp(q.x,0.,1.);\n  ha=v*180.; c=ha;\n }\n var arc=0.;\n if ha>.01 { arc=clamp(.5-zp_arc(d,R,c,ha,hw)*input.scale,0.,1.); }\n return vec4(ink.rgb,ink.a*max(arc,groove));\n}\n]]\nlocal STILL = ui.shader(ARC)\nlocal SPIN = ui.shader(ARC, { fps = 60 })\n\nreturn ui.component(function(props: RingProps): Node\n\tlocal size = props.size or 16\n\tlocal get = common.reader(props.value)\n\tlocal spin = props.value == nil\n\t-- The stroke: an eighth of the ring, never under a point and a half.\n\tlocal stroke = math.max(1.5, size / 8)\n\t-- How strong the groove shows: the ink at this.\n\tlocal GROOVE = 0.18\n\tlocal ring = ui.ref()\n\t-- The arc eases to each new value (its fraction is shaderParam4:\n\t-- params[1].x).\n\tif not spin then\n\t\tui.effect(function()\n\t\t\tlocal v = get() or 0\n\t\t\tlocal el = ring:get()\n\t\t\tif el then\n\t\t\t\tanime.animate(el, { shaderParam4 = v, duration = 300, ease = \"out(3)\" })\n\t\t\tend\n\t\tend)\n\tend\n\treturn ui.div {\n\t\tw = size,\n\t\th = size,\n\t\tshrink = 0,\n\t\trole = \"status\",\n\t\tlabel = function()\n\t\t\tlocal v = get()\n\t\t\treturn common.said(props.label, v)\n\t\tend,\n\t\tbg_shader = if spin then SPIN else STILL,\n\t\tshader_params = { common.ink(props.tone), { get() or 0, if spin then 1 else 0, stroke, GROOVE } },\n\t\tref = ring,\n\t}\nend)\n",
+      "target": "ui/ds/spinner.luau"
+    }
+  ]
+}

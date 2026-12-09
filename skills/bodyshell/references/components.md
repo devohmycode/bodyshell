@@ -26,6 +26,11 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   the crates added and the number of texts. Declare in `src/main.rs` `mod controls;`, the base's `accent`, `i18n` and
   `theme` under `#[allow(dead_code)]`, and `mod ai;` once an agent component is there, then build. The registry's
   README gives every step (`registry/README.md`, "Installing a gpui-ce component").
+- zgx's components, in Luau, install the same way into a Rust app on zgx made otherwise: zgx's crates from git at the
+  template's rev with its patches (so that `Cargo.lock` locks zgx 0.1.x), `ui/.luaurc` naming `ds`, then `add <name>
+  --stack zgx --json`. Their files go into `ui/ds/`, their lines into `ui/ds/components.luau`, which scripts require
+  (`require("@ds/components")`, `setup()` first), and their words, English and French, into `ui/locales/*.json` by
+  key. The registry's README gives every step (`registry/README.md`, "Installing a zgx component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
