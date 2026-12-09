@@ -57,7 +57,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | `avalonia` | `files` (default) | core, files |
 | `avalonia` | `full` | core, files, gallery |
 | `dioxus` | `minimal` (default) | core |
-| `dioxus` | `full` | core, gallery |
+| `dioxus` | `full` | core, glass, gallery |
 | `egui` | `minimal` (default) | core |
 | `egui` | `full` | core, gallery |
 | `gpui` | `minimal` (default) | core |

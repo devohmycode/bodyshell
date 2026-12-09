@@ -21,6 +21,9 @@ mod collapsible;
 mod dialog;
 mod empty_state;
 mod field;
+// @bodyshell:if glass
+pub mod glass;
+// @bodyshell:end
 mod icons;
 mod keys;
 mod layout;
@@ -46,6 +49,15 @@ pub use collapsible::Collapsible;
 pub use dialog::Dialog;
 pub use empty_state::EmptyState;
 pub use field::TextField;
+// @bodyshell:if glass
+pub use glass::{
+    GlassAccordion, GlassAccordionItem, GlassAccordionTile, GlassAccordionTiles, GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup,
+    GlassButtonGroupBody, GlassButtonGroupItem, GlassCard, GlassCheckbox, GlassConfig, GlassDialog, GlassDone, GlassDropdownMenu, GlassInput,
+    GlassMaterial, GlassMenu, GlassMenuItem, GlassPopover, GlassSearch, GlassSearchItem, GlassSearchLayer, GlassSelect, GlassSelectOption,
+    GlassSlideToConfirm, GlassSlider, GlassStage, GlassSwap, GlassSweep, GlassSweepFrom, GlassSwitch, GlassTabs, GlassTabsOption,
+    GlassToast, GlassToaster, LensPreset, LensSettings, SwapTempo, use_glass_sweep, use_glass_toasts,
+};
+// @bodyshell:end
 pub use icons::{Icon, IconName};
 pub use layout::{PageHeader, Panel, Section, SettingCard};
 pub use list::ListBox;

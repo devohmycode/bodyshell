@@ -27,6 +27,9 @@ pub enum Page {
     // @bodyshell:if gallery
     Gallery,
     // @bodyshell:end
+    // @bodyshell:if glass && gallery
+    Glass,
+    // @bodyshell:end
     Appearance,
     About,
 }
@@ -38,6 +41,9 @@ impl Page {
         // @bodyshell:if gallery
         Page::Gallery,
         // @bodyshell:end
+        // @bodyshell:if glass && gallery
+        Page::Glass,
+        // @bodyshell:end
     ];
     /// The pages kept at its foot.
     pub const FOOTER: &[Page] = &[Page::Appearance, Page::About];
@@ -47,6 +53,9 @@ impl Page {
             Page::Home => tr("Home"),
             // @bodyshell:if gallery
             Page::Gallery => tr("Gallery"),
+            // @bodyshell:end
+            // @bodyshell:if glass && gallery
+            Page::Glass => tr("Glass"),
             // @bodyshell:end
             Page::Appearance => tr("Appearance"),
             Page::About => tr("About"),
@@ -58,6 +67,9 @@ impl Page {
             Page::Home => IconName::Home,
             // @bodyshell:if gallery
             Page::Gallery => IconName::Grid,
+            // @bodyshell:end
+            // @bodyshell:if glass && gallery
+            Page::Glass => IconName::Droplet,
             // @bodyshell:end
             Page::Appearance => IconName::Palette,
             Page::About => IconName::Info,
@@ -289,6 +301,11 @@ fn PageBody() -> Element {
         // @bodyshell:if gallery
         Page::Gallery => rsx! {
             pages::gallery::Gallery {}
+        },
+        // @bodyshell:end
+        // @bodyshell:if glass && gallery
+        Page::Glass => rsx! {
+            pages::glass::Glass {}
         },
         // @bodyshell:end
         Page::Appearance => rsx! {

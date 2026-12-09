@@ -5,4 +5,7 @@ pub mod appearance;
 // @bodyshell:if gallery
 pub mod gallery;
 // @bodyshell:end
+// @bodyshell:if glass && gallery
+pub mod glass;
+// @bodyshell:end
 pub mod home;

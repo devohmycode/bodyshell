@@ -3,7 +3,9 @@
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
 //! holds values (`"Welcome to {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
 //! [`tr_key`] where it is written and translated with [`tr`] where it is shown. `locales/fr.toml` gives the French of
-//! each text, keyed by the English one; a text missing from it shows in English, and the tests list it.
+//! each text, keyed by the English one; a text missing from it shows in English, and the tests list it. So one English
+//! text has one translation wherever it shows: when the same English word needs two French words (the verb
+//! "Archive" and the folder "Archives"), write two English texts.
 //!
 //! The language is a setting (Appearance > Language). A component that shows a text reads the language through [`tr`],
 //! so it is drawn again when the language changes. To add a language: a variant in [`Lang`], its name in

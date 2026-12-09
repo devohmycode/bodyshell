@@ -548,6 +548,29 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dialog` | core | A modal window over the app with a title, content and two actions: it takes the focus, keeps Tab inside, closes with Escape or a click on the veil, and gives the focus back to what opened it. |
 | `dropdown-menu` | core | A menu opened from a button (ARIA menu button): actions, separators, ticked items, disabled items and their shortcuts (aria-keyshortcuts); the arrows go round it, Home, End and the first letters move too, Enter or Space chooses, Escape or Tab closes it and gives the focus back. |
 | `empty-state` | core | What a page shows when it has nothing yet: an icon, a title, a text and an optional action. |
+| `glass-accordion` | glass | An accordion of liquid glass: glass pills that each grow into a card, width and height together, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles: a block of tiles that part to open one. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused; the arrows move between the items. |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round. |
+| `glass-dialog` | glass | A dialog of liquid glass: a glass button opens a pane of frosted glass over the stage; it closes with Escape or a press outside. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled. |
+| `glass-input` | glass | A text field of liquid glass: as you type, its clear button pinches off its end as a droplet; clear it and the droplet melts back; what is wrong shows under it. |
+| `glass-menu` | glass | A menu of liquid glass: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes; an item can open a submenu. |
+| `glass-popover` | glass | A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass that finds in the layers it is given: its layers bud off as droplets and the results open under it. |
+| `glass-select` | glass | A select of liquid glass: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2, which the glass bends, magnifies and frosts; GlassConfig gives the stages inside it their lens, pull and label tempo; without WebGL2 every component falls back on CSS. |
+| `glass-swap` | glass | A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur. |
+| `glass-sweep` | glass | A glass button that turns its stage behind a wave of colour (use_glass_sweep). |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: a flat highlight under the chosen option at rest, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass: news that arrives on the stage (use_glass_toasts), stacked, opened into a list and cleared. |
 | `list` | core | A listbox to choose one item: the arrows, Home, End and the first letters move the choice, Enter or a double click opens the item; the chosen one is shown in the accent colour and announced through aria-activedescendant. |
 | `progress-bar` | core | A progressbar with its label and value ("40 %"), or a running stripe while the total is unknown; under reduced motion the stripe stands still. |
 | `radio-group` | core | Choice (segments) and Swatches (colours): native radio buttons of one group in a radiogroup, one tab stop, the arrows move the choice. |

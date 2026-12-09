@@ -8,7 +8,14 @@ use crate::i18n::tr_key;
 use crate::settings::ThemePref;
 
 /// Every style sheet, in the order they apply.
-pub const STYLE: &str = concat!(include_str!("styles/theme.css"), include_str!("styles/shell.css"), include_str!("styles/components.css"));
+pub const STYLE: &str = concat!(
+    include_str!("styles/theme.css"),
+    include_str!("styles/shell.css"),
+    include_str!("styles/components.css"),
+    // @bodyshell:if glass
+    include_str!("styles/glass.css"),
+    // @bodyshell:end
+);
 
 /// Keeps the `dark` class of `<html>` in step with a preference: `setThemePreference('system' | 'light' | 'dark')`.
 const THEME_SCRIPT: &str = r#"(() => {
@@ -22,7 +29,14 @@ const THEME_SCRIPT: &str = r#"(() => {
 
 /// What goes into the page's head: the style sheets, and the theme applied before the first paint.
 pub fn head(theme: ThemePref) -> String {
-    format!("<style>{STYLE}</style><script>{}</script>", THEME_SCRIPT.replace("__PREFERENCE__", theme.key()))
+    [
+        format!("<style>{STYLE}</style><script>{}</script>", THEME_SCRIPT.replace("__PREFERENCE__", theme.key())),
+        // @bodyshell:if glass
+        // (the liquid glass's engine, before the app runs)
+        crate::components::glass::HEAD.to_string(),
+        // @bodyshell:end
+    ]
+    .concat()
 }
 
 /// The script that applies a theme preference to the page, once it is loaded.
