@@ -12,7 +12,6 @@ use gpui_kit::*;
 use super::button::{ButtonKind, button_of, icon_button};
 use super::common::MenuRun;
 use super::tone::Tone;
-use super::ui;
 use crate::i18n::tr;
 use crate::theme::{self, Glass, Palette};
 
@@ -52,18 +51,32 @@ impl Toast {
     }
 }
 
+/// The toasts on screen, the last one's number, and whether their clock runs.
+#[derive(Default)]
+struct Toasts {
+    on_screen: Vec<Toast>,
+    last: u64,
+    clock: bool,
+}
+
+impl Global for Toasts {}
+
+fn toasts(cx: &mut App) -> &mut Toasts {
+    cx.default_global::<Toasts>()
+}
+
 /// Shows a toast: a title, an optional line, and an optional action (its label and what it does).
 pub fn toast(tone: Tone, title: impl Into<SharedString>, text: Option<SharedString>, action: Option<(SharedString, MenuRun)>, window: &mut Window, cx: &mut App) {
-    let u = ui(cx);
-    u.next_toast += 1;
-    let id = u.next_toast;
-    u.toasts.push(Toast { id, tone, title: title.into(), text, action, left: TOAST_LIFE, since: Some(Instant::now()) });
+    let t = toasts(cx);
+    t.last += 1;
+    let id = t.last;
+    t.on_screen.push(Toast { id, tone, title: title.into(), text, action, left: TOAST_LIFE, since: Some(Instant::now()) });
     // (at most four at once: the oldest leaves first)
-    if u.toasts.len() > 4 {
-        u.toasts.remove(0);
+    if t.on_screen.len() > 4 {
+        t.on_screen.remove(0);
     }
-    if !u.toast_clock {
-        u.toast_clock = true;
+    if !t.clock {
+        t.clock = true;
         // a clock that takes the toasts whose time is up away, and stops with the last one
         window
             .spawn(cx, async move |cx| {
@@ -72,12 +85,12 @@ pub fn toast(tone: Tone, title: impl Into<SharedString>, text: Option<SharedStri
                     let more = cx
                         .update(|window, cx| {
                             let now = Instant::now();
-                            let u = ui(cx);
-                            let before = u.toasts.len();
-                            u.toasts.retain(|t| !t.left_at(now).is_zero());
-                            let more = !u.toasts.is_empty();
-                            u.toast_clock = more;
-                            if u.toasts.len() != before {
+                            let t = toasts(cx);
+                            let before = t.on_screen.len();
+                            t.on_screen.retain(|t| !t.left_at(now).is_zero());
+                            let more = !t.on_screen.is_empty();
+                            t.clock = more;
+                            if t.on_screen.len() != before {
                                 window.refresh();
                             }
                             more
@@ -94,14 +107,14 @@ pub fn toast(tone: Tone, title: impl Into<SharedString>, text: Option<SharedStri
 }
 
 fn close(id: u64, window: &mut Window, cx: &mut App) {
-    ui(cx).toasts.retain(|t| t.id != id);
+    toasts(cx).on_screen.retain(|t| t.id != id);
     window.refresh();
 }
 
 /// The toasts on screen, stacked at the foot of the window, over the page (and the dialog).
 pub fn toast_layer(p: &Palette, cx: &mut App) -> AnyElement {
-    let toasts = ui(cx).toasts.clone();
-    let cards = toasts.into_iter().map(|t| {
+    let on_screen = toasts(cx).on_screen.clone();
+    let cards = on_screen.into_iter().map(|t| {
         let id = t.id;
         let tint = t.tone.color(p);
         let action = t.action.map(|(label, run)| {
@@ -124,7 +137,7 @@ pub fn toast_layer(p: &Palette, cx: &mut App) -> AnyElement {
             .rounded_smoothing(theme::smoothing())
             .text_color(p.text)
             .on_hover(move |held, _, cx| {
-                if let Some(t) = ui(cx).toasts.iter_mut().find(|t| t.id == id) {
+                if let Some(t) = toasts(cx).on_screen.iter_mut().find(|t| t.id == id) {
                     t.hold(*held, Instant::now());
                 }
             })

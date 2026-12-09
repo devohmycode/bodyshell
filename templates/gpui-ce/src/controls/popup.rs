@@ -53,7 +53,7 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
     let start = current.filter(|c| enabled.get(*c) == Some(&true)).or_else(|| enabled.iter().position(|e| *e)).unwrap_or(0);
     let show = move |key: &SharedString, cx: &mut App| {
         let u = ui(cx);
-        u.context = None;
+        u.context = false;
         u.popup = Some(key.clone());
         u.popup_at = start;
     };

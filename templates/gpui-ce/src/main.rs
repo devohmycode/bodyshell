@@ -71,7 +71,7 @@ fn main() {
             ..TitleBar::window_options()
         };
         // asked for at creation, so the first frame already has its material
-        let options = theme::with_window_material(options, theme::window_material(app::material_of(settings::get(cx).backdrop)));
+        let options = theme::with_window_material(options, theme::window_material(app::material_of(settings::get(cx).backdrop), cx));
         gpui_kit::open_window(options, cx, move |window, cx| cx.new(|cx| app::Shell::new(window, cx, safe))).expect("the main window opens");
         cx.activate(true);
     });

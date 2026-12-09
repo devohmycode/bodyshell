@@ -85,19 +85,28 @@ pub struct ContextMenu {
     pub items: Rc<Vec<MenuItem>>,
 }
 
+/// The context menu last opened (on screen while `Ui::context` says so).
+#[derive(Default)]
+struct Opened(Option<ContextMenu>);
+
+impl Global for Opened {}
+
 /// Opens a context menu at `position` (in the window), in place of any other menu or list that is open. Lines at the
 /// start, at the end or twice in a row are left out; with no action at all, nothing opens.
 pub fn open_context_menu(position: Point<Pixels>, items: Vec<MenuItem>, window: &mut Window, cx: &mut App) {
     let items = tidy(items);
+    let menu = (!items.is_empty()).then(|| ContextMenu { position, items: Rc::new(items) });
     let u = ui(cx);
     u.popup = None;
-    u.context = (!items.is_empty()).then(|| ContextMenu { position, items: Rc::new(items) });
+    u.context = menu.is_some();
+    cx.default_global::<Opened>().0 = menu;
     window.refresh();
 }
 
 /// Closes the context menu, if one is open. Whether one was.
 pub fn close_context_menu(cx: &mut App) -> bool {
-    ui(cx).context.take().is_some()
+    cx.default_global::<Opened>().0 = None;
+    std::mem::take(&mut ui(cx).context)
 }
 
 /// The rows without a line at the start, at the end or after another line. Pure.
@@ -133,7 +142,10 @@ impl<E: InteractiveElement> ContextMenuExt for E {}
 /// The open context menu, drawn over everything else in the window (deferred) and never leaving it (anchored): a
 /// glass panel like the other menus. A press outside, Escape or a choice closes it. Put it once at the window's root.
 pub fn context_menu_layer(p: &Palette, cx: &mut App) -> Option<AnyElement> {
-    let menu = ui(cx).context.clone()?;
+    if !ui(cx).context {
+        return None;
+    }
+    let menu = cx.default_global::<Opened>().0.clone()?;
     let (hover, danger, muted, keys) = (p.hover, p.danger, p.text_tertiary, p.text_tertiary);
     let rows = menu.items.iter().enumerate().map(|(i, item)| match item {
         MenuItem::Separator => div().mx_1().my(px(3.)).h(px(1.)).bg(p.divider).into_any_element(),
@@ -155,7 +167,7 @@ pub fn context_menu_layer(p: &Palette, cx: &mut App) -> Option<AnyElement> {
                 .children(shortcut.clone().map(|k| div().pl_4().text_xs().text_color(keys).whitespace_nowrap().child(k)))
                 .when(!off, |d| {
                     d.on_click(move |_, window, cx| {
-                        ui(cx).context = None;
+                        close_context_menu(cx);
                         run(window, cx);
                         window.refresh();
                     })

@@ -114,6 +114,7 @@ pub fn install(labels: &Labels) {
     if let Ok(mut t) = IN_USE.write() {
         *t = Some(tables);
     }
+    crate::i18n::set_own_words(get);
 }
 
 /// The layer's words for a text in a language, if it renames it.

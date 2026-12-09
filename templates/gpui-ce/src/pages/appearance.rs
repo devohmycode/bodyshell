@@ -83,7 +83,7 @@ fn swatches(p: &Palette, current: Option<u32>) -> AnyElement {
 pub fn tint_card(id: &'static str, p: &Palette, cx: &mut App) -> AnyElement {
     let s = settings::get(cx).clone();
     let title = tr("Window tint");
-    if !theme::window_shows_through(&s) {
+    if !theme::window_shows_through(&s.appearance()) {
         let why = if !settings::materials_available() {
             tr("Needs Mica or Acrylic, on Windows 11 22H2 or later: the window is solid here")
         } else if s.theme == ThemePref::Black {

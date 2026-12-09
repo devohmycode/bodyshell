@@ -994,7 +994,7 @@ pub fn panel_page(shell: &mut Shell, key: &'static str, p: &Palette, window: &mu
         return v_flex().size_full().child(bar).child(body).into_any_element();
     }
     shell.ensure_pane(key);
-    let covered = shell.dialog_open || shell.ai.consent.is_some() || shell.plugins.consent.is_some() || shell.plugins.ask_tool.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context.is_some();
+    let covered = shell.dialog_open || shell.ai.consent.is_some() || shell.plugins.consent.is_some() || shell.plugins.ask_tool.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context;
     let page = match shell.plugins.panes.get_mut(key) {
         Some(pane) => pane.element(key, p, covered, window, cx),
         None => look::meta(p, tr("This plugin's page could not be made.")).into_any_element(),

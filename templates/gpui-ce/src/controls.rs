@@ -62,7 +62,7 @@ pub use checkbox::{Check, checkbox, checkbox_of};
 pub use collapsible::{expander, sub};
 pub use common::{MenuRun, focus_ring};
 pub use confirm_dialog::confirm_dialog;
-pub use context_menu::{ContextMenu, ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};
+pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};
 pub use dialog::{dialog, dialog_button, dialog_with};
 pub use dropdown_menu::{Choice, dropdown_menu, menu_button};
 pub use empty_state::empty_state;
@@ -94,8 +94,9 @@ pub struct Ui {
     /// The dropdown or menu that is open, by its id, and the row the keyboard is on in it.
     pub popup: Option<SharedString>,
     pub popup_at: usize,
-    /// The menu a right click opened, where it was opened (see [`open_context_menu`]).
-    pub context: Option<ContextMenu>,
+    /// Whether the menu a right click opened is on screen (its rows are the context menu's: see
+    /// `open_context_menu`). Opening a popup closes it.
+    pub context: bool,
     /// The focus of each control that keeps one, by its id (a focus handle must outlive the draw that made it).
     focus: HashMap<&'static str, FocusHandle>,
     /// The scroll of each list and table, by its id (the keyboard's row is kept in sight).
@@ -103,10 +104,6 @@ pub struct Ui {
     /// What was typed to find an item by its first letters, and when (it starts again after a pause).
     typed: String,
     typed_at: Option<Instant>,
-    /// The toasts on screen, the last one's number, and whether their clock runs (see `toast`).
-    toasts: Vec<toast::Toast>,
-    next_toast: u64,
-    toast_clock: bool,
     /// The buttons of the dialog on screen, the safe answer first (the Tab key stays among them), whether a dialog was
     /// on screen at the last frame, and the control that had the focus before it opened.
     dialog_stops: Vec<FocusHandle>,
@@ -153,7 +150,7 @@ fn scroll_of(id: &'static str, cx: &mut App) -> ScrollHandle {
 
 /// Call at the start of the window's draw: the Animations setting is read, the dialog's buttons are counted again.
 pub fn begin_frame(cx: &mut App) {
-    ANIMATE.set(crate::settings::get(cx).animations());
+    ANIMATE.set(crate::theme::appearance(cx).animations);
     if !ui(cx).tab_held {
         ui(cx).tab_held = true;
         // While a dialog is open, Tab and Shift+Tab go round its buttons. (GPUI Kit binds Tab to an action of its root,
