@@ -64,7 +64,7 @@ export const fr: Messages = {
     chartHint: "Sept couleurs pour les graphiques, que chaque thème fournit avec sa palette.",
   },
   themes: {
-    builtin: "Bodyshell (intégré)",
+    builtin: "Intégré",
     light: "Thème clair",
     dark: "Thème sombre",
     preview: (label: string) => `Aperçu : ${label}`,

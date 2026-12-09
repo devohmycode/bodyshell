@@ -55,7 +55,7 @@ export const en = {
     chartHint: "Seven colours for charts, which every theme provides with its palette.",
   },
   themes: {
-    builtin: "Bodyshell (built-in)",
+    builtin: "Built-in",
     light: "Light theme",
     dark: "Dark theme",
     preview: (label: string) => `Preview: ${label}`,

@@ -161,7 +161,7 @@ settings. The defaults are in `src/preferences.ts` and `src/visualEffects.ts`.
 | --- | --- | --- | --- |
 | Language | `language` | `system`, `en`, `fr` | `system`: the device's language, else English |
 | Mode | `mode` | `system`, `light`, `dark` | `system` |
-| Light theme, dark theme | `lightTheme`, `darkTheme` | a theme's id, or `null` | `null`: Bodyshell (built-in) |
+| Light theme, dark theme | `lightTheme`, `darkTheme` | a theme's id, or `null` | `null`: the built-in theme |
 | Font | `font` | `atkinson`, `system` | `atkinson` (Atkinson Hyperlegible) |
 | Veil | `visualEffects.enabled` | `true`, `false` | `false` |
 | Veil: blur, strength, grain, grain size | `visualEffects.blur`, `.opacity`, `.grain`, `.grainScale` | 0–128 px, 0–50%, 0–20%, 0.2–2 | 64 px, 15%, 5%, 0.5 |

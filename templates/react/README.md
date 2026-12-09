@@ -136,7 +136,7 @@ are in `src/preferences.ts` and `src/visualEffects.ts`.
 | --- | --- |
 | Language | the system's (also: English, French) |
 | Mode | the system's (also: light, dark) |
-| Light theme, dark theme | Bodyshell (built-in) |
+| Light theme, dark theme | the built-in theme |
 | Font | Atkinson Hyperlegible (also: the system's) |
 | Window background | plain (also: Mica, Acrylic) |
 | Window tint | the theme's background at 65% |
