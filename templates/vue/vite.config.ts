@@ -20,4 +20,10 @@ export default defineConfig({
       ignored: ['**/src-tauri/**'],
     },
   },
+  build: {
+    // Vite warns past 500 kB, a size that matters for a page downloaded over the network. The Tauri shell reads
+    // these files from disk, and the pages load when first opened (src/router.ts); the gallery alone weighs about
+    // 1.2 MB, so the warning comes past 1.5 MB.
+    chunkSizeWarningLimit: 1500,
+  },
 })
