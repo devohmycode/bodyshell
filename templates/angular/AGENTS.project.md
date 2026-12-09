@@ -35,6 +35,10 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 - Shell: `src/layout.ts`, `src/title-bar.ts`, `src/sidebar.ts`. Settings: `src/settings/`. Preferences:
   `src/preferences.ts`. The app's name and storage prefix: `src/app.ts`. The page's own shell: `src/index.html`.
 - Components: `src/components/ui/`, on the Angular CDK (`@angular/cdk`) where a native element is not enough.
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.ts`, each inside an `<app-glass-stage>`, which it finds by injection; the
+  WebGL2 engine in `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every component in use, as examples to copy from:
   `src/pages/components-page.ts`, `src/pages/gallery/`.

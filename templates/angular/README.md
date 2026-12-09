@@ -53,6 +53,7 @@ npm create bodyshell@latest my-app -- --stack angular --profile full
 | `core` | title bar, sidebar, Home, Settings and About pages, theme tokens and themes, veil, appearance and language settings, English and French, and six components (always there) |
 | `desktop` | the Tauri 2 desktop shell in `src-tauri/`, with the window's buttons in the title bar |
 | `controls` | 27 general components: dialogs, fields, cards, tabs, switches, radio buttons, sliders, lists, tables, notifications, tooltips, popovers, progress… |
+| `glass` | 23 liquid glass components drawn in WebGL2: a stage, and buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep on it |
 | `gallery` | the Components page that shows every kept component (needs `controls`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -86,7 +87,12 @@ buttons.
 | The build: Angular's (`angular.json`, `tsconfig.json`), Tailwind's through PostCSS (`.postcssrc.json`) | the project folder |
 
 <!-- @bodyshell:if gallery -->
-The Components page and its gallery are in `src/pages/components-page.ts` and `src/pages/gallery/`.
+The Components page and its gallery are in `src/pages/components-page.ts` and `src/pages/gallery/`. Its families
+are tabs, and the address keeps the one in view (`#/components?family=interface`).
+<!-- @bodyshell:if glass -->
+The Glass tab (`#/components?family=glass`) is on the page only while it is open, since its stages watch what they
+show and take pictures of it, and its file is loaded when the tab first opens (`@defer`).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 The Tauri 2 desktop shell is in `src-tauri/`; the page talks to its window through `src/platform/window.ts`.
@@ -200,6 +206,15 @@ the same texts passed through a `labels` input.
   `empty-state`, `form-field`, `input`, `label`, `list`, `popover`, `progress`, `radio-group`, `scroll-area`,
   `separator`, `skeleton`, `slider`, `sliding-marker`, `spinner`, `switch`, `table`, `tabs`, `textarea`, `toast`,
   `tooltip`
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- **Liquid glass** (`glass`): `glass-stage` (with `GlassConfig`), `glass-swap`, `glass-button`,
+  `glass-action-button`, `glass-button-group`, `glass-slide-to-confirm`, `glass-tabs`, `glass-switch`,
+  `glass-checkbox`, `glass-slider`, `glass-card`, `glass-badge`, `glass-input`, `glass-dialog`, `glass-select`,
+  `glass-dropdown-menu`, `glass-popover`, `glass-menu`, `glass-search`, `glass-accordion`,
+  `glass-accordion-tiles`, `glass-toast`, `glass-sweep`; see [Liquid glass components](#liquid-glass-components)
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if controls -->
 
 Together they hold the 24 base components every windowed Bodyshell template offers under the same names. Three of
 them keep the name they had and answer to the common one too: `form-field` (the field with its label, hint and error)
@@ -300,6 +315,82 @@ by Tab, its label dimmed, not focused by a click on its label), and the alerts a
 their looks, in both themes, with the contrast of every text measured at 4.5:1 or more. With the gallery,
 `npm run test:components` now checks it in Chromium.
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+
+### Liquid glass components
+
+The React template's liquid glass, ported to Angular (module `glass`). `glass-stage.ts` is a stage: its content is
+what the glass lies over, and the glass components inside it draw on one canvas over a picture of it, in WebGL2
+(one context for the whole page). The glass bends, magnifies, splits and frosts that picture, and lights where it
+is pressed. On the stage: `glass-button.ts` (two buttons pulled together melt into one), `glass-action-button.ts`
+(its arrow floats apart as a droplet), `glass-button-group.ts`, `glass-slide-to-confirm.ts`, `glass-tabs.ts`,
+`glass-switch.ts`, `glass-checkbox.ts`, `glass-slider.ts`, `glass-card.ts`, `glass-badge.ts`, `glass-input.ts` (its
+clear button pinches off as a droplet), `glass-dialog.ts`, `glass-select.ts` (its list swells out of the button,
+held by a neck), `glass-dropdown-menu.ts`, `glass-popover.ts`, `glass-menu.ts` (with a submenu), `glass-search.ts`
+(its layers bud off as droplets), `glass-accordion.ts` (pills that grow into cards), `glass-accordion-tiles.ts`,
+`glass-toast.ts` (the stage leans in and ripples as a toast arrives) and `glass-sweep.ts` (a wave of colour turns
+the stage to its new page); `glass-swap.ts` changes a label letter by letter. The dialog, the toasts and the pill
+accordion cover or stand in the corner of their stage: put them straight in their `<app-glass-stage>`. The popups
+and the dialog open inside their stage, which clips them. The engine is plain TypeScript in `lib/glass/`, the
+React template's own.
+
+```html
+<app-glass-stage class="flex h-64 items-center justify-center">
+  <div aria-hidden="true" class="absolute inset-0 bg-muted"><!-- what the glass lies over --></div>
+  <button appGlassButton (click)="save()">
+    <app-glass-swap [text]="saved() ? t().app.saved : t().app.save" />
+  </button>
+</app-glass-stage>
+```
+
+A glass component finds its stage by injection: it stands inside an `<app-glass-stage>`, in the same template or in
+a component placed there. A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of
+its six settings (bend at the rim, magnify, colour split, frost, tint, bevel width); `[pull]="false"` keeps held
+glass in place. `GlassConfig`, from `glass-stage.ts`, gives every stage and label inside it these defaults and the
+tempo of label changes: `<ng-container appGlassConfig [lens]="lens()" tempo="quick">`; its inputs may change, and
+the glass follows. The gallery's Glass tab opens on a panel of these settings, as the kit's demo does.
+
+- Each part of glass is a plain object made once its component is first rendered (`afterNextRender`) and dropped
+  when the component is destroyed; effects keep it in step with the component's inputs. The engine's frame loop and
+  its pointer listeners run outside Angular's change detection; a part that changes a value sets a signal, and only
+  that redraws the template.
+- The controls take `[(checked)]` or `[(value)]`. Left unbound, they hold their state themselves, starting from
+  `[checked]="true"` or `[value]="60"` when given.
+- `app-glass-swap` takes text through `text`, which comes in letter by letter, and anything else (an icon) as
+  content, with a `swapKey` that changes with it.
+- The action button and the slide to confirm take their action as an input, a function that returns a promise:
+  `[action]="deploy"`. They stay pending until it settles.
+- The slider takes an icon before its track and one after it as content marked `start` and `end`:
+  `<svg start [appIcon]="moon"></svg>`.
+- A toolbar is `<app-glass-button-group [label]="…">` around `<div appGlassButtonGroupBody material="clear">`
+  bodies, around `<button appGlassButtonGroupItem [label]="…" reveal>` items whose icon is their content.
+- The input is `<app-glass-input name="email" type="email" required [label]="…" [clearLabel]="…" [(value)]="…">`,
+  its icon as content; its `input` events reach the element around it, and a form finds its field by `name`.
+- The dialog and the popover take what their button shows as content marked `trigger`
+  (`<app-glass-swap trigger [text]="…" />`), and their own content as the rest; the dialog opens with `[(open)]`.
+  A button marked `data-glass-close` inside them lets in the light of a choice where it is pressed.
+- The select takes `[options]`, the dropdown menu and the menu `[items]`, the search `[layers]`: plain objects whose
+  icons are Lucide's (`icon: Folder`), since a layer's icon shows in several places at once. The menu's round
+  button takes its icon as content; the search reports a result opened through `(run)`.
+- The pill accordion is `<app-glass-accordion [label]="…" [labels]="…">` around `<li appGlassAccordionItem
+  value="…" [label]="…">` items, each item's card as its content and its icon as content marked `icon`; the tiles
+  are `<app-glass-accordion-tiles>` around `<div appGlassAccordionTile value="…" [title]="…">` tiles. Both take
+  `[(value)]`, the open one's value or `null`. Their parts read their items once, so a change of language changes
+  the words, not the rows; the same goes for the search's droplets.
+- The toaster and the sweep are reached through a template reference: `<app-glass-toaster #toaster …>`, then
+  `toaster.notify({ title: … })`; `<app-glass-sweep #sweep …>`, then `sweep.turn({ from: "top", change })`. The
+  sweep takes its work as `[action]`, tells `(turn)` when the stage is to show its new page, and `(settled)` once
+  the wave has crossed; it renders that page at once (`ApplicationRef.tick()`) to take its picture.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image, with the page's fonts;
+images and anything loaded from another address do not show in it. It is taken again when the stage changes
+size, when what lies under the glass changes and when the theme changes; a stage with no size (hidden, or in a
+closed panel) waits until it has one. The glass is tinted white in a light theme and black in a dark one, and the
+accents come from the theme's tokens. Without WebGL2, or where the system's web view will not let a page read
+back a picture of itself, the stage sets `data-glass="css"` and the components fall back on CSS blur. The motion
+values are those of the liquid-glass kit and Glass HQ's liquid-glass, and the sweep's wave follows Distortion Waves
+(see `THIRD_PARTY_NOTICES.md`).
+<!-- @bodyshell:end -->
 
 ## Translations
 
@@ -397,6 +488,17 @@ To drop the desktop shell, start the project with `--without desktop`, or delete
 - A collapsible block animates the row of a grid, with no measured height.
 - Every page but Home is loaded when it is first opened.
 - `check:messages` reads Angular's templates and `host` bindings as well as the code.
+<!-- @bodyshell:if glass -->
+- The liquid glass (`glass`) runs on the React template's engine with one change: a click after a glass button was
+  carried away is stopped as it comes down (in the capture phase), since Angular binds a template's click listeners
+  on the element before the engine's. Around the engine, the components are Angular ones: the stage is given to the
+  glass inside it by injection, `GlassConfig` is a directive, `GlassSwap` takes its text as an input, the action
+  button, the slide and the sweep take their action as an input, the accordions' items and tiles are elements of
+  their own, the toaster and the sweep are reached through a template reference, and the `class` of the action
+  button and of the sweep goes on the element around their button (the dialog's on its pane, the toaster's on its
+  region, as in React). The Glass tab's settings are radio groups and sliders, since the template has no segmented
+  control component.
+<!-- @bodyshell:end -->
 
 ## Third-party licences
 
@@ -413,6 +515,11 @@ The template is under the MIT licence (`LICENSE`). The details and the notices t
 | Atkinson Hyperlegible fonts (package, not copied) | SIL OFL 1.1 |
 | Angular, the Angular CDK, Tailwind CSS | MIT |
 | Lucide | ISC |
+<!-- @bodyshell:if glass -->
+
+The liquid glass ports the liquid-glass kit and Glass HQ's liquid-glass, and its engine keeps the wave of
+Distortion Waves; all three are under the MIT licence.
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 
 The desktop shell starts from the Tauri 2 project layout; Tauri is under the MIT or Apache-2.0 licence.

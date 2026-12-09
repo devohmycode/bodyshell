@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "angular",
   "title": "Angular + Tailwind CSS 4 (+ Tauri 2)",
-  "description": "An Angular app with the Bodyshell look: OKLCH tokens, 32 themes, a blurred veil, a title bar and a resizable sidebar, settings in English and French, 33 components on the Angular CDK and an optional Tauri desktop shell.",
+  "description": "An Angular app with the Bodyshell look: OKLCH tokens, 32 themes, a blurred veil, a title bar and a resizable sidebar, settings in English and French, 56 components (33 on the Angular CDK, 23 of liquid glass) and an optional Tauri desktop shell.",
   "facets": {
     "platforms": ["web", "windows", "macos", "linux"],
     "languages": ["TypeScript"],
@@ -90,6 +90,14 @@
         "src/components/ui/lib/marker.ts"
       ]
     },
+    "glass": {
+      "title": "Liquid glass",
+      "description": "Components of liquid glass drawn in WebGL2 over a picture of what lies under them: a stage and its settings, and on it a button, action button, button group, slide to confirm, tabs, switch, checkbox, slider, card, badge, input, dialog, select, dropdown menu, popover, menu, search, two accordions, toasts and a sweep, with a CSS fallback.",
+      "files": [
+        "src/components/ui/glass-*.ts",
+        "src/components/ui/lib/glass/**"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
       "description": "A Components page that shows every kept component in the current theme, every text in English and French, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
@@ -98,7 +106,14 @@
       ],
       "files": [
         "src/pages/components-page.ts",
-        "src/pages/gallery/**",
+        "src/pages/gallery/parts.ts",
+        "src/pages/gallery/interface-sections.ts",
+        "src/pages/gallery/more-sections.ts",
+        "src/pages/gallery/data-sections.ts",
+        {
+          "path": "src/pages/gallery/glass-*.ts",
+          "when": "glass"
+        },
         "playwright.config.ts",
         "tests/components/**"
       ],
