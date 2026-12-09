@@ -1,25 +1,79 @@
 // The base components, in one import: `import { Button, Card } from "../components.slint";`.
 // Each one draws itself with the palette of ui/theme.slint and works with the keyboard as with the mouse.
 
+// What every component and page stands on: the focus ring, the page frame and its section titles.
 export { FocusRing } from "components/focus-ring.slint";
+export { PageView, SectionTitle } from "components/layout.slint";
+// The components, one file each.
+// @bodyshell:if component:button
 export { Button, ButtonKind } from "components/button.slint";
-export { CheckBox, Switch, RadioGroup } from "components/toggles.slint";
-export { Slider, ProgressBar } from "components/slider.slint";
+// @bodyshell:end
+// @bodyshell:if component:checkbox
+export { CheckBox } from "components/checkbox.slint";
+// @bodyshell:end
+// @bodyshell:if component:switch
+export { Switch } from "components/switch.slint";
+// @bodyshell:end
+// @bodyshell:if component:radio-group
+export { RadioGroup } from "components/radio-group.slint";
+// @bodyshell:end
+// @bodyshell:if component:slider
+export { Slider } from "components/slider.slint";
+// @bodyshell:end
+// @bodyshell:if component:progress-bar
+export { ProgressBar } from "components/progress-bar.slint";
+// @bodyshell:end
+// @bodyshell:if component:text-field
 export { TextField } from "components/text-field.slint";
+// @bodyshell:end
+// @bodyshell:if component:list
 export { ListBox } from "components/list-box.slint";
-export { PageView, SectionTitle, Card, Panel } from "components/layout.slint";
-export { Dialog, ConfirmDialog } from "components/dialog.slint";
+// @bodyshell:end
+// @bodyshell:if component:card
+export { Card, Panel } from "components/card.slint";
+// @bodyshell:end
+// @bodyshell:if component:dialog
+export { Dialog } from "components/dialog.slint";
+// @bodyshell:end
+// @bodyshell:if component:confirm-dialog
+export { ConfirmDialog } from "components/confirm-dialog.slint";
+// @bodyshell:end
+// @bodyshell:if component:textarea
 export { TextArea } from "components/text-area.slint";
+// @bodyshell:end
+// @bodyshell:if component:select
 export { Select } from "components/select.slint";
+// @bodyshell:end
+// @bodyshell:if component:dropdown-menu
 export { DropdownMenu, MenuEntry } from "components/dropdown-menu.slint";
+// @bodyshell:end
+// @bodyshell:if component:tooltip
 export { TooltipState, TooltipTrigger, TooltipLayer } from "components/tooltip.slint";
+// @bodyshell:end
+// @bodyshell:if component:spinner
 export { Spinner } from "components/spinner.slint";
+// @bodyshell:end
+// @bodyshell:if component:alert
 export { Severity, SeverityStyle, Alert } from "components/alert.slint";
+// @bodyshell:end
+// @bodyshell:if component:toast
 export { ToastState, ToastLayer } from "components/toast.slint";
+// @bodyshell:end
+// @bodyshell:if component:badge
 export { Badge, BadgeKind } from "components/badge.slint";
+// @bodyshell:end
+// @bodyshell:if component:empty-state
 export { EmptyState } from "components/empty-state.slint";
+// @bodyshell:end
+// @bodyshell:if component:separator
 export { Separator } from "components/separator.slint";
+// @bodyshell:end
+// @bodyshell:if component:collapsible
 export { Collapsible } from "components/collapsible.slint";
+// @bodyshell:end
+// @bodyshell:if component:tabs
 export { Tabs } from "components/tabs.slint";
-// Slint's own table, in the Fluent style that build.rs chooses, with a header that stays and sorts.
-export { StandardTableView } from "std-widgets.slint";
+// @bodyshell:end
+// @bodyshell:if component:table
+export { StandardTableView } from "components/table.slint";
+// @bodyshell:end

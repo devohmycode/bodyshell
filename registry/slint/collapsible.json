@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "Collapsible: a header that shows or hides its content, as Windows' expander; a click, Enter or Space opens and closes it, and screen readers hear whether it is open.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Collapsible } from \"components/collapsible.slint\";"
+    }
+  ],
+  "docs": "Collapsible is in ui/components/collapsible.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/collapsible.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/collapsible.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { FocusRing } from \"focus-ring.slint\";\n\n// A header that shows or hides what is under it, as Windows' expander: a click on the header, Enter or Space\n// opens and closes it, and screen readers hear whether it is open. The content goes in as children.\nexport component Collapsible {\n    in property <string> title;\n    in property <string> description;\n    in-out property <bool> open;\n    in property <bool> enabled: true;\n    callback toggled(bool);\n\n    property <bool> keyboard-focus;\n    function toggle() {\n        if (!root.enabled) {\n            return;\n        }\n        root.open = !root.open;\n        root.toggled(root.open);\n    }\n\n    horizontal-stretch: 1;\n    vertical-stretch: 0;\n    forward-focus: fs;\n\n    VerticalLayout {\n        header := Rectangle {\n            min-height: Math.max(52px, row.min-height);\n            background: !root.enabled ? Theme.c.tile-bg : ta.pressed ? Theme.c.control-bg : ta.has-hover ? Theme.c.tile-hover : Theme.c.tile-bg;\n            border-top-left-radius: Theme.radius;\n            border-top-right-radius: Theme.radius;\n            border-bottom-left-radius: root.open ? 0px : Theme.radius;\n            border-bottom-right-radius: root.open ? 0px : Theme.radius;\n            border-width: 1px;\n            border-color: Theme.c.border;\n            accessible-role: button;\n            accessible-label: root.title;\n            accessible-description: root.description;\n            accessible-enabled: root.enabled;\n            accessible-expandable: true;\n            accessible-expanded: root.open;\n            accessible-action-default => {\n                root.toggle();\n            }\n            accessible-action-expand => {\n                root.toggle();\n            }\n\n            row := HorizontalLayout {\n                padding-left: 16px;\n                padding-right: 16px;\n                padding-top: 10px;\n                padding-bottom: 10px;\n                spacing: 16px;\n                VerticalLayout {\n                    alignment: center;\n                    spacing: 2px;\n                    horizontal-stretch: 1;\n                    Text {\n                        text: root.title;\n                        color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n                        wrap: word-wrap;\n                        accessible-role: none;\n                    }\n                    if root.description != \"\": Text {\n                        text: root.description;\n                        color: Theme.c.text-secondary;\n                        font-size: Theme.caption;\n                        wrap: word-wrap;\n                        accessible-role: none;\n                    }\n                }\n                VerticalLayout {\n                    alignment: center;\n                    Image {\n                        source: @image-url(\"../icons/chevron-down.svg\");\n                        colorize: root.enabled ? Theme.c.text-secondary : Theme.c.text-tertiary;\n                        width: 12px;\n                        height: 12px;\n                        transform-rotation: root.open ? 180deg : 0deg;\n                        animate transform-rotation { duration: Theme.slow; }\n                        accessible-role: none;\n                    }\n                }\n            }\n\n            fs := FocusScope {\n                enabled: root.enabled;\n                focus-gained(reason) => {\n                    root.keyboard-focus = reason != FocusReason.pointer-click;\n                }\n                key-pressed(event) => {\n                    if (event.text == Key.Space || event.text == Key.Return) {\n                        root.keyboard-focus = true;\n                        root.toggle();\n                        return accept;\n                    }\n                    return reject;\n                }\n                ta := TouchArea {\n                    enabled: root.enabled;\n                    pointer-event(event) => {\n                        if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {\n                            fs.focus();\n                            root.keyboard-focus = false;\n                        }\n                    }\n                    clicked => {\n                        root.toggle();\n                    }\n                }\n            }\n\n            FocusRing {\n                x: -3px;\n                y: -3px;\n                width: parent.width + 6px;\n                height: parent.height + 6px;\n                radius: Theme.radius;\n                shown: fs.has-focus && root.keyboard-focus;\n            }\n        }\n\n        // the content: under the header, shown only while open\n        Rectangle {\n            visible: root.open;\n            height: root.open ? body.preferred-height : 0px;\n            background: Theme.c.tile-bg;\n            border-bottom-left-radius: Theme.radius;\n            border-bottom-right-radius: Theme.radius;\n            border-width: 1px;\n            border-color: Theme.c.border;\n            clip: true;\n            body := VerticalLayout {\n                padding: 16px;\n                spacing: 8px;\n                @children\n            }\n        }\n    }\n}\n",
+      "target": "ui/components/collapsible.slint"
+    },
+    {
+      "path": "ui/icons/chevron-down.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6l4 4 4-4\"/></svg>\n",
+      "target": "ui/icons/chevron-down.svg"
+    }
+  ]
+}

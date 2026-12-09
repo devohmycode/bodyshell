@@ -2,8 +2,9 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside) by create-bodyshell into
-# a project it made and into one made by `cargo new` or `uv init` (`scripts/test-native-registry.sh`).
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside, slint) by
+# create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
+# (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -122,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\ngpui-ce\npyside' "$stacks")
+                stacks=$(printf '%s\ngpui-ce\npyside\nslint' "$stacks")
               fi
               if grep -qx 'scripts/mark-gpui-ce-french.py' <<< "$changed"; then
                 stacks=$(printf '%s\ngpui-ce' "$stacks")
@@ -263,6 +264,35 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh pyside out/native
+
+  # Every item of slint's native registry, as for gpui-ce's, on the systems that build slint.
+  registry-slint:
+    name: registry slint (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'slint')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    env:
+      # As in the slint job: RUSTFLAGS replaces the template's `.cargo/config.toml` flags, so on Windows it repeats
+      # `+crt-static` from there. The script adds `-D warnings`.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Slint 1.19 needs Rust 1.95.
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh slint out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1209,6 +1239,7 @@ jobs:
       - registry-svelte
       - registry-gpui-ce
       - registry-pyside
+      - registry-slint
       - format-react
       - format-vue
       - format-svelte

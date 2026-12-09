@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Slider: a value between two bounds, with a step; the arrows, Page Up, Page Down, Home and End move it, and the gallery shows its value beside it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Slider } from \"components/slider.slint\";"
+    }
+  ],
+  "docs": "Slider is in ui/components/slider.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/slider.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/slider.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { FocusRing } from \"focus-ring.slint\";\n\n// A value between two bounds. The mouse drags the thumb or clicks on the track; the arrows move it by one step,\n// Page Up and Page Down by ten, Home and End to the bounds.\nexport component Slider {\n    in property <float> minimum: 0;\n    in property <float> maximum: 100;\n    in property <float> step: 1;\n    in-out property <float> value;\n    in property <bool> enabled: true;\n    in property <string> label;\n    callback changed(float);\n\n    property <bool> keyboard-focus;\n    property <length> thumb: 20px;\n    property <float> ratio: root.maximum > root.minimum ? (root.value - root.minimum) / (root.maximum - root.minimum) : 0;\n\n    function set(wanted: float) {\n        let snapped = root.step > 0 ? Math.round((wanted - root.minimum) / root.step) * root.step + root.minimum : wanted;\n        let bounded = Math.clamp(snapped, root.minimum, root.maximum);\n        if (bounded != root.value) {\n            root.value = bounded;\n            root.changed(bounded);\n        }\n    }\n    function set-at(x: length) {\n        root.set(root.minimum + (root.maximum - root.minimum) * ((x - root.thumb / 2) / (root.width - root.thumb)));\n    }\n\n    min-height: Theme.control-height;\n    min-width: 120px;\n    horizontal-stretch: 1;\n    vertical-stretch: 0;\n    accessible-role: slider;\n    accessible-label: root.label;\n    accessible-value: Math.round(root.value);\n    accessible-value-minimum: root.minimum;\n    accessible-value-maximum: root.maximum;\n    accessible-value-step: root.step;\n    accessible-enabled: root.enabled;\n    accessible-action-increment => {\n        root.set(root.value + root.step);\n    }\n    accessible-action-decrement => {\n        root.set(root.value - root.step);\n    }\n    accessible-action-set-value(text) => {\n        root.set(text.to-float());\n    }\n    forward-focus: fs;\n\n    track := Rectangle {\n        x: root.thumb / 2;\n        width: root.width - root.thumb;\n        height: 4px;\n        y: (root.height - self.height) / 2;\n        border-radius: 2px;\n        background: root.enabled ? Theme.c.control-strong : Theme.c.text-tertiary;\n    }\n    Rectangle {\n        x: track.x;\n        y: track.y;\n        width: track.width * root.ratio;\n        height: track.height;\n        border-radius: 2px;\n        background: root.enabled ? Theme.accent : Theme.c.text-tertiary;\n    }\n    Rectangle {\n        x: (root.width - root.thumb) * root.ratio;\n        y: (root.height - root.thumb) / 2;\n        width: root.thumb;\n        height: root.thumb;\n        border-radius: root.thumb / 2;\n        background: Theme.c.card-bg;\n        border-width: 1px;\n        border-color: Theme.c.border;\n        Rectangle {\n            width: !root.enabled ? 12px : ta.pressed ? 10px : ta.has-hover ? 14px : 12px;\n            height: self.width;\n            border-radius: self.width / 2;\n            background: root.enabled ? Theme.accent : Theme.c.text-tertiary;\n            animate width { duration: Theme.fast; }\n        }\n        FocusRing {\n            x: -3px;\n            y: -3px;\n            width: parent.width + 6px;\n            height: parent.height + 6px;\n            radius: root.thumb / 2;\n            shown: fs.has-focus && root.keyboard-focus;\n        }\n    }\n\n    fs := FocusScope {\n        enabled: root.enabled;\n        focus-gained(reason) => {\n            root.keyboard-focus = reason != FocusReason.pointer-click;\n        }\n        key-pressed(event) => {\n            root.keyboard-focus = true;\n            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {\n                root.set(root.value + root.step);\n                return accept;\n            }\n            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {\n                root.set(root.value - root.step);\n                return accept;\n            }\n            if (event.text == Key.PageUp) {\n                root.set(root.value + 10 * root.step);\n                return accept;\n            }\n            if (event.text == Key.PageDown) {\n                root.set(root.value - 10 * root.step);\n                return accept;\n            }\n            if (event.text == Key.Home) {\n                root.set(root.minimum);\n                return accept;\n            }\n            if (event.text == Key.End) {\n                root.set(root.maximum);\n                return accept;\n            }\n            return reject;\n        }\n        ta := TouchArea {\n            enabled: root.enabled;\n            pointer-event(event) => {\n                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {\n                    fs.focus();\n                    root.keyboard-focus = false;\n                    root.set-at(self.mouse-x);\n                }\n            }\n            moved => {\n                if (self.pressed) {\n                    root.set-at(self.mouse-x);\n                }\n            }\n        }\n    }\n}\n",
+      "target": "ui/components/slider.slint"
+    }
+  ]
+}

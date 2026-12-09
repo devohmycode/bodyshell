@@ -214,6 +214,52 @@ test('a native registry tells apart components that belong to the core, and leav
   rmSync(src, { recursive: true, force: true });
 });
 
+test('a native registry reads a gettext catalogue named after the package, and add merges into the project\'s own', () => {
+  const src = copyFixture();
+  const kit = join(src, 'templates/kit');
+  const manifestPath = join(kit, 'bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  // Slint's way: locales/<language>/LC_MESSAGES/<package>.po, renamed with the project.
+  const catalogue = 'locales/fr/LC_MESSAGES/kit-app.po';
+  manifest.components.messages = ['locales/**/*.po'];
+  manifest.components.registry.base.files = ['src/theme.rs', catalogue];
+  manifest.identity.renames = [{ from: catalogue, to: 'locales/fr/LC_MESSAGES/{slug}.po' }];
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const po = read(kit, 'locales/fr.toml')
+    .split('\n')
+    .map((l) => l.replace(/^"(.*)" = "(.*)"$/, 'msgid "$1"\nmsgstr "$2"\n'))
+    .join('\n')
+    .replace('msgid "Muted"', 'msgid ""\n"Mut"\n"ed"');
+  rmSync(join(kit, 'locales/fr.toml'));
+  mkdirSync(join(kit, 'locales/fr/LC_MESSAGES'), { recursive: true });
+  writeFileSync(join(kit, catalogue), `msgid ""\nmsgstr ""\n"Language: fr\\n"\n\n${po}`);
+  run(['registry', '--source', src]);
+  const item = (name) => JSON.parse(read(src, 'registry', 'kit', `${name}.json`));
+  const target = 'locales/fr/LC_MESSAGES/{slug}.po';
+  assert.deepEqual(item('base').messages, [{ language: 'fr', target, texts: { Settings: 'Réglages' } }]);
+  assert.deepEqual(item('slider').messages, [{ language: 'fr', target, texts: { Volume: 'Volume', Muted: 'Muet' } }]);
+
+  // In a project made otherwise, the catalogue takes the package's name and a header; adding again changes nothing.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other_app"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n');
+  writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.0"\n');
+  run(['add', 'slider', '--registry', join(src, 'registry', 'kit')], project);
+  const file = join(project, 'locales/fr/LC_MESSAGES/other_app.po');
+  const header = 'msgid ""\nmsgstr ""\n"Content-Type: text/plain; charset=UTF-8\\n"\n"Language: fr\\n"\n';
+  assert.equal(read(file), `${header}\nmsgid "Settings"\nmsgstr "Réglages"\n\nmsgid "Volume"\nmsgstr "Volume"\n\nmsgid "Muted"\nmsgstr "Muet"\n`);
+  run(['add', 'slider', 'stepper', '--registry', join(src, 'registry', 'kit')], project);
+  assert.match(read(file), /msgstr "Muet"\n\nmsgid "Press"\nmsgstr "Appuyer"\n\nmsgid "Step"\nmsgstr "Pas"\n$/);
+  const before = read(file);
+  run(['add', 'slider', 'stepper', '--registry', join(src, 'registry', 'kit')], project);
+  assert.equal(read(file), before);
+
+  // An entry an item cannot carry is refused by name.
+  writeFileSync(join(kit, catalogue), read(kit, catalogue).replace('msgid "Step"', 'msgctxt "count"\nmsgid "Step"'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /stepper: locales\/fr\/LC_MESSAGES\/kit-app\.po: "Step" has a context or plural forms/.test(`${e.stdout}${e.stderr}`));
+  rmSync(src, { recursive: true, force: true });
+});
+
 /** A Rust project of the toolkit that create-bodyshell did not make, and the fixture's registry beside it. */
 function foreignProject({ toolkit = '0.3.2' } = {}) {
   const src = copyFixture();

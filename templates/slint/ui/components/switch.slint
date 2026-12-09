@@ -1,0 +1,101 @@
+import { Theme } from "../theme.slint";
+import { FocusRing } from "focus-ring.slint";
+
+// An on/off switch. Give a switch without a visible text (in a card) a `label` for screen readers.
+export component Switch {
+    in property <string> text;
+    in property <string> label;
+    in-out property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    property <bool> keyboard-focus;
+    function toggle() {
+        if (!root.enabled) {
+            return;
+        }
+        root.checked = !root.checked;
+        root.toggled(root.checked);
+    }
+
+    min-height: Theme.control-height;
+    min-width: row.min-width;
+    preferred-width: row.preferred-width;
+    horizontal-stretch: 0;
+    accessible-role: switch;
+    accessible-label: root.label != "" ? root.label : root.text;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => {
+        root.toggle();
+    }
+    forward-focus: fs;
+
+    row := HorizontalLayout {
+        spacing: 12px;
+        if root.text != "": Text {
+            text: root.text;
+            color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            track := Rectangle {
+                width: 40px;
+                height: 20px;
+                border-radius: 10px;
+                border-width: root.checked && root.enabled ? 0px : 1px;
+                border-color: root.enabled ? Theme.c.control-strong : Theme.c.text-tertiary;
+                background: !root.enabled ? transparent
+                    : root.checked ? (ta.pressed ? Theme.accent-pressed : ta.has-hover ? Theme.accent-hover : Theme.accent)
+                    : (ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg);
+                animate background { duration: Theme.fast; }
+                knob := Rectangle {
+                    width: ta.pressed ? 16px : ta.has-hover ? 14px : 12px;
+                    height: ta.has-hover || ta.pressed ? 14px : 12px;
+                    y: (parent.height - self.height) / 2;
+                    x: root.checked ? parent.width - self.width - 4px : 4px;
+                    border-radius: self.height / 2;
+                    background: !root.enabled ? Theme.c.text-tertiary : root.checked ? Theme.c.accent-text : Theme.c.control-strong;
+                    animate x, width { duration: Theme.fast; easing: ease-out; }
+                }
+                FocusRing {
+                    x: -3px;
+                    y: -3px;
+                    width: parent.width + 6px;
+                    height: parent.height + 6px;
+                    radius: 10px;
+                    shown: fs.has-focus && root.keyboard-focus;
+                }
+            }
+        }
+    }
+
+    fs := FocusScope {
+        enabled: root.enabled;
+        focus-gained(reason) => {
+            root.keyboard-focus = reason != FocusReason.pointer-click;
+        }
+        key-pressed(event) => {
+            if (event.text == Key.Space) {
+                root.keyboard-focus = true;
+                root.toggle();
+                return accept;
+            }
+            return reject;
+        }
+        ta := TouchArea {
+            enabled: root.enabled;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    fs.focus();
+                    root.keyboard-focus = false;
+                }
+            }
+            clicked => {
+                root.toggle();
+            }
+        }
+    }
+}

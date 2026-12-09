@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "EmptyState: an icon, a title, a text and an optional action, centred, for a page or a list that has nothing yet.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "export { TooltipState, TooltipTrigger, TooltipLayer } from \"components/tooltip.slint\";",
+      "line": "export { EmptyState } from \"components/empty-state.slint\";"
+    }
+  ],
+  "docs": "Empty state is in ui/components/empty-state.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/empty-state.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/components/empty-state.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { Button, ButtonKind } from \"button.slint\";\n\n// What a page or a list shows while it has nothing yet: an icon, a title, a text and an optional action, centred.\nexport component EmptyState {\n    in property <image> icon;\n    in property <string> title;\n    in property <string> text;\n    in property <string> action-text;\n    callback action();\n\n    min-height: layout.min-height;\n    accessible-role: groupbox;\n    accessible-label: root.title;\n    accessible-description: root.text;\n\n    layout := VerticalLayout {\n        padding: 24px;\n        spacing: 8px;\n        alignment: center;\n        if root.icon.width > 0: HorizontalLayout {\n            alignment: center;\n            padding-bottom: 4px;\n            Image {\n                source: root.icon;\n                colorize: Theme.c.text-tertiary;\n                width: 48px;\n                height: 48px;\n                accessible-role: none;\n            }\n        }\n        Text {\n            text: root.title;\n            color: Theme.c.text;\n            font-size: Theme.subtitle;\n            font-weight: 600;\n            horizontal-alignment: center;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n        if root.text != \"\": Text {\n            text: root.text;\n            color: Theme.c.text-secondary;\n            horizontal-alignment: center;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n        if root.action-text != \"\": HorizontalLayout {\n            alignment: center;\n            padding-top: 8px;\n            Button {\n                text: root.action-text;\n                kind: ButtonKind.accent;\n                clicked => {\n                    root.action();\n                }\n            }\n        }\n    }\n}\n",
+      "target": "ui/components/empty-state.slint"
+    }
+  ]
+}

@@ -34,7 +34,7 @@
     },
     "packages": { "$ref": "bodyshell.template.schema.json#/$defs/componentPackages" },
     "messages": {
-      "description": "Its interface texts in other languages, keyed by their English text, merged into the project's translation files without duplicates.",
+      "description": "Its interface texts in other languages, keyed by their English text, merged into the project's translation files without duplicates: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), in the file's own format.",
       "type": "array",
       "items": {
         "type": "object",
@@ -42,7 +42,7 @@
         "additionalProperties": false,
         "properties": {
           "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
-          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\".", "type": "string", "minLength": 1 },
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
           "texts": { "description": "English text to translated text; with `keyed`, dotted key to text.", "type": "object", "additionalProperties": { "type": "string" } },
           "keyed": { "description": "The file keys its texts by TOML tables (`control.on` is `on` under `[control]`) instead of by their English text: each text goes into its table.", "type": "boolean" }
         }
@@ -56,7 +56,7 @@
         "required": ["file", "anchor", "line"],
         "additionalProperties": false,
         "properties": {
-          "file": { "description": "Relative to the project; created when missing. As for `files[].target`, `{snake}` stands for the project's package.", "type": "string", "minLength": 1 },
+          "file": { "description": "Relative to the project; created when missing. As for `files[].target`, `{slug}` and `{snake}` stand for the project's names.", "type": "string", "minLength": 1 },
           "anchor": {
             "description": "The line after which `line` goes, compared without leading and trailing spaces; null for the start of the file. When the file has no such line, `line` goes at its end.",
             "type": ["string", "null"]
@@ -86,7 +86,7 @@
         "properties": {
           "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
           "content": { "type": "string" },
-          "target": { "description": "Where it lands, relative to the project. A name placeholder such as `{snake}` is filled from the project (pip: its package, as pyproject.toml names it).", "type": "string", "minLength": 1 }
+          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package as pyproject.toml names it.", "type": "string", "minLength": 1 }
         }
       }
     }

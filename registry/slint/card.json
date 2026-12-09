@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "Card: a setting card in the theme's tile colour, with an icon, a title and a description on the left and its controls on the right; Panel holds its content under its title.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Card, Panel } from \"components/card.slint\";"
+    }
+  ],
+  "docs": "Card is in ui/components/card.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/card.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/card.slint",
+      "content": "// Setting cards and free panels, laid on a page.\n\nimport { Theme } from \"../theme.slint\";\n\n// A setting card, as in Windows' Settings: an optional icon, a title and a description on the left, the controls\n// given as children on the right.\nexport component Card inherits Rectangle {\n    in property <string> title;\n    in property <string> description;\n    in property <image> icon;\n    background: ta.has-hover ? Theme.c.tile-hover : Theme.c.tile-bg;\n    border-radius: Theme.radius;\n    border-width: 1px;\n    border-color: Theme.c.border;\n    min-height: Math.max(68px, layout.min-height);\n    ta := TouchArea {}\n    layout := HorizontalLayout {\n        padding-left: 16px;\n        padding-right: 16px;\n        padding-top: 12px;\n        padding-bottom: 12px;\n        spacing: 16px;\n        if root.icon.width > 0: VerticalLayout {\n            alignment: center;\n            Image {\n                source: root.icon;\n                width: 20px;\n                height: 20px;\n                colorize: Theme.c.text;\n            }\n        }\n        VerticalLayout {\n            alignment: center;\n            spacing: 2px;\n            horizontal-stretch: 1;\n            Text {\n                text: root.title;\n                color: Theme.c.text;\n                wrap: word-wrap;\n            }\n            if root.description != \"\": Text {\n                text: root.description;\n                color: Theme.c.text-secondary;\n                font-size: Theme.caption;\n                wrap: word-wrap;\n            }\n        }\n        HorizontalLayout {\n            alignment: end;\n            spacing: 8px;\n            horizontal-stretch: 0;\n            @children\n        }\n    }\n}\n\n// A card whose content, given as children, sits under its title and description.\nexport component Panel inherits Rectangle {\n    in property <string> title;\n    in property <string> description;\n    background: Theme.c.tile-bg;\n    border-radius: Theme.radius;\n    border-width: 1px;\n    border-color: Theme.c.border;\n    min-height: layout.min-height;\n    layout := VerticalLayout {\n        padding: 16px;\n        spacing: 12px;\n        if root.title != \"\" || root.description != \"\": VerticalLayout {\n            spacing: 2px;\n            if root.title != \"\": Text {\n                text: root.title;\n                color: Theme.c.text;\n                wrap: word-wrap;\n            }\n            if root.description != \"\": Text {\n                text: root.description;\n                color: Theme.c.text-secondary;\n                font-size: Theme.caption;\n                wrap: word-wrap;\n            }\n        }\n        @children\n    }\n}\n",
+      "target": "ui/components/card.slint"
+    }
+  ]
+}

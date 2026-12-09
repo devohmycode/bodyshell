@@ -161,6 +161,69 @@ export function mergeKeyedTexts(text: string, texts: Record<string, string>): { 
   return { text: lines.join(eol) + eol, added: missing.length };
 }
 
+// ------------------------------------------------------------------------------------------- gettext texts
+
+function unescapePo(s: string): string {
+  return s.replace(/\\(.)/g, (_, e: string) => ({ n: '\n', t: '\t', r: '\r', '"': '"', '\\': '\\' } as Record<string, string>)[e] ?? e);
+}
+
+export function escapePo(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r');
+}
+
+/**
+ * Every text of a gettext catalogue (`.po`), by its English text (`msgid` to `msgstr`), its header left out. With
+ * `where`, an entry with a context or plural forms, which an item cannot carry, is an error; without, it is skipped.
+ */
+export function poTexts(text: string, where?: string): Map<string, string> {
+  const out = new Map<string, string>();
+  let entry: Record<string, string> = {};
+  let field = '';
+  const flush = () => {
+    const odd = 'msgctxt' in entry || 'msgid_plural' in entry;
+    if (odd && where) throw new NativeRegistryError(`${where}: "${entry.msgid ?? ''}" has a context or plural forms, which a registry item cannot carry`);
+    if (!odd && entry.msgid) out.set(entry.msgid, entry.msgstr ?? '');
+    entry = {};
+  };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = /^([a-z_]+(?:\[\d+\])?)\s+"((?:[^"\\]|\\.)*)"$/.exec(line);
+    const more = /^"((?:[^"\\]|\\.)*)"$/.exec(line);
+    if (m) {
+      if ((m[1] === 'msgid' || m[1] === 'msgctxt') && 'msgid' in entry) flush();
+      field = m[1]!;
+      entry[field] = (entry[field] ?? '') + unescapePo(m[2]!);
+    } else if (more && field) entry[field] += unescapePo(more[1]!);
+    else if (where) throw new NativeRegistryError(`${where}: "${line}" is not a line of a gettext catalogue`);
+  }
+  flush();
+  return out;
+}
+
+/** How a translation file holds its texts: TOML pairs (`locales/fr.toml`) or a gettext catalogue (`.po`). */
+export function textsFormat(path: string): 'toml' | 'po' | null {
+  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : null;
+}
+
+/** The texts of a translation file, by their English text. */
+export function textsOf(path: string, text: string): Map<string, string> {
+  return textsFormat(path) === 'po' ? poTexts(text) : tomlTexts(text);
+}
+
+/**
+ * The language of a translation file: the folder above `LC_MESSAGES` for gettext (`locales/fr/LC_MESSAGES/app.po`),
+ * else its own name (`locales/fr.toml`).
+ */
+export function languageOf(path: string): string {
+  const parts = path.split('/');
+  const at = parts.lastIndexOf('LC_MESSAGES');
+  return at > 0 ? parts[at - 1]! : posix.basename(path).replace(/\.[^.]+$/, '');
+}
+
+/** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
+export const SLUG = '{slug}';
+
 // ------------------------------------------------------------------------------------------- versions
 
 function parseVersion(v: string): [number, number, number] | null {
@@ -258,9 +321,16 @@ class NativeRegistryBuilder {
     return (this.manifest.components?.messages ?? []).some((g) => matches(g, file));
   }
 
-  /** Where a file of the template lands in a project: through the identity's renames, names left as placeholders. */
+  /**
+   * Where a file of the template lands in a project: through the identity's renames (`src/bodyshell` to
+   * `src/{snake}`, `bodyshell.po` to `{slug}.po`), the names left as placeholders, which the installer fills from the
+   * project: `{slug}` its package's name, `{snake}` its Python package.
+   */
   private target(file: string): string {
-    return projectPath(this.manifest, PLACEHOLDERS, file);
+    const to = projectPath(this.manifest, PLACEHOLDERS, file);
+    const other = /\{(?!(?:slug|snake)\})[^}]*\}/.exec(to);
+    if (other) this.fail(`"${file}" is renamed to "${to}": a target may name only ${SLUG}, the package's name, and {snake}, its Python package`);
+    return to;
   }
 
   /**
@@ -298,7 +368,7 @@ class NativeRegistryBuilder {
       if (!this.files.includes(path) || !isText(join(this.templateDir, path))) this.fail(`base: "${path}" is not a text file of the template`);
       const content = applyMarkers(this.read(path), selected, path) ?? this.read(path);
       // A translation file is merged into the project's, not copied over it.
-      if (this.isMessages(path) && path.endsWith('.toml')) translations.push({ path, content });
+      if (this.isMessages(path) && textsFormat(path)) translations.push({ path, content });
       else files.push({ path, content, target: this.target(path) });
     }
     // Of a translation file, the texts the base's files show: the rest belong to the template's pages. The entry stays
@@ -312,11 +382,11 @@ class NativeRegistryBuilder {
     );
     const shown = (en: string) => code.some((c) => c.includes(`"${escapeToml(en)}"`));
     const messages: NativeMessages[] = translations.map(({ path, content }) => {
-      const keyed = isKeyedToml(this.read(path));
+      const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
       return {
-        language: posix.basename(path).replace(/\.[^.]+$/, ''),
+        language: languageOf(path),
         target: this.target(path),
-        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : tomlTexts(content))].filter(([en]) => shown(en))),
+        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en))),
         ...(keyed ? { keyed } : {}),
       };
     });
@@ -346,6 +416,8 @@ class NativeRegistryBuilder {
 
     const register: Insertion[] = [];
     const messages = new Map<string, Record<string, string>>();
+    // The lines a component adds to a gettext catalogue, read together once its file is done: an entry spans several.
+    const catalogues = new Map<string, string[]>();
     for (const file of this.files) {
       if (!isText(join(this.templateDir, file))) continue;
       const text = this.read(file);
@@ -363,8 +435,10 @@ class NativeRegistryBuilder {
         if (added) {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
-            if (!file.endsWith('.toml')) this.fail(`${where}: only TOML translation files are read so far`);
-            if (keyed) {
+            const format = textsFormat(file);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables) and gettext (.po) translation files are read`);
+            if (format === 'po') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
+            else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
               else if (line.trim() && !line.trim().startsWith('#') && !TABLE.test(line)) this.fail(`${where}: "${line.trim()}" is not a key = "text" line`);
@@ -383,15 +457,19 @@ class NativeRegistryBuilder {
         if (is[i] && line.trim()) anchor = line.trim();
       });
     }
+    for (const [file, added] of catalogues) {
+      const texts = poTexts(added.join('\n'), `${c.name}: ${file}`);
+      if (texts.size) messages.set(file, Object.fromEntries(texts));
+    }
 
     const own = c.files.filter((f) => !otherFiles.has(f));
     const files = own.map((path) => ({ path, content: applyMarkers(this.read(path), after, path) ?? this.read(path), target: this.target(path) }));
     const module = ownersOf(this.manifest, c.file)[0] ?? 'core';
     const texts: NativeMessages[] = [...messages.entries()].map(([file, t]) => ({
-      language: posix.basename(file).replace(/\.[^.]+$/, ''),
+      language: languageOf(file),
       target: this.target(file),
       texts: t,
-      ...(isKeyedToml(this.read(file)) ? { keyed: true } : {}),
+      ...(textsFormat(file) === 'toml' && isKeyedToml(this.read(file)) ? { keyed: true } : {}),
     }));
     return {
       $schema: NATIVE_ITEM_SCHEMA,
@@ -434,7 +512,7 @@ class NativeRegistryBuilder {
     const shown = examples.get(item.name) ?? [];
     if (shown.length) {
       out.push('## Example', '');
-      const fence = (file: string) => ({ rs: 'rust', qml: 'qml', py: 'python' })[posix.extname(file).slice(1)] ?? '';
+      const fence = (file: string) => (file.endsWith('.rs') ? 'rust' : (file.split('.').pop() ?? ''));
       for (const e of shown) out.push(`From \`${e.file}\`, line ${e.line}:`, '', '```' + fence(e.file), e.code.replace(/\n+$/, ''), '```', '');
     }
     return out.join('\n');

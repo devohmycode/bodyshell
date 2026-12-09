@@ -18,11 +18,11 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
-import { addCrates, lockedVersions } from './cargo.js';
+import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
-import { deriveNames, fill, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, escapeToml, mergeKeyedTexts, tomlTexts, type NativeItem } from './native.js';
+import { deriveNames, type AppNames } from './names.js';
+import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type NativeItem } from './native.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
 
@@ -242,9 +242,8 @@ function projectNames(projectDir: string): AppNames | null {
   return module ? { ...names, snake: module } : names;
 }
 
-/** A path an item may write: relative, inside the project, its name placeholders filled. */
-function safeTarget(target: string, from: string, names: () => AppNames): string {
-  if (/\{[a-z]+\}/.test(target)) target = fill(target, names());
+/** A path an item may write: relative, inside the project. */
+function safeTarget(target: string, from: string): string {
   const path = normalize(target).replace(/\\/g, '/');
   if (isAbsolute(target) || path.startsWith('../') || path === '..') {
     throw new BodyshellError('E_INVALID_ITEM', `${from}: "${target}" is outside the project`);
@@ -263,6 +262,16 @@ function holds(there: string, content: string): boolean {
   let i = 0;
   for (const line of there.replace(/\r\n/g, '\n').split('\n')) if (i < want.length && line === want[i]) i++;
   return i === want.length;
+}
+
+/** A translation file with texts added in its own format; a gettext catalogue gets its header when it is new. */
+function addTexts(text: string, target: string, language: string, texts: [string, string][]): string {
+  if (textsFormat(target) !== 'po') return append(text, texts.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`));
+  const head = text.trim() ? [] : ['msgid ""', 'msgstr ""', '"Content-Type: text/plain; charset=UTF-8\\n"', `"Language: ${escapePo(language)}\\n"`];
+  const lines = texts.flatMap(([en, tr]) => ['', `msgid "${escapePo(en)}"`, `msgstr "${escapePo(tr)}"`]);
+  // One blank line between entries, whatever the file ended with.
+  if (!head.length && /\n\s*\n$/.test(text)) lines.shift();
+  return append(text.trim() ? text : '', [...head, ...lines]);
 }
 
 /** Lines appended at the end of a text, which ends with a line break. */
@@ -312,12 +321,23 @@ export async function addNativeItems(o: {
   const pipAdded: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
+  // `{slug}` in a target: the package's name, as Cargo.toml declares it (a gettext catalogue is named after it).
+  // `{snake}`: the Python package, as pyproject.toml names it (its files land in it).
+  const place = (target: string, from: string) => {
+    if (target.includes(SLUG)) {
+      const name = packageName(files.get('Cargo.toml') ?? '') ?? (files.get('pyproject.toml') === null ? null : projectNames(o.projectDir)?.slug);
+      if (!name) throw new BodyshellError('E_TOOLKIT_MISSING', `${from}: "${target}" is named after the package, and no Cargo.toml here declares one`);
+      target = target.split(SLUG).join(name);
+    }
+    if (target.includes('{snake}')) target = target.split('{snake}').join(namesOf().snake);
+    return safeTarget(target, from);
+  };
 
   for (const { item, from } of order) {
     const before = files.changed.size;
     const changes = { files: 0, crates: 0, texts: 0, lines: 0 };
     for (const f of item.files) {
-      const target = safeTarget(f.target, from, namesOf);
+      const target = place(f.target, from);
       const there = files.get(target);
       if (there === null) {
         files.set(target, f.content);
@@ -346,10 +366,10 @@ export async function addNativeItems(o: {
       }
     }
     for (const m of item.messages ?? []) {
-      const target = safeTarget(m.target, from, namesOf);
+      const target = place(m.target, from);
       const text = files.get(target) ?? '';
-      if (files.get(target) === null) files.set(target, '');
       if (m.keyed) {
+        if (files.get(target) === null) files.set(target, '');
         const merged = mergeKeyedTexts(text, m.texts);
         if (merged.added) {
           files.set(target, merged.text);
@@ -358,16 +378,17 @@ export async function addNativeItems(o: {
         }
         continue;
       }
-      const have = tomlTexts(text);
+      const have = textsOf(target, text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
+      if (files.get(target) === null) files.set(target, textsFormat(target) === 'po' ? addTexts('', target, m.language, []) : '');
       if (missing.length) {
-        files.set(target, append(text, missing.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`)));
+        files.set(target, addTexts(files.get(target) ?? '', target, m.language, missing));
         texts += missing.length;
         changes.texts += missing.length;
       }
     }
     for (const r of item.register ?? []) {
-      const target = safeTarget(r.file, from, namesOf);
+      const target = place(r.file, from);
       const next = insertLine(files.get(target) ?? '', r.anchor, r.line);
       if (next !== null) {
         files.set(target, next);

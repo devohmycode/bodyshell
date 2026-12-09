@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "Separator: a line in the divider colour, horizontal or vertical.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Separator } from \"components/separator.slint\";"
+    }
+  ],
+  "docs": "Separator is in ui/components/separator.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/separator.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/separator.slint",
+      "content": "import { Theme } from \"../theme.slint\";\n\n// A line between two groups, across them (`horizontal`, the default) or up and down (`vertical`). Lay it in the\n// layout that holds the groups: it takes their width, or their height.\nexport component Separator {\n    in property <Orientation> orientation: Orientation.horizontal;\n\n    property <bool> across: root.orientation == Orientation.horizontal;\n\n    min-width: root.across ? 0px : 1px;\n    max-width: root.across ? 100000px : 1px;\n    min-height: root.across ? 1px : 0px;\n    max-height: root.across ? 1px : 100000px;\n    horizontal-stretch: root.across ? 1 : 0;\n    vertical-stretch: root.across ? 0 : 1;\n    accessible-role: none;\n\n    Rectangle {\n        background: Theme.c.divider;\n    }\n}\n",
+      "target": "ui/components/separator.slint"
+    }
+  ]
+}

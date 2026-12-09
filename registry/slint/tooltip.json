@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short text under a control, shown after a short delay on hover and on keyboard focus, hidden by Escape. The Button has one (`tooltip`); another control holds a TooltipTrigger, and ui/app.slint lays the TooltipLayer over the window.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { TooltipState, TooltipTrigger, TooltipLayer } from \"components/tooltip.slint\";"
+    }
+  ],
+  "docs": "Tooltip is in ui/components/tooltip.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/tooltip.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/tooltip.slint",
+      "content": "// The tooltip: a short text about a control, shown under it after a short delay while the control is under the\n// pointer or has the keyboard focus, and hidden by Escape.\n//\n// A control holds a `TooltipTrigger` (the Button does: its `tooltip` property); ui/app.slint lays the\n// `TooltipLayer` over the whole window, so that the tooltip is drawn above everything and never takes a click or\n// the focus. One tooltip shows at a time.\n\nimport { Theme } from \"../theme.slint\";\n\n// The tooltip on screen: its text and the control it is about, in the window's coordinates.\nexport global TooltipState {\n    in-out property <bool> shown;\n    in-out property <string> text;\n    in-out property <length> anchor-x;\n    in-out property <length> anchor-y;\n    in-out property <length> anchor-width;\n    in-out property <length> anchor-height;\n}\n\n// Lay it over the control, at the control's size, and tell it when the control is hovered and when it has the\n// keyboard focus. Call `hide()` on Escape.\nexport component TooltipTrigger {\n    in property <string> text;\n    in property <bool> hovered;\n    in property <bool> focused;\n    in property <duration> delay: 600ms;\n    // whether the layer shows this control's tooltip\n    out property <bool> shown: TooltipState.shown && TooltipState.text == root.text\n        && TooltipState.anchor-x == root.absolute-position.x && TooltipState.anchor-y == root.absolute-position.y;\n\n    property <bool> wanted: root.text != \"\" && (root.hovered || root.focused);\n    changed wanted => {\n        if (root.wanted) {\n            timer.stop();\n            timer.start();\n        } else {\n            root.hide();\n        }\n    }\n\n    public function hide() {\n        timer.stop();\n        if (root.shown) {\n            TooltipState.shown = false;\n        }\n    }\n\n    timer := Timer {\n        interval: root.delay;\n        running: false;\n        triggered => {\n            timer.stop();\n            TooltipState.text = root.text;\n            TooltipState.anchor-x = root.absolute-position.x;\n            TooltipState.anchor-y = root.absolute-position.y;\n            TooltipState.anchor-width = root.width;\n            TooltipState.anchor-height = root.height;\n            TooltipState.shown = true;\n        }\n    }\n}\n\n// Draws the tooltip of `TooltipState` under its control, or above it when there is no room below. Lay it over the\n// whole window, after everything else: it fills the window as a dialog does, and takes no click.\nexport component TooltipLayer inherits Rectangle {\n    property <length> gap: 6px;\n    property <length> margin: 4px;\n\n    if TooltipState.shown: Rectangle {\n        width: Math.min(label.preferred-width + 18px, 320px, root.width - 2 * root.margin);\n        height: label.preferred-height + 12px;\n        x: Math.clamp(TooltipState.anchor-x + (TooltipState.anchor-width - self.width) / 2, root.margin, Math.max(root.margin, root.width - self.width - root.margin));\n        y: TooltipState.anchor-y + TooltipState.anchor-height + root.gap + self.height <= root.height\n            ? TooltipState.anchor-y + TooltipState.anchor-height + root.gap\n            : Math.max(root.margin, TooltipState.anchor-y - root.gap - self.height);\n        background: Theme.c.card-bg;\n        border-radius: Theme.radius-sm;\n        border-width: 1px;\n        border-color: Theme.c.border;\n        drop-shadow-blur: 8px;\n        drop-shadow-offset-y: 2px;\n        drop-shadow-color: #00000026;\n        // the control's accessible description already holds the text\n        accessible-role: none;\n        label := Text {\n            x: 9px;\n            y: 6px;\n            width: parent.width - 18px;\n            text: TooltipState.text;\n            color: Theme.c.text;\n            font-size: Theme.caption;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n    }\n}\n",
+      "target": "ui/components/tooltip.slint"
+    }
+  ]
+}
