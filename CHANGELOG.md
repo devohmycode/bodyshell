@@ -29,6 +29,19 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - `tokens`, `registry` and `docs` write the colour contracts, the component registries and the generated tables,
     and `--check` verifies them.
 - **For agents.** Every command answers in JSON with `--json`, with stable error codes.
+- **Native components:**
+  - component markers, `@bodyshell:if component:<name>`, mark what a component adds to shared files (a `pub mod`
+    line, a crate, its French texts); `add <component>` brings those blocks with the component;
+  - `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates today), and `check`
+    compares them with its block of `Cargo.toml`;
+  - a registry item format for native components (`schema/registry-item.native.schema.json`): shadcn's fields, plus
+    `toolkit`, `packages`, `messages` and `register`, described in [registry/README.md](registry/README.md);
+  - `registry` writes a native template's registry (`"format": "native"`): the base item, an item and a page per
+    component, derived from the component blocks; `registry --check` compares them;
+  - `add <name|file|url>` installs native items in a project of the same toolkit not made by create-bodyshell: it
+    checks the toolkit's version in `Cargo.lock`, installs the base item and the items needed first, and copies files,
+    adds crates, merges texts and inserts registration lines only once (`--dry-run`, `--json`, and the codes
+    `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM`, `E_INVALID_ITEM`).
 
 #### Templates
 

@@ -13,7 +13,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | --- | --- |
 | `packages/create-bodyshell` | The tool, in TypeScript. Its sources are in `src/`. Its data files are `needs.json` (what `recommend` asks) and `base-components.json` (the 24 base components). JSON schemas are in `schema/`, tests in `test/`. |
 | `templates/<stack>` | One working app per stack, with its manifest `bodyshell.template.json`. |
-| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries. Generated. |
+| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and the native templates' components in Bodyshell's own format (`registry/README.md`). Generated. |
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
@@ -59,6 +59,14 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   format is `packages/create-bodyshell/schema/bodyshell.template.schema.json`.
 - **Module markers.** Code that belongs to a module sits between `@bodyshell:if <module>` and `@bodyshell:end`, in
   the file's comment syntax, each alone on its line.
+- **Component markers.** What a component adds to a shared file (`mod.rs`, `Cargo.toml`, `locales/fr.toml`…) sits
+  between `@bodyshell:if component:<name>` and `@bodyshell:end`. The block stays when the project keeps the
+  component: through its module, or one by one with `add`.
+- **Component packages.** The crates a component's block adds to `Cargo.toml` are declared in
+  `components.items.<name>.packages.cargo` (name, version, features); `check` compares the two (item E5).
+- **Native items.** A native template's manifest with `"registry": { "format": "native", … }` gets
+  `registry/<stack>/` in Bodyshell's own item format (`registry/README.md`), which `add` installs in any project of
+  the same toolkit. Run `registry` after changing a component or its blocks.
 - **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
   written by hand. `bodyshell` must not leak into a generated project.
 - **Folders never copied.** The tool never copies folders named `node_modules`, `target`, `bin`, `obj`, `dist`,

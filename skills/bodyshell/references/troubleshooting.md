@@ -26,8 +26,12 @@ unknown one, the files concerned, the released versions). A failed `verify` also
 | `E_DIRTY_TREE` | `add`: tracked files have changes not yet committed | Commit or stash the changes first: "add" merges the template's code into the project. |
 | `E_CONFLICT` | `add`: the template's change meets the project's on the same lines; the patch is saved in the project | Resolve the conflicts in the files git lists, then delete the saved patch. |
 | `E_UNSUPPORTED` | `new`: not a React or Vue project | Follow the recipes of the project's AGENTS.md instead. |
-| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts) | Choose another name. |
+| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts); `add`: a file of a native item is in the project with other content | Choose another name. |
 | `E_MISSING_ANCHOR` | `new`: a file, or a marked line, that it writes to is missing | Follow the recipe of the project's AGENTS.md instead. |
+| `E_UNKNOWN_ITEM` | `add`: no native registry item at that name, file or address | Check the name against the registry's registry.json, or the file or address. |
+| `E_INVALID_ITEM` | `add`: the file is not a native registry item, or writes outside the project | Take the item from a registry that create-bodyshell wrote (registry/<stack>/). |
+| `E_TOOLKIT_MISSING` | `add`: the project does not lock the toolkit a native item is written for (no Cargo.lock, or not that crate) | Add the toolkit's crate to the project and build it once, so that Cargo.lock names it. |
+| `E_TOOLKIT_VERSION` | `add`: the project locks a version of the toolkit that the native item does not accept | Move the project to the version the item is written for, or take the items of a release written for its version. |
 | `E_CHECK_FAILED` | `verify`: a check failed (the answer also has the steps) | Read the output of the failed checks (steps[].output with --json), fix the project and run verify again. |
 | `E_AUTH` | GitHub refused: a private repository needs a token | A private repository needs GITHUB_TOKEN (or GH_TOKEN) in the environment, or "gh auth login". |
 | `E_RATE_LIMIT` | GitHub's rate limit is reached | Wait for the limit to reset, or set GITHUB_TOKEN, which raises it. |

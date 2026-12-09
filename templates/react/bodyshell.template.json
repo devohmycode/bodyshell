@@ -361,6 +361,18 @@
       {
         "find": "bodyshell-react",
         "replace": "{slug}"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "app://bodyshell/",
+        "replace": "app://{slug}/"
+      },
+      {
+        "find": "const HOST = \"bodyshell\";",
+        "replace": "const HOST = \"{slug}\";"
       }
     ],
     "include": [
@@ -372,6 +384,7 @@
       "src/preferences.ts",
       "src/theme/theme.ts",
       "electron/main.ts",
+      "scripts/electron-dev.mjs",
       "AGENTS.project.md"
     ],
     "renames": [

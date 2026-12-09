@@ -312,7 +312,12 @@
         },
         "registry": { "$ref": "#/$defs/registry" }
       },
-      "dependentRequired": { "dir": ["pattern"], "registry": ["dir"] }
+      "dependentRequired": { "dir": ["pattern"] },
+      "if": {
+        "required": ["registry"],
+        "properties": { "registry": { "required": ["format"], "properties": { "format": { "not": { "const": "native" } } } } }
+      },
+      "then": { "required": ["dir"] }
     },
     "componentItem": {
       "type": "object",
@@ -322,16 +327,63 @@
         "description": { "type": "string" },
         "files": { "description": "Its files, the main one first (only for a component outside `dir`).", "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "requires": { "description": "Other components it needs.", "type": "array", "items": { "$ref": "#/$defs/moduleName" } },
-        "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } }
+        "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } },
+        "packages": { "$ref": "#/$defs/componentPackages" }
+      }
+    },
+    "componentPackages": {
+      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml; the native registry and `add` install them in a project.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "cargo": { "description": "Rust crates, as Cargo.toml's [dependencies] name them.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "nuget": { "description": "NuGet packages (.NET).", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "pip": { "description": "Python packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "pub": { "description": "Dart and Flutter packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The name the project's manifest gives it (Cargo: the key under [dependencies]).", "type": "string", "minLength": 1 },
+        "version": { "description": "The version requirement, as written in the manifest, e.g. \"0.2\".", "type": "string", "minLength": 1 },
+        "features": { "description": "Features (Cargo) or extras (pip) it is built with.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "package": { "description": "Cargo: the crate's own name, when the key differs (`package = \"…\"`).", "type": "string", "minLength": 1 },
+        "defaultFeatures": { "description": "Cargo: false for `default-features = false`.", "type": "boolean" }
       }
     },
     "registry": {
-      "description": "How the components are published for shadcn (React), shadcn-vue (Vue) or shadcn-svelte (Svelte) projects: `create-bodyshell registry` writes registry/<stack>/.",
+      "description": "How the components are published for shadcn (React), shadcn-vue (Vue) or shadcn-svelte (Svelte) projects, or in Bodyshell's native format (`native`, schema/registry-item.native.schema.json) for a native toolkit: `create-bodyshell registry` writes registry/<stack>/.",
       "type": "object",
       "required": ["format", "name"],
+      "if": { "properties": { "format": { "const": "native" } } },
+      "then": { "required": ["toolkit", "base"] },
       "additionalProperties": false,
       "properties": {
-        "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte"] },
+        "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", "native"] },
+        "toolkit": {
+          "description": "native: the toolkit's crate, by its own name, and the versions the items accept, as Cargo reads a requirement. The template's Cargo.toml must ask for the same.",
+          "type": "object",
+          "required": ["crate", "version"],
+          "additionalProperties": false,
+          "properties": { "crate": { "type": "string", "minLength": 1 }, "version": { "type": "string", "minLength": 1 } }
+        },
+        "base": {
+          "description": "native: the base item every other item needs (theme, fonts, translations), installed first in a project not made by create-bodyshell.",
+          "type": "object",
+          "required": ["files"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "files": { "description": "Its files, relative to the template, as a project with the required modules has them.", "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "packages": { "$ref": "#/$defs/componentPackages" },
+            "docs": { "description": "What to do once it is installed.", "type": "string" }
+          }
+        },
         "name": { "type": "string", "description": "Registry name, e.g. \"bodyshell-react\"." },
         "folder": { "type": "string", "description": "Folder under the project's components/ui where items land (default \"bodyshell\")." },
         "peer": { "description": "Packages a project of this kind already has, never listed as dependencies.", "type": "array", "items": { "type": "string" } },

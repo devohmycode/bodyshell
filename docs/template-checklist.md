@@ -87,14 +87,16 @@ apply to terminal apps. Section T applies to terminal apps only.
 - E4. **[check]** Every file rule, JSON key or item of every module, and every `components.messages` glob, matches
   something; every profile generates. A module's `requires` are modules that exist.
 - E5. **[check]** npm packages, scripts and package fields only a module uses are declared on it (`npm`, `scripts`,
-  `packageFields`), and what is declared exists; Cargo or NuGet dependencies of a module are behind markers. Check by
-  hand that nothing is missing: generate `minimal` and build it.
+  `packageFields`), and what is declared exists; Cargo or NuGet dependencies of a module are behind markers. The crates
+  of a component's block in `Cargo.toml` are those its `packages.cargo` declares. Check by hand that nothing is
+  missing: generate `minimal` and build it.
 - E6. **[check]** `install.command` and `next` give the commands to start; `components` is declared when single
   components can be added (`add <name>`), and `check` loads their catalogue.
 
 ### F. Markers
 
-- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, in the file's own comment syntax.
+- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, or components as `component:<name>`,
+  in the file's own comment syntax.
 - F2. **[check]** Every marker is closed (`@bodyshell:end`), and none, nor any `@bodyshell-example`, is left in a
   generated project.
 - F3. The README's optional parts (profile table, module sections) are behind markers too.

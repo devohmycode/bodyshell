@@ -6,6 +6,10 @@
 //   ...lines kept otherwise...
 //   // @bodyshell:end
 //
+// A condition may name a component, `@bodyshell:if component:<name>`: the block stays when the project keeps that
+// component, through its module or one by one with `add`. Shared files (a module list, a manifest of crates, a
+// translation file) mark this way what each component brings to them.
+//
 // Marker lines are always removed from the generated project. Blocks may nest. The lines that mark
 // a component's example in the gallery (`@bodyshell-example <component>` … `@bodyshell-example-end`,
 // see examples.ts) are removed too.

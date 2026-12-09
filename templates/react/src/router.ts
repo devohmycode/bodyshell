@@ -2,18 +2,19 @@
 // start page, the file browser (the `files` module), the components' gallery
 // (the `gallery` module) and the settings. The address keeps
 // the page in its fragment (`#/settings`), so the built page works from any
-// folder and from the Electron shell alike.
-import { createHashHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+// folder and from the Electron shell alike. The gallery, the file browser and
+// the settings load when they are first opened (`lazyRouteComponent`), so the
+// start page does not wait for them.
+import {
+  createHashHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+} from "@tanstack/react-router";
 
 import { Layout, NotFound } from "./Layout.tsx";
-// @bodyshell:if gallery
-import { ComponentsPage } from "./pages/ComponentsPage.tsx";
-// @bodyshell:end
-// @bodyshell:if files
-import { FilesPage } from "./pages/FilesPage.tsx";
-// @bodyshell:end
 import { HomePage } from "./pages/HomePage.tsx";
-import { SettingsPage } from "./pages/SettingsPage.tsx";
 
 const rootRoute = createRootRoute({ component: Layout, notFoundComponent: NotFound });
 
@@ -26,11 +27,15 @@ const routeTree = rootRoute.addChildren([
     // `family`: the family of components the gallery opens on.
     validateSearch: (search: Record<string, unknown>): { family?: string } =>
       typeof search["family"] === "string" ? { family: search["family"] } : {},
-    component: ComponentsPage,
+    component: lazyRouteComponent(() => import("./pages/ComponentsPage.tsx"), "ComponentsPage"),
   }),
   // @bodyshell:end
   // @bodyshell:if files
-  createRoute({ getParentRoute: () => rootRoute, path: "/files", component: FilesPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/files",
+    component: lazyRouteComponent(() => import("./pages/FilesPage.tsx"), "FilesPage"),
+  }),
   // @bodyshell:end
   createRoute({
     getParentRoute: () => rootRoute,
@@ -38,7 +43,7 @@ const routeTree = rootRoute.addChildren([
     // `category`: the category the page opens on (settings/categories.ts).
     validateSearch: (search: Record<string, unknown>): { category?: string } =>
       typeof search["category"] === "string" ? { category: search["category"] } : {},
-    component: SettingsPage,
+    component: lazyRouteComponent(() => import("./pages/SettingsPage.tsx"), "SettingsPage"),
   }),
   // New pages above (create-bodyshell new page).
 ]);
