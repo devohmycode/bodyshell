@@ -105,8 +105,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 188,
-        "code": "<Reasoning streaming={streaming} labels={reasoningLabels}>\n  {THOUGHTS.slice(0, written)}\n</Reasoning>"
+        "line": 202,
+        "code": "<Reasoning streaming={streaming} labels={reasoningLabels}>\n  {thoughts.slice(0, written)}\n</Reasoning>"
       }
     ]
   },

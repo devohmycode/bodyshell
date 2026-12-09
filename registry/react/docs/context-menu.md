@@ -11,35 +11,35 @@ A menu opened by a right click or a long press on an area: entries with icons an
 ```tsx
 <ContextMenu>
   <ContextMenuTrigger className="grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground">
-    Right-click here, or press and hold
+    {texts.rightClick}
   </ContextMenuTrigger>
   <ContextMenuContent>
     <ContextMenuGroup>
-      <ContextMenuLabel>File</ContextMenuLabel>
-      <ContextMenuItem onClick={() => notify("Renamed")}>
+      <ContextMenuLabel>{texts.file}</ContextMenuLabel>
+      <ContextMenuItem onClick={() => notify(texts.renamed)}>
         <PencilIcon />
-        Rename
+        {texts.rename}
         <ContextMenuShortcut>F2</ContextMenuShortcut>
       </ContextMenuItem>
-      <ContextMenuItem onClick={() => notify("Copied")}>
+      <ContextMenuItem onClick={() => notify(texts.copied)}>
         <CopyIcon />
-        Copy
+        {texts.copy}
       </ContextMenuItem>
       <ContextMenuItem disabled>
         <PinIcon />
-        Pin
+        {texts.pin}
       </ContextMenuItem>
     </ContextMenuGroup>
     <ContextMenuSeparator />
-    <ContextMenuItem variant="destructive" onClick={() => notify("Deleted", "danger")}>
+    <ContextMenuItem variant="destructive" onClick={() => notify(texts.deleted, "danger")}>
       <Trash2Icon />
-      Delete
+      {texts.delete}
     </ContextMenuItem>
   </ContextMenuContent>
 </ContextMenu>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L336), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L340), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMenu
 

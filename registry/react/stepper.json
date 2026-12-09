@@ -107,8 +107,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 240,
-        "code": "<Stepper label=\"Set-up\" steps={STEPS} value={step} onValueChange={setStep} labels={t.ui.stepper} />"
+        "line": 241,
+        "code": "<Stepper label={texts.setup} steps={steps} value={step} onValueChange={setStep} labels={t.ui.stepper} />"
       }
     ]
   },

@@ -105,8 +105,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 182,
-        "code": "<div className=\"grid gap-1.5\">\n  <Caption>Verification code{code.length === 6 ? \": complete\" : \"\"}</Caption>\n  <PinInput\n    label=\"Verification code\"\n    value={code}\n    onValueChange={setCode}\n    onComplete={(value) => notify(`Code ${value} entered`, \"success\")}\n    labels={t.ui.pin}\n  />\n</div>"
+        "line": 191,
+        "code": "<div className=\"grid gap-1.5\">\n  <Caption>{code.length === 6 ? texts.codeComplete : texts.code}</Caption>\n  <PinInput\n    label={texts.code}\n    value={code}\n    onValueChange={setCode}\n    onComplete={(value) => notify(texts.codeEntered(value), \"success\")}\n    labels={t.ui.pin}\n  />\n</div>"
       }
     ]
   },

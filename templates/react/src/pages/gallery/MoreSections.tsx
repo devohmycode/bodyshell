@@ -48,6 +48,7 @@ import { Skeleton } from "../../components/ui/skeleton.tsx";
 import { Switch } from "../../components/ui/switch.tsx";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../components/ui/tabs.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../components/ui/tooltip.tsx";
+import { useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
 // A portrait drawn here, so that the gallery loads nothing from the network.
@@ -57,29 +58,16 @@ const PORTRAIT = `data:image/svg+xml,${encodeURIComponent(
 
 const PEOPLE = ["Lina Morel", "Hugo Bernard", "Aya Diallo", "Noah Fabre"] as const;
 
-const NOTIFICATIONS = [
-  { id: "mentions", label: "Mentions" },
-  { id: "replies", label: "Replies" },
-  { id: "digest", label: "Weekly digest" },
-] as const;
-
-const CHANGES = [
-  "Dark theme: higher badge contrast",
-  "Sidebar: width remembered",
-  "Settings: search in the categories",
-  "Veil: adjustable grain",
-  "Menus: hover that slides",
-  "Dialogs: close from the keyboard",
-  "Fields: linked error messages",
-  "Fonts: the system's choice",
-] as const;
+const NOTIFICATIONS = ["mentions", "replies", "digest"] as const;
 
 function Contents() {
+  const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.content;
   const [loading, setLoading] = useState(true);
   return (
-    <Section title="Content">
+    <Section title={t.gallery.interfaceDemo.sections.content}>
       <div className="grid gap-2">
-        <Caption>Avatars</Caption>
+        <Caption>{texts.avatars}</Caption>
         <Row>
           {/* @bodyshell-example avatar */}
           <Avatar size="xs">
@@ -91,20 +79,20 @@ function Contents() {
           <Avatar>
             <AvatarImage src={PORTRAIT} alt="Aya Diallo" />
             <AvatarFallback>{initialsOf("Aya Diallo")}</AvatarFallback>
-            <AvatarStatus status="online" label="Online" />
+            <AvatarStatus status="online" label={texts.online} />
           </Avatar>
           <Avatar size="lg">
             <AvatarFallback>{initialsOf("Noah Fabre")}</AvatarFallback>
-            <AvatarStatus status="away" label="Away" />
+            <AvatarStatus status="away" label={texts.away} />
           </Avatar>
           <Avatar size="lg" shape="square">
             <AvatarFallback className="bg-primary/15 text-foreground">
               <SparklesIcon aria-hidden />
             </AvatarFallback>
-            <AvatarStatus status="busy" label="Busy" />
+            <AvatarStatus status="busy" label={texts.busy} />
           </Avatar>
           {/* @bodyshell-example-end */}
-          <AvatarGroup aria-label="Team: 7 people" role="group" className="ml-2">
+          <AvatarGroup aria-label={texts.team(7)} role="group" className="ml-2">
             {PEOPLE.map((name) => (
               <Avatar key={name} title={name}>
                 <AvatarFallback>{initialsOf(name)}</AvatarFallback>
@@ -116,27 +104,25 @@ function Contents() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>Card</Caption>
+          <Caption>{texts.card}</Caption>
           {/* @bodyshell-example card */}
           <Card>
             <CardHeader>
-              <CardTitle>Weekly report</CardTitle>
-              <CardDescription>Sent every Monday at 9 am.</CardDescription>
+              <CardTitle>{texts.report}</CardTitle>
+              <CardDescription>{texts.reportWhen}</CardDescription>
               <CardAction>
-                <Button variant="ghost" size="icon-sm" aria-label="Actions" title="Actions">
+                <Button variant="ghost" size="icon-sm" aria-label={texts.actions} title={texts.actions}>
                   <MoreHorizontalIcon />
                 </Button>
               </CardAction>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">
-                12 tasks closed, 3 overdue. The details go by email to the project members.
-              </p>
+              <p className="text-muted-foreground">{texts.reportText}</p>
             </CardContent>
             <CardFooter>
-              <Button size="sm">Open</Button>
+              <Button size="sm">{texts.open}</Button>
               <Button size="sm" variant="ghost">
-                Pause
+                {texts.pause}
               </Button>
             </CardFooter>
           </Card>
@@ -144,9 +130,9 @@ function Contents() {
         </div>
         <div className="grid content-start gap-2">
           <div className="flex items-center justify-between">
-            <Caption>Loading</Caption>
+            <Caption>{texts.loading}</Caption>
             <Button size="xs" variant="ghost" onClick={() => setLoading((now) => !now)}>
-              {loading ? "Show the content" : "Reload"}
+              {loading ? texts.showContent : texts.reload}
             </Button>
           </div>
           <Card aria-busy={loading}>
@@ -169,24 +155,24 @@ function Contents() {
                   </Avatar>
                   <div className="grid gap-0.5">
                     <p className="font-medium">Aya Diallo</p>
-                    <p className="text-muted-foreground">Design, Product team</p>
+                    <p className="text-muted-foreground">{texts.role}</p>
                   </div>
                 </>
               )}
             </CardContent>
           </Card>
-          <Caption>Empty state</Caption>
+          <Caption>{texts.empty}</Caption>
           {/* @bodyshell-example empty-state */}
           <Empty className="py-6">
             <EmptyIcon>
               <InboxIcon />
             </EmptyIcon>
-            <EmptyTitle>No projects</EmptyTitle>
-            <EmptyDescription>Create a project to keep your conversations in.</EmptyDescription>
+            <EmptyTitle>{texts.noProjects}</EmptyTitle>
+            <EmptyDescription>{texts.noProjectsText}</EmptyDescription>
             <EmptyActions>
               <Button size="sm">
                 <PlusIcon data-icon="inline-start" />
-                New project
+                {texts.newProject}
               </Button>
             </EmptyActions>
           </Empty>
@@ -198,6 +184,8 @@ function Contents() {
 }
 
 function Choices() {
+  const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.choices;
   const [checked, setChecked] = useState<ReadonlyArray<string>>(["mentions"]);
   const [sounds, setSounds] = useState(true);
   const [share, setShare] = useState(35);
@@ -210,63 +198,61 @@ function Choices() {
   }, []);
 
   return (
-    <Section title="Choices and cues">
+    <Section title={t.gallery.interfaceDemo.sections.choices}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>Checkboxes</Caption>
+          <Caption>{texts.checkboxes}</Caption>
           {/* @bodyshell-example checkbox */}
           <label className="flex items-center gap-2 text-sm font-medium">
             <Checkbox
               checked={all}
               indeterminate={checked.length > 0 && !all}
-              onCheckedChange={(next) => setChecked(next ? NOTIFICATIONS.map((entry) => entry.id) : [])}
+              onCheckedChange={(next) => setChecked(next ? [...NOTIFICATIONS] : [])}
             />
-            All notifications
+            {texts.all}
           </label>
           {/* @bodyshell-example-end */}
           <div className="grid gap-2 pl-6">
             {NOTIFICATIONS.map((entry) => (
-              <label key={entry.id} className="flex items-center gap-2 text-sm">
+              <label key={entry} className="flex items-center gap-2 text-sm">
                 <Checkbox
-                  checked={checked.includes(entry.id)}
+                  checked={checked.includes(entry)}
                   onCheckedChange={(next) =>
-                    setChecked((now) =>
-                      next ? [...now, entry.id] : now.filter((id) => id !== entry.id),
-                    )
+                    setChecked((now) => (next ? [...now, entry] : now.filter((id) => id !== entry)))
                   }
                 />
-                {entry.label}
+                {texts.topics[entry]}
               </label>
             ))}
           </div>
         </div>
         <div className="grid content-start gap-2">
-          <Caption>Switches</Caption>
+          <Caption>{texts.switches}</Caption>
           {/* @bodyshell-example switch */}
           <label className="flex items-center justify-between gap-3 text-sm">
-            Interface sounds
+            {texts.sounds}
             <Switch checked={sounds} onCheckedChange={setSounds} />
           </label>
           {/* @bodyshell-example-end */}
           <label className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-            Sync (unavailable)
+            {texts.sync}
             <Switch disabled />
           </label>
-          <Caption>Tooltips</Caption>
+          <Caption>{texts.tooltips}</Caption>
           <Row>
             {/* @bodyshell-example tooltip */}
             <Tooltip>
-              <TooltipTrigger render={<Button variant="outline" size="sm" />}>Hover</TooltipTrigger>
-              <TooltipContent>Saves the draft</TooltipContent>
+              <TooltipTrigger render={<Button variant="outline" size="sm" />}>{texts.hover}</TooltipTrigger>
+              <TooltipContent>{texts.savesDraft}</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger
-                render={<Button variant="outline" size="icon-sm" aria-label="New" />}
+                render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}
               >
                 <PlusIcon />
               </TooltipTrigger>
               <TooltipContent side="right">
-                New
+                {texts.new}
                 <Kbd className="border-background/30 bg-background/15 text-background">Ctrl N</Kbd>
               </TooltipContent>
             </Tooltip>
@@ -276,81 +262,78 @@ function Choices() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>Tabs</Caption>
+          <Caption>{texts.tabs}</Caption>
           {/* @bodyshell-example tabs */}
           <Tabs defaultValue="summary">
-            <TabsList aria-label="Project views">
-              <TabsTab value="summary">Summary</TabsTab>
-              <TabsTab value="activity">Activity</TabsTab>
-              <TabsTab value="files">Files</TabsTab>
+            <TabsList aria-label={texts.projectViews}>
+              <TabsTab value="summary">{texts.views.summary}</TabsTab>
+              <TabsTab value="activity">{texts.views.activity}</TabsTab>
+              <TabsTab value="files">{texts.views.files}</TabsTab>
               <TabsTab value="archive" disabled>
-                Archive
+                {texts.views.archive}
               </TabsTab>
             </TabsList>
             <TabsPanel value="summary" className="text-sm text-muted-foreground">
-              An overview of the project and its deadlines.
+              {texts.panels.summary}
             </TabsPanel>
             <TabsPanel value="activity" className="text-sm text-muted-foreground">
-              What changed since your last visit.
+              {texts.panels.activity}
             </TabsPanel>
             <TabsPanel value="files" className="text-sm text-muted-foreground">
-              Documents attached to the project.
+              {texts.panels.files}
             </TabsPanel>
           </Tabs>
           {/* @bodyshell-example-end */}
           <Tabs defaultValue="week">
-            <TabsList variant="pill" aria-label="Period">
-              <TabsTab value="day">Day</TabsTab>
-              <TabsTab value="week">Week</TabsTab>
-              <TabsTab value="month">Month</TabsTab>
+            <TabsList variant="pill" aria-label={texts.period}>
+              <TabsTab value="day">{texts.periods.day}</TabsTab>
+              <TabsTab value="week">{texts.periods.week}</TabsTab>
+              <TabsTab value="month">{texts.periods.month}</TabsTab>
             </TabsList>
           </Tabs>
         </div>
         <div className="grid content-start gap-3">
-          <Caption>Progress</Caption>
+          <Caption>{texts.progress}</Caption>
           {/* @bodyshell-example progress */}
           <Progress value={share}>
             <div className="flex items-baseline justify-between">
-              <ProgressLabel>Download</ProgressLabel>
+              <ProgressLabel>{texts.download}</ProgressLabel>
               <ProgressValue />
             </div>
           </Progress>
-          <Progress value={null} aria-label="Preparing" />
+          <Progress value={null} aria-label={texts.preparing} />
           {/* @bodyshell-example-end */}
           <Row>
-            <ProgressRing value={share} size={20} label="Download" className="text-primary" />
-            <ProgressRing value={null} size={20} label="Preparing" className="text-primary" />
-            <span className="text-sm text-muted-foreground">As a ring, for one line</span>
+            <ProgressRing value={share} size={20} label={texts.download} className="text-primary" />
+            <ProgressRing value={null} size={20} label={texts.preparing} className="text-primary" />
+            <span className="text-sm text-muted-foreground">{texts.ring}</span>
           </Row>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <Caption>Collapsible block</Caption>
+          <Caption>{texts.collapsible}</Caption>
           {/* @bodyshell-example collapsible */}
           <Collapsible className="rounded-lg border">
             <CollapsibleTrigger className="group/trigger flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-              Advanced options
+              {texts.advanced}
               <ChevronDownIcon
                 aria-hidden
                 className="size-4 text-muted-foreground transition-transform duration-200 group-data-panel-open/trigger:rotate-180"
               />
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <p className="border-t px-3 py-2 text-sm text-muted-foreground">
-                The block opens and closes in height, without a jump. Under “reduce
-                motion”, it changes state at once.
-              </p>
+              <p className="border-t px-3 py-2 text-sm text-muted-foreground">{texts.advancedText}</p>
             </CollapsibleContent>
           </Collapsible>
           {/* @bodyshell-example-end */}
         </div>
         <div className="grid content-start gap-2">
-          <Caption>Scroll area</Caption>
+          <Caption>{texts.scrollArea}</Caption>
           {/* @bodyshell-example scroll-area */}
           <ScrollArea className="h-32 rounded-lg border" viewportClassName="p-3">
             <ul className="grid gap-2 text-sm">
-              {CHANGES.map((change) => (
+              {texts.changes.map((change) => (
                 <li key={change}>{change}</li>
               ))}
             </ul>

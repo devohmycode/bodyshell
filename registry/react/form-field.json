@@ -212,13 +212,13 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 180,
-        "code": "<TextField\n  label=\"Project name\"\n  description=\"At least three characters.\"\n  error={tooShort ? \"This name is too short.\" : undefined}\n  value={name}\n  onChange={(event) => setName(event.target.value)}\n  placeholder=\"Bodyshell\"\n  labels={fieldLabels}\n/>\n<TextField\n  label=\"Repository address\"\n  optional\n  placeholder=\"https://example.com/repo.git\"\n  labels={fieldLabels}\n/>\n<TextField label=\"Project ID\" value=\"prj-2041\" disabled readOnly labels={fieldLabels} />"
+        "line": 178,
+        "code": "<TextField\n  label={texts.projectName}\n  description={texts.projectHint}\n  error={tooShort ? texts.projectTooShort : undefined}\n  value={name}\n  onChange={(event) => setName(event.target.value)}\n  placeholder={texts.projectPlaceholder}\n  labels={fieldLabels}\n/>\n<TextField label={texts.repository} optional placeholder={REPOSITORY} labels={fieldLabels} />\n<TextField label={texts.projectId} value=\"prj-2041\" disabled readOnly labels={fieldLabels} />"
       },
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 239,
-        "code": "<ChoiceField\n  legend=\"Plan\"\n  options={[\n    { id: \"solo\", label: \"Solo\", description: \"One seat.\", checked: plan === \"solo\" },\n    {\n      id: \"team\",\n      label: \"Team\",\n      description: \"Up to ten seats.\",\n      checked: plan === \"team\",\n    },\n  ]}\n  onChoose={setPlan}\n  labels={fieldLabels}\n/>"
+        "line": 234,
+        "code": "<ChoiceField\n  legend={texts.plan}\n  options={[\n    { id: \"solo\", label: texts.solo, description: texts.soloHint, checked: plan === \"solo\" },\n    {\n      id: \"team\",\n      label: texts.team,\n      description: texts.teamHint,\n      checked: plan === \"team\",\n    },\n  ]}\n  onChoose={setPlan}\n  labels={fieldLabels}\n/>"
       }
     ]
   },

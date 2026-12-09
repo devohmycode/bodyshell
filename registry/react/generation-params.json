@@ -156,7 +156,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 266,
+        "line": 275,
         "code": "<GenerationParams model={model} settings={settings} onChange={(change) => setSettings((current) => ({ ...current, ...change }))} labels={paramLabels} />"
       }
     ]

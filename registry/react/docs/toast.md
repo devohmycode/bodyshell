@@ -11,33 +11,33 @@ The short notices that appear over the page to say something happened: informati
 ```tsx
 {/* ToastHost is placed once, in Layout.tsx; notify() shows a notice from anywhere. */}
 <Row>
-  <Button variant="outline" onClick={() => notify("Settings saved", "success")}>
-    Success
+  <Button variant="outline" onClick={() => notify(texts.toasts.saved, "success")}>
+    {texts.toasts.success}
   </Button>
-  <Button variant="outline" onClick={() => notify("A new version is ready")}>
-    Information
+  <Button variant="outline" onClick={() => notify(texts.toasts.ready)}>
+    {texts.toasts.info}
   </Button>
-  <Button variant="outline" onClick={() => notify("The disk is almost full", "warning")}>
-    Warning
+  <Button variant="outline" onClick={() => notify(texts.toasts.full, "warning")}>
+    {texts.toasts.warning}
   </Button>
-  <Button variant="outline" onClick={() => notify("The file could not be saved", "danger")}>
-    Error
+  <Button variant="outline" onClick={() => notify(texts.toasts.failed, "danger")}>
+    {texts.toasts.error}
   </Button>
   <Button
     variant="outline"
     onClick={() =>
-      notify("The draft was deleted", "info", 6000, {
-        label: "Undo",
-        onClick: () => notify("The draft is back", "success"),
+      notify(texts.toasts.draftDeleted, "info", 6000, {
+        label: texts.toasts.undo,
+        onClick: () => notify(texts.toasts.draftBack, "success"),
       })
     }
   >
-    With an action
+    {texts.toasts.withAction}
   </Button>
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L384), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L388), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToastHost
 

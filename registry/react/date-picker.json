@@ -248,7 +248,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 684,
+        "line": 711,
         "code": "<DatePicker value={due} onValueChange={setDue} clearable locale={language} labels={t.ui.datePicker} />\n<DatePicker\n  mode=\"range\"\n  value={stay}\n  onValueChange={setStay}\n  presets={PRESETS}\n  clearable\n  locale={language}\n  labels={t.ui.datePicker}\n/>"
       }
     ]

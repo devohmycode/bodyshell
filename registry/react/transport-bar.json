@@ -130,7 +130,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/MediaGallery.tsx",
-        "line": 126,
+        "line": 133,
         "code": "{/* The clock follows an <audio> or <video> element: useElementClock makes it. */}\n<audio ref={setElement} src={melodyUrl()} preload=\"auto\" />\n<TransportBar clock={clock} labels={t.ui.transport} />"
       }
     ]

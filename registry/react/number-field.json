@@ -116,8 +116,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 129,
-        "code": "<Row>\n  <NumberField label=\"Quantity\" value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />\n  <NumberField\n    label=\"Share\"\n    value={share}\n    onValueChange={setShare}\n    min={0}\n    max={1}\n    step={0.05}\n    format={{ style: \"percent\" }}\n    hint=\"From 0 to 100%.\"\n    labels={t.ui.number}\n  />\n</Row>"
+        "line": 138,
+        "code": "<Row>\n  <NumberField label={texts.quantity} value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />\n  <NumberField\n    label={texts.share}\n    value={share}\n    onValueChange={setShare}\n    min={0}\n    max={1}\n    step={0.05}\n    format={{ style: \"percent\" }}\n    hint={texts.shareHint}\n    labels={t.ui.number}\n  />\n</Row>"
       }
     ]
   },

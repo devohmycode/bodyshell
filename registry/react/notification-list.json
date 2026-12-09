@@ -136,7 +136,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 805,
+        "line": 846,
         "code": "<NotificationList\n  items={items}\n  onMarkRead={notificationStore.markRead}\n  onMarkAllRead={notificationStore.markAllRead}\n  onRemove={notificationStore.remove}\n  onAction={act}\n  locale={language}\n  labels={t.ui.notifications}\n  className=\"max-w-md rounded-lg border p-3\"\n/>"
       }
     ]

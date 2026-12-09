@@ -12,15 +12,15 @@ The messages typed while a reply was still being written: they wait in a stack o
 ```tsx
 <MessageQueue
   items={queue}
-  onSendNow={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
-  onEdit={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
-  onRemove={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
+  onSendNow={(id) => setQueued((all) => all.filter((each) => each !== id))}
+  onEdit={(id) => setQueued((all) => all.filter((each) => each !== id))}
+  onRemove={(id) => setQueued((all) => all.filter((each) => each !== id))}
   labels={queueLabels}
   className="max-w-md"
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L130), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L145), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageQueue
 

@@ -245,7 +245,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 214,
+        "line": 223,
         "code": "<ReferenceSlots\n  value={references}\n  onValueChange={setReferences}\n  mode={referenceMode}\n  onModeChange={setReferenceMode}\n  roles={model?.references ?? []}\n  model={model?.label ?? \"\"}\n  rules={{ accept: [\"image/*\"], maxSize: 5 * 1024 * 1024, noFaces: [\"start\", \"end\"] }}\n  detectFace={async (image) => {\n    await wait(500);\n    return /portrait|face|selfie/i.test(image.name);\n  }}\n  onGenerate={generateReference}\n  labels={t.ui.referenceSlots}\n/>"
       }
     ]

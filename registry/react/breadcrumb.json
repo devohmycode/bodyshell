@@ -101,8 +101,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 229,
-        "code": "<Breadcrumb\n  items={TRAIL}\n  max={4}\n  onSelect={(index) => notify(`Go to ${TRAIL[index]?.label ?? \"\"}`)}\n  labels={t.ui.breadcrumb}\n/>"
+        "line": 230,
+        "code": "<Breadcrumb\n  items={trail}\n  max={4}\n  onSelect={(index) => notify(texts.goTo(trail[index]?.label ?? \"\"))}\n  labels={t.ui.breadcrumb}\n/>"
       }
     ]
   },

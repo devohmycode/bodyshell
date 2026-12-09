@@ -125,8 +125,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 291,
-        "code": "<Message from=\"user\">\n  <MessageBody>\n    <MessageContent variant=\"solid\">Can you sum up this morning's meeting?</MessageContent>\n    <MessageFooter>10:41</MessageFooter>\n  </MessageBody>\n</Message>\n<Message from=\"assistant\">\n  <MessageAvatar>\n    <Avatar size=\"sm\">\n      <AvatarFallback>AT</AvatarFallback>\n    </Avatar>\n  </MessageAvatar>\n  <MessageBody>\n    <MessageHeader>\n      <strong>Bodyshell</strong>\n      <span>10:42</span>\n    </MessageHeader>\n    <MessageContent>Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.</MessageContent>\n    <MessageContent variant=\"outline\">A bordered bubble, for a note or a quote.</MessageContent>\n    <MessageContent variant=\"destructive\">The answer could not be generated. Try again in a moment.</MessageContent>\n  </MessageBody>\n</Message>"
+        "line": 292,
+        "code": "<Message from=\"user\">\n  <MessageBody>\n    <MessageContent variant=\"solid\">{texts.messages.question}</MessageContent>\n    <MessageFooter>10:41</MessageFooter>\n  </MessageBody>\n</Message>\n<Message from=\"assistant\">\n  <MessageAvatar>\n    <Avatar size=\"sm\">\n      <AvatarFallback>AT</AvatarFallback>\n    </Avatar>\n  </MessageAvatar>\n  <MessageBody>\n    <MessageHeader>\n      <strong>{texts.messages.assistant}</strong>\n      <span>10:42</span>\n    </MessageHeader>\n    <MessageContent>{texts.messages.summary}</MessageContent>\n    <MessageContent variant=\"outline\">{texts.messages.outline}</MessageContent>\n    <MessageContent variant=\"destructive\">{texts.messages.failed}</MessageContent>\n  </MessageBody>\n</Message>"
       }
     ]
   },

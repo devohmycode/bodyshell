@@ -102,7 +102,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 566,
+        "line": 573,
         "code": "<CodeBlock\n  code={SAMPLE.slice(0, written)}\n  language=\"ts\"\n  filename=\"src/theme/custom.ts\"\n  highlightLines={[4, 5]}\n  status={writing ? \"streaming\" : \"complete\"}\n  labels={codeLabels}\n/>"
       }
     ]

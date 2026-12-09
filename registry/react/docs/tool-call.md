@@ -12,26 +12,26 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 ```tsx
 <ToolCall
   name="search_web"
-  summary="Searching for “WCAG text contrast”"
+  summary={texts.searching(WEB_QUERY)}
   icon={<SearchIcon />}
   status="success"
-  duration="1.5 s"
+  duration={texts.seconds(1.5)}
   labels={toolCallLabels}
 >
   <ToolCallSection
-    title="Arguments"
+    title={texts.arguments}
     copyText={'{ "query": "WCAG text contrast" }'}
     labels={copyLabels}
   >
     {'{\n  "query": "WCAG text contrast"\n}'}
   </ToolCallSection>
-  <ToolCallSection title="Result" labels={copyLabels}>
-    {"3 pages found\n1. Understanding success criterion 1.4.3\n2. Computing a contrast ratio"}
+  <ToolCallSection title={texts.result} labels={copyLabels}>
+    {texts.tools.webResult}
   </ToolCallSection>
 </ToolCall>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L443), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L448), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 

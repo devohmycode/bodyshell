@@ -94,8 +94,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 171,
-        "code": "<TagsInput\n  label=\"Topics\"\n  value={topics}\n  onValueChange={setTopics}\n  placeholder=\"Add a topic\"\n  hint=\"Enter or a comma adds one; five at most.\"\n  max={5}\n  labels={t.ui.tags}\n/>"
+        "line": 180,
+        "code": "<TagsInput\n  label={texts.topics}\n  value={topics}\n  onValueChange={setTopics}\n  placeholder={texts.addTopic}\n  hint={texts.topicsHint}\n  max={5}\n  labels={t.ui.tags}\n/>"
       }
     ]
   },

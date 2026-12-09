@@ -64,8 +64,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 180,
-        "code": "<Empty className=\"py-6\">\n  <EmptyIcon>\n    <InboxIcon />\n  </EmptyIcon>\n  <EmptyTitle>No projects</EmptyTitle>\n  <EmptyDescription>Create a project to keep your conversations in.</EmptyDescription>\n  <EmptyActions>\n    <Button size=\"sm\">\n      <PlusIcon data-icon=\"inline-start\" />\n      New project\n    </Button>\n  </EmptyActions>\n</Empty>"
+        "line": 166,
+        "code": "<Empty className=\"py-6\">\n  <EmptyIcon>\n    <InboxIcon />\n  </EmptyIcon>\n  <EmptyTitle>{texts.noProjects}</EmptyTitle>\n  <EmptyDescription>{texts.noProjectsText}</EmptyDescription>\n  <EmptyActions>\n    <Button size=\"sm\">\n      <PlusIcon data-icon=\"inline-start\" />\n      {texts.newProject}\n    </Button>\n  </EmptyActions>\n</Empty>"
       }
     ]
   },

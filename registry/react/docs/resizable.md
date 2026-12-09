@@ -25,19 +25,19 @@ A group of panels that handles resize, side by side or stacked: each panel is si
           labels={t.ui.resizable}
           className="h-full"
           panels={[
-            { id: "library", name: "Library", size: 160, min: 120, max: 320, collapsible: true, content: <Pane>Library</Pane> },
-            { id: "preview", name: "Preview", min: 160, content: <Pane>Preview</Pane> },
-            { id: "inspector", name: "Inspector", size: 180, min: 140, max: 280, content: <Pane>Inspector</Pane> },
+            { id: "library", name: texts.library, size: 160, min: 120, max: 320, collapsible: true, content: <Pane>{texts.library}</Pane> },
+            { id: "preview", name: texts.preview, min: 160, content: <Pane>{texts.preview}</Pane> },
+            { id: "inspector", name: texts.inspector, size: 180, min: 140, max: 280, content: <Pane>{texts.inspector}</Pane> },
           ]}
         />
       ),
     },
-    { id: "timeline", name: "Timeline", size: 96, min: 64, max: 200, collapsible: true, content: <Pane>Timeline</Pane> },
+    { id: "timeline", name: texts.timeline, size: 96, min: 64, max: 200, collapsible: true, content: <Pane>{texts.timeline}</Pane> },
   ]}
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L561), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L575), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ResizeHandle
 

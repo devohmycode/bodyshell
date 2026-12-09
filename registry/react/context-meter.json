@@ -120,7 +120,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 646,
+        "line": 655,
         "code": "<ContextMeter\n  segments={segments}\n  limit={200_000}\n  onCompact={() => setCompacting(true)}\n  compacting={compacting}\n  labels={contextLabels}\n/>\n<ContextMeter segments={segments} limit={100_000} labels={contextLabels} />\n<ContextMeter segments={segments} limit={90_000} labels={contextLabels} />"
       }
     ]

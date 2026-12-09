@@ -144,8 +144,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/EditorGallery.tsx",
-        "line": 28,
-        "code": "{/* The value is Markdown; a chip is put in from outside, through the editor's handle. */}\n<RichTextEditor\n  ref={editor}\n  value={text}\n  onValueChange={setText}\n  placeholder=\"Write something…\"\n  labels={t.ui.richText}\n/>\n<Row>\n  <Button\n    variant=\"outline\"\n    onClick={() => editor.current?.insertChip({ kind: \"tag\", id: \"urgent\", label: \"Urgent\" })}\n  >\n    Insert a tag\n  </Button>\n  <Button\n    variant=\"outline\"\n    onClick={() => editor.current?.insertChip({ kind: \"mention\", id: \"ada\", label: \"@Ada Martin\" })}\n  >\n    Insert a mention\n  </Button>\n</Row>"
+        "line": 19,
+        "code": "{/* The value is Markdown; a chip is put in from outside, through the editor's handle. */}\n<RichTextEditor\n  ref={editor}\n  value={text}\n  onValueChange={setText}\n  placeholder={texts.placeholder}\n  labels={t.ui.richText}\n/>\n<Row>\n  <Button\n    variant=\"outline\"\n    onClick={() => editor.current?.insertChip({ kind: \"tag\", id: \"urgent\", label: texts.urgent })}\n  >\n    {texts.insertTag}\n  </Button>\n  <Button\n    variant=\"outline\"\n    onClick={() => editor.current?.insertChip({ kind: \"mention\", id: \"ada\", label: \"@Ada Martin\" })}\n  >\n    {texts.insertMention}\n  </Button>\n</Row>"
       }
     ]
   },

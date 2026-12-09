@@ -209,8 +209,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 443,
-        "code": "<ToolCall\n  name=\"search_web\"\n  summary=\"Searching for “WCAG text contrast”\"\n  icon={<SearchIcon />}\n  status=\"success\"\n  duration=\"1.5 s\"\n  labels={toolCallLabels}\n>\n  <ToolCallSection\n    title=\"Arguments\"\n    copyText={'{ \"query\": \"WCAG text contrast\" }'}\n    labels={copyLabels}\n  >\n    {'{\\n  \"query\": \"WCAG text contrast\"\\n}'}\n  </ToolCallSection>\n  <ToolCallSection title=\"Result\" labels={copyLabels}>\n    {\"3 pages found\\n1. Understanding success criterion 1.4.3\\n2. Computing a contrast ratio\"}\n  </ToolCallSection>\n</ToolCall>"
+        "line": 448,
+        "code": "<ToolCall\n  name=\"search_web\"\n  summary={texts.searching(WEB_QUERY)}\n  icon={<SearchIcon />}\n  status=\"success\"\n  duration={texts.seconds(1.5)}\n  labels={toolCallLabels}\n>\n  <ToolCallSection\n    title={texts.arguments}\n    copyText={'{ \"query\": \"WCAG text contrast\" }'}\n    labels={copyLabels}\n  >\n    {'{\\n  \"query\": \"WCAG text contrast\"\\n}'}\n  </ToolCallSection>\n  <ToolCallSection title={texts.result} labels={copyLabels}>\n    {texts.tools.webResult}\n  </ToolCallSection>\n</ToolCall>"
       }
     ]
   },

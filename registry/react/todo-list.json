@@ -121,8 +121,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 407,
-        "code": "<TodoList title=\"Add a dark theme\" items={todos} labels={todoLabels} />"
+        "line": 410,
+        "code": "<TodoList title={texts.progression.planTitle} items={todos} labels={todoLabels} />"
       }
     ]
   },

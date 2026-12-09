@@ -10,23 +10,23 @@ A short hint beside what the pointer or the focus is on. One provider around the
 
 ```tsx
 <Tooltip>
-  <TooltipTrigger render={<Button variant="outline" size="sm" />}>Hover</TooltipTrigger>
-  <TooltipContent>Saves the draft</TooltipContent>
+  <TooltipTrigger render={<Button variant="outline" size="sm" />}>{texts.hover}</TooltipTrigger>
+  <TooltipContent>{texts.savesDraft}</TooltipContent>
 </Tooltip>
 <Tooltip>
   <TooltipTrigger
-    render={<Button variant="outline" size="icon-sm" aria-label="New" />}
+    render={<Button variant="outline" size="icon-sm" aria-label={texts.new} />}
   >
     <PlusIcon />
   </TooltipTrigger>
   <TooltipContent side="right">
-    New
+    {texts.new}
     <Kbd className="border-background/30 bg-background/15 text-background">Ctrl N</Kbd>
   </TooltipContent>
 </Tooltip>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L258), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L244), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TooltipProvider
 

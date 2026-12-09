@@ -11,14 +11,14 @@ Where the page sits in the site: the path from the root as links separated by ar
 
 ```tsx
 <Breadcrumb
-  items={TRAIL}
+  items={trail}
   max={4}
-  onSelect={(index) => notify(`Go to ${TRAIL[index]?.label ?? ""}`)}
+  onSelect={(index) => notify(texts.goTo(trail[index]?.label ?? ""))}
   labels={t.ui.breadcrumb}
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L229), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L230), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Breadcrumb
 

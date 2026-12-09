@@ -71,8 +71,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 151,
-        "code": "<SegmentedControl label=\"Layout\" options={LAYOUTS} value={layout} onValueChange={setLayout} />"
+        "line": 160,
+        "code": "<SegmentedControl label={texts.layout} options={layouts} value={layout} onValueChange={setLayout} />"
       }
     ]
   },

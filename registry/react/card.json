@@ -82,8 +82,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 121,
-        "code": "<Card>\n  <CardHeader>\n    <CardTitle>Weekly report</CardTitle>\n    <CardDescription>Sent every Monday at 9 am.</CardDescription>\n    <CardAction>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Actions\" title=\"Actions\">\n        <MoreHorizontalIcon />\n      </Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>\n    <p className=\"text-muted-foreground\">\n      12 tasks closed, 3 overdue. The details go by email to the project members.\n    </p>\n  </CardContent>\n  <CardFooter>\n    <Button size=\"sm\">Open</Button>\n    <Button size=\"sm\" variant=\"ghost\">\n      Pause\n    </Button>\n  </CardFooter>\n</Card>"
+        "line": 109,
+        "code": "<Card>\n  <CardHeader>\n    <CardTitle>{texts.report}</CardTitle>\n    <CardDescription>{texts.reportWhen}</CardDescription>\n    <CardAction>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label={texts.actions} title={texts.actions}>\n        <MoreHorizontalIcon />\n      </Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>\n    <p className=\"text-muted-foreground\">{texts.reportText}</p>\n  </CardContent>\n  <CardFooter>\n    <Button size=\"sm\">{texts.open}</Button>\n    <Button size=\"sm\" variant=\"ghost\">\n      {texts.pause}\n    </Button>\n  </CardFooter>\n</Card>"
       }
     ]
   },

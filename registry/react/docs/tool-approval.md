@@ -12,11 +12,11 @@ An agent asks before it acts: what it wants to do, with which tool and which val
 ```tsx
 <ToolApproval
   tool="run_command"
-  title="Run the type check"
-  description="The agent wants to run a command in the project folder."
+  title={texts.tools.approvalTitle}
+  description={texts.tools.approvalText}
   parameters={[
-    { label: "Command", value: "npm run typecheck" },
-    { label: "Folder", value: "~/projects/bodyshell" },
+    { label: texts.tools.command, value: "npm run typecheck" },
+    { label: texts.tools.folder, value: "~/projects/lighthouse" },
   ]}
   risk="low"
   status={approval}
@@ -27,7 +27,7 @@ An agent asks before it acts: what it wants to do, with which tool and which val
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L500), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L505), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolApproval
 

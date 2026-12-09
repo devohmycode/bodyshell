@@ -18,7 +18,7 @@ import { useElementClock } from "../../components/ui/lib/use-media-clock.ts";
 import { MediaShortcuts } from "../../components/ui/media-shortcuts.tsx";
 import { Timeline } from "../../components/ui/timeline.tsx";
 import { TransportBar } from "../../components/ui/transport-bar.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
 let melody: string | undefined;
@@ -60,44 +60,49 @@ function melodyUrl(): string {
   return melody;
 }
 
+type Texts = Messages["gallery"]["mediaDemo"];
+
 /** Three tracks over the twelve seconds of the melody. */
-function demoProject(): TimelineProject {
+function demoProject(texts: Texts): TimelineProject {
+  const { tracks, clips } = texts;
   return {
     tracks: [
-      { id: "titles", label: "Titles", kind: "text" },
-      { id: "video", label: "Video", kind: "video" },
-      { id: "music", label: "Music", kind: "audio" },
+      { id: "titles", label: tracks.titles, kind: "text" },
+      { id: "video", label: tracks.video, kind: "video" },
+      { id: "music", label: tracks.music, kind: "audio" },
     ],
     clips: [
-      { id: "title", trackId: "titles", label: "Title", startMs: 0, durationMs: 2500 },
-      { id: "credits", trackId: "titles", label: "Credits", startMs: 9500, durationMs: 2500 },
-      { id: "wide", trackId: "video", label: "Wide shot", startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
-      { id: "close", trackId: "video", label: "Close-up", startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
-      { id: "melody", trackId: "music", label: "Melody", startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
+      { id: "title", trackId: "titles", label: clips.title, startMs: 0, durationMs: 2500 },
+      { id: "credits", trackId: "titles", label: clips.credits, startMs: 9500, durationMs: 2500 },
+      { id: "wide", trackId: "video", label: clips.wide, startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
+      { id: "close", trackId: "video", label: clips.close, startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
+      { id: "melody", trackId: "music", label: clips.melody, startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
     ],
   };
 }
 
 /** What an agent could propose: a shorter close-up, a logo over it, and no credits. */
-const TIGHTEN: TimelineProposal = {
-  id: "tighten",
-  label: "Tighten the cut",
-  clips: [
-    { id: "close", trackId: "video", label: "Close-up", startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
-    { id: "logo", trackId: "titles", label: "Logo", startMs: 4000, durationMs: 2000 },
-  ],
-  removed: ["credits"],
-};
+function tighten(texts: Texts): TimelineProposal {
+  return {
+    id: "tighten",
+    label: texts.tighten,
+    clips: [
+      { id: "close", trackId: "video", label: texts.clips.close, startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
+      { id: "logo", trackId: "titles", label: texts.clips.logo, startMs: 4000, durationMs: 2000 },
+    ],
+    removed: ["credits"],
+  };
+}
 
 /** A hundred clips on four tracks, to try zoom and scrolling under load. */
-function crowdedProject(): TimelineProject {
+function crowdedProject(texts: Texts): TimelineProject {
   const kinds = ["video", "video", "audio", "text"] as const;
-  const tracks = kinds.map((kind, row) => ({ id: `t${row + 1}`, label: `Track ${row + 1}`, kind }));
+  const tracks = kinds.map((kind, row) => ({ id: `t${row + 1}`, label: texts.track(row + 1), kind }));
   const clips = tracks.flatMap((track, row) =>
     Array.from({ length: 25 }, (_, index) => ({
       id: `${track.id}-${index + 1}`,
       trackId: track.id,
-      label: `Clip ${row + 1}.${index + 1}`,
+      label: texts.clip(row + 1, index + 1),
       startMs: index * 4000 + row * 500,
       durationMs: 3000 + ((index * 7 + row) % 4) * 250,
     })),
@@ -107,13 +112,15 @@ function crowdedProject(): TimelineProject {
 
 export function MediaGallery() {
   const { t } = useI18n();
+  const texts = t.gallery.mediaDemo;
   const [element, setElement] = useState<HTMLAudioElement | null>(null);
   const [area, setArea] = useState<HTMLDivElement | null>(null);
   const [sheet, setSheet] = useState(false);
   const [palette, setPalette] = useState(false);
   const clock = useElementClock(element);
-  const [timeline] = useState(() => createTimelineStore(demoProject()));
-  const [crowded] = useState(() => createTimelineStore(crowdedProject()));
+  // The projects are named in the language in use: a new language starts them over.
+  const timeline = useMemo(() => createTimelineStore(demoProject(texts)), [texts]);
+  const crowded = useMemo(() => createTimelineStore(crowdedProject(texts)), [texts]);
   const [proposal, setProposal] = useState<TimelineProposal | null>(null);
   const shortcuts = useMemo(() => (clock === null ? [] : mediaShortcuts(clock, t.ui.shortcuts)), [clock, t]);
   const commands: CommandGroup[] = [
@@ -121,34 +128,32 @@ export function MediaGallery() {
   ];
   return (
     <>
-      <Section title="Transport bar">
+      <Section title={texts.sections.transport}>
         {/* @bodyshell-example transport-bar */}
         {/* The clock follows an <audio> or <video> element: useElementClock makes it. */}
         <audio ref={setElement} src={melodyUrl()} preload="auto" />
         <TransportBar clock={clock} labels={t.ui.transport} />
         {/* @bodyshell-example-end */}
-        <Caption>While the length is unknown, the time controls stay disabled</Caption>
+        <Caption>{texts.unknownLength}</Caption>
         <TransportBar clock={null} labels={t.ui.transport} />
       </Section>
-      <Section title="Keyboard shortcuts">
+      <Section title={texts.sections.shortcuts}>
         {/* @bodyshell-example media-shortcuts */}
         <div
           ref={setArea}
           role="group"
-          aria-label="Player"
+          aria-label={texts.player}
           tabIndex={0}
           className="grid gap-3 rounded-lg border border-dashed p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <p className="text-sm text-muted-foreground">
-            Click here, then: Space plays, J and L move ten seconds, I and O set a loop, ? lists every key.
-          </p>
+          <p className="text-sm text-muted-foreground">{texts.keysHint}</p>
           <TransportBar clock={clock} labels={t.ui.transport} />
           <Row>
             <Button variant="outline" onClick={() => setSheet(true)}>
-              Shortcuts
+              {texts.shortcuts}
             </Button>
             <Button variant="outline" onClick={() => setPalette(true)}>
-              Commands
+              {texts.commands}
             </Button>
           </Row>
           <MediaShortcuts clock={clock} target={area} labels={t.ui.shortcuts} open={sheet} onOpenChange={setSheet} />
@@ -162,7 +167,7 @@ export function MediaGallery() {
         </div>
         {/* @bodyshell-example-end */}
       </Section>
-      <Section title="Timeline">
+      <Section title={texts.sections.timeline}>
         {/* @bodyshell-example timeline */}
         {/* Drag, trim at the edges, split with S; Ctrl and the wheel zoom. Files dropped on a track become clips. */}
         <TransportBar clock={clock} labels={t.ui.transport} />
@@ -177,13 +182,13 @@ export function MediaGallery() {
                 timeline.getState().project,
                 files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 })),
               ),
-              "Insert",
+              texts.insert,
             )
           }
         />
         <Row>
-          <Button variant="outline" disabled={proposal !== null} onClick={() => setProposal(TIGHTEN)}>
-            Propose an edit
+          <Button variant="outline" disabled={proposal !== null} onClick={() => setProposal(tighten(texts))}>
+            {texts.propose}
           </Button>
           <Button
             variant="outline"
@@ -192,14 +197,14 @@ export function MediaGallery() {
               if (proposal !== null && timeline.apply(applyProposal(timeline.getState().project, proposal), proposal.label).ok) setProposal(null);
             }}
           >
-            Accept
+            {texts.accept}
           </Button>
           <Button variant="outline" disabled={proposal === null} onClick={() => setProposal(null)}>
-            Discard
+            {texts.discard}
           </Button>
         </Row>
         {/* @bodyshell-example-end */}
-        <Caption>A hundred clips on four tracks, to zoom and scroll</Caption>
+        <Caption>{texts.crowded}</Caption>
         <Timeline store={crowded} labels={t.ui.timeline} />
       </Section>
     </>

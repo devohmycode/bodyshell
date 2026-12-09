@@ -141,8 +141,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 366,
-        "code": "<Row>\n  <Button variant=\"outline\" onClick={() => setPalette(true)}>\n    Open the command palette\n  </Button>\n  <span className=\"flex gap-1\">\n    <Kbd>Ctrl</Kbd>\n    <Kbd>K</Kbd>\n  </span>\n  <CommandPalette\n    groups={COMMANDS}\n    open={palette}\n    onOpenChange={setPalette}\n    onSelect={(id) => notify(`Ran ${id}`)}\n    labels={t.ui.commandPalette}\n  />\n</Row>"
+        "line": 370,
+        "code": "<Row>\n  <Button variant=\"outline\" onClick={() => setPalette(true)}>\n    {texts.openPalette}\n  </Button>\n  <span className=\"flex gap-1\">\n    <Kbd>Ctrl</Kbd>\n    <Kbd>K</Kbd>\n  </span>\n  <CommandPalette\n    groups={commandsOf(texts.commands)}\n    open={palette}\n    onOpenChange={setPalette}\n    onSelect={(id) => notify(texts.ran(id))}\n    labels={t.ui.commandPalette}\n  />\n</Row>"
       }
     ]
   },

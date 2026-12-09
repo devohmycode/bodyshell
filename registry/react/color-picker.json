@@ -176,7 +176,7 @@
       {
         "file": "src/pages/ComponentsPage.tsx",
         "line": 501,
-        "code": "<Row>\n  <ColorPicker\n    label=\"Accent\"\n    labels={colorPickerLabels}\n    value={accent}\n    onValueChange={setAccent}\n    presets={PRESETS}\n  />\n  <ColorPicker\n    label=\"Tint with opacity\"\n    labels={colorPickerLabels}\n    value={tint}\n    onValueChange={setTint}\n    alpha\n  />\n</Row>"
+        "code": "<Row>\n  <ColorPicker\n    label={texts.accent}\n    labels={colorPickerLabels}\n    value={accent}\n    onValueChange={setAccent}\n    presets={presets}\n  />\n  <ColorPicker\n    label={texts.tint}\n    labels={colorPickerLabels}\n    value={tint}\n    onValueChange={setTint}\n    alpha\n  />\n</Row>"
       }
     ]
   },

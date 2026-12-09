@@ -66,8 +66,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 227,
-        "code": "<MessageScroller labels={scrollerLabels} className=\"flex-1\">\n  {turns.map((turn) => (\n    <div key={turn.id} className=\"flex flex-col gap-4\">\n      <Message from=\"user\" animateIn={turn.seconds === undefined}>\n        <MessageBody>\n          <MessageContent>{turn.question}</MessageContent>\n        </MessageBody>\n      </Message>\n      <AssistantTurn\n        turn={turn}\n        onRetry={() =>\n          setTurns((all) =>\n            all.map((entry) =>\n              entry.id === turn.id && entry.id === liveId\n                ? { id: entry.id, question: entry.question, stage: \"thinking\", shown: 0 }\n                : entry,\n            ),\n          )\n        }\n      />\n    </div>\n  ))}\n</MessageScroller>"
+        "line": 226,
+        "code": "<MessageScroller labels={scrollerLabels} className=\"flex-1\">\n  {turns.map((turn) => (\n    <div key={turn.id} className=\"flex flex-col gap-4\">\n      <Message from=\"user\" animateIn={turn.seconds === undefined}>\n        <MessageBody>\n          <MessageContent>{turn.question ?? texts.conversation.question}</MessageContent>\n        </MessageBody>\n      </Message>\n      <AssistantTurn\n        turn={turn}\n        onRetry={() =>\n          setTurns((all) =>\n            all.map((entry) =>\n              entry.id === turn.id && entry.id === liveId\n                ? { id: entry.id, question: entry.question, stage: \"thinking\", shown: 0 }\n                : entry,\n            ),\n          )\n        }\n      />\n    </div>\n  ))}\n</MessageScroller>"
       }
     ]
   },

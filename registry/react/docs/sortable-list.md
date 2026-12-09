@@ -11,15 +11,15 @@ A list whose items the user puts in order, by dragging a handle or from the keyb
 ```tsx
 {/* Each item has an id and a label, which names its handle and what is said of its moves. */}
 <SortableList
-  items={chapters}
+  items={relabel(chapters, texts.chapterItems)}
   onItemsChange={setChapters}
-  label="Chapters"
+  label={texts.chapters}
   labels={t.ui.sortable}
   className="max-w-sm"
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L731), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L766), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SortHandle
 

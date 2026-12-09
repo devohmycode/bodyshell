@@ -11,22 +11,22 @@ A window over the dimmed and blurred page: a title, a description, the content a
 
 ```tsx
 <Dialog>
-  <DialogTrigger render={<Button variant="outline" />}>Open a dialog</DialogTrigger>
+  <DialogTrigger render={<Button variant="outline" />}>{texts.openDialog}</DialogTrigger>
   <DialogContent labels={dialogLabels}>
     <DialogHeader>
-      <DialogTitle>Rename the project</DialogTitle>
-      <DialogDescription>The new name shows in the sidebar.</DialogDescription>
+      <DialogTitle>{texts.renameTitle}</DialogTitle>
+      <DialogDescription>{texts.renameText}</DialogDescription>
     </DialogHeader>
-    <TextField label="Name" defaultValue="Bodyshell" labels={fieldLabels} />
+    <TextField label={texts.name} defaultValue={texts.nameValue} labels={fieldLabels} />
     <DialogFooter>
-      <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-      <DialogClose render={<Button />}>Rename</DialogClose>
+      <DialogClose render={<Button variant="outline" />}>{texts.cancel}</DialogClose>
+      <DialogClose render={<Button />}>{texts.rename}</DialogClose>
     </DialogFooter>
   </DialogContent>
 </Dialog>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L346), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L341), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Dialog
 

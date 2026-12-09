@@ -137,8 +137,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 363,
-        "code": "<TestResults suites={SUITES} duration=\"1.42 s\" labels={testLabels} />"
+        "line": 386,
+        "code": "<TestResults suites={suitesOf(texts.runs.tests)} duration={texts.seconds(1.42)} labels={testLabels} />"
       }
     ]
   },

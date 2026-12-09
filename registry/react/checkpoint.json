@@ -74,8 +74,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsMore.tsx",
-        "line": 216,
-        "code": "<Checkpoint\n  label=\"Checkpoint\"\n  detail=\"2:32 pm, 3 files\"\n  restoring={restoring}\n  onRestore={() => setRestoring(true)}\n  labels={checkpointLabels}\n/>"
+        "line": 230,
+        "code": "<Checkpoint\n  label={texts.checkpoint}\n  detail={texts.checkpointDetail}\n  restoring={restoring}\n  onRestore={() => setRestoring(true)}\n  labels={checkpointLabels}\n/>"
       }
     ]
   },

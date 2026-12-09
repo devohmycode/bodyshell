@@ -99,8 +99,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 374,
-        "code": "<ThinkingLoader phases={PHASES} loop done={done} labels={thinkingLabels} />"
+        "line": 377,
+        "code": "<ThinkingLoader phases={texts.phases} loop done={done} labels={thinkingLabels} />"
       }
     ]
   },

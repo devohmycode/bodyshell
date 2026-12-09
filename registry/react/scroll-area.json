@@ -56,8 +56,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/MoreSections.tsx",
-        "line": 351,
-        "code": "<ScrollArea className=\"h-32 rounded-lg border\" viewportClassName=\"p-3\">\n  <ul className=\"grid gap-2 text-sm\">\n    {CHANGES.map((change) => (\n      <li key={change}>{change}</li>\n    ))}\n  </ul>\n</ScrollArea>"
+        "line": 334,
+        "code": "<ScrollArea className=\"h-32 rounded-lg border\" viewportClassName=\"p-3\">\n  <ul className=\"grid gap-2 text-sm\">\n    {texts.changes.map((change) => (\n      <li key={change}>{change}</li>\n    ))}\n  </ul>\n</ScrollArea>"
       }
     ]
   },

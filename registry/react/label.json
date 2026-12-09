@@ -29,8 +29,8 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 198,
-        "code": "<div className=\"grid gap-1.5\">\n  <Label htmlFor=\"sample-search\">Search</Label>\n  <Input id=\"sample-search\" type=\"search\" placeholder=\"Search\" />\n</div>"
+        "line": 191,
+        "code": "<div className=\"grid gap-1.5\">\n  <Label htmlFor=\"sample-search\">{texts.search}</Label>\n  <Input id=\"sample-search\" type=\"search\" placeholder={texts.searchPlaceholder} />\n</div>"
       }
     ]
   },

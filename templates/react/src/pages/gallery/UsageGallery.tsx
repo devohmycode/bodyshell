@@ -9,13 +9,21 @@ import { PROVIDERS, type ProviderId } from "../../components/ui/lib/providers.ts
 import { ProviderIcon } from "../../components/ui/provider-icon.tsx";
 import { QuotaBanner } from "../../components/ui/quota-banner.tsx";
 import { UsageBar, UsageCard, UsageGroup, type UsageTrend } from "../../components/ui/usage-meter.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
+type Texts = Messages["gallery"]["usageDemo"];
+
+/** A time left before a reset: days and hours, or hours and minutes. */
+type Span = { readonly days: number; readonly hours: number } | { readonly hours: number; readonly minutes: number };
+
+const spanText = (texts: Texts, span: Span): string =>
+  "days" in span ? texts.days(span.days, span.hours) : texts.hours(span.hours, span.minutes);
+
 interface Allowance {
-  readonly label: string;
+  readonly kind: keyof Texts["allowances"];
   readonly value: number;
-  readonly reset?: string;
+  readonly reset?: Span;
   readonly marker?: number;
   readonly trend?: UsageTrend;
 }
@@ -36,53 +44,55 @@ const ACCOUNTS: ReadonlyArray<Account> = [
     name: "Grok",
     provider: "grok",
     color: PROVIDERS.grok.color,
-    allowances: [{ label: "Weekly", value: 2, reset: "5d 7h", trend: "down" }],
+    allowances: [{ kind: "weekly", value: 2, reset: { days: 5, hours: 7 }, trend: "down" }],
   },
   {
     name: "Cursor",
     provider: "cursor",
     color: NEUTRAL,
     allowances: [
-      { label: "Auto", value: 11, reset: "17d 10h", trend: "down" },
-      { label: "API", value: 11, reset: "17d 10h", trend: "down" },
+      { kind: "auto", value: 11, reset: { days: 17, hours: 10 }, trend: "down" },
+      { kind: "api", value: 11, reset: { days: 17, hours: 10 }, trend: "down" },
     ],
   },
   {
     name: "Droid",
     color: "#c2532f",
     allowances: [
-      { label: "Session", value: 0, trend: "down" },
-      { label: "Weekly", value: 10, reset: "6d 4h", trend: "down" },
-      { label: "Monthly", value: 58, reset: "9d 8h", trend: "down" },
+      { kind: "session", value: 0, trend: "down" },
+      { kind: "weekly", value: 10, reset: { days: 6, hours: 4 }, trend: "down" },
+      { kind: "monthly", value: 58, reset: { days: 9, hours: 8 }, trend: "down" },
     ],
   },
   {
     name: "Antigravity",
     provider: "antigravity",
     color: PROVIDERS.antigravity.color,
-    allowances: [{ label: "Session", value: 0, reset: "1h 39m" }],
+    allowances: [{ kind: "session", value: 0, reset: { hours: 1, minutes: 39 } }],
   },
   {
     name: "Codex",
     provider: "codex",
     color: PROVIDERS.codex.color,
     allowances: [
-      { label: "Session", value: 3, marker: 5, reset: "4h 45m", trend: "down" },
-      { label: "Weekly", value: 27, marker: 80, reset: "1d 9h", trend: "down" },
+      { kind: "session", value: 3, marker: 5, reset: { hours: 4, minutes: 45 }, trend: "down" },
+      { kind: "weekly", value: 27, marker: 80, reset: { days: 1, hours: 9 }, trend: "down" },
     ],
   },
   {
     name: "Claude Code",
     provider: "claudecode",
     color: PROVIDERS.claudecode.color,
-    allowances: [{ label: "Weekly", value: 36, marker: 9, reset: "6d 8h", trend: "up" }],
+    allowances: [{ kind: "weekly", value: 36, marker: 9, reset: { days: 6, hours: 8 }, trend: "up" }],
   },
 ];
 
 function UsagePanel() {
-  const { usage: usageLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const usageLabels = t.ui.usage;
+  const texts = t.gallery.usageDemo;
   return (
-    <Section title="Usage">
+    <Section title={texts.sections.usage}>
       <div className="grid gap-5">
         {ACCOUNTS.map((account) => (
           <UsageGroup
@@ -99,12 +109,12 @@ function UsagePanel() {
           >
             {account.allowances.map((allowance) => (
               <UsageCard
-                key={allowance.label}
-                label={allowance.label}
+                key={allowance.kind}
+                label={texts.allowances[allowance.kind]}
                 value={allowance.value}
-                caption="used"
+                caption={texts.used}
                 labels={usageLabels}
-                {...(allowance.reset === undefined ? {} : { reset: allowance.reset })}
+                {...(allowance.reset === undefined ? {} : { reset: spanText(texts, allowance.reset) })}
                 {...(allowance.marker === undefined ? {} : { marker: allowance.marker })}
                 {...(allowance.trend === undefined ? {} : { trend: allowance.trend })}
               />
@@ -112,35 +122,34 @@ function UsagePanel() {
           </UsageGroup>
         ))}
       </div>
-      <p className="max-w-prose text-xs text-muted-foreground">
-        Sample figures. The vertical line marks the expected pace: the share of the period that
-        has already passed.
-      </p>
+      <p className="max-w-prose text-xs text-muted-foreground">{texts.note}</p>
     </Section>
   );
 }
 
 function Bars() {
-  const { usage: usageLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const usageLabels = t.ui.usage;
+  const texts = t.gallery.usageDemo;
   const [value, setValue] = useState(42);
   return (
-    <Section title="Usage bar">
-      <Caption>On its own, in the accent colour, with its marker and reset time</Caption>
-      <UsageBar value={value} marker={60} reset="2d 4h" label="Requests this month" labels={usageLabels} />
+    <Section title={texts.sections.bar}>
+      <Caption>{texts.barCaption}</Caption>
+      <UsageBar value={value} marker={60} reset={texts.days(2, 4)} label={texts.requests} labels={usageLabels} />
       <Row>
         <Button variant="outline" size="sm" onClick={() => setValue((before) => Math.min(before + 13, 100))}>
-          Use some
+          {texts.useSome}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setValue(0)}>
-          Reset to zero
+          {texts.resetZero}
         </Button>
       </Row>
-      <Caption>One colour per use, without a reset time</Caption>
+      <Caption>{texts.colours}</Caption>
       {/* @bodyshell-example usage-meter */}
       <div className="grid gap-2 sm:grid-cols-3">
-        <UsageBar value={18} color="var(--success)" label="Storage" labels={usageLabels} />
-        <UsageBar value={74} color="var(--warning)" label="Bandwidth" labels={usageLabels} />
-        <UsageBar value={96} color="var(--destructive)" label="Tokens" labels={usageLabels} />
+        <UsageBar value={18} color="var(--success)" label={texts.storage} labels={usageLabels} />
+        <UsageBar value={74} color="var(--warning)" label={texts.bandwidth} labels={usageLabels} />
+        <UsageBar value={96} color="var(--destructive)" label={texts.tokens} labels={usageLabels} />
       </div>
       {/* @bodyshell-example-end */}
     </Section>
@@ -148,10 +157,11 @@ function Bars() {
 }
 
 function Marks() {
+  const texts = useI18n().t.gallery.usageDemo;
   const ids = Object.keys(PROVIDERS) as ReadonlyArray<ProviderId>;
   return (
-    <Section title="Provider icons">
-      <Caption>In the text colour</Caption>
+    <Section title={texts.sections.icons}>
+      <Caption>{texts.textColour}</Caption>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-x-3 gap-y-2.5 text-sm">
         {ids.map((id) => (
           <li key={id} className="flex items-center gap-2">
@@ -160,7 +170,7 @@ function Marks() {
           </li>
         ))}
       </ul>
-      <Caption>In the provider's colour, and the initial of an unknown provider</Caption>
+      <Caption>{texts.providerColour}</Caption>
       {/* @bodyshell-example provider-icon */}
       <Row>
         {ids
@@ -177,17 +187,19 @@ function Marks() {
 }
 
 function Quota() {
-  const { quota: quotaLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const quotaLabels = t.ui.quota;
+  const texts = t.gallery.usageDemo;
   const [used, setUsed] = useState(32);
   const limit = 50;
   return (
-    <Section title="Quota banner">
+    <Section title={texts.sections.quota}>
       {/* @bodyshell-example quota-banner */}
       <QuotaBanner
         used={used}
         limit={limit}
-        resetsIn="3h 12m"
-        action="Upgrade to Pro"
+        resetsIn={texts.hours(3, 12)}
+        action={texts.upgrade}
         labels={quotaLabels}
         className="max-w-md"
       />
@@ -199,10 +211,10 @@ function Quota() {
           disabled={used >= limit}
           onClick={() => setUsed((before) => Math.min(before + 7, limit))}
         >
-          Send 7 messages
+          {texts.send(7)}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setUsed(32)}>
-          Start over
+          {texts.startOver}
         </Button>
       </Row>
     </Section>

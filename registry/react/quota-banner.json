@@ -115,8 +115,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/UsageGallery.tsx",
-        "line": 186,
-        "code": "<QuotaBanner\n  used={used}\n  limit={limit}\n  resetsIn=\"3h 12m\"\n  action=\"Upgrade to Pro\"\n  labels={quotaLabels}\n  className=\"max-w-md\"\n/>"
+        "line": 198,
+        "code": "<QuotaBanner\n  used={used}\n  limit={limit}\n  resetsIn={texts.hours(3, 12)}\n  action={texts.upgrade}\n  labels={quotaLabels}\n  className=\"max-w-md\"\n/>"
       }
     ]
   },

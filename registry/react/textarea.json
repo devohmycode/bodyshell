@@ -29,8 +29,8 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 218,
-        "code": "<div className=\"grid gap-4 sm:col-span-2\">\n  <TextAreaField\n    label=\"Notes\"\n    optional\n    description=\"Shown to everyone on the project.\"\n    error={notes.length > 280 ? \"Keep the notes under 280 characters.\" : undefined}\n    value={notes}\n    onChange={(event) => setNotes(event.target.value)}\n    placeholder=\"A few lines: it grows to about nine, then scrolls\"\n    labels={fieldLabels}\n  />\n  <TextAreaField\n    label=\"Archived notes\"\n    optional\n    defaultValue=\"Moved to the 2026 archive.\"\n    disabled\n    labels={fieldLabels}\n  />\n</div>"
+        "line": 213,
+        "code": "<div className=\"grid gap-4 sm:col-span-2\">\n  <TextAreaField\n    label={texts.notes}\n    optional\n    description={texts.notesHint}\n    error={notes.length > 280 ? texts.notesTooLong : undefined}\n    value={notes}\n    onChange={(event) => setNotes(event.target.value)}\n    placeholder={texts.notesPlaceholder}\n    labels={fieldLabels}\n  />\n  <TextAreaField\n    label={texts.archivedNotes}\n    optional\n    defaultValue={texts.archivedValue}\n    disabled\n    labels={fieldLabels}\n  />\n</div>"
       }
     ]
   },

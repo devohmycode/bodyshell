@@ -872,11 +872,11 @@ export function GlassGallery() {
           onTempo={setTempo}
         />
       </Section>
-      <Section title="Button">
+      <Section title={texts.sections.button}>
         <Caption>{texts.stage}</Caption>
         <ButtonDemo move={drag === "move"} home={home} />
       </Section>
-      <Section title="Action button">
+      <Section title={texts.sections.action}>
         {/* @bodyshell-example glass-stage glass-action-button */}
         <GlassStage className="flex h-[270px] items-center justify-center rounded-lg border">
           <Backdrop>
@@ -888,7 +888,7 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.action.caption}</Caption>
       </Section>
-      <Section title="Button group">
+      <Section title={texts.sections.group}>
         {/* @bodyshell-example glass-button-group */}
         <GlassStage className="flex h-[270px] items-center justify-center rounded-lg border">
           <Backdrop>
@@ -920,7 +920,7 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.group.caption}</Caption>
       </Section>
-      <Section title="Slide to confirm">
+      <Section title={texts.sections.slide}>
         {/* @bodyshell-example glass-slide-to-confirm */}
         <GlassStage className="flex h-[270px] items-center justify-center rounded-lg border">
           <Backdrop>
@@ -931,11 +931,11 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.slide.caption}</Caption>
       </Section>
-      <Section title="Tabs">
+      <Section title={texts.sections.tabs}>
         <TabsDemo />
         <Caption>{texts.tabs.caption}</Caption>
       </Section>
-      <Section title="Switch">
+      <Section title={texts.sections.switch}>
         {/* @bodyshell-example glass-switch */}
         <GlassStage className="flex h-[270px] flex-col items-center justify-center gap-4.5 rounded-lg border">
           <Backdrop>
@@ -948,7 +948,7 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.switches.caption}</Caption>
       </Section>
-      <Section title="Checkbox">
+      <Section title={texts.sections.checkbox}>
         {/* @bodyshell-example glass-checkbox */}
         <GlassStage className="flex h-[270px] flex-col items-center justify-center gap-4.5 rounded-lg border">
           <Backdrop>
@@ -961,7 +961,7 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.checkboxes.caption}</Caption>
       </Section>
-      <Section title="Slider">
+      <Section title={texts.sections.slider}>
         {/* @bodyshell-example glass-slider */}
         <GlassStage className="flex h-[270px] flex-col items-center justify-center gap-4.5 rounded-lg border">
           <Backdrop>
@@ -979,10 +979,10 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.sliders.caption}</Caption>
       </Section>
-      <Section title="Card">
+      <Section title={texts.sections.card}>
         <CardDemo />
       </Section>
-      <Section title="Badge">
+      <Section title={texts.sections.badge}>
         {/* @bodyshell-example glass-badge */}
         <GlassStage className="h-[270px] rounded-lg border">
           <Backdrop />
@@ -1023,28 +1023,28 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.badge.caption}</Caption>
       </Section>
-      <Section title="Input">
+      <Section title={texts.sections.input}>
         <InputDemo />
       </Section>
-      <Section title="Dialog">
+      <Section title={texts.sections.dialog}>
         <DialogDemo />
       </Section>
-      <Section title="Select">
+      <Section title={texts.sections.select}>
         <SelectDemo />
       </Section>
-      <Section title="Dropdown menu">
+      <Section title={texts.sections.dropdown}>
         <DropdownDemo />
       </Section>
-      <Section title="Popover">
+      <Section title={texts.sections.popover}>
         <PopoverDemo />
       </Section>
-      <Section title="Menu">
+      <Section title={texts.sections.menu}>
         <MenuDemo />
       </Section>
-      <Section title="Search">
+      <Section title={texts.sections.search}>
         <SearchDemo />
       </Section>
-      <Section title="Accordion">
+      <Section title={texts.sections.accordion}>
         {/* @bodyshell-example glass-accordion */}
         <GlassStage className="flex h-[370px] items-center justify-center rounded-lg border">
           <Backdrop>
@@ -1069,7 +1069,7 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.accordion.caption}</Caption>
       </Section>
-      <Section title="Accordion tiles">
+      <Section title={texts.sections.tiles}>
         {/* @bodyshell-example glass-accordion-tiles */}
         <GlassStage className="flex h-[330px] items-center justify-center rounded-lg border">
           <Backdrop>
@@ -1084,10 +1084,10 @@ export function GlassGallery() {
         {/* @bodyshell-example-end */}
         <Caption>{texts.tiles.caption}</Caption>
       </Section>
-      <Section title="Toast">
+      <Section title={texts.sections.toast}>
         <ToastDemo />
       </Section>
-      <Section title="Sweep">
+      <Section title={texts.sections.sweep}>
         <SweepDemo />
       </Section>
     </GlassConfig>

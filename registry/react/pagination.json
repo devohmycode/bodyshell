@@ -106,7 +106,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 237,
+        "line": 238,
         "code": "<Pagination total={230} page={page} onPageChange={setPage} labels={t.ui.pagination} />"
       }
     ]

@@ -15,26 +15,26 @@ A rich text editor on Tiptap (MIT), which takes and gives Markdown. Its toolbar 
   ref={editor}
   value={text}
   onValueChange={setText}
-  placeholder="Write something…"
+  placeholder={texts.placeholder}
   labels={t.ui.richText}
 />
 <Row>
   <Button
     variant="outline"
-    onClick={() => editor.current?.insertChip({ kind: "tag", id: "urgent", label: "Urgent" })}
+    onClick={() => editor.current?.insertChip({ kind: "tag", id: "urgent", label: texts.urgent })}
   >
-    Insert a tag
+    {texts.insertTag}
   </Button>
   <Button
     variant="outline"
     onClick={() => editor.current?.insertChip({ kind: "mention", id: "ada", label: "@Ada Martin" })}
   >
-    Insert a mention
+    {texts.insertMention}
   </Button>
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/EditorGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/EditorGallery.tsx#L28), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/EditorGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/EditorGallery.tsx#L19), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RichTextEditor
 

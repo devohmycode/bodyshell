@@ -121,7 +121,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 697,
+        "line": 724,
         "code": "<MiniCalendar value={day} onValueChange={setDay} locale={language} labels={t.ui.miniCalendar} />"
       }
     ]

@@ -13,7 +13,7 @@ A change to a file: its name, how many lines came and went, and the lines themse
 <FileDiff file="src/theme/bundledThemes.ts" lines={DIFF} labels={diffLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L579), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L586), where it builds and runs; the names it uses without defining them come from that page.
 
 ## FileDiff
 

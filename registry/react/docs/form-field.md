@@ -11,36 +11,31 @@ A field of a form: its label or legend, "(optional)" when it may stay empty, a d
 
 ```tsx
 <TextField
-  label="Project name"
-  description="At least three characters."
-  error={tooShort ? "This name is too short." : undefined}
+  label={texts.projectName}
+  description={texts.projectHint}
+  error={tooShort ? texts.projectTooShort : undefined}
   value={name}
   onChange={(event) => setName(event.target.value)}
-  placeholder="Bodyshell"
+  placeholder={texts.projectPlaceholder}
   labels={fieldLabels}
 />
-<TextField
-  label="Repository address"
-  optional
-  placeholder="https://example.com/repo.git"
-  labels={fieldLabels}
-/>
-<TextField label="Project ID" value="prj-2041" disabled readOnly labels={fieldLabels} />
+<TextField label={texts.repository} optional placeholder={REPOSITORY} labels={fieldLabels} />
+<TextField label={texts.projectId} value="prj-2041" disabled readOnly labels={fieldLabels} />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L180), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L178), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Example 2
 
 ```tsx
 <ChoiceField
-  legend="Plan"
+  legend={texts.plan}
   options={[
-    { id: "solo", label: "Solo", description: "One seat.", checked: plan === "solo" },
+    { id: "solo", label: texts.solo, description: texts.soloHint, checked: plan === "solo" },
     {
       id: "team",
-      label: "Team",
-      description: "Up to ten seats.",
+      label: texts.team,
+      description: texts.teamHint,
       checked: plan === "team",
     },
   ]}
@@ -49,7 +44,7 @@ From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmy
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L239), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L234), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

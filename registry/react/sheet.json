@@ -130,8 +130,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 296,
-        "code": "<Row>\n  <Sheet>\n    <SheetTrigger render={<Button variant=\"outline\" />}>Open a sheet</SheetTrigger>\n    <SheetContent labels={t.ui.sheet}>\n      <SheetHeader>\n        <SheetTitle>Filters</SheetTitle>\n        <SheetDescription>Narrow the list down.</SheetDescription>\n      </SheetHeader>\n      <p className=\"text-muted-foreground\">The content of the sheet goes here.</p>\n      <SheetFooter>\n        <SheetClose render={<Button />}>Apply</SheetClose>\n      </SheetFooter>\n    </SheetContent>\n  </Sheet>\n  <Sheet>\n    <SheetTrigger render={<Button variant=\"outline\" />}>From the bottom</SheetTrigger>\n    <SheetContent side=\"bottom\" size=\"40vh\" labels={t.ui.sheet}>\n      <SheetHeader>\n        <SheetTitle>Details</SheetTitle>\n      </SheetHeader>\n    </SheetContent>\n  </Sheet>\n</Row>"
+        "line": 300,
+        "code": "<Row>\n  <Sheet>\n    <SheetTrigger render={<Button variant=\"outline\" />}>{texts.openSheet}</SheetTrigger>\n    <SheetContent labels={t.ui.sheet}>\n      <SheetHeader>\n        <SheetTitle>{texts.filters}</SheetTitle>\n        <SheetDescription>{texts.filtersText}</SheetDescription>\n      </SheetHeader>\n      <p className=\"text-muted-foreground\">{texts.sheetContent}</p>\n      <SheetFooter>\n        <SheetClose render={<Button />}>{texts.apply}</SheetClose>\n      </SheetFooter>\n    </SheetContent>\n  </Sheet>\n  <Sheet>\n    <SheetTrigger render={<Button variant=\"outline\" />}>{texts.fromBottom}</SheetTrigger>\n    <SheetContent side=\"bottom\" size=\"40vh\" labels={t.ui.sheet}>\n      <SheetHeader>\n        <SheetTitle>{texts.details}</SheetTitle>\n      </SheetHeader>\n    </SheetContent>\n  </Sheet>\n</Row>"
       }
     ]
   },

@@ -109,8 +109,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 336,
-        "code": "<ContextMenu>\n  <ContextMenuTrigger className=\"grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground\">\n    Right-click here, or press and hold\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuGroup>\n      <ContextMenuLabel>File</ContextMenuLabel>\n      <ContextMenuItem onClick={() => notify(\"Renamed\")}>\n        <PencilIcon />\n        Rename\n        <ContextMenuShortcut>F2</ContextMenuShortcut>\n      </ContextMenuItem>\n      <ContextMenuItem onClick={() => notify(\"Copied\")}>\n        <CopyIcon />\n        Copy\n      </ContextMenuItem>\n      <ContextMenuItem disabled>\n        <PinIcon />\n        Pin\n      </ContextMenuItem>\n    </ContextMenuGroup>\n    <ContextMenuSeparator />\n    <ContextMenuItem variant=\"destructive\" onClick={() => notify(\"Deleted\", \"danger\")}>\n      <Trash2Icon />\n      Delete\n    </ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>"
+        "line": 340,
+        "code": "<ContextMenu>\n  <ContextMenuTrigger className=\"grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground\">\n    {texts.rightClick}\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuGroup>\n      <ContextMenuLabel>{texts.file}</ContextMenuLabel>\n      <ContextMenuItem onClick={() => notify(texts.renamed)}>\n        <PencilIcon />\n        {texts.rename}\n        <ContextMenuShortcut>F2</ContextMenuShortcut>\n      </ContextMenuItem>\n      <ContextMenuItem onClick={() => notify(texts.copied)}>\n        <CopyIcon />\n        {texts.copy}\n      </ContextMenuItem>\n      <ContextMenuItem disabled>\n        <PinIcon />\n        {texts.pin}\n      </ContextMenuItem>\n    </ContextMenuGroup>\n    <ContextMenuSeparator />\n    <ContextMenuItem variant=\"destructive\" onClick={() => notify(texts.deleted, \"danger\")}>\n      <Trash2Icon />\n      {texts.delete}\n    </ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>"
       }
     ]
   },

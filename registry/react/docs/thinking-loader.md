@@ -9,10 +9,10 @@
 ## Example
 
 ```tsx
-<ThinkingLoader phases={PHASES} loop done={done} labels={thinkingLabels} />
+<ThinkingLoader phases={texts.phases} loop done={done} labels={thinkingLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L374), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L377), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ShimmerText
 

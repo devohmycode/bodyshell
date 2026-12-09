@@ -10,12 +10,12 @@ A switch for a setting that applies at once. After the Switch of affectUI (MIT),
 
 ```tsx
 <label className="flex items-center justify-between gap-3 text-sm">
-  Interface sounds
+  {texts.sounds}
   <Switch checked={sounds} onCheckedChange={setSounds} />
 </label>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L246), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L232), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Switch
 

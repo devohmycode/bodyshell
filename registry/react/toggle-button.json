@@ -66,8 +66,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 157,
-        "code": "<Row>\n  <ToggleButton size=\"icon\" label=\"Bold\" pressed={bold} onPressedChange={setBold}>\n    <BoldIcon />\n  </ToggleButton>\n  <ToggleButton size=\"icon\" label=\"Italic\" pressed={italic} onPressedChange={setItalic}>\n    <ItalicIcon />\n  </ToggleButton>\n  <ToggleButton pressed={pinned} onPressedChange={setPinned}>\n    <PinIcon />\n    {pinned ? \"Pinned\" : \"Pin\"}\n  </ToggleButton>\n</Row>"
+        "line": 166,
+        "code": "<Row>\n  <ToggleButton size=\"icon\" label={texts.bold} pressed={bold} onPressedChange={setBold}>\n    <BoldIcon />\n  </ToggleButton>\n  <ToggleButton size=\"icon\" label={texts.italic} pressed={italic} onPressedChange={setItalic}>\n    <ItalicIcon />\n  </ToggleButton>\n  <ToggleButton pressed={pinned} onPressedChange={setPinned}>\n    <PinIcon />\n    {pinned ? texts.pinned : texts.pin}\n  </ToggleButton>\n</Row>"
       }
     ]
   },

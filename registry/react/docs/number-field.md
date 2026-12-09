@@ -10,22 +10,22 @@ A number field with its label: minus and plus buttons around the figure, bounds 
 
 ```tsx
 <Row>
-  <NumberField label="Quantity" value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
+  <NumberField label={texts.quantity} value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
   <NumberField
-    label="Share"
+    label={texts.share}
     value={share}
     onValueChange={setShare}
     min={0}
     max={1}
     step={0.05}
     format={{ style: "percent" }}
-    hint="From 0 to 100%."
+    hint={texts.shareHint}
     labels={t.ui.number}
   />
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L129), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L138), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

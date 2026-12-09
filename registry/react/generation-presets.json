@@ -197,8 +197,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GenerateGallery.tsx",
-        "line": 274,
-        "code": "<CameraPresets\n  value={settings.camera}\n  onValueChange={(camera) => setSettings((current) => ({ ...current, camera }))}\n  disabled={!takes(model, \"camera\")}\n  labels={t.ui.cameraPresets}\n/>\n<StylePresets\n  options={STYLES}\n  value={settings.styles}\n  onValueChange={(styles) => setSettings((current) => ({ ...current, styles }))}\n  disabled={!takes(model, \"styles\")}\n  labels={t.ui.stylePresets}\n  sortLabels={t.ui.sortable}\n/>"
+        "line": 283,
+        "code": "<CameraPresets\n  value={settings.camera}\n  onValueChange={(camera) => setSettings((current) => ({ ...current, camera }))}\n  disabled={!takes(model, \"camera\")}\n  labels={t.ui.cameraPresets}\n/>\n<StylePresets\n  options={stylesOf(texts.styles)}\n  value={settings.styles}\n  onValueChange={(styles) => setSettings((current) => ({ ...current, styles }))}\n  disabled={!takes(model, \"styles\")}\n  labels={t.ui.stylePresets}\n  sortLabels={t.ui.sortable}\n/>"
       }
     ]
   },
