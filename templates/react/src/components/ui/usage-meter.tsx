@@ -22,8 +22,7 @@ interface UsageCardLabels extends UsageBarLabels {
   readonly trend: Readonly<Record<UsageTrend, string>>;
 }
 
-const shareOf = (value: number, max: number): number =>
-  max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
+const shareOf = (value: number, max: number): number => (max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0);
 
 // The bar's colour comes from `--usage-color`, which a group sets for all
 // its bars; without it, the accent.
@@ -206,11 +205,4 @@ function UsageGroup({
   );
 }
 
-export {
-  UsageBar,
-  type UsageBarLabels,
-  UsageCard,
-  type UsageCardLabels,
-  UsageGroup,
-  type UsageTrend,
-};
+export { UsageBar, type UsageBarLabels, UsageCard, type UsageCardLabels, UsageGroup, type UsageTrend };

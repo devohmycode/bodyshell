@@ -24,7 +24,7 @@ What a list, a search or a page says while it has nothing to show: a sign, a tit
 </Empty>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L166), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L151), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Empty
 

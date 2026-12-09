@@ -16,7 +16,7 @@ An answer as it arrives: the text so far, the newest words fading in and a caret
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L218), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L233), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ResponseStream
 

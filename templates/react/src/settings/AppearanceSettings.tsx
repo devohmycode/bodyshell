@@ -29,11 +29,7 @@ export function AppearanceSettings() {
     <>
       <section id="appearance" className="grid scroll-mt-4 gap-4">
         <h2 className="text-base font-semibold">{t.settings.categories.appearance}</h2>
-        <Setting
-          id="setting-mode"
-          label={t.appearance.mode}
-          hint={t.appearance.modeHint}
-        >
+        <Setting id="setting-mode" label={t.appearance.mode} hint={t.appearance.modeHint}>
           <NativeSelect
             id="setting-mode"
             value={preferred.mode}
@@ -46,11 +42,7 @@ export function AppearanceSettings() {
             ))}
           </NativeSelect>
         </Setting>
-        <Setting
-          id="setting-font"
-          label={t.appearance.font}
-          hint={t.appearance.fontHint}
-        >
+        <Setting id="setting-font" label={t.appearance.font} hint={t.appearance.fontHint}>
           <NativeSelect
             id="setting-font"
             value={preferred.font}
@@ -64,17 +56,11 @@ export function AppearanceSettings() {
           </NativeSelect>
         </Setting>
         {hasMaterials() ? (
-          <Setting
-            id="setting-window-material"
-            label={t.appearance.material}
-            hint={t.appearance.materialHint}
-          >
+          <Setting id="setting-window-material" label={t.appearance.material} hint={t.appearance.materialHint}>
             <NativeSelect
               id="setting-window-material"
               value={preferred.windowMaterial}
-              onChange={(event) =>
-                setPreference("windowMaterial", event.target.value as WindowMaterial)
-              }
+              onChange={(event) => setPreference("windowMaterial", event.target.value as WindowMaterial)}
             >
               {windowMaterials.map((material) => (
                 <NativeSelectOption key={material} value={material}>
@@ -85,11 +71,7 @@ export function AppearanceSettings() {
           </Setting>
         ) : null}
         {hasMaterials() && preferred.windowMaterial !== "none" ? (
-          <Setting
-            id="setting-window-tint"
-            label={t.appearance.tint}
-            hint={t.appearance.tintHint}
-          >
+          <Setting id="setting-window-tint" label={t.appearance.tint} hint={t.appearance.tintHint}>
             <div className="flex flex-wrap items-center gap-2">
               <ColorPicker
                 label={t.appearance.tint}
@@ -102,12 +84,7 @@ export function AppearanceSettings() {
                 {preferred.windowTint === null ? t.appearance.themeTint : preferred.windowTint}
               </ColorPicker>
               {preferred.windowTint === null ? null : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setPreference("windowTint", null)}
-                >
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPreference("windowTint", null)}>
                   {t.appearance.resetTint}
                 </Button>
               )}

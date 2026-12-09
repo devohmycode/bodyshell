@@ -11,11 +11,7 @@ The system's own select, styled like the fields: a box with a chevron, as wide a
 ```tsx
 <div className="grid gap-1.5">
   <Label htmlFor="sample-language">{texts.language}</Label>
-  <NativeSelect
-    id="sample-language"
-    value={language}
-    onChange={(event) => setLanguage(event.target.value)}
-  >
+  <NativeSelect id="sample-language" value={language} onChange={(event) => setLanguage(event.target.value)}>
     {SAMPLE_LANGUAGES.map((entry) => (
       <NativeSelectOption key={entry.id} value={entry.id}>
         {entry.name}

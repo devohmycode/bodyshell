@@ -142,7 +142,14 @@ class SlidePart implements Part {
     on("pointercancel", (e) => end(e, true));
     on("keydown", (e) => {
       if (this.phase !== "idle") return;
-      const steps: Record<string, number> = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1, PageDown: -0.25, PageUp: 0.25 };
+      const steps: Record<string, number> = {
+        ArrowLeft: -0.1,
+        ArrowDown: -0.1,
+        ArrowRight: 0.1,
+        ArrowUp: 0.1,
+        PageDown: -0.25,
+        PageUp: 0.25,
+      };
       const by = steps[e.key];
       if (by !== undefined) {
         e.preventDefault();
@@ -282,7 +289,12 @@ class SlidePart implements Part {
       goal = Math.min(1, this.glide / 0.9) * travel;
       spr = SPR.drag;
       if (this.glide >= 0.9) this.confirm();
-    } else if (this.phase === "locked" || this.phase === "pending" || this.phase === "success" || this.phase === "reset") {
+    } else if (
+      this.phase === "locked" ||
+      this.phase === "pending" ||
+      this.phase === "success" ||
+      this.phase === "reset"
+    ) {
       goal = travel;
       spr = SPR.slide;
     } else if (this.phase === "home") {
@@ -329,7 +341,8 @@ class SlidePart implements Part {
     if (step(this.popX, 0, ...SPR.hoverX, dt, 5e-4)) m = true;
     if (step(this.popY, 0, ...SPR.hoverY, dt, 5e-4)) m = true;
     const held = this.dragging;
-    if (step(this.li, held ? 1 : 0, TAU / (held ? LIGHT.rise : LIGHT.fade), held ? 1 - LIGHT.riseBounce : 1, dt, 0.002)) m = true;
+    if (step(this.li, held ? 1 : 0, TAU / (held ? LIGHT.rise : LIGHT.fade), held ? 1 - LIGHT.riseBounce : 1, dt, 0.002))
+      m = true;
     if (stepBriefFlash(this.fl, dt)) m = true;
     // Untouched, it nudges itself every 4.2 s.
     if (this.phase === "idle" && !this.touched && !following && this.stage.visible && !reduced()) {
@@ -458,14 +471,29 @@ class SlidePart implements Part {
       this.stage.prim(g, {
         group: this.group,
         // Frosted at rest, clear while it moves, the accent colour once it has confirmed.
-        tint: [lerp(rest[0], fill[0], u), lerp(rest[1], fill[1], u), lerp(rest[2], fill[2], u), Math.max(1.34 * (1 - p), 1.34 * u)],
+        tint: [
+          lerp(rest[0], fill[0], u),
+          lerp(rest[1], fill[1], u),
+          lerp(rest[2], fill[2], u),
+          Math.max(1.34 * (1 - p), 1.34 * u),
+        ],
         frost: 3 * (1 - p) * (1 - u),
         bend: lerp(6, 37, p) * 0.9 * lerp(0.06, 1, p) * unit,
         bevel: lerp(33.6, 55.8, p) * unit,
         mag: 0.12 * p,
         disp: 0.24 * p,
-        light: [g.cx + this.liAt[0], g.cy + this.liAt[1], clamp(LIGHT.size * d, LIGHT.sizeMin, LIGHT.sizeMax), LIGHT.strength * Math.max(0, this.li.v)],
-        flash: [g.cx, g.cy, d * (GLOW_SMALL.reach + GLOW_SMALL.spread * clamp(this.fl.spread.v)), (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount],
+        light: [
+          g.cx + this.liAt[0],
+          g.cy + this.liAt[1],
+          clamp(LIGHT.size * d, LIGHT.sizeMin, LIGHT.sizeMax),
+          LIGHT.strength * Math.max(0, this.li.v),
+        ],
+        flash: [
+          g.cx,
+          g.cy,
+          d * (GLOW_SMALL.reach + GLOW_SMALL.spread * clamp(this.fl.spread.v)),
+          (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount,
+        ],
         halo: 0.35,
       }),
     );
@@ -497,7 +525,8 @@ function GlassSlideToConfirm({
   const [phase, setPhase] = useState<"idle" | "pending" | "success">("idle");
 
   useEffect(() => {
-    if (!box.current || !track.current || !thumb.current || !line.current || !spin.current || !statusRef.current) return;
+    if (!box.current || !track.current || !thumb.current || !line.current || !spin.current || !statusRef.current)
+      return;
     const made = new SlidePart(stage, {
       box: box.current,
       track: track.current,
@@ -558,7 +587,14 @@ function GlassSlideToConfirm({
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 grid size-22 origin-center place-items-center rounded-full text-foreground transition-colors duration-150 data-[lit=true]:text-primary-foreground in-data-[glass=css]:bg-background in-data-[glass=css]:shadow-md in-data-[glass=wait]:bg-background in-data-[glass=wait]:shadow-md [&_svg]:size-8"
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.25}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <polyline ref={line} points={CHEVRON.join(" ")} />
           <path
             ref={spin}

@@ -55,10 +55,12 @@
     border-radius: 5px;
     background: hsl(var(--input) / 70%);
     place-items: center;
-    transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      border-color 0.15s ease-out;
   }
 
-  :global(.checkbox__box[data-state="checked"]) {
+  :global(.checkbox__box[data-state='checked']) {
     border-color: hsl(var(--accent));
     background: hsl(var(--accent));
   }

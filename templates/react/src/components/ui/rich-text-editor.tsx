@@ -196,7 +196,10 @@ function RichTextEditor({
     >
       <Toolbar.Root aria-label={labels.toolbar} className="flex flex-wrap items-center gap-0.5 border-b p-1">
         {TOOLS.map((group) => (
-          <Toolbar.Group key={group[0]?.action} className="flex items-center gap-0.5 after:mx-1 after:h-5 after:w-px after:bg-border">
+          <Toolbar.Group
+            key={group[0]?.action}
+            className="flex items-center gap-0.5 after:mx-1 after:h-5 after:w-px after:bg-border"
+          >
             {group.map(tool)}
           </Toolbar.Group>
         ))}

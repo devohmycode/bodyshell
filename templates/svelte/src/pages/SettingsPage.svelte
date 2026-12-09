@@ -12,10 +12,12 @@
   type SectionId = (typeof sections)[number]
 
   function isSection(value: unknown): value is SectionId {
-    return sections.some(section => section === value)
+    return sections.some((section) => section === value)
   }
 
-  const current = $derived<SectionId>(isSection(appearance.state.section) ? appearance.state.section : 'appearance')
+  const current = $derived<SectionId>(
+    isSection(appearance.state.section) ? appearance.state.section : 'appearance',
+  )
 
   $effect(() => {
     // This page stays on screen while the next one loads: it only answers its own address.
@@ -36,7 +38,10 @@
   <div class="workspace">
     <nav class="side-nav" aria-label={t('settings.categories')}>
       {#each sections as section (section)}
-        <a href={href('settings', { section })} aria-current={current === section ? 'page' : undefined}>
+        <a
+          href={href('settings', { section })}
+          aria-current={current === section ? 'page' : undefined}
+        >
           {t(`settings.sections.${section}`)}
         </a>
       {/each}

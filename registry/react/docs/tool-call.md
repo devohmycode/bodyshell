@@ -31,7 +31,7 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 </ToolCall>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L448), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L428), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 

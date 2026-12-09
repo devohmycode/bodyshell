@@ -46,7 +46,7 @@ One body of glass in a GlassButtonGroup: the items inside it swell, follow and l
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L337), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L388), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassButtonGroupBody
 

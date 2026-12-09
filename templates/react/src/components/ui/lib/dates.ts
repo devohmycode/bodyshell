@@ -248,5 +248,7 @@ export function weekdayNames(
   width: "long" | "short" | "narrow" = "short",
 ): string[] {
   // 1 January 2023 was a Sunday.
-  return Array.from({ length: 7 }, (_, day) => formatDate(isoDate(2023, 1, 1 + ((firstDay + day) % 7)), locale, { weekday: width }));
+  return Array.from({ length: 7 }, (_, day) =>
+    formatDate(isoDate(2023, 1, 1 + ((firstDay + day) % 7)), locale, { weekday: width }),
+  );
 }

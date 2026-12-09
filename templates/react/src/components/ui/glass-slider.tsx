@@ -116,7 +116,9 @@ class SliderPart implements Part {
 
   private snap(fraction: number): number {
     const raw = this.min + clamp(fraction) * (this.max - this.min);
-    return (clamp(Math.round(raw / this.stepSize) * this.stepSize, this.min, this.max) - this.min) / (this.max - this.min);
+    return (
+      (clamp(Math.round(raw / this.stepSize) * this.stepSize, this.min, this.max) - this.min) / (this.max - this.min)
+    );
   }
 
   private setFrac(fraction: number): void {
@@ -279,7 +281,11 @@ function GlassSlider({
   }, [min, max, stepSize, color, fraction, stage]);
 
   return (
-    <div data-slot="glass-slider" data-glass-skip="" className={cn("relative z-2 flex w-70 max-w-full flex-col gap-2", className)}>
+    <div
+      data-slot="glass-slider"
+      data-glass-skip=""
+      className={cn("relative z-2 flex w-70 max-w-full flex-col gap-2", className)}
+    >
       <div className="flex justify-between px-1 text-[13px] leading-tight font-medium text-foreground">
         <label htmlFor={controlId}>{label}</label>
         <output htmlFor={controlId} className="text-muted-foreground tabular-nums">

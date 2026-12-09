@@ -12,8 +12,22 @@ A select of liquid glass on a GlassStage: its list swells out of its button as o
 ```vue
 <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))" />
-    <div class="glass-shape" style="top: 40%; right: 8%; width: 144px; height: 64px; border-radius: 16px; background: hsl(var(--accent)); rotate: 12deg" />
+    <div
+      class="glass-shape"
+      style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+    />
+    <div
+      class="glass-shape"
+      style="
+        top: 40%;
+        right: 8%;
+        width: 144px;
+        height: 64px;
+        border-radius: 16px;
+        background: hsl(var(--accent));
+        rotate: 12deg;
+      "
+    />
   </div>
   <GlassSelect
     :label="t('gallery.glassDemo.select.label')"
@@ -23,7 +37,7 @@ A select of liquid glass on a GlassStage: its list swells out of its button as o
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L753), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L915), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSelect
 

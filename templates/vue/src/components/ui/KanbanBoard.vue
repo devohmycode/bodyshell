@@ -40,12 +40,14 @@ const sortable = useSortable({
   },
   texts: {
     lifted: (name, position, total) => t('controls.sortable.lifted', { name, position, total }),
-    moved: (name, position, total, column) => (column === undefined
-      ? t('controls.sortable.moved', { name, position, total })
-      : t('controls.sortable.movedIn', { name, position, total, column })),
-    dropped: (name, position, total, column) => (column === undefined
-      ? t('controls.sortable.dropped', { name, position, total })
-      : t('controls.sortable.droppedIn', { name, position, total, column })),
+    moved: (name, position, total, column) =>
+      column === undefined
+        ? t('controls.sortable.moved', { name, position, total })
+        : t('controls.sortable.movedIn', { name, position, total, column }),
+    dropped: (name, position, total, column) =>
+      column === undefined
+        ? t('controls.sortable.dropped', { name, position, total })
+        : t('controls.sortable.droppedIn', { name, position, total, column }),
     canceled: (name) => t('controls.sortable.canceled', { name }),
   },
 })

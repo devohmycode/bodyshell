@@ -21,10 +21,19 @@
       <button type="button" aria-label={t('window.minimize')} onclick={() => minimizeWindow()}>
         <Minus size={15} />
       </button>
-      <button type="button" aria-label={t('window.maximize')} onclick={() => toggleMaximizeWindow()}>
+      <button
+        type="button"
+        aria-label={t('window.maximize')}
+        onclick={() => toggleMaximizeWindow()}
+      >
         <Square size={12} />
       </button>
-      <button class="window-bar__close" type="button" aria-label={t('common.close')} onclick={() => closeWindow()}>
+      <button
+        class="window-bar__close"
+        type="button"
+        aria-label={t('common.close')}
+        onclick={() => closeWindow()}
+      >
         <X size={16} />
       </button>
     </div>

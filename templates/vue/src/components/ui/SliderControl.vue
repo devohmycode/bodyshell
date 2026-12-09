@@ -36,7 +36,7 @@ function onInput(event: Event) {
     :aria-label="label"
     :style="{ '--fill': fill }"
     @input="onInput"
-  >
+  />
 </template>
 
 <style scoped>
@@ -51,11 +51,7 @@ function onInput(event: Event) {
 .slider::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    hsl(var(--accent)) var(--fill),
-    hsl(var(--line)) var(--fill)
-  );
+  background: linear-gradient(to right, hsl(var(--accent)) var(--fill), hsl(var(--line)) var(--fill));
 }
 
 .slider::-webkit-slider-thumb {

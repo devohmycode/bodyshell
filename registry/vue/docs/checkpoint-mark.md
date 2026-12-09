@@ -10,10 +10,15 @@ A point of the conversation that can be gone back to: a bookmark, its label and 
 ## Example
 
 ```vue
-<CheckpointMark :detail="t('gallery.agents.reasoning.checkpoint')" restorable :restoring="restoring" @restore="restore" />
+<CheckpointMark
+  :detail="t('gallery.agents.reasoning.checkpoint')"
+  restorable
+  :restoring="restoring"
+  @restore="restore"
+/>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L363), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L377), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CheckpointMark
 

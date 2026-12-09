@@ -137,6 +137,54 @@ jobs:
       STACK: svelte
     steps: *registry-steps
 
+  # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
+  # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
+  format-react:
+    name: format react
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: ubuntu-latest
+    env:
+      STACK: react
+    steps: &format-steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: templates/${{ env.STACK }}
+      - run: npm run format:check
+        working-directory: templates/${{ env.STACK }}
+      - run: npm run lint
+        working-directory: templates/${{ env.STACK }}
+
+  format-vue:
+    name: format vue
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: ubuntu-latest
+    env:
+      STACK: vue
+    steps: *format-steps
+
+  format-svelte:
+    name: format svelte
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ubuntu-latest
+    env:
+      STACK: svelte
+    steps: *format-steps
+
+  format-solid:
+    name: format solid
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: ubuntu-latest
+    env:
+      STACK: solid
+    steps: *format-steps
+
   # The web templates, one job per stack so that each runs only when its stack changes. Rows without `os` run on
   # Ubuntu.
   web-vue:
@@ -175,6 +223,10 @@ jobs:
         run: >
           node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }}
           ${{ matrix.without && format('--without {0}', matrix.without) || '' }} --source . --no-git --yes
+      # A repository of its own, as a project made without --no-git has: out/ is in this repository's .gitignore,
+      # which Oxlint would otherwise apply to every file of the project, leaving it nothing to lint.
+      - name: Repository of its own
+        run: git init -q out/app
       - name: Install
         working-directory: out/app
         run: npm install --no-audit --no-fund
@@ -927,6 +979,10 @@ jobs:
       - registry-react
       - registry-vue
       - registry-svelte
+      - format-react
+      - format-vue
+      - format-svelte
+      - format-solid
       - web-vue
       - web-react
       - web-svelte

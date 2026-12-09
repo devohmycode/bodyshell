@@ -26,7 +26,7 @@
     /** The list's accessible name. */
     label: string
     /** The buttons' accessible names. */
-    labels: { readonly previous: string, readonly next: string, readonly close: string }
+    labels: { readonly previous: string; readonly next: string; readonly close: string }
     /** The open item, or null; bind it to hold it in the page, or leave it out and the accordion holds it. */
     value?: string | null
     /** The item open at first. */
@@ -69,7 +69,7 @@
     const [now, list] = [value, items]
     untrack(() => {
       if (now === undefined) return
-      const index = list.findIndex(item => item.value === now)
+      const index = list.findIndex((item) => item.value === now)
       if (part && part.current() !== index) part.select(index)
     })
   })
@@ -78,19 +78,33 @@
 <div bind:this={root} class="glass-accordion" data-slot="glass-accordion" data-glass-skip="">
   <div class="glass-accordion__steps">
     <span class="glass-accordion__wrap glass-accordion__wrap--step">
-      <button type="button" class="glass-accordion__button" data-glass-act="prev" aria-label={labels.previous}>
+      <button
+        type="button"
+        class="glass-accordion__button"
+        data-glass-act="prev"
+        aria-label={labels.previous}
+      >
         <ChevronUp aria-hidden="true" strokeWidth={2.5} />
       </button>
     </span>
     <span class="glass-accordion__wrap glass-accordion__wrap--step">
-      <button type="button" class="glass-accordion__button" data-glass-act="next" aria-label={labels.next}>
+      <button
+        type="button"
+        class="glass-accordion__button"
+        data-glass-act="next"
+        aria-label={labels.next}
+      >
         <ChevronDown aria-hidden="true" strokeWidth={2.5} />
       </button>
     </span>
   </div>
   <ul class="glass-accordion__list" aria-label={label}>
     {#each items as item, index (item.value)}
-      <li class="glass-accordion__item" data-glass-item="" data-open={opened(item) ? '' : undefined}>
+      <li
+        class="glass-accordion__item"
+        data-glass-item=""
+        data-open={opened(item) ? '' : undefined}
+      >
         <div class="glass-accordion__pill" data-glass-pill="">
           <button
             type="button"
@@ -112,7 +126,12 @@
     {/each}
   </ul>
   <span class="glass-accordion__wrap glass-accordion__wrap--close">
-    <button type="button" class="glass-accordion__button" data-glass-act="close" aria-label={labels.close}>
+    <button
+      type="button"
+      class="glass-accordion__button"
+      data-glass-act="close"
+      aria-label={labels.close}
+    >
       <X aria-hidden="true" strokeWidth={2.5} />
     </button>
   </span>
@@ -138,14 +157,18 @@
     opacity: 0;
     pointer-events: none;
     scale: 0.9;
-    transition: opacity 150ms ease-out, scale 150ms ease-out;
+    transition:
+      opacity 150ms ease-out,
+      scale 150ms ease-out;
   }
 
   .glass-accordion:global([data-on]) .glass-accordion__wrap {
     opacity: 1;
     pointer-events: auto;
     scale: 1;
-    transition: opacity 0.25s, scale 0.15s;
+    transition:
+      opacity 0.25s,
+      scale 0.15s;
   }
 
   .glass-accordion__wrap--step {
@@ -180,7 +203,7 @@
     outline-offset: 2px;
   }
 
-  .glass-accordion__button:global([aria-disabled="true"]) {
+  .glass-accordion__button:global([aria-disabled='true']) {
     cursor: default;
     opacity: 0.35;
   }
@@ -190,8 +213,8 @@
     height: 20px;
   }
 
-  :global([data-glass="css"]) .glass-accordion__button,
-  :global([data-glass="wait"]) .glass-accordion__button {
+  :global([data-glass='css']) .glass-accordion__button,
+  :global([data-glass='wait']) .glass-accordion__button {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -214,8 +237,8 @@
     color: hsl(var(--fg));
   }
 
-  :global([data-glass="css"]) .glass-accordion__pill,
-  :global([data-glass="wait"]) .glass-accordion__pill {
+  :global([data-glass='css']) .glass-accordion__pill,
+  :global([data-glass='wait']) .glass-accordion__pill {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -235,7 +258,9 @@
     gap: 12px;
     outline: none;
     transform-origin: left;
-    transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s, scale 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s;
+    transition:
+      opacity 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s,
+      scale 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s;
     white-space: nowrap;
   }
 
@@ -255,7 +280,9 @@
     opacity: 0;
     pointer-events: none;
     scale: 0.9;
-    transition: opacity 0.15s, scale 0.15s;
+    transition:
+      opacity 0.15s,
+      scale 0.15s;
   }
 
   /* The content rises in 150 ms after the card starts to grow. */
@@ -269,7 +296,10 @@
     line-height: 1.5;
     opacity: 0;
     outline: none;
-    transition: opacity 0.15s ease-out, translate 0.15s ease-out, visibility 0s 0.45s;
+    transition:
+      opacity 0.15s ease-out,
+      translate 0.15s ease-out,
+      visibility 0s 0.45s;
     translate: 0 16px;
     visibility: hidden;
   }
@@ -277,7 +307,9 @@
   .glass-accordion__item[data-open] .glass-accordion__card {
     position: relative;
     opacity: 1;
-    transition: opacity 0.4s ease-out 0.15s, translate 0.4s ease-out 0.15s;
+    transition:
+      opacity 0.4s ease-out 0.15s,
+      translate 0.4s ease-out 0.15s;
     translate: 0 0;
     visibility: visible;
   }

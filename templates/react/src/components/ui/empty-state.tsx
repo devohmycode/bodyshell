@@ -31,18 +31,12 @@ function EmptyIcon({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function EmptyTitle({ className, ...props }: React.ComponentProps<"h3">) {
-  return (
-    <h3 data-slot="empty-title" className={cn("text-sm font-medium", className)} {...props} />
-  );
+  return <h3 data-slot="empty-title" className={cn("text-sm font-medium", className)} {...props} />;
 }
 
 function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
-    <p
-      data-slot="empty-description"
-      className={cn("max-w-sm text-sm text-muted-foreground", className)}
-      {...props}
-    />
+    <p data-slot="empty-description" className={cn("max-w-sm text-sm text-muted-foreground", className)} {...props} />
   );
 }
 

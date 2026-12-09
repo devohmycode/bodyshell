@@ -61,7 +61,7 @@ const clamp = (spec: PanelSpec, size: number) => Math.min(most(spec), Math.max(l
 /** A layout as stored: sizes that are numbers, for the panels there are, else nothing. */
 export function readPanelLayout(value: unknown, specs: PanelSpec[]): PanelLayout {
   if (typeof value !== 'object' || value === null) return emptyLayout()
-  const { sizes, collapsed } = value as { sizes?: unknown, collapsed?: unknown }
+  const { sizes, collapsed } = value as { sizes?: unknown; collapsed?: unknown }
   const kept: Record<string, number> = {}
   if (typeof sizes === 'object' && sizes !== null) {
     for (const spec of specs) {
@@ -86,7 +86,13 @@ export function panelBoxes(specs: PanelSpec[], layout: PanelLayout): PanelBox[] 
   const last = folded.lastIndexOf(false)
   return specs.map((spec, at) => {
     if (spec.size === undefined) {
-      return { folded: folded[at] === true, shares: true, size: layout.sizes[spec.id] ?? 1, min: least(spec), max: most(spec) }
+      return {
+        folded: folded[at] === true,
+        shares: true,
+        size: layout.sizes[spec.id] ?? 1,
+        min: least(spec),
+        max: most(spec),
+      }
     }
     if (!shares && at === last) {
       return { folded: false, shares: true, size: 1, min: least(spec), max: Number.POSITIVE_INFINITY }
@@ -108,7 +114,10 @@ export function movePanels(specs: PanelSpec[], start: number[], index: number, d
   const sizes = specs.map((_, at) => Math.max(0, start[at] ?? 0))
   if (delta === 0 || Number.isNaN(delta) || index < 0 || index >= specs.length - 1) return sizes
   const open = sizes.map((size) => size > 0)
-  const before = specs.map((_, at) => at).filter((at) => at <= index).reverse()
+  const before = specs
+    .map((_, at) => at)
+    .filter((at) => at <= index)
+    .reverse()
   const after = specs.map((_, at) => at).filter((at) => at > index)
   const [growing, shrinking] = delta > 0 ? [before, after] : [after, before]
   const spec = (at: number) => specs[at] as PanelSpec
@@ -136,8 +145,7 @@ export function movePanels(specs: PanelSpec[], start: number[], index: number, d
     if (folds) {
       give += least(spec(nearest))
       wanted = Math.max(wanted, size(nearest))
-    }
-    else {
+    } else {
       give = spare
     }
   }

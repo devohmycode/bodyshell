@@ -18,15 +18,17 @@ import './shared/dialog.css'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  title: string
-  description?: string
-  confirmLabel?: string
-  cancelLabel?: string
-  /** The action cannot be undone: the confirm button takes the danger colour. */
-  danger?: boolean
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    title: string
+    description?: string
+    confirmLabel?: string
+    cancelLabel?: string
+    /** The action cannot be undone: the confirm button takes the danger colour. */
+    danger?: boolean
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const confirmLabelText = computed(() => props.confirmLabel ?? t('common.confirm'))

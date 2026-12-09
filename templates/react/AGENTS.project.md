@@ -8,7 +8,8 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 ```bash
 npm install                    # once, and again after package.json changes
 npm run dev                    # the app at http://127.0.0.1:5173
-npx create-bodyshell verify    # after every change: types, build, colour contrast
+npm run format                 # formats the code (Oxfmt); run it before verify
+npx create-bodyshell verify    # after every change: types, build, lint, colour contrast
 ```
 <!-- @bodyshell:if desktop -->
 

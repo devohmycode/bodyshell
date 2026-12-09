@@ -70,14 +70,19 @@
     { value: 'drafts', label: t('gallery.controls.lists.items.drafts'), icon: Folder },
     { value: 'mockup', label: t('gallery.controls.lists.items.mockup'), icon: Image },
     { value: 'notes', label: t('gallery.controls.lists.items.notes'), icon: FileText },
-    { value: 'archive', label: t('gallery.controls.lists.items.archive'), icon: Folder, disabled: true },
+    {
+      value: 'archive',
+      label: t('gallery.controls.lists.items.archive'),
+      icon: Folder,
+      disabled: true,
+    },
     { value: 'theme', label: t('gallery.controls.lists.items.theme'), icon: Music },
     { value: 'budget', label: t('gallery.controls.lists.items.budget'), icon: FileText },
     { value: 'photos', label: t('gallery.controls.lists.items.photos'), icon: Folder },
   ])
   const LANGUAGES = ['en', 'fr', 'de', 'it', 'es'] as const
   const languageItems: ListItem[] = $derived(
-    LANGUAGES.map(value => ({
+    LANGUAGES.map((value) => ({
       value,
       label: t(`gallery.languages.${value}`),
       description: t(`gallery.controls.lists.countries.${value}`),
@@ -92,12 +97,14 @@
   <GallerySection title={t('gallery.controls.sections.buttons')} files="AppButton" layout="row">
     <!-- @bodyshell-example button -->
     <AppButton variant="primary">
-      <Plus size={15} /> {t('gallery.controls.buttons.new')}
+      <Plus size={15} />
+      {t('gallery.controls.buttons.new')}
     </AppButton>
     <AppButton>{t('gallery.controls.buttons.outline')}</AppButton>
     <AppButton variant="ghost">{t('gallery.controls.buttons.subtle')}</AppButton>
     <AppButton variant="danger">
-      <Trash size={15} /> {t('gallery.controls.buttons.delete')}
+      <Trash size={15} />
+      {t('gallery.controls.buttons.delete')}
     </AppButton>
     <AppButton size="sm">{t('gallery.controls.buttons.small')}</AppButton>
     <AppButton disabled>{t('gallery.controls.buttons.disabled')}</AppButton>
@@ -119,11 +126,16 @@
     <ToggleButton bind:checked={italic} size="icon" label={t('gallery.controls.toggles.italic')}>
       <Italic size={16} />
     </ToggleButton>
-    <ToggleButton bind:checked={underline} size="icon" label={t('gallery.controls.toggles.underline')}>
+    <ToggleButton
+      bind:checked={underline}
+      size="icon"
+      label={t('gallery.controls.toggles.underline')}
+    >
       <Underline size={16} />
     </ToggleButton>
     <ToggleButton bind:checked={pinned}>
-      <Pin size={15} /> {t('gallery.controls.toggles.pin')}
+      <Pin size={15} />
+      {t('gallery.controls.toggles.pin')}
     </ToggleButton>
     <!-- @bodyshell-example-end -->
   </GallerySection>
@@ -132,13 +144,21 @@
     <div class="setting-row">
       <span class="setting-row__label">{t('gallery.controls.choices.dropdown')}</span>
       <!-- @bodyshell-example menu-select -->
-      <MenuSelect bind:value={density} options={densityOptions} label={t('gallery.controls.choices.density')} />
+      <MenuSelect
+        bind:value={density}
+        options={densityOptions}
+        label={t('gallery.controls.choices.density')}
+      />
       <!-- @bodyshell-example-end -->
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('gallery.controls.choices.segmented')}</span>
       <!-- @bodyshell-example segmented-control -->
-      <SegmentedControl bind:value={layout} options={layoutOptions} label={t('gallery.controls.choices.layout')} />
+      <SegmentedControl
+        bind:value={layout}
+        options={layoutOptions}
+        label={t('gallery.controls.choices.layout')}
+      />
       <!-- @bodyshell-example-end -->
     </div>
     <div class="setting-row">
@@ -146,13 +166,22 @@
         {t('gallery.controls.choices.slider', { value: formatPercent(volume / 100) })}
       </span>
       <!-- @bodyshell-example slider-control -->
-      <SliderControl bind:value={volume} min={0} max={100} step={1} label={t('gallery.controls.choices.volume')} />
+      <SliderControl
+        bind:value={volume}
+        min={0}
+        max={100}
+        step={1}
+        label={t('gallery.controls.choices.volume')}
+      />
       <!-- @bodyshell-example-end -->
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('gallery.controls.choices.switch')}</span>
       <!-- @bodyshell-example switch-control -->
-      <SwitchControl bind:checked={notifications} label={t('gallery.controls.choices.notifications')} />
+      <SwitchControl
+        bind:checked={notifications}
+        label={t('gallery.controls.choices.notifications')}
+      />
       <!-- @bodyshell-example-end -->
     </div>
     <div class="setting-row">
@@ -162,16 +191,26 @@
       <!-- @bodyshell-example-end -->
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('gallery.controls.choices.rating', { value: rating, max: 5 })}</span>
+      <span class="setting-row__label"
+        >{t('gallery.controls.choices.rating', { value: rating, max: 5 })}</span
+      >
       <!-- @bodyshell-example rating-control -->
-      <RatingControl bind:value={rating} label={t('gallery.controls.choices.ratingLabel')} clearable />
+      <RatingControl
+        bind:value={rating}
+        label={t('gallery.controls.choices.ratingLabel')}
+        clearable
+      />
       <!-- @bodyshell-example-end -->
     </div>
   </GallerySection>
 
   <GallerySection title={t('gallery.controls.sections.radios')} files="RadioGroup">
     <!-- @bodyshell-example radio-group -->
-    <RadioGroup bind:value={sync} options={syncOptions} label={t('gallery.controls.radios.label')} />
+    <RadioGroup
+      bind:value={sync}
+      options={syncOptions}
+      label={t('gallery.controls.radios.label')}
+    />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
@@ -184,17 +223,26 @@
         items={fileItems}
         label={t('gallery.controls.lists.files')}
         maxHeight="190px"
-        onopen={item => (opened = item.value)}
+        onopen={(item) => (opened = item.value)}
       />
       <span class="gallery-note" aria-live="polite">
         {opened
-          ? t('gallery.controls.lists.opened', { name: fileItems.find(item => item.value === opened)?.label ?? opened })
+          ? t('gallery.controls.lists.opened', {
+              name: fileItems.find((item) => item.value === opened)?.label ?? opened,
+            })
           : t('gallery.controls.lists.nothingOpened')}
       </span>
     </div>
     <div class="gallery-column">
-      <span class="gallery-note">{t('gallery.controls.lists.several', { n: languages.length })}</span>
-      <AppList bind:value={languages} items={languageItems} label={t('gallery.controls.lists.languages')} multiple />
+      <span class="gallery-note"
+        >{t('gallery.controls.lists.several', { n: languages.length })}</span
+      >
+      <AppList
+        bind:value={languages}
+        items={languageItems}
+        label={t('gallery.controls.lists.languages')}
+        multiple
+      />
     </div>
     <div class="gallery-column">
       <span class="gallery-note">{t('gallery.controls.lists.disabledEmpty')}</span>
@@ -212,11 +260,18 @@
   <!-- @bodyshell-example settings-card -->
   <SettingsCard title={t('gallery.controls.settingsCard.title')} icon={LayoutGrid}>
     {#snippet actions()}
-      <SwitchControl bind:checked={notifications} label={t('gallery.controls.settingsCard.turnOn')} />
+      <SwitchControl
+        bind:checked={notifications}
+        label={t('gallery.controls.settingsCard.turnOn')}
+      />
     {/snippet}
     <div class="setting-row">
       <span class="setting-row__label">{t('gallery.controls.settingsCard.row')}</span>
-      <MenuSelect bind:value={density} options={densityOptions} label={t('gallery.controls.choices.density')} />
+      <MenuSelect
+        bind:value={density}
+        options={densityOptions}
+        label={t('gallery.controls.choices.density')}
+      />
     </div>
   </SettingsCard>
   <!-- @bodyshell-example-end -->

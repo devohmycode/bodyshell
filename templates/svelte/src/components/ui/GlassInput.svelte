@@ -83,7 +83,13 @@
   }
 </script>
 
-<div bind:this={root} class={['glass-input', className]} {style} data-slot="glass-input" data-glass-skip="">
+<div
+  bind:this={root}
+  class={['glass-input', className]}
+  {style}
+  data-slot="glass-input"
+  data-glass-skip=""
+>
   {#if label !== undefined}
     <label class="glass-input__label" for={inputId}>{label}</label>
   {/if}
@@ -99,7 +105,14 @@
       oninput={typed}
     />
     <span class="glass-input__room" aria-hidden="true"></span>
-    <button bind:this={clear} type="button" class="glass-input__clear" aria-label={clearLabel} aria-hidden="true" tabindex="-1">
+    <button
+      bind:this={clear}
+      type="button"
+      class="glass-input__clear"
+      aria-label={clearLabel}
+      aria-hidden="true"
+      tabindex="-1"
+    >
       <X aria-hidden="true" strokeWidth={2.25} />
     </button>
   </div>
@@ -147,12 +160,12 @@
     color: hsl(var(--muted));
   }
 
-  :global([data-glass="css"]) .glass-input__field {
+  :global([data-glass='css']) .glass-input__field {
     background: hsl(var(--bg) / 70%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-input__field {
+  :global([data-glass='wait']) .glass-input__field {
     background: hsl(var(--bg) / 70%);
   }
 
@@ -206,7 +219,10 @@
     place-items: center;
     pointer-events: none;
     scale: 0.4;
-    transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition:
+      opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .glass-input__clear:focus-visible {

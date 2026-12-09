@@ -13,7 +13,7 @@ The short notices that appear over the page to say something happened: informati
 <ToastHost />
 ```
 
-From [`templates/vue/src/App.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/App.vue#L43), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/App.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/App.vue#L41), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToastHost
 

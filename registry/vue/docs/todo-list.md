@@ -12,7 +12,7 @@ An agent's plan as a list of tasks: waiting, under way, done or dropped. The hea
 <TodoList :title="t('gallery.agents.thinking.todoTitle')" :items="todos" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L307), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L333), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TodoList
 

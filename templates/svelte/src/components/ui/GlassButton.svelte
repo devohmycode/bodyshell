@@ -50,7 +50,14 @@
   })
 </script>
 
-<button {...rest} bind:this={element} class={['glass-button', className]} {type} data-slot="glass-button" data-glass-skip="">
+<button
+  {...rest}
+  bind:this={element}
+  class={['glass-button', className]}
+  {type}
+  data-slot="glass-button"
+  data-glass-skip=""
+>
   {@render children?.()}
 </button>
 
@@ -103,14 +110,16 @@
   }
 
   /* Before the first picture, and without WebGL2: a pane of CSS glass. */
-  :global([data-glass="wait"]) .glass-button {
+  :global([data-glass='wait']) .glass-button {
     background: hsl(var(--bg) / 55%);
   }
 
-  :global([data-glass="css"]) .glass-button {
+  :global([data-glass='css']) .glass-button {
     border: 1px solid hsl(var(--bg) / 70%);
     backdrop-filter: blur(6px) saturate(1.5);
     background: hsl(var(--bg) / 30%);
-    box-shadow: 0 10px 15px -3px hsl(0 0% 0% / 10%), 0 4px 6px -4px hsl(0 0% 0% / 10%);
+    box-shadow:
+      0 10px 15px -3px hsl(0 0% 0% / 10%),
+      0 4px 6px -4px hsl(0 0% 0% / 10%);
   }
 </style>

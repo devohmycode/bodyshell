@@ -20,10 +20,16 @@ The generation jobs in progress and done, shown the same for every provider. Eac
   <Button variant="outline" onClick={() => queue.submit(speechOf(texts.prompts), "offline")}>
     {texts.jobs.speech}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}>
+  <Button
+    variant="outline"
+    onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}
+  >
     {texts.jobs.fails}
   </Button>
-  <Button variant="outline" onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}>
+  <Button
+    variant="outline"
+    onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}
+  >
     {texts.jobs.blocked}
   </Button>
   <Button variant="outline" onClick={() => queue.create(imageJob, "offline")}>
@@ -33,7 +39,7 @@ The generation jobs in progress and done, shown the same for every provider. Eac
 <GenerationQueue queue={queue} labels={t.ui.generationQueue} />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L303), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L359), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationQueue
 

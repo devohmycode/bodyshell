@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 187,
-        "code": "<div class=\"gallery-row\">\n  <AppSpinner />\n  <AppSpinner :size=\"22\" :label=\"t('gallery.display.waiting.sending')\" />\n  <AppButton disabled>\n    <AppSpinner :size=\"15\" /> {{ t('gallery.display.waiting.sendingButton') }}\n  </AppButton>\n</div>"
+        "line": 196,
+        "code": "<div class=\"gallery-row\">\n  <AppSpinner />\n  <AppSpinner :size=\"22\" :label=\"t('gallery.display.waiting.sending')\" />\n  <AppButton disabled> <AppSpinner :size=\"15\" /> {{ t('gallery.display.waiting.sendingButton') }} </AppButton>\n</div>"
       }
     ]
   },
@@ -56,7 +56,7 @@
     {
       "path": "components/ui/bodyshell/AppSpinner.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// A small spinning ring that says something is loading, with a label for a screen reader and a size\n// of your choice.\n// After the catalogue of SIGMA-UI (MIT).\nimport './shared/bodyshell.css'\nimport { LoaderCircle } from '@lucide/vue'\nimport { computed } from 'vue'\nimport { useI18n } from 'vue-i18n'\n\nconst props = withDefaults(defineProps<{\n  size?: number\n  /** What a screen reader announces. */\n  label?: string\n}>(), {\n  size: 16,\n})\n\nconst { t } = useI18n()\nconst labelText = computed(() => props.label ?? t('bodyshell.controls.spinner.label'))\n</script>\n\n<template>\n  <LoaderCircle class=\"spinner\" role=\"status\" :aria-label=\"labelText\" :size=\"size\" />\n</template>\n\n<style scoped>\n.spinner {\n  flex: 0 0 auto;\n  animation: spinner-turn 0.9s linear infinite;\n}\n\n@keyframes spinner-turn {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n/* A spinner that stands still says nothing: it turns slowly instead. */\n@media (prefers-reduced-motion: reduce) {\n  .spinner {\n    animation-duration: 3s;\n  }\n}\n</style>\n"
+      "content": "<script setup lang=\"ts\">\n// A small spinning ring that says something is loading, with a label for a screen reader and a size\n// of your choice.\n// After the catalogue of SIGMA-UI (MIT).\nimport './shared/bodyshell.css'\nimport { LoaderCircle } from '@lucide/vue'\nimport { computed } from 'vue'\nimport { useI18n } from 'vue-i18n'\n\nconst props = withDefaults(\n  defineProps<{\n    size?: number\n    /** What a screen reader announces. */\n    label?: string\n  }>(),\n  {\n    size: 16,\n  },\n)\n\nconst { t } = useI18n()\nconst labelText = computed(() => props.label ?? t('bodyshell.controls.spinner.label'))\n</script>\n\n<template>\n  <LoaderCircle class=\"spinner\" role=\"status\" :aria-label=\"labelText\" :size=\"size\" />\n</template>\n\n<style scoped>\n.spinner {\n  flex: 0 0 auto;\n  animation: spinner-turn 0.9s linear infinite;\n}\n\n@keyframes spinner-turn {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n/* A spinner that stands still says nothing: it turns slowly instead. */\n@media (prefers-reduced-motion: reduce) {\n  .spinner {\n    animation-duration: 3s;\n  }\n}\n</style>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

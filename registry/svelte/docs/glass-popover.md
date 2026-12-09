@@ -12,17 +12,35 @@ A popover of liquid glass on a GlassStage: its button lets go of its label and i
 ```svelte
 <GlassStage class="glass-demo glass-demo--roomy">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; left: 10%; width: 96px; height: 96px; border-radius: 24px; background: hsl(var(--danger)); rotate: 12deg"></div>
-    <div class="glass-shape" style="right: 10%; bottom: 40px; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))"></div>
+    <div
+      class="glass-shape"
+      style="top: 32px; left: 10%; width: 96px; height: 96px; border-radius: 24px; background: hsl(var(--danger)); rotate: 12deg"
+    ></div>
+    <div
+      class="glass-shape"
+      style="right: 10%; bottom: 40px; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))"
+    ></div>
   </div>
-  <GlassPopover title={t('gallery.glassDemo.popover.remind')} description={t('gallery.glassDemo.popover.description')}>
+  <GlassPopover
+    title={t('gallery.glassDemo.popover.remind')}
+    description={t('gallery.glassDemo.popover.description')}
+  >
     {#snippet trigger()}
       <AlarmClock aria-hidden="true" />
-      <GlassSwap text={remindAt ? t(`gallery.glassDemo.popover.${remindAt}`) : t('gallery.glassDemo.popover.remind')} />
+      <GlassSwap
+        text={remindAt
+          ? t(`gallery.glassDemo.popover.${remindAt}`)
+          : t('gallery.glassDemo.popover.remind')}
+      />
     {/snippet}
     <div class="glass-reminders">
       {#each REMINDERS as reminder (reminder.key)}
-        <button type="button" class="glass-reminder" data-glass-close="" onclick={() => (remindAt = reminder.key)}>
+        <button
+          type="button"
+          class="glass-reminder"
+          data-glass-close=""
+          onclick={() => (remindAt = reminder.key)}
+        >
           <reminder.icon aria-hidden="true" />
           {t(`gallery.glassDemo.popover.${reminder.key}`)}
         </button>
@@ -32,7 +50,7 @@ A popover of liquid glass on a GlassStage: its button lets go of its label and i
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L653), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L802), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassPopover
 

@@ -196,11 +196,7 @@ function Fields() {
         {/* @bodyshell-example native-select */}
         <div className="grid gap-1.5">
           <Label htmlFor="sample-language">{texts.language}</Label>
-          <NativeSelect
-            id="sample-language"
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-          >
+          <NativeSelect id="sample-language" value={language} onChange={(event) => setLanguage(event.target.value)}>
             {SAMPLE_LANGUAGES.map((entry) => (
               <NativeSelectOption key={entry.id} value={entry.id}>
                 {entry.name}
@@ -255,9 +251,7 @@ function Fields() {
             { id: "desktop", label: texts.onDesktop, checked: notify.includes("desktop") },
           ]}
           onChoose={(id) =>
-            setNotify((current) =>
-              current.includes(id) ? current.filter((each) => each !== id) : [...current, id],
-            )
+            setNotify((current) => (current.includes(id) ? current.filter((each) => each !== id) : [...current, id]))
           }
           labels={fieldLabels}
         />
@@ -506,13 +500,7 @@ function Selectors() {
             onValueChange={setAccent}
             presets={presets}
           />
-          <ColorPicker
-            label={texts.tint}
-            labels={colorPickerLabels}
-            value={tint}
-            onValueChange={setTint}
-            alpha
-          />
+          <ColorPicker label={texts.tint} labels={colorPickerLabels} value={tint} onValueChange={setTint} alpha />
         </Row>
         {/* @bodyshell-example-end */}
       </div>

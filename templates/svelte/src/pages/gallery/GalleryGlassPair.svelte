@@ -28,14 +28,18 @@
       const rect = this.stage.rectOf(element)
       const left = rect.x - this.x.v
       const middle = rect.y - this.y.v + rect.h / 2
-      this.goal = [clamp(x, 12 - left, this.stage.width - 12 - left - rect.w), clamp(y, 48 - middle, this.stage.height - 48 - middle)]
+      this.goal = [
+        clamp(x, 12 - left, this.stage.width - 12 - left - rect.w),
+        clamp(y, 48 - middle, this.stage.height - 48 - middle),
+      ]
       this.stage.mark()
     }
 
     step(dt: number): boolean {
       const across = step(this.x, this.goal[0], ...SPR.move, dt, 0.02)
       const down = step(this.y, this.goal[1], ...SPR.move, dt, 0.02)
-      if (this.element) this.element.style.translate = `${this.x.v.toFixed(2)}px ${this.y.v.toFixed(2)}px`
+      if (this.element)
+        this.element.style.translate = `${this.x.v.toFixed(2)}px ${this.y.v.toFixed(2)}px`
       return across || down
     }
 
@@ -81,11 +85,28 @@
     if (root === null) return
     part.element = root
     const remove = stage.add(part, true)
-    let grab: { id: number, x: number, y: number, from: readonly [number, number], dragged: boolean } | null = null
+    let grab: {
+      id: number
+      x: number
+      y: number
+      from: readonly [number, number]
+      dragged: boolean
+    } | null = null
     let swallow = false
     const down = (event: PointerEvent) => {
-      if (event.button !== 0 || !(event.target instanceof Element) || event.target.closest('button') === null) return
-      grab = { id: event.pointerId, x: event.clientX, y: event.clientY, from: [...part.goal], dragged: false }
+      if (
+        event.button !== 0 ||
+        !(event.target instanceof Element) ||
+        event.target.closest('button') === null
+      )
+        return
+      grab = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        from: [...part.goal],
+        dragged: false,
+      }
       swallow = false
     }
     const drag = (event: PointerEvent) => {

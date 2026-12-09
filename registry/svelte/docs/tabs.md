@@ -22,7 +22,7 @@ Tabs: a row of tabs and the panel of the one open. Arrow keys move between tabs;
 </AppTabs>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L83), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L98), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTabs
 

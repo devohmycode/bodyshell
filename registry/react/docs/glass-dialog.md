@@ -54,7 +54,11 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
         >
           {texts.cancel}
         </button>
-        <button type="submit" data-glass-close="" className={`${choice} bg-primary text-primary-foreground hover:brightness-95`}>
+        <button
+          type="submit"
+          data-glass-close=""
+          className={`${choice} bg-primary text-primary-foreground hover:brightness-95`}
+        >
           {texts.save}
         </button>
       </div>
@@ -63,7 +67,7 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L271), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L292), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassDialog
 

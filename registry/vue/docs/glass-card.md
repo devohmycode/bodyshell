@@ -12,7 +12,12 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 ```vue
 <GlassStage class="glass-demo glass-demo--cards">
   <div class="glass-backdrop" aria-hidden="true">
-    <div v-for="row in [0, 1]" :key="row" class="glass-capsules" :class="row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom'">
+    <div
+      v-for="row in [0, 1]"
+      :key="row"
+      class="glass-capsules"
+      :class="row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom'"
+    >
       <div
         v-for="index in 16"
         :key="index"
@@ -46,7 +51,7 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L607), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L722), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCard
 

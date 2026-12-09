@@ -111,9 +111,7 @@ function FileTree({
   readonly labels: FileTreeLabels;
   readonly className?: string;
 }) {
-  const [opened, setOpened] = useState<ReadonlySet<string>>(
-    () => new Set(defaultExpanded ?? folderPaths(nodes)),
-  );
+  const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set(defaultExpanded ?? folderPaths(nodes)));
   const rows = visibleRows(nodes, opened);
   // The row the Tab key lands on; the arrows move it.
   const [active, setActive] = useState<string | undefined>(undefined);
@@ -199,22 +197,14 @@ function FileTree({
             />
             <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             <span
-              className={cn(
-                "min-w-0 flex-1 truncate",
-                row.node.change !== undefined && CHANGE_TEXT[row.node.change],
-              )}
+              className={cn("min-w-0 flex-1 truncate", row.node.change !== undefined && CHANGE_TEXT[row.node.change])}
             >
               {row.node.name}
-              {row.node.change !== undefined && (
-                <span className="sr-only"> ({labels.change[row.node.change]})</span>
-              )}
+              {row.node.change !== undefined && <span className="sr-only"> ({labels.change[row.node.change]})</span>}
             </span>
             {(row.added > 0 || row.removed > 0) && (
               <span
-                className={cn(
-                  "flex shrink-0 gap-1.5 font-mono text-[0.7rem] tabular-nums",
-                  row.folder && "opacity-70",
-                )}
+                className={cn("flex shrink-0 gap-1.5 font-mono text-[0.7rem] tabular-nums", row.folder && "opacity-70")}
               >
                 {row.added > 0 && (
                   <span className="text-[color-mix(in_oklch,var(--success),var(--foreground)_30%)]">

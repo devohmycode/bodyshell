@@ -3,7 +3,7 @@
   export interface GlassToastItem {
     readonly title: string
     readonly description?: string
-    readonly action?: { readonly label: string, readonly onclick?: () => void }
+    readonly action?: { readonly label: string; readonly onclick?: () => void }
     /** What a screen reader says when it arrives; the title by default. */
     readonly said?: string
   }
@@ -27,7 +27,7 @@
     /** The region's accessible name. */
     label: string
     /** The list's header and its buttons. */
-    labels: { readonly title: string, readonly showLess: string, readonly clear: string }
+    labels: { readonly title: string; readonly showLess: string; readonly clear: string }
   }
 
   let { label, labels, class: className, ...rest }: Props = $props()
@@ -47,7 +47,7 @@
     if (!region || !head) return
     const made = new ToasterPart(stage, region, head)
     made.onRemove = (gone) => {
-      toasts = toasts.filter(toast => toast.id !== gone)
+      toasts = toasts.filter((toast) => toast.id !== gone)
     }
     part = made
     const remove = stage.add(made)
@@ -90,10 +90,14 @@
   <div bind:this={head} class="glass-toaster__head" hidden>
     <b class="glass-toaster__title">{labels.title}</b>
     <span class="glass-toaster__wrap">
-      <button type="button" class="glass-toaster__button" data-glass-act="less">{labels.showLess}</button>
+      <button type="button" class="glass-toaster__button" data-glass-act="less"
+        >{labels.showLess}</button
+      >
     </span>
     <span class="glass-toaster__wrap">
-      <button type="button" class="glass-toaster__button" data-glass-act="clear">{labels.clear}</button>
+      <button type="button" class="glass-toaster__button" data-glass-act="clear"
+        >{labels.clear}</button
+      >
     </span>
   </div>
   {#each toasts as toast (toast.id)}
@@ -115,7 +119,12 @@
           {/if}
         </div>
         {#if toast.action !== undefined}
-          <button type="button" class="glass-toast__action" data-glass-dismiss="" onclick={() => toast.action?.onclick?.()}>
+          <button
+            type="button"
+            class="glass-toast__action"
+            data-glass-dismiss=""
+            onclick={() => toast.action?.onclick?.()}
+          >
             {toast.action.label}
           </button>
         {/if}
@@ -179,7 +188,7 @@
     transform-origin: center;
   }
 
-  :global([data-glass="css"]) .glass-toaster__button {
+  :global([data-glass='css']) .glass-toaster__button {
     background: hsl(var(--bg) / 85%);
   }
 
@@ -204,11 +213,15 @@
     outline: none;
     touch-action: pan-y;
     transform-origin: bottom;
-    transition: opacity 0.25s ease-out, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      opacity 0.25s ease-out,
+      translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  :global([data-glass="css"]) .glass-toast,
-  :global([data-glass="wait"]) .glass-toast {
+  :global([data-glass='css']) .glass-toast,
+  :global([data-glass='wait']) .glass-toast {
     background: hsl(var(--bg) / 85%);
   }
 
@@ -226,7 +239,9 @@
 
   .glass-toast:global([data-leaving]) .glass-toast__row {
     filter: blur(10px);
-    transition: filter 0.15s linear(0.2, 0.55, 0.8, 0.93, 1), opacity 0.15s;
+    transition:
+      filter 0.15s linear(0.2, 0.55, 0.8, 0.93, 1),
+      opacity 0.15s;
   }
 
   .glass-toast__text {

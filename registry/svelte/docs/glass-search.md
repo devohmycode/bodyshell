@@ -12,21 +12,29 @@ A search field of liquid glass on a GlassStage. Left empty under the pointer or 
 ```svelte
 <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 40px; left: 16%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--accent))"></div>
-    <div class="glass-shape" style="right: 12%; bottom: 24px; width: 144px; height: 96px; border-radius: 24px; background: hsl(var(--success)); rotate: 6deg"></div>
+    <div
+      class="glass-shape"
+      style="bottom: 40px; left: 16%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--accent))"
+    ></div>
+    <div
+      class="glass-shape"
+      style="right: 12%; bottom: 24px; width: 144px; height: 96px; border-radius: 24px; background: hsl(var(--success)); rotate: 6deg"
+    ></div>
   </div>
   <GlassSearch
     {layers}
     label={t('gallery.glassDemo.search.label')}
-    placeholder={opened ? t('gallery.glassDemo.search.opened', { name: opened }) : t('gallery.glassDemo.search.placeholder')}
+    placeholder={opened
+      ? t('gallery.glassDemo.search.opened', { name: opened })
+      : t('gallery.glassDemo.search.placeholder')}
     resultsLabel={t('gallery.glassDemo.search.results')}
     emptyText={t('gallery.glassDemo.search.none')}
-    onrun={item => (opened = item.label)}
+    onrun={(item) => (opened = item.label)}
   />
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L694), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L867), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSearch
 

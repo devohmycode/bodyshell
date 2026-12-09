@@ -76,7 +76,11 @@ function appStyles(): { readonly text: string; readonly variables: readonly stri
 }
 
 const fontKey = (family: string, style: string, range: string): string =>
-  [family.replace(/["']/g, "").trim().toLowerCase(), style || "normal", (range || "U+0-10FFFF").replace(/\s/g, "").toUpperCase()].join("|");
+  [
+    family.replace(/["']/g, "").trim().toLowerCase(),
+    style || "normal",
+    (range || "U+0-10FFFF").replace(/\s/g, "").toUpperCase(),
+  ].join("|");
 
 const dataUrl = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -135,7 +139,10 @@ export function fontStyles(): Promise<string> {
 }
 
 /** What the stage's copy needs from the page around it: its theme tokens, its text style, the root's classes. */
-function context(host: HTMLElement, variables: readonly string[]): { readonly style: string; readonly className: string } {
+function context(
+  host: HTMLElement,
+  variables: readonly string[],
+): { readonly style: string; readonly className: string } {
   const computed = getComputedStyle(host);
   const inherited = getComputedStyle(host.parentElement ?? host);
   const names = new Set<string>(variables);

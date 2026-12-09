@@ -223,7 +223,8 @@ class SweepPart implements Part {
     this.bw = r.w;
     this.bh = r.h;
     this.brest = [r.x + r.w / 2, r.y + r.h / 2];
-    if (this.pr.step(dt, this.bw, this.bh, this.brest[0], this.brest[1], this.stage.pull && this.phase === "idle")) m = true;
+    if (this.pr.step(dt, this.bw, this.bh, this.brest[0], this.brest[1], this.stage.pull && this.phase === "idle"))
+      m = true;
     return m;
   }
 
@@ -304,9 +305,16 @@ function GlassSweep({
 
   /** The colours as the lens takes them. */
   const resolve = (list: GlassSweepColors | undefined): readonly [Rgb, Rgb, Rgb, Rgb] | null =>
-    list ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb] : null;
+    list
+      ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb]
+      : null;
 
-  const run = (from: GlassSweepFrom, change: () => void, work: Promise<unknown>, list: GlassSweepColors | undefined) => {
+  const run = (
+    from: GlassSweepFrom,
+    change: () => void,
+    work: Promise<unknown>,
+    list: GlassSweepColors | undefined,
+  ) => {
     const made = part.current;
     if (!made || made.busy) return Promise.resolve();
     setBusy(true);

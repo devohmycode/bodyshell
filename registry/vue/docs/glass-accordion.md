@@ -12,8 +12,21 @@ An accordion of liquid glass on a GlassStage: glass pills that each grow into a 
 ```vue
 <GlassStage class="glass-demo glass-demo--taller">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))" />
-    <div class="glass-shape" style="bottom: 24px; left: 30%; width: 176px; height: 64px; border-radius: 999px; background: hsl(var(--success))" />
+    <div
+      class="glass-shape"
+      style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))"
+    />
+    <div
+      class="glass-shape"
+      style="
+        bottom: 24px;
+        left: 30%;
+        width: 176px;
+        height: 64px;
+        border-radius: 999px;
+        background: hsl(var(--success));
+      "
+    />
   </div>
   <GlassAccordion :items="steps" :label="t('gallery.glassDemo.accordion.label')" :labels="stepLabels">
     <template v-for="step in steps" #[step.value]>
@@ -25,7 +38,7 @@ An accordion of liquid glass on a GlassStage: glass pills that each grow into a 
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L854), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1113), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassAccordion
 
@@ -33,7 +46,7 @@ From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.co
 | --- | --- | --- | --- |
 | `items` | `readonly GlassAccordionItem[]` | required |  |
 | `label` | `string` | required | The list's accessible name. |
-| `labels` | `{ readonly previous: string, readonly next: string, readonly close: string }` | required | The buttons' accessible names. |
+| `labels` | `{ readonly previous: string; readonly next: string; readonly close: string }` | required | The buttons' accessible names. |
 | `modelValue` | `string \| null` | `undefined` | The open item, or null; when the page holds it (v-model). |
 | `defaultValue` | `string` | `undefined` | The item open at first. |
 

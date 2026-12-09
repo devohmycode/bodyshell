@@ -30,7 +30,7 @@ A list of items to pick from, one at a time or several (with `multiple`): each i
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L225), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L234), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppList
 
@@ -55,7 +55,7 @@ From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `item` | `{ item: ListItem, selected: boolean }` |  |
+| `item` | `{ item: ListItem; selected: boolean }` |  |
 
 ## Types
 

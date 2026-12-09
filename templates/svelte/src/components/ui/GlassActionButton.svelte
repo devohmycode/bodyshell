@@ -13,7 +13,7 @@
   // What the page sets on the component goes to its button, as on a button of its own.
   interface Props extends Omit<HTMLButtonAttributes, 'children'> {
     /** What the button says while idle, while the action runs and once it is done. */
-    labels: { readonly idle: string, readonly pending: string, readonly success: string }
+    labels: { readonly idle: string; readonly pending: string; readonly success: string }
     /** The action; the button stays pending until the promise it returns settles, and says it is done if it resolves. */
     onaction: () => Promise<unknown> | void
   }
@@ -65,7 +65,7 @@
   })
 
   // The droplet's icon in each state: an arrow, a turning arc, a check that draws itself.
-  const spin: Attachment<SVGSVGElement> = element => spinElement(element)
+  const spin: Attachment<SVGSVGElement> = (element) => spinElement(element)
   const draw: Attachment<SVGPathElement> = (element) => {
     drawElement(element)
   }
@@ -187,8 +187,8 @@
     outline-offset: 2px;
   }
 
-  :global([data-glass="css"]) .glass-action__button,
-  :global([data-glass="wait"]) .glass-action__button {
+  :global([data-glass='css']) .glass-action__button,
+  :global([data-glass='wait']) .glass-action__button {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
@@ -227,13 +227,13 @@
     height: 18px;
   }
 
-  .glass-action__button[data-state="pending"] .glass-action__room,
-  .glass-action__button[data-state="success"] .glass-action__room {
+  .glass-action__button[data-state='pending'] .glass-action__room,
+  .glass-action__button[data-state='success'] .glass-action__room {
     width: 0;
   }
 
-  .glass-action__button[data-state="pending"] .glass-action__drop,
-  .glass-action__button[data-state="success"] .glass-action__drop {
+  .glass-action__button[data-state='pending'] .glass-action__drop,
+  .glass-action__button[data-state='success'] .glass-action__drop {
     translate: -3px 0;
   }
 

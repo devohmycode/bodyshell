@@ -9,10 +9,14 @@ A rating out of a few stars. A click or the arrow keys pick the rating, Home and
 ## Example
 
 ```svelte
-<RatingControl bind:value={rating} label={t('gallery.controls.choices.ratingLabel')} clearable />
+<RatingControl
+  bind:value={rating}
+  label={t('gallery.controls.choices.ratingLabel')}
+  clearable
+/>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L167), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L198), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RatingControl
 

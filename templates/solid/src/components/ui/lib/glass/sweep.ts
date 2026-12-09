@@ -140,7 +140,11 @@ export interface Palette {
   readonly behind: Rgb;
 }
 
-const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const mix3 = (a: Rgb, b: Rgb, t: number): Rgb => [
+  lerp(a[0], b[0], t),
+  lerp(a[1], b[1], t),
+  lerp(a[2], b[2], t),
+];
 
 /** The kit's palette (a cosine palette, sampled seven times), or four colours of your own: deep, vivid, light, pale. */
 export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
@@ -149,7 +153,9 @@ export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
     const amp = [0.3987, 0.2431, 0.0931];
     const phase = [0.4333, 0.0268, 0.7671];
     const at = (t: number): Rgb => {
-      const c = [0, 1, 2].map((i) => clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))));
+      const c = [0, 1, 2].map((i) =>
+        clamp((base[i] ?? 0) + (amp[i] ?? 0) * Math.cos(TAU * (0.5 * t + (phase[i] ?? 0)))),
+      );
       return [c[0] ?? 0, c[1] ?? 0, c[2] ?? 0];
     };
     return {
@@ -159,7 +165,11 @@ export function palette(colors: readonly [Rgb, Rgb, Rgb, Rgb] | null): Palette {
     };
   }
   const [deep, vivid, light, pale] = colors;
-  return { stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)], ahead: pale, behind: deep };
+  return {
+    stops: [vivid, light, deep, pale, vivid, mix3(light, pale, 0.5), mix3(vivid, deep, 0.5)],
+    ahead: pale,
+    behind: deep,
+  };
 }
 
 /** One crossing of the wave: where it starts, how it goes, and the pages on either side of it. */
@@ -190,7 +200,15 @@ export class SweepPass {
   private loaded: Wave | null = null;
 
   /** Draws the wave at `t` seconds into its texture (the canvas's pixel size, the stage's CSS size); null if it cannot. */
-  draw(gl: WebGL2RenderingContext, wave: Wave, t: number, cw: number, ch: number, w: number, h: number): WebGLTexture | null {
+  draw(
+    gl: WebGL2RenderingContext,
+    wave: Wave,
+    t: number,
+    cw: number,
+    ch: number,
+    w: number,
+    h: number,
+  ): WebGLTexture | null {
     // A context lost and restored drops every object: they are made again.
     if (this.program && !gl.isProgram(this.program.program)) {
       this.program = null;
@@ -268,7 +286,8 @@ export class SweepPass {
     if (gl && this.program && gl.isProgram(this.program.program)) {
       gl.deleteProgram(this.program.program);
       gl.deleteFramebuffer(this.fbo);
-      for (const texture of [this.target, this.oldTexture, this.newTexture]) gl.deleteTexture(texture);
+      for (const texture of [this.target, this.oldTexture, this.newTexture])
+        gl.deleteTexture(texture);
     }
     this.program = null;
     this.fbo = this.target = this.oldTexture = this.newTexture = null;
@@ -276,7 +295,11 @@ export class SweepPass {
   }
 }
 
-function upload(gl: WebGL2RenderingContext, texture: WebGLTexture, source: HTMLCanvasElement): WebGLTexture {
+function upload(
+  gl: WebGL2RenderingContext,
+  texture: WebGLTexture,
+  source: HTMLCanvasElement,
+): WebGLTexture {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);

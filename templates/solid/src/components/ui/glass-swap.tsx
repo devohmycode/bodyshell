@@ -36,10 +36,18 @@ function GlassSwap(props: {
         onMount(() => {
           const before = shown;
           shown = current;
-          if (before !== null && before !== current) enterLabel(element, untrack(() => props.tempo ?? config.tempo ?? "default"));
+          if (before !== null && before !== current)
+            enterLabel(
+              element,
+              untrack(() => props.tempo ?? config.tempo ?? "default"),
+            );
         });
         return (
-          <span ref={element} data-slot="glass-swap" class={cn("inline-flex items-center", props.class)}>
+          <span
+            ref={element}
+            data-slot="glass-swap"
+            class={cn("inline-flex items-center", props.class)}
+          >
             <Show when={text()} fallback={content()}>
               {(letters) => (
                 <>

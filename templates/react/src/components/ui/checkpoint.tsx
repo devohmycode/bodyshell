@@ -27,10 +27,7 @@ function Checkpoint({
   readonly className?: string;
 }) {
   return (
-    <div
-      data-slot="checkpoint"
-      className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}
-    >
+    <div data-slot="checkpoint" className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}>
       <BookmarkIcon aria-hidden className="size-3.5 shrink-0" />
       <span className="min-w-0 truncate">
         <span className="font-medium">{label}</span>

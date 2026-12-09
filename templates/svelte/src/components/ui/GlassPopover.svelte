@@ -20,7 +20,14 @@
     children?: Snippet
   }
 
-  let { triggerLabel, title, description, onopenchange, trigger: triggerContent, children }: Props = $props()
+  let {
+    triggerLabel,
+    title,
+    description,
+    onopenchange,
+    trigger: triggerContent,
+    children,
+  }: Props = $props()
 
   const stage = useGlassStage()
   let root = $state<HTMLDivElement | null>(null)
@@ -34,7 +41,7 @@
   onMount(() => {
     if (!root || !trigger || !wrap || !panel || !list) return
     const made = new MorphPopup(stage, { root, trigger, wrap, panel, list, shadow }, -1, 26)
-    made.onOpenChange = open => onopenchange?.(open)
+    made.onOpenChange = (open) => onopenchange?.(open)
     const remove = stage.add(made)
     return () => {
       remove()
@@ -127,12 +134,12 @@
     flex-shrink: 0;
   }
 
-  :global([data-glass="css"]) .glass-popover__trigger {
+  :global([data-glass='css']) .glass-popover__trigger {
     background: hsl(var(--bg) / 60%);
     box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
   }
 
-  :global([data-glass="wait"]) .glass-popover__trigger {
+  :global([data-glass='wait']) .glass-popover__trigger {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -141,7 +148,9 @@
     position: absolute;
     top: 0;
     left: 0;
-    box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+    box-shadow:
+      0 20px 48px hsl(0 0% 0% / 10.5%),
+      0 3px 10px hsl(0 0% 0% / 4.5%);
     opacity: 0;
     pointer-events: none;
   }
@@ -161,7 +170,7 @@
     display: none;
   }
 
-  :global([data-glass="css"]) .glass-popover__panel {
+  :global([data-glass='css']) .glass-popover__panel {
     border: 1px solid hsl(var(--line));
     border-radius: 24px;
     backdrop-filter: blur(16px);

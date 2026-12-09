@@ -18,7 +18,9 @@ const route = useRoute()
     <span class="window-bar__mark" aria-hidden="true">B</span>
     <span class="window-bar__title" data-tauri-drag-region>Bodyshell</span>
     <!-- (no page name before the router has reached its first page) -->
-    <span v-if="route.meta.page" class="window-bar__page" data-tauri-drag-region>{{ t(`pages.${route.meta.page}`) }}</span>
+    <span v-if="route.meta.page" class="window-bar__page" data-tauri-drag-region>{{
+      t(`pages.${route.meta.page}`)
+    }}</span>
     <!-- @bodyshell:if desktop -->
     <div v-if="isTauri" class="window-bar__controls">
       <button type="button" :aria-label="t('window.minimize')" @click="minimizeWindow()">

@@ -19,7 +19,7 @@ A checkbox whose check draws itself, with a state for "some of them". After the 
 </label>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L206), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L191), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Checkbox
 

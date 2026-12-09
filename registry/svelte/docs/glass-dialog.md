@@ -12,8 +12,14 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
 ```svelte
 <GlassStage class="glass-demo">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 32px; left: 14%; width: 128px; height: 80px; border-radius: 16px; background: hsl(var(--success)); rotate: -6deg"></div>
-    <div class="glass-shape" style="right: 12%; bottom: 24px; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--warning))"></div>
+    <div
+      class="glass-shape"
+      style="top: 32px; left: 14%; width: 128px; height: 80px; border-radius: 16px; background: hsl(var(--success)); rotate: -6deg"
+    ></div>
+    <div
+      class="glass-shape"
+      style="right: 12%; bottom: 24px; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--warning))"
+    ></div>
   </div>
   <GlassDialog
     bind:open={() => renaming, openRename}
@@ -25,12 +31,27 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
       <GlassSwap text={shownName} />
     {/snippet}
     <form class="glass-rename" onsubmit={rename}>
-      <input bind:value={draft} class="glass-rename__field" name="name" aria-label={t('gallery.glassDemo.dialog.field')} required />
+      <input
+        bind:value={draft}
+        class="glass-rename__field"
+        name="name"
+        aria-label={t('gallery.glassDemo.dialog.field')}
+        required
+      />
       <div class="glass-rename__choices">
-        <button type="button" class="glass-rename__choice" data-glass-close="" onclick={() => (renaming = false)}>
+        <button
+          type="button"
+          class="glass-rename__choice"
+          data-glass-close=""
+          onclick={() => (renaming = false)}
+        >
           {t('gallery.glassDemo.dialog.cancel')}
         </button>
-        <button type="submit" class="glass-rename__choice glass-rename__choice--save" data-glass-close="">
+        <button
+          type="submit"
+          class="glass-rename__choice glass-rename__choice--save"
+          data-glass-close=""
+        >
           {t('gallery.glassDemo.dialog.save')}
         </button>
       </div>
@@ -39,7 +60,7 @@ A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L585), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L701), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassDialog
 

@@ -98,11 +98,7 @@ export function readPreferences(raw: string | null): Preferences {
     lightTheme: readThemeId(saved["lightTheme"]),
     darkTheme: readThemeId(saved["darkTheme"]),
     font: pick(fonts, saved["font"], defaultPreferences.font),
-    windowMaterial: pick(
-      windowMaterials,
-      saved["windowMaterial"],
-      defaultPreferences.windowMaterial,
-    ),
+    windowMaterial: pick(windowMaterials, saved["windowMaterial"], defaultPreferences.windowMaterial),
     windowTint: readTint(saved["windowTint"]),
     sidebarCollapsed: saved["sidebarCollapsed"] === true,
     sidebarWidth: readSidebarWidth(saved["sidebarWidth"]),

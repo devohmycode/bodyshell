@@ -13,22 +13,25 @@ import './shared/agent.css'
 
 export type TerminalStatus = 'running' | 'success' | 'error'
 
-const props = withDefaults(defineProps<{
-  /** The command, shown after a prompt on the first line. */
-  command?: string
-  /** What the command printed so far, colour codes included. */
-  output: string
-  status?: TerminalStatus
-  exitCode?: number
-  title?: string
-  /** Any CSS length from which the output scrolls. */
-  maxHeight?: string
-  /** Shows a button that asks to empty the output. */
-  clearable?: boolean
-}>(), {
-  status: 'running',
-  maxHeight: '280px',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The command, shown after a prompt on the first line. */
+    command?: string
+    /** What the command printed so far, colour codes included. */
+    output: string
+    status?: TerminalStatus
+    exitCode?: number
+    title?: string
+    /** Any CSS length from which the output scrolls. */
+    maxHeight?: string
+    /** Shows a button that asks to empty the output. */
+    clearable?: boolean
+  }>(),
+  {
+    status: 'running',
+    maxHeight: '280px',
+  },
+)
 
 const { t } = useI18n()
 const titleText = computed(() => props.title ?? t('agents.terminal.title'))
@@ -50,11 +53,15 @@ function onScroll() {
   if (element) following = element.scrollHeight - element.scrollTop - element.clientHeight < 24
 }
 
-watch(() => props.output, async () => {
-  await nextTick()
-  const element = view.value
-  if (element && following) element.scrollTop = element.scrollHeight
-}, { immediate: true })
+watch(
+  () => props.output,
+  async () => {
+    await nextTick()
+    const element = view.value
+    if (element && following) element.scrollTop = element.scrollHeight
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -67,7 +74,9 @@ watch(() => props.output, async () => {
           <LoaderCircle class="terminal__spin" :size="12" aria-hidden="true" />
           {{ t('agents.terminal.running') }}
         </template>
-        <span v-else :class="status === 'error' ? 'tone-danger' : 'tone-success'">{{ t('agents.terminal.exitCode', { code }) }}</span>
+        <span v-else :class="status === 'error' ? 'tone-danger' : 'tone-success'">{{
+          t('agents.terminal.exitCode', { code })
+        }}</span>
       </span>
       <span class="terminal__actions">
         <button
@@ -105,7 +114,8 @@ watch(() => props.output, async () => {
           run.color ? `terminal__run--${run.color}` : undefined,
           { 'terminal__run--bold': run.bold, 'terminal__run--dim': run.dim },
         ]"
-      >{{ run.text }}</span>
+        >{{ run.text }}</span
+      >
       <span v-if="status === 'running'" class="terminal__caret" aria-hidden="true" />
     </div>
     <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>

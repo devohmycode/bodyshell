@@ -39,7 +39,7 @@
     transition: background 0.15s ease;
   }
 
-  .switch[aria-checked="true"] {
+  .switch[aria-checked='true'] {
     background: hsl(var(--accent));
   }
 
@@ -53,7 +53,7 @@
     transition: transform 0.15s ease;
   }
 
-  .switch[aria-checked="true"] .switch__thumb {
+  .switch[aria-checked='true'] .switch__thumb {
     transform: translateX(16px);
   }
 

@@ -12,8 +12,14 @@ One choice of a GlassSelect.
 ```svelte
 <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"></div>
-    <div class="glass-shape" style="top: 40%; right: 8%; width: 144px; height: 64px; border-radius: 16px; background: hsl(var(--accent)); rotate: 12deg"></div>
+    <div
+      class="glass-shape"
+      style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+    ></div>
+    <div
+      class="glass-shape"
+      style="top: 40%; right: 8%; width: 144px; height: 64px; border-radius: 16px; background: hsl(var(--accent)); rotate: 12deg"
+    ></div>
   </div>
   <GlassSelect
     label={t('gallery.glassDemo.select.label')}
@@ -23,7 +29,7 @@ One choice of a GlassSelect.
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L618), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L755), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSelect
 

@@ -30,7 +30,7 @@ Tabs over panels, with a marker that slides to the chosen one: a line under it, 
 </Tabs>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L267), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L250), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Tabs
 

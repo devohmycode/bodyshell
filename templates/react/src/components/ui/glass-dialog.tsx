@@ -9,12 +9,23 @@ import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "r
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
-import { cardBend, choiceFlash, choiceVec, landChoice, light, lightVec, reduced, stepChoice, stepLight } from "./lib/glass/motion.ts";
+import {
+  cardBend,
+  choiceFlash,
+  choiceVec,
+  landChoice,
+  light,
+  lightVec,
+  reduced,
+  stepChoice,
+  stepLight,
+} from "./lib/glass/motion.ts";
 import { bindPress, listen, Press } from "./lib/glass/press.ts";
 import { ask, type Part, type Stage } from "./lib/glass/stage.ts";
 
 /** The pane's rise: 0.6 s, a little past its size, then back (the kit's spring as a CSS curve). */
-const RISE = "linear(0,.094,.303,.54,.752,.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,.993,.991,.991,.993,.995,1)";
+const RISE =
+  "linear(0,.094,.303,.54,.752,.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,.993,.991,.991,.993,.995,1)";
 const FOCUSABLE =
   "input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[href],[tabindex]:not([tabindex='-1'])";
 
@@ -74,7 +85,12 @@ class DialogPart implements Part {
         this.onClose();
         return;
       }
-      if ((e.key === " " || e.key === "Enter") && e.target instanceof Element && e.target.closest("[data-glass-close]") && this.pg) {
+      if (
+        (e.key === " " || e.key === "Enter") &&
+        e.target instanceof Element &&
+        e.target.closest("[data-glass-close]") &&
+        this.pg
+      ) {
         const r = stage.rectOf(e.target);
         landChoice(this.fl, r.x + r.w / 2 - this.pg.cx, r.y + r.h / 2 - this.pg.cy);
         ask();
@@ -112,7 +128,8 @@ class DialogPart implements Part {
     dim.hidden = false;
     for (const a of [...pane.getAnimations(), ...dim.getAnimations()]) a.cancel();
     if (typeof pane.animate === "function") {
-      if (reduced()) pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
+      if (reduced())
+        pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
       else {
         pane.animate([{ scale: 0.92 }, { scale: 1 }], { duration: 600, easing: RISE, fill: "both" });
         pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
@@ -258,7 +275,12 @@ function GlassDialog({
 
   useEffect(() => {
     if (!triggerRef.current || !wrap.current || !pane.current || !dim.current) return;
-    const made = new DialogPart(stage, { trigger: triggerRef.current, wrap: wrap.current, pane: pane.current, dim: dim.current });
+    const made = new DialogPart(stage, {
+      trigger: triggerRef.current,
+      wrap: wrap.current,
+      pane: pane.current,
+      dim: dim.current,
+    });
     made.onClose = () => latest.current(false);
     part.current = made;
     const remove = stage.add(made);

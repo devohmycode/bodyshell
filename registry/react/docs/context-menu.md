@@ -39,7 +39,7 @@ A menu opened by a right click or a long press on an area: entries with icons an
 </ContextMenu>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L340), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L348), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMenu
 

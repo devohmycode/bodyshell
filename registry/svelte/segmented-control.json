@@ -28,7 +28,7 @@
             },
             {
               "name": "options",
-              "type": "{ value: string, label: string }[]",
+              "type": "{ value: string; label: string }[]",
               "required": true
             },
             {
@@ -49,8 +49,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 141,
-        "code": "<SegmentedControl bind:value={layout} options={layoutOptions} label={t('gallery.controls.choices.layout')} />"
+        "line": 157,
+        "code": "<SegmentedControl\n  bind:value={layout}\n  options={layoutOptions}\n  label={t('gallery.controls.choices.layout')}\n/>"
       }
     ]
   },
@@ -58,7 +58,7 @@
     {
       "target": "bodyshell/SegmentedControl.svelte",
       "type": "registry:ui",
-      "content": "<script lang=\"ts\">\n  // A row of exclusive choices in a tray, the one chosen raised in it (Grid, List, Columns). Arrow keys move\n  // between the choices and pick them.\n  import './shared/bodyshell.css'\n  import { RadioGroup } from 'bits-ui'\n\n  interface Props {\n    value: string\n    options: { value: string, label: string }[]\n    label: string\n    onchange?: (value: string) => void\n  }\n\n  let { value = $bindable(), options, label, onchange }: Props = $props()\n</script>\n\n<RadioGroup.Root\n  {value}\n  onValueChange={(next) => {\n    value = next\n    onchange?.(next)\n  }}\n  class=\"segmented\"\n  orientation=\"horizontal\"\n  aria-label={label}\n>\n  {#each options as option (option.value)}\n    <RadioGroup.Item class=\"segmented__item\" value={option.value}>\n      {option.label}\n    </RadioGroup.Item>\n  {/each}\n</RadioGroup.Root>\n\n<style>\n  /* Global: the tray and its choices are drawn by bits-ui, outside this component's scope. */\n  :global(.segmented) {\n    display: inline-flex;\n    padding: 3px;\n    border-radius: 9px;\n    background: hsl(var(--bodyshell-bg-deep));\n    gap: 2px;\n  }\n\n  :global(.segmented__item) {\n    padding: 6px 12px;\n    border: 0;\n    border-radius: 7px;\n    background: transparent;\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.8rem;\n    transition: background 0.15s ease-out, color 0.15s ease-out;\n  }\n\n  :global(.segmented__item:hover) {\n    color: hsl(var(--bodyshell-fg));\n  }\n\n  :global(.segmented__item[data-state=\"checked\"]) {\n    background: hsl(var(--bodyshell-panel));\n    color: hsl(var(--bodyshell-fg));\n  }\n</style>\n"
+      "content": "<script lang=\"ts\">\n  // A row of exclusive choices in a tray, the one chosen raised in it (Grid, List, Columns). Arrow keys move\n  // between the choices and pick them.\n  import './shared/bodyshell.css'\n  import { RadioGroup } from 'bits-ui'\n\n  interface Props {\n    value: string\n    options: { value: string; label: string }[]\n    label: string\n    onchange?: (value: string) => void\n  }\n\n  let { value = $bindable(), options, label, onchange }: Props = $props()\n</script>\n\n<RadioGroup.Root\n  {value}\n  onValueChange={(next) => {\n    value = next\n    onchange?.(next)\n  }}\n  class=\"segmented\"\n  orientation=\"horizontal\"\n  aria-label={label}\n>\n  {#each options as option (option.value)}\n    <RadioGroup.Item class=\"segmented__item\" value={option.value}>\n      {option.label}\n    </RadioGroup.Item>\n  {/each}\n</RadioGroup.Root>\n\n<style>\n  /* Global: the tray and its choices are drawn by bits-ui, outside this component's scope. */\n  :global(.segmented) {\n    display: inline-flex;\n    padding: 3px;\n    border-radius: 9px;\n    background: hsl(var(--bodyshell-bg-deep));\n    gap: 2px;\n  }\n\n  :global(.segmented__item) {\n    padding: 6px 12px;\n    border: 0;\n    border-radius: 7px;\n    background: transparent;\n    color: hsl(var(--bodyshell-muted));\n    font-size: 0.8rem;\n    transition:\n      background 0.15s ease-out,\n      color 0.15s ease-out;\n  }\n\n  :global(.segmented__item:hover) {\n    color: hsl(var(--bodyshell-fg));\n  }\n\n  :global(.segmented__item[data-state='checked']) {\n    background: hsl(var(--bodyshell-panel));\n    color: hsl(var(--bodyshell-fg));\n  }\n</style>\n"
     },
     {
       "target": "bodyshell/shared/bodyshell.css",

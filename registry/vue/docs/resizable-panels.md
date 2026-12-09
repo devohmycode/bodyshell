@@ -10,7 +10,12 @@ A group of panels that handles resize, side by side or stacked: each panel is si
 
 ```vue
 <!-- Each panel shows the slot named after its id; a group in a panel splits it the other way. -->
-<ResizablePanels class="display__panels" direction="vertical" :panels="panelRows" :storage-key="`${PANELS_KEY}.gallery`">
+<ResizablePanels
+  class="display__panels"
+  direction="vertical"
+  :panels="panelRows"
+  :storage-key="`${PANELS_KEY}.gallery`"
+>
   <template #top>
     <ResizablePanels class="display__columns" :panels="panelColumns" :storage-key="`${PANELS_KEY}.gallery.top`">
       <template #library>
@@ -30,7 +35,7 @@ A group of panels that handles resize, side by side or stacked: each panel is si
 </ResizablePanels>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L308), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L313), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ResizablePanels
 

@@ -6,18 +6,21 @@
 import { useI18n } from 'vue-i18n'
 import './shared/agent.css'
 
-withDefaults(defineProps<{
-  /** Who speaks: the reader's turns sit on the right. */
-  from: 'user' | 'assistant' | 'system'
-  /** How the content is set: by default a tinted bubble for the reader, plain text for the assistant. */
-  variant?: 'solid' | 'soft' | 'outline' | 'plain' | 'danger'
-  name?: string
-  time?: string
-  /** Shows three dots in place of the content, while the reply is awaited. */
-  typing?: boolean
-  /** Lets the message rise into place when it appears. */
-  animateIn?: boolean
-}>(), {})
+withDefaults(
+  defineProps<{
+    /** Who speaks: the reader's turns sit on the right. */
+    from: 'user' | 'assistant' | 'system'
+    /** How the content is set: by default a tinted bubble for the reader, plain text for the assistant. */
+    variant?: 'solid' | 'soft' | 'outline' | 'plain' | 'danger'
+    name?: string
+    time?: string
+    /** Shows three dots in place of the content, while the reply is awaited. */
+    typing?: boolean
+    /** Lets the message rise into place when it appears. */
+    animateIn?: boolean
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 </script>
@@ -32,10 +35,7 @@ const { t } = useI18n()
         <span v-if="name" class="message__name">{{ name }}</span>
         <time v-if="time">{{ time }}</time>
       </header>
-      <div
-        class="message__content"
-        :class="`message__content--${variant ?? (from === 'user' ? 'soft' : 'plain')}`"
-      >
+      <div class="message__content" :class="`message__content--${variant ?? (from === 'user' ? 'soft' : 'plain')}`">
         <span v-if="typing" class="message__typing" role="status">
           <span class="visually-hidden">{{ t('agents.chat.typing') }}</span>
           <i /><i /><i />

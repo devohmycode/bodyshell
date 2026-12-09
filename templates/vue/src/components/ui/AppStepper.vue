@@ -20,16 +20,19 @@ export interface StepEntry {
   description?: string
 }
 
-withDefaults(defineProps<{
-  steps: StepEntry[]
-  label: string
-  /** Steps are taken in order: one cannot jump past the next one. */
-  linear?: boolean
-  orientation?: 'horizontal' | 'vertical'
-}>(), {
-  linear: true,
-  orientation: 'horizontal',
-})
+withDefaults(
+  defineProps<{
+    steps: StepEntry[]
+    label: string
+    /** Steps are taken in order: one cannot jump past the next one. */
+    linear?: boolean
+    orientation?: 'horizontal' | 'vertical'
+  }>(),
+  {
+    linear: true,
+    orientation: 'horizontal',
+  },
+)
 
 const { t } = useI18n()
 
@@ -46,13 +49,7 @@ const model = defineModel<number>({ required: true })
     :announce="(current, total) => t('controls.stepper.announce', { current, total })"
     :aria-label="label"
   >
-    <StepperItem
-      v-for="(step, index) in steps"
-      :key="index"
-      v-slot="{ state }"
-      class="stepper__item"
-      :step="index + 1"
-    >
+    <StepperItem v-for="(step, index) in steps" :key="index" v-slot="{ state }" class="stepper__item" :step="index + 1">
       <!-- The parts are spans: a button holds no heading and no paragraph. -->
       <StepperTrigger class="stepper__trigger">
         <StepperIndicator as="span" class="stepper__indicator">
@@ -78,7 +75,7 @@ const model = defineModel<number>({ required: true })
   gap: 10px;
 }
 
-.stepper[data-orientation="vertical"] {
+.stepper[data-orientation='vertical'] {
   flex-direction: column;
 }
 
@@ -91,11 +88,11 @@ const model = defineModel<number>({ required: true })
 
 /* Each step takes the room of its text, and the lines between them share the rest. Reka UI adds its
    announcement after the steps, so the last step is the one no other step follows. */
-.stepper[data-orientation="horizontal"] .stepper__item:has(~ .stepper__item) {
+.stepper[data-orientation='horizontal'] .stepper__item:has(~ .stepper__item) {
   flex: 1 1 auto;
 }
 
-.stepper[data-orientation="vertical"] .stepper__item {
+.stepper[data-orientation='vertical'] .stepper__item {
   flex-direction: column;
   align-items: flex-start;
 }
@@ -125,11 +122,13 @@ const model = defineModel<number>({ required: true })
   font-size: 0.8rem;
   font-weight: 600;
   place-items: center;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
-.stepper__item[data-state="active"] .stepper__indicator,
-.stepper__item[data-state="completed"] .stepper__indicator {
+.stepper__item[data-state='active'] .stepper__indicator,
+.stepper__item[data-state='completed'] .stepper__indicator {
   border-color: hsl(var(--accent));
   background: hsl(var(--accent));
   color: hsl(var(--accent-fg));
@@ -146,7 +145,7 @@ const model = defineModel<number>({ required: true })
   font-weight: 500;
 }
 
-.stepper__item[data-state="inactive"] .stepper__title {
+.stepper__item[data-state='inactive'] .stepper__title {
   color: hsl(var(--muted));
 }
 
@@ -160,17 +159,17 @@ const model = defineModel<number>({ required: true })
   transition: background 0.15s ease-out;
 }
 
-.stepper__item[data-state="completed"] .stepper__separator {
+.stepper__item[data-state='completed'] .stepper__separator {
   background: hsl(var(--accent));
 }
 
-.stepper[data-orientation="horizontal"] .stepper__separator {
+.stepper[data-orientation='horizontal'] .stepper__separator {
   min-width: 16px;
   height: 2px;
   flex: 1;
 }
 
-.stepper[data-orientation="vertical"] .stepper__separator {
+.stepper[data-orientation='vertical'] .stepper__separator {
   width: 2px;
   height: 18px;
   margin-left: 16px;
@@ -179,8 +178,8 @@ const model = defineModel<number>({ required: true })
 /* In a narrow place, a row of steps keeps the name of the step in progress
    and shows the others as their number alone. */
 @container (max-width: 480px) {
-  .stepper[data-orientation="horizontal"] .stepper__description,
-  .stepper[data-orientation="horizontal"] .stepper__item:not([data-state="active"]) .stepper__text {
+  .stepper[data-orientation='horizontal'] .stepper__description,
+  .stepper[data-orientation='horizontal'] .stepper__item:not([data-state='active']) .stepper__text {
     display: none;
   }
 }

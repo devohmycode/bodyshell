@@ -18,7 +18,7 @@ A pulsing grey block that holds the place of content while it loads (a line of t
 </div>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L181), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L207), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SkeletonBlock
 

@@ -13,9 +13,17 @@ An answer tied to its sources: small numbered marks in the text, and under it a 
 <Citations>
   <p className="text-sm leading-6">
     {texts.evidence.contrast}
-    <CitationMarker sourceId="wcag" index={1} label={texts.evidence.source(1, sources[0]?.title ?? "")} />.{" "}
+    <CitationMarker
+      sourceId="wcag"
+      index={1}
+      label={texts.evidence.source(1, sources[0]?.title ?? "")}
+    />.{" "}
     {texts.evidence.oklch}
-    <CitationMarker sourceId="oklch" index={2} label={texts.evidence.source(2, sources[1]?.title ?? "")} />,{" "}
+    <CitationMarker
+      sourceId="oklch"
+      index={2}
+      label={texts.evidence.source(2, sources[1]?.title ?? "")}
+    />,{" "}
     {texts.evidence.motion}
     <CitationMarker sourceId="motion" index={3} label={texts.evidence.source(3, sources[2]?.title ?? "")} />.
   </p>
@@ -23,7 +31,7 @@ An answer tied to its sources: small numbered marks in the text, and under it a 
 </Citations>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L633), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L621), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Citations
 

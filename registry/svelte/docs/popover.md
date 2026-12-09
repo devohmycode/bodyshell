@@ -17,13 +17,15 @@ A floating panel opened by a click on its trigger, for a short form or some deta
     <div class="gallery-stack">
       <TextField bind:value={width} label={t('gallery.overlays.popovers.width')} />
       <TextField bind:value={height} label={t('gallery.overlays.popovers.height')} />
-      <AppButton variant="primary" size="sm" onclick={close}>{t('gallery.overlays.popovers.apply')}</AppButton>
+      <AppButton variant="primary" size="sm" onclick={close}
+        >{t('gallery.overlays.popovers.apply')}</AppButton
+      >
     </div>
   {/snippet}
 </AppPopover>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L182), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPopover
 

@@ -88,7 +88,11 @@ export class Press {
   readonly g: PressGeo = { cx: 0, cy: 0, hx: 1, hy: 1, sx: 1, sy: 1, kp: 1, grow: 0, w: 1, h: 1 };
 
   /** A press lands at (x, y) from the glass's centre: the flash comes up there (presses add up) and the light stays there. */
-  start(x: number, y: number, { light = true, brief = false }: { light?: boolean; brief?: boolean } = {}): void {
+  start(
+    x: number,
+    y: number,
+    { light = true, brief = false }: { light?: boolean; brief?: boolean } = {},
+  ): void {
     if (light) {
       this.li.x = x;
       this.li.y = y;
@@ -103,7 +107,14 @@ export class Press {
   }
 
   /** Moves every spring; (rx, ry) is the glass's centre at rest. True while anything moves. */
-  step(dt: number, width: number, height: number, rx: number, ry: number, pullable: boolean): boolean {
+  step(
+    dt: number,
+    width: number,
+    height: number,
+    rx: number,
+    ry: number,
+    pullable: boolean,
+  ): boolean {
     let moving = false;
     const size = Math.max(width, height);
     const small = size <= PULL.smallUntil;
@@ -128,7 +139,9 @@ export class Press {
     const pulling = pullable && by !== null && !reduced();
     if (pulling) {
       const dx = small ? by.nowX - by.x : by.nowX - clamp(by.nowX, rx - width / 2, rx + width / 2);
-      const dy = small ? by.nowY - by.y : by.nowY - clamp(by.nowY, ry - height / 2, ry + height / 2);
+      const dy = small
+        ? by.nowY - by.y
+        : by.nowY - clamp(by.nowY, ry - height / 2, ry + height / 2);
       const limit = small
         ? PULL.smallReach + PULL.smallReachPerPx * size
         : Math.min(PULL.reachMax, PULL.reach + PULL.reachPerPx * size);
@@ -146,32 +159,59 @@ export class Press {
     const lit = this.pressed || this.key || f.hold > 0;
     const holding = f.hold > 0;
     f.hold = Math.max(0, f.hold - dt);
-    const rising = step(f.glow, lit ? f.level : 0, lit ? tune.riseSpeed : tune.fadeSpeed, 1, dt, 0.002);
-    const spreading = step(f.spread, lit || f.glow.v > 0.004 ? 1 : 0, tune.spreadSpeed, 1, dt, 0.002);
+    const rising = step(
+      f.glow,
+      lit ? f.level : 0,
+      lit ? tune.riseSpeed : tune.fadeSpeed,
+      1,
+      dt,
+      0.002,
+    );
+    const spreading = step(
+      f.spread,
+      lit || f.glow.v > 0.004 ? 1 : 0,
+      tune.spreadSpeed,
+      1,
+      dt,
+      0.002,
+    );
     if (holding || rising || (spreading && f.glow.v > 0.004)) moving = true;
     // The light (LIGHT): up in about 0.24 s with a little overshoot while held, down in 0.42 s.
     const held = this.pressed || this.key;
     const omegaLight = TAU / (held ? LIGHT.rise : LIGHT.fade);
-    if (step(this.li.glow, held ? 1 : 0, omegaLight, held ? 1 - LIGHT.riseBounce : 1, dt, 0.002)) moving = true;
+    if (step(this.li.glow, held ? 1 : 0, omegaLight, held ? 1 - LIGHT.riseBounce : 1, dt, 0.002))
+      moving = true;
     return moving;
   }
 
   /** Where the glass is this frame (centre cx, cy at rest), how large and how stretched. */
-  geo(width: number, height: number, cx: number, cy: number, drift?: readonly [number, number]): PressGeo {
+  geo(
+    width: number,
+    height: number,
+    cx: number,
+    cy: number,
+    drift?: readonly [number, number],
+  ): PressGeo {
     const size = Math.max(width, height);
     const small = size <= PULL.smallUntil;
     const most = small ? PULL.smallStretchMax : PULL.stretchMax;
     const along = (pull: Spring, length: number, speed: number) =>
       Math.min(
         most,
-        (PULL.stretch * Math.abs(pull.v)) / length + PULL.stretchPerSpeed * Math.abs(pull.vel) + PULL.stretchPerDrift * Math.abs(speed),
+        (PULL.stretch * Math.abs(pull.v)) / length +
+          PULL.stretchPerSpeed * Math.abs(pull.vel) +
+          PULL.stretchPerDrift * Math.abs(speed),
       );
     const still = reduced();
     const kx = still ? 0 : along(this.px, width, drift ? drift[0] : 0);
     const ky = still ? 0 : along(this.py, height, drift ? drift[1] : 0);
     const sx = (1 + kx) / Math.sqrt(1 + ky);
     const sy = (1 + ky) / Math.sqrt(1 + kx);
-    const kp = lerp(1, Math.min(PRESS_SCALE, 1 + (2 * MAX_GROW_PX) / width), clamp(this.press.v, -0.12, 1.15));
+    const kp = lerp(
+      1,
+      Math.min(PRESS_SCALE, 1 + (2 * MAX_GROW_PX) / width),
+      clamp(this.press.v, -0.12, 1.15),
+    );
     const grow = height * HOVER_GROW;
     const g = this.g;
     g.cx = cx + this.px.v;
@@ -199,7 +239,12 @@ export class Press {
   flashVec(g: PressGeo): Vec4 {
     const f = this.fl;
     const tune = flashTune(g.w, g.h, f.brief);
-    return [g.cx + f.x, g.cy + f.y, g.h * (tune.reach + tune.spread * clamp(f.spread.v)), (f.glow.v > 0.004 ? f.glow.v : 0) * GLOW.amount];
+    return [
+      g.cx + f.x,
+      g.cy + f.y,
+      g.h * (tune.reach + tune.spread * clamp(f.spread.v)),
+      (f.glow.v > 0.004 ? f.glow.v : 0) * GLOW.amount,
+    ];
   }
 }
 
@@ -219,7 +264,12 @@ export interface PressOptions {
  * Pointer and keys on a glass host. A click after letting go outside the glass, or after carrying it, is
  * stopped before it reaches the page. The function returned takes every listener off.
  */
-export function bindPress(element: HTMLElement, pr: Press, stage: Stage, o: PressOptions): () => void {
+export function bindPress(
+  element: HTMLElement,
+  pr: Press,
+  stage: Stage,
+  o: PressOptions,
+): () => void {
   const can = () => !o.can || o.can();
   const { on, off } = listen(element);
   on("pointerenter", (event) => {
@@ -258,7 +308,13 @@ export function bindPress(element: HTMLElement, pr: Press, stage: Stage, o: Pres
     const point = stage.toBox(event);
     const g = o.geo();
     // Let go outside the glass (or after carrying it) and nothing is clicked.
-    if (cancelled || pr.dragged || Math.abs(point[0] - g.cx) > g.hx || Math.abs(point[1] - g.cy) > g.hy) pr.suppress = true;
+    if (
+      cancelled ||
+      pr.dragged ||
+      Math.abs(point[0] - g.cx) > g.hx ||
+      Math.abs(point[1] - g.cy) > g.hy
+    )
+      pr.suppress = true;
     pr.pressed = false;
     pr.by = null;
     ask();
@@ -298,7 +354,10 @@ export function bindPress(element: HTMLElement, pr: Press, stage: Stage, o: Pres
  * their pointer and keys with it.
  */
 export function listen(target: EventTarget): {
-  on: <K extends keyof HTMLElementEventMap>(type: K, listener: (event: HTMLElementEventMap[K]) => void) => void;
+  on: <K extends keyof HTMLElementEventMap>(
+    type: K,
+    listener: (event: HTMLElementEventMap[K]) => void,
+  ) => void;
   off: () => void;
 } {
   const listeners: [string, (event: Event) => void][] = [];

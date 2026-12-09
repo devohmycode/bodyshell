@@ -48,7 +48,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 207,
+        "line": 231,
         "code": "<ContextMenu :items=\"menuItems\" @select=\"onMenu\">\n  <div class=\"overlays__zone\" tabindex=\"0\">\n    {{ t('gallery.overlays.menus.zone') }}\n  </div>\n</ContextMenu>"
       }
     ]

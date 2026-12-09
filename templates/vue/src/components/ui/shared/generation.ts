@@ -21,7 +21,16 @@ export const MODE_KINDS: Record<GenerationMode, JobKind> = {
 /** The settings a model may take or not. */
 export type SettingKey = 'aspectRatio' | 'resolution' | 'duration' | 'count' | 'seed' | 'fps' | 'camera' | 'styles'
 
-export const SETTING_KEYS: SettingKey[] = ['aspectRatio', 'resolution', 'duration', 'count', 'seed', 'fps', 'camera', 'styles']
+export const SETTING_KEYS: SettingKey[] = [
+  'aspectRatio',
+  'resolution',
+  'duration',
+  'count',
+  'seed',
+  'fps',
+  'camera',
+  'styles',
+]
 
 /** The values the parameter bar offers; those a model does not take are shown greyed. */
 export const ASPECT_RATIOS: string[] = ['21:9', '16:9', '4:3', '1:1', '3:4', '9:16']
@@ -133,7 +142,11 @@ export function untaken(model: GenerationModel): SettingKey[] {
 }
 
 /** Whether a model takes a value of a setting; any value of a setting it takes otherwise. */
-export function takesValue(model: GenerationModel, key: 'aspectRatio' | 'resolution' | 'duration' | 'count' | 'fps', value: string | number): boolean {
+export function takesValue(
+  model: GenerationModel,
+  key: 'aspectRatio' | 'resolution' | 'duration' | 'count' | 'fps',
+  value: string | number,
+): boolean {
   if (!takes(model, key)) return false
   switch (key) {
     case 'aspectRatio':
@@ -159,7 +172,13 @@ export function modelsFor(models: GenerationModel[], mode: GenerationMode): Gene
 
 /** The modes the catalogue makes, in a fixed order. */
 export function modesOf(models: GenerationModel[]): GenerationMode[] {
-  const order: GenerationMode[] = ['text-to-image', 'image-to-image', 'text-to-video', 'image-to-video', 'text-to-speech']
+  const order: GenerationMode[] = [
+    'text-to-image',
+    'image-to-image',
+    'text-to-video',
+    'image-to-video',
+    'text-to-speech',
+  ]
   return order.filter((mode) => models.some((model) => model.modes.includes(mode)))
 }
 
@@ -179,7 +198,9 @@ export function longest(model: GenerationModel): number | null {
 /** The highest resolution of a model, or null when it takes none. */
 export function highest(model: GenerationModel): string | null {
   const list = model.resolutions ?? []
-  return list.length === 0 ? null : list.reduce((best, item) => (resolutionLines(item) > resolutionLines(best) ? item : best))
+  return list.length === 0
+    ? null
+    : list.reduce((best, item) => (resolutionLines(item) > resolutionLines(best) ? item : best))
 }
 
 const nearest = (list: number[], value: number) =>
@@ -214,7 +235,10 @@ export type FitChange = SettingKey | 'mode' | 'model'
  * setting it does not take keeps its value, so that it comes back with
  * another model. The same settings come back when nothing changes.
  */
-export function fitSettings(settings: GenerationSettings, model: GenerationModel): { settings: GenerationSettings; changed: FitChange[] } {
+export function fitSettings(
+  settings: GenerationSettings,
+  model: GenerationModel,
+): { settings: GenerationSettings; changed: FitChange[] } {
   const changed: FitChange[] = []
   const next: { -readonly [K in keyof GenerationSettings]: GenerationSettings[K] } = { ...settings }
   if (next.modelId !== model.id) {
@@ -257,9 +281,14 @@ export function fitSettings(settings: GenerationSettings, model: GenerationModel
 }
 
 /** The settings with another model: the first choosable one that makes the mode, when the mode changes. */
-export function chooseMode(settings: GenerationSettings, models: GenerationModel[], mode: GenerationMode): GenerationSettings {
+export function chooseMode(
+  settings: GenerationSettings,
+  models: GenerationModel[],
+  mode: GenerationMode,
+): GenerationSettings {
   const current = models.find((model) => model.id === settings.modelId)
-  const model = current !== undefined && current.modes.includes(mode) ? current : modelsFor(models, mode).find(isChoosable)
+  const model =
+    current !== undefined && current.modes.includes(mode) ? current : modelsFor(models, mode).find(isChoosable)
   if (model === undefined) return settings
   return fitSettings({ ...settings, mode }, model).settings
 }
@@ -283,7 +312,8 @@ export function estimateCost(model: GenerationModel, settings: GenerationSetting
   const factor = takes(model, 'resolution') ? (pricing.resolutionFactors?.[settings.resolution] ?? 1) : 1
   const rate = pricing.amount * factor
   const count = takes(model, 'count') ? Math.max(1, settings.count) : 1
-  const seconds = pricing.per === 'second' ? (takes(model, 'duration') ? settings.duration : (longest(model) ?? 1)) : null
+  const seconds =
+    pricing.per === 'second' ? (takes(model, 'duration') ? settings.duration : (longest(model) ?? 1)) : null
   const amount = Math.round(rate * count * (seconds ?? 1) * 100) / 100
   return { amount, unit: pricing.unit, rate, per: pricing.per, seconds, count }
 }
@@ -318,7 +348,11 @@ export function randomSeed(random: () => number = Math.random): number {
  * (`aspect_ratio`, `resolution`, `duration`, `num_outputs`, `seed`, `fps`,
  * `camera`, `styles`). A seed left free is drawn now.
  */
-export function toRequest(settings: GenerationSettings, model: GenerationModel, random: () => number = Math.random): GenerationRequest {
+export function toRequest(
+  settings: GenerationSettings,
+  model: GenerationModel,
+  random: () => number = Math.random,
+): GenerationRequest {
   const params: Record<string, unknown> = {}
   if (takes(model, 'aspectRatio')) params['aspect_ratio'] = settings.aspectRatio
   if (takes(model, 'resolution')) params['resolution'] = settings.resolution
@@ -327,7 +361,8 @@ export function toRequest(settings: GenerationSettings, model: GenerationModel, 
   if (takes(model, 'seed')) params['seed'] = settings.seed ?? randomSeed(random)
   if (takes(model, 'fps')) params['fps'] = settings.fps
   if (takes(model, 'camera') && settings.camera !== null) params['camera'] = { ...settings.camera }
-  if (takes(model, 'styles') && settings.styles.length > 0) params['styles'] = settings.styles.map((style) => ({ ...style }))
+  if (takes(model, 'styles') && settings.styles.length > 0)
+    params['styles'] = settings.styles.map((style) => ({ ...style }))
   return { kind: MODE_KINDS[settings.mode], modelId: model.id, prompt: settings.prompt.trim(), params }
 }
 

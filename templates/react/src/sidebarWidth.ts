@@ -11,10 +11,7 @@ export const SIDEBAR_WIDTH_STEP = 16;
 
 /** The sidebar's width, between its bounds for a window `room` pixels wide. */
 export function clampSidebarWidth(width: number, room: number): number {
-  const most = Math.max(
-    SIDEBAR_MIN_WIDTH,
-    Math.min(SIDEBAR_MAX_WIDTH, Math.floor(room * MAX_SHARE)),
-  );
+  const most = Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, Math.floor(room * MAX_SHARE)));
   return Math.round(Math.min(most, Math.max(SIDEBAR_MIN_WIDTH, width)));
 }
 

@@ -33,13 +33,11 @@ export const gallery: Gallery = {
         enabled: buttons.getByRole("button", { name: texts.buttons.save, exact: true }),
         disabled: buttons.getByRole("button", { name: texts.buttons.unavailable, exact: true }),
         iconOnly: buttons.getByRole("button", { name: texts.buttons.add, exact: true }),
-        looks: buttons
-          .getByRole("button")
-          .filter({
-            hasText: new RegExp(
-              `^(${[texts.buttons.save, texts.buttons.secondary, texts.buttons.ghost, texts.buttons.delete].join("|")})$`,
-            ),
-          }),
+        looks: buttons.getByRole("button").filter({
+          hasText: new RegExp(
+            `^(${[texts.buttons.save, texts.buttons.secondary, texts.buttons.ghost, texts.buttons.delete].join("|")})$`,
+          ),
+        }),
       },
       "text-field": {
         field: fields.getByRole("textbox", { name: texts.fields.name }),
@@ -51,11 +49,15 @@ export const gallery: Gallery = {
       },
       textarea: {
         field: fields.getByRole("textbox", { name: new RegExp(`^${texts.fields.notes}`) }),
-        label: fields.locator("label").filter({ hasText: new RegExp(`^\\s*${texts.fields.notes}`) }),
+        label: fields
+          .locator("label")
+          .filter({ hasText: new RegExp(`^\\s*${texts.fields.notes}`) }),
         hint: texts.fields.notesHint,
         wrongText: "x".repeat(281),
         error: texts.fields.notesTooLong,
-        disabled: fields.getByRole("textbox", { name: new RegExp(`^${texts.fields.archivedNotes}`) }),
+        disabled: fields.getByRole("textbox", {
+          name: new RegExp(`^${texts.fields.archivedNotes}`),
+        }),
       },
       checkbox: {
         mixed: page.getByRole("checkbox", { name: choices.all }),
@@ -106,7 +108,11 @@ export const gallery: Gallery = {
       spinner: { spinner: signs.locator("[data-slot=spinner]") },
       toast: {
         notices: [
-          { tone: "info", trigger: button(texts.overlays.toasts.info.button), text: texts.overlays.toasts.info.title },
+          {
+            tone: "info",
+            trigger: button(texts.overlays.toasts.info.button),
+            text: texts.overlays.toasts.info.title,
+          },
           {
             tone: "success",
             trigger: button(texts.overlays.toasts.success.button),

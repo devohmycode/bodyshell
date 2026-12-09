@@ -26,15 +26,17 @@ export interface ComboOption {
   disabled?: boolean
 }
 
-const props = withDefaults(defineProps<{
-  options: ComboOption[]
-  label: string
-  placeholder?: string
-  /** Shown when nothing matches what was typed. */
-  emptyText?: string
-  disabled?: boolean
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    options: ComboOption[]
+    label: string
+    placeholder?: string
+    /** Shown when nothing matches what was typed. */
+    emptyText?: string
+    disabled?: boolean
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const placeholderText = computed(() => props.placeholder ?? t('controls.combo.placeholder'))
@@ -45,7 +47,7 @@ const model = defineModel<string | undefined>({ required: true })
 const id = useId()
 
 function labelOf(value: unknown) {
-  return props.options.find(option => option.value === value)?.label ?? ''
+  return props.options.find((option) => option.value === value)?.label ?? ''
 }
 </script>
 
@@ -54,12 +56,7 @@ function labelOf(value: unknown) {
     <label class="field__label" :for="id">{{ label }}</label>
     <ComboboxRoot v-model="model" class="combo" :disabled="disabled" open-on-click>
       <ComboboxAnchor class="field__box combo__box">
-        <ComboboxInput
-          :id="id"
-          class="field__input"
-          :display-value="labelOf"
-          :placeholder="placeholderText"
-        />
+        <ComboboxInput :id="id" class="field__input" :display-value="labelOf" :placeholder="placeholderText" />
         <ComboboxTrigger class="combo__trigger" :aria-label="t('controls.combo.showChoices')">
           <ChevronsUpDown :size="15" />
         </ComboboxTrigger>

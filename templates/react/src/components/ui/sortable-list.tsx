@@ -117,7 +117,8 @@ export function useSortable({
   // A row that moves in the page loses the focus: its handle takes it back.
   const held = lifted?.item ?? null;
   useLayoutEffect(() => {
-    if (held !== null) root.current?.querySelector<HTMLElement>(`[data-sortable-handle="${CSS.escape(held)}"]`)?.focus();
+    if (held !== null)
+      root.current?.querySelector<HTMLElement>(`[data-sortable-handle="${CSS.escape(held)}"]`)?.focus();
   }, [columns, held]);
 
   // The pointer is followed on the window: a card that changes column is drawn anew, handle included.
@@ -136,7 +137,8 @@ export function useSortable({
         const box = row.getBoundingClientRect();
         const below = event.clientY > box.top + box.height / 2;
         // In its column, the item takes the place of the row whose middle it has passed.
-        if (target.column !== place.column) go(item, { column: target.column, index: target.index + (below ? 1 : 0) }, false);
+        if (target.column !== place.column)
+          go(item, { column: target.column, index: target.index + (below ? 1 : 0) }, false);
         else if (target.index > place.index ? below : !below) go(item, target, false);
         return;
       }

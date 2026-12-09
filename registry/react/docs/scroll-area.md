@@ -18,7 +18,7 @@ A region that scrolls under thin bars of the theme, which show while the pointer
 </ScrollArea>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L334), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L317), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ScrollArea
 

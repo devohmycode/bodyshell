@@ -17,7 +17,7 @@ A labelled field that searches a list of choices: typing narrows the list, the a
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L75), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L85), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ComboBox
 

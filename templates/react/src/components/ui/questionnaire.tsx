@@ -131,9 +131,7 @@ function Questionnaire({
             </span>
             <span className="grid gap-0.5">
               <span className="font-medium">{option.label}</span>
-              {option.description !== undefined && (
-                <span className="text-muted-foreground">{option.description}</span>
-              )}
+              {option.description !== undefined && <span className="text-muted-foreground">{option.description}</span>}
             </span>
           </label>
         ))}

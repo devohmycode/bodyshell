@@ -15,15 +15,20 @@ A button that stays pressed or not, like Bold in a text toolbar. `label` names i
 <ToggleButton bind:checked={italic} size="icon" label={t('gallery.controls.toggles.italic')}>
   <Italic size={16} />
 </ToggleButton>
-<ToggleButton bind:checked={underline} size="icon" label={t('gallery.controls.toggles.underline')}>
+<ToggleButton
+  bind:checked={underline}
+  size="icon"
+  label={t('gallery.controls.toggles.underline')}
+>
   <Underline size={16} />
 </ToggleButton>
 <ToggleButton bind:checked={pinned}>
-  <Pin size={15} /> {t('gallery.controls.toggles.pin')}
+  <Pin size={15} />
+  {t('gallery.controls.toggles.pin')}
 </ToggleButton>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L116), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryControls.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryControls.svelte#L123), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToggleButton
 

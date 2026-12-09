@@ -197,7 +197,7 @@ export function wordsFromCharacters(alignment: CharacterAlignment): Word[] {
     throw new RangeError("The alignment's three lists must have the same length.")
   }
   const words: Word[] = []
-  let word: { text: string, charStart: number, startMs: number, endMs: number, tag: boolean } | null = null
+  let word: { text: string; charStart: number; startMs: number; endMs: number; tag: boolean } | null = null
   const close = () => {
     if (word === null) return
     const { text, charStart, startMs, endMs, tag } = word

@@ -53,18 +53,21 @@ import { onBeforeUnmount, onMounted, provide, ref, watchEffect } from 'vue'
 import { LENS_PRESETS } from './shared/glass/lens'
 import { Stage as StageModel } from './shared/glass/stage'
 
-const props = withDefaults(defineProps<{
-  /** The look of glass the components do not set themselves: clear (default), frosted or thick. */
-  preset?: LensPreset
-  /** Settings of the lens laid over the preset (bend, mag, disp, frost, tint, bevel). */
-  lens?: Partial<LensSettings>
-  /** Whether a held glass follows the pointer a little and swings back when let go (on by default). */
-  pull?: boolean
-}>(), {
-  preset: undefined,
-  lens: undefined,
-  pull: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The look of glass the components do not set themselves: clear (default), frosted or thick. */
+    preset?: LensPreset
+    /** Settings of the lens laid over the preset (bend, mag, disp, frost, tint, bevel). */
+    lens?: Partial<LensSettings>
+    /** Whether a held glass follows the pointer a little and swings back when let go (on by default). */
+    pull?: boolean
+  }>(),
+  {
+    preset: undefined,
+    lens: undefined,
+    pull: undefined,
+  },
+)
 
 defineSlots<{
   /** What the glass lies over, and the glass components that lie on it. */

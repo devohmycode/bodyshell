@@ -36,12 +36,15 @@ import {
   setRichTextLink,
 } from './shared/rich-text'
 
-const props = withDefaults(defineProps<{
-  placeholder?: string
-  disabled?: boolean
-}>(), {
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    placeholder?: string
+    disabled?: boolean
+  }>(),
+  {
+    disabled: false,
+  },
+)
 
 /** The text, in Markdown. */
 const markdown = defineModel<string>({ required: true })
@@ -92,7 +95,7 @@ const editor = useEditor({
   content: markdown.value,
   contentType: 'markdown',
   editable: !props.disabled,
-  editorProps: { attributes: { 'role': 'textbox', 'aria-multiline': 'true', 'aria-label': t('editor.content') } },
+  editorProps: { attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('editor.content') } },
   onCreate: ({ editor: made }) => {
     state.value = richTextState(made)
   },
@@ -112,11 +115,14 @@ watch(markdown, (value) => {
   editor.value?.commands.setContent(value, { contentType: 'markdown', emitUpdate: false })
 })
 
-watch(() => props.disabled, (off) => {
-  editor.value?.setEditable(!off, false)
-})
+watch(
+  () => props.disabled,
+  (off) => {
+    editor.value?.setEditable(!off, false)
+  },
+)
 
-const isPressed = (tool: Tool) => (state.value === null ? false : tool.pressed?.(state.value) ?? false)
+const isPressed = (tool: Tool) => (state.value === null ? false : (tool.pressed?.(state.value) ?? false))
 const isOff = (tool: Tool) => props.disabled || state.value === null || (tool.disabled?.(state.value) ?? false)
 
 function run(action: RichTextAction) {
@@ -155,12 +161,7 @@ defineExpose({ insertChip, focus })
   <div class="rich-text" :class="{ 'rich-text--disabled': disabled }">
     <ToolbarRoot class="rich-text__toolbar" :aria-label="t('editor.toolbar')">
       <template v-for="(group, at) in TOOLS" :key="at">
-        <ToolbarButton
-          v-for="tool in group"
-          :key="tool.action"
-          as-child
-          :disabled="isOff(tool)"
-        >
+        <ToolbarButton v-for="tool in group" :key="tool.action" as-child :disabled="isOff(tool)">
           <AppButton
             variant="ghost"
             size="icon"

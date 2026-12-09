@@ -9,16 +9,10 @@ The files a run touched, as a folder tree: folders open and shut, each file says
 ## Example
 
 ```tsx
-<FileTree
-  nodes={TREE}
-  selected={selected}
-  onSelect={setSelected}
-  labels={fileTreeLabels}
-  className="max-w-md"
-/>
+<FileTree nodes={TREE} selected={selected} onSelect={setSelected} labels={fileTreeLabels} className="max-w-md" />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L360), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L356), where it builds and runs; the names it uses without defining them come from that page.
 
 ## FileTree
 

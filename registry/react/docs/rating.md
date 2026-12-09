@@ -15,7 +15,7 @@ A row of stars to rate with, five by default, by pointer or arrow keys; the star
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L203), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L205), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Rating
 

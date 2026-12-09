@@ -26,7 +26,7 @@ A message set in the page: an icon, a title, a line of text and actions, in four
 </AppAlert>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L138), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L147), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAlert
 

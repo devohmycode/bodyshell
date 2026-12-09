@@ -91,12 +91,7 @@ function GlassStage({
 
   return (
     <StageContext value={stage}>
-      <div
-        {...props}
-        ref={host}
-        data-slot="glass-stage"
-        className={cn("relative isolate overflow-hidden", className)}
-      >
+      <div {...props} ref={host} data-slot="glass-stage" className={cn("relative isolate overflow-hidden", className)}>
         {children}
         <canvas
           ref={canvas}

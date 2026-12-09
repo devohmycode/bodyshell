@@ -34,14 +34,14 @@
 
   // A picture drawn here, so that the gallery needs no file and no network.
   const portrait = `data:image/svg+xml,${encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
-    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    + '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>'
-    + '</linearGradient></defs>'
-    + '<rect width="96" height="96" fill="url(#g)"/>'
-    + '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>'
-    + '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>'
-    + '</svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="96" height="96" fill="url(#g)"/>' +
+      '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>' +
+      '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>' +
+      '</svg>',
   )}`
 
   /** The badge of each sync state. */
@@ -55,9 +55,15 @@
       label: t('gallery.display.table.columns.state'),
       width: '130px',
       sortable: true,
-      sortValue: row => t(`gallery.display.table.states.${row.state}`),
+      sortValue: (row) => t(`gallery.display.table.states.${row.state}`),
     },
-    { key: 'size', label: t('gallery.display.table.columns.size'), align: 'end', width: '100px', sortable: true },
+    {
+      key: 'size',
+      label: t('gallery.display.table.columns.size'),
+      align: 'end',
+      width: '100px',
+      sortable: true,
+    },
   ])
   type FileRow = {
     id: number
@@ -79,28 +85,43 @@
     { id: 7, name: 'roadmap', kind: 'text', state: 'synced', size: 6_000, icon: FileText },
     { id: 8, name: 'photo2', kind: 'image', state: 'failed', size: 2_800_000, icon: Image },
     { id: 9, name: 'logo', kind: 'drawing', state: 'synced', size: 9_000, icon: Image },
-    { id: 10, name: 'invoices', kind: 'sheet', state: 'pending', size: 140_000, icon: FileSpreadsheet },
+    {
+      id: 10,
+      name: 'invoices',
+      kind: 'sheet',
+      state: 'pending',
+      size: 140_000,
+      icon: FileSpreadsheet,
+    },
     { id: 11, name: 'jingle', kind: 'audio', state: 'synced', size: 1_600_000, icon: Music },
     { id: 12, name: 'readme', kind: 'text', state: 'synced', size: 3_000, icon: FileText },
   ] as const
   const files: FileRow[] = $derived(
-    FILES.map(file => ({
+    FILES.map((file) => ({
       ...file,
       name: t(`gallery.display.table.files.${file.name}`),
       kind: t(`gallery.display.table.kinds.${file.kind}`),
     })),
   )
   let selectedFile = $state<number | null>(2)
-  const selectedName = $derived(files.find(file => file.id === selectedFile)?.name ?? t('gallery.display.table.none'))
+  const selectedName = $derived(
+    files.find((file) => file.id === selectedFile)?.name ?? t('gallery.display.table.none'),
+  )
 
   function formatSize(bytes: number) {
-    if (bytes < 1_000_000) return t('gallery.display.table.kilobytes', { value: formatNumber(Math.round(bytes / 1000)) })
-    const megabytes = new Intl.NumberFormat(currentLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    if (bytes < 1_000_000)
+      return t('gallery.display.table.kilobytes', { value: formatNumber(Math.round(bytes / 1000)) })
+    const megabytes = new Intl.NumberFormat(currentLanguage(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })
     return t('gallery.display.table.megabytes', { value: megabytes.format(bytes / 1_000_000) })
   }
 
   const changes = $derived(
-    Array.from({ length: 14 }, (_, index) => t('gallery.display.scroll.change', { version: `1.${14 - index}` })),
+    Array.from({ length: 14 }, (_, index) =>
+      t('gallery.display.scroll.change', { version: `1.${14 - index}` }),
+    ),
   )
 </script>
 
@@ -111,7 +132,8 @@
     <AppBadge variant="accent">{t('gallery.display.badges.accent')}</AppBadge>
     <AppBadge variant="outline">{t('gallery.display.badges.outline')}</AppBadge>
     <AppBadge variant="success">
-      <Check /> {t('gallery.display.badges.published')}
+      <Check />
+      {t('gallery.display.badges.published')}
     </AppBadge>
     <AppBadge variant="warning">{t('gallery.display.badges.draft')}</AppBadge>
     <AppBadge variant="danger">{t('gallery.display.badges.rejected')}</AppBadge>
@@ -151,7 +173,10 @@
     <p class="gallery-note">{t('gallery.display.avatars.halo')}</p>
   </GallerySection>
 
-  <GallerySection title={t('gallery.display.sections.waiting')} files="ProgressBar · AppSpinner · SkeletonBlock">
+  <GallerySection
+    title={t('gallery.display.sections.waiting')}
+    files="ProgressBar · AppSpinner · SkeletonBlock"
+  >
     <div class="setting-row">
       <span class="setting-row__label">
         {t('gallery.display.waiting.progress', { value: formatPercent(progress / 100) })}
@@ -173,7 +198,8 @@
       <AppSpinner />
       <AppSpinner size={22} label={t('gallery.display.waiting.sending')} />
       <AppButton disabled>
-        <AppSpinner size={15} /> {t('gallery.display.waiting.sendingButton')}
+        <AppSpinner size={15} />
+        {t('gallery.display.waiting.sendingButton')}
       </AppButton>
       <!-- @bodyshell-example-end -->
     </div>
@@ -272,7 +298,8 @@
       icon={FolderOpen}
     >
       <AppButton variant="primary">
-        <Plus size={15} /> {t('gallery.display.empty.create')}
+        <Plus size={15} />
+        {t('gallery.display.empty.create')}
       </AppButton>
       <AppButton>{t('gallery.display.empty.open')}</AppButton>
     </EmptyState>

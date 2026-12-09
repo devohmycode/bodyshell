@@ -12,7 +12,17 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
 ```vue
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--warning))" />
+    <div
+      class="glass-shape"
+      style="
+        bottom: 24px;
+        left: 12%;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: hsl(var(--warning));
+      "
+    />
   </div>
   <GlassSwitch
     class="glass-demo__control"
@@ -20,7 +30,11 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
     :label="t('gallery.glassDemo.switches.notifications')"
     :description="t('gallery.glassDemo.switches.banners')"
   />
-  <GlassSwitch class="glass-demo__control" color="hsl(var(--warning))" :label="t('gallery.glassDemo.switches.wifi')" />
+  <GlassSwitch
+    class="glass-demo__control"
+    color="hsl(var(--warning))"
+    :label="t('gallery.glassDemo.switches.wifi')"
+  />
   <GlassSwitch
     class="glass-demo__control"
     default-checked
@@ -30,7 +44,7 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L548), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L631), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSwitch
 

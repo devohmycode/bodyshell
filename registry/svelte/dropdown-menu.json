@@ -89,8 +89,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 136,
-        "code": "<DropdownMenu items={menuItems} align=\"start\" onselect={onMenu}>\n  {#snippet trigger(props)}\n    <AppButton {...props}>\n      {t('gallery.overlays.menus.trigger')} <Ellipsis size={15} />\n    </AppButton>\n  {/snippet}\n</DropdownMenu>"
+        "line": 153,
+        "code": "<DropdownMenu items={menuItems} align=\"start\" onselect={onMenu}>\n  {#snippet trigger(props)}\n    <AppButton {...props}>\n      {t('gallery.overlays.menus.trigger')}\n      <Ellipsis size={15} />\n    </AppButton>\n  {/snippet}\n</DropdownMenu>"
       }
     ]
   },

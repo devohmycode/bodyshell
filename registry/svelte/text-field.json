@@ -69,8 +69,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryFields.svelte",
-        "line": 35,
-        "code": "<TextField bind:value={name} label={t('gallery.fields.text.name')} hint={t('gallery.fields.text.nameHint')} />\n<TextField\n  bind:value={query}\n  label={t('gallery.fields.text.search')}\n  type=\"search\"\n  placeholder={t('gallery.fields.text.searchPlaceholder')}\n>\n  {#snippet leading()}\n    <Search size={15} />\n  {/snippet}\n</TextField>\n<TextField\n  bind:value={email}\n  label={t('gallery.fields.text.email')}\n  type=\"email\"\n  error={email.includes('.') ? undefined : t('gallery.fields.text.emailError')}\n/>"
+        "line": 41,
+        "code": "<TextField\n  bind:value={name}\n  label={t('gallery.fields.text.name')}\n  hint={t('gallery.fields.text.nameHint')}\n/>\n<TextField\n  bind:value={query}\n  label={t('gallery.fields.text.search')}\n  type=\"search\"\n  placeholder={t('gallery.fields.text.searchPlaceholder')}\n>\n  {#snippet leading()}\n    <Search size={15} />\n  {/snippet}\n</TextField>\n<TextField\n  bind:value={email}\n  label={t('gallery.fields.text.email')}\n  type=\"email\"\n  error={email.includes('.') ? undefined : t('gallery.fields.text.emailError')}\n/>"
       }
     ]
   },

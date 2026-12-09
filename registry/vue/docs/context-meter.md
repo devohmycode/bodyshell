@@ -15,7 +15,7 @@ How full the model's context is: a small ring and a percentage, which open onto 
 <ContextMeter :segments="segments" :limit="90_000" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L263), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L286), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMeter
 

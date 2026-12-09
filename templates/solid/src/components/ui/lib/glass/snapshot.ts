@@ -44,7 +44,8 @@ function readableSheets(): Sheet[] {
       return;
     }
     sheets.push({ rules, base: sheet.href ?? document.baseURI });
-    for (const rule of Array.from(rules)) if (rule instanceof CSSImportRule && rule.styleSheet) visit(rule.styleSheet);
+    for (const rule of Array.from(rules))
+      if (rule instanceof CSSImportRule && rule.styleSheet) visit(rule.styleSheet);
   };
   for (const sheet of Array.from(document.styleSheets)) visit(sheet);
   return sheets;
@@ -70,13 +71,19 @@ function appStyles(): { readonly text: string; readonly variables: readonly stri
     }
   }
   cssText = parts.join("\n").replace(/]]>/g, "]]]]><![CDATA[>");
-  cssVariables = [...new Set(cssText.match(/--[\w-]+(?=\s*:)/g) ?? [])].filter((name) => !name.startsWith("--tw-"));
+  cssVariables = [...new Set(cssText.match(/--[\w-]+(?=\s*:)/g) ?? [])].filter(
+    (name) => !name.startsWith("--tw-"),
+  );
   cssKey = key;
   return { text: cssText, variables: cssVariables };
 }
 
 const fontKey = (family: string, style: string, range: string): string =>
-  [family.replace(/["']/g, "").trim().toLowerCase(), style || "normal", (range || "U+0-10FFFF").replace(/\s/g, "").toUpperCase()].join("|");
+  [
+    family.replace(/["']/g, "").trim().toLowerCase(),
+    style || "normal",
+    (range || "U+0-10FFFF").replace(/\s/g, "").toUpperCase(),
+  ].join("|");
 
 const dataUrl = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -106,7 +113,9 @@ async function collectFonts(): Promise<string> {
       const address = new URL(source, sheet.base).href;
       faces.push(
         fetch(address)
-          .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(response.statusText))))
+          .then((response) =>
+            response.ok ? response.blob() : Promise.reject(new Error(response.statusText)),
+          )
           .then(dataUrl)
           .then((url) =>
             [
@@ -135,7 +144,10 @@ export function fontStyles(): Promise<string> {
 }
 
 /** What the stage's copy needs from the page around it: its theme tokens, its text style, the root's classes. */
-function context(host: HTMLElement, variables: readonly string[]): { readonly style: string; readonly className: string } {
+function context(
+  host: HTMLElement,
+  variables: readonly string[],
+): { readonly style: string; readonly className: string } {
   const computed = getComputedStyle(host);
   const inherited = getComputedStyle(host.parentElement ?? host);
   const names = new Set<string>(variables);
@@ -190,7 +202,8 @@ export async function takePicture(host: HTMLElement): Promise<Picture> {
     rotate: "none",
     "box-sizing": "border-box",
   };
-  for (const [name, value] of Object.entries(place)) clone.style.setProperty(name, value, "important");
+  for (const [name, value] of Object.entries(place))
+    clone.style.setProperty(name, value, "important");
   const body = new XMLSerializer().serializeToString(clone);
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}">` +

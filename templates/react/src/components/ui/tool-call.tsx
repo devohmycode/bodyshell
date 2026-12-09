@@ -27,14 +27,10 @@ function StatusSign({ status }: { readonly status: ToolCallStatus }) {
     return <LoaderIcon aria-hidden className="size-3.5 animate-spin text-muted-foreground" />;
   }
   if (status === "success") {
-    return (
-      <CircleCheckIcon aria-hidden className="size-3.5 text-success duration-200 animate-in zoom-in-50" />
-    );
+    return <CircleCheckIcon aria-hidden className="size-3.5 text-success duration-200 animate-in zoom-in-50" />;
   }
   if (status === "error") {
-    return (
-      <CircleAlertIcon aria-hidden className="size-3.5 text-destructive duration-200 animate-in zoom-in-50" />
-    );
+    return <CircleAlertIcon aria-hidden className="size-3.5 text-destructive duration-200 animate-in zoom-in-50" />;
   }
   return <BanIcon aria-hidden className="size-3.5 text-muted-foreground" />;
 }
@@ -86,12 +82,8 @@ function ToolCall({
         <span className="min-w-0 flex-1 truncate text-muted-foreground">{summary}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           <StatusSign status={status} />
-          <span className={status === "error" ? "text-xs text-destructive" : "sr-only"}>
-            {labels.status[status]}
-          </span>
-          {duration !== undefined && (
-            <span className="text-xs text-muted-foreground tabular-nums">{duration}</span>
-          )}
+          <span className={status === "error" ? "text-xs text-destructive" : "sr-only"}>{labels.status[status]}</span>
+          {duration !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{duration}</span>}
         </span>
         <ChevronDownIcon
           aria-hidden
@@ -127,9 +119,7 @@ function ToolCallSection({
   return (
     <section data-slot="tool-call-section" className={cn("grid grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       <div className="flex h-6 items-center justify-between gap-2">
-        <h4 className="text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase">
-          {title}
-        </h4>
+        <h4 className="text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase">{title}</h4>
         {copyText !== undefined && (
           <Button
             variant="ghost"
@@ -215,9 +205,7 @@ function ToolCallGroup({
       <CollapsibleTrigger className="group/trigger flex w-fit max-w-full items-center gap-1.5 rounded-md py-0.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <WrenchIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="font-medium">{title}</span>
-        {meta !== undefined && (
-          <span className="min-w-0 truncate text-muted-foreground tabular-nums">{meta}</span>
-        )}
+        {meta !== undefined && <span className="min-w-0 truncate text-muted-foreground tabular-nums">{meta}</span>}
         <ChevronDownIcon
           aria-hidden
           className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-data-panel-open/trigger:rotate-180"

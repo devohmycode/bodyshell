@@ -100,7 +100,9 @@ async function list(path: string, showHidden: boolean): Promise<Array<FileEntry>
       // A link counts as what it leads to; a broken one, as itself. An item
       // that vanished or cannot be read is left out, not an error for the
       // whole folder.
-      const info = await stat(full).catch(() => lstat(full)).catch(() => undefined);
+      const info = await stat(full)
+        .catch(() => lstat(full))
+        .catch(() => undefined);
       if (info === undefined) return undefined;
       const isFolder = info.isDirectory();
       return {
@@ -140,14 +142,20 @@ async function mountPoints(): Promise<Array<string>> {
     return ["/", ...volumes.map((name) => join("/Volumes", name))];
   }
   const mounts = await readFile("/proc/mounts", "utf8").catch(() => "");
-  return mounts
-    .split("\n")
-    .map((line) => line.split(" "))
-    // Disks, not the system's own file systems nor the snaps' images.
-    .filter(([device, , type]) => device?.startsWith("/dev/") && !device.startsWith("/dev/loop") && type !== "squashfs")
-    // /proc/mounts writes a space and other such characters in octal.
-    .map(([, point]) => (point ?? "").replace(/\\([0-7]{3})/g, (_, code: string) => String.fromCharCode(parseInt(code, 8))))
-    .filter((point) => point !== "");
+  return (
+    mounts
+      .split("\n")
+      .map((line) => line.split(" "))
+      // Disks, not the system's own file systems nor the snaps' images.
+      .filter(
+        ([device, , type]) => device?.startsWith("/dev/") && !device.startsWith("/dev/loop") && type !== "squashfs",
+      )
+      // /proc/mounts writes a space and other such characters in octal.
+      .map(([, point]) =>
+        (point ?? "").replace(/\\([0-7]{3})/g, (_, code: string) => String.fromCharCode(parseInt(code, 8))),
+      )
+      .filter((point) => point !== "")
+  );
 }
 
 /** The drives and mounted volumes, with their size and free space. */

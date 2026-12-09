@@ -184,7 +184,10 @@ class CheckboxPart implements Part {
   }
 }
 
-type GlassCheckboxProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "role" | "onChange" | "children" | "color"> & {
+type GlassCheckboxProps = Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "role" | "onChange" | "children" | "color"
+> & {
   /** Whether it is checked, when the page holds it. */
   readonly checked?: boolean | undefined;
   /** Whether it is checked at first, when the checkbox holds it. */
@@ -263,7 +266,10 @@ function GlassCheckbox(props: GlassCheckboxProps) {
         )}
       />
       <Show when={local.label !== undefined}>
-        <label for={controlId()} class="cursor-pointer text-sm leading-tight font-medium text-foreground">
+        <label
+          for={controlId()}
+          class="cursor-pointer text-sm leading-tight font-medium text-foreground"
+        >
           {local.label}
         </label>
       </Show>

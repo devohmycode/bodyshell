@@ -33,7 +33,6 @@ const emit = defineEmits<{
 }>()
 
 const open = defineModel<boolean>('open', { default: true })
-
 </script>
 
 <template>

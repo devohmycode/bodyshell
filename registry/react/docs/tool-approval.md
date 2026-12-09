@@ -27,7 +27,7 @@ An agent asks before it acts: what it wants to do, with which tool and which val
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L505), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L480), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolApproval
 

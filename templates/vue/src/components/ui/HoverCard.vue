@@ -5,16 +5,19 @@
 import { HoverCardContent, HoverCardPortal, HoverCardRoot, HoverCardTrigger } from 'reka-ui'
 import './shared/popup.css'
 
-withDefaults(defineProps<{
-  side?: 'top' | 'right' | 'bottom' | 'left'
-  align?: 'start' | 'center' | 'end'
-  /** Milliseconds the pointer rests before the card opens. */
-  openDelay?: number
-}>(), {
-  side: 'bottom',
-  align: 'center',
-  openDelay: 400,
-})
+withDefaults(
+  defineProps<{
+    side?: 'top' | 'right' | 'bottom' | 'left'
+    align?: 'start' | 'center' | 'end'
+    /** Milliseconds the pointer rests before the card opens. */
+    openDelay?: number
+  }>(),
+  {
+    side: 'bottom',
+    align: 'center',
+    openDelay: 400,
+  },
+)
 </script>
 
 <template>

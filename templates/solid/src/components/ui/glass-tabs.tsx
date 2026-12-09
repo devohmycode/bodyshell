@@ -2,7 +2,16 @@
 // the chosen option, it clears while it travels or is held and frosts back over where it lands. Drag it
 // across, click an option or use the arrow keys. Values from the liquid-glass kit (glass-tabs, glass-lens).
 import { cn } from "cn";
-import { createEffect, createSignal, For, type JSX, onCleanup, onMount, splitProps, untrack } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  For,
+  type JSX,
+  onCleanup,
+  onMount,
+  splitProps,
+  untrack,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
@@ -116,7 +125,9 @@ class TabsPart implements Part {
     // The keys: arrows choose the previous or next option, wrapping round, and the highlight jumps there.
     on("keydown", (e) => {
       const n = this.options().length;
-      const by = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+      const by = (
+        { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>
+      )[e.key];
       if (!by || n === 0) return;
       e.preventDefault();
       const to = (this.sel + by + n) % n;
@@ -255,7 +266,8 @@ class TabsPart implements Part {
       if (step(s, v, spr[0], spr[1], dt, 0.02)) m = true;
     }
     const travelling = !this.dragging && Math.abs(this.x.v - tx) > 0.06 * tw;
-    if (step(this.press, this.held || travelling || this.dragging ? 1 : 0, ...SPR.press, dt, 5e-4)) m = true;
+    if (step(this.press, this.held || travelling || this.dragging ? 1 : 0, ...SPR.press, dt, 5e-4))
+      m = true;
     // Landing, it takes the soft light of a choice at its centre, briefly.
     if (this.wasTravel && !travelling && !this.held && !reduced()) {
       this.fl.level = GLOW.select;
@@ -340,7 +352,12 @@ class TabsPart implements Part {
           clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),
           LIGHT.strength * Math.max(0, this.light.li.v),
         ],
-        flash: [g.cx, g.cy, trackH * (GLOW.selectReach + GLOW.selectSpread * clamp(this.fl.spread.v)), (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount],
+        flash: [
+          g.cx,
+          g.cy,
+          trackH * (GLOW.selectReach + GLOW.selectSpread * clamp(this.fl.spread.v)),
+          (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount,
+        ],
       }),
     );
   }
@@ -358,13 +375,26 @@ type GlassTabsProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "role" | "onChang
 };
 
 function GlassTabs(props: GlassTabsProps) {
-  const [local, others] = splitProps(props, ["options", "value", "defaultValue", "onValueChange", "label", "class"]);
+  const [local, others] = splitProps(props, [
+    "options",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "label",
+    "class",
+  ]);
   const stage = useGlassStage();
   let group!: HTMLDivElement;
   let part: TabsPart | null = null;
-  const [own, setOwn] = createSignal(untrack(() => local.defaultValue ?? local.options[0]?.value ?? ""));
+  const [own, setOwn] = createSignal(
+    untrack(() => local.defaultValue ?? local.options[0]?.value ?? ""),
+  );
   const chosen = () => local.value ?? own();
-  const index = () => Math.max(0, local.options.findIndex((option) => option.value === chosen()));
+  const index = () =>
+    Math.max(
+      0,
+      local.options.findIndex((option) => option.value === chosen()),
+    );
 
   // The part is made once per stage; the chosen option and the options follow below.
   onMount(() => {

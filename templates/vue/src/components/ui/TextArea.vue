@@ -6,22 +6,25 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import './shared/field.css'
 
-const props = withDefaults(defineProps<{
-  label: string
-  placeholder?: string
-  hint?: string
-  error?: string
-  /** The lines shown when empty. */
-  rows?: number
-  /** The lines it grows to before it scrolls. */
-  maxRows?: number
-  /** Shows a count of the characters typed, out of this many. */
-  maxlength?: number
-  disabled?: boolean
-}>(), {
-  rows: 4,
-  maxRows: 10,
-})
+const props = withDefaults(
+  defineProps<{
+    label: string
+    placeholder?: string
+    hint?: string
+    error?: string
+    /** The lines shown when empty. */
+    rows?: number
+    /** The lines it grows to before it scrolls. */
+    maxRows?: number
+    /** Shows a count of the characters typed, out of this many. */
+    maxlength?: number
+    disabled?: boolean
+  }>(),
+  {
+    rows: 4,
+    maxRows: 10,
+  },
+)
 
 const model = defineModel<string>({ required: true })
 const id = useId()
@@ -61,7 +64,10 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect())
 
 watch(model, () => nextTick(fit))
-watch(() => [props.rows, props.maxRows], () => nextTick(fit))
+watch(
+  () => [props.rows, props.maxRows],
+  () => nextTick(fit),
+)
 </script>
 
 <template>
@@ -82,12 +88,7 @@ watch(() => [props.rows, props.maxRows], () => nextTick(fit))
       />
     </div>
     <div v-if="error || hint || maxlength !== undefined" class="textarea__foot">
-      <p
-        v-if="error || hint"
-        :id="`${id}-note`"
-        class="field__note"
-        :class="{ 'field__note--error': error }"
-      >
+      <p v-if="error || hint" :id="`${id}-note`" class="field__note" :class="{ 'field__note--error': error }">
         {{ error || hint }}
       </p>
       <span v-if="maxlength !== undefined" class="field__note textarea__count">

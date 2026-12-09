@@ -23,7 +23,7 @@ A small numbered mark in a text, tied to one source of the list: a hover opens a
 </i18n-t>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L240), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L263), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CitationMarker
 

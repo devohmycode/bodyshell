@@ -22,7 +22,14 @@ interface BadgeLook {
 class BadgePart implements Part {
   readonly stage: Stage;
   readonly element: HTMLElement;
-  look: BadgeLook = { text: "", color: "var(--primary)", ink: "var(--primary-foreground)", dot: "var(--primary-foreground)", tint: 0.82, speed: 0.4 };
+  look: BadgeLook = {
+    text: "",
+    color: "var(--primary)",
+    ink: "var(--primary-foreground)",
+    dot: "var(--primary-foreground)",
+    tint: 0.82,
+    speed: 0.4,
+  };
   private readonly group: number;
   private offset = 0;
   private rate = 1;
@@ -211,7 +218,10 @@ function GlassBadge({
       ref={element}
       data-slot="glass-badge"
       style={{ background: color, color: ink, ...style }}
-      className={cn("grid h-[22px] w-16 place-items-center overflow-hidden rounded-full text-xs font-semibold", className)}
+      className={cn(
+        "grid h-[22px] w-16 place-items-center overflow-hidden rounded-full text-xs font-semibold",
+        className,
+      )}
       {...props}
     >
       <span aria-hidden="true" className="in-data-[glass=ready]:invisible">

@@ -12,7 +12,7 @@ The files a run touched, as a folder tree: folders open and shut, each file show
 <FileTree v-model:selected="selected" class="demo-narrow" :nodes="TREE" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L380), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L402), where it builds and runs; the names it uses without defining them come from that page.
 
 ## FileTree
 

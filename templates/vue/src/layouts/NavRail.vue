@@ -18,7 +18,7 @@ import AppTooltip from '@/components/ui/AppTooltip.vue'
 const { t } = useI18n()
 
 // Add a page here after declaring its route in `router.ts`; its name is the message `pages.<name>`.
-const mainLinks: { name: PageId, icon: Component }[] = [
+const mainLinks: { name: PageId; icon: Component }[] = [
   { name: 'home', icon: House },
   // @bodyshell:if files
   { name: 'files', icon: Folder },
@@ -28,9 +28,7 @@ const mainLinks: { name: PageId, icon: Component }[] = [
   // @bodyshell:end
   // New pages above (create-bodyshell new page).
 ]
-const bottomLinks: { name: PageId, icon: Component }[] = [
-  { name: 'settings', icon: Settings },
-]
+const bottomLinks: { name: PageId; icon: Component }[] = [{ name: 'settings', icon: Settings }]
 </script>
 
 <template>
@@ -79,7 +77,9 @@ const bottomLinks: { name: PageId, icon: Component }[] = [
   border-radius: var(--radius);
   color: hsl(var(--icon));
   place-items: center;
-  transition: background 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
 }
 
 .rail__link:hover {
@@ -101,6 +101,6 @@ const bottomLinks: { name: PageId, icon: Component }[] = [
   width: 3px;
   border-radius: 99px;
   background: hsl(var(--accent));
-  content: "";
+  content: '';
 }
 </style>

@@ -9,7 +9,11 @@ A labelled one-line text field, with an optional icon before the text, a hint an
 ## Example
 
 ```svelte
-<TextField bind:value={name} label={t('gallery.fields.text.name')} hint={t('gallery.fields.text.nameHint')} />
+<TextField
+  bind:value={name}
+  label={t('gallery.fields.text.name')}
+  hint={t('gallery.fields.text.nameHint')}
+/>
 <TextField
   bind:value={query}
   label={t('gallery.fields.text.search')}
@@ -28,7 +32,7 @@ A labelled one-line text field, with an optional icon before the text, a hint an
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L35), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L41), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

@@ -96,7 +96,11 @@ function DatePicker(props: DatePickerProps) {
   // A usual range is named by the labels and counted from today.
   const presets: ReadonlyArray<DatePreset> = (props.mode === "range" ? (props.presets ?? []) : []).map((preset) =>
     typeof preset === "string"
-      ? { id: preset, label: labels.preset[preset], range: presetRange(preset, today ?? realToday(), firstDayOfWeek(locale)) }
+      ? {
+          id: preset,
+          label: labels.preset[preset],
+          range: presetRange(preset, today ?? realToday(), firstDayOfWeek(locale)),
+        }
       : preset,
   );
   const clear = () => {

@@ -35,7 +35,13 @@ export interface Part {
   /** The stage's lean: point, pull, haze; ripple front, ripple strength, ring blur, span. */
   leanField?(): readonly number[] | null;
   /** A picture of its own for the lens to bend instead of the stage's. */
-  backTexture?(gl: WebGL2RenderingContext, canvasWidth: number, canvasHeight: number, width: number, height: number): WebGLTexture | null;
+  backTexture?(
+    gl: WebGL2RenderingContext,
+    canvasWidth: number,
+    canvasHeight: number,
+    width: number,
+    height: number,
+  ): WebGLTexture | null;
 }
 
 /** Where the stage is: waiting for its picture, showing its glass, or falling back on CSS. */
@@ -63,7 +69,11 @@ const stages = new Set<Stage>();
 function sharedGl(): Shared {
   if (shared) return shared;
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { premultipliedAlpha: true, antialias: false, alpha: true });
+  const gl = canvas.getContext("webgl2", {
+    premultipliedAlpha: true,
+    antialias: false,
+    alpha: true,
+  });
   const made: Shared = { canvas, gl, lens: gl ? makeLens(gl) : null, lost: false };
   if (gl) {
     canvas.addEventListener("webglcontextlost", (event) => {
@@ -112,9 +122,14 @@ function watchTheme(on: boolean): void {
       for (const timer of themeTimers) clearTimeout(timer);
       for (const stage of stages) stage.themeChanged(false);
       // Once at once for the tint, then after the page's colour transitions have settled.
-      themeTimers = [80, 500].map((delay) => window.setTimeout(() => stages.forEach((stage) => stage.themeChanged(true)), delay));
+      themeTimers = [80, 500].map((delay) =>
+        window.setTimeout(() => stages.forEach((stage) => stage.themeChanged(true)), delay),
+      );
     });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-font", "data-theme"] });
+    themeWatch.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style", "data-font", "data-theme"],
+    });
   } else if (!on && themeWatch) {
     themeWatch.disconnect();
     themeWatch = undefined;
@@ -132,7 +147,11 @@ function readColor(resolved: string): Color {
   probe.fillStyle = resolved;
   probe.fillRect(0, 0, 1, 1);
   const [r = 0, g = 0, b = 0, a = 255] = probe.getImageData(0, 0, 1, 1).data;
-  return { css: `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`, rgb: [r / 255, g / 255, b / 255], alpha: a / 255 };
+  return {
+    css: `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`,
+    rgb: [r / 255, g / 255, b / 255],
+    alpha: a / 255,
+  };
 }
 
 /** The track of a switch or a slider under its glass: the muted text colour, faint. */
@@ -231,7 +250,12 @@ export class Stage {
         return;
       }
     });
-    this.watcher.observe(host, { subtree: true, childList: true, characterData: true, attributes: true });
+    this.watcher.observe(host, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
     this.resize();
     if (!sharedGl().lens) {
       this.fallback();
@@ -306,7 +330,12 @@ export class Stage {
     if (!host) return { x: 0, y: 0, w: 1, h: 1 };
     const box = host.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
-    return { x: rect.left - box.left - host.clientLeft, y: rect.top - box.top - host.clientTop, w: rect.width, h: rect.height };
+    return {
+      x: rect.left - box.left - host.clientLeft,
+      y: rect.top - box.top - host.clientTop,
+      w: rect.width,
+      h: rect.height,
+    };
   }
 
   /** A colour as the stage resolves it (a token such as `var(--primary)`, or any CSS colour). */
@@ -337,7 +366,9 @@ export class Stage {
 
   /** Takes a picture of what the stage shows now, without putting it under the glass. */
   picture(): Promise<Picture> {
-    return this.host ? takePicture(this.host) : Promise.reject(new Error("The stage is not on the page"));
+    return this.host
+      ? takePicture(this.host)
+      : Promise.reject(new Error("The stage is not on the page"));
   }
 
   /** Puts a picture taken with `picture()` under the glass, in place of any picture still being taken. */
@@ -435,7 +466,8 @@ export class Stage {
     this.setState("ready");
     this.mark();
     // The layout may have moved while the picture was taken (fonts, a scrollbar): take it again.
-    if (host.clientWidth !== picture.width || host.clientHeight !== picture.height) this.schedule(0);
+    if (host.clientWidth !== picture.width || host.clientHeight !== picture.height)
+      this.schedule(0);
   }
 
   /** The texture: the picture, with what the parts paint over it (a slide's track). */
@@ -454,7 +486,14 @@ export class Stage {
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.clearRect(0, 0, composite.width, composite.height);
         context.drawImage(source, 0, 0);
-        context.setTransform(composite.width / this.texSize[0], 0, 0, composite.height / this.texSize[1], 0, 0);
+        context.setTransform(
+          composite.width / this.texSize[0],
+          0,
+          0,
+          composite.height / this.texSize[1],
+          0,
+          0,
+        );
         for (const part of painters) part.paint?.(context);
         source = composite;
       }
@@ -532,7 +571,9 @@ export class Stage {
     gl.uniform4fv(u.uLook, a.look);
     gl.uniform4fv(u.uCorner, a.corner);
     // A part may lean the picture, or hand the stage a picture of its own to bend.
-    const field = this.parts.find((part) => typeof part.leanField === "function")?.leanField?.() ?? [0, 0, 0, 0, 0, 0, 0, 1];
+    const field = this.parts
+      .find((part) => typeof part.leanField === "function")
+      ?.leanField?.() ?? [0, 0, 0, 0, 0, 0, 0, 1];
     gl.uniform4f(u.uField, field[0] ?? 0, field[1] ?? 0, field[2] ?? 0, field[3] ?? 0);
     gl.uniform4f(u.uField2, field[4] ?? 0, field[5] ?? 0, field[6] ?? 0, field[7] ?? 1);
     let back = this.texture;

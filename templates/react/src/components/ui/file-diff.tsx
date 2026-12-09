@@ -112,9 +112,7 @@ function FileDiff({
                 </span>
                 <span className="whitespace-pre">
                   {line.type !== "context" && (
-                    <span className="sr-only">
-                      {line.type === "added" ? labels.addedLine : labels.removedLine}{" "}
-                    </span>
+                    <span className="sr-only">{line.type === "added" ? labels.addedLine : labels.removedLine} </span>
                   )}
                   {line.content === "" ? " " : line.content}
                 </span>

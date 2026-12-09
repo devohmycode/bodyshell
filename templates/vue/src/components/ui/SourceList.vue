@@ -26,9 +26,7 @@ const props = defineProps<{
 const { t } = useI18n()
 
 const open = defineModel<boolean>('open', { default: false })
-const heading = computed(() =>
-  props.title ?? t('agents.sources.count', props.sources.length),
-)
+const heading = computed(() => props.title ?? t('agents.sources.count', props.sources.length))
 </script>
 
 <template>

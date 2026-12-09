@@ -29,7 +29,7 @@ const styles = defineModel<StyleChoice[]>({ required: true })
 const { t } = useI18n()
 const root = ref<HTMLElement>()
 const instructions = useId()
-const lifted = shallowRef<{ id: string, origin: StyleChoice[], pointer: boolean } | null>(null)
+const lifted = shallowRef<{ id: string; origin: StyleChoice[]; pointer: boolean } | null>(null)
 const message = ref('')
 const nameOf = (id: string) => props.options.find((option) => option.id === id)?.label ?? id
 const placeOf = (list: StyleChoice[], id: string) => list.findIndex((style) => style.id === id) + 1
@@ -62,18 +62,22 @@ function onKeydown(event: KeyboardEvent, id: string) {
     if (held === null) {
       lifted.value = { id, origin: styles.value, pointer: false }
       say('lifted', id)
-    }
-    else drop(id)
-  }
-  else if (held?.id === id && event.key === 'Escape') {
+    } else drop(id)
+  } else if (held?.id === id && event.key === 'Escape') {
     event.preventDefault()
     styles.value = held.origin
     lifted.value = null
     message.value = t('controls.sortable.canceled', { name: nameOf(id) })
     void nextTick(() => root.value?.querySelector<HTMLElement>(`[data-style-handle="${CSS.escape(id)}"]`)?.focus())
-  }
-  else if (held?.id === id) {
-    const moves: Record<string, number> = { ArrowLeft: index - 1, ArrowUp: index - 1, ArrowRight: index + 1, ArrowDown: index + 1, Home: 0, End: styles.value.length - 1 }
+  } else if (held?.id === id) {
+    const moves: Record<string, number> = {
+      ArrowLeft: index - 1,
+      ArrowUp: index - 1,
+      ArrowRight: index + 1,
+      ArrowDown: index + 1,
+      Home: 0,
+      End: styles.value.length - 1,
+    }
     const to = moves[event.key]
     if (to === undefined) return
     event.preventDefault()
@@ -94,7 +98,11 @@ function onPointermove(event: PointerEvent, id: string) {
   const chips = [...(root.value?.querySelectorAll<HTMLElement>('[data-style-chip]') ?? [])]
   const index = chips.filter((chip) => {
     const box = chip.getBoundingClientRect()
-    return chip.dataset.styleChip !== id && box.top <= event.clientY && (box.left + box.width / 2 < event.clientX || box.bottom < event.clientY)
+    return (
+      chip.dataset.styleChip !== id &&
+      box.top <= event.clientY &&
+      (box.left + box.width / 2 < event.clientX || box.bottom < event.clientY)
+    )
   }).length
   go(id, index, false)
 }
@@ -226,7 +234,9 @@ function onBlur(id: string) {
 
 .styles__chip--lifted {
   border-color: hsl(var(--accent));
-  box-shadow: 0 0 0 3px hsl(var(--accent) / 30%), var(--shadow);
+  box-shadow:
+    0 0 0 3px hsl(var(--accent) / 30%),
+    var(--shadow);
 }
 
 .styles__handle {

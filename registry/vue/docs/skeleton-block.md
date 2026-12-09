@@ -18,7 +18,7 @@ A grey shape where content will stand, pulsing while it loads: a block of any wi
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L196), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L203), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SkeletonBlock
 

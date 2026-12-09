@@ -17,7 +17,15 @@
     onchange?: (value: string[]) => void
   }
 
-  let { value = $bindable(), label, placeholder, hint, max, disabled = false, onchange }: Props = $props()
+  let {
+    value = $bindable(),
+    label,
+    placeholder,
+    hint,
+    max,
+    disabled = false,
+    onchange,
+  }: Props = $props()
 
   const id = $props.id()
   const DELIMITER = ','
@@ -69,8 +77,7 @@
           // The next tag is picked, or the one before when the last was removed.
           selected = value.length === 0 ? null : Math.min(index, value.length - 1)
           event.preventDefault()
-        }
-        else if (event.key === 'Backspace') {
+        } else if (event.key === 'Backspace') {
           selected = last
           event.preventDefault()
         }
@@ -84,8 +91,7 @@
         if (selected === null) {
           if (event.key !== 'ArrowLeft') return
           selected = last
-        }
-        else if (forward && selected === last) selected = null
+        } else if (forward && selected === last) selected = null
         else if (event.key === 'Home') selected = 0
         else if (event.key === 'End') selected = last
         else selected = Math.max(0, selected + (forward ? 1 : -1))
@@ -199,7 +205,7 @@
     gap: 3px;
   }
 
-  .tags__item[data-state="active"] {
+  .tags__item[data-state='active'] {
     outline: 2px solid hsl(var(--accent) / 70%);
     outline-offset: 1px;
   }

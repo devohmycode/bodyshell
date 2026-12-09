@@ -47,7 +47,13 @@
   const menuItems: MenuItem[] = $derived([
     { id: 'rename', label: t('gallery.overlays.menus.rename'), icon: Pencil },
     { id: 'duplicate', label: t('gallery.overlays.menus.duplicate'), icon: Copy },
-    { id: 'delete', label: t('gallery.overlays.menus.delete'), icon: Trash2, danger: true, separated: true },
+    {
+      id: 'delete',
+      label: t('gallery.overlays.menus.delete'),
+      icon: Trash2,
+      danger: true,
+      separated: true,
+    },
   ])
 
   const commands: CommandGroup[] = $derived([
@@ -96,8 +102,11 @@
   ])
 
   function onMenu(id: string) {
-    const label = menuItems.find(item => item.id === id)?.label ?? id
-    notify(t('gallery.overlays.menus.chosen', { action: label }), id === 'delete' ? 'danger' : 'info')
+    const label = menuItems.find((item) => item.id === id)?.label ?? id
+    notify(
+      t('gallery.overlays.menus.chosen', { action: label }),
+      id === 'delete' ? 'danger' : 'info',
+    )
   }
 
   function saveDialog() {
@@ -108,7 +117,8 @@
   function onCommand(id: string) {
     const [kind, value] = id.split(':')
     if (kind === 'go' && value) navigate(value as RouteName)
-    else if (value === 'light' || value === 'dark' || value === 'system') appearance.state.theme = value
+    else if (value === 'light' || value === 'dark' || value === 'system')
+      appearance.state.theme = value
   }
 
   // Ctrl+K or ⌘K opens the palette while this section is on screen.
@@ -122,12 +132,19 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="stack">
-  <GallerySection title={t('gallery.overlays.sections.dialogs')} files="AppDialog · ConfirmDialog · AppSheet" layout="row">
+  <GallerySection
+    title={t('gallery.overlays.sections.dialogs')}
+    files="AppDialog · ConfirmDialog · AppSheet"
+    layout="row"
+  >
     <AppButton onclick={() => (dialogOpen = true)}>{t('gallery.overlays.dialogs.open')}</AppButton>
     <AppButton variant="danger" onclick={() => (confirmOpen = true)}>
-      <Trash2 size={15} /> {t('gallery.overlays.dialogs.deleteProject')}
+      <Trash2 size={15} />
+      {t('gallery.overlays.dialogs.deleteProject')}
     </AppButton>
-    <AppButton onclick={() => (sheetOpen = true)}>{t('gallery.overlays.dialogs.openSheet')}</AppButton>
+    <AppButton onclick={() => (sheetOpen = true)}
+      >{t('gallery.overlays.dialogs.openSheet')}</AppButton
+    >
   </GallerySection>
 
   <GallerySection title={t('gallery.overlays.sections.menus')} files="DropdownMenu · ContextMenu">
@@ -136,7 +153,8 @@
       <DropdownMenu items={menuItems} align="start" onselect={onMenu}>
         {#snippet trigger(props)}
           <AppButton {...props}>
-            {t('gallery.overlays.menus.trigger')} <Ellipsis size={15} />
+            {t('gallery.overlays.menus.trigger')}
+            <Ellipsis size={15} />
           </AppButton>
         {/snippet}
       </DropdownMenu>
@@ -155,7 +173,11 @@
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title={t('gallery.overlays.sections.popovers')} files="AppPopover · HoverCard · AppTooltip" layout="row">
+  <GallerySection
+    title={t('gallery.overlays.sections.popovers')}
+    files="AppPopover · HoverCard · AppTooltip"
+    layout="row"
+  >
     <!-- @bodyshell-example popover -->
     <AppPopover align="start" width="260px">
       {#snippet trigger(props)}
@@ -165,7 +187,9 @@
         <div class="gallery-stack">
           <TextField bind:value={width} label={t('gallery.overlays.popovers.width')} />
           <TextField bind:value={height} label={t('gallery.overlays.popovers.height')} />
-          <AppButton variant="primary" size="sm" onclick={close}>{t('gallery.overlays.popovers.apply')}</AppButton>
+          <AppButton variant="primary" size="sm" onclick={close}
+            >{t('gallery.overlays.popovers.apply')}</AppButton
+          >
         </div>
       {/snippet}
     </AppPopover>
@@ -173,7 +197,9 @@
     <!-- @bodyshell-example hover-card -->
     <HoverCard align="start">
       {#snippet trigger(props)}
-        <a {...props} class="overlays__link" href="#/settings/about">{t('gallery.overlays.popovers.handle')}</a>
+        <a {...props} class="overlays__link" href="#/settings/about"
+          >{t('gallery.overlays.popovers.handle')}</a
+        >
       {/snippet}
       <div class="overlays__profile">
         <AppAvatar name={t('gallery.overlays.popovers.name')} size="sm" />
@@ -196,7 +222,11 @@
     </AppButton>
   </GallerySection>
 
-  <GallerySection title={t('gallery.overlays.sections.palette')} files="CommandPalette" layout="row">
+  <GallerySection
+    title={t('gallery.overlays.sections.palette')}
+    files="CommandPalette"
+    layout="row"
+  >
     <AppButton onclick={() => (paletteOpen = true)}>{t('gallery.overlays.palette.open')}</AppButton>
     <span class="gallery-row overlays__keys">
       <KbdKey>Ctrl</KbdKey>
@@ -213,8 +243,12 @@
   >
     <TextField bind:value={name} label={t('gallery.overlays.dialog.name')} />
     {#snippet footer()}
-      <AppButton variant="ghost" onclick={() => (dialogOpen = false)}>{t('gallery.overlays.dialog.cancel')}</AppButton>
-      <AppButton variant="primary" onclick={saveDialog}>{t('gallery.overlays.dialog.save')}</AppButton>
+      <AppButton variant="ghost" onclick={() => (dialogOpen = false)}
+        >{t('gallery.overlays.dialog.cancel')}</AppButton
+      >
+      <AppButton variant="primary" onclick={saveDialog}
+        >{t('gallery.overlays.dialog.save')}</AppButton
+      >
     {/snippet}
   </AppDialog>
   <!-- @bodyshell-example-end -->
@@ -247,7 +281,9 @@
       </div>
     </div>
     {#snippet footer()}
-      <AppButton variant="primary" onclick={() => (sheetOpen = false)}>{t('gallery.overlays.sheet.done')}</AppButton>
+      <AppButton variant="primary" onclick={() => (sheetOpen = false)}
+        >{t('gallery.overlays.sheet.done')}</AppButton
+      >
     {/snippet}
   </AppSheet>
   <!-- @bodyshell-example-end -->

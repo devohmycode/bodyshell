@@ -5,7 +5,11 @@
   import GlassConfig from '@/components/ui/GlassConfig.svelte'
   import SegmentedControl from '@/components/ui/SegmentedControl.svelte'
   import SliderControl from '@/components/ui/SliderControl.svelte'
-  import { type LensPreset, type LensSettings, LENS_PRESETS } from '@/components/ui/shared/glass/lens'
+  import {
+    type LensPreset,
+    type LensSettings,
+    LENS_PRESETS,
+  } from '@/components/ui/shared/glass/lens'
   import type { SwapTempo } from '@/components/ui/shared/glass/motion'
   import { currentLanguage, type MessageKey, t } from '@/i18n/index.svelte'
   import GalleryGlassDemos from './GalleryGlassDemos.svelte'
@@ -19,12 +23,21 @@
     { key: 'frost', label: 'gallery.glassDemo.settings.frost', min: 0, max: 14, step: 0.5 },
     { key: 'tint', label: 'gallery.glassDemo.settings.tint', min: 0, max: 0.8, step: 0.01 },
     { key: 'bevel', label: 'gallery.glassDemo.settings.bevel', min: 4, max: 34, step: 1 },
-  ] as const satisfies readonly { key: keyof LensSettings, label: MessageKey, min: number, max: number, step: number }[]
+  ] as const satisfies readonly {
+    key: keyof LensSettings
+    label: MessageKey
+    min: number
+    max: number
+    step: number
+  }[]
 
   const PRESETS = ['clear', 'frosted', 'thick'] as const satisfies readonly LensPreset[]
 
   // Replaced as a whole on every change: the stages read it as it is.
-  let look = $state.raw<{ preset: LensPreset | null, lens: LensSettings }>({ preset: 'clear', lens: LENS_PRESETS.clear })
+  let look = $state.raw<{ preset: LensPreset | null; lens: LensSettings }>({
+    preset: 'clear',
+    lens: LENS_PRESETS.clear,
+  })
   let drag = $state<'pull' | 'move'>('pull')
   let home = $state(0)
   let tempo = $state<SwapTempo>('default')
@@ -45,20 +58,24 @@
 
   /** A number as the language writes it: 1.18 in English, 1,18 in French. */
   function format(value: number, digits?: number): string {
-    const options = digits === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }
+    const options =
+      digits === undefined
+        ? { maximumFractionDigits: 2 }
+        : { minimumFractionDigits: digits, maximumFractionDigits: digits }
     return new Intl.NumberFormat(currentLanguage(), options).format(value)
   }
 
   /** A setting's value as the panel shows it. */
   function shown(key: keyof LensSettings, value: number): string {
     if (key === 'mag') return t('gallery.glassDemo.settings.times', { value: format(1 + value, 2) })
-    if (key === 'disp' || key === 'tint') return t('gallery.glassDemo.settings.percent', { value: format(Math.round(value * 100)) })
+    if (key === 'disp' || key === 'tint')
+      return t('gallery.glassDemo.settings.percent', { value: format(Math.round(value * 100)) })
     if (key === 'frost' && value === 0) return t('gallery.glassDemo.settings.off')
     return t('gallery.glassDemo.settings.pixels', { value: format(value) })
   }
 
   function choosePreset(value: string) {
-    const chosen = PRESETS.find(key => key === value)
+    const chosen = PRESETS.find((key) => key === value)
     if (chosen !== undefined) look = { preset: chosen, lens: LENS_PRESETS[chosen] }
   }
 
@@ -85,7 +102,9 @@
           <div class="glass-settings__field">
             <div class="glass-settings__name">
               <span>{t(slider.label)}</span>
-              <output class="glass-settings__value">{shown(slider.key, look.lens[slider.key])}</output>
+              <output class="glass-settings__value"
+                >{shown(slider.key, look.lens[slider.key])}</output
+              >
             </div>
             <SliderControl
               value={look.lens[slider.key]}
@@ -93,7 +112,7 @@
               max={slider.max}
               step={slider.step}
               label={t(slider.label)}
-              onchange={value => setLens(slider.key, value)}
+              onchange={(value) => setLens(slider.key, value)}
             />
           </div>
         {/each}
@@ -105,9 +124,11 @@
             value={drag}
             options={drags}
             label={t('gallery.glassDemo.settings.drag')}
-            onchange={value => (drag = value === 'move' ? 'move' : 'pull')}
+            onchange={(value) => (drag = value === 'move' ? 'move' : 'pull')}
           />
-          <AppButton size="sm" onclick={() => home++}>{t('gallery.glassDemo.settings.home')}</AppButton>
+          <AppButton size="sm" onclick={() => home++}
+            >{t('gallery.glassDemo.settings.home')}</AppButton
+          >
         </div>
       </div>
       <div class="glass-settings__line glass-settings__line--ruled">
@@ -119,7 +140,7 @@
           value={tempo}
           options={tempos}
           label={t('gallery.glassDemo.settings.tempo')}
-          onchange={value => (tempo = value === 'quick' ? 'quick' : 'default')}
+          onchange={(value) => (tempo = value === 'quick' ? 'quick' : 'default')}
         />
       </div>
     </div>

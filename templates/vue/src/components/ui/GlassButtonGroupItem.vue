@@ -4,17 +4,20 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { GROUP_KEY } from './GlassButtonGroup.vue'
 
-const props = withDefaults(defineProps<{
-  /** Its name, and the word it opens into when `reveal` is set. */
-  label: string
-  /** Opens into its word while pointed at or focused from the keyboard. */
-  reveal?: boolean
-  /** Stays open while the stage is wide enough. */
-  keep?: boolean
-}>(), {
-  reveal: false,
-  keep: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Its name, and the word it opens into when `reveal` is set. */
+    label: string
+    /** Opens into its word while pointed at or focused from the keyboard. */
+    reveal?: boolean
+    /** Stays open while the stage is wide enough. */
+    keep?: boolean
+  }>(),
+  {
+    reveal: false,
+    keep: false,
+  },
+)
 
 defineSlots<{
   /** The item's icon. */
@@ -50,8 +53,7 @@ function onLeave(event: PointerEvent) {
     later = window.setTimeout(() => {
       pointed.value = false
     }, 1200)
-  }
-  else pointed.value = false
+  } else pointed.value = false
 }
 
 function onFocus(event: FocusEvent) {
@@ -119,7 +121,9 @@ function onFocus(event: FocusEvent) {
   width: 0;
   overflow: hidden;
   opacity: 0;
-  transition: width 320ms cubic-bezier(0.4, 0, 0.6, 1), opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+  transition:
+    width 320ms cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
 }
 
 .glass-item[data-open] .glass-item__word {

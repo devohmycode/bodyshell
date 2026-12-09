@@ -224,10 +224,9 @@ export function makeProgram<Name extends string>(
     console.error(gl.getProgramInfoLog(program));
     return null;
   }
-  const uniforms = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) as Record<
-    Name,
-    WebGLUniformLocation | null
-  >;
+  const uniforms = Object.fromEntries(
+    names.map((name) => [name, gl.getUniformLocation(program, name)]),
+  ) as Record<Name, WebGLUniformLocation | null>;
   return { program, uniforms };
 }
 
@@ -381,7 +380,13 @@ export function prim(g: Geo, o: Look, lens: LensSettings, tint: Rgb): Prim {
 }
 
 /** The glass of a popup's trigger `h` pixels tall: the kit's Button (its tint is the stage's, 0.6). */
-export const buttonLook = (h: number): Look => ({ bend: (44 * h) / 120, bevel: 0.42 * h, disp: 0.12, mag: 0, frost: 0 });
+export const buttonLook = (h: number): Look => ({
+  bend: (44 * h) / 120,
+  bevel: 0.42 * h,
+  disp: 0.12,
+  mag: 0,
+  frost: 0,
+});
 
 /** The glass of a popup's surface: the kit's Card glass, frosted and saturated, no rim light, a CSS shadow. */
 export const surfaceLook = (h: number): Look => ({
@@ -396,11 +401,20 @@ export const surfaceLook = (h: number): Look => ({
 });
 
 /** The glass of a pane that content sits on (an accordion's card, a toast). */
-export const PANE_LOOK: Look = { frost: 10.25, sat: 1.5, shine: 0, shadow: 0, mag: 0, disp: 0, bevel: 12 };
+export const PANE_LOOK: Look = {
+  frost: 10.25,
+  sat: 1.5,
+  shine: 0,
+  shadow: 0,
+  mag: 0,
+  disp: 0,
+  bevel: 12,
+};
 
 /** A look between `a` and `b`, `t` of the way. */
 export function mixLook(a: Look, b: Look, t: number): Look {
-  const at = (from: number | undefined, to: number | undefined, fallback: number) => (from ?? fallback) + ((to ?? fallback) - (from ?? fallback)) * t;
+  const at = (from: number | undefined, to: number | undefined, fallback: number) =>
+    (from ?? fallback) + ((to ?? fallback) - (from ?? fallback)) * t;
   return {
     bend: at(a.bend, b.bend, 0),
     bevel: at(a.bevel, b.bevel, 0),
@@ -414,4 +428,9 @@ export function mixLook(a: Look, b: Look, t: number): Look {
 }
 
 /** A glass far off the stage, for the shader's unused slots. */
-export const FAR: Prim = prim({ cx: -1e4, cy: -1e4, hx: 1, hy: 1 }, { group: 99 }, LENS_PRESETS.clear, [1, 1, 1]);
+export const FAR: Prim = prim(
+  { cx: -1e4, cy: -1e4, hx: 1, hy: 1 },
+  { group: 99 },
+  LENS_PRESETS.clear,
+  [1, 1, 1],
+);

@@ -135,13 +135,13 @@
   }
 
   /* Before the first picture, and without WebGL2: a plain box. */
-  :global([data-glass="css"]) .glass-checkbox__box,
-  :global([data-glass="wait"]) .glass-checkbox__box {
+  :global([data-glass='css']) .glass-checkbox__box,
+  :global([data-glass='wait']) .glass-checkbox__box {
     background: hsl(var(--fg) / 5%);
   }
 
-  :global([data-glass="css"]) .glass-checkbox__box[aria-checked="true"],
-  :global([data-glass="wait"]) .glass-checkbox__box[aria-checked="true"] {
+  :global([data-glass='css']) .glass-checkbox__box[aria-checked='true'],
+  :global([data-glass='wait']) .glass-checkbox__box[aria-checked='true'] {
     background: var(--glass-color);
   }
 </style>

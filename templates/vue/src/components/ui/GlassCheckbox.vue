@@ -6,27 +6,30 @@ import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } fro
 import { useGlassStage } from './GlassStage.vue'
 import { CheckboxPart } from './shared/glass/parts/checkbox'
 
-const props = withDefaults(defineProps<{
-  /** Whether it is checked, when the page holds it (v-model). */
-  modelValue?: boolean
-  /** Whether it is checked at first, when the checkbox holds it. */
-  defaultChecked?: boolean
-  /** The box's colour when checked: a theme token by default (`hsl(var(--accent))`). */
-  color?: string
-  shape?: 'square' | 'circle'
-  /** What it is for, shown beside it. */
-  label?: string
-  id?: string
-  disabled?: boolean
-}>(), {
-  modelValue: undefined,
-  defaultChecked: false,
-  color: 'hsl(var(--accent))',
-  shape: 'square',
-  label: undefined,
-  id: undefined,
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Whether it is checked, when the page holds it (v-model). */
+    modelValue?: boolean
+    /** Whether it is checked at first, when the checkbox holds it. */
+    defaultChecked?: boolean
+    /** The box's colour when checked: a theme token by default (`hsl(var(--accent))`). */
+    color?: string
+    shape?: 'square' | 'circle'
+    /** What it is for, shown beside it. */
+    label?: string
+    id?: string
+    disabled?: boolean
+  }>(),
+  {
+    modelValue: undefined,
+    defaultChecked: false,
+    color: 'hsl(var(--accent))',
+    shape: 'square',
+    label: undefined,
+    id: undefined,
+    disabled: false,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -37,7 +40,8 @@ defineOptions({ inheritAttrs: false })
 // What the page sets on the component goes to its button, as on a button of its own; its class and style
 // go to the row around it.
 const attrs = useAttrs()
-const buttonAttrs = () => Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style'))
+const buttonAttrs = () =>
+  Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style'))
 
 const stage = useGlassStage()
 const element = ref<HTMLButtonElement | null>(null)
@@ -140,13 +144,13 @@ watch([on, () => props.shape, () => props.color], sync)
 }
 
 /* Before the first picture, and without WebGL2: a plain box. */
-[data-glass="css"] .glass-checkbox__box,
-[data-glass="wait"] .glass-checkbox__box {
+[data-glass='css'] .glass-checkbox__box,
+[data-glass='wait'] .glass-checkbox__box {
   background: hsl(var(--fg) / 5%);
 }
 
-[data-glass="css"] .glass-checkbox__box[aria-checked="true"],
-[data-glass="wait"] .glass-checkbox__box[aria-checked="true"] {
+[data-glass='css'] .glass-checkbox__box[aria-checked='true'],
+[data-glass='wait'] .glass-checkbox__box[aria-checked='true'] {
   background: var(--glass-color);
 }
 </style>

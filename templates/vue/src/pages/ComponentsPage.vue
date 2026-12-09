@@ -56,11 +56,11 @@ const FAMILIES = [
   'glass',
   // @bodyshell:end
 ] as const
-const families = computed(() => FAMILIES.map(value => ({ value, label: t(`gallery.families.${value}`) })))
+const families = computed(() => FAMILIES.map((value) => ({ value, label: t(`gallery.families.${value}`) })))
 
 // The family on screen is in the address, so that a link or a reload comes back to it.
 const family = computed({
-  get: () => FAMILIES.find(item => item === route.query.family) ?? 'controls',
+  get: () => FAMILIES.find((item) => item === route.query.family) ?? 'controls',
   set: (value: string) => {
     void router.replace({ query: { family: value } })
   },

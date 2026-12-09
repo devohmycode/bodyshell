@@ -16,7 +16,7 @@ What the glass inside it does unless it says otherwise: the look of every GlassS
 </GlassConfig>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlass.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlass.svelte#L129), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlass.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlass.svelte#L150), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassConfig
 

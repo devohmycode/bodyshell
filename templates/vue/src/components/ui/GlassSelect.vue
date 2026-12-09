@@ -15,21 +15,24 @@ export interface GlassSelectOption {
   readonly disabled?: boolean
 }
 
-const props = withDefaults(defineProps<{
-  /** The select's name, shown above it. */
-  label: string
-  /** What the button says while nothing is chosen. */
-  placeholder?: string
-  options: readonly GlassSelectOption[]
-  /** The value chosen, when the page holds it (v-model). */
-  modelValue?: string
-  /** The value chosen at first, when the select holds it. */
-  defaultValue?: string
-}>(), {
-  placeholder: undefined,
-  modelValue: undefined,
-  defaultValue: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The select's name, shown above it. */
+    label: string
+    /** What the button says while nothing is chosen. */
+    placeholder?: string
+    options: readonly GlassSelectOption[]
+    /** The value chosen, when the page holds it (v-model). */
+    modelValue?: string
+    /** The value chosen at first, when the select holds it. */
+    defaultValue?: string
+  }>(),
+  {
+    placeholder: undefined,
+    modelValue: undefined,
+    defaultValue: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -44,7 +47,7 @@ const panel = ref<HTMLDivElement | null>(null)
 const list = ref<HTMLDivElement | null>(null)
 const own = ref(props.defaultValue)
 const chosen = computed(() => props.modelValue ?? own.value)
-const selected = computed(() => props.options.find(option => option.value === chosen.value))
+const selected = computed(() => props.options.find((option) => option.value === chosen.value))
 const id = useId()
 let part: SelectPart | null = null
 let remove = () => {}
@@ -164,12 +167,12 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-[data-glass="css"] .glass-select__trigger {
+[data-glass='css'] .glass-select__trigger {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-select__trigger {
+[data-glass='wait'] .glass-select__trigger {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -189,7 +192,9 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 0;
   left: 0;
-  box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+  box-shadow:
+    0 20px 48px hsl(0 0% 0% / 10.5%),
+    0 3px 10px hsl(0 0% 0% / 4.5%);
   opacity: 0;
   pointer-events: none;
 }
@@ -210,7 +215,7 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-[data-glass="css"] .glass-select__panel {
+[data-glass='css'] .glass-select__panel {
   border: 1px solid hsl(var(--line));
   border-radius: 24px;
   backdrop-filter: blur(16px);
@@ -233,7 +238,9 @@ onBeforeUnmount(() => {
   cursor: pointer;
   opacity: 0;
   outline: none;
-  transition: opacity 70ms cubic-bezier(0.4, 0, 0.2, 1), translate 70ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 70ms cubic-bezier(0.4, 0, 0.2, 1),
+    translate 70ms cubic-bezier(0.4, 0, 0.2, 1);
   translate: 0 6px;
   white-space: nowrap;
 }
@@ -243,11 +250,11 @@ onBeforeUnmount(() => {
   outline-offset: 2px;
 }
 
-.glass-select__option[aria-disabled="true"] {
+.glass-select__option[aria-disabled='true'] {
   cursor: default;
 }
 
-.glass-select__option[aria-selected="true"] {
+.glass-select__option[aria-selected='true'] {
   font-weight: 600;
 }
 
@@ -263,12 +270,12 @@ onBeforeUnmount(() => {
   translate: 0 0;
 }
 
-.glass-select__panel[data-items-in] .glass-select__option[aria-disabled="true"],
-[data-glass="css"] .glass-select__option[aria-disabled="true"] {
+.glass-select__panel[data-items-in] .glass-select__option[aria-disabled='true'],
+[data-glass='css'] .glass-select__option[aria-disabled='true'] {
   opacity: 0.4;
 }
 
-[data-glass="css"] .glass-select__option {
+[data-glass='css'] .glass-select__option {
   opacity: 1;
   translate: 0 0;
 }

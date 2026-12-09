@@ -381,7 +381,13 @@ export function prim(g: Geo, o: Look, lens: LensSettings, tint: Rgb): Prim {
 }
 
 /** The glass of a popup's trigger `h` pixels tall: the kit's Button (its tint is the stage's, 0.6). */
-export const buttonLook = (h: number): Look => ({ bend: (44 * h) / 120, bevel: 0.42 * h, disp: 0.12, mag: 0, frost: 0 });
+export const buttonLook = (h: number): Look => ({
+  bend: (44 * h) / 120,
+  bevel: 0.42 * h,
+  disp: 0.12,
+  mag: 0,
+  frost: 0,
+});
 
 /** The glass of a popup's surface: the kit's Card glass, frosted and saturated, no rim light, a CSS shadow. */
 export const surfaceLook = (h: number): Look => ({
@@ -400,7 +406,8 @@ export const PANE_LOOK: Look = { frost: 10.25, sat: 1.5, shine: 0, shadow: 0, ma
 
 /** A look between `a` and `b`, `t` of the way. */
 export function mixLook(a: Look, b: Look, t: number): Look {
-  const at = (from: number | undefined, to: number | undefined, fallback: number) => (from ?? fallback) + ((to ?? fallback) - (from ?? fallback)) * t;
+  const at = (from: number | undefined, to: number | undefined, fallback: number) =>
+    (from ?? fallback) + ((to ?? fallback) - (from ?? fallback)) * t;
   return {
     bend: at(a.bend, b.bend, 0),
     bevel: at(a.bevel, b.bevel, 0),

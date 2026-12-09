@@ -12,8 +12,22 @@ Toasts of liquid glass on a GlassStage: news that arrives on the stage. The stag
 ```vue
 <GlassStage class="glass-demo glass-demo--news">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 20%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--warning))" />
-    <div class="glass-shape" style="right: 6%; bottom: 30%; width: 160px; height: 80px; border-radius: 16px; background: hsl(var(--danger)); rotate: -12deg" />
+    <div
+      class="glass-shape"
+      style="top: 20%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--warning))"
+    />
+    <div
+      class="glass-shape"
+      style="
+        right: 6%;
+        bottom: 30%;
+        width: 160px;
+        height: 80px;
+        border-radius: 16px;
+        background: hsl(var(--danger));
+        rotate: -12deg;
+      "
+    />
   </div>
   <GlassButton :cover="0.6" class="glass-demo__notify" @click="notify">
     <Bell aria-hidden="true" />
@@ -23,14 +37,14 @@ Toasts of liquid glass on a GlassStage: news that arrives on the stage. The stag
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L890), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1176), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassToast
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | required | The region's accessible name. |
-| `labels` | `{ readonly title: string, readonly showLess: string, readonly clear: string }` | required | The list's header and its buttons. |
+| `labels` | `{ readonly title: string; readonly showLess: string; readonly clear: string }` | required | The list's header and its buttons. |
 
 ## Types
 
@@ -44,5 +58,5 @@ One piece of news: a title, a line under it, and an action that dismisses it.
 | --- | --- | --- |
 | `title` | `string` |  |
 | `description?` | `string` |  |
-| `action?` | `{ readonly label: string, readonly onClick?: () => void }` |  |
+| `action?` | `{ readonly label: string; readonly onClick?: () => void }` |  |
 | `said?` | `string` | What a screen reader says when it arrives; the title by default. |

@@ -51,7 +51,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 242,
+        "line": 257,
         "code": "<SuggestionChips v-if=\"!busy\" :items=\"followUps\" :label=\"t('gallery.agents.suggested')\" @select=\"ask\" />"
       }
     ]
@@ -60,7 +60,7 @@
     {
       "path": "components/ui/bodyshell/SuggestionChips.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// What to ask next, as a row of chips: a press on one hands its text back to be sent.\n// After the AI components of affectUI and beUI (MIT).\nimport './shared/bodyshell.css'\nimport { computed } from 'vue'\nimport { useI18n } from 'vue-i18n'\nconst props = withDefaults(defineProps<{\n  /** The prompts offered, as they will be sent. */\n  items: string[]\n  label?: string\n}>(), {\n})\n\nconst { t } = useI18n()\nconst labelText = computed(() => props.label ?? t('bodyshell.agents.suggestions.label'))\n\nconst emit = defineEmits<{\n  select: [text: string]\n}>()\n</script>\n\n<template>\n  <div class=\"suggestions\" role=\"group\" :aria-label=\"labelText\">\n    <button v-for=\"item in items\" :key=\"item\" type=\"button\" class=\"suggestions__chip\" @click=\"emit('select', item)\">\n      {{ item }}\n    </button>\n  </div>\n</template>\n\n<style scoped>\n.suggestions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.suggestions__chip {\n  max-width: 100%;\n  padding: 5px 12px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 999px;\n  background: transparent;\n  font-size: 0.82rem;\n  overflow-wrap: anywhere;\n  text-align: start;\n  transition: background 0.15s ease-out, border-color 0.15s ease-out;\n}\n\n.suggestions__chip:hover {\n  border-color: hsl(var(--bodyshell-fg) / 30%);\n  background: hsl(var(--bodyshell-fg) / 7%);\n}\n</style>\n"
+      "content": "<script setup lang=\"ts\">\n// What to ask next, as a row of chips: a press on one hands its text back to be sent.\n// After the AI components of affectUI and beUI (MIT).\nimport './shared/bodyshell.css'\nimport { computed } from 'vue'\nimport { useI18n } from 'vue-i18n'\nconst props = withDefaults(\n  defineProps<{\n    /** The prompts offered, as they will be sent. */\n    items: string[]\n    label?: string\n  }>(),\n  {},\n)\n\nconst { t } = useI18n()\nconst labelText = computed(() => props.label ?? t('bodyshell.agents.suggestions.label'))\n\nconst emit = defineEmits<{\n  select: [text: string]\n}>()\n</script>\n\n<template>\n  <div class=\"suggestions\" role=\"group\" :aria-label=\"labelText\">\n    <button v-for=\"item in items\" :key=\"item\" type=\"button\" class=\"suggestions__chip\" @click=\"emit('select', item)\">\n      {{ item }}\n    </button>\n  </div>\n</template>\n\n<style scoped>\n.suggestions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n}\n\n.suggestions__chip {\n  max-width: 100%;\n  padding: 5px 12px;\n  border: 1px solid hsl(var(--bodyshell-line));\n  border-radius: 999px;\n  background: transparent;\n  font-size: 0.82rem;\n  overflow-wrap: anywhere;\n  text-align: start;\n  transition:\n    background 0.15s ease-out,\n    border-color 0.15s ease-out;\n}\n\n.suggestions__chip:hover {\n  border-color: hsl(var(--bodyshell-fg) / 30%);\n  background: hsl(var(--bodyshell-fg) / 7%);\n}\n</style>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

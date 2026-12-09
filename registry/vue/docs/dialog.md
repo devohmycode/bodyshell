@@ -22,7 +22,7 @@ A dialog over the page: a title with a close button, an optional line under it, 
 </AppDialog>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L291), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L327), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppDialog
 

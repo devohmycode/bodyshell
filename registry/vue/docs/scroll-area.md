@@ -16,7 +16,7 @@ A region that scrolls under thin bars of the theme, shown on hover, while scroll
 </ScrollArea>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L298), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L303), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ScrollArea
 

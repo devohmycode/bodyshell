@@ -39,11 +39,7 @@ function RadioGroup({
       value={value}
       onValueChange={(next) => onValueChange(String(next))}
       disabled={disabled}
-      className={cn(
-        "flex gap-3",
-        orientation === "vertical" ? "flex-col" : "flex-row flex-wrap gap-x-5",
-        className,
-      )}
+      className={cn("flex gap-3", orientation === "vertical" ? "flex-col" : "flex-row flex-wrap gap-x-5", className)}
     >
       {options.map((option, index) => {
         const item = `${id}-${index}`;

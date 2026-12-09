@@ -5,16 +5,35 @@
 // The pane and the dim cover the stage: put the dialog straight in its GlassStage. Values from the
 // liquid-glass kit (glass-dialog.tsx, the Card's glass).
 import { cn } from "cn";
-import { createEffect, createUniqueId, type JSX, onCleanup, onMount, Show, splitProps } from "solid-js";
+import {
+  createEffect,
+  createUniqueId,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+  splitProps,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
-import { cardBend, choiceFlash, choiceVec, landChoice, light, lightVec, reduced, stepChoice, stepLight } from "./lib/glass/motion.ts";
+import {
+  cardBend,
+  choiceFlash,
+  choiceVec,
+  landChoice,
+  light,
+  lightVec,
+  reduced,
+  stepChoice,
+  stepLight,
+} from "./lib/glass/motion.ts";
 import { bindPress, listen, Press } from "./lib/glass/press.ts";
 import { ask, type Part, type Stage } from "./lib/glass/stage.ts";
 
 /** The pane's rise: 0.6 s, a little past its size, then back (the kit's spring as a CSS curve). */
-const RISE = "linear(0,.094,.303,.54,.752,.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,.993,.991,.991,.993,.995,1)";
+const RISE =
+  "linear(0,.094,.303,.54,.752,.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,.993,.991,.991,.993,.995,1)";
 const FOCUSABLE =
   "input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[href],[tabindex]:not([tabindex='-1'])";
 
@@ -74,7 +93,12 @@ class DialogPart implements Part {
         this.onClose();
         return;
       }
-      if ((e.key === " " || e.key === "Enter") && e.target instanceof Element && e.target.closest("[data-glass-close]") && this.pg) {
+      if (
+        (e.key === " " || e.key === "Enter") &&
+        e.target instanceof Element &&
+        e.target.closest("[data-glass-close]") &&
+        this.pg
+      ) {
         const r = stage.rectOf(e.target);
         landChoice(this.fl, r.x + r.w / 2 - this.pg.cx, r.y + r.h / 2 - this.pg.cy);
         ask();
@@ -112,16 +136,35 @@ class DialogPart implements Part {
     dim.hidden = false;
     for (const a of [...pane.getAnimations(), ...dim.getAnimations()]) a.cancel();
     if (typeof pane.animate === "function") {
-      if (reduced()) pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
+      if (reduced())
+        pane.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 200,
+          easing: "ease-out",
+          fill: "both",
+        });
       else {
-        pane.animate([{ scale: 0.92 }, { scale: 1 }], { duration: 600, easing: RISE, fill: "both" });
-        pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
+        pane.animate([{ scale: 0.92 }, { scale: 1 }], {
+          duration: 600,
+          easing: RISE,
+          fill: "both",
+        });
+        pane.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 200,
+          easing: "ease-out",
+          fill: "both",
+        });
       }
-      dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out", fill: "both" });
+      dim.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 200,
+        easing: "ease-out",
+        fill: "both",
+      });
     }
     this.animUntil = performance.now() + 650;
     // The first field takes the focus, its text selected; else the first control.
-    const first = pane.querySelector<HTMLElement>("input,textarea") ?? pane.querySelector<HTMLElement>(FOCUSABLE);
+    const first =
+      pane.querySelector<HTMLElement>("input,textarea") ??
+      pane.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus({ preventScroll: true });
     if (first instanceof HTMLInputElement || first instanceof HTMLTextAreaElement) first.select();
     ask();
@@ -146,7 +189,11 @@ class DialogPart implements Part {
           fill: "both",
         },
       );
-      dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: "ease-out", fill: "both" });
+      dim.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 150,
+        easing: "ease-out",
+        fill: "both",
+      });
     }
     this.animUntil = performance.now() + 220;
     this.hideTimer = window.setTimeout(() => {
@@ -291,7 +338,13 @@ function GlassDialog(props: GlassDialogProps) {
           {local.trigger}
         </button>
       </span>
-      <div ref={dim} hidden data-glass-skip="" aria-hidden="true" class="absolute inset-0 bg-black/30" />
+      <div
+        ref={dim}
+        hidden
+        data-glass-skip=""
+        aria-hidden="true"
+        class="absolute inset-0 bg-black/30"
+      />
       <div
         {...others}
         ref={pane}

@@ -8,11 +8,7 @@ import { Kbd } from "../components/ui/kbd.tsx";
 import { useI18n } from "../i18n/index.ts";
 import { AppearanceSettings } from "../settings/AppearanceSettings.tsx";
 import { LanguageSettings } from "../settings/LanguageSettings.tsx";
-import {
-  SettingsCategory,
-  type SettingsCategoryEntry,
-  SettingsMenu,
-} from "../settings/SettingsContents.tsx";
+import { SettingsCategory, type SettingsCategoryEntry, SettingsMenu } from "../settings/SettingsContents.tsx";
 import { APP_NAME } from "../Sidebar.tsx";
 
 const CATEGORIES = ["general", "appearance", "shortcuts", "about"] as const;
@@ -37,8 +33,7 @@ export function SettingsPage() {
     label: t.settings.categories[id],
   }));
   const active = CATEGORIES.find((category) => category === search.category) ?? "general";
-  const choose = (id: string) =>
-    void navigate({ to: "/settings", search: { category: id }, replace: true });
+  const choose = (id: string) => void navigate({ to: "/settings", search: { category: id }, replace: true });
   return (
     <div data-settings-page className="h-full overflow-y-auto">
       <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10">

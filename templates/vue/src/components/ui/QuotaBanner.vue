@@ -7,22 +7,25 @@ import { useI18n } from 'vue-i18n'
 import AppButton from './AppButton.vue'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  used: number
-  limit: number
-  /** What is counted, in the singular: "message", "request". */
-  unit?: string
-  /** The same, in the plural: "messages", "requests". */
-  units?: string
-  /** The time before the allowance comes back, written out: "3h 12m". */
-  resetsIn?: string
-  /** Share of the limit from which the banner warns. */
-  warnAt?: number
-  /** The button's text; without it, no button. */
-  action?: string
-}>(), {
-  warnAt: 0.9,
-})
+const props = withDefaults(
+  defineProps<{
+    used: number
+    limit: number
+    /** What is counted, in the singular: "message", "request". */
+    unit?: string
+    /** The same, in the plural: "messages", "requests". */
+    units?: string
+    /** The time before the allowance comes back, written out: "3h 12m". */
+    resetsIn?: string
+    /** Share of the limit from which the banner warns. */
+    warnAt?: number
+    /** The button's text; without it, no button. */
+    action?: string
+  }>(),
+  {
+    warnAt: 0.9,
+  },
+)
 
 const { t } = useI18n()
 
@@ -38,7 +41,9 @@ const tone = computed(() => {
 })
 const unit = computed(() => props.unit ?? t('usage.quota.unit'))
 const units = computed(() => props.units ?? t('usage.quota.units'))
-const leftText = computed(() => t('usage.quota.left', { count: left.value, unit: unit.value, units: units.value }, left.value))
+const leftText = computed(() =>
+  t('usage.quota.left', { count: left.value, unit: unit.value, units: units.value }, left.value),
+)
 const usedText = computed(() => t('usage.quota.used', { used: props.used, limit: props.limit }))
 const meterLabel = computed(() => {
   const text = t('usage.quota.meter', { units: units.value })
@@ -100,11 +105,11 @@ const meterLabel = computed(() => {
   font-weight: 500;
 }
 
-.quota[data-tone="tight"] .quota__left {
+.quota[data-tone='tight'] .quota__left {
   color: color-mix(in srgb, hsl(var(--warning)) 65%, hsl(var(--fg)));
 }
 
-.quota[data-tone="spent"] .quota__left {
+.quota[data-tone='spent'] .quota__left {
   color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--fg)));
 }
 
@@ -128,11 +133,11 @@ const meterLabel = computed(() => {
   transition: width 0.3s ease-out;
 }
 
-.quota[data-tone="tight"] .quota__fill {
+.quota[data-tone='tight'] .quota__fill {
   background: hsl(var(--warning));
 }
 
-.quota[data-tone="spent"] .quota__fill {
+.quota[data-tone='spent'] .quota__fill {
   background: hsl(var(--danger));
 }
 

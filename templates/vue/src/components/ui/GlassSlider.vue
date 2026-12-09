@@ -7,33 +7,36 @@ import { useGlassStage } from './GlassStage.vue'
 import { clamp } from './shared/glass/motion'
 import { SliderPart } from './shared/glass/parts/slider'
 
-const props = withDefaults(defineProps<{
-  /** What the slider sets, shown over it. */
-  label: string
-  /** The value, when the page holds it (v-model). */
-  modelValue?: number
-  /** The value at first, when the slider holds it. */
-  defaultValue?: number
-  min?: number
-  max?: number
-  step?: number
-  /** The filled part's colour: a theme token by default (`hsl(var(--accent))`). */
-  color?: string
-  id?: string
-  disabled?: boolean
-  /** Passed to the range input. */
-  ariaDescribedby?: string
-}>(), {
-  modelValue: undefined,
-  defaultValue: undefined,
-  min: 0,
-  max: 100,
-  step: 1,
-  color: 'hsl(var(--accent))',
-  id: undefined,
-  disabled: false,
-  ariaDescribedby: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the slider sets, shown over it. */
+    label: string
+    /** The value, when the page holds it (v-model). */
+    modelValue?: number
+    /** The value at first, when the slider holds it. */
+    defaultValue?: number
+    min?: number
+    max?: number
+    step?: number
+    /** The filled part's colour: a theme token by default (`hsl(var(--accent))`). */
+    color?: string
+    id?: string
+    disabled?: boolean
+    /** Passed to the range input. */
+    ariaDescribedby?: string
+  }>(),
+  {
+    modelValue: undefined,
+    defaultValue: undefined,
+    min: 0,
+    max: 100,
+    step: 1,
+    color: 'hsl(var(--accent))',
+    id: undefined,
+    disabled: false,
+    ariaDescribedby: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: number]
@@ -65,7 +68,13 @@ function change(next: number) {
 
 function sync() {
   if (!part) return
-  Object.assign(part, { min: props.min, max: props.max, stepSize: props.step, color: props.color, target: fraction.value })
+  Object.assign(part, {
+    min: props.min,
+    max: props.max,
+    stepSize: props.step,
+    color: props.color,
+    target: fraction.value,
+  })
   stage.repaint = true
   stage.mark()
 }
@@ -113,7 +122,7 @@ function onInput(event: Event) {
           :aria-describedby="ariaDescribedby"
           :style="{ accentColor: color }"
           @input="onInput"
-        >
+        />
       </div>
       <slot name="end" />
     </div>
@@ -188,8 +197,8 @@ function onInput(event: Event) {
 }
 
 /* The range input itself shows before the first picture and without WebGL2. */
-[data-glass="css"] .glass-slider__input,
-[data-glass="wait"] .glass-slider__input {
+[data-glass='css'] .glass-slider__input,
+[data-glass='wait'] .glass-slider__input {
   opacity: 1;
   pointer-events: auto;
 }

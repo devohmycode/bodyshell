@@ -38,9 +38,9 @@ function release(id: number, reason: 'pointer' | 'focus') {
 }
 
 // A toast closed while held never sees the pointer or the focus leave.
-watch(toasts, list => {
+watch(toasts, (list) => {
   for (const id of holds.keys()) {
-    if (!list.some(toast => toast.id === id)) holds.delete(id)
+    if (!list.some((toast) => toast.id === id)) holds.delete(id)
   }
 })
 
@@ -160,7 +160,9 @@ function onFocusOut(event: FocusEvent, id: number) {
 
 .toast-enter-active,
 .toast-leave-active {
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
 }
 
 .toast-enter-from,

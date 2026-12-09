@@ -8,22 +8,25 @@ import { computed, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch } fro
 import { useGlassStage } from './GlassStage.vue'
 import { InputPart } from './shared/glass/parts/input'
 
-const props = withDefaults(defineProps<{
-  /** The field's name, shown above it. */
-  label?: string
-  /** The clear button's accessible name. */
-  clearLabel: string
-  /** The message shown when the browser finds the value invalid (on a form's submit): the field shakes and it rises under the field. */
-  invalidMessage?: (validity: ValidityState) => string
-  /** The text, when the page holds it (v-model). */
-  modelValue?: string
-  id?: string
-}>(), {
-  label: undefined,
-  invalidMessage: undefined,
-  modelValue: undefined,
-  id: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The field's name, shown above it. */
+    label?: string
+    /** The clear button's accessible name. */
+    clearLabel: string
+    /** The message shown when the browser finds the value invalid (on a form's submit): the field shakes and it rises under the field. */
+    invalidMessage?: (validity: ValidityState) => string
+    /** The text, when the page holds it (v-model). */
+    modelValue?: string
+    id?: string
+  }>(),
+  {
+    label: undefined,
+    invalidMessage: undefined,
+    modelValue: undefined,
+    id: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -41,7 +44,9 @@ defineOptions({ inheritAttrs: false })
 // (Attributes are not reactive: these are read at each render.)
 const attrs = useAttrs()
 function inputAttrs() {
-  const own = Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style' && name !== 'aria-describedby'))
+  const own = Object.fromEntries(
+    Object.entries(attrs).filter(([name]) => name !== 'class' && name !== 'style' && name !== 'aria-describedby'),
+  )
   return props.modelValue === undefined ? own : { ...own, value: props.modelValue }
 }
 
@@ -79,12 +84,19 @@ onBeforeUnmount(() => {
   part = null
 })
 
-watch(() => props.invalidMessage, (invalidMessage) => {
-  if (part) part.invalidMessage = invalidMessage
-})
+watch(
+  () => props.invalidMessage,
+  (invalidMessage) => {
+    if (part) part.invalidMessage = invalidMessage
+  },
+)
 
 // A value the page sets moves the droplet too.
-watch(() => props.modelValue, () => part?.sync(), { flush: 'post' })
+watch(
+  () => props.modelValue,
+  () => part?.sync(),
+  { flush: 'post' },
+)
 
 function typed(event: Event) {
   if (event.target instanceof HTMLInputElement) emit('update:modelValue', event.target.value)
@@ -92,7 +104,14 @@ function typed(event: Event) {
 </script>
 
 <template>
-  <div ref="root" class="glass-input" :class="$attrs.class" :style="$attrs.style" data-slot="glass-input" data-glass-skip="">
+  <div
+    ref="root"
+    class="glass-input"
+    :class="$attrs.class"
+    :style="$attrs.style"
+    data-slot="glass-input"
+    data-glass-skip=""
+  >
     <label v-if="label !== undefined" class="glass-input__label" :for="inputId">{{ label }}</label>
     <div ref="field" class="glass-input__field">
       <slot name="icon" />
@@ -103,7 +122,7 @@ function typed(event: Event) {
         class="glass-input__control"
         :aria-describedby="describedBy()"
         @input="typed"
-      >
+      />
       <span class="glass-input__room" aria-hidden="true" />
       <button
         ref="clear"
@@ -161,12 +180,12 @@ function typed(event: Event) {
   color: hsl(var(--muted));
 }
 
-[data-glass="css"] .glass-input__field {
+[data-glass='css'] .glass-input__field {
   background: hsl(var(--bg) / 70%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-input__field {
+[data-glass='wait'] .glass-input__field {
   background: hsl(var(--bg) / 70%);
 }
 
@@ -220,7 +239,10 @@ function typed(event: Event) {
   place-items: center;
   pointer-events: none;
   scale: 0.4;
-  transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition:
+    opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .glass-input__clear:focus-visible {

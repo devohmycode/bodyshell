@@ -93,9 +93,7 @@ function Composer() {
   }, [progress]);
 
   const sending: ReadonlyArray<AttachmentData> =
-    progress === null
-      ? []
-      : [{ id: "new", ...texts.files.upload, ...(progress < 1 ? { progress } : {}) }];
+    progress === null ? [] : [{ id: "new", ...texts.files.upload, ...(progress < 1 ? { progress } : {}) }];
   const failed: AttachmentData = { id: "big", ...texts.files.big };
   return (
     <Section title={t.gallery.agentsDemo.sections.composer}>
@@ -215,12 +213,7 @@ function Replies() {
           <MessageContent variant="plain">{versions[version]}</MessageContent>
           <MessageFooter>
             {/* @bodyshell-example message-branches */}
-            <MessageBranches
-              index={version}
-              count={versions.length}
-              onIndexChange={setVersion}
-              labels={branchLabels}
-            />
+            <MessageBranches index={version} count={versions.length} onIndexChange={setVersion} labels={branchLabels} />
             {/* @bodyshell-example-end */}
           </MessageFooter>
         </MessageBody>
@@ -343,7 +336,10 @@ function Runs() {
       {/* @bodyshell-example terminal */}
       <Terminal
         command="npm test"
-        output={output.slice(0, lines).map((line) => `${line}\n`).join("")}
+        output={output
+          .slice(0, lines)
+          .map((line) => `${line}\n`)
+          .join("")}
         status={status}
         exitCode={1}
         labels={terminalLabels}
@@ -357,13 +353,7 @@ function Runs() {
       </Row>
       <Caption>{texts.runs.touched}</Caption>
       {/* @bodyshell-example file-tree */}
-      <FileTree
-        nodes={TREE}
-        selected={selected}
-        onSelect={setSelected}
-        labels={fileTreeLabels}
-        className="max-w-md"
-      />
+      <FileTree nodes={TREE} selected={selected} onSelect={setSelected} labels={fileTreeLabels} className="max-w-md" />
       {/* @bodyshell-example-end */}
       <p className="text-xs text-muted-foreground">
         {texts.runs.chosen} <code className="font-mono">{selected}</code>

@@ -357,7 +357,10 @@ class ToasterPart implements Part {
     for (const toast of this.toasts) {
       const r = this.stage.rectOf(toast.el);
       const k = r.w / Math.max(1, toast.el.offsetWidth);
-      toast.g = r.w > 1 && toast.el.style.display !== "none" ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k } : null;
+      toast.g =
+        r.w > 1 && toast.el.style.display !== "none"
+          ? { cx: r.x + r.w / 2, cy: r.y + r.h / 2, hx: r.w / 2, hy: r.h / 2, k }
+          : null;
       toast.alpha = Number(getComputedStyle(toast.el).opacity);
     }
   }
@@ -367,7 +370,13 @@ class ToasterPart implements Part {
       for (const h of this.heads) {
         const g = h.pr.g;
         list.push(
-          this.stage.prim(g, { group: h.group, k: 1e-3, tint: this.stage.tint(1), light: h.pr.lightVec(g), flash: h.pr.flashVec(g) }),
+          this.stage.prim(g, {
+            group: h.group,
+            k: 1e-3,
+            tint: this.stage.tint(1),
+            light: h.pr.lightVec(g),
+            flash: h.pr.flashVec(g),
+          }),
         );
       }
     }
@@ -502,7 +511,9 @@ function GlassToaster({
                 <b id={`${toast.id}-title`} className="leading-[1.375] font-semibold">
                   {toast.title}
                 </b>
-                {toast.description === undefined ? null : <span className="text-muted-foreground">{toast.description}</span>}
+                {toast.description === undefined ? null : (
+                  <span className="text-muted-foreground">{toast.description}</span>
+                )}
               </div>
               {toast.action === undefined ? null : (
                 <button

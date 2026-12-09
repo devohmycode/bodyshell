@@ -14,7 +14,7 @@ import { ToasterPart } from './shared/glass/parts/toast'
 export interface GlassToast {
   readonly title: string
   readonly description?: string
-  readonly action?: { readonly label: string, readonly onClick?: () => void }
+  readonly action?: { readonly label: string; readonly onClick?: () => void }
   /** What a screen reader says when it arrives; the title by default. */
   readonly said?: string
 }
@@ -23,7 +23,7 @@ defineProps<{
   /** The region's accessible name. */
   label: string
   /** The list's header and its buttons. */
-  labels: { readonly title: string, readonly showLess: string, readonly clear: string }
+  labels: { readonly title: string; readonly showLess: string; readonly clear: string }
 }>()
 
 // What the page sets on the component goes to the region.
@@ -44,7 +44,7 @@ onMounted(() => {
   if (!region.value || !head.value) return
   part = new ToasterPart(stage, region.value, head.value)
   part.onRemove = (gone) => {
-    toasts.value = toasts.value.filter(toast => toast.id !== gone)
+    toasts.value = toasts.value.filter((toast) => toast.id !== gone)
   }
   remove = stage.add(part)
 })
@@ -177,7 +177,7 @@ defineExpose({ notify })
   transform-origin: center;
 }
 
-[data-glass="css"] .glass-toaster__button {
+[data-glass='css'] .glass-toaster__button {
   background: hsl(var(--bg) / 85%);
 }
 
@@ -202,11 +202,15 @@ defineExpose({ notify })
   outline: none;
   touch-action: pan-y;
   transform-origin: bottom;
-  transition: opacity 0.25s ease-out, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1), scale 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.25s ease-out,
+    translate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-glass="css"] .glass-toast,
-[data-glass="wait"] .glass-toast {
+[data-glass='css'] .glass-toast,
+[data-glass='wait'] .glass-toast {
   background: hsl(var(--bg) / 85%);
 }
 
@@ -224,7 +228,9 @@ defineExpose({ notify })
 
 .glass-toast[data-leaving] .glass-toast__row {
   filter: blur(10px);
-  transition: filter 0.15s linear(0.2, 0.55, 0.8, 0.93, 1), opacity 0.15s;
+  transition:
+    filter 0.15s linear(0.2, 0.55, 0.8, 0.93, 1),
+    opacity 0.15s;
 }
 
 .glass-toast__text {

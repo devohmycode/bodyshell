@@ -1,10 +1,4 @@
-import type {
-  AppearanceState,
-  MediaRef,
-  OverlayKey,
-  OverlaySettings,
-  PageId,
-} from './types'
+import type { AppearanceState, MediaRef, OverlayKey, OverlaySettings, PageId } from './types'
 
 /** Where the settings are kept in the browser's storage; the app's own name keeps two apps apart. */
 export const STORAGE_KEY = 'bodyshell-ui.appearance'
@@ -45,9 +39,10 @@ export function createOverlay(media = builtinMedia()): OverlaySettings {
 }
 
 export function createAppearanceState(): AppearanceState {
-  const overlays = Object.fromEntries(
-    OVERLAY_KEYS.map(key => [key, createOverlay()]),
-  ) as Record<OverlayKey, OverlaySettings>
+  const overlays = Object.fromEntries(OVERLAY_KEYS.map((key) => [key, createOverlay()])) as Record<
+    OverlayKey,
+    OverlaySettings
+  >
 
   overlays.home = {
     ...createOverlay(),

@@ -51,7 +51,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryUsage.vue",
-        "line": 118,
+        "line": 120,
         "code": "<UsageGroup v-for=\"account in accounts\" :key=\"account.name\" :name=\"account.name\" :color=\"account.color\">\n  <template #icon>\n    <ProviderIcon v-if=\"account.provider\" :provider=\"account.provider\" />\n    <Bot v-else :size=\"16\" aria-hidden=\"true\" />\n  </template>\n  <UsageCard\n    v-for=\"allowance in account.allowances\"\n    :key=\"allowance.kind\"\n    :label=\"allowance.label\"\n    :value=\"allowance.value\"\n    :reset=\"allowance.reset\"\n    :marker=\"allowance.marker\"\n    :trend=\"allowance.trend\"\n  />\n</UsageGroup>"
       }
     ]

@@ -203,6 +203,7 @@
   ],
   "verify": [
     "npm run build",
+    "npm run lint",
     "npm run check:messages",
     {
       "text": "npm run test:components",

@@ -63,7 +63,14 @@ class ButtonPart implements Part {
     const dy = this.rest[1] - y;
     this.drift = now - this.stepped < 50 && Math.hypot(dx, dy) < 48 ? [dx / dt, dy / dt] : [0, 0];
     this.stepped = now;
-    return this.pr.step(dt, this.width, this.height, this.rest[0], this.rest[1], this.pull && this.stage.pull && !this.element.disabled);
+    return this.pr.step(
+      dt,
+      this.width,
+      this.height,
+      this.rest[0],
+      this.rest[1],
+      this.pull && this.stage.pull && !this.element.disabled,
+    );
   }
 
   place(): void {
@@ -88,7 +95,16 @@ class ButtonPart implements Part {
       k = Math.min(k, reach);
     }
     const tint = this.cover === undefined ? {} : { tint: this.stage.tint(this.cover) };
-    list.push(this.stage.prim(g, { group: this.group, k, ...tint, light: this.pr.lightVec(g), flash: this.pr.flashVec(g), cross }));
+    list.push(
+      this.stage.prim(g, {
+        group: this.group,
+        k,
+        ...tint,
+        light: this.pr.lightVec(g),
+        flash: this.pr.flashVec(g),
+        cross,
+      }),
+    );
   }
 }
 

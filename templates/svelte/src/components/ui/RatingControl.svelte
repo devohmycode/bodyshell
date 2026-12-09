@@ -16,7 +16,14 @@
     onchange?: (value: number) => void
   }
 
-  let { value = $bindable(), label, max = 5, clearable = false, disabled = false, onchange }: Props = $props()
+  let {
+    value = $bindable(),
+    label,
+    max = 5,
+    clearable = false,
+    disabled = false,
+    onchange,
+  }: Props = $props()
 
   let root = $state<HTMLElement | null>(null)
 
@@ -48,7 +55,11 @@
 >
   {#snippet children({ items })}
     {#each items as item (item.index)}
-      <RatingGroup.Item class="rating__star" index={item.index} onclick={event => onStarClick(event, item.index)}>
+      <RatingGroup.Item
+        class="rating__star"
+        index={item.index}
+        onclick={(event) => onStarClick(event, item.index)}
+      >
         <Star size={20} aria-hidden="true" />
       </RatingGroup.Item>
     {/each}
@@ -81,11 +92,11 @@
     transition: color 0.12s ease-out;
   }
 
-  :global(.rating .rating__star[data-state="active"]) {
+  :global(.rating .rating__star[data-state='active']) {
     color: hsl(var(--warning));
   }
 
-  :global(.rating .rating__star[data-state="active"] svg) {
+  :global(.rating .rating__star[data-state='active'] svg) {
     fill: currentcolor;
   }
 

@@ -162,7 +162,14 @@ export function createJobQueue(options: JobQueueOptions): JobQueue {
     stop(id);
     const job = find(id);
     const adapter = job === undefined ? undefined : adapters.get(job.provider);
-    if (disposed || job === undefined || adapter === undefined || job.requestId === undefined || isTerminal(job.snapshot.state)) return;
+    if (
+      disposed ||
+      job === undefined ||
+      adapter === undefined ||
+      job.requestId === undefined ||
+      isTerminal(job.snapshot.state)
+    )
+      return;
     const requestId = job.requestId;
     timers.set(
       id,
@@ -251,7 +258,8 @@ export function createJobQueue(options: JobQueueOptions): JobQueue {
       stop(id);
       hear(id, { state: "canceled" });
       const adapter = adapters.get(job.provider);
-      if (adapter !== undefined && job.requestId !== undefined) await adapter.cancel(job.requestId).catch(() => undefined);
+      if (adapter !== undefined && job.requestId !== undefined)
+        await adapter.cancel(job.requestId).catch(() => undefined);
     },
     retry(id) {
       const job = find(id);
@@ -276,7 +284,8 @@ export function createJobQueue(options: JobQueueOptions): JobQueue {
       disposed = false;
       for (const job of jobs) {
         if (isTerminal(job.snapshot.state) || job.snapshot.state === "draft") continue;
-        if (job.requestId === undefined) hear(job.id, errorSnapshot("The page was reloaded before the provider answered.", INTERRUPTED));
+        if (job.requestId === undefined)
+          hear(job.id, errorSnapshot("The page was reloaded before the provider answered.", INTERRUPTED));
         else follow(job.id, 0);
       }
     },

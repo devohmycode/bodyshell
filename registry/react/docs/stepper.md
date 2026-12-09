@@ -12,7 +12,7 @@ The steps of a task in order: numbered markers joined by lines, each with a titl
 <Stepper label={texts.setup} steps={steps} value={step} onValueChange={setStep} labels={t.ui.stepper} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L241), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L249), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Stepper
 

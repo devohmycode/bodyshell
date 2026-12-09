@@ -10,24 +10,27 @@ import { useCopied } from './shared/clipboard'
 import { tokenize } from './shared/highlight'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  code: string
-  /** "ts", "vue", "css", "json", "bash", "python"…; an unknown language is left plain. */
-  language?: string
-  filename?: string
-  lineNumbers?: boolean
-  /** The lines to set apart, counted from 1. */
-  highlightLines?: number[]
-  /** Any CSS length from which the code scrolls. */
-  maxHeight?: string
-  /** Breaks the long lines instead of scrolling sideways. */
-  wrap?: boolean
-  status?: 'complete' | 'streaming'
-}>(), {
-  language: '',
-  maxHeight: '320px',
-  status: 'complete',
-})
+const props = withDefaults(
+  defineProps<{
+    code: string
+    /** "ts", "vue", "css", "json", "bash", "python"…; an unknown language is left plain. */
+    language?: string
+    filename?: string
+    lineNumbers?: boolean
+    /** The lines to set apart, counted from 1. */
+    highlightLines?: number[]
+    /** Any CSS length from which the code scrolls. */
+    maxHeight?: string
+    /** Breaks the long lines instead of scrolling sideways. */
+    wrap?: boolean
+    status?: 'complete' | 'streaming'
+  }>(),
+  {
+    language: '',
+    maxHeight: '320px',
+    status: 'complete',
+  },
+)
 
 const { t } = useI18n()
 

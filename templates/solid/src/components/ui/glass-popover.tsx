@@ -40,7 +40,12 @@ function GlassPopover(props: {
   });
 
   return (
-    <div ref={root} data-slot="glass-popover" data-glass-skip="" class={cn("relative z-2 flex flex-col items-center", props.class)}>
+    <div
+      ref={root}
+      data-slot="glass-popover"
+      data-glass-skip=""
+      class={cn("relative z-2 flex flex-col items-center", props.class)}
+    >
       <span ref={wrap} class="block">
         <button
           ref={trigger}
@@ -69,11 +74,17 @@ function GlassPopover(props: {
         class="absolute top-1/2 left-1/2 z-2 w-72 max-w-[calc(100vw-16px)] -translate-x-1/2 -translate-y-1/2 text-foreground in-data-[glass=css]:rounded-3xl in-data-[glass=css]:border in-data-[glass=css]:bg-background/85 in-data-[glass=css]:backdrop-blur-lg"
       >
         <div ref={list} class="flex origin-center flex-col gap-3 p-4">
-          <h2 id={`${id}-title`} class="px-1 text-base leading-[1.3] font-semibold tracking-[-.01em]">
+          <h2
+            id={`${id}-title`}
+            class="px-1 text-base leading-[1.3] font-semibold tracking-[-.01em]"
+          >
             {props.title}
           </h2>
           <Show when={props.description !== undefined}>
-            <p id={`${id}-description`} class="-mt-2 px-1 text-sm leading-relaxed text-muted-foreground">
+            <p
+              id={`${id}-description`}
+              class="-mt-2 px-1 text-sm leading-relaxed text-muted-foreground"
+            >
               {props.description}
             </p>
           </Show>

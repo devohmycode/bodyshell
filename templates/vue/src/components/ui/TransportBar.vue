@@ -78,7 +78,13 @@ function setEnd() {
 
 <template>
   <div class="transport">
-    <AppButton variant="ghost" size="icon" :aria-label="t('player.transport.stepBack')" :disabled="!known" @click="step(-1)">
+    <AppButton
+      variant="ghost"
+      size="icon"
+      :aria-label="t('player.transport.stepBack')"
+      :disabled="!known"
+      @click="step(-1)"
+    >
       <StepBack :size="16" />
     </AppButton>
     <AppButton
@@ -91,7 +97,13 @@ function setEnd() {
       <Pause v-if="state.playing" :size="16" />
       <Play v-else :size="16" />
     </AppButton>
-    <AppButton variant="ghost" size="icon" :aria-label="t('player.transport.stepForward')" :disabled="!known" @click="step(1)">
+    <AppButton
+      variant="ghost"
+      size="icon"
+      :aria-label="t('player.transport.stepForward')"
+      :disabled="!known"
+      @click="step(1)"
+    >
       <StepForward :size="16" />
     </AppButton>
     <span class="transport__time">
@@ -109,7 +121,7 @@ function setEnd() {
         @keydown.enter.prevent="take(($event.target as HTMLInputElement).value)"
         @keydown.esc="reset"
         @blur="reset"
-      >
+      />
       <span class="transport__length">/ {{ state.durationMs === null ? '--:--:--' : time(state.durationMs) }}</span>
     </span>
     <DropdownMenuRoot>
@@ -141,19 +153,38 @@ function setEnd() {
       </DropdownMenuPortal>
     </DropdownMenuRoot>
     <span class="transport__loop">
-      <AppButton variant="ghost" size="sm" :aria-label="t('player.transport.loopStart')" :disabled="!known" @click="setStart">
+      <AppButton
+        variant="ghost"
+        size="sm"
+        :aria-label="t('player.transport.loopStart')"
+        :disabled="!known"
+        @click="setStart"
+      >
         A
       </AppButton>
-      <AppButton variant="ghost" size="sm" :aria-label="t('player.transport.loopEnd')" :disabled="!known" @click="setEnd">
+      <AppButton
+        variant="ghost"
+        size="sm"
+        :aria-label="t('player.transport.loopEnd')"
+        :disabled="!known"
+        @click="setEnd"
+      >
         B
       </AppButton>
       <template v-if="state.loop">
         <span class="transport__range">
           <Repeat :size="14" aria-hidden="true" />
-          <VisuallyHidden>{{ t('player.transport.loop', { start: time(state.loop.startMs), end: time(state.loop.endMs) }) }}</VisuallyHidden>
+          <VisuallyHidden>{{
+            t('player.transport.loop', { start: time(state.loop.startMs), end: time(state.loop.endMs) })
+          }}</VisuallyHidden>
           <span aria-hidden="true">{{ time(state.loop.startMs) }} – {{ time(state.loop.endMs) }}</span>
         </span>
-        <AppButton variant="ghost" size="icon" :aria-label="t('player.transport.clearLoop')" @click="clock?.setLoop(null)">
+        <AppButton
+          variant="ghost"
+          size="icon"
+          :aria-label="t('player.transport.clearLoop')"
+          @click="clock?.setLoop(null)"
+        >
           <X :size="14" />
         </AppButton>
       </template>

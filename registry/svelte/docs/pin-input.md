@@ -12,11 +12,11 @@ A one-time code typed into a row of boxes, one character each; the caret moves o
 <PinInput
   bind:value={code}
   label={t('gallery.fields.code.label')}
-  oncomplete={value => notify(t('gallery.fields.code.entered', { code: value }), 'success')}
+  oncomplete={(value) => notify(t('gallery.fields.code.entered', { code: value }), 'success')}
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L98), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L108), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PinInput
 

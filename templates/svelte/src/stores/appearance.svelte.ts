@@ -44,18 +44,20 @@ function readState(): AppearanceState {
       bannerMedia: { ...defaults.bannerMedia, ...parsed.bannerMedia },
       filters: { ...defaults.filters, ...parsed.filters },
       overlays: Object.fromEntries(
-        OVERLAY_KEYS.map(key => [key, {
-          ...defaults.overlays[key],
-          ...parsed.overlays?.[key],
-          media: {
-            ...defaults.overlays[key].media,
-            ...parsed.overlays?.[key]?.media,
+        OVERLAY_KEYS.map((key) => [
+          key,
+          {
+            ...defaults.overlays[key],
+            ...parsed.overlays?.[key],
+            media: {
+              ...defaults.overlays[key].media,
+              ...parsed.overlays?.[key]?.media,
+            },
           },
-        }]),
+        ]),
       ) as Record<OverlayKey, OverlaySettings>,
     }
-  }
-  catch {
+  } catch {
     return defaults
   }
 }
@@ -106,8 +108,7 @@ class AppearanceStore {
       $effect(() => {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state))
-        }
-        catch {
+        } catch {
           // Storage can be off (private window, blocked site data): the settings hold until the app closes.
         }
         this.#apply()
@@ -138,12 +139,11 @@ class AppearanceStore {
   loadInstalledFonts = async () => {
     this.fontError = ''
     try {
-      const fonts = await window.queryLocalFonts?.() ?? []
-      this.installedFonts = [...new Set(fonts.map(font => font.family))].sort(
-        (left, right) => left.localeCompare(right),
+      const fonts = (await window.queryLocalFonts?.()) ?? []
+      this.installedFonts = [...new Set(fonts.map((font) => font.family))].sort((left, right) =>
+        left.localeCompare(right),
       )
-    }
-    catch {
+    } catch {
       this.fontError = 'appearance.fontsDenied'
     }
   }
@@ -185,9 +185,10 @@ class AppearanceStore {
       foret: 'Forest',
       aquarelle: 'Watercolor',
     }
-    const current = target === 'banner'
-      ? this.state.bannerMedia.id
-      : this.state.overlays[this.overlayKey].media.id
+    const current =
+      target === 'banner'
+        ? this.state.bannerMedia.id
+        : this.state.overlays[this.overlayKey].media.id
     const next = order[(Math.max(order.indexOf(current), 0) + 1) % order.length] ?? 'brume'
     const media: MediaRef = {
       source: 'builtin',
@@ -207,9 +208,7 @@ class AppearanceStore {
       return
     }
     if (file.size > limit) {
-      this.mediaError = kind === 'video'
-        ? 'media.errors.videoTooBig'
-        : 'media.errors.imageTooBig'
+      this.mediaError = kind === 'video' ? 'media.errors.videoTooBig' : 'media.errors.imageTooBig'
       return
     }
 

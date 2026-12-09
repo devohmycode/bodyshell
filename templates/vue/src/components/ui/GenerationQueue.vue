@@ -3,7 +3,18 @@
 // shape of the result, its state, the time spent or the usual time, the cost, the log to unfold, and
 // Cancel, Retry and Remove. It follows a job queue (shared/job-queue.ts), which keeps the jobs across a
 // reload; the adapters it sends through are in shared/provider-adapters.ts.
-import { AudioLines, Ban, CircleAlert, Clapperboard, Image, RotateCcw, ShieldAlert, Sparkles, Trash2, X } from '@lucide/vue'
+import {
+  AudioLines,
+  Ban,
+  CircleAlert,
+  Clapperboard,
+  Image,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  Trash2,
+  X,
+} from '@lucide/vue'
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppBadge from '@/components/ui/AppBadge.vue'
@@ -21,14 +32,23 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const jobs = shallowRef(props.queue.getJobs())
-watch(() => props.queue, (queue, _, onCleanup) => {
-  jobs.value = queue.getJobs()
-  onCleanup(queue.subscribe(() => {
+watch(
+  () => props.queue,
+  (queue, _, onCleanup) => {
     jobs.value = queue.getJobs()
-  }))
-}, { immediate: true })
+    onCleanup(
+      queue.subscribe(() => {
+        jobs.value = queue.getJobs()
+      }),
+    )
+  },
+  { immediate: true },
+)
 
-const KIND_ICONS = { image: Image, video: Clapperboard, speech: AudioLines, render: Sparkles } satisfies Record<JobKind, unknown>
+const KIND_ICONS = { image: Image, video: Clapperboard, speech: AudioLines, render: Sparkles } satisfies Record<
+  JobKind,
+  unknown
+>
 const BADGES: Partial<Record<JobState, 'success' | 'danger' | 'warning' | 'outline'>> = {
   succeeded: 'success',
   failed: 'danger',
@@ -37,7 +57,16 @@ const BADGES: Partial<Record<JobState, 'success' | 'danger' | 'warning' | 'outli
   draft: 'outline',
 }
 // The kinds of error the queue and the shipped adapters report, which have their own text.
-const KNOWN_ERRORS = ['content_policy', 'offline_failure', 'interrupted', 'no_adapter', 'no_output', 'no_voice', 'lost', 'store_failed']
+const KNOWN_ERRORS = [
+  'content_policy',
+  'offline_failure',
+  'interrupted',
+  'no_adapter',
+  'no_output',
+  'no_voice',
+  'lost',
+  'store_failed',
+]
 
 const isActive = (job: Job) => !isTerminal(job.snapshot.state) && job.snapshot.state !== 'draft'
 const active = computed(() => jobs.value.some(isActive))
@@ -45,27 +74,39 @@ const active = computed(() => jobs.value.some(isActive))
 // The time spent moves on every second while a job is in progress.
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
-watch(active, (running) => {
-  clearInterval(timer)
-  timer = undefined
-  if (!running) return
-  now.value = Date.now()
-  timer = setInterval(() => {
+watch(
+  active,
+  (running) => {
+    clearInterval(timer)
+    timer = undefined
+    if (!running) return
     now.value = Date.now()
-  }, 1000)
-}, { immediate: true })
+    timer = setInterval(() => {
+      now.value = Date.now()
+    }, 1000)
+  },
+  { immediate: true },
+)
 onScopeDispose(() => clearInterval(timer))
 
 // A job that ends is told once; the jobs found ended at the start are not.
 const news = shallowRef({ id: 0, text: '' })
 let known = new Map(jobs.value.map((job) => [job.id, job.snapshot.state]))
 watch(jobs, (list) => {
-  const ended = list.filter((job) => known.has(job.id) && known.get(job.id) !== job.snapshot.state && isTerminal(job.snapshot.state))
+  const ended = list.filter(
+    (job) => known.has(job.id) && known.get(job.id) !== job.snapshot.state && isTerminal(job.snapshot.state),
+  )
   known = new Map(list.map((job) => [job.id, job.snapshot.state]))
   const last = ended[ended.length - 1]
   if (last !== undefined) {
     const kind = t(`generation.queue.kinds.${last.kind}`)
-    news.value = { id: news.value.id + 1, text: t('generation.queue.ended', { kind, state: t(`generation.queue.states.${last.snapshot.state}`).toLocaleLowerCase(locale.value) }) }
+    news.value = {
+      id: news.value.id + 1,
+      text: t('generation.queue.ended', {
+        kind,
+        state: t(`generation.queue.states.${last.snapshot.state}`).toLocaleLowerCase(locale.value),
+      }),
+    }
   }
 })
 
@@ -77,7 +118,9 @@ function visualOf(job: Job) {
 }
 
 function audioOf(job: Job) {
-  return job.snapshot.state === 'succeeded' ? job.snapshot.outputs?.find((output) => output.mediaType?.startsWith('audio/')) : undefined
+  return job.snapshot.state === 'succeeded'
+    ? job.snapshot.outputs?.find((output) => output.mediaType?.startsWith('audio/'))
+    : undefined
 }
 
 function facts(job: Job): string {
@@ -87,11 +130,19 @@ function facts(job: Job): string {
   if (state === 'queued' && queuePosition !== undefined) list.push(t('generation.queue.queuePosition', queuePosition))
   if (isTerminal(state) && job.startedAt !== undefined) list.push(t('generation.queue.took', { time }))
   else if (isActive(job) && state !== 'queued') {
-    list.push(job.expectedMs === undefined ? time : t('generation.queue.elapsedOf', { time, expected: formatDuration(job.expectedMs) }))
+    list.push(
+      job.expectedMs === undefined
+        ? time
+        : t('generation.queue.elapsedOf', { time, expected: formatDuration(job.expectedMs) }),
+    )
   }
   if (job.cost !== undefined) {
     const amount = job.cost.amount.toLocaleString(locale.value)
-    list.push(job.cost.unit === 'credits' ? t('generation.queue.credits', { amount }, job.cost.amount) : `${amount} ${job.cost.unit}`)
+    list.push(
+      job.cost.unit === 'credits'
+        ? t('generation.queue.credits', { amount }, job.cost.amount)
+        : `${amount} ${job.cost.unit}`,
+    )
   }
   return list.join(' · ')
 }
@@ -100,7 +151,10 @@ function facts(job: Job): string {
 function errorText(job: Job): string {
   const error = job.snapshot.error
   if (error === undefined) return ''
-  const text = error.code !== undefined && KNOWN_ERRORS.includes(error.code) ? t(`generation.queue.errors.${error.code}`) : error.message
+  const text =
+    error.code !== undefined && KNOWN_ERRORS.includes(error.code)
+      ? t(`generation.queue.errors.${error.code}`)
+      : error.message
   return job.snapshot.state === 'blocked' ? `${text} ${t('generation.queue.blockedHint')}` : text
 }
 
@@ -113,7 +167,14 @@ function progressOf(job: Job): number | null {
 <script lang="ts">
 // The queue and the adapters: the registry carries them with the list.
 export { createJobQueue } from './shared/job-queue'
-export { answerAdapterCall, bridgeAdapter, elevenLabsAdapter, falAdapter, offlineAdapter, replicateAdapter } from './shared/provider-adapters'
+export {
+  answerAdapterCall,
+  bridgeAdapter,
+  elevenLabsAdapter,
+  falAdapter,
+  offlineAdapter,
+  replicateAdapter,
+} from './shared/provider-adapters'
 </script>
 
 <template>
@@ -124,7 +185,9 @@ export { answerAdapterCall, bridgeAdapter, elevenLabsAdapter, falAdapter, offlin
         <component
           :is="job.snapshot.state === 'succeeded' && visualOf(job) && onOpen ? 'button' : 'div'"
           :type="job.snapshot.state === 'succeeded' && visualOf(job) && onOpen ? 'button' : undefined"
-          :aria-label="job.snapshot.state === 'succeeded' && visualOf(job) && onOpen ? t('generation.queue.open') : undefined"
+          :aria-label="
+            job.snapshot.state === 'succeeded' && visualOf(job) && onOpen ? t('generation.queue.open') : undefined
+          "
           :aria-hidden="job.snapshot.state === 'succeeded' && visualOf(job) && onOpen ? undefined : 'true'"
           class="generation__tile"
           :class="`generation__tile--${job.snapshot.state}`"
@@ -140,7 +203,7 @@ export { answerAdapterCall, bridgeAdapter, elevenLabsAdapter, falAdapter, offlin
             preload="metadata"
             class="generation__media"
           />
-          <img v-else-if="visualOf(job)" :src="visualOf(job)?.url" alt="" class="generation__media">
+          <img v-else-if="visualOf(job)" :src="visualOf(job)?.url" alt="" class="generation__media" />
           <span v-else class="generation__sign">
             <CircleAlert v-if="job.snapshot.state === 'failed'" :size="20" />
             <ShieldAlert v-else-if="job.snapshot.state === 'blocked'" :size="20" />
@@ -153,11 +216,17 @@ export { answerAdapterCall, bridgeAdapter, elevenLabsAdapter, falAdapter, offlin
             <span class="generation__title">
               {{ t(`generation.queue.kinds.${job.kind}`) }} · <span class="generation__model">{{ job.modelId }}</span>
             </span>
-            <AppBadge :variant="BADGES[job.snapshot.state] ?? 'neutral'">{{ t(`generation.queue.states.${job.snapshot.state}`) }}</AppBadge>
+            <AppBadge :variant="BADGES[job.snapshot.state] ?? 'neutral'">{{
+              t(`generation.queue.states.${job.snapshot.state}`)
+            }}</AppBadge>
           </div>
           <p v-if="job.request?.prompt" class="generation__prompt">{{ job.request.prompt }}</p>
           <ProgressBar
-            v-if="job.snapshot.state === 'starting' || job.snapshot.state === 'running' || job.snapshot.state === 'finalizing'"
+            v-if="
+              job.snapshot.state === 'starting' ||
+              job.snapshot.state === 'running' ||
+              job.snapshot.state === 'finalizing'
+            "
             :model-value="progressOf(job)"
             :label="t('generation.queue.progress')"
           />
@@ -184,11 +253,19 @@ export { answerAdapterCall, bridgeAdapter, elevenLabsAdapter, falAdapter, offlin
             >
               <RotateCcw :size="14" aria-hidden="true" />{{ t('generation.queue.retry') }}
             </AppButton>
-            <AppButton v-if="isTerminal(job.snapshot.state) || job.snapshot.state === 'draft'" variant="ghost" size="sm" @click="queue.remove(job.id)">
+            <AppButton
+              v-if="isTerminal(job.snapshot.state) || job.snapshot.state === 'draft'"
+              variant="ghost"
+              size="sm"
+              @click="queue.remove(job.id)"
+            >
               <Trash2 :size="14" aria-hidden="true" />{{ t('generation.queue.remove') }}
             </AppButton>
           </div>
-          <AppCollapsible v-if="job.snapshot.logs?.length" :title="t('generation.queue.logs', { n: job.snapshot.logs.length }, job.snapshot.logs.length)">
+          <AppCollapsible
+            v-if="job.snapshot.logs?.length"
+            :title="t('generation.queue.logs', { n: job.snapshot.logs.length }, job.snapshot.logs.length)"
+          >
             <pre class="generation__logs">{{ job.snapshot.logs.join('\n') }}</pre>
           </AppCollapsible>
         </div>

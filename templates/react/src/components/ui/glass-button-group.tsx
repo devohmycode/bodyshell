@@ -79,7 +79,19 @@ class GroupPart implements Part {
         const pr = new Press();
         // The whole body answers, wherever on it the pointer is; hover counts from a mouse only.
         const unbind = bindPress(element, pr, this.stage, { mouseOnly: true, geo: () => pr.g });
-        body = { element, pr, group: this.stage.group(), unbind, w: 1, h: 1, x: 0, y: 0, applied: [0, 0], toneKey: "", toneSource: null };
+        body = {
+          element,
+          pr,
+          group: this.stage.group(),
+          unbind,
+          w: 1,
+          h: 1,
+          x: 0,
+          y: 0,
+          applied: [0, 0],
+          toneKey: "",
+          toneSource: null,
+        };
         this.bodies.set(element, body);
       }
       return body;
@@ -120,7 +132,12 @@ class GroupPart implements Part {
       const k = source.width / s.texSize[0];
       const pixels = source
         .getContext("2d", { willReadFrequently: true })
-        ?.getImageData(Math.max(0, Math.round((b.x - b.w / 2) * k)), Math.round(b.y * k), Math.max(1, Math.round(b.w * k)), 1).data;
+        ?.getImageData(
+          Math.max(0, Math.round((b.x - b.w / 2) * k)),
+          Math.round(b.y * k),
+          Math.max(1, Math.round(b.w * k)),
+          1,
+        ).data;
       if (!pixels) return;
       let sum = 0;
       for (let i = 0; i < pixels.length; i += 4) {
@@ -152,7 +169,10 @@ class GroupPart implements Part {
       let join = 0;
       for (const o of bodies) {
         if (o === b) continue;
-        const gap = Math.max(Math.abs(o.pr.g.cx - g.cx) - o.pr.g.hx - g.hx, Math.abs(o.pr.g.cy - g.cy) - o.pr.g.hy - g.hy);
+        const gap = Math.max(
+          Math.abs(o.pr.g.cx - g.cx) - o.pr.g.hx - g.hx,
+          Math.abs(o.pr.g.cy - g.cy) - o.pr.g.hy - g.hy,
+        );
         join = Math.max(join, smooth(k / 2, 0, gap));
       }
       const material = b.element.dataset["material"];
@@ -163,7 +183,14 @@ class GroupPart implements Part {
             ? ([...this.stage.color("var(--card)").rgb, 1.1] as const)
             : this.stage.tint(this.stage.lens.tint);
       list.push(
-        this.stage.prim(g, { group: b.group, k, tint, light: b.pr.lightVec(g), flash: b.pr.flashVec(g), cross: COHESION.light * join }),
+        this.stage.prim(g, {
+          group: b.group,
+          k,
+          tint,
+          light: b.pr.lightVec(g),
+          flash: b.pr.flashVec(g),
+          cross: COHESION.light * join,
+        }),
       );
     }
   }

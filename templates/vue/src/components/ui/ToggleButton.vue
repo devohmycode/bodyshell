@@ -4,27 +4,24 @@
 // After the catalogue of SIGMA-UI (MIT).
 import { Toggle } from 'reka-ui'
 
-withDefaults(defineProps<{
-  /** Names the button when it holds an icon alone. */
-  label?: string
-  size?: 'sm' | 'md' | 'icon'
-  disabled?: boolean
-}>(), {
-  size: 'md',
-})
+withDefaults(
+  defineProps<{
+    /** Names the button when it holds an icon alone. */
+    label?: string
+    size?: 'sm' | 'md' | 'icon'
+    disabled?: boolean
+  }>(),
+  {
+    size: 'md',
+  },
+)
 
 /** Whether the button is pressed. */
 const model = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <Toggle
-    v-model="model"
-    class="toggle"
-    :class="`toggle--${size}`"
-    :aria-label="label"
-    :disabled="disabled"
-  >
+  <Toggle v-model="model" class="toggle" :class="`toggle--${size}`" :aria-label="label" :disabled="disabled">
     <slot />
   </Toggle>
 </template>
@@ -42,7 +39,9 @@ const model = defineModel<boolean>({ required: true })
   font-size: 0.88rem;
   font-weight: 500;
   gap: 8px;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
   white-space: nowrap;
 }
 
@@ -71,7 +70,7 @@ const model = defineModel<boolean>({ required: true })
 
 /* Pressed: the accent tints the button and rings it, so that the state does
    not rest on a tint alone. */
-.toggle[data-state="on"] {
+.toggle[data-state='on'] {
   border-color: hsl(var(--accent));
   background: hsl(var(--accent) / 24%);
   box-shadow: inset 0 0 0 1px hsl(var(--accent));

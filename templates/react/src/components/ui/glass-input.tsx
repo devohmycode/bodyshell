@@ -166,7 +166,9 @@ class InputPart implements Part {
     }
     const still = reduced();
     const animation = pill.animate(
-      still ? [{ opacity: 1 }, { opacity: 0 }] : [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
+      still
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
       still
         ? { duration: 150, easing: "ease-out", fill: "forwards" }
         : { duration: 300, easing: "cubic-bezier(0,0,.58,1)", fill: "forwards" },
@@ -217,7 +219,10 @@ class InputPart implements Part {
     this.body = { cx: cx - pull / 2, cy, hx: w / 2 - pull / 2, hy };
     const bridge = 0.34 * h * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t));
     const dip = Math.hypot(hy, pull / 2) - hy;
-    this.drop = t > 0.001 ? { cx: cx + w / 2 - h / 2, cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) } : null;
+    this.drop =
+      t > 0.001
+        ? { cx: cx + w / 2 - h / 2, cy, hx: hy, hy, k: lerp(bridge, Math.min(bridge, 4 * dip), this.closing) }
+        : null;
   }
 
   shapes(list: Prim[]): void {
@@ -272,7 +277,8 @@ function GlassInput({
   const messageId = `${inputId}-message`;
 
   useEffect(() => {
-    if (!root.current || !field.current || !input.current || !clear.current || !pills.current || !message.current) return;
+    if (!root.current || !field.current || !input.current || !clear.current || !pills.current || !message.current)
+      return;
     const made = new InputPart(stage, {
       root: root.current,
       field: field.current,
@@ -302,7 +308,10 @@ function GlassInput({
   return (
     <div ref={root} data-slot="glass-input" data-glass-skip="" className={cn("relative z-2 min-w-0", className)}>
       {label === undefined ? null : (
-        <label htmlFor={inputId} className="absolute bottom-[calc(100%+8px)] left-4 text-sm leading-none font-medium text-foreground">
+        <label
+          htmlFor={inputId}
+          className="absolute bottom-[calc(100%+8px)] left-4 text-sm leading-none font-medium text-foreground"
+        >
           {label}
         </label>
       )}
@@ -334,7 +343,11 @@ function GlassInput({
           <X aria-hidden="true" strokeWidth={2.25} />
         </button>
       </div>
-      <div ref={pills} aria-hidden="true" className="absolute inset-x-0 top-[calc(100%+12px)] z-1 grid h-0 justify-items-center" />
+      <div
+        ref={pills}
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[calc(100%+12px)] z-1 grid h-0 justify-items-center"
+      />
       <span ref={message} id={messageId} className="sr-only" />
     </div>
   );

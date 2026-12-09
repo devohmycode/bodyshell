@@ -12,7 +12,7 @@ The steps of a task in order, the one in progress marked and the ones done ticke
 <AppStepper bind:value={step} {steps} label={t('gallery.navigation.steps.label')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L144), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L178), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppStepper
 

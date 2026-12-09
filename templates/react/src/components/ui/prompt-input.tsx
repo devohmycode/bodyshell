@@ -244,8 +244,7 @@ function PromptInput({
               aria-disabled={!canSend}
               className={cn(
                 "rounded-full duration-150 animate-in zoom-in-75",
-                !canSend &&
-                  "bg-muted text-muted-foreground shadow-none hover:bg-muted active:translate-y-0",
+                !canSend && "bg-muted text-muted-foreground shadow-none hover:bg-muted active:translate-y-0",
               )}
             >
               <ArrowUpIcon />

@@ -36,9 +36,9 @@ const panelRows = computed<ResizablePanel[]>(() => [
 // kept as ids, so that the labels follow the language.
 const chapterOrder = ref(['intro', 'setup', 'project', 'share'])
 const chapters = computed<SortableItem[]>({
-  get: () => chapterOrder.value.map(id => ({ id, label: t(`gallery.display.ordering.chapterItems.${id}`) })),
+  get: () => chapterOrder.value.map((id) => ({ id, label: t(`gallery.display.ordering.chapterItems.${id}`) })),
   set: (items) => {
-    chapterOrder.value = items.map(item => item.id)
+    chapterOrder.value = items.map((item) => item.id)
   },
 })
 const boardOrder = ref([
@@ -47,13 +47,14 @@ const boardOrder = ref([
   { id: 'done', items: ['brief'] },
 ])
 const board = computed<KanbanColumn[]>({
-  get: () => boardOrder.value.map(column => ({
-    id: column.id,
-    title: t(`gallery.display.ordering.columns.${column.id}`),
-    items: column.items.map(id => ({ id, label: t(`gallery.display.ordering.cards.${id}`) })),
-  })),
+  get: () =>
+    boardOrder.value.map((column) => ({
+      id: column.id,
+      title: t(`gallery.display.ordering.columns.${column.id}`),
+      items: column.items.map((id) => ({ id, label: t(`gallery.display.ordering.cards.${id}`) })),
+    })),
   set: (columns) => {
-    boardOrder.value = columns.map(column => ({ id: column.id, items: column.items.map(item => item.id) }))
+    boardOrder.value = columns.map((column) => ({ id: column.id, items: column.items.map((item) => item.id) }))
   },
 })
 
@@ -65,21 +66,28 @@ const panelColumns = computed<ResizablePanel[]>(() => [
 
 // A picture drawn here, so that the gallery needs no file and no network.
 const portrait = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
-  + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-  + '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>'
-  + '</linearGradient></defs>'
-  + '<rect width="96" height="96" fill="url(#g)"/>'
-  + '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>'
-  + '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>'
-  + '</svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="96" height="96" fill="url(#g)"/>' +
+    '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>' +
+    '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>' +
+    '</svg>',
 )}`
 
 const columns = computed<TableColumn[]>(() => [
   { key: 'name', label: t('gallery.display.table.columns.name'), sortable: true },
   { key: 'kind', label: t('gallery.display.table.columns.kind'), width: '120px', sortable: true },
   { key: 'state', label: t('gallery.display.table.columns.state'), width: '130px' },
-  { key: 'size', label: t('gallery.display.table.columns.size'), align: 'end', width: '100px', sortable: true, sortBy: 'bytes' },
+  {
+    key: 'size',
+    label: t('gallery.display.table.columns.size'),
+    align: 'end',
+    width: '100px',
+    sortable: true,
+    sortBy: 'bytes',
+  },
 ])
 const FILES = [
   { id: 1, file: 'mockup', kind: 'drawing', state: 'synced', bytes: 4_200_000, icon: Image },
@@ -99,16 +107,19 @@ function size(bytes: number): string {
     : t('gallery.display.table.kilobytes', { value: n(bytes / 1_000) })
 }
 
-const files = computed(() => FILES.map(row => ({
-  ...row,
-  name: t(`gallery.display.table.files.${row.file}`),
-  kind: t(`gallery.display.table.kinds.${row.kind}`),
-  size: size(row.bytes),
-})))
+const files = computed(() =>
+  FILES.map((row) => ({
+    ...row,
+    name: t(`gallery.display.table.files.${row.file}`),
+    kind: t(`gallery.display.table.kinds.${row.kind}`),
+    size: size(row.bytes),
+  })),
+)
 const fileSort = ref<TableSort | null>(null)
 const selectedFile = ref<string | number | null>(null)
-const selectedName = computed(() => files.value.find(file => file.id === selectedFile.value)?.name
-  ?? t('gallery.display.table.none'))
+const selectedName = computed(
+  () => files.value.find((file) => file.id === selectedFile.value)?.name ?? t('gallery.display.table.none'),
+)
 const STATES = {
   synced: 'success',
   pending: 'warning',
@@ -125,9 +136,7 @@ const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
       <AppBadge>{{ t('gallery.display.badges.neutral') }}</AppBadge>
       <AppBadge variant="accent">{{ t('gallery.display.badges.accent') }}</AppBadge>
       <AppBadge variant="outline">{{ t('gallery.display.badges.outline') }}</AppBadge>
-      <AppBadge variant="success">
-        <Check /> {{ t('gallery.display.badges.published') }}
-      </AppBadge>
+      <AppBadge variant="success"> <Check /> {{ t('gallery.display.badges.published') }} </AppBadge>
       <AppBadge variant="warning">{{ t('gallery.display.badges.draft') }}</AppBadge>
       <AppBadge variant="danger">{{ t('gallery.display.badges.rejected') }}</AppBadge>
       <!-- @bodyshell-example-end -->
@@ -187,9 +196,7 @@ const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
       <div class="gallery-row">
         <AppSpinner />
         <AppSpinner :size="22" :label="t('gallery.display.waiting.sending')" />
-        <AppButton disabled>
-          <AppSpinner :size="15" /> {{ t('gallery.display.waiting.sendingButton') }}
-        </AppButton>
+        <AppButton disabled> <AppSpinner :size="15" /> {{ t('gallery.display.waiting.sendingButton') }} </AppButton>
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example skeleton-block -->
@@ -284,9 +291,7 @@ const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
         :description="t('gallery.display.empty.description')"
         :icon="FolderOpen"
       >
-        <AppButton variant="primary">
-          <Plus :size="15" /> {{ t('gallery.display.empty.create') }}
-        </AppButton>
+        <AppButton variant="primary"> <Plus :size="15" /> {{ t('gallery.display.empty.create') }} </AppButton>
         <AppButton>{{ t('gallery.display.empty.open') }}</AppButton>
       </EmptyState>
       <EmptyState :title="t('gallery.display.empty.inbox')" :icon="Inbox" />
@@ -306,7 +311,12 @@ const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
     <GallerySection :title="t('gallery.display.sections.panels')" files="ResizablePanels">
       <!-- @bodyshell-example resizable-panels -->
       <!-- Each panel shows the slot named after its id; a group in a panel splits it the other way. -->
-      <ResizablePanels class="display__panels" direction="vertical" :panels="panelRows" :storage-key="`${PANELS_KEY}.gallery`">
+      <ResizablePanels
+        class="display__panels"
+        direction="vertical"
+        :panels="panelRows"
+        :storage-key="`${PANELS_KEY}.gallery`"
+      >
         <template #top>
           <ResizablePanels class="display__columns" :panels="panelColumns" :storage-key="`${PANELS_KEY}.gallery.top`">
             <template #library>
@@ -329,7 +339,11 @@ const changes = Array.from({ length: 14 }, (_, index) => `1.${14 - index}`)
 
     <GallerySection :title="t('gallery.display.sections.ordering')" files="SortableList · KanbanBoard">
       <!-- @bodyshell-example sortable-list -->
-      <SortableList v-model:items="chapters" class="display__chapters" :label="t('gallery.display.ordering.chapters')" />
+      <SortableList
+        v-model:items="chapters"
+        class="display__chapters"
+        :label="t('gallery.display.ordering.chapters')"
+      />
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example kanban-board -->
       <KanbanBoard v-model:columns="board" />

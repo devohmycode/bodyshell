@@ -44,7 +44,9 @@ function ConfirmDialog(props: {
     <Dialog open={open()} onOpenChange={setOpen}>
       <Show when={props.trigger !== undefined}>
         <DialogTrigger
-          class={buttonVariants({ variant: props.destructive === true ? "destructive" : "outline" })}
+          class={buttonVariants({
+            variant: props.destructive === true ? "destructive" : "outline",
+          })}
         >
           {props.trigger}
         </DialogTrigger>
@@ -61,7 +63,9 @@ function ConfirmDialog(props: {
           </p>
         </Show>
         <DialogFooter>
-          <DialogClose class={buttonVariants({ variant: "outline" })}>{props.labels.cancel}</DialogClose>
+          <DialogClose class={buttonVariants({ variant: "outline" })}>
+            {props.labels.cancel}
+          </DialogClose>
           <Button
             variant={props.destructive === true ? "destructive" : "default"}
             disabled={props.pending}

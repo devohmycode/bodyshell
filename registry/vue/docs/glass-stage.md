@@ -11,14 +11,17 @@ A stage for liquid glass: its content is what the glass lies over, and the glass
 ```vue
 <GlassStage class="glass-demo">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))" />
+    <div
+      class="glass-shape"
+      style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))"
+    />
     <div class="glass-shape glass-stripes" />
   </div>
   <GlassActionButton :labels="actionLabels" :on-action="simulate" />
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L455), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L515), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassStage
 

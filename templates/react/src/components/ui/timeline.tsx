@@ -355,7 +355,12 @@ const Lane = memo(function Lane({
       {ghosts.map((ghost) => (
         <Ghost key={`${ghost.change}:${ghost.clip.id}`} ghost={ghost} lengthMs={lengthMs} labels={labels} />
       ))}
-      {dropAt !== null && <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary" style={{ left: share(dropAt, lengthMs) }} />}
+      {dropAt !== null && (
+        <div
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary"
+          style={{ left: share(dropAt, lengthMs) }}
+        />
+      )}
     </div>
   );
 });
@@ -370,15 +375,38 @@ const TrackHeader = memo(function TrackHeader({
   readonly onChange: (trackId: string, change: TrackChange, label: string) => void;
 }) {
   return (
-    <div role="group" aria-label={track.label} className="flex items-center gap-1 border-b border-border/60 px-2" style={{ height: LANE_PX }}>
+    <div
+      role="group"
+      aria-label={track.label}
+      className="flex items-center gap-1 border-b border-border/60 px-2"
+      style={{ height: LANE_PX }}
+    >
       <span className="min-w-0 flex-1 truncate text-xs font-medium">{track.label}</span>
-      <ToggleButton size="icon" className="size-7" label={labels.mute} pressed={track.muted === true} onPressedChange={(muted) => onChange(track.id, { muted }, labels.mute)}>
+      <ToggleButton
+        size="icon"
+        className="size-7"
+        label={labels.mute}
+        pressed={track.muted === true}
+        onPressedChange={(muted) => onChange(track.id, { muted }, labels.mute)}
+      >
         <VolumeXIcon className="size-3.5" />
       </ToggleButton>
-      <ToggleButton size="icon" className="size-7" label={labels.solo} pressed={track.solo === true} onPressedChange={(solo) => onChange(track.id, { solo }, labels.solo)}>
+      <ToggleButton
+        size="icon"
+        className="size-7"
+        label={labels.solo}
+        pressed={track.solo === true}
+        onPressedChange={(solo) => onChange(track.id, { solo }, labels.solo)}
+      >
         <HeadphonesIcon className="size-3.5" />
       </ToggleButton>
-      <ToggleButton size="icon" className="size-7" label={labels.lock} pressed={track.locked === true} onPressedChange={(locked) => onChange(track.id, { locked }, labels.lock)}>
+      <ToggleButton
+        size="icon"
+        className="size-7"
+        label={labels.lock}
+        pressed={track.locked === true}
+        onPressedChange={(locked) => onChange(track.id, { locked }, labels.lock)}
+      >
         <LockIcon className="size-3.5" />
       </ToggleButton>
     </div>
@@ -397,14 +425,22 @@ const Ruler = memo(function Ruler({
   const perMs = scale / 1000;
   const ticks = rulerTicks(scrollLeft / perMs - step.majorMs, (scrollLeft + width) / perMs + step.majorMs, step);
   return (
-    <div aria-hidden className="relative h-7 cursor-pointer touch-none border-b border-border select-none" onPointerDown={onPointerDown}>
+    <div
+      aria-hidden
+      className="relative h-7 cursor-pointer touch-none border-b border-border select-none"
+      onPointerDown={onPointerDown}
+    >
       {ticks.map((tick) => (
         <div
           key={tick.timeMs}
           className={cn("absolute bottom-0 border-l border-border", tick.major ? "h-3" : "h-1.5")}
           style={{ left: tick.timeMs * perMs }}
         >
-          {tick.major && <span className="absolute bottom-3 left-1 text-[0.7rem] text-muted-foreground tabular-nums">{rulerLabel(tick.timeMs, step.majorMs)}</span>}
+          {tick.major && (
+            <span className="absolute bottom-3 left-1 text-[0.7rem] text-muted-foreground tabular-nums">
+              {rulerLabel(tick.timeMs, step.majorMs)}
+            </span>
+          )}
         </div>
       ))}
     </div>
@@ -491,7 +527,10 @@ function Timeline({
   const lengthMs = Math.max(projectEnd(project), clock?.getState().durationMs ?? 0) + TAIL_MS;
   const lengthRef = useRef(lengthMs);
   lengthRef.current = lengthMs;
-  const tabbable = focusId !== null && project.clips.some((clip) => clip.id === focusId) ? focusId : (selection[0] ?? project.clips[0]?.id ?? null);
+  const tabbable =
+    focusId !== null && project.clips.some((clip) => clip.id === focusId)
+      ? focusId
+      : (selection[0] ?? project.clips[0]?.id ?? null);
 
   /**
    * Changes the zoom, keeping the time under a point of the view, or under its
@@ -560,7 +599,8 @@ function Timeline({
       const element = viewRef.current;
       if (!playing || element === null || drag.current?.active === true) return;
       const x = (timeMs * viewport.get().scale) / 1000;
-      if (x > element.scrollLeft + element.clientWidth - 24 || x < element.scrollLeft) element.scrollLeft = x - element.clientWidth * 0.1;
+      if (x > element.scrollLeft + element.clientWidth - 24 || x < element.scrollLeft)
+        element.scrollLeft = x - element.clientWidth * 0.1;
     };
     if (clock === null) {
       place(cursor.current, false);
@@ -577,11 +617,14 @@ function Timeline({
     contentRef.current?.querySelector<HTMLElement>(`[data-clip-id="${CSS.escape(tabbable)}"]`)?.focus();
   }, [tabbable]);
 
-  const timeAt = useCallback((clientX: number) => {
-    const content = contentRef.current;
-    if (content === null) return 0;
-    return Math.max(0, ((clientX - content.getBoundingClientRect().left) * 1000) / viewport.get().scale);
-  }, [viewport]);
+  const timeAt = useCallback(
+    (clientX: number) => {
+      const content = contentRef.current;
+      if (content === null) return 0;
+      return Math.max(0, ((clientX - content.getBoundingClientRect().left) * 1000) / viewport.get().scale);
+    },
+    [viewport],
+  );
 
   const seek = (timeMs: number) => {
     if (clock === null) {
@@ -605,7 +648,11 @@ function Timeline({
     let edit: TimelineEdit;
     if (current.mode === "move") {
       if (snapOn) {
-        const snap = snapShift(current.points, picked.flatMap((clip) => [clip.startMs + delta, clipEnd(clip) + delta]), threshold);
+        const snap = snapShift(
+          current.points,
+          picked.flatMap((clip) => [clip.startMs + delta, clipEnd(clip) + delta]),
+          threshold,
+        );
         if (snap !== null) {
           delta += snap.shiftMs;
           snapMs = snap.atMs;
@@ -618,7 +665,11 @@ function Timeline({
         for (const clip of edit.project.clips) {
           const before = picked.find((candidate) => candidate.id === clip.id);
           if (before !== undefined) {
-            shown.set(clip.id, { startMs: clip.startMs, durationMs: clip.durationMs, rows: (rowOf.get(clip.trackId) ?? 0) - (rowOf.get(before.trackId) ?? 0) });
+            shown.set(clip.id, {
+              startMs: clip.startMs,
+              durationMs: clip.durationMs,
+              rows: (rowOf.get(clip.trackId) ?? 0) - (rowOf.get(before.trackId) ?? 0),
+            });
           }
         }
       } else {
@@ -626,7 +677,8 @@ function Timeline({
         const used = picked.map((clip) => rowOf.get(clip.trackId) ?? 0);
         const shift = Math.min(Math.max(rows, -Math.min(...used)), base.tracks.length - 1 - Math.max(...used));
         const moved = Math.max(Math.round(delta), -earliest);
-        for (const clip of picked) shown.set(clip.id, { startMs: clip.startMs + moved, durationMs: clip.durationMs, rows: shift });
+        for (const clip of picked)
+          shown.set(clip.id, { startMs: clip.startMs + moved, durationMs: clip.durationMs, rows: shift });
       }
     } else {
       const clip = picked[0];
@@ -681,7 +733,8 @@ function Timeline({
     }
     const additive = event.ctrlKey || event.metaKey || event.shiftKey;
     let ids: ReadonlyArray<string> = selection;
-    if (event.ctrlKey || event.metaKey) ids = selected.has(id) ? selection.filter((other) => other !== id) : [...selection, id];
+    if (event.ctrlKey || event.metaKey)
+      ids = selected.has(id) ? selection.filter((other) => other !== id) : [...selection, id];
     else if (event.shiftKey) ids = selected.has(id) ? selection : [...selection, id];
     else if (!selected.has(id)) ids = [id];
     store.select(ids);
@@ -715,7 +768,8 @@ function Timeline({
       const element = (event.target as HTMLElement).closest<HTMLElement>("[data-clip-id]");
       if (hovered.current !== null && hovered.current !== element) hovered.current.style.cursor = "";
       hovered.current = element;
-      if (element !== null && element.dataset.locked === undefined) element.style.cursor = edgeAt(element, event.clientX) === null ? "" : "ew-resize";
+      if (element !== null && element.dataset.locked === undefined)
+        element.style.cursor = edgeAt(element, event.clientX) === null ? "" : "ew-resize";
       return;
     }
     if (current.pointerId !== event.pointerId) return;
@@ -732,7 +786,8 @@ function Timeline({
     if (current === null || current.pointerId !== event.pointerId) return;
     drag.current = null;
     setPreview(null);
-    if (keep && current.active && current.edit !== null) commit(current.edit, current.mode === "move" ? labels.move : labels.trim);
+    if (keep && current.active && current.edit !== null)
+      commit(current.edit, current.mode === "move" ? labels.move : labels.trim);
   };
 
   const onRulerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -777,7 +832,10 @@ function Timeline({
       if (!accepts(event, trackId)) return;
       event.preventDefault();
       setDrop(null);
-      latest.current.onDropFiles?.([...event.dataTransfer.files], { trackId, timeMs: Math.round(timeAt(event.clientX)) });
+      latest.current.onDropFiles?.([...event.dataTransfer.files], {
+        trackId,
+        timeMs: Math.round(timeAt(event.clientX)),
+      });
     },
     [accepts, timeAt],
   );
@@ -804,7 +862,14 @@ function Timeline({
     const mod = event.ctrlKey || event.metaKey;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const current = tabbable;
-    const steps: Record<string, ClipStep> = { ArrowLeft: "previous", ArrowRight: "next", ArrowUp: "up", ArrowDown: "down", Home: "first", End: "last" };
+    const steps: Record<string, ClipStep> = {
+      ArrowLeft: "previous",
+      ArrowRight: "next",
+      ArrowUp: "up",
+      ArrowDown: "down",
+      Home: "first",
+      End: "last",
+    };
     const fps = clock?.getState().fps ?? null;
     let handled = true;
     if (mod && key === "z") {
@@ -843,7 +908,8 @@ function Timeline({
     else if (key === "s") split();
     else if (key === "q" || key === "w") {
       const ids = selection.length > 0 ? selection : current === null ? [] : [current];
-      for (const id of ids) commit(trimClip(store.getState().project, id, key === "q" ? "start" : "end", now()), labels.trim);
+      for (const id of ids)
+        commit(trimClip(store.getState().project, id, key === "q" ? "start" : "end", now()), labels.trim);
     } else if (key === "+" || key === "=") zoomTo(zoomBy(viewport.get().scale, 1));
     else if (key === "-") zoomTo(zoomBy(viewport.get().scale, -1));
     else if (key === "n") setSnapping((on) => !on);
@@ -853,28 +919,69 @@ function Timeline({
   };
 
   return (
-    <div role="group" aria-label={labels.timeline} onKeyDown={onKeyDown} className={cn("grid min-w-0 rounded-lg border bg-card text-card-foreground", className)}>
+    <div
+      role="group"
+      aria-label={labels.timeline}
+      onKeyDown={onKeyDown}
+      className={cn("grid min-w-0 rounded-lg border bg-card text-card-foreground", className)}
+    >
       <div className="flex flex-wrap items-center gap-1 border-b p-1.5">
-        <Button variant="ghost" size="icon-sm" aria-label={labels.undo} title={undoLabel ?? undefined} disabled={undoLabel === null} onClick={undo}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels.undo}
+          title={undoLabel ?? undefined}
+          disabled={undoLabel === null}
+          onClick={undo}
+        >
           <Undo2Icon />
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label={labels.redo} title={redoLabel ?? undefined} disabled={redoLabel === null} onClick={redo}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels.redo}
+          title={redoLabel ?? undefined}
+          disabled={redoLabel === null}
+          onClick={redo}
+        >
           <Redo2Icon />
         </Button>
         <Button variant="ghost" size="icon-sm" aria-label={labels.split} onClick={split}>
           <ScissorsIcon />
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label={labels.remove} disabled={selection.length === 0} onClick={remove}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels.remove}
+          disabled={selection.length === 0}
+          onClick={remove}
+        >
           <Trash2Icon />
         </Button>
-        <ToggleButton size="icon" className="size-7" label={labels.snap} pressed={snapping} onPressedChange={setSnapping}>
+        <ToggleButton
+          size="icon"
+          className="size-7"
+          label={labels.snap}
+          pressed={snapping}
+          onPressedChange={setSnapping}
+        >
           <MagnetIcon className="size-4" />
         </ToggleButton>
         <span className="flex-1" />
-        <Button variant="ghost" size="icon-sm" aria-label={labels.zoomOut} onClick={() => zoomTo(zoomBy(viewport.get().scale, -1))}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels.zoomOut}
+          onClick={() => zoomTo(zoomBy(viewport.get().scale, -1))}
+        >
           <ZoomOutIcon />
         </Button>
-        <Button variant="ghost" size="icon-sm" aria-label={labels.zoomIn} onClick={() => zoomTo(zoomBy(viewport.get().scale, 1))}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={labels.zoomIn}
+          onClick={() => zoomTo(zoomBy(viewport.get().scale, 1))}
+        >
           <ZoomInIcon />
         </Button>
         <Button variant="ghost" size="icon-sm" aria-label={labels.fit} onClick={fit}>
@@ -927,7 +1034,10 @@ function Timeline({
               />
             ))}
             {preview?.snapMs != null && (
-              <div className="pointer-events-none absolute inset-y-0 z-30 w-px bg-warning" style={{ left: share(preview.snapMs, lengthMs) }} />
+              <div
+                className="pointer-events-none absolute inset-y-0 z-30 w-px bg-warning"
+                style={{ left: share(preview.snapMs, lengthMs) }}
+              />
             )}
             <div
               ref={playheadRef}

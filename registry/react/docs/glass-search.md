@@ -26,7 +26,7 @@ A search field of liquid glass on a GlassStage. Left empty under the pointer or 
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L490), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L529), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSearch
 

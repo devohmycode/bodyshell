@@ -23,7 +23,7 @@ A block that folds: a trigger and a panel whose height opens and shuts. The conv
 </Collapsible>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L317), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L300), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Collapsible
 

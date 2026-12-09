@@ -14,7 +14,7 @@ A block that folds: a trigger line with a title and a turning arrow, and a panel
 </AppCollapsible>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L147), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCollapsible
 

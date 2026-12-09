@@ -216,10 +216,7 @@ function DataTable<Row extends object>({
         className="w-full border-separate border-spacing-0 text-sm"
       >
         {caption === undefined ? null : (
-          <caption
-            id={captionId}
-            className="caption-bottom border-t px-3 py-2 text-left text-xs text-muted-foreground"
-          >
+          <caption id={captionId} className="caption-bottom border-t px-3 py-2 text-left text-xs text-muted-foreground">
             {caption}
           </caption>
         )}
@@ -295,7 +292,8 @@ function DataTable<Row extends object>({
                   "transition-colors hover:bg-muted/40",
                   selectable &&
                     "cursor-default outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
-                  isSelected && "bg-primary/12 hover:bg-primary/18 [&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]",
+                  isSelected &&
+                    "bg-primary/12 hover:bg-primary/18 [&>td:first-child]:shadow-[inset_3px_0_0_var(--color-primary)]",
                 )}
               >
                 {columns.map((column) => (

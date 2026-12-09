@@ -47,7 +47,12 @@ function act(item: NotificationItem, action: string) {
       </AppButton>
     </header>
     <p v-if="groups.length === 0" class="notifications__empty">{{ t('controls.notifications.empty') }}</p>
-    <section v-for="group in groups" :key="group.day" class="notifications__day" :aria-labelledby="`${id}-${group.day}`">
+    <section
+      v-for="group in groups"
+      :key="group.day"
+      class="notifications__day"
+      :aria-labelledby="`${id}-${group.day}`"
+    >
       <h3 :id="`${id}-${group.day}`" class="notifications__heading">{{ dayHeading(group.day, day, locale) }}</h3>
       <ul class="notifications__list">
         <li
@@ -59,10 +64,13 @@ function act(item: NotificationItem, action: string) {
           <component :is="ICONS[item.tone]" :size="16" aria-hidden="true" class="notification__icon" />
           <div class="notification__body">
             <p class="notification__title">
-              {{ item.title }}<span v-if="!item.read" class="notification__unread">, {{ t('controls.notifications.unread') }}</span>
+              {{ item.title
+              }}<span v-if="!item.read" class="notification__unread">, {{ t('controls.notifications.unread') }}</span>
             </p>
             <p v-if="item.body" class="notification__text">{{ item.body }}</p>
-            <time class="notification__time" :datetime="new Date(item.at).toISOString()">{{ notificationTime(item.at, locale) }}</time>
+            <time class="notification__time" :datetime="new Date(item.at).toISOString()">{{
+              notificationTime(item.at, locale)
+            }}</time>
             <div v-if="item.actions?.length" class="notification__actions">
               <AppButton v-for="action in item.actions" :key="action.id" size="sm" @click="act(item, action.id)">
                 {{ action.label }}

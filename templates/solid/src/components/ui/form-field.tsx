@@ -47,7 +47,9 @@ type TextFieldProps<T extends ValidComponent = "div"> = TextFieldPrimitive.TextF
 };
 
 /** A text: its label, its field (or its area) and its notes. `onChange` gives the new text. */
-function TextField<T extends ValidComponent = "div">(props: PolymorphicProps<T, TextFieldProps<T>>) {
+function TextField<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, TextFieldProps<T>>,
+) {
   const [local, others] = splitProps(props as TextFieldProps, [
     "label",
     "optional",
@@ -81,7 +83,10 @@ function TextField<T extends ValidComponent = "div">(props: PolymorphicProps<T, 
           />
         }
       >
-        <TextFieldPrimitive.TextArea class={cn(textareaClass, local.class)} placeholder={local.placeholder} />
+        <TextFieldPrimitive.TextArea
+          class={cn(textareaClass, local.class)}
+          placeholder={local.placeholder}
+        />
       </Show>
       <Show when={local.description}>
         {(description) => (
@@ -151,7 +156,9 @@ function ChoiceField(props: {
             <span class="grid gap-0.5">
               <span class="wrap-anywhere">{option.label}</span>
               <Show when={option.description}>
-                <span class="text-xs wrap-anywhere text-muted-foreground">{option.description}</span>
+                <span class="text-xs wrap-anywhere text-muted-foreground">
+                  {option.description}
+                </span>
               </Show>
             </span>
           </label>

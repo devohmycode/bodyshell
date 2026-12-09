@@ -7,15 +7,18 @@ import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useGlassStage } from './GlassStage.vue'
 import { MorphPopup } from './shared/glass/popup'
 
-withDefaults(defineProps<{
-  /** The button's accessible name, when what it shows is not text. */
-  triggerLabel?: string
-  title: string
-  description?: string
-}>(), {
-  triggerLabel: undefined,
-  description: undefined,
-})
+withDefaults(
+  defineProps<{
+    /** The button's accessible name, when what it shows is not text. */
+    triggerLabel?: string
+    title: string
+    description?: string
+  }>(),
+  {
+    triggerLabel: undefined,
+    description: undefined,
+  },
+)
 
 const emit = defineEmits<{
   /** Told when it opens or closes. */
@@ -51,7 +54,7 @@ onMounted(() => {
     shadow: shadow.value,
   }
   part = new MorphPopup(stage, elements, -1, 26)
-  part.onOpenChange = open => emit('openChange', open)
+  part.onOpenChange = (open) => emit('openChange', open)
   remove = stage.add(part)
 })
 
@@ -89,7 +92,9 @@ onBeforeUnmount(() => {
     >
       <div ref="list" class="glass-popover__body">
         <h2 :id="`${id}-title`" class="glass-popover__title">{{ title }}</h2>
-        <p v-if="description !== undefined" :id="`${id}-description`" class="glass-popover__description">{{ description }}</p>
+        <p v-if="description !== undefined" :id="`${id}-description`" class="glass-popover__description">
+          {{ description }}
+        </p>
         <slot />
       </div>
     </div>
@@ -146,12 +151,12 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-[data-glass="css"] .glass-popover__trigger {
+[data-glass='css'] .glass-popover__trigger {
   background: hsl(var(--bg) / 60%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 10%);
 }
 
-[data-glass="wait"] .glass-popover__trigger {
+[data-glass='wait'] .glass-popover__trigger {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -160,7 +165,9 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 0;
   left: 0;
-  box-shadow: 0 20px 48px hsl(0 0% 0% / 10.5%), 0 3px 10px hsl(0 0% 0% / 4.5%);
+  box-shadow:
+    0 20px 48px hsl(0 0% 0% / 10.5%),
+    0 3px 10px hsl(0 0% 0% / 4.5%);
   opacity: 0;
   pointer-events: none;
 }
@@ -180,7 +187,7 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-[data-glass="css"] .glass-popover__panel {
+[data-glass='css'] .glass-popover__panel {
   border: 1px solid hsl(var(--line));
   border-radius: 24px;
   backdrop-filter: blur(16px);

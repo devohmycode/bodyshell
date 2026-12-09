@@ -22,7 +22,7 @@ Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed 
 </AppTabs>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L63), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L65), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTabs
 

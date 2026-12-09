@@ -16,7 +16,7 @@ What the glass inside it does unless it says otherwise: the look of every GlassS
 </GlassConfig>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlass.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlass.vue#L130), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlass.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlass.vue#L134), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassConfig
 

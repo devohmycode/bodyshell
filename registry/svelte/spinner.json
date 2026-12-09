@@ -46,8 +46,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.svelte",
-        "line": 173,
-        "code": "<AppSpinner />\n<AppSpinner size={22} label={t('gallery.display.waiting.sending')} />\n<AppButton disabled>\n  <AppSpinner size={15} /> {t('gallery.display.waiting.sendingButton')}\n</AppButton>"
+        "line": 198,
+        "code": "<AppSpinner />\n<AppSpinner size={22} label={t('gallery.display.waiting.sending')} />\n<AppButton disabled>\n  <AppSpinner size={15} />\n  {t('gallery.display.waiting.sendingButton')}\n</AppButton>"
       }
     ]
   },
@@ -55,7 +55,7 @@
     {
       "target": "bodyshell/AppSpinner.svelte",
       "type": "registry:ui",
-      "content": "<script lang=\"ts\">\n  // A turning circle that says something is under way; a screen reader announces its label (\"Loading\" by\n  // default).\n  import './shared/bodyshell.css'\n  import { LoaderCircle } from '@lucide/svelte'\n  import { t } from './shared/i18n.svelte'\n\n  interface Props {\n    size?: number\n    /** What a screen reader announces. */\n    label?: string\n  }\n\n  let { size = 16, label }: Props = $props()\n</script>\n\n<LoaderCircle class=\"spinner\" role=\"status\" aria-label={label ?? t('controls.spinner.label')} {size} />\n\n<style>\n  /* Global: the icon is drawn by its own component. */\n  :global(svg.spinner) {\n    flex: 0 0 auto;\n    animation: spinner-turn 0.9s linear infinite;\n  }\n\n  @keyframes spinner-turn {\n    to {\n      transform: rotate(360deg);\n    }\n  }\n\n  /* A spinner that stands still says nothing: it turns slowly instead. */\n  @media (prefers-reduced-motion: reduce) {\n    :global(svg.spinner) {\n      animation-duration: 3s;\n    }\n  }\n</style>\n"
+      "content": "<script lang=\"ts\">\n  // A turning circle that says something is under way; a screen reader announces its label (\"Loading\" by\n  // default).\n  import './shared/bodyshell.css'\n  import { LoaderCircle } from '@lucide/svelte'\n  import { t } from './shared/i18n.svelte'\n\n  interface Props {\n    size?: number\n    /** What a screen reader announces. */\n    label?: string\n  }\n\n  let { size = 16, label }: Props = $props()\n</script>\n\n<LoaderCircle\n  class=\"spinner\"\n  role=\"status\"\n  aria-label={label ?? t('controls.spinner.label')}\n  {size}\n/>\n\n<style>\n  /* Global: the icon is drawn by its own component. */\n  :global(svg.spinner) {\n    flex: 0 0 auto;\n    animation: spinner-turn 0.9s linear infinite;\n  }\n\n  @keyframes spinner-turn {\n    to {\n      transform: rotate(360deg);\n    }\n  }\n\n  /* A spinner that stands still says nothing: it turns slowly instead. */\n  @media (prefers-reduced-motion: reduce) {\n    :global(svg.spinner) {\n      animation-duration: 3s;\n    }\n  }\n</style>\n"
     },
     {
       "target": "bodyshell/shared/bodyshell.css",

@@ -10,9 +10,21 @@ import { GenerationComposer } from "../../components/ui/generation-composer.tsx"
 import { GenerationParams } from "../../components/ui/generation-params.tsx";
 import { CameraPresets, type StyleOption, StylePresets } from "../../components/ui/generation-presets.tsx";
 import { createJobQueue, GenerationQueue, offlineAdapter, useJobs } from "../../components/ui/generation-queue.tsx";
-import { defaultSettings, fitSettings, type GenerationModel, type GenerationSettings, takes } from "../../components/ui/lib/generation.ts";
+import {
+  defaultSettings,
+  fitSettings,
+  type GenerationModel,
+  type GenerationSettings,
+  takes,
+} from "../../components/ui/lib/generation.ts";
 import { type GenerationRequest, isTerminal } from "../../components/ui/lib/jobs.ts";
-import { isSending, type ReferenceMode, type ReferenceRole, type ReferenceSet, withReferences } from "../../components/ui/lib/references.ts";
+import {
+  isSending,
+  type ReferenceMode,
+  type ReferenceRole,
+  type ReferenceSet,
+  withReferences,
+} from "../../components/ui/lib/references.ts";
 import { ModelPicker } from "../../components/ui/model-picker.tsx";
 import { REFERENCE_DRAG_TYPE, type ReferenceImage, ReferenceSlots } from "../../components/ui/reference-slots.tsx";
 import { Switch } from "../../components/ui/switch.tsx";
@@ -67,8 +79,23 @@ const modelsOf = (texts: Texts): ReadonlyArray<GenerationModel> => [
     durations: [5, 10],
     pricing: { amount: 8, unit: "credits", per: "second" },
   },
-  { id: "cinema-video", label: "Cinema Video", provider: texts.provider, adapter: "offline", status: "paid", modes: ["text-to-video"], durations: [8, 15] },
-  { id: "retired-video", label: "Retired Video", provider: texts.provider, adapter: "offline", status: "unavailable", modes: ["text-to-video"] },
+  {
+    id: "cinema-video",
+    label: "Cinema Video",
+    provider: texts.provider,
+    adapter: "offline",
+    status: "paid",
+    modes: ["text-to-video"],
+    durations: [8, 15],
+  },
+  {
+    id: "retired-video",
+    label: "Retired Video",
+    provider: texts.provider,
+    adapter: "offline",
+    status: "unavailable",
+    modes: ["text-to-video"],
+  },
   {
     id: "studio-image",
     label: "Studio Image",
@@ -113,7 +140,11 @@ const videoOf = (texts: Texts["prompts"]): GenerationRequest => ({
   prompt: texts.video,
   params: { aspect_ratio: "16:9" },
 });
-const speechOf = (texts: Texts["prompts"]): GenerationRequest => ({ kind: "speech", modelId: "offline-voice", prompt: texts.speech });
+const speechOf = (texts: Texts["prompts"]): GenerationRequest => ({
+  kind: "speech",
+  modelId: "offline-voice",
+  prompt: texts.speech,
+});
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -144,7 +175,11 @@ export function GenerateGallery() {
   // In an app, the adapters of fal, Replicate or ElevenLabs run where the keys are; the page
   // reaches them with bridgeAdapter.
   const [queue] = useState(() =>
-    createJobQueue({ adapters: [offlineAdapter()], ...(typeof localStorage === "undefined" ? {} : { storage: localStorage }), key: JOBS_KEY }),
+    createJobQueue({
+      adapters: [offlineAdapter()],
+      ...(typeof localStorage === "undefined" ? {} : { storage: localStorage }),
+      key: JOBS_KEY,
+    }),
   );
   useEffect(() => {
     queue.resume();
@@ -163,7 +198,8 @@ export function GenerateGallery() {
   const last = jobs.find((job) => job.id === sent);
   const refusal = last?.snapshot.state === "blocked" ? last.snapshot.error : undefined;
   const errors: Readonly<Partial<Record<string, string>>> = t.ui.generationQueue.errors;
-  const blocked = refusal === undefined ? null : ((refusal.code === undefined ? undefined : errors[refusal.code]) ?? refusal.message);
+  const blocked =
+    refusal === undefined ? null : ((refusal.code === undefined ? undefined : errors[refusal.code]) ?? refusal.message);
   const paramLabels = { ...t.ui.generationParams, number: t.ui.number };
 
   /** An image made for a slot by the offline adapter: its job goes through the queue. */
@@ -171,7 +207,12 @@ export function GenerateGallery() {
     new Promise<ReferenceImage>((resolve, reject) => {
       const frame = role === "start" || role === "end";
       const id = queue.submit(
-        { kind: "image", modelId: "offline-image", prompt: `${t.ui.referenceSlots.roles[role]}: ${settings.prompt}`, params: { aspect_ratio: frame ? "16:9" : "1:1" } },
+        {
+          kind: "image",
+          modelId: "offline-image",
+          prompt: `${t.ui.referenceSlots.roles[role]}: ${settings.prompt}`,
+          params: { aspect_ratio: frame ? "16:9" : "1:1" },
+        },
         "offline",
       );
       const leave = queue.subscribe(() => {
@@ -180,7 +221,11 @@ export function GenerateGallery() {
         leave();
         const output = job.snapshot.outputs?.[0];
         if (job.snapshot.state === "succeeded" && output !== undefined) {
-          resolve({ url: output.url, name: `${role}.svg`, ...(output.mediaType === undefined ? {} : { type: output.mediaType }) });
+          resolve({
+            url: output.url,
+            name: `${role}.svg`,
+            ...(output.mediaType === undefined ? {} : { type: output.mediaType }),
+          });
         } else reject(new Error(job.snapshot.error?.message ?? job.snapshot.state));
       });
     });
@@ -196,7 +241,13 @@ export function GenerateGallery() {
           onGenerate={(request, chosen) => {
             const guided = withReferences(request, references, referenceMode, chosen.references ?? []);
             const sentRequest = refuse ? { ...guided, params: { ...guided.params, outcome: "blocked" } } : guided;
-            setSent(queue.submit(sentRequest, chosen.adapter, chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs }));
+            setSent(
+              queue.submit(
+                sentRequest,
+                chosen.adapter,
+                chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs },
+              ),
+            );
           }}
           busy={isSending(references, referenceMode)}
           onImprove={async (prompt) => {
@@ -272,7 +323,12 @@ export function GenerateGallery() {
       {model !== undefined && (
         <Section title={texts.sections.params}>
           {/* @bodyshell-example generation-params */}
-          <GenerationParams model={model} settings={settings} onChange={(change) => setSettings((current) => ({ ...current, ...change }))} labels={paramLabels} />
+          <GenerationParams
+            model={model}
+            settings={settings}
+            onChange={(change) => setSettings((current) => ({ ...current, ...change }))}
+            labels={paramLabels}
+          />
           {/* @bodyshell-example-end */}
           <Caption>{texts.greyed(model.label)}</Caption>
         </Section>
@@ -310,10 +366,16 @@ export function GenerateGallery() {
           <Button variant="outline" onClick={() => queue.submit(speechOf(texts.prompts), "offline")}>
             {texts.jobs.speech}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}>
+          <Button
+            variant="outline"
+            onClick={() => queue.submit({ ...videoJob, params: { ...videoJob.params, outcome: "failed" } }, "offline")}
+          >
             {texts.jobs.fails}
           </Button>
-          <Button variant="outline" onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}>
+          <Button
+            variant="outline"
+            onClick={() => queue.submit({ ...imageJob, params: { ...imageJob.params, outcome: "blocked" } }, "offline")}
+          >
             {texts.jobs.blocked}
           </Button>
           <Button variant="outline" onClick={() => queue.create(imageJob, "offline")}>

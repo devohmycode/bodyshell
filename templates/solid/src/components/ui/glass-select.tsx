@@ -4,7 +4,15 @@
 // liquid-glass kit (glass-select.tsx and glass-popup.tsx).
 import { cn } from "cn";
 import ChevronDownIcon from "lucide-solid/icons/chevron-down";
-import { createMemo, createSignal, createUniqueId, Index, onCleanup, onMount, untrack } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Index,
+  onCleanup,
+  onMount,
+  untrack,
+} from "solid-js";
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
@@ -226,7 +234,10 @@ function GlassSelect(props: {
       ref={root}
       data-slot="glass-select"
       data-glass-skip=""
-      class={cn("relative z-2 flex w-[min(256px,100%-32px)] flex-col items-stretch gap-2", props.class)}
+      class={cn(
+        "relative z-2 flex w-[min(256px,100%-32px)] flex-col items-stretch gap-2",
+        props.class,
+      )}
     >
       <span id={`${id}-label`} class="px-1 text-sm leading-tight font-medium text-foreground">
         {props.label}

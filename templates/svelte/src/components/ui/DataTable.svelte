@@ -82,22 +82,26 @@
   // Rows brought into view stop below the header, not under it.
   let headHeight = $state(0)
 
-  const collator = $derived(new Intl.Collator(currentLanguage(), { numeric: true, sensitivity: 'base' }))
+  const collator = $derived(
+    new Intl.Collator(currentLanguage(), { numeric: true, sensitivity: 'base' }),
+  )
 
   const shown = $derived.by(() => {
     const order = sort
-    const column = order ? columns.find(entry => entry.key === order.key && entry.sortable) : undefined
+    const column = order
+      ? columns.find((entry) => entry.key === order.key && entry.sortable)
+      : undefined
     if (!order || !column) return rows
     const sign = order.direction === 'descending' ? -1 : 1
     const valueOf = (row: Row) => (column.sortValue ? column.sortValue(row) : row[column.key])
     return rows
-      .map(row => ({ row, value: valueOf(row) }))
+      .map((row) => ({ row, value: valueOf(row) }))
       .sort((a, b) => compare(a.value, b.value, sign))
-      .map(entry => entry.row)
+      .map((entry) => entry.row)
   })
 
   const selectedIndex = $derived(
-    selectable && selected != null ? shown.findIndex(row => row[rowKey] === selected) : -1,
+    selectable && selected != null ? shown.findIndex((row) => row[rowKey] === selected) : -1,
   )
   // The row the Tab key lands on: the selected one, or the first.
   const tabIndex = $derived(selectedIndex >= 0 ? selectedIndex : 0)
@@ -113,7 +117,8 @@
   }
 
   function sortBy(column: TableColumn<Row>) {
-    const direction = sort?.key === column.key && sort.direction === 'ascending' ? 'descending' : 'ascending'
+    const direction =
+      sort?.key === column.key && sort.direction === 'ascending' ? 'descending' : 'ascending'
     sort = { key: column.key, direction }
     onsort?.(sort)
   }
@@ -196,7 +201,8 @@
       <thead bind:clientHeight={headHeight}>
         <tr>
           {#each columns as column (column.key)}
-            {@const direction = column.sortable && sort?.key === column.key ? sort.direction : undefined}
+            {@const direction =
+              column.sortable && sort?.key === column.key ? sort.direction : undefined}
             <th
               scope="col"
               class:table__sortable={column.sortable}
@@ -213,7 +219,11 @@
                   onclick={() => sortBy(column)}
                 >
                   <span>{column.label}</span>
-                  <span class="table__arrow" class:table__arrow--idle={!direction} aria-hidden="true">
+                  <span
+                    class="table__arrow"
+                    class:table__arrow--idle={!direction}
+                    aria-hidden="true"
+                  >
                     {#if direction === 'ascending'}
                       <ArrowUp size={14} />
                     {:else if direction === 'descending'}
@@ -237,7 +247,7 @@
             tabindex={selectable ? (index === tabIndex ? 0 : -1) : undefined}
             aria-selected={selectable ? index === selectedIndex : undefined}
             onclick={selectable ? () => choose(index, false) : undefined}
-            onkeydown={selectable ? event => onRowKeydown(event, index) : undefined}
+            onkeydown={selectable ? (event) => onRowKeydown(event, index) : undefined}
           >
             {#each columns as column (column.key)}
               <td style:text-align={column.align}>
@@ -252,7 +262,9 @@
         {/each}
         {#if rows.length === 0}
           <tr>
-            <td class="table__empty" colspan={columns.length}>{emptyText ?? t('controls.table.empty')}</td>
+            <td class="table__empty" colspan={columns.length}
+              >{emptyText ?? t('controls.table.empty')}</td
+            >
           </tr>
         {/if}
       </tbody>
@@ -376,15 +388,15 @@
   }
 
   /* The selection: an accent tint and an accent bar at the start. */
-  .table--selectable tbody tr[aria-selected="true"] td {
+  .table--selectable tbody tr[aria-selected='true'] td {
     background: hsl(var(--accent) / 18%);
   }
 
-  .table--selectable tbody tr[aria-selected="true"]:hover td {
+  .table--selectable tbody tr[aria-selected='true']:hover td {
     background: hsl(var(--accent) / 22%);
   }
 
-  .table--selectable tbody tr[aria-selected="true"] td:first-child {
+  .table--selectable tbody tr[aria-selected='true'] td:first-child {
     box-shadow: inset 3px 0 0 hsl(var(--accent));
   }
 

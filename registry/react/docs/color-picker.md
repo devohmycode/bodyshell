@@ -18,17 +18,11 @@ A colour chosen from a swatch button that opens a card: an area for saturation a
     onValueChange={setAccent}
     presets={presets}
   />
-  <ColorPicker
-    label={texts.tint}
-    labels={colorPickerLabels}
-    value={tint}
-    onValueChange={setTint}
-    alpha
-  />
+  <ColorPicker label={texts.tint} labels={colorPickerLabels} value={tint} onValueChange={setTint} alpha />
 </Row>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L501), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L495), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ColorPicker
 

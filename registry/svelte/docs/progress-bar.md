@@ -13,7 +13,7 @@ A bar that fills as a task goes on; while the amount is not known (`null`), a st
 <ProgressBar value={null} label={t('gallery.display.waiting.unknown')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L168), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L193), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProgressBar
 

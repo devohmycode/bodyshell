@@ -31,7 +31,7 @@ const id = useId()
         :disabled="disabled"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error || hint ? `${id}-note` : undefined"
-      >
+      />
     </div>
     <p v-if="error || hint" :id="`${id}-note`" class="field__note" :class="{ 'field__note--error': error }">
       {{ error || hint }}

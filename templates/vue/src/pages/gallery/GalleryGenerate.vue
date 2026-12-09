@@ -14,9 +14,21 @@ import ModelPicker from '@/components/ui/ModelPicker.vue'
 import ReferenceSlots, { type ReferenceImage } from '@/components/ui/ReferenceSlots.vue'
 import StylePresets, { type StyleOption } from '@/components/ui/StylePresets.vue'
 import SwitchControl from '@/components/ui/SwitchControl.vue'
-import { defaultSettings, fitSettings, type GenerationModel, type GenerationSettings, takes } from '@/components/ui/shared/generation'
+import {
+  defaultSettings,
+  fitSettings,
+  type GenerationModel,
+  type GenerationSettings,
+  takes,
+} from '@/components/ui/shared/generation'
 import { type GenerationRequest, isTerminal } from '@/components/ui/shared/jobs'
-import { isSending, type ReferenceMode, type ReferenceRole, type ReferenceSet, withReferences } from '@/components/ui/shared/references'
+import {
+  isSending,
+  type ReferenceMode,
+  type ReferenceRole,
+  type ReferenceSet,
+  withReferences,
+} from '@/components/ui/shared/references'
 import { JOBS_KEY } from '@/appearance/defaults'
 import GallerySection from './GallerySection.vue'
 
@@ -66,8 +78,23 @@ const MODELS: GenerationModel[] = [
     durations: [5, 10],
     pricing: { amount: 8, unit: 'credits', per: 'second' },
   },
-  { id: 'cinema-video', label: 'Cinema Video', provider: 'gallery.generate.offline', adapter: 'offline', status: 'paid', modes: ['text-to-video'], durations: [8, 15] },
-  { id: 'retired-video', label: 'Retired Video', provider: 'gallery.generate.offline', adapter: 'offline', status: 'unavailable', modes: ['text-to-video'] },
+  {
+    id: 'cinema-video',
+    label: 'Cinema Video',
+    provider: 'gallery.generate.offline',
+    adapter: 'offline',
+    status: 'paid',
+    modes: ['text-to-video'],
+    durations: [8, 15],
+  },
+  {
+    id: 'retired-video',
+    label: 'Retired Video',
+    provider: 'gallery.generate.offline',
+    adapter: 'offline',
+    status: 'unavailable',
+    modes: ['text-to-video'],
+  },
   {
     id: 'studio-image',
     label: 'Studio Image',
@@ -92,12 +119,12 @@ const MODELS: GenerationModel[] = [
   },
 ]
 
-
 /** A drawing to drag into a slot, as a gallery of results would give one. */
 function sample(hue: number, wide: boolean): string {
   const [width, height] = wide ? [160, 90] : [120, 120]
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="hsl(${hue} 50% 40%)"/>`
-    + `<circle cx="${width * 0.7}" cy="${height * 0.35}" r="${height * 0.12}" fill="hsl(${(hue + 40) % 360} 70% 70%)"/></svg>`
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="hsl(${hue} 50% 40%)"/>` +
+    `<circle cx="${width * 0.7}" cy="${height * 0.35}" r="${height * 0.12}" fill="hsl(${(hue + 40) % 360} 70% 70%)"/></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
@@ -110,14 +137,16 @@ const SAMPLES: ReferenceImage[] = [
 const { t, te } = useI18n()
 
 /** The models, their provider and descriptions in the language of the moment. */
-const models = computed<GenerationModel[]>(() => MODELS.map(({ description, ...model }) => ({
-  ...model,
-  provider: t(model.provider),
-  ...(description === undefined ? {} : { description: t(description) }),
-})))
+const models = computed<GenerationModel[]>(() =>
+  MODELS.map(({ description, ...model }) => ({
+    ...model,
+    provider: t(model.provider),
+    ...(description === undefined ? {} : { description: t(description) }),
+  })),
+)
 
 const STYLES = ['watercolour', 'film-noir', 'grain', 'pastel', 'neon'] as const
-const styles = computed<StyleOption[]>(() => STYLES.map(id => ({ id, label: t(`gallery.generate.styles.${id}`) })))
+const styles = computed<StyleOption[]>(() => STYLES.map((id) => ({ id, label: t(`gallery.generate.styles.${id}`) })))
 
 // The requests the queue's buttons send, their prompts written when they are sent.
 const image = (): GenerationRequest => ({
@@ -132,7 +161,11 @@ const video = (): GenerationRequest => ({
   prompt: t('gallery.generate.prompts.video'),
   params: { aspect_ratio: '16:9' },
 })
-const speech = (): GenerationRequest => ({ kind: 'speech', modelId: 'offline-voice', prompt: t('gallery.generate.prompts.speech') })
+const speech = (): GenerationRequest => ({
+  kind: 'speech',
+  modelId: 'offline-voice',
+  prompt: t('gallery.generate.prompts.speech'),
+})
 const failing = () => {
   const request = video()
   return { ...request, params: { ...request.params, outcome: 'failed' } }
@@ -147,11 +180,16 @@ const queue = createJobQueue({ adapters: [offlineAdapter()], storage: localStora
 onMounted(() => queue.resume())
 onBeforeUnmount(() => queue.dispose())
 const jobs = shallowRef(queue.getJobs())
-onBeforeUnmount(queue.subscribe(() => {
-  jobs.value = queue.getJobs()
-}))
+onBeforeUnmount(
+  queue.subscribe(() => {
+    jobs.value = queue.getJobs()
+  }),
+)
 
-const settings = ref<GenerationSettings>({ ...defaultSettings(STUDIO_VIDEO), prompt: t('gallery.generate.prompts.settings') })
+const settings = ref<GenerationSettings>({
+  ...defaultSettings(STUDIO_VIDEO),
+  prompt: t('gallery.generate.prompts.settings'),
+})
 const model = computed(() => models.value.find((candidate) => candidate.id === settings.value.modelId))
 const refuse = ref(false)
 const references = ref<ReferenceSet>([])
@@ -171,7 +209,11 @@ const blocked = computed(() => {
 function generate(request: GenerationRequest, chosen: GenerationModel) {
   const guided = withReferences(request, references.value, referenceMode.value, chosen.references ?? [])
   const sentRequest = refuse.value ? { ...guided, params: { ...guided.params, outcome: 'blocked' } } : guided
-  sent.value = queue.submit(sentRequest, chosen.adapter, chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs })
+  sent.value = queue.submit(
+    sentRequest,
+    chosen.adapter,
+    chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs },
+  )
 }
 
 async function improve(prompt: string): Promise<string> {
@@ -188,13 +230,29 @@ async function detectFace(image: ReferenceImage): Promise<boolean> {
 function generateReference(role: ReferenceRole): Promise<ReferenceImage> {
   return new Promise((resolve, reject) => {
     const frame = role === 'start' || role === 'end'
-    const id = queue.submit({ kind: 'image', modelId: 'offline-image', prompt: t('gallery.generate.referencePrompt', { role: t(`generation.references.roles.${role}`), prompt: settings.value.prompt }), params: { aspect_ratio: frame ? '16:9' : '1:1' } }, 'offline')
+    const id = queue.submit(
+      {
+        kind: 'image',
+        modelId: 'offline-image',
+        prompt: t('gallery.generate.referencePrompt', {
+          role: t(`generation.references.roles.${role}`),
+          prompt: settings.value.prompt,
+        }),
+        params: { aspect_ratio: frame ? '16:9' : '1:1' },
+      },
+      'offline',
+    )
     const leave = queue.subscribe(() => {
       const job = queue.getJobs().find((candidate) => candidate.id === id)
       if (job === undefined || !isTerminal(job.snapshot.state)) return
       leave()
       const output = job.snapshot.outputs?.[0]
-      if (job.snapshot.state === 'succeeded' && output !== undefined) resolve({ url: output.url, name: `${role}.svg`, ...(output.mediaType === undefined ? {} : { type: output.mediaType }) })
+      if (job.snapshot.state === 'succeeded' && output !== undefined)
+        resolve({
+          url: output.url,
+          name: `${role}.svg`,
+          ...(output.mediaType === undefined ? {} : { type: output.mediaType }),
+        })
       else reject(new Error(job.snapshot.error?.message ?? job.snapshot.state))
     })
   })
@@ -255,7 +313,7 @@ function pickModel(id: string) {
           draggable="true"
           class="sample"
           @dragstart="onSampleDrag($event, image)"
-        >
+        />
       </div>
       <p class="gallery-note">{{ t('gallery.generate.ready') }}</p>
     </GallerySection>
@@ -295,7 +353,9 @@ function pickModel(id: string) {
         <AppButton @click="queue.submit(video(), 'offline')">{{ t('gallery.generate.buttons.video') }}</AppButton>
         <AppButton @click="queue.submit(speech(), 'offline')">{{ t('gallery.generate.buttons.speech') }}</AppButton>
         <AppButton @click="queue.submit(failing(), 'offline')">{{ t('gallery.generate.buttons.fails') }}</AppButton>
-        <AppButton @click="queue.submit(blockedImage(), 'offline')">{{ t('gallery.generate.buttons.blocked') }}</AppButton>
+        <AppButton @click="queue.submit(blockedImage(), 'offline')">{{
+          t('gallery.generate.buttons.blocked')
+        }}</AppButton>
         <AppButton @click="queue.create(image(), 'offline')">{{ t('gallery.generate.buttons.draft') }}</AppButton>
       </div>
       <GenerationQueue :queue="queue" />

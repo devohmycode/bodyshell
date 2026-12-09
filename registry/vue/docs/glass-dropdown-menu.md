@@ -12,8 +12,28 @@ A dropdown menu of liquid glass on a GlassStage: the menu grows over its button 
 ```vue
 <GlassStage class="glass-demo glass-demo--roomy">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; right: 14%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--success))" />
-    <div class="glass-shape" style="bottom: 24px; left: 12%; width: 128px; height: 56px; border-radius: 999px; background: hsl(var(--muted))" />
+    <div
+      class="glass-shape"
+      style="
+        top: 24px;
+        right: 14%;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: hsl(var(--success));
+      "
+    />
+    <div
+      class="glass-shape"
+      style="
+        bottom: 24px;
+        left: 12%;
+        width: 128px;
+        height: 56px;
+        border-radius: 999px;
+        background: hsl(var(--muted));
+      "
+    />
   </div>
   <GlassDropdownMenu :label="t('gallery.glassDemo.dropdown.options')" :items="boardActions">
     <template #trigger>
@@ -24,7 +44,7 @@ A dropdown menu of liquid glass on a GlassStage: the menu grows over its button 
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L770), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L946), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassDropdownMenu
 

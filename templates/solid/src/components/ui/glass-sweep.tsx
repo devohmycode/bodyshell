@@ -66,7 +66,10 @@ class SweepPart implements Part {
     this.unbind = bindPress(element, this.pr, stage, {
       keys: true,
       geo: () => this.pr.g,
-      can: () => this.phase === "idle" && element.getAttribute("aria-disabled") !== "true" && !element.disabled,
+      can: () =>
+        this.phase === "idle" &&
+        element.getAttribute("aria-disabled") !== "true" &&
+        !element.disabled,
     });
   }
 
@@ -114,7 +117,16 @@ class SweepPart implements Part {
               ? [0, H / 2]
               : [W, H / 2];
     this.phase = "lean";
-    const lean: Lean = { at, t0: performance.now(), span: Math.min(W, H), g: 0, haze: 0, t1: 0, t2: 0, from: 0 };
+    const lean: Lean = {
+      at,
+      t0: performance.now(),
+      span: Math.min(W, H),
+      g: 0,
+      haze: 0,
+      t1: 0,
+      t2: 0,
+      from: 0,
+    };
     this.lean = lean;
     ask();
     try {
@@ -154,7 +166,11 @@ class SweepPart implements Part {
       [0, H],
       [W, H],
     ];
-    const reach = ring ? Math.max(...corners.map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) : dir[0] ? W : H;
+    const reach = ring
+      ? Math.max(...corners.map(([x, y]) => Math.hypot(x - at[0], y - at[1])))
+      : dir[0]
+        ? W
+        : H;
     this.picture = picture;
     this.wave = {
       t0: performance.now(),
@@ -202,7 +218,13 @@ class SweepPart implements Part {
   }
 
   /** During the wave the stage bends a picture drawn here: the old and new pages mixed across the front. */
-  backTexture(gl: WebGL2RenderingContext, cw: number, ch: number, w: number, h: number): WebGLTexture | null {
+  backTexture(
+    gl: WebGL2RenderingContext,
+    cw: number,
+    ch: number,
+    w: number,
+    h: number,
+  ): WebGLTexture | null {
     const V = this.wave;
     if (!V) return null;
     const t = (performance.now() - V.t0) / 1000;
@@ -223,7 +245,17 @@ class SweepPart implements Part {
     this.bw = r.w;
     this.bh = r.h;
     this.brest = [r.x + r.w / 2, r.y + r.h / 2];
-    if (this.pr.step(dt, this.bw, this.bh, this.brest[0], this.brest[1], this.stage.pull && this.phase === "idle")) m = true;
+    if (
+      this.pr.step(
+        dt,
+        this.bw,
+        this.bh,
+        this.brest[0],
+        this.brest[1],
+        this.stage.pull && this.phase === "idle",
+      )
+    )
+      m = true;
     return m;
   }
 
@@ -261,7 +293,10 @@ export interface GlassSweepHandle {
   }): Promise<void>;
 }
 
-type GlassSweepProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "ref" | "onClick" | "color"> & {
+type GlassSweepProps = Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "ref" | "onClick" | "color"
+> & {
   /** Receives the sweep's handle: `let sweep!: GlassSweepHandle` and `ref={sweep}`, then `sweep.turn(…)`. */
   readonly ref?: Ref<GlassSweepHandle> | undefined;
   /** The work the button starts: the stage leans in until it settles (a rejection lets the stage go). */
@@ -275,7 +310,17 @@ type GlassSweepProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "ref" |
 };
 
 function GlassSweep(props: GlassSweepProps) {
-  const [local, others] = splitProps(props, ["ref", "onAction", "onTurn", "onSettled", "colors", "class", "type", "aria-disabled", "children"]);
+  const [local, others] = splitProps(props, [
+    "ref",
+    "onAction",
+    "onTurn",
+    "onSettled",
+    "colors",
+    "class",
+    "type",
+    "aria-disabled",
+    "children",
+  ]);
   const stage = useGlassStage();
   let element!: HTMLButtonElement;
   let wrap!: HTMLSpanElement;
@@ -295,10 +340,22 @@ function GlassSweep(props: GlassSweepProps) {
 
   /** The colours as the lens takes them. */
   const resolve = (list: GlassSweepColors | undefined): readonly [Rgb, Rgb, Rgb, Rgb] | null =>
-    list ? [stage.color(list[0]).rgb, stage.color(list[1]).rgb, stage.color(list[2]).rgb, stage.color(list[3]).rgb] : null;
+    list
+      ? [
+          stage.color(list[0]).rgb,
+          stage.color(list[1]).rgb,
+          stage.color(list[2]).rgb,
+          stage.color(list[3]).rgb,
+        ]
+      : null;
 
   // Solid puts a change of its signals on the page at once, so the new page's picture can be taken right after `change`.
-  const run = (from: GlassSweepFrom, change: () => void, work: Promise<unknown>, list: GlassSweepColors | undefined) => {
+  const run = (
+    from: GlassSweepFrom,
+    change: () => void,
+    work: Promise<unknown>,
+    list: GlassSweepColors | undefined,
+  ) => {
     const made = part;
     if (!made || made.busy) return Promise.resolve();
     setBusy(true);
@@ -306,12 +363,14 @@ function GlassSweep(props: GlassSweepProps) {
   };
 
   const handle: GlassSweepHandle = {
-    turn: ({ from, change, work = 0, colors }) => run(from, change, typeof work === "number" ? sleep(work) : work, colors).catch(() => {}),
+    turn: ({ from, change, work = 0, colors }) =>
+      run(from, change, typeof work === "number" ? sleep(work) : work, colors).catch(() => {}),
   };
   const ref = local.ref;
   if (typeof ref === "function") ref(handle);
 
-  const blocked = () => busy() || local["aria-disabled"] === true || local["aria-disabled"] === "true";
+  const blocked = () =>
+    busy() || local["aria-disabled"] === true || local["aria-disabled"] === "true";
 
   return (
     <span ref={wrap} data-glass-skip="" class="relative z-2 inline-block">

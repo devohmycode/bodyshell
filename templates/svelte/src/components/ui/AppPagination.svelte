@@ -17,9 +17,16 @@
     onchange?: (page: number) => void
   }
 
-  let { page = $bindable(), total, pageSize = 10, siblingCount = 1, label, onchange }: Props = $props()
+  let {
+    page = $bindable(),
+    total,
+    pageSize = 10,
+    siblingCount = 1,
+    label,
+    onchange,
+  }: Props = $props()
 
-  type Slot = { type: 'page', value: number, key: string } | { type: 'ellipsis', key: string }
+  type Slot = { type: 'page'; value: number; key: string } | { type: 'ellipsis'; key: string }
 
   function span(start: number, end: number): number[] {
     return Array.from({ length: end - start + 1 }, (_, index) => start + index)
@@ -33,14 +40,17 @@
     const right = Math.min(page + siblingCount, last)
     const itemCount = Math.min(2 * siblingCount + 5, last) - 2
     const leftGap = left > 3 && Math.abs(last - itemCount) > 2 && Math.abs(left - 1) > 2
-    const rightGap = right < last - 2 && Math.abs(last - itemCount) > 2 && Math.abs(last - right) > 2
+    const rightGap =
+      right < last - 2 && Math.abs(last - itemCount) > 2 && Math.abs(last - right) > 2
     let numbers: (number | null)[] = span(1, last)
     if (!leftGap && rightGap) numbers = [...span(1, itemCount), null, last]
     else if (leftGap && !rightGap) numbers = [1, null, ...span(last - itemCount + 1, last)]
     else if (leftGap && rightGap) numbers = [1, null, ...span(left, right), null, last]
-    return numbers.map((value, index): Slot => (
-      value === null ? { type: 'ellipsis', key: `ellipsis-${index}` } : { type: 'page', value, key: `page-${value}` }
-    ))
+    return numbers.map((value, index): Slot =>
+      value === null
+        ? { type: 'ellipsis', key: `ellipsis-${index}` }
+        : { type: 'page', value, key: `page-${value}` },
+    )
   })
 </script>
 
@@ -58,7 +68,10 @@
   {#snippet child({ props })}
     <nav {...props} class="pagination">
       <div class="pagination__list">
-        <Pagination.PrevButton class="pagination__button" aria-label={t('controls.pagination.previous')}>
+        <Pagination.PrevButton
+          class="pagination__button"
+          aria-label={t('controls.pagination.previous')}
+        >
           <ChevronLeft size={15} />
         </Pagination.PrevButton>
         {#each slots as item (item.key)}
@@ -72,7 +85,10 @@
             </span>
           {/if}
         {/each}
-        <Pagination.NextButton class="pagination__button" aria-label={t('controls.pagination.next')}>
+        <Pagination.NextButton
+          class="pagination__button"
+          aria-label={t('controls.pagination.next')}
+        >
           <ChevronRight size={15} />
         </Pagination.NextButton>
       </div>
@@ -106,7 +122,9 @@
     border: 1px solid transparent;
     background: transparent;
     color: hsl(var(--fg));
-    transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      border-color 0.15s ease-out;
   }
 
   .pagination__list :global(.pagination__button:hover:not(:disabled)) {

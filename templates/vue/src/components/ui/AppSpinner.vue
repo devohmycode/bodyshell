@@ -6,13 +6,16 @@ import { LoaderCircle } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  size?: number
-  /** What a screen reader announces. */
-  label?: string
-}>(), {
-  size: 16,
-})
+const props = withDefaults(
+  defineProps<{
+    size?: number
+    /** What a screen reader announces. */
+    label?: string
+  }>(),
+  {
+    size: 16,
+  },
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('controls.spinner.label'))

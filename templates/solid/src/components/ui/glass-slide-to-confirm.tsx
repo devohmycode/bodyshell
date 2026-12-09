@@ -33,7 +33,13 @@ type Phase = "idle" | "locked" | "pending" | "success" | "reset" | "home";
 const CHEVRON = [9.5, 5.5, 16, 12, 9.5, 18.5];
 const CHECK = [4.5, 12.75, 10.5, 18.75, 19.5, 5.25];
 
-function pill(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+function pill(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
   context.beginPath();
   context.roundRect(x, y, Math.max(width, 0), height, height / 2);
 }
@@ -102,7 +108,8 @@ class SlidePart implements Part {
       const p = stage.toBox(e);
       const tx = this.g.cx;
       // Only the thumb is dragged, from within 10 px of it.
-      if (Math.abs(p[0] - tx) > this.d / 2 + 10 || Math.abs(p[1] - this.cy) > this.d / 2 + 10) return;
+      if (Math.abs(p[0] - tx) > this.d / 2 + 10 || Math.abs(p[1] - this.cy) > this.d / 2 + 10)
+        return;
       el.track.setPointerCapture(e.pointerId);
       this.pid = e.pointerId;
       this.touched = true;
@@ -142,7 +149,14 @@ class SlidePart implements Part {
     on("pointercancel", (e) => end(e, true));
     on("keydown", (e) => {
       if (this.phase !== "idle") return;
-      const steps: Record<string, number> = { ArrowLeft: -0.1, ArrowDown: -0.1, ArrowRight: 0.1, ArrowUp: 0.1, PageDown: -0.25, PageUp: 0.25 };
+      const steps: Record<string, number> = {
+        ArrowLeft: -0.1,
+        ArrowDown: -0.1,
+        ArrowRight: 0.1,
+        ArrowUp: 0.1,
+        PageDown: -0.25,
+        PageUp: 0.25,
+      };
       const by = steps[e.key];
       if (by !== undefined) {
         e.preventDefault();
@@ -282,7 +296,12 @@ class SlidePart implements Part {
       goal = Math.min(1, this.glide / 0.9) * travel;
       spr = SPR.drag;
       if (this.glide >= 0.9) this.confirm();
-    } else if (this.phase === "locked" || this.phase === "pending" || this.phase === "success" || this.phase === "reset") {
+    } else if (
+      this.phase === "locked" ||
+      this.phase === "pending" ||
+      this.phase === "success" ||
+      this.phase === "reset"
+    ) {
       goal = travel;
       spr = SPR.slide;
     } else if (this.phase === "home") {
@@ -296,7 +315,16 @@ class SlidePart implements Part {
     const following = this.dragging || this.glide > 0;
     if (following) m = true;
     // The thumb clears while it follows or travels, and frosts over at rest.
-    if (step(this.press, following || Math.abs(this.x.v - goal) > 0.06 * d ? 1 : 0, ...SPR.press, dt, 5e-4)) m = true;
+    if (
+      step(
+        this.press,
+        following || Math.abs(this.x.v - goal) > 0.06 * d ? 1 : 0,
+        ...SPR.press,
+        dt,
+        5e-4,
+      )
+    )
+      m = true;
     if (this.phase === "locked" && Math.abs(this.x.v - travel) < 0.06 * d) this.run();
     // The track draws in to the thumb while the action runs and after it, carrying the status.
     const drawn = this.phase === "pending" || this.phase === "success";
@@ -329,7 +357,17 @@ class SlidePart implements Part {
     if (step(this.popX, 0, ...SPR.hoverX, dt, 5e-4)) m = true;
     if (step(this.popY, 0, ...SPR.hoverY, dt, 5e-4)) m = true;
     const held = this.dragging;
-    if (step(this.li, held ? 1 : 0, TAU / (held ? LIGHT.rise : LIGHT.fade), held ? 1 - LIGHT.riseBounce : 1, dt, 0.002)) m = true;
+    if (
+      step(
+        this.li,
+        held ? 1 : 0,
+        TAU / (held ? LIGHT.rise : LIGHT.fade),
+        held ? 1 - LIGHT.riseBounce : 1,
+        dt,
+        0.002,
+      )
+    )
+      m = true;
     if (stepBriefFlash(this.fl, dt)) m = true;
     // Untouched, it nudges itself every 4.2 s.
     if (this.phase === "idle" && !this.touched && !following && this.stage.visible && !reduced()) {
@@ -370,7 +408,10 @@ class SlidePart implements Part {
     track.style.width = `${this.W - inset}px`;
     thumb.style.transform = `translate(${(g.cx - left - d / 2).toFixed(2)}px, ${((h - d) / 2).toFixed(2)}px) scale(${(scx * (1 + 0.12 * p)).toFixed(4)}, ${(scy * (1 + 0.12 * p)).toFixed(4)})`;
     const k = this.morph.v;
-    line.setAttribute("points", CHEVRON.map((v, i) => lerp(v, CHECK[i] ?? v, k).toFixed(2)).join(" "));
+    line.setAttribute(
+      "points",
+      CHEVRON.map((v, i) => lerp(v, CHECK[i] ?? v, k).toFixed(2)).join(" "),
+    );
     line.style.opacity = (1 - this.spin.v).toFixed(3);
     spin.style.opacity = this.spin.v.toFixed(3);
     thumb.dataset["lit"] = p > 0.5 || this.dissolve.v > 0.5 ? "true" : "false";
@@ -458,14 +499,29 @@ class SlidePart implements Part {
       this.stage.prim(g, {
         group: this.group,
         // Frosted at rest, clear while it moves, the accent colour once it has confirmed.
-        tint: [lerp(rest[0], fill[0], u), lerp(rest[1], fill[1], u), lerp(rest[2], fill[2], u), Math.max(1.34 * (1 - p), 1.34 * u)],
+        tint: [
+          lerp(rest[0], fill[0], u),
+          lerp(rest[1], fill[1], u),
+          lerp(rest[2], fill[2], u),
+          Math.max(1.34 * (1 - p), 1.34 * u),
+        ],
         frost: 3 * (1 - p) * (1 - u),
         bend: lerp(6, 37, p) * 0.9 * lerp(0.06, 1, p) * unit,
         bevel: lerp(33.6, 55.8, p) * unit,
         mag: 0.12 * p,
         disp: 0.24 * p,
-        light: [g.cx + this.liAt[0], g.cy + this.liAt[1], clamp(LIGHT.size * d, LIGHT.sizeMin, LIGHT.sizeMax), LIGHT.strength * Math.max(0, this.li.v)],
-        flash: [g.cx, g.cy, d * (GLOW_SMALL.reach + GLOW_SMALL.spread * clamp(this.fl.spread.v)), (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount],
+        light: [
+          g.cx + this.liAt[0],
+          g.cy + this.liAt[1],
+          clamp(LIGHT.size * d, LIGHT.sizeMin, LIGHT.sizeMax),
+          LIGHT.strength * Math.max(0, this.li.v),
+        ],
+        flash: [
+          g.cx,
+          g.cy,
+          d * (GLOW_SMALL.reach + GLOW_SMALL.spread * clamp(this.fl.spread.v)),
+          (this.fl.glow.v > 0.004 ? this.fl.glow.v : 0) * GLOW.amount,
+        ],
         halo: 0.35,
       }),
     );

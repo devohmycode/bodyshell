@@ -38,7 +38,8 @@ export default {
     sample: 'Appearance settings stay in this browser.',
   },
   settings: {
-    intro: 'An appearance interface: dark theme, blurred overlay, adjustable grain and filters. Choices are kept in this browser.',
+    intro:
+      'An appearance interface: dark theme, blurred overlay, adjustable grain and filters. Choices are kept in this browser.',
     categories: 'Categories',
     sections: {
       general: 'General',
@@ -46,7 +47,7 @@ export default {
       shortcuts: 'Shortcuts',
       about: 'About',
     },
-    example: 'This category is an example. Put your application\'s settings here.',
+    example: "This category is an example. Put your application's settings here.",
   },
   appearance: {
     withValue: '{label}: {value}',
@@ -99,21 +100,21 @@ export default {
     dialogBlurShort: 'Dialog blur',
   },
   blend: {
-    'normal': 'Normal',
-    'darken': 'Darken',
-    'multiply': 'Multiply',
+    normal: 'Normal',
+    darken: 'Darken',
+    multiply: 'Multiply',
     'color-burn': 'Color burn',
-    'lighten': 'Lighten',
-    'screen': 'Screen',
+    lighten: 'Lighten',
+    screen: 'Screen',
     'color-dodge': 'Color dodge',
     'plus-lighter': 'Plus lighter',
-    'overlay': 'Overlay',
+    overlay: 'Overlay',
     'soft-light': 'Soft light',
     'hard-light': 'Hard light',
-    'difference': 'Difference',
-    'exclusion': 'Exclusion',
-    'color': 'Color',
-    'luminosity': 'Luminosity',
+    difference: 'Difference',
+    exclusion: 'Exclusion',
+    color: 'Color',
+    luminosity: 'Luminosity',
   },
   media: {
     manager: 'Background manager',
@@ -180,7 +181,7 @@ export default {
   // @bodyshell:end
   // @bodyshell:if gallery
   gallery: {
-    lead: 'The template\'s components, in the current theme. Each one is a file in {folder}, named to the right of its title.',
+    lead: "The template's components, in the current theme. Each one is a file in {folder}, named to the right of its title.",
     familiesLabel: 'Component families',
     families: {
       controls: 'Controls',
@@ -288,7 +289,7 @@ export default {
         search: 'Search',
         searchPlaceholder: 'Search…',
         email: 'Email address',
-        emailValue: 'nom{\'@\'}',
+        emailValue: "nom{'@'}",
         emailError: 'Incomplete address.',
         notes: 'Notes',
         notesValue: 'A text area you stretch by its corner.',
@@ -339,7 +340,10 @@ export default {
         restart: 'Restart',
         backup: { title: 'Backup complete', text: 'All 128 files are safe.' },
         disk: { title: 'Disk almost full', text: '1.2 GB left on this disk.' },
-        offline: { title: 'Connection lost', text: 'Changes will be sent when the network is back.' },
+        offline: {
+          title: 'Connection lost',
+          text: 'Changes will be sent when the network is back.',
+        },
       },
       avatars: {
         camille: 'Camille Durand',
@@ -417,7 +421,12 @@ export default {
       },
       tabs: {
         label: 'Project sections',
-        items: { activity: 'Activity', members: 'Members', settings: 'Settings', billing: 'Billing' },
+        items: {
+          activity: 'Activity',
+          members: 'Members',
+          settings: 'Settings',
+          billing: 'Billing',
+        },
         panels: {
           activity: 'Three changes this week. The arrow keys move from tab to tab.',
           members: 'Five members, two of them guests.',
@@ -432,7 +441,13 @@ export default {
         },
       },
       breadcrumb: {
-        crumbs: { home: 'Home', documents: 'Documents', projects: 'Projects', project: 'Atlas', mockups: 'Mockups' },
+        crumbs: {
+          home: 'Home',
+          documents: 'Documents',
+          projects: 'Projects',
+          project: 'Atlas',
+          mockups: 'Mockups',
+        },
         collapsed: 'Collapsed breadcrumb',
         chosen: 'Level chosen: {level}',
       },
@@ -490,7 +505,7 @@ export default {
         width: 'Width',
         height: 'Height',
         apply: 'Apply',
-        handle: '{\'@\'}camille',
+        handle: "{'@'}camille",
         name: 'Camille Durand',
         bio: 'Designs the interface. Member since 2024.',
         tooltip: 'A tooltip on hover or focus',
@@ -559,7 +574,8 @@ export default {
         toast: 'Toast',
         sweep: 'Sweep',
       },
-      stage: 'Each component draws its glass on the stage around it, over a picture of what the stage shows.',
+      stage:
+        'Each component draws its glass on the stage around it, over a picture of what the stage shows.',
       settings: {
         title: 'Settings',
         lens: 'Lens',
@@ -579,7 +595,8 @@ export default {
         move: 'Move the pair',
         home: 'Put the buttons back',
         tempo: 'Label speed',
-        tempoHint: 'Press a button and its label changes, then changes back. Quick plays it in 250 ms instead of about 400.',
+        tempoHint:
+          'Press a button and its label changes, then changes back. Quick plays it in 250 ms instead of about 400.',
         tempos: { default: 'Default', quick: 'Quick' },
       },
       button: {
@@ -587,14 +604,16 @@ export default {
         done: 'Pressed',
         add: 'Add',
         added: 'Added',
-        caption: 'Hold a button and drag: it follows a little and swings back. Pull the round one towards the wide one and they melt.',
+        caption:
+          'Hold a button and drag: it follows a little and swings back. Pull the round one towards the wide one and they melt.',
         count: 'Pressed {n} time | Pressed {n} times',
       },
       action: {
         idle: 'Deploy',
         pending: 'Deploying',
         success: 'Deployed',
-        caption: 'Its arrow floats apart as a droplet. Hold it and the droplet melts in; press it and the action runs, then the droplet splits off again.',
+        caption:
+          'Its arrow floats apart as a droplet. Hold it and the droplet melts in; press it and the action runs, then the droplet splits off again.',
       },
       group: {
         label: 'Message',
@@ -603,13 +622,15 @@ export default {
         report: 'Report',
         snooze: 'Snooze',
         more: 'More',
-        caption: 'One body of glass per group: point at it and the whole body swells; hover an icon and it opens into its word. Arrow keys move between the items.',
+        caption:
+          'One body of glass per group: point at it and the whole body swells; hover an icon and it opens into its word. Arrow keys move between the items.',
       },
       slide: {
         label: 'Slide to send',
         pending: 'Sending',
         success: 'Sent',
-        caption: 'Drag the thumb to the end, flick it past half way, or focus it and hold Space. Let go early and it springs back. The action is simulated.',
+        caption:
+          'Drag the thumb to the end, flick it past half way, or focus it and hold Space. Let go early and it springs back. The action is simulated.',
       },
       tabs: {
         label: 'Range',
@@ -619,26 +640,35 @@ export default {
         month: 'Month',
         year: 'Year',
         figures: { day: '8.4', week: '52.1', month: '214', year: '2,480' },
-        distance: { day: 'Distance today', week: 'Distance this week', month: 'Distance this month', year: 'Distance this year' },
-        caption: 'The selection travels as a lens: it clears on the way and frosts back over where it lands. Drag it across, or use the arrow keys.',
+        distance: {
+          day: 'Distance today',
+          week: 'Distance this week',
+          month: 'Distance this month',
+          year: 'Distance this year',
+        },
+        caption:
+          'The selection travels as a lens: it clears on the way and frosts back over where it lands. Drag it across, or use the arrow keys.',
       },
       switches: {
         notifications: 'Notifications',
         banners: 'Banners and sounds',
         wifi: 'Wi-Fi',
         lowPower: 'Low power',
-        caption: 'The knob swells into a clear lens while it crosses the track. Tap it, drag it, or flick it.',
+        caption:
+          'The knob swells into a clear lens while it crosses the track. Tap it, drag it, or flick it.',
       },
       checkboxes: {
         remember: 'Remember this device',
         circle: 'Circle',
         copy: 'Send me a copy',
-        caption: 'Each box sits under a cap of clear glass that swells while pressed; the check draws itself in.',
+        caption:
+          'Each box sits under a cap of clear glass that swells while pressed; the check draws itself in.',
       },
       sliders: {
         brightness: 'Brightness',
         volume: 'Volume',
-        caption: 'A small pill at rest that opens into a wide lens while you hold it. Click the track to jump, or use the arrow keys.',
+        caption:
+          'A small pill at rest that opens into a wide lens while you hold it. Click the track to jump, or use the arrow keys.',
       },
       card: {
         weather: 'Weather in Istanbul',
@@ -651,7 +681,8 @@ export default {
         reviewWhen: '10:00 · Studio',
         launch: 'Launch prep',
         launchWhen: '14:30 · Online',
-        caption: 'Frosted glass you put content on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. Hold it and it lights where you press.',
+        caption:
+          'Frosted glass you put content on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. Hold it and it lights where you press.',
       },
       badge: {
         month: 'December',
@@ -660,17 +691,19 @@ export default {
         beta: 'Beta',
         live: 'Live',
         pro: 'Pro',
-        caption: 'A small glass badge with its word flowing through the lens. Point at its card and the word speeds up.',
+        caption:
+          'A small glass badge with its word flowing through the lens. Point at its card and the word speeds up.',
       },
       input: {
         label: 'Email',
-        placeholder: 'you{\'@\'}example.com',
+        placeholder: "you{'@'}example.com",
         clear: 'Clear email',
         subscribe: 'Subscribe',
         subscribed: 'Subscribed',
         missing: 'Enter your email address.',
         invalid: 'Enter a valid email address.',
-        caption: 'Type and the clear button pinches off as a droplet; clear it and it melts back. Subscribe with a wrong address and the field shakes while a message rises under it.',
+        caption:
+          'Type and the clear button pinches off as a droplet; clear it and it melts back. Subscribe with a wrong address and the field shakes while a message rises under it.',
       },
       dialog: {
         name: 'Spring launch',
@@ -679,7 +712,8 @@ export default {
         field: 'Board name',
         cancel: 'Cancel',
         save: 'Save',
-        caption: 'A pane of glass rises over the stage, a little past its size, then settles; the stage dims behind it. Escape, Cancel or a press outside closes it.',
+        caption:
+          'A pane of glass rises over the stage, a little past its size, then settles; the stage dims behind it. Escape, Cancel or a press outside closes it.',
       },
       select: {
         label: 'Delivery',
@@ -688,7 +722,8 @@ export default {
         express: 'Express',
         sameDay: 'Same day',
         pickup: 'Pickup (closed today)',
-        caption: 'The list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.',
+        caption:
+          'The list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.',
       },
       dropdown: {
         options: 'Options',
@@ -696,7 +731,8 @@ export default {
         duplicate: 'Duplicate',
         share: 'Share',
         delete: 'Delete',
-        caption: 'The press throws the button down, and the menu grows over it from its own glass, coming down from above and settling.',
+        caption:
+          'The press throws the button down, and the menu grows over it from its own glass, coming down from above and settling.',
       },
       popover: {
         remind: 'Remind me',
@@ -704,7 +740,8 @@ export default {
         hour: 'In an hour',
         tonight: 'Tonight at 8',
         tomorrow: 'Tomorrow morning',
-        caption: 'The button lets go of its label and its glass grows up into the popover, then folds back; the time you pick becomes its label.',
+        caption:
+          'The button lets go of its label and its glass grows up into the popover, then folds back; the time you pick becomes its label.',
       },
       menu: {
         more: 'More',
@@ -716,7 +753,8 @@ export default {
         archive: 'Archive',
         newFolder: 'New folder…',
         delete: 'Delete',
-        caption: 'The button\'s own glass pours down into the menu, the side facing it first, and runs back. Point at Move to for its submenu.',
+        caption:
+          "The button's own glass pours down into the menu, the side facing it first, and runs back. Point at Move to for its submenu.",
       },
       search: {
         label: 'Search',
@@ -728,7 +766,14 @@ export default {
         files: 'Files',
         people: 'People',
         actions: 'Actions',
-        appItems: { calendar: 'Calendar', maps: 'Maps', notes: 'Notes', photos: 'Photos', weather: 'Weather', clock: 'Clock' },
+        appItems: {
+          calendar: 'Calendar',
+          maps: 'Maps',
+          notes: 'Notes',
+          photos: 'Photos',
+          weather: 'Weather',
+          clock: 'Clock',
+        },
         fileItems: {
           report: { label: 'Quarterly report.pdf', description: 'Documents' },
           roadmap: { label: 'Team roadmap.pdf', description: 'Documents' },
@@ -741,8 +786,14 @@ export default {
           maya: { label: 'Maya Chen', description: 'Engineering' },
           tomas: { label: 'Tomás Ruiz', description: 'Support' },
         },
-        actionItems: { note: 'New note', screen: 'Share screen', quiet: 'Do not disturb', night: 'Night mode' },
-        caption: 'Hover or focus the empty field for two seconds and its layers bud off its end as droplets; type and they melt back while the field grows down into its results.',
+        actionItems: {
+          note: 'New note',
+          screen: 'Share screen',
+          quiet: 'Do not disturb',
+          night: 'Night mode',
+        },
+        caption:
+          'Hover or focus the empty field for two seconds and its layers bud off its end as droplets; type and they melt back while the field grows down into its results.',
       },
       accordion: {
         label: 'Getting started',
@@ -750,22 +801,51 @@ export default {
         next: 'Next step',
         close: 'Close',
         steps: {
-          account: { title: 'Account', text: 'Create your account with an email address, or sign in with the one you have.' },
-          profile: { title: 'Profile', text: 'Add your name and a picture, so your team knows who is speaking.' },
-          team: { title: 'Team', text: 'Invite the people you work with; each of them gets an email with a link.' },
-          projects: { title: 'Projects', text: 'Start a project from a template, or import one from a file.' },
-          launch: { title: 'Launch', text: 'Share the project\'s link when it is ready; you can still change it after.' },
+          account: {
+            title: 'Account',
+            text: 'Create your account with an email address, or sign in with the one you have.',
+          },
+          profile: {
+            title: 'Profile',
+            text: 'Add your name and a picture, so your team knows who is speaking.',
+          },
+          team: {
+            title: 'Team',
+            text: 'Invite the people you work with; each of them gets an email with a link.',
+          },
+          projects: {
+            title: 'Projects',
+            text: 'Start a project from a template, or import one from a file.',
+          },
+          launch: {
+            title: 'Launch',
+            text: "Share the project's link when it is ready; you can still change it after.",
+          },
         },
-        caption: 'Glass pills that each grow into a card, width and height together, while the others make room; up and down step from card to card.',
+        caption:
+          'Glass pills that each grow into a card, width and height together, while the others make room; up and down step from card to card.',
       },
       tiles: {
         items: {
-          renew: { title: 'When does my plan renew?', text: 'On the same day each month, at the hour you first subscribed.' },
-          change: { title: 'Can I change plans?', text: 'Yes, at any time; the difference is worked out to the day.' },
-          invoice: { title: 'Where is my invoice?', text: 'In Settings, under Billing, a few minutes after each payment.' },
-          cancel: { title: 'How do I cancel?', text: 'From the same page; the plan stays active until the end of the month.' },
+          renew: {
+            title: 'When does my plan renew?',
+            text: 'On the same day each month, at the hour you first subscribed.',
+          },
+          change: {
+            title: 'Can I change plans?',
+            text: 'Yes, at any time; the difference is worked out to the day.',
+          },
+          invoice: {
+            title: 'Where is my invoice?',
+            text: 'In Settings, under Billing, a few minutes after each payment.',
+          },
+          cancel: {
+            title: 'How do I cancel?',
+            text: 'From the same page; the plan stays active until the end of the month.',
+          },
         },
-        caption: 'One spring per tile drives its height, the space around it and its corners: an open tile stands clear, rounded all round.',
+        caption:
+          'One spring per tile drives its height, the space around it and its corners: an open tile stands clear, rounded all round.',
       },
       toast: {
         notify: 'Notify',
@@ -776,10 +856,15 @@ export default {
         items: {
           event: { title: 'Event created', text: 'Friday, June 12 at 10:00', action: 'Undo' },
           message: { title: 'Message sent', text: 'To the whole design team', action: 'Undo' },
-          joined: { title: 'Hollis joined the board', text: 'They can edit the launch plan', action: 'Open' },
+          joined: {
+            title: 'Hollis joined the board',
+            text: 'They can edit the launch plan',
+            action: 'Open',
+          },
           invoice: { title: 'Invoice sent', text: 'Inès Moreau · $240.00', action: 'View' },
         },
-        caption: 'The stage leans in towards where the toast will stand, the toast rises out of it, and a ripple runs out. Swipe one away, or press the pile to open it.',
+        caption:
+          'The stage leans in towards where the toast will stand, the toast rises out of it, and a ripple runs out. Swipe one away, or press the pile to open it.',
       },
       sweep: {
         price: '$48.00',
@@ -788,7 +873,8 @@ export default {
         paying: 'Paying',
         paid: 'Paid',
         back: 'Back to the order',
-        caption: 'While the payment runs the stage leans in towards the button; when it is done a ring of colour opens from under it, the new page behind it. The payment is simulated. The wave follows Distortion Waves by Jakub Antalik (MIT).',
+        caption:
+          'While the payment runs the stage leans in towards the button; when it is done a ring of colour opens from under it, the new page behind it. The payment is simulated. The wave follows Distortion Waves by Jakub Antalik (MIT).',
       },
     },
     // @bodyshell:end

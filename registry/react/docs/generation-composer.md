@@ -17,7 +17,13 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
   onGenerate={(request, chosen) => {
     const guided = withReferences(request, references, referenceMode, chosen.references ?? []);
     const sentRequest = refuse ? { ...guided, params: { ...guided.params, outcome: "blocked" } } : guided;
-    setSent(queue.submit(sentRequest, chosen.adapter, chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs }));
+    setSent(
+      queue.submit(
+        sentRequest,
+        chosen.adapter,
+        chosen.expectedMs === undefined ? {} : { expectedMs: chosen.expectedMs },
+      ),
+    );
   }}
   busy={isSending(references, referenceMode)}
   onImprove={async (prompt) => {
@@ -32,7 +38,7 @@ The bar that asks for a generation: the prompt, the mode, the model, the paramet
 />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L192), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L237), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationComposer
 

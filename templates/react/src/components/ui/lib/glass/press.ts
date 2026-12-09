@@ -164,7 +164,9 @@ export class Press {
     const along = (pull: Spring, length: number, speed: number) =>
       Math.min(
         most,
-        (PULL.stretch * Math.abs(pull.v)) / length + PULL.stretchPerSpeed * Math.abs(pull.vel) + PULL.stretchPerDrift * Math.abs(speed),
+        (PULL.stretch * Math.abs(pull.v)) / length +
+          PULL.stretchPerSpeed * Math.abs(pull.vel) +
+          PULL.stretchPerDrift * Math.abs(speed),
       );
     const still = reduced();
     const kx = still ? 0 : along(this.px, width, drift ? drift[0] : 0);
@@ -199,7 +201,12 @@ export class Press {
   flashVec(g: PressGeo): Vec4 {
     const f = this.fl;
     const tune = flashTune(g.w, g.h, f.brief);
-    return [g.cx + f.x, g.cy + f.y, g.h * (tune.reach + tune.spread * clamp(f.spread.v)), (f.glow.v > 0.004 ? f.glow.v : 0) * GLOW.amount];
+    return [
+      g.cx + f.x,
+      g.cy + f.y,
+      g.h * (tune.reach + tune.spread * clamp(f.spread.v)),
+      (f.glow.v > 0.004 ? f.glow.v : 0) * GLOW.amount,
+    ];
   }
 }
 
@@ -258,7 +265,8 @@ export function bindPress(element: HTMLElement, pr: Press, stage: Stage, o: Pres
     const point = stage.toBox(event);
     const g = o.geo();
     // Let go outside the glass (or after carrying it) and nothing is clicked.
-    if (cancelled || pr.dragged || Math.abs(point[0] - g.cx) > g.hx || Math.abs(point[1] - g.cy) > g.hy) pr.suppress = true;
+    if (cancelled || pr.dragged || Math.abs(point[0] - g.cx) > g.hx || Math.abs(point[1] - g.cy) > g.hy)
+      pr.suppress = true;
     pr.pressed = false;
     pr.by = null;
     ask();

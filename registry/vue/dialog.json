@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.vue",
-        "line": 291,
+        "line": 327,
         "code": "<AppDialog\n  v-model:open=\"dialogOpen\"\n  :title=\"t('gallery.overlays.dialog.title')\"\n  :description=\"t('gallery.overlays.dialog.description')\"\n>\n  <TextField v-model=\"name\" :label=\"t('gallery.overlays.dialog.name')\" />\n  <template #footer>\n    <AppButton variant=\"ghost\" @click=\"dialogOpen = false\">{{ t('gallery.overlays.dialog.cancel') }}</AppButton>\n    <AppButton variant=\"primary\" @click=\"saveDialog\">{{ t('gallery.overlays.dialog.save') }}</AppButton>\n  </template>\n</AppDialog>"
       }
     ]

@@ -25,7 +25,7 @@ A button of liquid glass on a GlassStage: it swells under the pointer, grows whe
 </GlassButton>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L432), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L492), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassButton
 

@@ -87,7 +87,12 @@
     const list = items()
     const index = list.indexOf(document.activeElement as HTMLElement)
     if (index < 0) return
-    const to = ({ ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: list.length - 1 } as Record<string, number>)[event.key]
+    const to = (
+      { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: list.length - 1 } as Record<
+        string,
+        number
+      >
+    )[event.key]
     if (to === undefined) return
     event.preventDefault()
     list[(to + list.length) % list.length]?.focus()

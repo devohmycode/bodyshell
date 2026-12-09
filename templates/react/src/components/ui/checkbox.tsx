@@ -13,10 +13,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="group/indicator grid place-items-center"
-      >
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="group/indicator grid place-items-center">
         <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5">
           <path
             d="M3.5 8.4l3 3 6-6.8"

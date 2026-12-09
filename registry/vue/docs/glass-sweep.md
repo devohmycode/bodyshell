@@ -13,13 +13,21 @@ A glass button that turns its GlassStage behind a wave of colour. While its acti
 <GlassStage class="glass-demo glass-demo--pay">
   <div class="glass-backdrop" aria-hidden="true" />
   <div class="glass-receipt">
-    <p v-if="payment === 'paid'" class="glass-receipt__figure glass-receipt__figure--paid">{{ t('gallery.glassDemo.sweep.paid') }}</p>
+    <p v-if="payment === 'paid'" class="glass-receipt__figure glass-receipt__figure--paid">
+      {{ t('gallery.glassDemo.sweep.paid') }}
+    </p>
     <template v-else>
       <p class="glass-receipt__figure">{{ t('gallery.glassDemo.sweep.price') }}</p>
       <p class="glass-receipt__order">{{ t('gallery.glassDemo.sweep.order') }}</p>
     </template>
   </div>
-  <button v-if="payment === 'paid' && settled" type="button" class="glass-receipt__back" data-glass-skip="" @click="backToOrder">
+  <button
+    v-if="payment === 'paid' && settled"
+    type="button"
+    class="glass-receipt__back"
+    data-glass-skip=""
+    @click="backToOrder"
+  >
     {{ t('gallery.glassDemo.sweep.back') }}
   </button>
   <GlassSweep
@@ -31,13 +39,19 @@ A glass button that turns its GlassStage behind a wave of colour. While its acti
     @settled="settled = true"
   >
     <GlassSwap
-      :text="payment === 'idle' ? t('gallery.glassDemo.sweep.pay') : payment === 'paying' ? t('gallery.glassDemo.sweep.paying') : t('gallery.glassDemo.sweep.paid')"
+      :text="
+        payment === 'idle'
+          ? t('gallery.glassDemo.sweep.pay')
+          : payment === 'paying'
+            ? t('gallery.glassDemo.sweep.paying')
+            : t('gallery.glassDemo.sweep.paid')
+      "
     />
   </GlassSweep>
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L907), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1207), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSweep
 

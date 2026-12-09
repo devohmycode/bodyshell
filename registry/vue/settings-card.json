@@ -51,7 +51,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 255,
+        "line": 264,
         "code": "<SettingsCard :title=\"t('gallery.controls.settingsCard.title')\" :icon=\"LayoutGrid\">\n  <template #actions>\n    <SwitchControl v-model=\"notifications\" :label=\"t('gallery.controls.settingsCard.turnOn')\" />\n  </template>\n  <div class=\"setting-row\">\n    <span class=\"setting-row__label\">{{ t('gallery.controls.settingsCard.row') }}</span>\n    <MenuSelect v-model=\"density\" :options=\"densityOptions\" :label=\"t('gallery.controls.choices.density')\" />\n  </div>\n</SettingsCard>"
       }
     ]
@@ -60,7 +60,7 @@
     {
       "path": "components/ui/bodyshell/SettingsCard.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// A card for a setting: an icon and a title, actions at the right, and under them the content, set\n// in a nested panel.\nimport './shared/bodyshell.css'\nimport type { Component } from 'vue'\n\nwithDefaults(defineProps<{\n  title: string\n  icon: Component\n  nested?: boolean\n}>(), {\n  nested: true,\n})\n</script>\n\n<template>\n  <section class=\"card\">\n    <div class=\"card__main\">\n      <div class=\"card__heading\">\n        <component :is=\"icon\" :size=\"22\" />\n        <h3 class=\"card__title\">{{ title }}</h3>\n      </div>\n      <div v-if=\"$slots.actions\" class=\"card__actions\">\n        <slot name=\"actions\" />\n      </div>\n    </div>\n    <div v-if=\"nested && $slots.default\" class=\"card__nested\">\n      <slot />\n    </div>\n  </section>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\n// A card for a setting: an icon and a title, actions at the right, and under them the content, set\n// in a nested panel.\nimport './shared/bodyshell.css'\nimport type { Component } from 'vue'\n\nwithDefaults(\n  defineProps<{\n    title: string\n    icon: Component\n    nested?: boolean\n  }>(),\n  {\n    nested: true,\n  },\n)\n</script>\n\n<template>\n  <section class=\"card\">\n    <div class=\"card__main\">\n      <div class=\"card__heading\">\n        <component :is=\"icon\" :size=\"22\" />\n        <h3 class=\"card__title\">{{ title }}</h3>\n      </div>\n      <div v-if=\"$slots.actions\" class=\"card__actions\">\n        <slot name=\"actions\" />\n      </div>\n    </div>\n    <div v-if=\"nested && $slots.default\" class=\"card__nested\">\n      <slot />\n    </div>\n  </section>\n</template>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

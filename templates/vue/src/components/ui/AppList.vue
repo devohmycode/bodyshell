@@ -38,7 +38,7 @@ const emit = defineEmits<{
 
 // An item is drawn by the slot `item` when there is one, as its icon, label and line otherwise.
 defineSlots<{
-  item?: (props: { item: ListItem, selected: boolean }) => unknown
+  item?: (props: { item: ListItem; selected: boolean }) => unknown
 }>()
 
 const { t } = useI18n()
@@ -140,7 +140,7 @@ function open(item: ListItem) {
   outline-offset: -2px;
 }
 
-.list__item[data-state="checked"] {
+.list__item[data-state='checked'] {
   background: hsl(var(--accent));
   color: hsl(var(--accent-fg));
 }
@@ -155,7 +155,7 @@ function open(item: ListItem) {
   color: hsl(var(--icon));
 }
 
-.list__item[data-state="checked"] .list__icon {
+.list__item[data-state='checked'] .list__icon {
   color: inherit;
 }
 
@@ -178,7 +178,7 @@ function open(item: ListItem) {
   font-size: 0.8rem;
 }
 
-.list__item[data-state="checked"] .list__description {
+.list__item[data-state='checked'] .list__description {
   color: inherit;
   opacity: 0.85;
 }

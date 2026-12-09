@@ -21,7 +21,7 @@ One allowance as a card: its name, the share spent, a trend arrow, and a usage b
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L124), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L126), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageCard
 

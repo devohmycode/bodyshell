@@ -19,7 +19,7 @@ What is left of an allowance: the count, a bar, when it comes back and a button 
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L179), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L181), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuotaBanner
 

@@ -15,13 +15,15 @@ The generation jobs in progress and done, shown the same for every provider. Eac
   <AppButton @click="queue.submit(video(), 'offline')">{{ t('gallery.generate.buttons.video') }}</AppButton>
   <AppButton @click="queue.submit(speech(), 'offline')">{{ t('gallery.generate.buttons.speech') }}</AppButton>
   <AppButton @click="queue.submit(failing(), 'offline')">{{ t('gallery.generate.buttons.fails') }}</AppButton>
-  <AppButton @click="queue.submit(blockedImage(), 'offline')">{{ t('gallery.generate.buttons.blocked') }}</AppButton>
+  <AppButton @click="queue.submit(blockedImage(), 'offline')">{{
+    t('gallery.generate.buttons.blocked')
+  }}</AppButton>
   <AppButton @click="queue.create(image(), 'offline')">{{ t('gallery.generate.buttons.draft') }}</AppButton>
 </div>
 <GenerationQueue :queue="queue" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L293), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGenerate.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGenerate.vue#L351), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GenerationQueue
 

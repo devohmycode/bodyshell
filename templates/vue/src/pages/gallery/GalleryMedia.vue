@@ -67,9 +67,31 @@ function demoProject(): TimelineProject {
     clips: [
       { id: 'title', trackId: 'titles', label: t('gallery.media.clips.title'), startMs: 0, durationMs: 2500 },
       { id: 'credits', trackId: 'titles', label: t('gallery.media.clips.credits'), startMs: 9500, durationMs: 2500 },
-      { id: 'wide', trackId: 'video', label: t('gallery.media.clips.wide'), startMs: 0, durationMs: 4000, sourceDurationMs: 6000 },
-      { id: 'close', trackId: 'video', label: t('gallery.media.clips.close'), startMs: 4000, durationMs: 5000, sourceStartMs: 1000, sourceDurationMs: 8000 },
-      { id: 'melody', trackId: 'music', label: t('gallery.media.clips.melody'), startMs: 0, durationMs: 12_000, sourceDurationMs: 12_000 },
+      {
+        id: 'wide',
+        trackId: 'video',
+        label: t('gallery.media.clips.wide'),
+        startMs: 0,
+        durationMs: 4000,
+        sourceDurationMs: 6000,
+      },
+      {
+        id: 'close',
+        trackId: 'video',
+        label: t('gallery.media.clips.close'),
+        startMs: 4000,
+        durationMs: 5000,
+        sourceStartMs: 1000,
+        sourceDurationMs: 8000,
+      },
+      {
+        id: 'melody',
+        trackId: 'music',
+        label: t('gallery.media.clips.melody'),
+        startMs: 0,
+        durationMs: 12_000,
+        sourceDurationMs: 12_000,
+      },
     ],
   }
 }
@@ -80,7 +102,15 @@ function tighten(): TimelineProposal {
     id: 'tighten',
     label: t('gallery.media.tighten'),
     clips: [
-      { id: 'close', trackId: 'video', label: t('gallery.media.clips.close'), startMs: 4000, durationMs: 4000, sourceStartMs: 1500, sourceDurationMs: 8000 },
+      {
+        id: 'close',
+        trackId: 'video',
+        label: t('gallery.media.clips.close'),
+        startMs: 4000,
+        durationMs: 4000,
+        sourceStartMs: 1500,
+        sourceDurationMs: 8000,
+      },
       { id: 'logo', trackId: 'titles', label: t('gallery.media.clips.logo'), startMs: 4000, durationMs: 2000 },
     ],
     removed: ['credits'],
@@ -90,7 +120,11 @@ function tighten(): TimelineProposal {
 /** A hundred clips on four tracks, to try zoom and scrolling under load. */
 function crowdedProject(): TimelineProject {
   const kinds = ['video', 'video', 'audio', 'text'] as const
-  const tracks = kinds.map((kind, row) => ({ id: `t${row + 1}`, label: t('gallery.media.track', { n: row + 1 }), kind }))
+  const tracks = kinds.map((kind, row) => ({
+    id: `t${row + 1}`,
+    label: t('gallery.media.track', { n: row + 1 }),
+    kind,
+  }))
   const clips = tracks.flatMap((track, row) =>
     Array.from({ length: 25 }, (_, index) => ({
       id: `${track.id}-${index + 1}`,
@@ -110,12 +144,22 @@ const crowded = createTimelineStore(crowdedProject())
 const proposal = ref<TimelineProposal | null>(null)
 
 function addFiles(files: File[], at: TimelineDrop) {
-  const clips = files.map((file, index) => ({ id: file.name, trackId: at.trackId, label: file.name, startMs: at.timeMs + index * 3000, durationMs: 3000 }))
+  const clips = files.map((file, index) => ({
+    id: file.name,
+    trackId: at.trackId,
+    label: file.name,
+    startMs: at.timeMs + index * 3000,
+    durationMs: 3000,
+  }))
   timeline.apply(insertClips(timeline.getState().project, clips), t('gallery.media.insert'))
 }
 
 function accept() {
-  if (proposal.value !== null && timeline.apply(applyProposal(timeline.getState().project, proposal.value), proposal.value.label).ok) proposal.value = null
+  if (
+    proposal.value !== null &&
+    timeline.apply(applyProposal(timeline.getState().project, proposal.value), proposal.value.label).ok
+  )
+    proposal.value = null
 }
 const element = ref<HTMLMediaElement | null>(null)
 const area = ref<HTMLElement | null>(null)
@@ -125,10 +169,12 @@ const palette = ref(false)
 const clock = useElementClock(element)
 
 // The palette lists the shortcuts the sheet holds, and runs the one chosen.
-const commands = computed<CommandGroup[]>(() => [{
-  label: t('gallery.families.media'),
-  items: (sheetRef.value?.shortcuts ?? []).map(({ id, label, keys }) => ({ id, label, shortcut: keys })),
-}])
+const commands = computed<CommandGroup[]>(() => [
+  {
+    label: t('gallery.families.media'),
+    items: (sheetRef.value?.shortcuts ?? []).map(({ id, label, keys }) => ({ id, label, shortcut: keys })),
+  },
+])
 
 function run(id: string) {
   sheetRef.value?.shortcuts.find((entry) => entry.id === id)?.run()
@@ -168,7 +214,9 @@ function run(id: string) {
       <TransportBar :clock="clock" />
       <MediaTimeline :store="timeline" :clock="clock" :proposal="proposal" @drop-files="addFiles" />
       <div class="gallery-row">
-        <AppButton :disabled="proposal !== null" @click="proposal = tighten()">{{ t('gallery.media.propose') }}</AppButton>
+        <AppButton :disabled="proposal !== null" @click="proposal = tighten()">{{
+          t('gallery.media.propose')
+        }}</AppButton>
         <AppButton :disabled="proposal === null" @click="accept">{{ t('gallery.media.accept') }}</AppButton>
         <AppButton :disabled="proposal === null" @click="proposal = null">{{ t('gallery.media.discard') }}</AppButton>
       </div>

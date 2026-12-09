@@ -36,7 +36,11 @@ import { GlassAccordionTiles } from "../../components/ui/glass-accordion-tiles.t
 import { GlassActionButton } from "../../components/ui/glass-action-button.tsx";
 import { GlassBadge } from "../../components/ui/glass-badge.tsx";
 import { GlassButton } from "../../components/ui/glass-button.tsx";
-import { GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem } from "../../components/ui/glass-button-group.tsx";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupBody,
+  GlassButtonGroupItem,
+} from "../../components/ui/glass-button-group.tsx";
 import { GlassCard } from "../../components/ui/glass-card.tsx";
 import { GlassCheckbox } from "../../components/ui/glass-checkbox.tsx";
 import { GlassDialog } from "../../components/ui/glass-dialog.tsx";
@@ -89,7 +93,10 @@ function ButtonDemo({ move, home }: { readonly move: boolean; readonly home: num
     setCount((value) => value + 1);
     setDone((value) => (which === 0 ? [true, value[1]] : [value[0], true]));
     clearTimeout(timers.current[which]);
-    timers.current[which] = window.setTimeout(() => setDone((value) => (which === 0 ? [false, value[1]] : [value[0], false])), 1600);
+    timers.current[which] = window.setTimeout(
+      () => setDone((value) => (which === 0 ? [false, value[1]] : [value[0], false])),
+      1600,
+    );
   };
   return (
     <>
@@ -106,8 +113,14 @@ function ButtonDemo({ move, home }: { readonly move: boolean; readonly home: num
           <GlassButton className="h-16 w-50" onClick={() => answer(0)}>
             <GlassSwap>{done[0] ? texts.done : texts.rest}</GlassSwap>
           </GlassButton>
-          <GlassButton className="size-16 px-0" aria-label={done[1] ? texts.added : texts.add} onClick={() => answer(1)}>
-            <GlassSwap swapKey={done[1] ? "check" : "plus"}>{done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</GlassSwap>
+          <GlassButton
+            className="size-16 px-0"
+            aria-label={done[1] ? texts.added : texts.add}
+            onClick={() => answer(1)}
+          >
+            <GlassSwap swapKey={done[1] ? "check" : "plus"}>
+              {done[1] ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
+            </GlassSwap>
           </GlassButton>
           {/* @bodyshell-example-end */}
         </PairMover>
@@ -167,9 +180,15 @@ function CardDemo() {
       <GlassStage className="flex h-75 items-center justify-center gap-5 rounded-lg border">
         <Backdrop>
           {[0, 1].map((row) => (
-            <div key={row} className={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}>
+            <div
+              key={row}
+              className={`absolute left-0 flex gap-3 ${row === 0 ? "bottom-[calc(50%+6px)]" : "top-[calc(50%+6px)]"}`}
+            >
               {Array.from({ length: 16 }, (_, index) => (
-                <div key={index} className={`h-24 w-12 shrink-0 rounded-full ${capsules[(index + row * 3) % capsules.length]}`} />
+                <div
+                  key={index}
+                  className={`h-24 w-12 shrink-0 rounded-full ${capsules[(index + row * 3) % capsules.length]}`}
+                />
               ))}
             </div>
           ))}
@@ -186,7 +205,9 @@ function CardDemo() {
           <p className="text-xs font-semibold text-muted-foreground">{texts.range}</p>
         </GlassCard>
         <GlassCard role="group" aria-label={texts.today} className="h-44 w-64 gap-1.5 p-5 max-[560px]:hidden">
-          <p className="text-sm font-semibold text-destructive">{now.toLocaleDateString(language, { weekday: "long" })}</p>
+          <p className="text-sm font-semibold text-destructive">
+            {now.toLocaleDateString(language, { weekday: "long" })}
+          </p>
           <p className="text-[34px] leading-none font-semibold tracking-tighter">{now.getDate()}</p>
           {(
             [
@@ -312,7 +333,11 @@ function DialogDemo() {
               >
                 {texts.cancel}
               </button>
-              <button type="submit" data-glass-close="" className={`${choice} bg-primary text-primary-foreground hover:brightness-95`}>
+              <button
+                type="submit"
+                data-glass-close=""
+                className={`${choice} bg-primary text-primary-foreground hover:brightness-95`}
+              >
                 {texts.save}
               </button>
             </div>
@@ -394,7 +419,11 @@ function PopoverDemo() {
   const { t } = useI18n();
   const texts = t.gallery.glassDemo;
   const [when, setWhen] = useState<"hour" | "tonight" | "tomorrow" | null>(null);
-  const icons = { hour: <Clock aria-hidden="true" />, tonight: <Moon aria-hidden="true" />, tomorrow: <Sunrise aria-hidden="true" /> };
+  const icons = {
+    hour: <Clock aria-hidden="true" />,
+    tonight: <Moon aria-hidden="true" />,
+    tomorrow: <Sunrise aria-hidden="true" />,
+  };
   return (
     <>
       {/* @bodyshell-example glass-popover */}
@@ -477,10 +506,20 @@ function SearchDemo() {
   const [opened, setOpened] = useState<string | null>(null);
   const layers = useMemo<GlassSearchLayer[]>(
     () => [
-      { value: "apps", label: texts.apps, icon: <LayoutGrid aria-hidden="true" />, items: texts.appItems.map((label) => ({ label })) },
+      {
+        value: "apps",
+        label: texts.apps,
+        icon: <LayoutGrid aria-hidden="true" />,
+        items: texts.appItems.map((label) => ({ label })),
+      },
       { value: "files", label: texts.files, icon: <Folder aria-hidden="true" />, items: texts.fileItems },
       { value: "people", label: texts.people, icon: <Users aria-hidden="true" />, items: texts.peopleItems },
-      { value: "actions", label: texts.actions, icon: <Zap aria-hidden="true" />, items: texts.actionItems.map((label) => ({ label })) },
+      {
+        value: "actions",
+        label: texts.actions,
+        icon: <Zap aria-hidden="true" />,
+        items: texts.actionItems.map((label) => ({ label })),
+      },
     ],
     [texts],
   );
@@ -526,13 +565,18 @@ function ToastDemo() {
           className="h-12 px-[22px] text-[15px] [&_svg]:size-4"
           onClick={() => {
             const item = texts.items[next.current++ % texts.items.length];
-            if (item) toaster.current?.notify({ title: item.title, description: item.text, action: { label: item.action } });
+            if (item)
+              toaster.current?.notify({ title: item.title, description: item.text, action: { label: item.action } });
           }}
         >
           <Bell aria-hidden="true" />
           {texts.notify}
         </GlassButton>
-        <GlassToaster ref={toaster} label={texts.region} labels={{ title: texts.title, showLess: texts.showLess, clear: texts.clear }} />
+        <GlassToaster
+          ref={toaster}
+          label={texts.region}
+          labels={{ title: texts.title, showLess: texts.showLess, clear: texts.clear }}
+        />
       </GlassStage>
       {/* @bodyshell-example-end */}
       <Caption>{texts.caption}</Caption>
@@ -627,7 +671,10 @@ class PairPart implements Part {
     const rect = this.stage.rectOf(element);
     const left = rect.x - this.x.v;
     const middle = rect.y - this.y.v + rect.h / 2;
-    this.goal = [clamp(x, 12 - left, this.stage.width - 12 - left - rect.w), clamp(y, 48 - middle, this.stage.height - 48 - middle)];
+    this.goal = [
+      clamp(x, 12 - left, this.stage.width - 12 - left - rect.w),
+      clamp(y, 48 - middle, this.stage.height - 48 - middle),
+    ];
     this.stage.mark();
   }
 
@@ -655,7 +702,15 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 };
 
 /** The pair's holder on its stage: see PairPart. `home` counts the presses of "Put the buttons back". */
-function PairMover({ move, home, children }: { readonly move: boolean; readonly home: number; readonly children: ReactNode }) {
+function PairMover({
+  move,
+  home,
+  children,
+}: {
+  readonly move: boolean;
+  readonly home: number;
+  readonly children: ReactNode;
+}) {
   const stage = useGlassStage();
   const element = useRef<HTMLDivElement>(null);
   const [part] = useState(() => new PairPart(stage));
@@ -941,7 +996,12 @@ export function GlassGallery() {
           <Backdrop>
             <div className="absolute bottom-6 left-[12%] size-16 rounded-full bg-chart-3" />
           </Backdrop>
-          <GlassSwitch className="w-55" defaultChecked label={texts.switches.notifications} description={texts.switches.banners} />
+          <GlassSwitch
+            className="w-55"
+            defaultChecked
+            label={texts.switches.notifications}
+            description={texts.switches.banners}
+          />
           <GlassSwitch className="w-55" color="var(--chart-3)" label={texts.switches.wifi} />
           <GlassSwitch className="w-55" defaultChecked color="var(--chart-4)" label={texts.switches.lowPower} />
         </GlassStage>
@@ -1078,7 +1138,11 @@ export function GlassGallery() {
           </Backdrop>
           <GlassAccordionTiles
             defaultValue="0"
-            items={texts.tiles.items.map((item, index) => ({ value: String(index), title: item.title, content: <p>{item.text}</p> }))}
+            items={texts.tiles.items.map((item, index) => ({
+              value: String(index),
+              title: item.title,
+              content: <p>{item.text}</p>,
+            }))}
           />
         </GlassStage>
         {/* @bodyshell-example-end */}

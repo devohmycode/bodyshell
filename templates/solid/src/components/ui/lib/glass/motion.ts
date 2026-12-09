@@ -7,7 +7,8 @@
 import type { Geo, Vec4 } from "./lens.ts";
 
 export const TAU = Math.PI * 2;
-export const clamp = (value: number, low = 0, high = 1): number => Math.min(high, Math.max(low, value));
+export const clamp = (value: number, low = 0, high = 1): number =>
+  Math.min(high, Math.max(low, value));
 export const lerp = (from: number, to: number, t: number): number => from + (to - from) * t;
 /** Smoothstep: 0 below `from`, 1 above `to`, an S between. */
 export const smooth = (from: number, to: number, x: number): number => {
@@ -77,7 +78,15 @@ export const GLOW = {
 } as const;
 export const GLOW_SMALL = { ...GLOW, reach: 0.7, spread: 0.7, riseSpeed: 24 } as const;
 export const GLOW_BRIEF = { hold: 0.05, riseSpeed: 90, fadeSpeed: 11, spreadSpeed: 10 } as const;
-export const LIGHT = { strength: 0.3, size: 0.9, sizeMin: 36, sizeMax: 180, rise: 0.24, riseBounce: 0.2, fade: 0.42 } as const;
+export const LIGHT = {
+  strength: 0.3,
+  size: 0.9,
+  sizeMin: 36,
+  sizeMax: 180,
+  rise: 0.24,
+  riseBounce: 0.2,
+  fade: 0.42,
+} as const;
 export const COHESION = { reach: 1.2, reachMin: 2, reachMax: 6, light: 0.07 } as const;
 export const DROPLET_GAP = 0.25;
 export const PULSE = 0.16;
@@ -85,7 +94,9 @@ export const NOD_AT = 0.15;
 
 /** How far past its limit a pull goes: less and less, never past `limit`. */
 export const rubberBand = (offset: number, limit: number, resistance: number): number =>
-  limit > 0 ? Math.sign(offset) * limit * (1 - 1 / ((Math.abs(offset) * resistance) / limit + 1)) : 0;
+  limit > 0
+    ? Math.sign(offset) * limit * (1 - 1 / ((Math.abs(offset) * resistance) / limit + 1))
+    : 0;
 
 /** A value on a spring: where it is and how fast it moves. */
 export interface Spring {
@@ -98,7 +109,14 @@ export const spring = (v = 0): Spring => ({ v, vel: 0 });
  * Moves a damped spring towards `target` over `dt` seconds; false once it rests. Under reduced motion
  * every spring is at its target at once.
  */
-export function step(s: Spring, target: number, omega: number, zeta: number, dt: number, eps: number): boolean {
+export function step(
+  s: Spring,
+  target: number,
+  omega: number,
+  zeta: number,
+  dt: number,
+  eps: number,
+): boolean {
   if (reduced()) {
     s.v = target;
     s.vel = 0;
@@ -128,7 +146,14 @@ export const light = (): Light => ({ li: spring(), liAt: [0, 0] });
 
 /** The press light comes up where a press lands (or at the centre from the keys) and stays there. */
 export const stepLight = (s: Light, on: boolean, dt: number): boolean =>
-  step(s.li, on ? 1 : 0, TAU / (on ? LIGHT.rise : LIGHT.fade), on ? 1 - LIGHT.riseBounce : 1, dt, 0.002);
+  step(
+    s.li,
+    on ? 1 : 0,
+    TAU / (on ? LIGHT.rise : LIGHT.fade),
+    on ? 1 - LIGHT.riseBounce : 1,
+    dt,
+    0.002,
+  );
 
 /** A soft flash of light (the kit's lightGlass) that comes up, holds briefly and fades as it spreads. */
 export interface Flash {
@@ -143,8 +168,22 @@ export const flash = (): Flash => ({ glow: spring(), spread: spring(), hold: 0, 
 export function stepBriefFlash(f: Flash, dt: number): boolean {
   const lit = f.hold > 0;
   f.hold = Math.max(0, f.hold - dt);
-  const rising = step(f.glow, lit ? f.level : 0, lit ? GLOW_BRIEF.riseSpeed : GLOW_BRIEF.fadeSpeed, 1, dt, 0.002);
-  const spreading = step(f.spread, lit || f.glow.v > 0.004 ? 1 : 0, GLOW_BRIEF.spreadSpeed, 1, dt, 0.002);
+  const rising = step(
+    f.glow,
+    lit ? f.level : 0,
+    lit ? GLOW_BRIEF.riseSpeed : GLOW_BRIEF.fadeSpeed,
+    1,
+    dt,
+    0.002,
+  );
+  const spreading = step(
+    f.spread,
+    lit || f.glow.v > 0.004 ? 1 : 0,
+    GLOW_BRIEF.spreadSpeed,
+    1,
+    dt,
+    0.002,
+  );
   return lit || rising || (spreading && f.glow.v > 0.004);
 }
 
@@ -180,7 +219,14 @@ export function stepChoice(f: ChoiceFlash, dt: number, held = false): boolean {
   if (held && f.level > 0) f.hold = Math.max(f.hold, dt);
   const lit = f.hold > 0;
   f.hold = Math.max(0, f.hold - dt);
-  const rising = step(f.glow, lit ? f.level : 0, lit ? GLOW.riseSpeed : GLOW.fadeSpeed, 1, dt, 0.002);
+  const rising = step(
+    f.glow,
+    lit ? f.level : 0,
+    lit ? GLOW.riseSpeed : GLOW.fadeSpeed,
+    1,
+    dt,
+    0.002,
+  );
   const spreading = step(f.spread, lit || f.glow.v > 0.004 ? 1 : 0, GLOW.spreadSpeed, 1, dt, 0.002);
   if (!lit && f.glow.v < 0.004) f.level = 0;
   return lit || rising || (spreading && f.glow.v > 0.004);
@@ -225,11 +271,17 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (x: numb
 }
 
 /** A damped spring from 0 to 1 as a CSS linear() curve, and how long it takes to settle. */
-export function springEasing(omega: number, zeta: number, n = 49): { readonly easing: string; readonly ms: number } {
+export function springEasing(
+  omega: number,
+  zeta: number,
+  n = 49,
+): { readonly easing: string; readonly ms: number } {
   const wd = omega * Math.sqrt(1 - zeta * zeta);
-  const f = (t: number) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
+  const f = (t: number) =>
+    1 - Math.exp(-zeta * omega * t) * (Math.cos(wd * t) + ((zeta * omega) / wd) * Math.sin(wd * t));
   let end = 0.05;
-  while (end < 3 && (Math.abs(1 - f(end)) > 0.001 || Math.abs(1 - f(end + 0.02)) > 0.001)) end += 0.01;
+  while (end < 3 && (Math.abs(1 - f(end)) > 0.001 || Math.abs(1 - f(end + 0.02)) > 0.001))
+    end += 0.01;
   const points = Array.from({ length: n }, (_, i) => f((end * i) / (n - 1)).toFixed(4));
   points[n - 1] = "1";
   return { easing: `linear(${points.join(", ")})`, ms: Math.round(end * 1000) };
@@ -238,7 +290,12 @@ export function springEasing(omega: number, zeta: number, n = 49): { readonly ea
 /** The two tempos of a label change (the kit's GlassSwap): `quick` plays Emil Kowalski's timings. */
 export const SWAP_TEMPO = {
   default: { swap: 380, swapEase: "cubic-bezier(.2,.8,.2,1)", letter: 400, letterEase: "ease-out" },
-  quick: { swap: 250, swapEase: "cubic-bezier(0.23,1,0.32,1)", letter: 250, letterEase: "cubic-bezier(0.23,1,0.32,1)" },
+  quick: {
+    swap: 250,
+    swapEase: "cubic-bezier(0.23,1,0.32,1)",
+    letter: 250,
+    letterEase: "cubic-bezier(0.23,1,0.32,1)",
+  },
 } as const;
 export type SwapTempo = keyof typeof SWAP_TEMPO;
 
@@ -250,7 +307,11 @@ export function enterLabel(element: Element, tempo: SwapTempo = "default"): void
   if (typeof element.animate !== "function") return;
   const t = SWAP_TEMPO[tempo];
   if (reduced()) {
-    element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out", fill: "backwards" });
+    element.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 150,
+      easing: "ease-out",
+      fill: "backwards",
+    });
     return;
   }
   const letters = element.querySelectorAll<HTMLElement>("[data-glass-letter]");
@@ -279,18 +340,31 @@ export function enterLabel(element: Element, tempo: SwapTempo = "default"): void
 export function spinElement(element: Element): () => void {
   if (typeof element.animate !== "function") return () => {};
   const animation = reduced()
-    ? element.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1600, easing: "ease-in-out", iterations: Infinity })
-    : element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], { duration: 800, iterations: Infinity });
+    ? element.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], {
+        duration: 1600,
+        easing: "ease-in-out",
+        iterations: Infinity,
+      })
+    : element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
+        duration: 800,
+        iterations: Infinity,
+      });
   return () => animation.cancel();
 }
 
 /** Draws a stroke of length 25 or less from its start (a check mark); nothing plays under reduced motion. */
 export function drawElement(element: Element): void {
   if (typeof element.animate !== "function" || reduced()) return;
-  element.animate([{ strokeDasharray: "25", strokeDashoffset: "25" }, { strokeDasharray: "25", strokeDashoffset: "0" }], {
-    duration: 420,
-    delay: 120,
-    easing: "cubic-bezier(.65,0,.35,1)",
-    fill: "backwards",
-  });
+  element.animate(
+    [
+      { strokeDasharray: "25", strokeDashoffset: "25" },
+      { strokeDasharray: "25", strokeDashoffset: "0" },
+    ],
+    {
+      duration: 420,
+      delay: 120,
+      easing: "cubic-bezier(.65,0,.35,1)",
+      fill: "backwards",
+    },
+  );
 }

@@ -12,13 +12,11 @@ A small spinning ring that says something is loading, with a label for a screen 
 <div class="gallery-row">
   <AppSpinner />
   <AppSpinner :size="22" :label="t('gallery.display.waiting.sending')" />
-  <AppButton disabled>
-    <AppSpinner :size="15" /> {{ t('gallery.display.waiting.sendingButton') }}
-  </AppButton>
+  <AppButton disabled> <AppSpinner :size="15" /> {{ t('gallery.display.waiting.sendingButton') }} </AppButton>
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L187), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L196), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSpinner
 

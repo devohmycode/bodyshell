@@ -38,7 +38,7 @@ A list of items to choose from, one at a time or several (`multiple`): the arrow
 <List items={[]} value={[]} onValueChange={() => {}} label={texts.archived} labels={t.ui.list} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L532), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L540), where it builds and runs; the names it uses without defining them come from that page.
 
 ## List
 

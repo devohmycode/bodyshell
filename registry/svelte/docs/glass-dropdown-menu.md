@@ -12,8 +12,14 @@ A dropdown menu of liquid glass on a GlassStage: the menu grows over its button 
 ```svelte
 <GlassStage class="glass-demo glass-demo--roomy">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; right: 14%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--success))"></div>
-    <div class="glass-shape" style="bottom: 24px; left: 12%; width: 128px; height: 56px; border-radius: 999px; background: hsl(var(--muted))"></div>
+    <div
+      class="glass-shape"
+      style="top: 24px; right: 14%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--success))"
+    ></div>
+    <div
+      class="glass-shape"
+      style="bottom: 24px; left: 12%; width: 128px; height: 56px; border-radius: 999px; background: hsl(var(--muted))"
+    ></div>
   </div>
   <GlassDropdownMenu label={t('gallery.glassDemo.dropdown.options')} items={boardActions}>
     {#snippet trigger()}
@@ -24,7 +30,7 @@ A dropdown menu of liquid glass on a GlassStage: the menu grows over its button 
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L635), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L778), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassDropdownMenu
 

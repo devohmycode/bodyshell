@@ -14,7 +14,7 @@ A title that opens or closes the content under it, on a click, Enter or Space; i
 </AppCollapsible>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L136), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L170), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCollapsible
 

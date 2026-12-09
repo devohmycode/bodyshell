@@ -10,10 +10,15 @@ A segmented control whose selection travels as a glass lens: at rest the lens is
 ## Example
 
 ```svelte
-<GlassTabs value={range} options={ranges} label={t('gallery.glassDemo.tabs.label')} onchange={chooseRange} />
+<GlassTabs
+  value={range}
+  options={ranges}
+  label={t('gallery.glassDemo.tabs.label')}
+  onchange={chooseRange}
+/>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L403), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L470), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassTabs
 

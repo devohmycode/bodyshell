@@ -37,18 +37,21 @@ interface Found {
 /** Text without its accents and case, to compare. */
 const fold = (text: string) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase()
 
-const props = withDefaults(defineProps<{
-  layers: readonly GlassSearchLayer[]
-  /** The field's accessible name. */
-  label: string
-  placeholder?: string
-  /** The results' accessible name. */
-  resultsLabel: string
-  /** What shows when nothing matches. */
-  emptyText: string
-}>(), {
-  placeholder: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    layers: readonly GlassSearchLayer[]
+    /** The field's accessible name. */
+    label: string
+    placeholder?: string
+    /** The results' accessible name. */
+    resultsLabel: string
+    /** What shows when nothing matches. */
+    emptyText: string
+  }>(),
+  {
+    placeholder: undefined,
+  },
+)
 
 const emit = defineEmits<{
   /** A result was opened (Enter, or a press on it). */
@@ -66,7 +69,7 @@ const query = ref('')
 const layerValue = ref<string | null>(null)
 const hi = ref(0)
 const id = useId()
-const layer = computed(() => props.layers.find(entry => entry.value === layerValue.value) ?? null)
+const layer = computed(() => props.layers.find((entry) => entry.value === layerValue.value) ?? null)
 const q = computed(() => fold(query.value.trim()))
 const open = computed(() => q.value !== '' || layer.value !== null)
 let part: SearchPart | null = null
@@ -84,7 +87,7 @@ const found = computed<Found>(() => {
           : 0
         : f.startsWith(q.value)
           ? 5
-          : f.split(/\s+/).some(word => word.startsWith(q.value))
+          : f.split(/\s+/).some((word) => word.startsWith(q.value))
             ? 4
             : f.includes(q.value)
               ? 3
@@ -93,15 +96,19 @@ const found = computed<Found>(() => {
     }
   }
   rows.sort((a, b) => b.rank - a.rank)
-  const answered = [...new Set(rows.map(entry => entry.layer))]
+  const answered = [...new Set(rows.map((entry) => entry.layer))]
   return { rows: rows.slice(0, chosen ? 6 : 3), chips: !chosen && answered.length >= 2 ? answered : [] }
 })
 
 // Closing, the field keeps showing what it showed while it shrinks.
 const kept = shallowRef<Found>({ rows: [], chips: [] })
-watch([open, found], ([now, list]) => {
-  if (now) kept.value = list
-}, { immediate: true, flush: 'sync' })
+watch(
+  [open, found],
+  ([now, list]) => {
+    if (now) kept.value = list
+  },
+  { immediate: true, flush: 'sync' },
+)
 const shown = computed(() => (open.value ? found.value : kept.value))
 const rows = computed(() => shown.value.rows)
 const chips = computed(() => shown.value.chips)
@@ -139,7 +146,11 @@ onBeforeUnmount(() => {
 watch([query, layer, open], tell, { flush: 'post' })
 
 // The droplets follow the layers.
-watch(() => props.layers.length, () => part?.resize(), { flush: 'post' })
+watch(
+  () => props.layers.length,
+  () => part?.resize(),
+  { flush: 'post' },
+)
 
 function pick(next: GlassSearchLayer | null) {
   layerValue.value = next?.value ?? null
@@ -154,7 +165,11 @@ function run(index: number) {
   query.value = ''
   layerValue.value = null
   hi.value = 0
-  emit('run', { label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) }, chosen.layer)
+  emit(
+    'run',
+    { label: chosen.label, ...(chosen.description === undefined ? {} : { description: chosen.description }) },
+    chosen.layer,
+  )
 }
 
 function typed(event: Event) {
@@ -168,17 +183,14 @@ function keys(event: KeyboardEvent) {
     if (!rows.value.length) return
     event.preventDefault()
     hi.value = (hi.value + (event.key === 'ArrowDown' ? 1 : -1) + rows.value.length) % rows.value.length
-  }
-  else if (event.key === 'Enter') {
+  } else if (event.key === 'Enter') {
     event.preventDefault()
     run(hi.value)
-  }
-  else if (event.key === 'Escape') {
+  } else if (event.key === 'Escape') {
     event.preventDefault()
     if (query.value) query.value = ''
     else if (layer.value) pick(null)
-  }
-  else if (event.key === 'Backspace' && !query.value && layer.value) {
+  } else if (event.key === 'Backspace' && !query.value && layer.value) {
     pick(null)
   }
 }
@@ -209,7 +221,7 @@ function keys(event: KeyboardEvent) {
           enterkeyhint="search"
           @input="typed"
           @keydown="keys"
-        >
+        />
       </div>
       <div :aria-hidden="!open" :inert="!open">
         <div ref="body">
@@ -227,7 +239,13 @@ function keys(event: KeyboardEvent) {
               {{ chip.label }}
             </button>
           </div>
-          <div :id="`${id}-list`" class="glass-search__results" role="listbox" :aria-label="resultsLabel" :hidden="!rows.length">
+          <div
+            :id="`${id}-list`"
+            class="glass-search__results"
+            role="listbox"
+            :aria-label="resultsLabel"
+            :hidden="!rows.length"
+          >
             <div
               v-for="(entry, index) in rows"
               :id="`${id}-o${index}`"
@@ -292,12 +310,12 @@ function keys(event: KeyboardEvent) {
   outline-offset: 2px;
 }
 
-[data-glass="css"] .glass-search__host {
+[data-glass='css'] .glass-search__host {
   background: hsl(var(--bg) / 75%);
   box-shadow: 0 0 0 1px hsl(var(--fg) / 15%);
 }
 
-[data-glass="wait"] .glass-search__host {
+[data-glass='wait'] .glass-search__host {
   background: hsl(var(--bg) / 75%);
 }
 
@@ -411,7 +429,7 @@ function keys(event: KeyboardEvent) {
   gap: 12px;
 }
 
-.glass-search__result[aria-selected="true"] {
+.glass-search__result[aria-selected='true'] {
   background: hsl(var(--fg) / 10%);
 }
 

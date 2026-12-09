@@ -28,7 +28,9 @@
     { value: 'billing', label: t('gallery.navigation.tabs.items.billing'), disabled: true },
   ])
   const VIEWS = ['day', 'week', 'month'] as const
-  const views: TabEntry[] = $derived(VIEWS.map(value => ({ value, label: t(`gallery.navigation.tabs.views.${value}`) })))
+  const views: TabEntry[] = $derived(
+    VIEWS.map((value) => ({ value, label: t(`gallery.navigation.tabs.views.${value}`) })),
+  )
   const crumbs: Crumb[] = $derived([
     { label: t('gallery.navigation.breadcrumb.crumbs.home'), href: href('home') },
     { label: t('gallery.navigation.breadcrumb.crumbs.documents') },
@@ -38,11 +40,14 @@
   ])
   const QUESTIONS = ['install', 'theme', 'desktop'] as const
   const questions = $derived(
-    QUESTIONS.map(value => ({ value, title: t(`gallery.navigation.accordion.questions.${value}`) })),
+    QUESTIONS.map((value) => ({
+      value,
+      title: t(`gallery.navigation.accordion.questions.${value}`),
+    })),
   )
   const STEPS = ['account', 'workspace', 'invitations'] as const
   const steps = $derived(
-    STEPS.map(key => ({
+    STEPS.map((key) => ({
       title: t(`gallery.navigation.steps.items.${key}.title`),
       description: t(`gallery.navigation.steps.items.${key}.description`),
     })),
@@ -52,17 +57,27 @@
    * A message whose values are code, cut into its pieces in order: the text between the values, and each value
    * marked as code, wherever the language puts it.
    */
-  function withCode(key: MessageKey, code: Record<string, string>): { text: string, code: boolean }[] {
+  function withCode(
+    key: MessageKey,
+    code: Record<string, string>,
+  ): { text: string; code: boolean }[] {
     const marker = '\u0000'
-    const marked = Object.fromEntries(Object.keys(code).map(name => [name, `${marker}${name}${marker}`]))
+    const marked = Object.fromEntries(
+      Object.keys(code).map((name) => [name, `${marker}${name}${marker}`]),
+    )
     return t(key, marked)
       .split(marker)
-      .map((text, index) => (index % 2 === 1 ? { text: code[text] ?? text, code: true } : { text, code: false }))
-      .filter(piece => piece.text !== '')
+      .map((text, index) =>
+        index % 2 === 1 ? { text: code[text] ?? text, code: true } : { text, code: false },
+      )
+      .filter((piece) => piece.text !== '')
   }
 
   const answers = $derived({
-    install: withCode('gallery.navigation.accordion.answers.install', { install: 'npm install', dev: 'npm run dev' }),
+    install: withCode('gallery.navigation.accordion.answers.install', {
+      install: 'npm install',
+      dev: 'npm run dev',
+    }),
     theme: withCode('gallery.navigation.accordion.answers.theme', {
       token: '--accent',
       file: 'src/styles/theme.css',
@@ -92,7 +107,12 @@
       {/snippet}
     </AppTabs>
     <!-- @bodyshell-example-end -->
-    <AppTabs bind:value={view} tabs={views} label={t('gallery.navigation.tabs.period')} variant="pill">
+    <AppTabs
+      bind:value={view}
+      tabs={views}
+      label={t('gallery.navigation.tabs.period')}
+      variant="pill"
+    >
       {#snippet panel(value)}
         {#if value === 'day'}
           <p class="gallery-note">{t('gallery.navigation.tabs.viewPanels.day')}</p>
@@ -108,7 +128,12 @@
   <GallerySection title={t('gallery.navigation.sections.breadcrumb')} files="AppBreadcrumb">
     <!-- @bodyshell-example breadcrumb -->
     <AppBreadcrumb items={crumbs} onselect={chosen} />
-    <AppBreadcrumb items={crumbs} max={3} label={t('gallery.navigation.breadcrumb.collapsed')} onselect={chosen} />
+    <AppBreadcrumb
+      items={crumbs}
+      max={3}
+      label={t('gallery.navigation.breadcrumb.collapsed')}
+      onselect={chosen}
+    />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
@@ -117,17 +142,26 @@
     <AppPagination bind:page total={240} pageSize={10} />
     <!-- @bodyshell-example-end -->
     <p class="gallery-note">
-      {t('gallery.navigation.pagination.summary', { page, pages: 24, first: (page - 1) * 10 + 1, last: page * 10 })}
+      {t('gallery.navigation.pagination.summary', {
+        page,
+        pages: 24,
+        first: (page - 1) * 10 + 1,
+        last: page * 10,
+      })}
     </p>
   </GallerySection>
 
-  <GallerySection title={t('gallery.navigation.sections.accordion')} files="AppAccordion · AppCollapsible">
+  <GallerySection
+    title={t('gallery.navigation.sections.accordion')}
+    files="AppAccordion · AppCollapsible"
+  >
     <!-- @bodyshell-example accordion -->
     <AppAccordion bind:value={openEntry} items={questions}>
       {#snippet panel(value)}
-        {@const answer = QUESTIONS.find(key => key === value)}
+        {@const answer = QUESTIONS.find((key) => key === value)}
         {#if answer}
-          {#each answers[answer] as piece, index (index)}{#if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}{/each}
+          {#each answers[answer] as piece, index (index)}{#if piece.code}<code>{piece.text}</code
+              >{:else}{piece.text}{/if}{/each}
         {/if}
       {/snippet}
     </AppAccordion>
@@ -150,7 +184,9 @@
       <AppButton size="sm" variant="primary" disabled={step >= steps.length} onclick={() => step++}>
         {t('gallery.navigation.steps.next')}
       </AppButton>
-      <p class="gallery-note">{t('gallery.navigation.steps.current', { step, total: steps.length })}</p>
+      <p class="gallery-note">
+        {t('gallery.navigation.steps.current', { step, total: steps.length })}
+      </p>
     </div>
   </GallerySection>
 </div>

@@ -60,11 +60,7 @@ function Glide() {
         moved && "transition-[transform,height] duration-150 ease-out",
         place === undefined && "invisible",
       )}
-      style={
-        place === undefined
-          ? undefined
-          : { height: place.height, transform: `translateY(${place.top}px)` }
-      }
+      style={place === undefined ? undefined : { height: place.height, transform: `translateY(${place.top}px)` }}
     />
   );
 }
@@ -77,8 +73,7 @@ function DropdownMenuContent({
   className,
   children,
   ...props
-}: MenuPrimitive.Popup.Props &
-  Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+}: MenuPrimitive.Popup.Props & Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
@@ -108,16 +103,10 @@ const ITEM =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
-  return (
-    <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn(ITEM, className)} {...props} />
-  );
+  return <MenuPrimitive.Item data-slot="dropdown-menu-item" className={cn(ITEM, className)} {...props} />;
 }
 
-function DropdownMenuCheckboxItem({
-  className,
-  children,
-  ...props
-}: MenuPrimitive.CheckboxItem.Props) {
+function DropdownMenuCheckboxItem({ className, children, ...props }: MenuPrimitive.CheckboxItem.Props) {
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -140,11 +129,7 @@ function DropdownMenuRadioGroup(props: MenuPrimitive.RadioGroup.Props) {
 
 function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.RadioItem.Props) {
   return (
-    <MenuPrimitive.RadioItem
-      data-slot="dropdown-menu-radio-item"
-      className={cn(ITEM, "pr-8", className)}
-      {...props}
-    >
+    <MenuPrimitive.RadioItem data-slot="dropdown-menu-radio-item" className={cn(ITEM, "pr-8", className)} {...props}>
       {children}
       <span className="pointer-events-none absolute right-2 flex items-center">
         <MenuPrimitive.RadioItemIndicator>

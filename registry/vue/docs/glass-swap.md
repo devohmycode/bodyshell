@@ -25,7 +25,7 @@ A label that changes as the liquid-glass kit's GlassSwap does: text comes in let
 </GlassButton>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L432), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L492), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSwap
 

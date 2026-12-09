@@ -10,7 +10,14 @@ A number field with its label: minus and plus buttons around the figure, bounds 
 
 ```tsx
 <Row>
-  <NumberField label={texts.quantity} value={quantity} onValueChange={setQuantity} min={0} max={99} labels={t.ui.number} />
+  <NumberField
+    label={texts.quantity}
+    value={quantity}
+    onValueChange={setQuantity}
+    min={0}
+    max={99}
+    labels={t.ui.number}
+  />
   <NumberField
     label={texts.share}
     value={share}
@@ -25,7 +32,7 @@ A number field with its label: minus and plus buttons around the figure, bounds 
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L138), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L133), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

@@ -59,7 +59,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L187), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L202), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 

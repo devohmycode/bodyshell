@@ -26,7 +26,7 @@ Presets of a generation: camera moves, and styles that each carry a weight. The 
 />
 ```
 
-From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L283), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GenerateGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GenerateGallery.tsx#L339), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CameraPresets
 

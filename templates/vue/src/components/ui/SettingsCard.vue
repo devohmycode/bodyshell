@@ -3,13 +3,16 @@
 // in a nested panel.
 import type { Component } from 'vue'
 
-withDefaults(defineProps<{
-  title: string
-  icon: Component
-  nested?: boolean
-}>(), {
-  nested: true,
-})
+withDefaults(
+  defineProps<{
+    title: string
+    icon: Component
+    nested?: boolean
+  }>(),
+  {
+    nested: true,
+  },
+)
 </script>
 
 <template>

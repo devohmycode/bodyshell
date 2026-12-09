@@ -15,10 +15,13 @@ no file of this project comes from it.
 npm install
 npm run dev        # http://127.0.0.1:1420
 npm run build      # type-checks, then builds into dist/
+npm run lint       # Oxlint; a warning fails
+npm run format     # formats the code with Oxfmt; format:check only checks
 npm run check:messages   # every text key the code reads exists, and every key is read
 ```
 
-`npx create-bodyshell verify` runs both checks, as CI does.
+`npx create-bodyshell verify` runs the build, the lint and the text check, as CI does. A new project may need one
+`npm run format` first: leaving modules out can leave a few lines the formatter would join.
 <!-- @bodyshell:if gallery -->
 
 `npm run test:components` opens the Components page in Chromium and tests its 24 base components
@@ -440,7 +443,7 @@ The template is under the MIT licence (`LICENSE`). Details and the notices to ke
 | Components written after affectUI (free items), beUI, assistant-ui and the shadcn/ui registry | MIT |
 | Components written after AI Elements (Vercel) and AI Elements Vue | Apache-2.0 |
 | Provider marks, paths from Lobe Icons | MIT, marks of their owners |
-| Vue, Vue Router, Pinia, Vite, vue-i18n | MIT |
+| Vue, Vue Router, Pinia, Vite, vue-i18n, Oxlint, Oxfmt | MIT |
 | Reka UI | MIT |
 | Lucide | ISC |
 | Tauri | MIT or Apache-2.0 |

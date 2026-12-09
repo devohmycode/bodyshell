@@ -20,7 +20,7 @@ A dialog that asks to confirm an action, with a confirm and a cancel button. Unl
 />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L223), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L257), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ConfirmDialog
 

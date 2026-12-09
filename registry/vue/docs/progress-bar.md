@@ -13,7 +13,7 @@ How far something is: a bar that fills from side to side, or runs on without end
 <ProgressBar :model-value="null" :label="t('gallery.display.waiting.unknown')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L183), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L192), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProgressBar
 

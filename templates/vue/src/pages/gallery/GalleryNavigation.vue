@@ -46,10 +46,12 @@ const questions = computed(() => [
   { value: 'desktop', title: t('gallery.navigation.accordion.questions.desktop') },
 ])
 const STEPS = ['account', 'workspace', 'invitations'] as const
-const steps = computed(() => STEPS.map(id => ({
-  title: t(`gallery.navigation.steps.items.${id}.title`),
-  description: t(`gallery.navigation.steps.items.${id}.description`),
-})))
+const steps = computed(() =>
+  STEPS.map((id) => ({
+    title: t(`gallery.navigation.steps.items.${id}.title`),
+    description: t(`gallery.navigation.steps.items.${id}.description`),
+  })),
+)
 
 function chosen(index: number) {
   notify(t('gallery.navigation.breadcrumb.chosen', { level: crumbs.value[index]?.label ?? '' }))
@@ -88,12 +90,7 @@ function chosen(index: number) {
     <GallerySection :title="t('gallery.navigation.sections.breadcrumb')" files="AppBreadcrumb">
       <!-- @bodyshell-example breadcrumb -->
       <AppBreadcrumb :items="crumbs" @select="chosen" />
-      <AppBreadcrumb
-        :items="crumbs"
-        :max="3"
-        :label="t('gallery.navigation.breadcrumb.collapsed')"
-        @select="chosen"
-      />
+      <AppBreadcrumb :items="crumbs" :max="3" :label="t('gallery.navigation.breadcrumb.collapsed')" @select="chosen" />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
@@ -102,7 +99,9 @@ function chosen(index: number) {
       <AppPagination v-model:page="page" :total="240" :page-size="10" />
       <!-- @bodyshell-example-end -->
       <p class="gallery-note">
-        {{ t('gallery.navigation.pagination.summary', { page, pages: 24, first: (page - 1) * 10 + 1, last: page * 10 }) }}
+        {{
+          t('gallery.navigation.pagination.summary', { page, pages: 24, first: (page - 1) * 10 + 1, last: page * 10 })
+        }}
       </p>
     </GallerySection>
 
@@ -156,7 +155,9 @@ function chosen(index: number) {
       <AppStepper v-model="step" :steps="steps" :label="t('gallery.navigation.steps.label')" />
       <!-- @bodyshell-example-end -->
       <div class="gallery-row">
-        <AppButton size="sm" :disabled="step <= 1" @click="step--">{{ t('gallery.navigation.steps.previous') }}</AppButton>
+        <AppButton size="sm" :disabled="step <= 1" @click="step--">{{
+          t('gallery.navigation.steps.previous')
+        }}</AppButton>
         <AppButton size="sm" variant="primary" :disabled="step >= steps.length" @click="step++">
           {{ t('gallery.navigation.steps.next') }}
         </AppButton>

@@ -10,7 +10,14 @@
     children?: Snippet
   }
 
-  let { variant = 'outline', size = 'md', type = 'button', class: extra, children, ...rest }: Props = $props()
+  let {
+    variant = 'outline',
+    size = 'md',
+    type = 'button',
+    class: extra,
+    children,
+    ...rest
+  }: Props = $props()
 </script>
 
 <button class={['btn', `btn--${variant}`, `btn--${size}`, extra]} {type} {...rest}>
@@ -28,7 +35,9 @@
     font-size: 0.88rem;
     font-weight: 500;
     gap: 8px;
-    transition: background 0.15s ease-out, border-color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      border-color 0.15s ease-out;
     white-space: nowrap;
   }
 

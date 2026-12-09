@@ -30,7 +30,9 @@
     void label
     const element = word
     if (!element) return
-    element.style.width = open ? `${(element.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px` : '0px'
+    element.style.width = open
+      ? `${(element.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0}px`
+      : '0px'
     group.follow()
   })
 
@@ -47,8 +49,7 @@
       later = window.setTimeout(() => {
         pointed = false
       }, 1200)
-    }
-    else pointed = false
+    } else pointed = false
   }
 
   function onFocus(event: FocusEvent) {
@@ -117,7 +118,9 @@
     width: 0;
     overflow: hidden;
     opacity: 0;
-    transition: width 320ms cubic-bezier(0.4, 0, 0.6, 1), opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
+    transition:
+      width 320ms cubic-bezier(0.4, 0, 0.6, 1),
+      opacity 320ms cubic-bezier(0.4, 0, 0.6, 1);
   }
 
   .glass-item[data-open] .glass-item__word {

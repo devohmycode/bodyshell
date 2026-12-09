@@ -20,7 +20,7 @@ A dialog that asks before an action that cannot be undone: a title, a line, any 
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L305), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L341), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ConfirmDialog
 

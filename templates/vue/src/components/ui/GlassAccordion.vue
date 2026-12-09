@@ -17,20 +17,23 @@ export interface GlassAccordionItem {
   readonly icon?: Component
 }
 
-const props = withDefaults(defineProps<{
-  items: readonly GlassAccordionItem[]
-  /** The list's accessible name. */
-  label: string
-  /** The buttons' accessible names. */
-  labels: { readonly previous: string, readonly next: string, readonly close: string }
-  /** The open item, or null; when the page holds it (v-model). */
-  modelValue?: string | null
-  /** The item open at first. */
-  defaultValue?: string
-}>(), {
-  modelValue: undefined,
-  defaultValue: undefined,
-})
+const props = withDefaults(
+  defineProps<{
+    items: readonly GlassAccordionItem[]
+    /** The list's accessible name. */
+    label: string
+    /** The buttons' accessible names. */
+    labels: { readonly previous: string; readonly next: string; readonly close: string }
+    /** The open item, or null; when the page holds it (v-model). */
+    modelValue?: string | null
+    /** The item open at first. */
+    defaultValue?: string
+  }>(),
+  {
+    modelValue: undefined,
+    defaultValue: undefined,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | null]
@@ -48,7 +51,7 @@ const opened = (item: GlassAccordionItem) => item.value === (props.modelValue ??
 onMounted(() => {
   if (root.value === null) return
   part = new AccordionPart(stage, root.value)
-  part.onChange = index => emit('update:modelValue', props.items[index]?.value ?? null)
+  part.onChange = (index) => emit('update:modelValue', props.items[index]?.value ?? null)
   remove = stage.add(part)
 })
 
@@ -61,7 +64,7 @@ onBeforeUnmount(() => {
 // The items are read once; the open one follows `modelValue`.
 watch([() => props.modelValue, () => props.items], ([value, items]) => {
   if (value === undefined) return
-  const index = items.findIndex(item => item.value === value)
+  const index = items.findIndex((item) => item.value === value)
   if (part && part.current() !== index) part.select(index)
 })
 </script>
@@ -133,14 +136,18 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   opacity: 0;
   pointer-events: none;
   scale: 0.9;
-  transition: opacity 150ms ease-out, scale 150ms ease-out;
+  transition:
+    opacity 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .glass-accordion[data-on] .glass-accordion__wrap {
   opacity: 1;
   pointer-events: auto;
   scale: 1;
-  transition: opacity 0.25s, scale 0.15s;
+  transition:
+    opacity 0.25s,
+    scale 0.15s;
 }
 
 .glass-accordion__wrap--step {
@@ -175,7 +182,7 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   outline-offset: 2px;
 }
 
-.glass-accordion__button[aria-disabled="true"] {
+.glass-accordion__button[aria-disabled='true'] {
   cursor: default;
   opacity: 0.35;
 }
@@ -185,8 +192,8 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   height: 20px;
 }
 
-[data-glass="css"] .glass-accordion__button,
-[data-glass="wait"] .glass-accordion__button {
+[data-glass='css'] .glass-accordion__button,
+[data-glass='wait'] .glass-accordion__button {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -209,8 +216,8 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   color: hsl(var(--fg));
 }
 
-[data-glass="css"] .glass-accordion__pill,
-[data-glass="wait"] .glass-accordion__pill {
+[data-glass='css'] .glass-accordion__pill,
+[data-glass='wait'] .glass-accordion__pill {
   background: hsl(var(--bg) / 60%);
 }
 
@@ -230,7 +237,9 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   gap: 12px;
   outline: none;
   transform-origin: left;
-  transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s, scale 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s;
+  transition:
+    opacity 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s,
+    scale 0.3s cubic-bezier(0, 0, 0.2, 1) 0.2s;
   white-space: nowrap;
 }
 
@@ -250,7 +259,9 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   opacity: 0;
   pointer-events: none;
   scale: 0.9;
-  transition: opacity 0.15s, scale 0.15s;
+  transition:
+    opacity 0.15s,
+    scale 0.15s;
 }
 
 /* The content rises in 150 ms after the card starts to grow. */
@@ -264,7 +275,10 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
   line-height: 1.5;
   opacity: 0;
   outline: none;
-  transition: opacity 0.15s ease-out, translate 0.15s ease-out, visibility 0s 0.45s;
+  transition:
+    opacity 0.15s ease-out,
+    translate 0.15s ease-out,
+    visibility 0s 0.45s;
   translate: 0 16px;
   visibility: hidden;
 }
@@ -272,7 +286,9 @@ watch([() => props.modelValue, () => props.items], ([value, items]) => {
 .glass-accordion__item[data-open] .glass-accordion__card {
   position: relative;
   opacity: 1;
-  transition: opacity 0.4s ease-out 0.15s, translate 0.4s ease-out 0.15s;
+  transition:
+    opacity 0.4s ease-out 0.15s,
+    translate 0.4s ease-out 0.15s;
   translate: 0 0;
   visibility: visible;
 }

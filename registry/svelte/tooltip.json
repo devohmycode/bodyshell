@@ -44,7 +44,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryOverlays.svelte",
-        "line": 188,
+        "line": 214,
         "code": "<AppTooltip text={t('gallery.overlays.popovers.tooltip')} side=\"bottom\">\n  {#snippet trigger(props)}\n    <AppButton {...props}>{t('gallery.overlays.popovers.tooltipButton')}</AppButton>\n  {/snippet}\n</AppTooltip>"
       }
     ]

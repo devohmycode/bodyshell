@@ -12,7 +12,10 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
 ```svelte
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="bottom: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--warning))"></div>
+    <div
+      class="glass-shape"
+      style="bottom: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--warning))"
+    ></div>
   </div>
   <GlassSwitch
     class="glass-demo__control"
@@ -20,7 +23,11 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
     label={t('gallery.glassDemo.switches.notifications')}
     description={t('gallery.glassDemo.switches.banners')}
   />
-  <GlassSwitch class="glass-demo__control" color="hsl(var(--warning))" label={t('gallery.glassDemo.switches.wifi')} />
+  <GlassSwitch
+    class="glass-demo__control"
+    color="hsl(var(--warning))"
+    label={t('gallery.glassDemo.switches.wifi')}
+  />
   <GlassSwitch
     class="glass-demo__control"
     defaultChecked
@@ -30,7 +37,7 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L412), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L484), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSwitch
 

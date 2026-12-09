@@ -2,13 +2,7 @@
 import type { ThemePalette } from "../theme/palette.ts";
 
 /** A palette at a glance: a strip painted with its own colours, read as its name says. */
-export function PaletteSample({
-  palette,
-  label,
-}: {
-  readonly palette: ThemePalette;
-  readonly label: string;
-}) {
+export function PaletteSample({ palette, label }: { readonly palette: ThemePalette; readonly label: string }) {
   return (
     <div
       role="img"
@@ -28,11 +22,7 @@ export function PaletteSample({
         </span>
         <div className="flex gap-1" aria-hidden>
           {(["chart1", "chart2", "chart3", "destructive"] as const).map((role) => (
-            <span
-              key={role}
-              className="size-3 rounded-full"
-              style={{ background: palette[role] }}
-            />
+            <span key={role} className="size-3 rounded-full" style={{ background: palette[role] }} />
           ))}
         </div>
       </div>

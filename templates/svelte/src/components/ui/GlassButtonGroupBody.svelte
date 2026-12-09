@@ -40,35 +40,35 @@
 
   /* Clear glass: its text is light over a dark picture (data-tone, set by the glass). */
   .glass-body--clear,
-  .glass-body--clear:global([data-tone="dark"]) {
+  .glass-body--clear:global([data-tone='dark']) {
     color: hsl(var(--fg));
   }
 
-  .glass-body--clear:global([data-tone="light"]) {
+  .glass-body--clear:global([data-tone='light']) {
     color: hsl(var(--bg));
   }
 
-  :global(:root.dark) .glass-body--clear:global([data-tone="dark"]) {
+  :global(:root.dark) .glass-body--clear:global([data-tone='dark']) {
     color: hsl(var(--bg));
   }
 
-  :global(:root.dark) .glass-body--clear:global([data-tone="light"]) {
+  :global(:root.dark) .glass-body--clear:global([data-tone='light']) {
     color: hsl(var(--fg));
   }
 
   /* Before the first picture, and without WebGL2: plain colours. */
-  :global([data-glass="css"]) .glass-body--inverse,
-  :global([data-glass="wait"]) .glass-body--inverse {
+  :global([data-glass='css']) .glass-body--inverse,
+  :global([data-glass='wait']) .glass-body--inverse {
     background: hsl(var(--fg));
   }
 
-  :global([data-glass="css"]) .glass-body--surface,
-  :global([data-glass="wait"]) .glass-body--surface {
+  :global([data-glass='css']) .glass-body--surface,
+  :global([data-glass='wait']) .glass-body--surface {
     background: hsl(var(--panel));
   }
 
-  :global([data-glass="css"]) .glass-body--clear,
-  :global([data-glass="wait"]) .glass-body--clear {
+  :global([data-glass='css']) .glass-body--clear,
+  :global([data-glass='wait']) .glass-body--clear {
     backdrop-filter: blur(6px);
     background: hsl(var(--bg) / 60%);
   }

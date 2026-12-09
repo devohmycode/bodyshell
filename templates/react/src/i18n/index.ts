@@ -14,8 +14,7 @@ export type Messages = typeof en;
 
 const catalogs: Readonly<Record<Language, Messages>> = { en, fr };
 
-export const resolveLanguage = (choice: LanguageChoice): Language =>
-  choice === "system" ? systemLanguage() : choice;
+export const resolveLanguage = (choice: LanguageChoice): Language => (choice === "system" ? systemLanguage() : choice);
 
 function followDevice(listener: () => void): () => void {
   globalThis.addEventListener?.("languagechange", listener);

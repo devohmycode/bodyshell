@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // A button in four looks (primary, outline, ghost, danger) and three sizes, the last for an icon
 // alone. It can be a submit or a reset button.
-withDefaults(defineProps<{
-  variant?: 'primary' | 'outline' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'icon'
-  type?: 'button' | 'submit' | 'reset'
-}>(), {
-  variant: 'outline',
-  size: 'md',
-  type: 'button',
-})
+withDefaults(
+  defineProps<{
+    variant?: 'primary' | 'outline' | 'ghost' | 'danger'
+    size?: 'sm' | 'md' | 'icon'
+    type?: 'button' | 'submit' | 'reset'
+  }>(),
+  {
+    variant: 'outline',
+    size: 'md',
+    type: 'button',
+  },
+)
 </script>
 
 <template>
@@ -29,7 +32,9 @@ withDefaults(defineProps<{
   font-size: 0.88rem;
   font-weight: 500;
   gap: 8px;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
   white-space: nowrap;
 }
 

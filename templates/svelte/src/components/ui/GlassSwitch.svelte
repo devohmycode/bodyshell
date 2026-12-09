@@ -144,13 +144,13 @@
   }
 
   /* Before the first picture, and without WebGL2: a plain track. */
-  :global([data-glass="css"]) .glass-switch__control,
-  :global([data-glass="wait"]) .glass-switch__control {
+  :global([data-glass='css']) .glass-switch__control,
+  :global([data-glass='wait']) .glass-switch__control {
     background: hsl(var(--muted) / 40%);
   }
 
-  :global([data-glass="css"]) .glass-switch__control[aria-checked="true"],
-  :global([data-glass="wait"]) .glass-switch__control[aria-checked="true"] {
+  :global([data-glass='css']) .glass-switch__control[aria-checked='true'],
+  :global([data-glass='wait']) .glass-switch__control[aria-checked='true'] {
     background: var(--glass-color);
   }
 </style>

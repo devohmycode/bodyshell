@@ -70,7 +70,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 154,
+        "line": 156,
         "code": "<div className=\"grid gap-1.5\">\n  <Caption>{texts.volume(volume)}</Caption>\n  <Slider label={texts.volumeLabel} value={volume} onValueChange={setVolume} min={0} max={100} step={1} />\n</div>"
       }
     ]

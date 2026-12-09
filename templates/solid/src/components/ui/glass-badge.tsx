@@ -22,7 +22,14 @@ interface BadgeLook {
 class BadgePart implements Part {
   readonly stage: Stage;
   readonly element: HTMLElement;
-  look: BadgeLook = { text: "", color: "var(--primary)", ink: "var(--primary-foreground)", dot: "var(--primary-foreground)", tint: 0.82, speed: 0.4 };
+  look: BadgeLook = {
+    text: "",
+    color: "var(--primary)",
+    ink: "var(--primary-foreground)",
+    dot: "var(--primary-foreground)",
+    tint: 0.82,
+    speed: 0.4,
+  };
   private readonly group: number;
   private offset = 0;
   private rate = 1;
@@ -177,7 +184,16 @@ type GlassBadgeProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "children" | "c
 };
 
 function GlassBadge(props: GlassBadgeProps) {
-  const [local, others] = splitProps(props, ["text", "color", "ink", "dot", "tint", "speed", "class", "style"]);
+  const [local, others] = splitProps(props, [
+    "text",
+    "color",
+    "ink",
+    "dot",
+    "tint",
+    "speed",
+    "class",
+    "style",
+  ]);
   const stage = useGlassStage();
   let element!: HTMLSpanElement;
   let part: BadgePart | null = null;
@@ -214,7 +230,10 @@ function GlassBadge(props: GlassBadgeProps) {
       ref={element}
       data-slot="glass-badge"
       style={{ background: color(), color: ink(), ...local.style }}
-      class={cn("grid h-[22px] w-16 place-items-center overflow-hidden rounded-full text-xs font-semibold", local.class)}
+      class={cn(
+        "grid h-[22px] w-16 place-items-center overflow-hidden rounded-full text-xs font-semibold",
+        local.class,
+      )}
       {...others}
     >
       <span aria-hidden="true" class="in-data-[glass=ready]:invisible">

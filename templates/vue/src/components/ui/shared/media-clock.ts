@@ -81,13 +81,14 @@ export function elementClock(element: HTMLMediaElement, options: ElementClockOpt
   /** Reads the element again, and tells the listeners when something changed. */
   const update = () => {
     const next = read()
-    const same = next.status === state.status
-      && next.timeMs === state.timeMs
-      && next.durationMs === state.durationMs
-      && next.playing === state.playing
-      && next.buffering === state.buffering
-      && next.rate === state.rate
-      && next.loop === state.loop
+    const same =
+      next.status === state.status &&
+      next.timeMs === state.timeMs &&
+      next.durationMs === state.durationMs &&
+      next.playing === state.playing &&
+      next.buffering === state.buffering &&
+      next.rate === state.rate &&
+      next.loop === state.loop
     if (same) return
     state = next
     for (const listener of listeners) listener(state)
@@ -141,9 +142,10 @@ export function elementClock(element: HTMLMediaElement, options: ElementClockOpt
       update()
     },
     setLoop(range) {
-      loop = range === null
-        ? null
-        : { startMs: Math.min(range.startMs, range.endMs), endMs: Math.max(range.startMs, range.endMs) }
+      loop =
+        range === null
+          ? null
+          : { startMs: Math.min(range.startMs, range.endMs), endMs: Math.max(range.startMs, range.endMs) }
       update()
     },
     subscribe(listener) {

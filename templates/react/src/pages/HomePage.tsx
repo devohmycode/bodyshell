@@ -77,15 +77,10 @@ export function HomePage() {
             </div>
             <p className="text-sm text-muted-foreground">
               {t.home.componentsBefore}{" "}
-              <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">
-                src/components/ui
-              </code>{" "}
+              <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">src/components/ui</code>{" "}
               {t.home.componentsAfter}
             </p>
-            <Link
-              to="/components"
-              className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}
-            >
+            <Link to="/components" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
               {t.home.seeComponents}
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
@@ -98,15 +93,8 @@ export function HomePage() {
           <p className="max-w-prose text-sm text-muted-foreground">{t.home.chartHint}</p>
           <ul className="flex flex-wrap gap-2">
             {CHART.map((index) => (
-              <li
-                key={index}
-                className="flex items-center gap-2 rounded-lg border bg-card px-2.5 py-1.5 text-xs"
-              >
-                <span
-                  aria-hidden
-                  className="size-3 rounded-full"
-                  style={{ background: `var(--chart-${index})` }}
-                />
+              <li key={index} className="flex items-center gap-2 rounded-lg border bg-card px-2.5 py-1.5 text-xs">
+                <span aria-hidden className="size-3 rounded-full" style={{ background: `var(--chart-${index})` }} />
                 <span className="font-mono">chart-{index}</span>
               </li>
             ))}

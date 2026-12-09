@@ -5,7 +5,7 @@
 
   interface Props {
     value: string
-    options: { value: string, label: string }[]
+    options: { value: string; label: string }[]
     label: string
     onchange?: (value: string) => void
   }
@@ -47,14 +47,16 @@
     background: transparent;
     color: hsl(var(--muted));
     font-size: 0.8rem;
-    transition: background 0.15s ease-out, color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      color 0.15s ease-out;
   }
 
   :global(.segmented__item:hover) {
     color: hsl(var(--fg));
   }
 
-  :global(.segmented__item[data-state="checked"]) {
+  :global(.segmented__item[data-state='checked']) {
     background: hsl(var(--panel));
     color: hsl(var(--fg));
   }

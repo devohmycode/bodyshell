@@ -13,16 +13,25 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 <GlassStage class="glass-demo glass-demo--cards">
   <div class="glass-backdrop" aria-hidden="true">
     {#each CAPSULE_ROWS as row (row)}
-      <div class={['glass-capsules', row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom']}>
+      <div
+        class={['glass-capsules', row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom']}
+      >
         {#each CAPSULE_INDEXES as index (index)}
-          <div class="glass-capsule" style:background="hsl(var({CAPSULES[(index - 1 + row * 3) % CAPSULES.length]}))"></div>
+          <div
+            class="glass-capsule"
+            style:background="hsl(var({CAPSULES[(index - 1 + row * 3) % CAPSULES.length]}))"
+          ></div>
         {/each}
       </div>
     {/each}
     <div class="glass-fade glass-fade--left"></div>
     <div class="glass-fade glass-fade--right"></div>
   </div>
-  <GlassCard class="glass-weather" role="group" aria-label={t('gallery.glassDemo.card.weather')}>
+  <GlassCard
+    class="glass-weather"
+    role="group"
+    aria-label={t('gallery.glassDemo.card.weather')}
+  >
     <p class="glass-weather__city">{t('gallery.glassDemo.card.city')}</p>
     <p class="glass-weather__temperature">{t('gallery.glassDemo.card.temperature')}</p>
     <p class="glass-weather__sky">
@@ -47,7 +56,7 @@ A card of frosted liquid glass that content sits on: it blurs, saturates and tin
 </GlassStage>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L471), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryGlassDemos.svelte#L568), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCard
 

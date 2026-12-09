@@ -20,8 +20,7 @@ function HoverCardContent({
   sideOffset = 6,
   alignOffset = 0,
   ...props
-}: PreviewCard.Popup.Props &
-  Pick<PreviewCard.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset">) {
+}: PreviewCard.Popup.Props & Pick<PreviewCard.Positioner.Props, "side" | "align" | "sideOffset" | "alignOffset">) {
   return (
     <PreviewCard.Portal>
       <PreviewCard.Positioner

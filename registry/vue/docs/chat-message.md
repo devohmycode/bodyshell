@@ -12,7 +12,12 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 <ChatMessage from="user" variant="solid" :time="t('gallery.agents.messages.askedAt')">
   {{ t('gallery.agents.messages.question') }}
 </ChatMessage>
-<ChatMessage from="assistant" variant="soft" :name="t('gallery.agents.messages.assistant')" :time="t('gallery.agents.messages.answeredAt')">
+<ChatMessage
+  from="assistant"
+  variant="soft"
+  :name="t('gallery.agents.messages.assistant')"
+  :time="t('gallery.agents.messages.answeredAt')"
+>
   {{ t('gallery.agents.messages.answer') }}
 </ChatMessage>
 <ChatMessage from="assistant" variant="outline">
@@ -24,7 +29,7 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 <ChatMessage from="assistant" variant="soft" typing />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L264), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L279), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ChatMessage
 

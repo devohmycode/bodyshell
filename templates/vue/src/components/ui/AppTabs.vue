@@ -13,13 +13,16 @@ export interface TabEntry {
   disabled?: boolean
 }
 
-withDefaults(defineProps<{
-  tabs: TabEntry[]
-  label: string
-  variant?: 'line' | 'pill'
-}>(), {
-  variant: 'line',
-})
+withDefaults(
+  defineProps<{
+    tabs: TabEntry[]
+    label: string
+    variant?: 'line' | 'pill'
+  }>(),
+  {
+    variant: 'line',
+  },
+)
 
 const model = defineModel<string>({ required: true })
 </script>
@@ -67,12 +70,14 @@ const model = defineModel<string>({ required: true })
   font-size: 0.88rem;
   font-weight: 500;
   gap: 7px;
-  transition: background 0.15s ease-out, color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
   white-space: nowrap;
 }
 
 .tabs__trigger:hover:not(:disabled),
-.tabs__trigger[data-state="active"] {
+.tabs__trigger[data-state='active'] {
   color: hsl(var(--fg));
 }
 
@@ -88,7 +93,7 @@ const model = defineModel<string>({ required: true })
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
-.tabs__list--line .tabs__trigger[data-state="active"]::after {
+.tabs__list--line .tabs__trigger[data-state='active']::after {
   position: absolute;
   right: 8px;
   bottom: -1px;
@@ -96,7 +101,7 @@ const model = defineModel<string>({ required: true })
   height: 2px;
   border-radius: 2px 2px 0 0;
   background: hsl(var(--accent));
-  content: "";
+  content: '';
 }
 
 /* Pill: the list is a tray, the tab open is raised in it. */
@@ -114,7 +119,7 @@ const model = defineModel<string>({ required: true })
   border-radius: 7px;
 }
 
-.tabs__list--pill .tabs__trigger[data-state="active"] {
+.tabs__list--pill .tabs__trigger[data-state='active'] {
   background: hsl(var(--panel));
 }
 

@@ -40,7 +40,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 245,
+        "line": 252,
         "code": "<AppSeparator />\n<AppSeparator :label=\"t('gallery.display.keys.or')\" />"
       }
     ]
@@ -49,7 +49,7 @@
     {
       "path": "components/ui/bodyshell/AppSeparator.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// A thin line between two parts, horizontal or vertical; a horizontal one can carry a word in the\n// middle.\n// After the catalogue of SIGMA-UI (MIT).\nimport './shared/bodyshell.css'\nimport { Separator } from 'reka-ui'\n\nwithDefaults(defineProps<{\n  orientation?: 'horizontal' | 'vertical'\n  /** A word in the middle of a horizontal separator. */\n  label?: string\n}>(), {\n  orientation: 'horizontal',\n})\n</script>\n\n<template>\n  <Separator\n    class=\"separator\"\n    :class=\"{ 'separator--labelled': label && orientation === 'horizontal' }\"\n    :orientation=\"orientation\"\n    decorative\n  >\n    <span v-if=\"label && orientation === 'horizontal'\">{{ label }}</span>\n  </Separator>\n</template>\n\n<style scoped>\n.separator {\n  flex: 0 0 auto;\n  background: hsl(var(--bodyshell-line));\n}\n\n.separator[data-orientation=\"horizontal\"] {\n  width: 100%;\n  height: 1px;\n}\n\n.separator[data-orientation=\"vertical\"] {\n  width: 1px;\n  min-height: 1em;\n  align-self: stretch;\n}\n\n/* With a label, the line is drawn on each side of it. */\n.separator--labelled[data-orientation=\"horizontal\"] {\n  display: flex;\n  height: auto;\n  align-items: center;\n  background: none;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.78rem;\n  gap: 10px;\n}\n\n.separator--labelled::before,\n.separator--labelled::after {\n  height: 1px;\n  flex: 1;\n  background: hsl(var(--bodyshell-line));\n  content: \"\";\n}\n</style>\n"
+      "content": "<script setup lang=\"ts\">\n// A thin line between two parts, horizontal or vertical; a horizontal one can carry a word in the\n// middle.\n// After the catalogue of SIGMA-UI (MIT).\nimport './shared/bodyshell.css'\nimport { Separator } from 'reka-ui'\n\nwithDefaults(\n  defineProps<{\n    orientation?: 'horizontal' | 'vertical'\n    /** A word in the middle of a horizontal separator. */\n    label?: string\n  }>(),\n  {\n    orientation: 'horizontal',\n  },\n)\n</script>\n\n<template>\n  <Separator\n    class=\"separator\"\n    :class=\"{ 'separator--labelled': label && orientation === 'horizontal' }\"\n    :orientation=\"orientation\"\n    decorative\n  >\n    <span v-if=\"label && orientation === 'horizontal'\">{{ label }}</span>\n  </Separator>\n</template>\n\n<style scoped>\n.separator {\n  flex: 0 0 auto;\n  background: hsl(var(--bodyshell-line));\n}\n\n.separator[data-orientation='horizontal'] {\n  width: 100%;\n  height: 1px;\n}\n\n.separator[data-orientation='vertical'] {\n  width: 1px;\n  min-height: 1em;\n  align-self: stretch;\n}\n\n/* With a label, the line is drawn on each side of it. */\n.separator--labelled[data-orientation='horizontal'] {\n  display: flex;\n  height: auto;\n  align-items: center;\n  background: none;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.78rem;\n  gap: 10px;\n}\n\n.separator--labelled::before,\n.separator--labelled::after {\n  height: 1px;\n  flex: 1;\n  background: hsl(var(--bodyshell-line));\n  content: '';\n}\n</style>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

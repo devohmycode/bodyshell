@@ -6,18 +6,21 @@ import { Upload } from '@lucide/vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  /** What the file picker offers, as the `accept` of a file input: ".pdf", "image/*". Dropped files all come. */
-  accept?: string[]
-  /** Several files at once; without it, the first one alone. */
-  multiple?: boolean
-  disabled?: boolean
-  /** What is taken, in words: "Images or PDF, up to 2 MB each". */
-  hint?: string
-}>(), {
-  multiple: true,
-  disabled: false,
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the file picker offers, as the `accept` of a file input: ".pdf", "image/*". Dropped files all come. */
+    accept?: string[]
+    /** Several files at once; without it, the first one alone. */
+    multiple?: boolean
+    disabled?: boolean
+    /** What is taken, in words: "Images or PDF, up to 2 MB each". */
+    hint?: string
+  }>(),
+  {
+    multiple: true,
+    disabled: false,
+  },
+)
 
 const emit = defineEmits<{
   files: [files: File[]]
@@ -109,7 +112,7 @@ function onChange(event: Event) {
       :accept="acceptText"
       @click.stop
       @change="onChange"
-    >
+    />
   </div>
 </template>
 
@@ -127,7 +130,9 @@ function onChange(event: Event) {
   gap: 6px;
   outline: none;
   text-align: center;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 .dropzone:hover {

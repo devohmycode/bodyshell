@@ -7,18 +7,21 @@ import { PinInputInput, PinInputRoot } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const props = withDefaults(defineProps<{
-  label: string
-  length?: number
-  /** Accepts digits only. */
-  numeric?: boolean
-  /** Hides what is typed, like a password. */
-  mask?: boolean
-  disabled?: boolean
-}>(), {
-  length: 6,
-  numeric: true,
-})
+const props = withDefaults(
+  defineProps<{
+    label: string
+    length?: number
+    /** Accepts digits only. */
+    numeric?: boolean
+    /** Hides what is typed, like a password. */
+    mask?: boolean
+    disabled?: boolean
+  }>(),
+  {
+    length: 6,
+    numeric: true,
+  },
+)
 
 const { t } = useI18n()
 
@@ -41,7 +44,8 @@ watch(model, (value) => {
 // The primitive types its value by `type`; here it is always read as text.
 const type = computed(() => (props.numeric ? 'number' : 'text') as 'text')
 
-const asText = (value: readonly unknown[]) => value.map(cell => (cell === undefined || cell === null ? '' : String(cell)))
+const asText = (value: readonly unknown[]) =>
+  value.map((cell) => (cell === undefined || cell === null ? '' : String(cell)))
 
 function onUpdate(value: readonly unknown[]) {
   cells.value = asText(value)

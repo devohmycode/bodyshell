@@ -52,7 +52,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 276,
+        "line": 270,
         "code": "<Row>\n  <Badge>{texts.badges.new}</Badge>\n  <Badge variant=\"secondary\">{texts.badges.draft}</Badge>\n  <Badge variant=\"outline\">{texts.badges.archived}</Badge>\n  <Badge variant=\"success\">{texts.badges.published}</Badge>\n  <Badge variant=\"warning\">{texts.badges.pending}</Badge>\n  <Badge variant=\"destructive\">{texts.badges.error}</Badge>\n  <Kbd className=\"px-1.5 text-xs max-sm:inline\">Ctrl+B</Kbd>\n  <Spinner labels={spinnerLabels} />\n</Row>"
       }
     ]
@@ -61,7 +61,7 @@
     {
       "path": "components/ui/bodyshell/kbd.tsx",
       "type": "registry:ui",
-      "content": "// A key of the keyboard, as a list's foot or a line names it; hidden on a\n// small screen, which has no keyboard to speak of. And the sign that stands\n// for a name where there is no mark for it: its initial, in a small box.\nimport { cn } from \"@/lib/utils\";\nimport type { ReactNode } from \"react\";\n\nfunction Kbd({\n  children,\n  className,\n}: {\n  readonly children: ReactNode;\n  readonly className?: string;\n}) {\n  return (\n    <kbd\n      className={cn(\n        \"rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden\",\n        className,\n      )}\n    >\n      {children}\n    </kbd>\n  );\n}\n\n/** A name's initial in a small box, drawn for the eye: the name is written beside it. */\nfunction Glyph({ text, dim = false }: { readonly text: string; readonly dim?: boolean }) {\n  return (\n    <span\n      aria-hidden\n      className={cn(\n        \"grid size-5 shrink-0 place-items-center rounded-md border bg-muted text-[0.7rem] leading-none font-semibold\",\n        dim && \"opacity-55\",\n      )}\n    >\n      {text}\n    </span>\n  );\n}\n\nexport { Glyph, Kbd };\n"
+      "content": "// A key of the keyboard, as a list's foot or a line names it; hidden on a\n// small screen, which has no keyboard to speak of. And the sign that stands\n// for a name where there is no mark for it: its initial, in a small box.\nimport { cn } from \"@/lib/utils\";\nimport type { ReactNode } from \"react\";\n\nfunction Kbd({ children, className }: { readonly children: ReactNode; readonly className?: string }) {\n  return (\n    <kbd className={cn(\"rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden\", className)}>\n      {children}\n    </kbd>\n  );\n}\n\n/** A name's initial in a small box, drawn for the eye: the name is written beside it. */\nfunction Glyph({ text, dim = false }: { readonly text: string; readonly dim?: boolean }) {\n  return (\n    <span\n      aria-hidden\n      className={cn(\n        \"grid size-5 shrink-0 place-items-center rounded-md border bg-muted text-[0.7rem] leading-none font-semibold\",\n        dim && \"opacity-55\",\n      )}\n    >\n      {text}\n    </span>\n  );\n}\n\nexport { Glyph, Kbd };\n"
     }
   ],
   "cssVars": {

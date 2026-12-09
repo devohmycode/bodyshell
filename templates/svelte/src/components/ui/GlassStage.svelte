@@ -98,7 +98,8 @@
 
 <div {...rest} bind:this={host} class={['glass-stage', className]} data-slot="glass-stage">
   {@render children?.()}
-  <canvas bind:this={canvas} class="glass-stage__canvas" aria-hidden="true" data-glass-skip=""></canvas>
+  <canvas bind:this={canvas} class="glass-stage__canvas" aria-hidden="true" data-glass-skip=""
+  ></canvas>
 </div>
 
 <style>

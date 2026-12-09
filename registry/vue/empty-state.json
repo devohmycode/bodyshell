@@ -46,8 +46,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 282,
-        "code": "<EmptyState\n  :title=\"t('gallery.display.empty.title')\"\n  :description=\"t('gallery.display.empty.description')\"\n  :icon=\"FolderOpen\"\n>\n  <AppButton variant=\"primary\">\n    <Plus :size=\"15\" /> {{ t('gallery.display.empty.create') }}\n  </AppButton>\n  <AppButton>{{ t('gallery.display.empty.open') }}</AppButton>\n</EmptyState>\n<EmptyState :title=\"t('gallery.display.empty.inbox')\" :icon=\"Inbox\" />"
+        "line": 289,
+        "code": "<EmptyState\n  :title=\"t('gallery.display.empty.title')\"\n  :description=\"t('gallery.display.empty.description')\"\n  :icon=\"FolderOpen\"\n>\n  <AppButton variant=\"primary\"> <Plus :size=\"15\" /> {{ t('gallery.display.empty.create') }} </AppButton>\n  <AppButton>{{ t('gallery.display.empty.open') }}</AppButton>\n</EmptyState>\n<EmptyState :title=\"t('gallery.display.empty.inbox')\" :icon=\"Inbox\" />"
       }
     ]
   },

@@ -70,13 +70,28 @@ class AccordionPart implements Part {
       const panel = el.querySelector<HTMLElement>("[role=region]");
       if (!pill || !label || !panel) return [];
       return [
-        { el, pill, label, panel, open: el.hasAttribute("data-open"), tw: null, light: light(), held: false, fl: choiceFlash(), g: null },
+        {
+          el,
+          pill,
+          label,
+          panel,
+          open: el.hasAttribute("data-open"),
+          tw: null,
+          light: light(),
+          held: false,
+          fl: choiceFlash(),
+          g: null,
+        },
       ];
     });
     this.buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-glass-act]")).map((el) => {
       const pr = new Press();
       const act = (el.dataset["glassAct"] ?? "close") as Act;
-      const unbind = bindPress(el, pr, stage, { keys: true, geo: () => pr.g, can: () => el.getAttribute("aria-disabled") !== "true" });
+      const unbind = bindPress(el, pr, stage, {
+        keys: true,
+        geo: () => pr.g,
+        can: () => el.getAttribute("aria-disabled") !== "true",
+      });
       return { el, act, pr, rest: [0, 0], unbind };
     });
     this.groups = [...this.items, ...this.buttons].map(() => stage.group());
@@ -198,7 +213,10 @@ class AccordionPart implements Part {
     for (const button of this.buttons) {
       const wrap = button.el.parentElement;
       if (wrap) wrap.inert = current < 0;
-      const off = current < 0 || (button.act === "prev" && current === 0) || (button.act === "next" && current === this.items.length - 1);
+      const off =
+        current < 0 ||
+        (button.act === "prev" && current === 0) ||
+        (button.act === "next" && current === this.items.length - 1);
       button.el.setAttribute("aria-disabled", String(off));
     }
   }
@@ -339,7 +357,12 @@ function GlassAccordion({
   }, [value, items]);
 
   return (
-    <div ref={root} data-slot="glass-accordion" data-glass-skip="" className={cn("flex max-w-full items-center gap-6", className)}>
+    <div
+      ref={root}
+      data-slot="glass-accordion"
+      data-glass-skip=""
+      className={cn("flex max-w-full items-center gap-6", className)}
+    >
       <div className="flex flex-col gap-5">
         <span className={cn(BUTTON_WRAP, "relative z-2")}>
           <button type="button" data-glass-act="prev" aria-label={labels.previous} className={BUTTON}>

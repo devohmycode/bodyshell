@@ -31,7 +31,10 @@ class PairPart implements Part {
     const rect = this.stage.rectOf(element)
     const left = rect.x - this.x.v
     const middle = rect.y - this.y.v + rect.h / 2
-    this.goal = [clamp(x, 12 - left, this.stage.width - 12 - left - rect.w), clamp(y, 48 - middle, this.stage.height - 48 - middle)]
+    this.goal = [
+      clamp(x, 12 - left, this.stage.width - 12 - left - rect.w),
+      clamp(y, 48 - middle, this.stage.height - 48 - middle),
+    ]
     this.stage.mark()
   }
 
@@ -75,7 +78,7 @@ const PairMover = defineComponent({
       if (root === null) return
       part.element = root
       const remove = stage.add(part, true)
-      let grab: { id: number, x: number, y: number, from: readonly [number, number], dragged: boolean } | null = null
+      let grab: { id: number; x: number; y: number; from: readonly [number, number]; dragged: boolean } | null = null
       let swallow = false
       const down = (event: PointerEvent) => {
         if (event.button !== 0 || !(event.target instanceof Element) || event.target.closest('button') === null) return
@@ -129,11 +132,14 @@ const PairMover = defineComponent({
 
     onBeforeUnmount(() => release())
 
-    watch(() => props.home, (home) => {
-      if (home > 0) part.aim(0, 0)
-    })
+    watch(
+      () => props.home,
+      (home) => {
+        if (home > 0) part.aim(0, 0)
+      },
+    )
 
-    return () => h('div', { 'ref': element, 'class': 'glass-pair', 'data-glass-skip': '' }, slots.default?.())
+    return () => h('div', { ref: element, class: 'glass-pair', 'data-glass-skip': '' }, slots.default?.())
   },
 })
 </script>
@@ -210,7 +216,7 @@ type Range = (typeof RANGES)[number]
 const CAPSULES = ['--accent', '--success', '--warning', '--icon', '--danger', '--muted']
 
 /** A simulated action: it takes a moment, then succeeds. */
-const simulate = () => new Promise<void>(resolve => setTimeout(resolve, 1400))
+const simulate = () => new Promise<void>((resolve) => setTimeout(resolve, 1400))
 
 const { t, locale } = useI18n()
 
@@ -226,7 +232,7 @@ function answer(which: 0 | 1) {
     done.value = which === 0 ? [false, done.value[1]] : [done.value[0], false]
   }, 1600)
 }
-onBeforeUnmount(() => timers.forEach(timer => clearTimeout(timer)))
+onBeforeUnmount(() => timers.forEach((timer) => clearTimeout(timer)))
 
 const actionLabels = computed(() => ({
   idle: t('gallery.glassDemo.action.idle'),
@@ -241,9 +247,9 @@ const slideLabels = computed(() => ({
 
 // The tabs: the figure over them changes letter by letter with the range chosen.
 const range = ref<Range>('week')
-const ranges = computed(() => RANGES.map(value => ({ value, label: t(`gallery.glassDemo.tabs.${value}`) })))
+const ranges = computed(() => RANGES.map((value) => ({ value, label: t(`gallery.glassDemo.tabs.${value}`) })))
 function chooseRange(value: string) {
-  const next = RANGES.find(entry => entry === value)
+  const next = RANGES.find((entry) => entry === value)
   if (next) range.value = next
 }
 
@@ -253,13 +259,22 @@ const brightness = ref(40)
 const weekday = computed(() => new Date().toLocaleDateString(locale.value, { weekday: 'long' }))
 const today = new Date().getDate()
 const agenda = computed(() => [
-  { title: t('gallery.glassDemo.card.review'), when: t('gallery.glassDemo.card.reviewWhen'), mark: 'hsl(var(--accent))' },
-  { title: t('gallery.glassDemo.card.launch'), when: t('gallery.glassDemo.card.launchWhen'), mark: 'hsl(var(--success))' },
+  {
+    title: t('gallery.glassDemo.card.review'),
+    when: t('gallery.glassDemo.card.reviewWhen'),
+    mark: 'hsl(var(--accent))',
+  },
+  {
+    title: t('gallery.glassDemo.card.launch'),
+    when: t('gallery.glassDemo.card.launchWhen'),
+    mark: 'hsl(var(--success))',
+  },
 ])
 
 // The field: subscribe with a wrong address and it shakes.
 const subscribed = ref(false)
-const invalidEmail = (validity: ValidityState) => (validity.valueMissing ? t('gallery.glassDemo.input.missing') : t('gallery.glassDemo.input.invalid'))
+const invalidEmail = (validity: ValidityState) =>
+  validity.valueMissing ? t('gallery.glassDemo.input.missing') : t('gallery.glassDemo.input.invalid')
 function subscribe(event: Event) {
   const field = event.currentTarget instanceof HTMLFormElement ? event.currentTarget.elements.namedItem('email') : null
   if (field instanceof HTMLInputElement && field.checkValidity()) subscribed.value = true
@@ -333,13 +348,13 @@ const layers = computed<GlassSearchLayer[]>(() => [
     value: 'apps',
     label: t('gallery.glassDemo.search.apps'),
     icon: LayoutGrid,
-    items: APPS.map(key => ({ label: t(`gallery.glassDemo.search.appItems.${key}`) })),
+    items: APPS.map((key) => ({ label: t(`gallery.glassDemo.search.appItems.${key}`) })),
   },
   {
     value: 'files',
     label: t('gallery.glassDemo.search.files'),
     icon: Folder,
-    items: FILES.map(key => ({
+    items: FILES.map((key) => ({
       label: t(`gallery.glassDemo.search.fileItems.${key}.label`),
       description: t(`gallery.glassDemo.search.fileItems.${key}.description`),
     })),
@@ -348,7 +363,7 @@ const layers = computed<GlassSearchLayer[]>(() => [
     value: 'people',
     label: t('gallery.glassDemo.search.people'),
     icon: Users,
-    items: PEOPLE.map(key => ({
+    items: PEOPLE.map((key) => ({
       label: t(`gallery.glassDemo.search.peopleItems.${key}.label`),
       description: t(`gallery.glassDemo.search.peopleItems.${key}.description`),
     })),
@@ -357,7 +372,7 @@ const layers = computed<GlassSearchLayer[]>(() => [
     value: 'actions',
     label: t('gallery.glassDemo.search.actions'),
     icon: Zap,
-    items: ACTIONS.map(key => ({ label: t(`gallery.glassDemo.search.actionItems.${key}`) })),
+    items: ACTIONS.map((key) => ({ label: t(`gallery.glassDemo.search.actionItems.${key}`) })),
   },
 ])
 const opened = ref<string | null>(null)
@@ -365,14 +380,18 @@ const opened = ref<string | null>(null)
 // The accordions: the steps of getting started, and questions on a plan.
 const STEPS = ['account', 'profile', 'team', 'projects', 'launch'] as const
 const StepIcon: FunctionalComponent = (_, { attrs }) => h(CirclePlus, { ...attrs, strokeWidth: 1.5 })
-const steps = computed(() => STEPS.map(key => ({ value: key, label: t(`gallery.glassDemo.accordion.steps.${key}.title`), icon: StepIcon })))
+const steps = computed(() =>
+  STEPS.map((key) => ({ value: key, label: t(`gallery.glassDemo.accordion.steps.${key}.title`), icon: StepIcon })),
+)
 const stepLabels = computed(() => ({
   previous: t('gallery.glassDemo.accordion.previous'),
   next: t('gallery.glassDemo.accordion.next'),
   close: t('gallery.glassDemo.accordion.close'),
 }))
 const TILES = ['renew', 'change', 'invoice', 'cancel'] as const
-const tiles = computed(() => TILES.map(key => ({ value: key, title: t(`gallery.glassDemo.tiles.items.${key}.title`) })))
+const tiles = computed(() =>
+  TILES.map((key) => ({ value: key, title: t(`gallery.glassDemo.tiles.items.${key}.title`) })),
+)
 
 // The toasts: news that arrives on the stage when the button is pressed, in turn.
 const NEWS = ['event', 'message', 'joined', 'invoice'] as const
@@ -409,9 +428,13 @@ function pay() {
 }
 function backToOrder() {
   settled.value = false
-  void sweeper.value?.turn({ from: 'top', work: 300, change: () => {
-    payment.value = 'idle'
-  } })
+  void sweeper.value?.turn({
+    from: 'top',
+    work: 300,
+    change: () => {
+      payment.value = 'idle'
+    },
+  })
 }
 </script>
 
@@ -421,11 +444,48 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.stage') }}</p>
       <GlassStage class="glass-demo glass-demo--tall">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 12%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--accent))" />
-          <div class="glass-shape" style="top: 52%; left: 30%; width: 160px; height: 96px; border-radius: 16px; background: hsl(var(--success)); rotate: -12deg" />
-          <div class="glass-shape" style="top: 14%; right: 10%; width: 128px; height: 128px; border-radius: 24px; background: hsl(var(--warning))" />
-          <div class="glass-shape" style="right: 22%; bottom: 10%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--danger))" />
-          <div class="glass-shape" style="bottom: 8%; left: 6%; width: 96px; height: 40px; border-radius: 6px; background: hsl(var(--fg))" />
+          <div
+            class="glass-shape"
+            style="top: 12%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--accent))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              top: 52%;
+              left: 30%;
+              width: 160px;
+              height: 96px;
+              border-radius: 16px;
+              background: hsl(var(--success));
+              rotate: -12deg;
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              top: 14%;
+              right: 10%;
+              width: 128px;
+              height: 128px;
+              border-radius: 24px;
+              background: hsl(var(--warning));
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 22%;
+              bottom: 10%;
+              width: 80px;
+              height: 80px;
+              border-radius: 50%;
+              background: hsl(var(--danger));
+            "
+          />
+          <div
+            class="glass-shape"
+            style="bottom: 8%; left: 6%; width: 96px; height: 40px; border-radius: 6px; background: hsl(var(--fg))"
+          />
         </div>
         <PairMover :move="move" :home="home">
           <!-- @bodyshell-example glass-button glass-swap -->
@@ -454,7 +514,10 @@ function backToOrder() {
       <!-- @bodyshell-example glass-stage glass-action-button -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))" />
+          <div
+            class="glass-shape"
+            style="top: 10%; right: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--success))"
+          />
           <div class="glass-shape glass-stripes" />
         </div>
         <GlassActionButton :labels="actionLabels" :on-action="simulate" />
@@ -463,7 +526,10 @@ function backToOrder() {
       <p class="gallery-note">{{ t('gallery.glassDemo.action.caption') }}</p>
     </GallerySection>
 
-    <GallerySection :title="t('gallery.glassDemo.sections.group')" files="GlassButtonGroup · GlassButtonGroupBody · GlassButtonGroupItem">
+    <GallerySection
+      :title="t('gallery.glassDemo.sections.group')"
+      files="GlassButtonGroup · GlassButtonGroupBody · GlassButtonGroupItem"
+    >
       <!-- @bodyshell-example glass-button-group glass-button-group-body glass-button-group-item -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop glass-columns" aria-hidden="true">
@@ -508,7 +574,10 @@ function backToOrder() {
       <!-- @bodyshell-example glass-slide-to-confirm -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 9%; right: 9%; width: 56px; height: 56px; border-radius: 50%; background: hsl(var(--accent))" />
+          <div
+            class="glass-shape"
+            style="top: 9%; right: 9%; width: 56px; height: 56px; border-radius: 50%; background: hsl(var(--accent))"
+          />
         </div>
         <GlassSlideToConfirm :label="t('gallery.glassDemo.slide.label')" :labels="slideLabels" :on-confirm="simulate" />
       </GlassStage>
@@ -519,8 +588,22 @@ function backToOrder() {
     <GallerySection :title="t('gallery.glassDemo.sections.tabs')" files="GlassTabs">
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 24px; left: 10%; width: 112px; height: 64px; border-radius: 999px; background: hsl(var(--icon))" />
-          <div class="glass-shape" style="right: 12%; bottom: 32px; width: 80px; height: 80px; border-radius: 16px; background: hsl(var(--accent)); rotate: 12deg" />
+          <div
+            class="glass-shape"
+            style="top: 24px; left: 10%; width: 112px; height: 64px; border-radius: 999px; background: hsl(var(--icon))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 12%;
+              bottom: 32px;
+              width: 80px;
+              height: 80px;
+              border-radius: 16px;
+              background: hsl(var(--accent));
+              rotate: 12deg;
+            "
+          />
         </div>
         <div class="glass-range">
           <div class="glass-range__figure" data-glass-skip="">
@@ -547,7 +630,17 @@ function backToOrder() {
       <!-- @bodyshell-example glass-switch -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="bottom: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--warning))" />
+          <div
+            class="glass-shape"
+            style="
+              bottom: 24px;
+              left: 12%;
+              width: 64px;
+              height: 64px;
+              border-radius: 50%;
+              background: hsl(var(--warning));
+            "
+          />
         </div>
         <GlassSwitch
           class="glass-demo__control"
@@ -555,7 +648,11 @@ function backToOrder() {
           :label="t('gallery.glassDemo.switches.notifications')"
           :description="t('gallery.glassDemo.switches.banners')"
         />
-        <GlassSwitch class="glass-demo__control" color="hsl(var(--warning))" :label="t('gallery.glassDemo.switches.wifi')" />
+        <GlassSwitch
+          class="glass-demo__control"
+          color="hsl(var(--warning))"
+          :label="t('gallery.glassDemo.switches.wifi')"
+        />
         <GlassSwitch
           class="glass-demo__control"
           default-checked
@@ -571,9 +668,16 @@ function backToOrder() {
       <!-- @bodyshell-example glass-checkbox -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))" />
+          <div
+            class="glass-shape"
+            style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))"
+          />
         </div>
-        <GlassCheckbox class="glass-demo__control" default-checked :label="t('gallery.glassDemo.checkboxes.remember')" />
+        <GlassCheckbox
+          class="glass-demo__control"
+          default-checked
+          :label="t('gallery.glassDemo.checkboxes.remember')"
+        />
         <GlassCheckbox class="glass-demo__control" shape="circle" :label="t('gallery.glassDemo.checkboxes.circle')" />
         <GlassCheckbox
           class="glass-demo__control"
@@ -590,7 +694,18 @@ function backToOrder() {
       <!-- @bodyshell-example glass-slider -->
       <GlassStage class="glass-demo glass-demo--column">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 32px; left: 10%; width: 56px; height: 56px; border-radius: 12px; background: hsl(var(--danger)); rotate: 12deg" />
+          <div
+            class="glass-shape"
+            style="
+              top: 32px;
+              left: 10%;
+              width: 56px;
+              height: 56px;
+              border-radius: 12px;
+              background: hsl(var(--danger));
+              rotate: 12deg;
+            "
+          />
         </div>
         <GlassSlider v-model="brightness" :label="t('gallery.glassDemo.sliders.brightness')">
           <template #start><Moon aria-hidden="true" /></template>
@@ -606,7 +721,12 @@ function backToOrder() {
       <!-- @bodyshell-example glass-card -->
       <GlassStage class="glass-demo glass-demo--cards">
         <div class="glass-backdrop" aria-hidden="true">
-          <div v-for="row in [0, 1]" :key="row" class="glass-capsules" :class="row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom'">
+          <div
+            v-for="row in [0, 1]"
+            :key="row"
+            class="glass-capsules"
+            :class="row === 0 ? 'glass-capsules--top' : 'glass-capsules--bottom'"
+          >
             <div
               v-for="index in 16"
               :key="index"
@@ -688,8 +808,21 @@ function backToOrder() {
       <!-- @bodyshell-example glass-input -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))" />
-          <div class="glass-shape" style="right: 10%; bottom: 32px; width: 112px; height: 48px; border-radius: 999px; background: hsl(var(--danger))" />
+          <div
+            class="glass-shape"
+            style="top: 24px; left: 12%; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 10%;
+              bottom: 32px;
+              width: 112px;
+              height: 48px;
+              border-radius: 999px;
+              background: hsl(var(--danger));
+            "
+          />
         </div>
         <form class="glass-subscribe" novalidate @submit.prevent="subscribe">
           <GlassInput
@@ -707,7 +840,9 @@ function backToOrder() {
             <template #icon><Mail aria-hidden="true" /></template>
           </GlassInput>
           <GlassButton type="submit" :cover="0.6" class="glass-subscribe__button">
-            <GlassSwap :text="subscribed ? t('gallery.glassDemo.input.subscribed') : t('gallery.glassDemo.input.subscribe')" />
+            <GlassSwap
+              :text="subscribed ? t('gallery.glassDemo.input.subscribed') : t('gallery.glassDemo.input.subscribe')"
+            />
           </GlassButton>
         </form>
       </GlassStage>
@@ -719,8 +854,29 @@ function backToOrder() {
       <!-- @bodyshell-example glass-dialog -->
       <GlassStage class="glass-demo">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 32px; left: 14%; width: 128px; height: 80px; border-radius: 16px; background: hsl(var(--success)); rotate: -6deg" />
-          <div class="glass-shape" style="right: 12%; bottom: 24px; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--warning))" />
+          <div
+            class="glass-shape"
+            style="
+              top: 32px;
+              left: 14%;
+              width: 128px;
+              height: 80px;
+              border-radius: 16px;
+              background: hsl(var(--success));
+              rotate: -6deg;
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 12%;
+              bottom: 24px;
+              width: 80px;
+              height: 80px;
+              border-radius: 50%;
+              background: hsl(var(--warning));
+            "
+          />
         </div>
         <GlassDialog
           v-model:open="renaming"
@@ -732,7 +888,13 @@ function backToOrder() {
             <GlassSwap :text="shownName" />
           </template>
           <form class="glass-rename" @submit.prevent="rename">
-            <input v-model="draft" class="glass-rename__field" name="name" :aria-label="t('gallery.glassDemo.dialog.field')" required>
+            <input
+              v-model="draft"
+              class="glass-rename__field"
+              name="name"
+              :aria-label="t('gallery.glassDemo.dialog.field')"
+              required
+            />
             <div class="glass-rename__choices">
               <button type="button" class="glass-rename__choice" data-glass-close="" @click="renaming = false">
                 {{ t('gallery.glassDemo.dialog.cancel') }}
@@ -752,8 +914,22 @@ function backToOrder() {
       <!-- @bodyshell-example glass-select -->
       <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))" />
-          <div class="glass-shape" style="top: 40%; right: 8%; width: 144px; height: 64px; border-radius: 16px; background: hsl(var(--accent)); rotate: 12deg" />
+          <div
+            class="glass-shape"
+            style="bottom: 32px; left: 10%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              top: 40%;
+              right: 8%;
+              width: 144px;
+              height: 64px;
+              border-radius: 16px;
+              background: hsl(var(--accent));
+              rotate: 12deg;
+            "
+          />
         </div>
         <GlassSelect
           :label="t('gallery.glassDemo.select.label')"
@@ -769,8 +945,28 @@ function backToOrder() {
       <!-- @bodyshell-example glass-dropdown-menu -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 24px; right: 14%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--success))" />
-          <div class="glass-shape" style="bottom: 24px; left: 12%; width: 128px; height: 56px; border-radius: 999px; background: hsl(var(--muted))" />
+          <div
+            class="glass-shape"
+            style="
+              top: 24px;
+              right: 14%;
+              width: 80px;
+              height: 80px;
+              border-radius: 50%;
+              background: hsl(var(--success));
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              bottom: 24px;
+              left: 12%;
+              width: 128px;
+              height: 56px;
+              border-radius: 999px;
+              background: hsl(var(--muted));
+            "
+          />
         </div>
         <GlassDropdownMenu :label="t('gallery.glassDemo.dropdown.options')" :items="boardActions">
           <template #trigger>
@@ -787,13 +983,39 @@ function backToOrder() {
       <!-- @bodyshell-example glass-popover -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 32px; left: 10%; width: 96px; height: 96px; border-radius: 24px; background: hsl(var(--danger)); rotate: 12deg" />
-          <div class="glass-shape" style="right: 10%; bottom: 40px; width: 64px; height: 64px; border-radius: 50%; background: hsl(var(--accent))" />
+          <div
+            class="glass-shape"
+            style="
+              top: 32px;
+              left: 10%;
+              width: 96px;
+              height: 96px;
+              border-radius: 24px;
+              background: hsl(var(--danger));
+              rotate: 12deg;
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 10%;
+              bottom: 40px;
+              width: 64px;
+              height: 64px;
+              border-radius: 50%;
+              background: hsl(var(--accent));
+            "
+          />
         </div>
-        <GlassPopover :title="t('gallery.glassDemo.popover.remind')" :description="t('gallery.glassDemo.popover.description')">
+        <GlassPopover
+          :title="t('gallery.glassDemo.popover.remind')"
+          :description="t('gallery.glassDemo.popover.description')"
+        >
           <template #trigger>
             <AlarmClock aria-hidden="true" />
-            <GlassSwap :text="remindAt ? t(`gallery.glassDemo.popover.${remindAt}`) : t('gallery.glassDemo.popover.remind')" />
+            <GlassSwap
+              :text="remindAt ? t(`gallery.glassDemo.popover.${remindAt}`) : t('gallery.glassDemo.popover.remind')"
+            />
           </template>
           <div class="glass-reminders">
             <button
@@ -818,8 +1040,22 @@ function backToOrder() {
       <!-- @bodyshell-example glass-menu -->
       <GlassStage class="glass-demo glass-demo--taller glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 30%; left: 8%; width: 160px; height: 96px; border-radius: 16px; background: hsl(var(--warning)); rotate: -6deg" />
-          <div class="glass-shape" style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))" />
+          <div
+            class="glass-shape"
+            style="
+              top: 30%;
+              left: 8%;
+              width: 160px;
+              height: 96px;
+              border-radius: 16px;
+              background: hsl(var(--warning));
+              rotate: -6deg;
+            "
+          />
+          <div
+            class="glass-shape"
+            style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+          />
         </div>
         <GlassMenu :label="t('gallery.glassDemo.menu.more')" :items="trackActions">
           <template #icon><Ellipsis aria-hidden="true" /></template>
@@ -833,16 +1069,39 @@ function backToOrder() {
       <!-- @bodyshell-example glass-search -->
       <GlassStage class="glass-demo glass-demo--roomy glass-demo--top">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="bottom: 40px; left: 16%; width: 80px; height: 80px; border-radius: 50%; background: hsl(var(--accent))" />
-          <div class="glass-shape" style="right: 12%; bottom: 24px; width: 144px; height: 96px; border-radius: 24px; background: hsl(var(--success)); rotate: 6deg" />
+          <div
+            class="glass-shape"
+            style="
+              bottom: 40px;
+              left: 16%;
+              width: 80px;
+              height: 80px;
+              border-radius: 50%;
+              background: hsl(var(--accent));
+            "
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 12%;
+              bottom: 24px;
+              width: 144px;
+              height: 96px;
+              border-radius: 24px;
+              background: hsl(var(--success));
+              rotate: 6deg;
+            "
+          />
         </div>
         <GlassSearch
           :layers="layers"
           :label="t('gallery.glassDemo.search.label')"
-          :placeholder="opened ? t('gallery.glassDemo.search.opened', { name: opened }) : t('gallery.glassDemo.search.placeholder')"
+          :placeholder="
+            opened ? t('gallery.glassDemo.search.opened', { name: opened }) : t('gallery.glassDemo.search.placeholder')
+          "
           :results-label="t('gallery.glassDemo.search.results')"
           :empty-text="t('gallery.glassDemo.search.none')"
-          @run="item => (opened = item.label)"
+          @run="(item) => (opened = item.label)"
         />
       </GlassStage>
       <!-- @bodyshell-example-end -->
@@ -853,8 +1112,21 @@ function backToOrder() {
       <!-- @bodyshell-example glass-accordion -->
       <GlassStage class="glass-demo glass-demo--taller">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))" />
-          <div class="glass-shape" style="bottom: 24px; left: 30%; width: 176px; height: 64px; border-radius: 999px; background: hsl(var(--success))" />
+          <div
+            class="glass-shape"
+            style="top: 32px; right: 20%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--muted))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              bottom: 24px;
+              left: 30%;
+              width: 176px;
+              height: 64px;
+              border-radius: 999px;
+              background: hsl(var(--success));
+            "
+          />
         </div>
         <GlassAccordion :items="steps" :label="t('gallery.glassDemo.accordion.label')" :labels="stepLabels">
           <template v-for="step in steps" #[step.value]>
@@ -872,8 +1144,22 @@ function backToOrder() {
       <!-- @bodyshell-example glass-accordion-tiles -->
       <GlassStage class="glass-demo glass-demo--roomy">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 24px; left: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--danger))" />
-          <div class="glass-shape" style="right: 6%; bottom: 40px; width: 144px; height: 80px; border-radius: 16px; background: hsl(var(--icon)); rotate: 12deg" />
+          <div
+            class="glass-shape"
+            style="top: 24px; left: 8%; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--danger))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 6%;
+              bottom: 40px;
+              width: 144px;
+              height: 80px;
+              border-radius: 16px;
+              background: hsl(var(--icon));
+              rotate: 12deg;
+            "
+          />
         </div>
         <GlassAccordionTiles :items="tiles" :default-value="TILES[0]">
           <template v-for="tile in tiles" #[tile.value]>
@@ -889,8 +1175,22 @@ function backToOrder() {
       <!-- @bodyshell-example glass-toast -->
       <GlassStage class="glass-demo glass-demo--news">
         <div class="glass-backdrop" aria-hidden="true">
-          <div class="glass-shape" style="top: 20%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--warning))" />
-          <div class="glass-shape" style="right: 6%; bottom: 30%; width: 160px; height: 80px; border-radius: 16px; background: hsl(var(--danger)); rotate: -12deg" />
+          <div
+            class="glass-shape"
+            style="top: 20%; left: 8%; width: 112px; height: 112px; border-radius: 50%; background: hsl(var(--warning))"
+          />
+          <div
+            class="glass-shape"
+            style="
+              right: 6%;
+              bottom: 30%;
+              width: 160px;
+              height: 80px;
+              border-radius: 16px;
+              background: hsl(var(--danger));
+              rotate: -12deg;
+            "
+          />
         </div>
         <GlassButton :cover="0.6" class="glass-demo__notify" @click="notify">
           <Bell aria-hidden="true" />
@@ -907,13 +1207,21 @@ function backToOrder() {
       <GlassStage class="glass-demo glass-demo--pay">
         <div class="glass-backdrop" aria-hidden="true" />
         <div class="glass-receipt">
-          <p v-if="payment === 'paid'" class="glass-receipt__figure glass-receipt__figure--paid">{{ t('gallery.glassDemo.sweep.paid') }}</p>
+          <p v-if="payment === 'paid'" class="glass-receipt__figure glass-receipt__figure--paid">
+            {{ t('gallery.glassDemo.sweep.paid') }}
+          </p>
           <template v-else>
             <p class="glass-receipt__figure">{{ t('gallery.glassDemo.sweep.price') }}</p>
             <p class="glass-receipt__order">{{ t('gallery.glassDemo.sweep.order') }}</p>
           </template>
         </div>
-        <button v-if="payment === 'paid' && settled" type="button" class="glass-receipt__back" data-glass-skip="" @click="backToOrder">
+        <button
+          v-if="payment === 'paid' && settled"
+          type="button"
+          class="glass-receipt__back"
+          data-glass-skip=""
+          @click="backToOrder"
+        >
           {{ t('gallery.glassDemo.sweep.back') }}
         </button>
         <GlassSweep
@@ -925,7 +1233,13 @@ function backToOrder() {
           @settled="settled = true"
         >
           <GlassSwap
-            :text="payment === 'idle' ? t('gallery.glassDemo.sweep.pay') : payment === 'paying' ? t('gallery.glassDemo.sweep.paying') : t('gallery.glassDemo.sweep.paid')"
+            :text="
+              payment === 'idle'
+                ? t('gallery.glassDemo.sweep.pay')
+                : payment === 'paying'
+                  ? t('gallery.glassDemo.sweep.paying')
+                  : t('gallery.glassDemo.sweep.paid')
+            "
           />
         </GlassSweep>
       </GlassStage>
@@ -1340,7 +1654,10 @@ function backToOrder() {
   font-weight: 600;
   line-height: 1;
   outline: none;
-  transition: background-color 150ms, scale 150ms, filter 150ms;
+  transition:
+    background-color 150ms,
+    scale 150ms,
+    filter 150ms;
 }
 
 .glass-rename__choice:hover {
@@ -1381,7 +1698,9 @@ function backToOrder() {
   gap: 8px;
   line-height: 1;
   outline: none;
-  transition: background-color 150ms, scale 150ms;
+  transition:
+    background-color 150ms,
+    scale 150ms;
 }
 
 .glass-reminder:hover {

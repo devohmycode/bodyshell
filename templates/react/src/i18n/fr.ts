@@ -1,9 +1,13 @@
 // French messages: the same as en.ts, which the compiler checks through their type.
 import type { Messages } from "./index.ts";
+// @bodyshell:if agents
 import { formatSeconds } from "./en.ts";
+// @bodyshell:end
 
+// @bodyshell:if agents || controls || files || generate || media || usage
 // French uses the singular up to 1.
 const plural = (count: number) => (count > 1 ? "s" : "");
+// @bodyshell:end
 /** A share as French writes it: "36 %", with a narrow no-break space. */
 const percent = (value: number): string => `${value} %`;
 // @bodyshell:if agents
@@ -132,12 +136,12 @@ export const fr: Messages = {
     image: "Utiliser une image",
     reset: "Réinitialiser",
     blends: {
-      "normal": "Normal",
-      "multiply": "Produit",
-      "screen": "Superposition",
-      "overlay": "Incrustation",
+      normal: "Normal",
+      multiply: "Produit",
+      screen: "Superposition",
+      overlay: "Incrustation",
       "soft-light": "Lumière douce",
-      "difference": "Différence",
+      difference: "Différence",
     },
   },
   // @bodyshell:if files
@@ -540,7 +544,8 @@ export const fr: Messages = {
           old: { label: "Anciens projets", description: "Archive · verrouillée" },
           photos: { label: "Photos d'équipe", description: "Dossier · 212 éléments" },
         },
-        severalHint: "Plusieurs à la fois : Espace ou un clic coche ou décoche, Maj ajoute une plage, Ctrl+A prend tout.",
+        severalHint:
+          "Plusieurs à la fois : Espace ou un clic coche ou décoche, Maj ajoute une plage, Ctrl+A prend tout.",
         notifyAbout: "Me prévenir pour",
         topicItems: {
           mentions: "Mentions",
@@ -807,7 +812,12 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
     // @bodyshell:if usage
     usage: "Fournisseurs et quotas",
     usageDemo: {
-      sections: { usage: "Consommation", bar: "Barre de consommation", icons: "Icônes des fournisseurs", quota: "Bandeau de quota" },
+      sections: {
+        usage: "Consommation",
+        bar: "Barre de consommation",
+        icons: "Icônes des fournisseurs",
+        quota: "Bandeau de quota",
+      },
       allowances: { weekly: "Semaine", auto: "Auto", api: "API", session: "Session", monthly: "Mois" },
       days: (days: number, hours: number) => `${days} j ${hours} h`,
       hours: (hours: number, minutes: number) => `${hours} h ${minutes} min`,
@@ -953,7 +963,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         toast: "Toast",
         sweep: "Balayage",
       },
-      stage: "Chaque composant dessine son verre sur la scène qui l'entoure, par-dessus une image de ce que montre la scène.",
+      stage:
+        "Chaque composant dessine son verre sur la scène qui l'entoure, par-dessus une image de ce que montre la scène.",
       settings: {
         title: "Réglages",
         lens: "Lentille",
@@ -973,7 +984,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         move: "Déplacer la paire",
         home: "Remettre les boutons en place",
         tempo: "Vitesse des libellés",
-        tempoHint: "Appuyez sur un bouton : son libellé change, puis revient. Rapide le joue en 250 ms au lieu d'environ 400.",
+        tempoHint:
+          "Appuyez sur un bouton : son libellé change, puis revient. Rapide le joue en 250 ms au lieu d'environ 400.",
         tempos: { default: "Normale", quick: "Rapide" },
       },
       button: {
@@ -981,14 +993,16 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         done: "Appuyé",
         add: "Ajouter",
         added: "Ajouté",
-        caption: "Tenez un bouton et faites-le glisser : il suit un peu puis revient. Tirez le rond vers le large et ils fondent l'un dans l'autre.",
+        caption:
+          "Tenez un bouton et faites-le glisser : il suit un peu puis revient. Tirez le rond vers le large et ils fondent l'un dans l'autre.",
         count: (count: number) => `${count} appui${plural(count)}`,
       },
       action: {
         idle: "Déployer",
         pending: "Déploiement",
         success: "Déployé",
-        caption: "Sa flèche s'en détache comme une goutte. Tenez-le et la goutte se fond dedans ; appuyez et l'action s'exécute, puis la goutte se détache à nouveau.",
+        caption:
+          "Sa flèche s'en détache comme une goutte. Tenez-le et la goutte se fond dedans ; appuyez et l'action s'exécute, puis la goutte se détache à nouveau.",
       },
       group: {
         label: "Message",
@@ -997,13 +1011,15 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         report: "Signaler",
         snooze: "Reporter",
         more: "Plus",
-        caption: "Un seul corps de verre par groupe : pointez-le et tout le corps gonfle ; survolez une icône et elle s'ouvre sur son mot. Les flèches passent d'un élément à l'autre.",
+        caption:
+          "Un seul corps de verre par groupe : pointez-le et tout le corps gonfle ; survolez une icône et elle s'ouvre sur son mot. Les flèches passent d'un élément à l'autre.",
       },
       slide: {
         label: "Glisser pour envoyer",
         pending: "Envoi",
         success: "Envoyé",
-        caption: "Faites glisser le bouton jusqu'au bout, lancez-le au-delà de la moitié, ou donnez-lui le focus et tenez Espace. Lâché trop tôt, il revient. L'action est simulée.",
+        caption:
+          "Faites glisser le bouton jusqu'au bout, lancez-le au-delà de la moitié, ou donnez-lui le focus et tenez Espace. Lâché trop tôt, il revient. L'action est simulée.",
       },
       tabs: {
         label: "Période",
@@ -1013,26 +1029,35 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         month: "Mois",
         year: "Année",
         figures: { day: "8,4", week: "52,1", month: "214", year: "2 480" },
-        distance: { day: "Distance aujourd'hui", week: "Distance cette semaine", month: "Distance ce mois-ci", year: "Distance cette année" },
-        caption: "La sélection se déplace comme une lentille : elle s'éclaircit en chemin et se givre là où elle se pose. Faites-la glisser, ou utilisez les flèches.",
+        distance: {
+          day: "Distance aujourd'hui",
+          week: "Distance cette semaine",
+          month: "Distance ce mois-ci",
+          year: "Distance cette année",
+        },
+        caption:
+          "La sélection se déplace comme une lentille : elle s'éclaircit en chemin et se givre là où elle se pose. Faites-la glisser, ou utilisez les flèches.",
       },
       switches: {
         notifications: "Notifications",
         banners: "Bannières et sons",
         wifi: "Wi-Fi",
         lowPower: "Économie d'énergie",
-        caption: "Le curseur gonfle en lentille claire pendant qu'il traverse le rail. Touchez-le, faites-le glisser ou lancez-le.",
+        caption:
+          "Le curseur gonfle en lentille claire pendant qu'il traverse le rail. Touchez-le, faites-le glisser ou lancez-le.",
       },
       checkboxes: {
         remember: "Se souvenir de cet appareil",
         circle: "Rond",
         copy: "M'envoyer une copie",
-        caption: "Chaque case est sous un dôme de verre clair qui gonfle quand on appuie ; la coche se dessine d'elle-même.",
+        caption:
+          "Chaque case est sous un dôme de verre clair qui gonfle quand on appuie ; la coche se dessine d'elle-même.",
       },
       sliders: {
         brightness: "Luminosité",
         volume: "Volume",
-        caption: "Une petite pastille au repos qui s'ouvre en large lentille quand on la tient. Cliquez sur le rail pour sauter, ou utilisez les flèches.",
+        caption:
+          "Une petite pastille au repos qui s'ouvre en large lentille quand on la tient. Cliquez sur le rail pour sauter, ou utilisez les flèches.",
       },
       card: {
         weather: "Météo à Istanbul",
@@ -1045,7 +1070,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         reviewWhen: "10 h · Studio",
         launch: "Préparation du lancement",
         launchWhen: "14 h 30 · En ligne",
-        caption: "Du verre givré où poser du contenu : il floute, sature et teinte ce qui est derrière, et son bord attire l'image vers le centre. Tenez-le et il s'éclaire là où vous appuyez.",
+        caption:
+          "Du verre givré où poser du contenu : il floute, sature et teinte ce qui est derrière, et son bord attire l'image vers le centre. Tenez-le et il s'éclaire là où vous appuyez.",
       },
       badge: {
         month: "Décembre",
@@ -1054,7 +1080,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         beta: "Bêta",
         live: "Direct",
         pro: "Pro",
-        caption: "Un petit badge de verre dont le mot défile à travers la lentille. Pointez sa carte et le mot accélère.",
+        caption:
+          "Un petit badge de verre dont le mot défile à travers la lentille. Pointez sa carte et le mot accélère.",
       },
       input: {
         label: "E-mail",
@@ -1064,7 +1091,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         subscribed: "Abonné",
         missing: "Saisissez votre adresse e-mail.",
         invalid: "Saisissez une adresse e-mail valide.",
-        caption: "Tapez et le bouton d'effacement se détache en gouttelette ; effacez et elle se fond à nouveau. Abonnez-vous avec une adresse erronée et le champ tremble tandis qu'un message monte sous lui.",
+        caption:
+          "Tapez et le bouton d'effacement se détache en gouttelette ; effacez et elle se fond à nouveau. Abonnez-vous avec une adresse erronée et le champ tremble tandis qu'un message monte sous lui.",
       },
       dialog: {
         name: "Lancement de printemps",
@@ -1073,7 +1101,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         field: "Nom du tableau",
         cancel: "Annuler",
         save: "Enregistrer",
-        caption: "Une vitre monte sur la scène, un peu au-delà de sa taille, puis se pose ; la scène s'assombrit derrière elle. Échap, Annuler ou un appui à l'extérieur la ferme.",
+        caption:
+          "Une vitre monte sur la scène, un peu au-delà de sa taille, puis se pose ; la scène s'assombrit derrière elle. Échap, Annuler ou un appui à l'extérieur la ferme.",
       },
       select: {
         label: "Livraison",
@@ -1082,7 +1111,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         express: "Express",
         sameDay: "Le jour même",
         pickup: "Retrait (fermé aujourd'hui)",
-        caption: "La liste gonfle hors de son bouton d'un seul corps de verre, tenue par un col qui s'étire et se rompt ; la fermeture rejoue le même geste à l'envers.",
+        caption:
+          "La liste gonfle hors de son bouton d'un seul corps de verre, tenue par un col qui s'étire et se rompt ; la fermeture rejoue le même geste à l'envers.",
       },
       dropdown: {
         options: "Options",
@@ -1090,7 +1120,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         duplicate: "Dupliquer",
         share: "Partager",
         delete: "Supprimer",
-        caption: "L'appui projette le bouton vers le bas, et le menu grandit par-dessus à partir de son propre verre, descend d'en haut et se pose.",
+        caption:
+          "L'appui projette le bouton vers le bas, et le menu grandit par-dessus à partir de son propre verre, descend d'en haut et se pose.",
       },
       popover: {
         remind: "Me le rappeler",
@@ -1098,7 +1129,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         hour: "Dans une heure",
         tonight: "Ce soir à 20 h",
         tomorrow: "Demain matin",
-        caption: "Le bouton lâche son libellé et son verre grandit vers le haut en fenêtre, puis se replie ; l'heure choisie devient son libellé.",
+        caption:
+          "Le bouton lâche son libellé et son verre grandit vers le haut en fenêtre, puis se replie ; l'heure choisie devient son libellé.",
       },
       menu: {
         more: "Plus",
@@ -1110,7 +1142,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         archive: "Archives",
         newFolder: "Nouveau dossier…",
         delete: "Supprimer",
-        caption: "Le verre du bouton se déverse dans le menu, le côté qui lui fait face d'abord, et y retourne. Pointez Déplacer vers pour son sous-menu.",
+        caption:
+          "Le verre du bouton se déverse dans le menu, le côté qui lui fait face d'abord, et y retourne. Pointez Déplacer vers pour son sous-menu.",
       },
       search: {
         label: "Rechercher",
@@ -1136,7 +1169,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
           { label: "Tomás Ruiz", description: "Assistance" },
         ],
         actionItems: ["Nouvelle note", "Partager l'écran", "Ne pas déranger", "Mode nuit"],
-        caption: "Survolez ou sélectionnez le champ vide deux secondes et ses couches bourgeonnent au bout en gouttelettes ; tapez et elles se fondent pendant que le champ descend vers ses résultats.",
+        caption:
+          "Survolez ou sélectionnez le champ vide deux secondes et ses couches bourgeonnent au bout en gouttelettes ; tapez et elles se fondent pendant que le champ descend vers ses résultats.",
       },
       accordion: {
         label: "Pour commencer",
@@ -1144,22 +1178,45 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         next: "Étape suivante",
         close: "Fermer",
         steps: [
-          { title: "Compte", text: "Créez votre compte avec une adresse e-mail, ou connectez-vous avec celui que vous avez." },
+          {
+            title: "Compte",
+            text: "Créez votre compte avec une adresse e-mail, ou connectez-vous avec celui que vous avez.",
+          },
           { title: "Profil", text: "Ajoutez votre nom et une photo, pour que votre équipe sache qui parle." },
-          { title: "Équipe", text: "Invitez les personnes avec qui vous travaillez ; chacune reçoit un e-mail avec un lien." },
+          {
+            title: "Équipe",
+            text: "Invitez les personnes avec qui vous travaillez ; chacune reçoit un e-mail avec un lien.",
+          },
           { title: "Projets", text: "Commencez un projet à partir d'un modèle, ou importez-en un depuis un fichier." },
-          { title: "Lancement", text: "Partagez le lien du projet quand il est prêt ; vous pourrez encore le modifier ensuite." },
+          {
+            title: "Lancement",
+            text: "Partagez le lien du projet quand il est prêt ; vous pourrez encore le modifier ensuite.",
+          },
         ],
-        caption: "Des pastilles de verre qui grandissent chacune en carte, largeur et hauteur ensemble, pendant que les autres font de la place ; haut et bas passent d'une carte à l'autre.",
+        caption:
+          "Des pastilles de verre qui grandissent chacune en carte, largeur et hauteur ensemble, pendant que les autres font de la place ; haut et bas passent d'une carte à l'autre.",
       },
       tiles: {
         items: [
-          { title: "Quand mon abonnement est-il renouvelé ?", text: "Le même jour chaque mois, à l'heure de votre première souscription." },
-          { title: "Puis-je changer de formule ?", text: "Oui, à tout moment ; la différence est calculée au jour près." },
-          { title: "Où est ma facture ?", text: "Dans Paramètres, rubrique Facturation, quelques minutes après chaque paiement." },
-          { title: "Comment résilier ?", text: "Depuis la même page ; la formule reste active jusqu'à la fin du mois." },
+          {
+            title: "Quand mon abonnement est-il renouvelé ?",
+            text: "Le même jour chaque mois, à l'heure de votre première souscription.",
+          },
+          {
+            title: "Puis-je changer de formule ?",
+            text: "Oui, à tout moment ; la différence est calculée au jour près.",
+          },
+          {
+            title: "Où est ma facture ?",
+            text: "Dans Paramètres, rubrique Facturation, quelques minutes après chaque paiement.",
+          },
+          {
+            title: "Comment résilier ?",
+            text: "Depuis la même page ; la formule reste active jusqu'à la fin du mois.",
+          },
         ],
-        caption: "Un ressort par tuile mène sa hauteur, l'espace autour et ses coins : une tuile ouverte se détache, arrondie tout autour.",
+        caption:
+          "Un ressort par tuile mène sa hauteur, l'espace autour et ses coins : une tuile ouverte se détache, arrondie tout autour.",
       },
       toast: {
         notify: "Notifier",
@@ -1173,7 +1230,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
           { title: "Hollis a rejoint le tableau", text: "Hollis peut modifier le plan de lancement", action: "Ouvrir" },
           { title: "Facture envoyée", text: "Inès Moreau · 240,00 €", action: "Voir" },
         ],
-        caption: "La scène se penche vers l'endroit où la notification va se tenir, la notification en émerge, et une onde s'en va. Balayez-en une, ou appuyez sur la pile pour l'ouvrir.",
+        caption:
+          "La scène se penche vers l'endroit où la notification va se tenir, la notification en émerge, et une onde s'en va. Balayez-en une, ou appuyez sur la pile pour l'ouvrir.",
       },
       sweep: {
         price: "48,00 €",
@@ -1182,7 +1240,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         paying: "Paiement",
         paid: "Payé",
         back: "Revenir à la commande",
-        caption: "Pendant le paiement, la scène se penche vers le bouton ; une fois fini, un anneau de couleur s'ouvre sous lui, la nouvelle page derrière. Le paiement est simulé. L'onde suit Distortion Waves de Jakub Antalik (MIT).",
+        caption:
+          "Pendant le paiement, la scène se penche vers le bouton ; une fois fini, un anneau de couleur s'ouvre sous lui, la nouvelle page derrière. Le paiement est simulé. L'onde suit Distortion Waves de Jakub Antalik (MIT).",
       },
     },
     // @bodyshell:end
@@ -1220,8 +1279,7 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
     field: { optional: "(facultatif)" },
     number: { decrease: "Diminuer", increase: "Augmenter" },
     pin: {
-      character: (label: string, index: number, length: number) =>
-        `${label}, caractère ${index} sur ${length}`,
+      character: (label: string, index: number, length: number) => `${label}, caractère ${index} sur ${length}`,
     },
     tags: { remove: (tag: string) => `Retirer ${tag}` },
     rating: { value: (step: number, max: number) => `${step} sur ${max}` },
@@ -1284,7 +1342,9 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
       lifted: (name: string, position: number, total: number) =>
         `Déplacement de ${name} commencé, place ${position} sur ${total}.`,
       moved: (name: string, position: number, total: number, column?: string) =>
-        column === undefined ? `${name} : place ${position} sur ${total}.` : `${name} : ${column}, place ${position} sur ${total}.`,
+        column === undefined
+          ? `${name} : place ${position} sur ${total}.`
+          : `${name} : ${column}, place ${position} sur ${total}.`,
       dropped: (name: string, position: number, total: number, column?: string) =>
         column === undefined
           ? `Déplacement de ${name} terminé, place ${position} sur ${total}.`
@@ -1392,10 +1452,18 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
       paste: "Coller",
       clipPlace: (label: string, start: string, end: string) => `${label}, de ${start} à ${end}`,
       proposed: (label: string, change: "added" | "changed" | "removed") =>
-        change === "added" ? `Proposé : ajouter ${label}` : change === "changed" ? `Proposé : modifier ${label}` : `Proposé : retirer ${label}`,
+        change === "added"
+          ? `Proposé : ajouter ${label}`
+          : change === "changed"
+            ? `Proposé : modifier ${label}`
+            : `Proposé : retirer ${label}`,
       done: (label: string) => `${label} : fait`,
       refused: (reason: "locked" | "overlap" | "missing"): string =>
-        reason === "locked" ? "Refusé : la piste est verrouillée" : reason === "overlap" ? "Refusé : des clips se chevaucheraient" : "Rien à modifier",
+        reason === "locked"
+          ? "Refusé : la piste est verrouillée"
+          : reason === "overlap"
+            ? "Refusé : des clips se chevaucheraient"
+            : "Rien à modifier",
       undone: (label: string) => `Annulé : ${label}`,
       redone: (label: string) => `Rétabli : ${label}`,
       copied: (count: number) => `${count} clip${plural(count)} copié${plural(count)}`,
@@ -1453,7 +1521,10 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
       cost: (amount: number, unit: string, rate: number, seconds: number | null, count: number) => {
         const number = (value: number) => String(value).replace(".", ",");
         const total = unit === "credits" ? `${number(amount)} crédit${plural(amount)}` : `${number(amount)} ${unit}`;
-        const detail = [seconds === null ? null : `${number(rate)} × ${seconds} s`, count > 1 ? `× ${count}` : null].filter((part) => part !== null);
+        const detail = [
+          seconds === null ? null : `${number(rate)} × ${seconds} s`,
+          count > 1 ? `× ${count}` : null,
+        ].filter((part) => part !== null);
         return detail.length === 0 ? total : `${total} (${detail.join(" ")})`;
       },
       issues: {
@@ -1539,7 +1610,13 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
       mode: "Mode des références",
       modes: { text: "Texte", images: "Images", ingredients: "Ingrédients" },
       textHint: "Le prompt seul guide la génération.",
-      roles: { start: "Image de début", end: "Image de fin", character: "Personnage", style: "Style", subject: "Sujet" },
+      roles: {
+        start: "Image de début",
+        end: "Image de fin",
+        character: "Personnage",
+        style: "Style",
+        subject: "Sujet",
+      },
       empty: "Déposez une image, ou choisissez-en une",
       release: "Lâchez pour l'ajouter",
       choose: (role: string) => `Choisir une image : ${role.toLowerCase()}`,
@@ -1599,10 +1676,10 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
     todo: {
       progress: (completed: number, total: number) => `${completed} sur ${total}`,
       status: {
-        "pending": "à faire",
+        pending: "à faire",
         "in-progress": "en cours",
-        "completed": "terminée",
-        "cancelled": "abandonnée",
+        completed: "terminée",
+        cancelled: "abandonnée",
       },
     },
     code: { ...copy, writing: "Écriture…" },

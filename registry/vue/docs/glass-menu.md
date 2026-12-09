@@ -12,8 +12,22 @@ A menu of liquid glass on a GlassStage: the button's own glass pours down into t
 ```vue
 <GlassStage class="glass-demo glass-demo--taller glass-demo--top">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 30%; left: 8%; width: 160px; height: 96px; border-radius: 16px; background: hsl(var(--warning)); rotate: -6deg" />
-    <div class="glass-shape" style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))" />
+    <div
+      class="glass-shape"
+      style="
+        top: 30%;
+        left: 8%;
+        width: 160px;
+        height: 96px;
+        border-radius: 16px;
+        background: hsl(var(--warning));
+        rotate: -6deg;
+      "
+    />
+    <div
+      class="glass-shape"
+      style="right: 8%; bottom: 32px; width: 96px; height: 96px; border-radius: 50%; background: hsl(var(--icon))"
+    />
   </div>
   <GlassMenu :label="t('gallery.glassDemo.menu.more')" :items="trackActions">
     <template #icon><Ellipsis aria-hidden="true" /></template>
@@ -21,7 +35,7 @@ A menu of liquid glass on a GlassStage: the button's own glass pours down into t
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L819), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L1041), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassMenu
 

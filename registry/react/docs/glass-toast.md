@@ -20,17 +20,22 @@ Toasts of liquid glass on a GlassStage: news that arrives on the stage. The stag
     className="h-12 px-[22px] text-[15px] [&_svg]:size-4"
     onClick={() => {
       const item = texts.items[next.current++ % texts.items.length];
-      if (item) toaster.current?.notify({ title: item.title, description: item.text, action: { label: item.action } });
+      if (item)
+        toaster.current?.notify({ title: item.title, description: item.text, action: { label: item.action } });
     }}
   >
     <Bell aria-hidden="true" />
     {texts.notify}
   </GlassButton>
-  <GlassToaster ref={toaster} label={texts.region} labels={{ title: texts.title, showLess: texts.showLess, clear: texts.clear }} />
+  <GlassToaster
+    ref={toaster}
+    label={texts.region}
+    labels={{ title: texts.title, showLess: texts.showLess, clear: texts.clear }}
+  />
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L519), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L558), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassToaster
 

@@ -53,7 +53,12 @@ function GlassDropdownMenu(props: {
   });
 
   return (
-    <div ref={root} data-slot="glass-dropdown-menu" data-glass-skip="" class={cn("relative z-2 flex flex-col items-center", props.class)}>
+    <div
+      ref={root}
+      data-slot="glass-dropdown-menu"
+      data-glass-skip=""
+      class={cn("relative z-2 flex flex-col items-center", props.class)}
+    >
       <span ref={wrap} class="block">
         <button
           ref={trigger}
@@ -78,7 +83,12 @@ function GlassDropdownMenu(props: {
         hidden
         class="absolute top-1/2 left-1/2 z-2 min-w-44 -translate-x-1/2 -translate-y-1/2 text-[15px] leading-tight font-medium text-foreground in-data-[glass=css]:rounded-3xl in-data-[glass=css]:border in-data-[glass=css]:bg-background/85 in-data-[glass=css]:backdrop-blur-lg"
       >
-        <div ref={list} role="menu" aria-label={props.label} class="flex origin-center flex-col p-1.5">
+        <div
+          ref={list}
+          role="menu"
+          aria-label={props.label}
+          class="flex origin-center flex-col p-1.5"
+        >
           <For each={props.items}>
             {(item) =>
               item === "separator" ? (
@@ -96,7 +106,9 @@ function GlassDropdownMenu(props: {
                     item.danger && "text-destructive",
                   )}
                 >
-                  <Show when={item.icon}>{(icon) => <Dynamic component={icon()} aria-hidden="true" />}</Show>
+                  <Show when={item.icon}>
+                    {(icon) => <Dynamic component={icon()} aria-hidden="true" />}
+                  </Show>
                   {item.label}
                 </div>
               )

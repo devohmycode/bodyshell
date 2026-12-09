@@ -203,7 +203,10 @@ class SwitchPart implements Part {
   }
 }
 
-type GlassSwitchProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "role" | "onChange" | "children" | "color"> & {
+type GlassSwitchProps = Omit<
+  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
+  "role" | "onChange" | "children" | "color"
+> & {
   /** Whether it is on, when the page holds it. */
   readonly checked?: boolean | undefined;
   /** Whether it is on at first, when the switch holds it. */
@@ -277,10 +280,15 @@ function GlassSwitch(props: GlassSwitchProps) {
         class="h-9 w-[82px] shrink-0 cursor-pointer touch-none rounded-full border-0 bg-transparent p-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 in-data-[glass=css]:bg-muted-foreground/40 in-data-[glass=css]:aria-checked:bg-(--glass-color) in-data-[glass=wait]:bg-muted-foreground/40 in-data-[glass=wait]:aria-checked:bg-(--glass-color)"
       />
       <Show when={local.label !== undefined}>
-        <label for={controlId()} class="cursor-pointer text-sm leading-tight font-medium text-foreground">
+        <label
+          for={controlId()}
+          class="cursor-pointer text-sm leading-tight font-medium text-foreground"
+        >
           {local.label}
           <Show when={local.description !== undefined}>
-            <small class="block text-xs font-normal text-muted-foreground">{local.description}</small>
+            <small class="block text-xs font-normal text-muted-foreground">
+              {local.description}
+            </small>
           </Show>
         </label>
       </Show>

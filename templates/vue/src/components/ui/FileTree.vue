@@ -32,14 +32,16 @@ interface Row {
   removed: number
 }
 
-const props = withDefaults(defineProps<{
-  nodes: FileTreeNode[]
-  /** The folders open at first, by path ("src/components"); by default, all of them. */
-  defaultExpanded?: string[]
-  /** Names the tree for a screen reader. */
-  label?: string
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    nodes: FileTreeNode[]
+    /** The folders open at first, by path ("src/components"); by default, all of them. */
+    defaultExpanded?: string[]
+    /** Names the tree for a screen reader. */
+    label?: string
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.fileTree.label'))
@@ -48,7 +50,7 @@ const labelText = computed(() => props.label ?? t('agents.fileTree.label'))
 const selected = defineModel<string>('selected')
 
 // A folder's lines are those of everything under it.
-function churn(node: FileTreeNode): { added: number, removed: number } {
+function churn(node: FileTreeNode): { added: number; removed: number } {
   if (node.children === undefined) return { added: node.added ?? 0, removed: node.removed ?? 0 }
   let added = 0
   let removed = 0
@@ -74,7 +76,17 @@ function visibleRows(nodes: FileTreeNode[], opened: Set<string>, parent?: string
     const path = parent === undefined ? node.name : `${parent}/${node.name}`
     const folder = node.children !== undefined
     const open = folder && opened.has(path)
-    const row: Row = { node, path, parent, level, position: index + 1, size: nodes.length, folder, open, ...churn(node) }
+    const row: Row = {
+      node,
+      path,
+      parent,
+      level,
+      position: index + 1,
+      size: nodes.length,
+      folder,
+      open,
+      ...churn(node),
+    }
     return open ? [row, ...visibleRows(node.children ?? [], opened, path, level + 1)] : [row]
   })
 }
@@ -84,7 +96,7 @@ const rows = computed(() => visibleRows(props.nodes, opened.value))
 // The row the Tab key lands on; the arrows move it.
 const active = ref<string>()
 const current = computed(() =>
-  rows.value.some(row => row.path === active.value) ? active.value : selected.value ?? rows.value[0]?.path,
+  rows.value.some((row) => row.path === active.value) ? active.value : (selected.value ?? rows.value[0]?.path),
 )
 const root = ref<HTMLElement>()
 
@@ -116,12 +128,10 @@ function onKeydown(event: KeyboardEvent, row: Row, index: number) {
   else if (event.key === 'ArrowRight') {
     if (row.folder && !row.open) toggle(row.path, true)
     else if (row.folder) focus(rows.value[index + 1]?.path)
-  }
-  else if (event.key === 'ArrowLeft') {
+  } else if (event.key === 'ArrowLeft') {
     if (row.folder && row.open) toggle(row.path, false)
     else focus(row.parent)
-  }
-  else if (event.key === 'Enter' || event.key === ' ') activate(row)
+  } else if (event.key === 'Enter' || event.key === ' ') activate(row)
   else handled = false
   if (handled) event.preventDefault()
 }
@@ -160,7 +170,9 @@ function onKeydown(event: KeyboardEvent, row: Row, index: number) {
       />
       <span class="tree__name">
         {{ row.node.name }}
-        <span v-if="row.node.change" class="visually-hidden">({{ t(`agents.fileTree.changes.${row.node.change}`) }})</span>
+        <span v-if="row.node.change" class="visually-hidden"
+          >({{ t(`agents.fileTree.changes.${row.node.change}`) }})</span
+        >
       </span>
       <span v-if="row.added > 0 || row.removed > 0" class="tree__churn" :class="{ 'tree__churn--folder': row.folder }">
         <span v-if="row.added > 0" class="tone-success">
@@ -209,7 +221,7 @@ function onKeydown(event: KeyboardEvent, row: Row, index: number) {
   outline-offset: -2px;
 }
 
-.tree__row[aria-selected="true"] {
+.tree__row[aria-selected='true'] {
   background: hsl(var(--accent) / 18%);
 }
 
@@ -239,11 +251,11 @@ function onKeydown(event: KeyboardEvent, row: Row, index: number) {
   white-space: nowrap;
 }
 
-.tree__row[data-change="added"] .tree__name {
+.tree__row[data-change='added'] .tree__name {
   color: color-mix(in srgb, hsl(var(--success)) 65%, hsl(var(--fg)));
 }
 
-.tree__row[data-change="deleted"] .tree__name {
+.tree__row[data-change='deleted'] .tree__name {
   color: hsl(var(--muted));
   text-decoration: line-through;
 }

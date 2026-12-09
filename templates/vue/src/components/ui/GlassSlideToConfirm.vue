@@ -11,7 +11,7 @@ const props = defineProps<{
   /** What the track says, and the slider's name: "Slide to send". */
   label: string
   /** What it says while the action runs, and once it is done. */
-  labels: { readonly pending: string, readonly success: string }
+  labels: { readonly pending: string; readonly success: string }
   /** The action; the slide stays pending until the promise it returns settles, and says it is done if it resolves. */
   onConfirm: () => Promise<unknown> | void
 }>()
@@ -55,12 +55,15 @@ onBeforeUnmount(() => {
   part = null
 })
 
-watch(() => props.label, (label) => {
-  if (!part) return
-  part.label = label
-  stage.repaint = true
-  stage.mark()
-})
+watch(
+  () => props.label,
+  (label) => {
+    if (!part) return
+    part.label = label
+    stage.repaint = true
+    stage.mark()
+  },
+)
 </script>
 
 <template>
@@ -80,7 +83,14 @@ watch(() => props.label, (label) => {
       <span class="glass-slide__label" aria-hidden="true">{{ label }}</span>
     </div>
     <div ref="thumb" class="glass-slide__thumb" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <polyline ref="line" :points="chevron" />
         <path ref="spin" class="glass-slide__spin" d="M21 12a9 9 0 1 1-6.22-8.56" stroke-width="2.5" opacity="0" />
       </svg>
@@ -153,7 +163,7 @@ watch(() => props.label, (label) => {
   transition: color 150ms;
 }
 
-.glass-slide__thumb[data-lit="true"] {
+.glass-slide__thumb[data-lit='true'] {
   color: hsl(var(--accent-fg));
 }
 
@@ -180,20 +190,22 @@ watch(() => props.label, (label) => {
   white-space: nowrap;
 }
 
-[data-glass="css"] .glass-slide__track,
-[data-glass="wait"] .glass-slide__track {
+[data-glass='css'] .glass-slide__track,
+[data-glass='wait'] .glass-slide__track {
   background: hsl(var(--fg) / 6%);
 }
 
-[data-glass="css"] .glass-slide__label,
-[data-glass="wait"] .glass-slide__label {
+[data-glass='css'] .glass-slide__label,
+[data-glass='wait'] .glass-slide__label {
   visibility: visible;
 }
 
-[data-glass="css"] .glass-slide__thumb,
-[data-glass="wait"] .glass-slide__thumb {
+[data-glass='css'] .glass-slide__thumb,
+[data-glass='wait'] .glass-slide__thumb {
   background: hsl(var(--bg));
-  box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 10%), 0 2px 4px -2px hsl(0 0% 0% / 10%);
+  box-shadow:
+    0 4px 6px -1px hsl(0 0% 0% / 10%),
+    0 2px 4px -2px hsl(0 0% 0% / 10%);
 }
 
 /* Read by a screen reader, not shown. */

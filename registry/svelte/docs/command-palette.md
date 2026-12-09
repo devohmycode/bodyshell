@@ -13,7 +13,7 @@ A searchable list of commands in a dialog, opened by a shortcut such as Ctrl+K. 
 <CommandPalette bind:open={paletteOpen} groups={commands} onselect={onCommand} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L256), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L292), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CommandPalette
 

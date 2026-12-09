@@ -56,8 +56,7 @@ export const browserSource: FileSource & { available: boolean } = {
       files.clear()
       folders.set(rootPath(), picked)
       return rootPath()
-    }
-    catch (error) {
+    } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return null
       throw asFileError(error)
     }
@@ -81,16 +80,21 @@ export const browserSource: FileSource & { available: boolean } = {
         if (handle.kind === 'directory') {
           folders.set(childPath, handle as FileSystemDirectoryHandle)
           out.push({ name: handle.name, path: childPath, isFolder: true, size: null, modified: null, hidden })
-        }
-        else {
+        } else {
           files.set(childPath, handle as FileSystemFileHandle)
           const info = await (handle as FileSystemFileHandle).getFile()
-          out.push({ name: handle.name, path: childPath, isFolder: false, size: info.size, modified: info.lastModified, hidden })
+          out.push({
+            name: handle.name,
+            path: childPath,
+            isFolder: false,
+            size: info.size,
+            modified: info.lastModified,
+            hidden,
+          })
         }
       }
       return out
-    }
-    catch (error) {
+    } catch (error) {
       throw asFileError(error)
     }
   },

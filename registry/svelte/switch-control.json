@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.svelte",
-        "line": 155,
-        "code": "<SwitchControl bind:checked={notifications} label={t('gallery.controls.choices.notifications')} />"
+        "line": 181,
+        "code": "<SwitchControl\n  bind:checked={notifications}\n  label={t('gallery.controls.choices.notifications')}\n/>"
       }
     ]
   },
@@ -56,7 +56,7 @@
     {
       "target": "bodyshell/SwitchControl.svelte",
       "type": "registry:ui",
-      "content": "<script lang=\"ts\">\n  // An on/off switch. `label` names it for screen readers; show a visible label next to it.\n  import './shared/bodyshell.css'\n  interface Props {\n    checked: boolean\n    label: string\n    disabled?: boolean\n    onchange?: (checked: boolean) => void\n  }\n\n  let { checked = $bindable(), label, disabled = false, onchange }: Props = $props()\n\n  function toggle() {\n    checked = !checked\n    onchange?.(checked)\n  }\n</script>\n\n<button\n  class=\"switch\"\n  type=\"button\"\n  role=\"switch\"\n  aria-checked={checked}\n  aria-label={label}\n  {disabled}\n  onclick={toggle}\n>\n  <span class=\"switch__thumb\"></span>\n</button>\n\n<style>\n  .switch {\n    width: 38px;\n    height: 22px;\n    flex: 0 0 auto;\n    padding: 2px;\n    border: 0;\n    border-radius: 999px;\n    background: hsl(var(--bodyshell-line));\n    transition: background 0.15s ease;\n  }\n\n  .switch[aria-checked=\"true\"] {\n    background: hsl(var(--bodyshell-accent));\n  }\n\n  .switch__thumb {\n    display: block;\n    width: 18px;\n    height: 18px;\n    border-radius: 50%;\n    background: hsl(var(--bodyshell-on-colour));\n    box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);\n    transition: transform 0.15s ease;\n  }\n\n  .switch[aria-checked=\"true\"] .switch__thumb {\n    transform: translateX(16px);\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .switch,\n    .switch__thumb {\n      transition: none;\n    }\n  }\n</style>\n"
+      "content": "<script lang=\"ts\">\n  // An on/off switch. `label` names it for screen readers; show a visible label next to it.\n  import './shared/bodyshell.css'\n  interface Props {\n    checked: boolean\n    label: string\n    disabled?: boolean\n    onchange?: (checked: boolean) => void\n  }\n\n  let { checked = $bindable(), label, disabled = false, onchange }: Props = $props()\n\n  function toggle() {\n    checked = !checked\n    onchange?.(checked)\n  }\n</script>\n\n<button\n  class=\"switch\"\n  type=\"button\"\n  role=\"switch\"\n  aria-checked={checked}\n  aria-label={label}\n  {disabled}\n  onclick={toggle}\n>\n  <span class=\"switch__thumb\"></span>\n</button>\n\n<style>\n  .switch {\n    width: 38px;\n    height: 22px;\n    flex: 0 0 auto;\n    padding: 2px;\n    border: 0;\n    border-radius: 999px;\n    background: hsl(var(--bodyshell-line));\n    transition: background 0.15s ease;\n  }\n\n  .switch[aria-checked='true'] {\n    background: hsl(var(--bodyshell-accent));\n  }\n\n  .switch__thumb {\n    display: block;\n    width: 18px;\n    height: 18px;\n    border-radius: 50%;\n    background: hsl(var(--bodyshell-on-colour));\n    box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);\n    transition: transform 0.15s ease;\n  }\n\n  .switch[aria-checked='true'] .switch__thumb {\n    transform: translateX(16px);\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .switch,\n    .switch__thumb {\n      transition: none;\n    }\n  }\n</style>\n"
     },
     {
       "target": "bodyshell/shared/bodyshell.css",

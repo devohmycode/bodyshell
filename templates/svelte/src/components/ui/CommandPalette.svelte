@@ -44,7 +44,10 @@
   const titleText = $derived(title ?? t('controls.commandPalette.title'))
 
   function fold(text: string): string {
-    return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+    return text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
   }
 
   // A command matches when its label or keywords (handed as keywords) hold what was typed, whatever the case

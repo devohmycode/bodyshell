@@ -12,9 +12,16 @@ A checkbox under a cap of clear glass: the cap swells while pressed and lights w
 ```vue
 <GlassStage class="glass-demo glass-demo--column">
   <div class="glass-backdrop" aria-hidden="true">
-    <div class="glass-shape" style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))" />
+    <div
+      class="glass-shape"
+      style="top: 24px; right: 14%; width: 96px; height: 48px; border-radius: 999px; background: hsl(var(--icon))"
+    />
   </div>
-  <GlassCheckbox class="glass-demo__control" default-checked :label="t('gallery.glassDemo.checkboxes.remember')" />
+  <GlassCheckbox
+    class="glass-demo__control"
+    default-checked
+    :label="t('gallery.glassDemo.checkboxes.remember')"
+  />
   <GlassCheckbox class="glass-demo__control" shape="circle" :label="t('gallery.glassDemo.checkboxes.circle')" />
   <GlassCheckbox
     class="glass-demo__control"
@@ -25,7 +32,7 @@ A checkbox under a cap of clear glass: the cap swells while pressed and lights w
 </GlassStage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L572), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryGlassDemos.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryGlassDemos.vue#L669), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassCheckbox
 

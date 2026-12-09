@@ -14,13 +14,18 @@ A switch whose knob is liquid glass: a pill at rest that swells into a clear len
   <Backdrop>
     <div className="absolute bottom-6 left-[12%] size-16 rounded-full bg-chart-3" />
   </Backdrop>
-  <GlassSwitch className="w-55" defaultChecked label={texts.switches.notifications} description={texts.switches.banners} />
+  <GlassSwitch
+    className="w-55"
+    defaultChecked
+    label={texts.switches.notifications}
+    description={texts.switches.banners}
+  />
   <GlassSwitch className="w-55" color="var(--chart-3)" label={texts.switches.wifi} />
   <GlassSwitch className="w-55" defaultChecked color="var(--chart-4)" label={texts.switches.lowPower} />
 </GlassStage>
 ```
 
-From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L940), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/GlassGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/GlassGallery.tsx#L995), where it builds and runs; the names it uses without defining them come from that page.
 
 ## GlassSwitch
 

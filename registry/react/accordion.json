@@ -63,7 +63,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 244,
+        "line": 252,
         "code": "<Accordion defaultValue={[\"shipping\"]}>\n  <AccordionItem value=\"shipping\">\n    <AccordionTrigger>{texts.shipping}</AccordionTrigger>\n    <AccordionContent>{texts.shippingText}</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"returns\">\n    <AccordionTrigger>{texts.returns}</AccordionTrigger>\n    <AccordionContent>{texts.returnsText}</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"support\" disabled>\n    <AccordionTrigger>{texts.support}</AccordionTrigger>\n    <AccordionContent>{texts.supportText}</AccordionContent>\n  </AccordionItem>\n</Accordion>"
       }
     ]

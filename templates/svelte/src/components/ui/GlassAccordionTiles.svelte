@@ -61,7 +61,7 @@
     const [now, list] = [value, items]
     untrack(() => {
       if (now === undefined) return
-      const index = list.findIndex(item => item.value === now)
+      const index = list.findIndex((item) => item.value === now)
       if (part && part.current() !== index) part.select(index)
     })
   })
@@ -82,7 +82,13 @@
           <ChevronDown aria-hidden="true" />
         </button>
       </h3>
-      <div id="{id}-p{index}" class="glass-tiles__panel" role="region" aria-labelledby="{id}-q{index}" inert={!opened(item)}>
+      <div
+        id="{id}-p{index}"
+        class="glass-tiles__panel"
+        role="region"
+        aria-labelledby="{id}-q{index}"
+        inert={!opened(item)}
+      >
         <div class="glass-tiles__answer">
           {@render panel(item.value)}
         </div>
@@ -107,8 +113,8 @@
     color: hsl(var(--fg));
   }
 
-  :global([data-glass="css"]) .glass-tiles__tile,
-  :global([data-glass="wait"]) .glass-tiles__tile {
+  :global([data-glass='css']) .glass-tiles__tile,
+  :global([data-glass='wait']) .glass-tiles__tile {
     background: hsl(var(--bg) / 60%);
   }
 
@@ -120,7 +126,7 @@
     left: 18px;
     height: 1px;
     background: hsl(var(--fg) / 10%);
-    content: "";
+    content: '';
   }
 
   .glass-tiles__heading {

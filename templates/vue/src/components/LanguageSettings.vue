@@ -11,7 +11,7 @@ const { t } = useI18n()
 // "System" follows the device; each language is named in its own language.
 const options = computed(() => [
   { value: 'system', label: t('language.system') },
-  ...LANGUAGES.map(language => ({ value: language.value, label: language.label })),
+  ...LANGUAGES.map((language) => ({ value: language.value, label: language.label })),
 ])
 </script>
 

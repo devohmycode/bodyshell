@@ -115,7 +115,8 @@ export function overlapIn(clips: TimelineClip[], changed: Set<string>): string |
     const before = sorted[index - 1]
     const clip = sorted[index]
     if (before === undefined || clip === undefined) continue
-    if (before.trackId === clip.trackId && clip.startMs < clipEnd(before)) return changed.has(clip.id) ? before.id : clip.id
+    if (before.trackId === clip.trackId && clip.startMs < clipEnd(before))
+      return changed.has(clip.id) ? before.id : clip.id
   }
   return null
 }
@@ -150,13 +151,18 @@ export function moveClips(project: TimelineProject, ids: string[], deltaMs: numb
   const earliest = Math.min(...picked.map((clip) => clip.startMs))
   const delta = Math.max(Math.round(deltaMs), -earliest)
   const used = picked.map((clip) => rows.get(clip.trackId) ?? 0)
-  const shift = Math.min(Math.max(Math.round(trackShift), -Math.min(...used)), project.tracks.length - 1 - Math.max(...used))
+  const shift = Math.min(
+    Math.max(Math.round(trackShift), -Math.min(...used)),
+    project.tracks.length - 1 - Math.max(...used),
+  )
   if (delta === 0 && shift === 0) return { ok: true, project, selection: ids }
   const destination = (clip: TimelineClip) => project.tracks[(rows.get(clip.trackId) ?? 0) + shift]
   const stuck = picked.find((clip) => isLocked(project, clip.trackId) || destination(clip)?.locked === true)
   if (stuck !== undefined) return refuse('locked', stuck.id)
   const clips = project.clips.map((clip) =>
-    moving.has(clip.id) ? { ...clip, startMs: clip.startMs + delta, trackId: destination(clip)?.id ?? clip.trackId } : clip,
+    moving.has(clip.id)
+      ? { ...clip, startMs: clip.startMs + delta, trackId: destination(clip)?.id ?? clip.trackId }
+      : clip,
   )
   const hit = overlapIn(clips, moving)
   if (hit !== null) return refuse('overlap', hit)
@@ -201,14 +207,20 @@ export function trimClip(
     if (start < lowest || start === clip.startMs) return { ok: true, project }
     next = withStart(clip, start, end - start)
   } else {
-    const source = clip.sourceDurationMs === undefined ? Number.POSITIVE_INFINITY : clip.startMs + clip.sourceDurationMs - sourceStart
+    const source =
+      clip.sourceDurationMs === undefined
+        ? Number.POSITIVE_INFINITY
+        : clip.startMs + clip.sourceDurationMs - sourceStart
     const lowest = clip.startMs + minMs
     const highest = Math.min(after, source)
     const stop = Math.min(Math.max(Math.round(timeMs), lowest), highest)
     if (stop < lowest || stop === end) return { ok: true, project }
     next = { ...clip, durationMs: stop - clip.startMs }
   }
-  return { ok: true, project: { ...project, clips: project.clips.map((candidate) => (candidate.id === id ? next : candidate)) } }
+  return {
+    ok: true,
+    project: { ...project, clips: project.clips.map((candidate) => (candidate.id === id ? next : candidate)) },
+  }
 }
 
 /**
@@ -269,7 +281,12 @@ export function insertClips(project: TimelineProject, clips: TimelineClip[]): Ti
     if (isLocked(project, clip.trackId)) return refuse('locked')
     const id = freshId(taken, clip.id)
     taken.add(id)
-    added.push({ ...clip, id, startMs: Math.max(0, Math.round(clip.startMs)), durationMs: Math.max(1, Math.round(clip.durationMs)) })
+    added.push({
+      ...clip,
+      id,
+      startMs: Math.max(0, Math.round(clip.startMs)),
+      durationMs: Math.max(1, Math.round(clip.durationMs)),
+    })
   }
   const ids = added.map((clip) => clip.id)
   const next = [...project.clips, ...added]
@@ -298,7 +315,10 @@ export function copyClips(project: TimelineProject, ids: string[]): TimelineClip
   const earliest = Math.min(...picked.map((clip) => clip.startMs))
   const highest = Math.min(...picked.map((clip) => rows.get(clip.trackId) ?? 0))
   return {
-    clips: picked.map((clip) => ({ clip: { ...clip, startMs: clip.startMs - earliest }, row: (rows.get(clip.trackId) ?? 0) - highest })),
+    clips: picked.map((clip) => ({
+      clip: { ...clip, startMs: clip.startMs - earliest },
+      row: (rows.get(clip.trackId) ?? 0) - highest,
+    })),
   }
 }
 
@@ -307,7 +327,12 @@ export function copyClips(project: TimelineProject, ids: string[]): TimelineClip
  * They keep their spacing and their tracks relative to each other, rise when
  * they would go past the last track, and are selected.
  */
-export function pasteClips(project: TimelineProject, clipboard: TimelineClipboard, atMs: number, trackId: string): TimelineEdit {
+export function pasteClips(
+  project: TimelineProject,
+  clipboard: TimelineClipboard,
+  atMs: number,
+  trackId: string,
+): TimelineEdit {
   const rows = trackRows(project)
   const target = rows.get(trackId)
   if (target === undefined || clipboard.clips.length === 0) return refuse('missing')
@@ -317,7 +342,11 @@ export function pasteClips(project: TimelineProject, clipboard: TimelineClipboar
   const at = Math.max(0, Math.round(atMs))
   return insertClips(
     project,
-    clipboard.clips.map(({ clip, row }) => ({ ...clip, trackId: project.tracks[top + row]?.id ?? trackId, startMs: at + clip.startMs })),
+    clipboard.clips.map(({ clip, row }) => ({
+      ...clip,
+      trackId: project.tracks[top + row]?.id ?? trackId,
+      startMs: at + clip.startMs,
+    })),
   )
 }
 
@@ -330,7 +359,13 @@ export function setTrack(project: TimelineProject, trackId: string, change: Trac
   if (track === undefined) return refuse('missing')
   const keys = Object.keys(change) as Array<keyof TrackChange>
   if (keys.every((key) => track[key] === change[key])) return { ok: true, project }
-  return { ok: true, project: { ...project, tracks: project.tracks.map((candidate) => (candidate.id === trackId ? { ...track, ...change } : candidate)) } }
+  return {
+    ok: true,
+    project: {
+      ...project,
+      tracks: project.tracks.map((candidate) => (candidate.id === trackId ? { ...track, ...change } : candidate)),
+    },
+  }
 }
 
 /** A way out of a clip with the keys: the clip before or after on its track, or the closest one on the track above or below. */
@@ -433,8 +468,13 @@ export interface RulerStep {
 }
 
 // Labels every 10 ms at the closest zoom, every hour at the farthest.
-const MAJORS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 1_800_000, 3_600_000]
-const MINORS = [2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 5000, 10_000, 30_000, 60_000, 120_000, 300_000, 600_000]
+const MAJORS = [
+  10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000, 600_000, 1_800_000,
+  3_600_000,
+]
+const MINORS = [
+  2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 5000, 10_000, 30_000, 60_000, 120_000, 300_000, 600_000,
+]
 const RULER_STEPS: RulerStep[] = MAJORS.map((majorMs, index) => ({ majorMs, minorMs: MINORS[index] ?? majorMs }))
 const LAST_STEP: RulerStep = { majorMs: 3_600_000, minorMs: 600_000 }
 
@@ -467,7 +507,12 @@ export function rulerLabel(timeMs: number, majorMs: number): string {
   const minutes = Math.floor(total / 60_000) % 60
   const head = hours > 0 ? `${hours}:${pad(minutes)}` : `${minutes}`
   const digits = majorMs < 100 ? 2 : majorMs < 1000 ? 1 : 0
-  const fraction = digits > 0 ? `.${String(total % 1000).padStart(3, '0').slice(0, digits)}` : ''
+  const fraction =
+    digits > 0
+      ? `.${String(total % 1000)
+          .padStart(3, '0')
+          .slice(0, digits)}`
+      : ''
   return `${head}:${pad(Math.floor(total / 1000) % 60)}${fraction}`
 }
 
@@ -496,7 +541,10 @@ export interface TimelineGhost {
 /** The ghosts of a proposal; ids it names that are not in the project are left out of the removals. */
 export function ghostsOf(project: TimelineProject, proposal: TimelineProposal): TimelineGhost[] {
   const present = new Map(project.clips.map((clip) => [clip.id, clip]))
-  const ghosts: TimelineGhost[] = (proposal.clips ?? []).map((clip) => ({ clip, change: present.has(clip.id) ? 'changed' : 'added' }))
+  const ghosts: TimelineGhost[] = (proposal.clips ?? []).map((clip) => ({
+    clip,
+    change: present.has(clip.id) ? 'changed' : 'added',
+  }))
   for (const id of proposal.removed ?? []) {
     const clip = present.get(id)
     if (clip !== undefined) ghosts.push({ clip, change: 'removed' })
@@ -511,7 +559,8 @@ export function applyProposal(project: TimelineProject, proposal: TimelinePropos
   if (removed.size === 0 && incoming.size === 0) return refuse('missing')
   const rows = trackRows(project)
   for (const clip of project.clips) {
-    if ((removed.has(clip.id) || incoming.has(clip.id)) && isLocked(project, clip.trackId)) return refuse('locked', clip.id)
+    if ((removed.has(clip.id) || incoming.has(clip.id)) && isLocked(project, clip.trackId))
+      return refuse('locked', clip.id)
   }
   for (const clip of incoming.values()) {
     if (!rows.has(clip.trackId)) return refuse('missing', clip.id)

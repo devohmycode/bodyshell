@@ -96,10 +96,7 @@ function ThinkingLoader({
           className="size-3.5 shrink-0 animate-spin text-muted-foreground [animation-duration:1.2s]"
         />
       )}
-      <span
-        key={label}
-        className="min-w-0 truncate duration-200 animate-in fade-in slide-in-from-bottom-1"
-      >
+      <span key={label} className="min-w-0 truncate duration-200 animate-in fade-in slide-in-from-bottom-1">
         {done ? <span className="text-muted-foreground">{label}</span> : <ShimmerText>{label}</ShimmerText>}
       </span>
     </span>

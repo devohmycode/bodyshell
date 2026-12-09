@@ -25,22 +25,25 @@ import {
 } from './shared/generation'
 import type { GenerationRequest } from './shared/jobs'
 
-const props = withDefaults(defineProps<{
-  models: GenerationModel[]
-  /** Rewrites a prompt, such as through a language model; without it, no Improve button. */
-  improve?: (prompt: string) => Promise<string>
-  /** Why moderation refused the last request; the prompt stays to be edited. */
-  blocked?: string | null
-  /** What the user has left to spend; Generate waits when the cost is higher. */
-  balance?: { amount: number, unit: string } | null
-  /** A request is being sent: Generate waits. */
-  busy?: boolean
-}>(), {
-  improve: undefined,
-  blocked: null,
-  balance: null,
-  busy: false,
-})
+const props = withDefaults(
+  defineProps<{
+    models: GenerationModel[]
+    /** Rewrites a prompt, such as through a language model; without it, no Improve button. */
+    improve?: (prompt: string) => Promise<string>
+    /** Why moderation refused the last request; the prompt stays to be edited. */
+    blocked?: string | null
+    /** What the user has left to spend; Generate waits when the cost is higher. */
+    balance?: { amount: number; unit: string } | null
+    /** A request is being sent: Generate waits. */
+    busy?: boolean
+  }>(),
+  {
+    improve: undefined,
+    blocked: null,
+    balance: null,
+    busy: false,
+  },
+)
 
 const settings = defineModel<GenerationSettings>({ required: true })
 
@@ -51,8 +54,8 @@ const { t, locale } = useI18n()
 const field = ref<HTMLTextAreaElement>()
 const hint = useId()
 const improving = ref(false)
-const proposal = shallowRef<{ before: string, after: string } | null>(null)
-const undo = shallowRef<{ before: string, after: string } | null>(null)
+const proposal = shallowRef<{ before: string; after: string } | null>(null)
+const undo = shallowRef<{ before: string; after: string } | null>(null)
 const news = shallowRef({ id: 0, text: '' })
 const model = computed(() => props.models.find((candidate) => candidate.id === settings.value.modelId))
 const modes = computed(() => modesOf(props.models))
@@ -62,13 +65,17 @@ const max = computed(() => model.value?.maxPromptLength)
 
 const LINE = 24
 // The field is as high as its text, from two lines to ten.
-watch(() => settings.value.prompt, async () => {
-  await nextTick()
-  const element = field.value
-  if (element === undefined) return
-  element.style.height = 'auto'
-  element.style.height = `${Math.min(Math.max(element.scrollHeight, 2 * LINE), 10 * LINE)}px`
-}, { immediate: true })
+watch(
+  () => settings.value.prompt,
+  async () => {
+    await nextTick()
+    const element = field.value
+    if (element === undefined) return
+    element.style.height = 'auto'
+    element.style.height = `${Math.min(Math.max(element.scrollHeight, 2 * LINE), 10 * LINE)}px`
+  },
+  { immediate: true },
+)
 
 function change(next: Partial<GenerationSettings>) {
   settings.value = { ...settings.value, ...next }
@@ -114,8 +121,7 @@ async function runImprove() {
   try {
     const after = await props.improve(settings.value.prompt)
     proposal.value = { before: settings.value.prompt, after }
-  }
-  finally {
+  } finally {
     improving.value = false
   }
 }
@@ -185,27 +191,48 @@ function onKeydown(event: KeyboardEvent) {
       <p><strong>{{ t('generation.composer.blocked') }}</strong> {{ blocked }}</p>
     </div>
     <div class="composer__bar">
-      <ModelPicker :model-value="settings.modelId" :models="models" :mode="settings.mode" @update:model-value="pickModel" />
+      <ModelPicker
+        :model-value="settings.modelId"
+        :models="models"
+        :mode="settings.mode"
+        @update:model-value="pickModel"
+      />
       <GenerationParams v-if="model" :model="model" :settings="settings" @change="change" />
       <span class="composer__spacer" />
       <template v-if="improve">
         <AppButton v-if="undo" variant="ghost" size="sm" @click="takeBack">
           <Undo2 :size="14" aria-hidden="true" />{{ t('generation.composer.undo') }}
         </AppButton>
-        <AppButton v-else variant="ghost" size="sm" :disabled="improving || settings.prompt.trim() === ''" @click="runImprove">
+        <AppButton
+          v-else
+          variant="ghost"
+          size="sm"
+          :disabled="improving || settings.prompt.trim() === ''"
+          @click="runImprove"
+        >
           <AppSpinner v-if="improving" :size="14" :label="t('generation.composer.improving')" />
           <WandSparkles v-else :size="14" aria-hidden="true" />
           {{ t('generation.composer.improve') }}
         </AppButton>
       </template>
-      <AppButton variant="primary" size="sm" :disabled="issue !== null || busy" :aria-describedby="hint" @click="generate">
+      <AppButton
+        variant="primary"
+        size="sm"
+        :disabled="issue !== null || busy"
+        :aria-describedby="hint"
+        @click="generate"
+      >
         <Sparkles :size="14" aria-hidden="true" />
         {{ t('generation.composer.generate') }}
         <span v-if="costText" class="composer__cost">· {{ costText }}</span>
       </AppButton>
     </div>
     <p :id="hint" class="composer__hint" :class="{ 'composer__hint--issue': issue !== null && issue !== 'empty' }">
-      <span>{{ issue === null || issue === 'empty' ? t('generation.composer.shortcut') : t(`generation.composer.issues.${issue}`) }}</span>
+      <span>{{
+        issue === null || issue === 'empty'
+          ? t('generation.composer.shortcut')
+          : t(`generation.composer.issues.${issue}`)
+      }}</span>
       <span v-if="max !== undefined && settings.prompt.length > max * 0.8" class="composer__length">
         {{ t('generation.composer.length', { count: settings.prompt.length, max }) }}
       </span>

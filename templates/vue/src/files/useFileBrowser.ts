@@ -4,7 +4,15 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isTextual, kindOf } from './kinds'
-import { FileError, type Drive, type FileEntry, type FileErrorCode, type FileKind, type FileSource, type Place } from './types'
+import {
+  FileError,
+  type Drive,
+  type FileEntry,
+  type FileErrorCode,
+  type FileKind,
+  type FileSource,
+  type Place,
+} from './types'
 
 export type SortColumn = 'name' | 'modified' | 'kind' | 'size'
 
@@ -49,13 +57,19 @@ export function useFileBrowser(source: FileSource) {
 
   const rows = computed<FileRow[]>(() => {
     const needle = filter.value.trim().toLocaleLowerCase(locale.value)
-    const list = needle ? entries.value.filter(e => e.name.toLocaleLowerCase(locale.value).includes(needle)) : [...entries.value]
+    const list = needle
+      ? entries.value.filter((e) => e.name.toLocaleLowerCase(locale.value).includes(needle))
+      : [...entries.value]
     const compare = (a: FileRow, b: FileRow): number => {
       switch (sortColumn.value) {
-        case 'modified': return (a.modified ?? 0) - (b.modified ?? 0)
-        case 'kind': return collator.value.compare(a.kind, b.kind) || collator.value.compare(a.name, b.name)
-        case 'size': return (a.size ?? -1) - (b.size ?? -1)
-        default: return collator.value.compare(a.name, b.name)
+        case 'modified':
+          return (a.modified ?? 0) - (b.modified ?? 0)
+        case 'kind':
+          return collator.value.compare(a.kind, b.kind) || collator.value.compare(a.name, b.name)
+        case 'size':
+          return (a.size ?? -1) - (b.size ?? -1)
+        default:
+          return collator.value.compare(a.name, b.name)
       }
     }
     const direction = sortDescending.value ? -1 : 1
@@ -63,7 +77,7 @@ export function useFileBrowser(source: FileSource) {
     return list.sort((a, b) => Number(b.isFolder) - Number(a.isFolder) || compare(a, b) * direction)
   })
 
-  const selected = computed(() => entries.value.find(e => e.path === selectedPath.value) ?? null)
+  const selected = computed(() => entries.value.find((e) => e.path === selectedPath.value) ?? null)
   const crumbs = computed(() => (currentPath.value ? source.crumbs(currentPath.value) : []))
   const canGoUp = computed(() => currentPath.value !== null && source.parent(currentPath.value) !== null)
   const folderName = computed(() => crumbs.value.at(-1)?.name ?? '')
@@ -74,19 +88,17 @@ export function useFileBrowser(source: FileSource) {
     try {
       const list = await source.list(path, showHidden.value)
       if (ticket !== listing) return false
-      entries.value = list.map(entry => ({ ...entry, kind: kindOf(entry) }))
+      entries.value = list.map((entry) => ({ ...entry, kind: kindOf(entry) }))
       currentPath.value = path
       error.value = null
       return true
-    }
-    catch (caught) {
+    } catch (caught) {
       if (ticket === listing) {
         const code = caught instanceof FileError ? caught.code : 'unknown'
         error.value = { code, subject: path }
       }
       return false
-    }
-    finally {
+    } finally {
       if (ticket === listing) loading.value = false
     }
   }
@@ -145,8 +157,7 @@ export function useFileBrowser(source: FileSource) {
     }
     try {
       await source.open(row.path)
-    }
-    catch {
+    } catch {
       error.value = { code: 'unknown', subject: row.name }
     }
   }
@@ -164,8 +175,7 @@ export function useFileBrowser(source: FileSource) {
       forward.length = 0
       await go(path, false)
       places.value = await source.places()
-    }
-    catch (caught) {
+    } catch (caught) {
       error.value = { code: caught instanceof FileError ? caught.code : 'unknown', subject: '' }
     }
   }
@@ -185,13 +195,11 @@ export function useFileBrowser(source: FileSource) {
       if (row.kind === 'image') {
         const blob = await source.readImage(row.path)
         if (blob && ticket === previewing) previewImage.value = URL.createObjectURL(blob)
-      }
-      else if (isTextual(row.kind)) {
+      } else if (isTextual(row.kind)) {
         const text = await source.readText(row.path, TEXT_PREVIEW_BYTES)
         if (ticket === previewing) previewText.value = text
       }
-    }
-    catch {
+    } catch {
       // No preview: the facts still show.
     }
   })

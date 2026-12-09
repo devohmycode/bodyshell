@@ -109,11 +109,14 @@ function DropdownMenuContent<T extends ValidComponent = "div">(
 const ITEM =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-type ItemProps<T extends ValidComponent = "div"> = DropdownMenuPrimitive.DropdownMenuItemProps<T> & {
-  readonly class?: string | undefined;
-};
+type ItemProps<T extends ValidComponent = "div"> =
+  DropdownMenuPrimitive.DropdownMenuItemProps<T> & {
+    readonly class?: string | undefined;
+  };
 
-function DropdownMenuItem<T extends ValidComponent = "div">(props: PolymorphicProps<T, ItemProps<T>>) {
+function DropdownMenuItem<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ItemProps<T>>,
+) {
   const [local, others] = splitProps(props as ItemProps, ["class"]);
   return (
     <DropdownMenuPrimitive.Item
