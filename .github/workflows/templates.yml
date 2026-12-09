@@ -2,16 +2,22 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
-# or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Everything is
-# built when shared code changes (the tool, this workflow, `scripts/`, `docs/*.md`), on a push to main and on a run
-# started by hand. The `cli` job always runs. A job skipped this way counts as passed; the last job, `templates
-# passed`, fails when any job failed or was cancelled, so it and `create-bodyshell` are the checks to require.
+# or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
+# is built when code they all depend on changes (the tool's sources, this workflow, a script the jobs run); the
+# tool's own tests, its README, `docs/*.md` and the scripts the `cli` job runs are checked by `cli` alone.
+#
+# A pull request builds each template on one system: Linux, or Windows for the desktop shells Linux does not build.
+# A push to main, a run started by hand and a pull request labelled `full-ci` build every system (Linux, Windows,
+# macOS), as the matrices list them. The `cli` job always runs. A job skipped this way counts as passed; the last
+# job, `templates passed`, fails when any job failed or was cancelled, so it and `create-bodyshell` are the checks to
+# require.
 name: Templates
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:
@@ -58,12 +64,20 @@ jobs:
       - name: Shared component checks
         run: node ../../scripts/check-component-tests.mjs
 
-  # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches.
+  # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches. And the
+  # systems to build them on, as the JSON arrays the matrices read: one system, or every one on a full run.
   changes:
     name: changed stacks
     runs-on: ubuntu-latest
     outputs:
       stacks: ${{ steps.list.outputs.stacks }}
+      full: ${{ steps.systems.outputs.full }}
+      # Linux and macOS: the templates that build on both.
+      unix_os: ${{ steps.systems.outputs.unix_os }}
+      # Linux, Windows and macOS.
+      all_os: ${{ steps.systems.outputs.all_os }}
+      # Windows and macOS: the desktop shells not built on Linux.
+      desktop_os: ${{ steps.systems.outputs.desktop_os }}
     steps:
       # Two commits: a pull request's merge commit and the base it was merged into, or a pushed commit and its parent.
       - uses: actions/checkout@v4
@@ -86,12 +100,27 @@ jobs:
           elif [ -z "${changed+set}" ]; then
             reason='no parent commit to compare with'
             stacks=$every
-          elif grep -qE '^(packages/create-bodyshell/|\.github/workflows/|scripts/|docs/[^/]+\.md$)' <<< "$changed"; then
-            reason='shared code changed'
-            stacks=$every
           else
-            reason='the stacks the change touches'
-            stacks=$(sed -nE 's#^(templates|registry)/([^/]+)/.*#\2#p' <<< "$changed" | sort -u)
+            # What every template depends on. Not the tool's tests and README, nor the scripts the cli job runs
+            # alone, nor docs/*.md: cli checks those. test-registry.sh is the registry jobs' own.
+            shared=$(grep -E '^(packages/create-bodyshell/|\.github/workflows/|scripts/)' <<< "$changed" \
+              | grep -vE '^packages/create-bodyshell/(test/|README\.md$)' \
+              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|mark-gpui-ce-french\.py)$' \
+              || true)
+            if [ -n "$shared" ]; then
+              reason='code every template depends on changed'
+              stacks=$every
+            else
+              reason='the stacks the change touches'
+              stacks=$(sed -nE 's#^(templates|registry)/([^/]+)/.*#\2#p' <<< "$changed")
+              if grep -qx 'scripts/test-registry.sh' <<< "$changed"; then
+                stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
+              fi
+              if grep -qx 'scripts/mark-gpui-ce-french.py' <<< "$changed"; then
+                stacks=$(printf '%s\ngpui-ce' "$stacks")
+              fi
+              stacks=$(sort -u <<< "$stacks")
+            fi
           fi
           json=$(jq -Rnc '[inputs | select(length > 0)]' <<< "$stacks")
           echo "stacks=$json" >> "$GITHUB_OUTPUT"
@@ -103,6 +132,33 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           echo "$reason: $json"
+      - id: systems
+        name: Choose the systems to build on
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || { [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; } \
+            || jq -e 'index("full-ci")' <<< "${LABELS:-[]}" > /dev/null; then
+            full=true
+            unix='["ubuntu-latest","macos-latest"]'
+            all='["ubuntu-latest","windows-latest","macos-latest"]'
+            desktop='["windows-latest","macos-latest"]'
+          else
+            full=false
+            unix='["ubuntu-latest"]'
+            all='["ubuntu-latest"]'
+            desktop='["windows-latest"]'
+          fi
+          {
+            echo "full=$full"
+            echo "unix_os=$unix"
+            echo "all_os=$all"
+            echo "desktop_os=$desktop"
+          } >> "$GITHUB_OUTPUT"
+          echo "Every system: $full" >> "$GITHUB_STEP_SUMMARY"
+          echo "every system: $full"
 
   # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
   registry-react:
@@ -195,20 +251,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # An `os` here keeps the macOS rows from merging into the Ubuntu ones.
-        os: [ubuntu-latest]
-        stack: [vue]
-        profile: [minimal, agent, files, full]
+        # Every row written out: a row of `include` that only adds a key to a row of a list would replace that row.
         include:
+          - { stack: vue, profile: minimal }
+          - { stack: vue, profile: agent }
+          - { stack: vue, profile: files }
+          - { stack: vue, profile: full }
           # The file browser in a plain browser, without the desktop shell.
-          - stack: vue
-            profile: files
-            without: desktop
-          # On macOS, every profile with its desktop shell.
-          - { os: macos-latest, stack: vue, profile: minimal }
-          - { os: macos-latest, stack: vue, profile: agent }
-          - { os: macos-latest, stack: vue, profile: files }
-          - { os: macos-latest, stack: vue, profile: full }
+          - { stack: vue, profile: files, without: desktop }
     steps: &web-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -216,6 +266,10 @@ jobs:
           # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
           node-version: 22
           check-latest: true
+          cache: npm
+          cache-dependency-path: |
+            packages/create-bodyshell/package-lock.json
+            templates/${{ matrix.stack }}/package-lock.json
       - name: Build the tool
         working-directory: packages/create-bodyshell
         run: npm ci && npm run build
@@ -264,17 +318,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        stack: [react]
-        profile: [minimal, agent, files, full]
         include:
-          - stack: react
-            profile: files
-            without: desktop
-          - { os: macos-latest, stack: react, profile: minimal }
-          - { os: macos-latest, stack: react, profile: agent }
-          - { os: macos-latest, stack: react, profile: files }
-          - { os: macos-latest, stack: react, profile: full }
+          - { stack: react, profile: minimal }
+          - { stack: react, profile: agent }
+          - { stack: react, profile: files }
+          - { stack: react, profile: full }
+          - { stack: react, profile: files, without: desktop }
     steps: *web-steps
 
   # Svelte, Solid and Angular have two profiles; the minimal one is also built for a plain browser.
@@ -290,8 +339,6 @@ jobs:
           - { stack: svelte, profile: minimal }
           - { stack: svelte, profile: full }
           - { stack: svelte, profile: minimal, without: desktop }
-          - { os: macos-latest, stack: svelte, profile: minimal }
-          - { os: macos-latest, stack: svelte, profile: full }
     steps: *web-steps
 
   web-solid:
@@ -306,8 +353,6 @@ jobs:
           - { stack: solid, profile: minimal }
           - { stack: solid, profile: full }
           - { stack: solid, profile: minimal, without: desktop }
-          - { os: macos-latest, stack: solid, profile: minimal }
-          - { os: macos-latest, stack: solid, profile: full }
     steps: *web-steps
 
   web-angular:
@@ -322,6 +367,74 @@ jobs:
           - { stack: angular, profile: minimal }
           - { stack: angular, profile: full }
           - { stack: angular, profile: minimal, without: desktop }
+    steps: *web-steps
+
+  # On a full run, the web templates on macOS too, every profile with its desktop shell.
+  web-vue-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: vue, profile: minimal }
+          - { os: macos-latest, stack: vue, profile: agent }
+          - { os: macos-latest, stack: vue, profile: files }
+          - { os: macos-latest, stack: vue, profile: full }
+    steps: *web-steps
+
+  web-react-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: react, profile: minimal }
+          - { os: macos-latest, stack: react, profile: agent }
+          - { os: macos-latest, stack: react, profile: files }
+          - { os: macos-latest, stack: react, profile: full }
+    steps: *web-steps
+
+  web-svelte-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: svelte, profile: minimal }
+          - { os: macos-latest, stack: svelte, profile: full }
+    steps: *web-steps
+
+  web-solid-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: solid, profile: minimal }
+          - { os: macos-latest, stack: solid, profile: full }
+    steps: *web-steps
+
+  web-angular-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - { os: macos-latest, stack: angular, profile: minimal }
           - { os: macos-latest, stack: angular, profile: full }
     steps: *web-steps
@@ -336,7 +449,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         stack: [vue]
         profile: [minimal, files]
     steps: &tauri-steps
@@ -346,11 +459,20 @@ jobs:
           # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
           node-version: 22
           check-latest: true
+          cache: npm
+          cache-dependency-path: |
+            packages/create-bodyshell/package-lock.json
+            templates/${{ matrix.stack }}/package-lock.json
       - name: Build the tool
         working-directory: packages/create-bodyshell
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app/src-tauri -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build the page
         working-directory: out/app
         run: npm install --no-audit --no-fund && npm run build
@@ -367,7 +489,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         stack: [svelte]
         profile: [full]
     steps: *tauri-steps
@@ -380,7 +502,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         stack: [solid]
         profile: [minimal, full]
     steps: *tauri-steps
@@ -393,7 +515,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         stack: [angular]
         profile: [minimal, full]
     steps: *tauri-steps
@@ -406,7 +528,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, files, full]
     steps:
       - uses: actions/checkout@v4
@@ -461,7 +583,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
@@ -480,6 +602,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack slint --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test (settings, palette, translations, the interface driven headless), then contrast.
       - name: Verify
         working-directory: out/app
@@ -493,7 +620,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # Any warning fails: each profile must build and test without one.
@@ -508,6 +635,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack dioxus --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
@@ -521,7 +653,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
@@ -540,6 +672,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack egui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test (palette, accent, settings, translations, the interface driven without a window), then contrast.
       - name: Verify
         working-directory: out/app
@@ -553,7 +690,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -581,7 +718,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     env:
       UV_PYTHON: "3.12"   # the oldest Python the template supports
@@ -615,7 +752,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     env:
       RUSTFLAGS: -D warnings
@@ -631,6 +768,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ratatui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: rendering on TestBackend, keys, settings, and every text with its French; then the contrast of tokens.json.
       - name: Verify
         working-directory: out/app
@@ -644,7 +786,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -680,7 +822,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -710,7 +852,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -743,7 +885,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -780,7 +922,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
         # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator), Apple Clang
         # on macOS.
@@ -859,7 +1001,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, full]
     env:
       UV_PYTHON: "3.12"            # the oldest Python the template supports
@@ -898,7 +1040,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4
@@ -910,6 +1052,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack zgx --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo check, then the texts in English and French.
       - name: Verify
         working-directory: out/app
@@ -923,7 +1070,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -935,6 +1082,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
@@ -948,7 +1100,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4
@@ -962,6 +1114,11 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test.
       - name: Verify
         working-directory: out/app
@@ -988,6 +1145,11 @@ jobs:
       - web-svelte
       - web-solid
       - web-angular
+      - web-vue-macos
+      - web-react-macos
+      - web-svelte-macos
+      - web-solid-macos
+      - web-angular-macos
       - tauri-vue
       - tauri-svelte
       - tauri-solid
