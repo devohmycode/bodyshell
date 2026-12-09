@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte and gpui-ce templates, one by one, for projects that were not made by
+The components of the React, Vue, Svelte, gpui-ce and slint templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -9,6 +9,7 @@ The components of the React, Vue, Svelte and gpui-ce templates, one by one, for 
 | [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
+| [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -320,6 +321,50 @@ Adding an item again changes nothing, and a later item reuses the base and the c
 `--dry-run` says what would come and writes nothing; `--json` answers with the files, the crates and the number of
 texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
+
+### Installing a slint component
+
+[`slint/`](slint/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md), one `.slint` file each in `ui/components/`. Each has a page in
+[`slint/docs/`](slint/docs/), which `npx create-bodyshell show <name> --stack slint` prints. Every profile of the
+template already has them all: in a project it made, `add` reports them as present.
+
+The items install into a Rust project that depends on Slint 1.19.1 exactly (`slint = "=1.19.1"`, locked in
+`Cargo.lock`), with `slint-build` at the same version under `[build-dependencies]`:
+
+1. **Add the components**, at the root of the project, the base item first on its own:
+
+   ```bash
+   npx create-bodyshell add slider confirm-dialog --stack slint                          # from the registry on GitHub
+   npx create-bodyshell add slider confirm-dialog --registry ../bodyshell/registry/slint  # from a clone
+   ```
+
+   The base brings `ui/theme.slint`, `ui/components.slint` (which exports every component, one line each),
+   `ui/components/focus-ring.slint` and `ui/components/layout.slint`, `src/theme.rs` and `src/i18n.rs`, and the crates
+   `serde` and `log`. Its French catalogue is `locales/fr/LC_MESSAGES/<package>.po`, named after the package as Slint
+   looks it up; each component's texts are merged into it.
+
+2. **Compile the interface** in `build.rs`, in the Fluent style with the translations bundled:
+
+   ```rust
+   fn main() {
+       let config = slint_build::CompilerConfiguration::new()
+           .with_style("fluent".into())
+           .with_bundled_translations("locales")
+           .with_default_translation_context(slint_build::DefaultTranslationContext::None);
+       slint_build::compile_with_config("ui/app.slint", config).expect("the .slint files compile");
+   }
+   ```
+
+3. **Write the entry file**, `ui/app.slint`: it imports the components from `components.slint` and exports `Theme` and
+   `Colors`, which `src/theme.rs` fills (`import { Theme, Colors } from "theme.slint";` then `export { Theme, Colors }`).
+
+4. **Declare the modules** in `src/main.rs` after `slint::include_modules!();`: `#[allow(dead_code)] mod i18n;` and
+   `#[allow(dead_code)] mod theme;`. Once the window is made, give `Theme` its palettes
+   (`ui.global::<Theme>().set_light(theme::Palette::light().for_window(false).to_slint())`, the same for `set_dark`, and
+   `set_is_dark`); `i18n::select(i18n::Lang::Fr)` shows the French texts.
+
+5. **Build:** `cargo build`, with no warning; `cargo test` checks that every text has its French.
 
 ## Updating
 

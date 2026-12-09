@@ -161,9 +161,9 @@ also `package` when the key differs from the crate's name, and `defaultFeatures:
 but absent, declared otherwise, or in the block without being declared fails it.
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
-confirm dialog), and gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share). zgx, gpui, dioxus, slint and the terminal templates keep their design system in the core, so their
-pieces come with modules.
+confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
+look they share), and slint its 24 base components. zgx, gpui, dioxus and the terminal templates keep their design
+system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -174,7 +174,9 @@ or shadcn-svelte: see
 A Rust project of the same toolkit takes the components of a native registry
 ([its format](../../registry/README.md#native-registries)), with `add` run at its root. What it needs before the
 first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
-base) is in [Installing a gpui-ce component](../../registry/README.md#installing-a-gpui-ce-component).
+base) is in [Installing a gpui-ce component](../../registry/README.md#installing-a-gpui-ce-component); for slint
+(Slint and slint-build at 1.19.1, a `build.rs`, the entry file), in [Installing a slint
+component](../../registry/README.md#installing-a-slint-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -398,7 +400,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for gpui-ce).
+for React, Vue and Svelte, Bodyshell's native format for gpui-ce and slint).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
