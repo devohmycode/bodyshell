@@ -145,6 +145,20 @@ texts in `locales/fr.toml`. A block stays when the project keeps the component, 
 all its components) or one by one with `add`, which generates the template with the component kept and applies the
 difference like any other.
 
+A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`
+today, with room for `nuget`, `pip` and `pub`. Each package has its name, its version and its features (for Cargo,
+also `package` when the key differs from the crate's name, and `defaultFeatures: false`):
+
+```json
+"slider": {
+  "files": ["src/controls/slider.rs"],
+  "packages": { "cargo": [{ "name": "num-traits", "version": "0.2", "defaultFeatures": false, "features": ["std"] }] }
+}
+```
+
+`check` compares the declared crates with those of the component's block in `Cargo.toml` (item E5): a crate declared
+but absent, declared otherwise, or in the block without being declared fails it.
+
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
 confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates keep their design system in the core, so their pieces come with modules.
 

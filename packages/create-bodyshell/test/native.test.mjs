@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { validator } from './schema.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const fixture = join(here, 'fixture-native');
@@ -80,5 +81,33 @@ test('check names a component marker that names no component', () => {
   const mods = join(dir, 'templates/kit/src/controls/mod.rs');
   writeFileSync(mods, read(mods).replace('component:stepper', 'component:steper'));
   assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => /F1 .*unknown component "steper"/.test(e.stdout));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("the fixture's manifest matches the schema, packages included", () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/kit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+});
+
+test('check compares the crates a component declares with its block of Cargo.toml', () => {
+  assert.doesNotMatch(run(['check', '--source', fixture, '--stack', 'kit']), /E5/);
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/kit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const fails = (pattern) => assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => pattern.test(e.stdout));
+
+  // Declared, but absent from the block.
+  manifest.components.items.slider.packages.cargo.push({ name: 'libm', version: '0.2' });
+  save();
+  fails(/E5 component "slider": crate "libm" is declared but not in its block of Cargo\.toml/);
+  // Declared otherwise than the block says.
+  manifest.components.items.slider.packages.cargo = [{ name: 'num-traits', version: '0.3', defaultFeatures: false, features: ['std'] }];
+  save();
+  fails(/E5 component "slider": crate "num-traits" is declared as num-traits = \{ version = "0\.3"/);
+  // In the block, but not declared.
+  delete manifest.components.items.slider.packages;
+  save();
+  fails(/E5 component "slider": crate "num-traits" of its block of Cargo\.toml is not declared/);
   rmSync(dir, { recursive: true, force: true });
 });

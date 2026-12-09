@@ -31,7 +31,9 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
 - **For agents.** Every command answers in JSON with `--json`, with stable error codes.
 - **Native components:**
   - component markers, `@bodyshell:if component:<name>`, mark what a component adds to shared files (a `pub mod`
-    line, a crate, its French texts); `add <component>` brings those blocks with the component.
+    line, a crate, its French texts); `add <component>` brings those blocks with the component;
+  - `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates today), and `check`
+    compares them with its block of `Cargo.toml`.
 
 #### Templates
 

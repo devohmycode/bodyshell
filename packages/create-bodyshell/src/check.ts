@@ -8,11 +8,12 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
+import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
 import { loadCatalog } from './components.js';
 import { readExamples } from './examples.js';
 import { copyTemplate, generate, hasJsonItem, hasJsonKey, isText } from './generate.js';
 import { matches } from './glob.js';
-import { resolveModules } from './manifest.js';
+import { resolveModules, type PackageDef } from './manifest.js';
 import { markerConditions } from './markers.js';
 import { deriveNames } from './names.js';
 import { buildRegistry, itemCount } from './registry.js';
@@ -104,6 +105,24 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const p of mod.npm ?? []) if (!packages.has(p)) error('E5', `module "${name}": npm package "${p}" is not in package.json`);
         for (const sc of mod.scripts ?? []) if (!scripts.has(sc)) error('E5', `module "${name}": script "${sc}" is not in package.json`);
         for (const field of mod.packageFields ?? []) if (!(field in pkg)) error('E5', `module "${name}": field "${field}" is not in package.json`);
+      }
+    }
+    // The crates a component declares are those its block of Cargo.toml adds, no more, no fewer.
+    const blocks = new Map<string, PackageDef[]>();
+    for (const f of files.filter((f) => /(^|\/)Cargo\.toml$/.test(f))) {
+      for (const [c, deps] of componentCrates(readFileSync(join(staging, f), 'utf8'))) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
+    }
+    const items = m.components?.items ?? {};
+    for (const name of new Set([...Object.keys(items), ...blocks.keys()])) {
+      const declared = items[name]?.packages?.cargo ?? [];
+      const marked = blocks.get(name) ?? [];
+      for (const d of declared) {
+        const found = marked.find((b) => b.name === d.name);
+        if (!found) error('E5', `component "${name}": crate "${d.name}" is declared but not in its block of Cargo.toml (@bodyshell:if component:${name})`);
+        else if (!sameDependency(found, d)) error('E5', `component "${name}": crate "${d.name}" is declared as ${dependencyLine(d)}, its block of Cargo.toml says ${dependencyLine(found)}`);
+      }
+      for (const b of marked) {
+        if (!declared.some((d) => d.name === b.name)) error('E5', `component "${name}": crate "${b.name}" of its block of Cargo.toml is not declared in components.items.${name}.packages.cargo`);
       }
     }
     for (const [name, mod] of Object.entries(m.modules)) {

@@ -123,7 +123,27 @@ export interface ComponentItemDef {
   requires?: string[];
   /** Other names that find it. */
   aliases?: string[];
+  /** The packages a native component needs beyond the core, by ecosystem. */
+  packages?: ComponentPackages;
 }
+
+/** A package as a project's manifest names it. */
+export interface PackageDef {
+  /** The name in the manifest (Cargo: the key under [dependencies]). */
+  name: string;
+  /** The version requirement as written, e.g. "0.2". */
+  version: string;
+  /** Features (Cargo) or extras (pip). */
+  features?: string[];
+  /** Cargo: the crate's own name when the key differs (`package = "…"`). */
+  package?: string;
+  /** Cargo: false for `default-features = false`. */
+  defaultFeatures?: boolean;
+}
+
+export const ECOSYSTEMS = ['cargo', 'nuget', 'pip', 'pub'] as const;
+export type Ecosystem = (typeof ECOSYSTEMS)[number];
+export type ComponentPackages = Partial<Record<Ecosystem, PackageDef[]>>;
 
 export interface ComponentsDef {
   /** Folder where each file matching `pattern` is a component (web templates), e.g. "src/components/ui". */

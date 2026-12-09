@@ -322,7 +322,32 @@
         "description": { "type": "string" },
         "files": { "description": "Its files, the main one first (only for a component outside `dir`).", "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "requires": { "description": "Other components it needs.", "type": "array", "items": { "$ref": "#/$defs/moduleName" } },
-        "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } }
+        "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } },
+        "packages": { "$ref": "#/$defs/componentPackages" }
+      }
+    },
+    "componentPackages": {
+      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml; the native registry and `add` install them in a project.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "cargo": { "description": "Rust crates, as Cargo.toml's [dependencies] name them.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "nuget": { "description": "NuGet packages (.NET).", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "pip": { "description": "Python packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "pub": { "description": "Dart and Flutter packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The name the project's manifest gives it (Cargo: the key under [dependencies]).", "type": "string", "minLength": 1 },
+        "version": { "description": "The version requirement, as written in the manifest, e.g. \"0.2\".", "type": "string", "minLength": 1 },
+        "features": { "description": "Features (Cargo) or extras (pip) it is built with.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "package": { "description": "Cargo: the crate's own name, when the key differs (`package = \"…\"`).", "type": "string", "minLength": 1 },
+        "defaultFeatures": { "description": "Cargo: false for `default-features = false`.", "type": "boolean" }
       }
     },
     "registry": {

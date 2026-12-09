@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { TemplateError } from './errors.js';
 import { matches } from './glob.js';
-import type { ComponentsDef, Manifest } from './manifest.js';
+import type { ComponentPackages, ComponentsDef, Manifest } from './manifest.js';
 
 export interface Component {
   /** Kebab case: "code-block". */
@@ -26,6 +26,8 @@ export interface Component {
   npm: string[];
   /** Other names that find it: the file's own name, names from the manifest. */
   aliases: string[];
+  /** The packages of other ecosystems it declares (Cargo crates…), from the manifest. */
+  packages?: ComponentPackages;
 }
 
 export interface Closure {
@@ -298,6 +300,7 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
       requires: [...requires].sort(),
       npm: [...npm].sort(),
       aliases: item.aliases ?? [],
+      ...(item.packages ? { packages: item.packages } : {}),
     });
   }
 
