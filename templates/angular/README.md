@@ -183,7 +183,7 @@ their settings. The defaults are in `src/preferences.ts` and `src/visual-effects
 | --- | --- | --- | --- |
 | Language | `language` | `system`, `en`, `fr` | `system`: the device's language, else English |
 | Mode | `mode` | `system`, `light`, `dark` | `system` |
-| Light theme, dark theme | `lightTheme`, `darkTheme` | a theme's id, or `null` | `null`: Bodyshell (built-in) |
+| Light theme, dark theme | `lightTheme`, `darkTheme` | a theme's id, or `null` | `null`: the built-in theme |
 | Font | `font` | `atkinson`, `system` | `atkinson` (Atkinson Hyperlegible) |
 | Veil | `visualEffects.enabled` | `true`, `false` | `false` |
 | Veil: blur, strength, grain, grain size | `visualEffects.blur`, `.opacity`, `.grain`, `.grainScale` | 0–128 px, 0–50%, 0–20%, 0.2–2 | 64 px, 15%, 5%, 0.5 |
@@ -410,8 +410,9 @@ preferences, and the texts change at once, without a reload. This is not Angular
   English, when the code or a template reads a message that does not exist, when a message is no longer used (the
   `ui` section aside), or when a text is written in the code instead of the messages: in a template between tags
   or in `{{ "…" }}`, in an attribute people read or hear (`aria-label`, `title`, `placeholder`, `alt`, `label`…),
-  bound or not, in a component's `host`, or in an object's `label`, `title` or `description`. A name no language
-  translates (the app's, a person's, a path) goes in a constant, given to the template as a field: `{{ name }}`.
+  bound or not, in a component's `host`, or in an object's `label`, `title`, `description`, `placeholder`, `text`
+  or `hint` (any text with a letter there, a generated id included). A name no language translates (the app's, a
+  person's, a path) goes in a constant, given to the template as a field: `{{ name }}`.
 - To add a language, copy `fr.ts` to, say, `de.ts`, translate it, and add it to `languages` in
   `src/i18n/languages.ts` and to `catalogs` in `src/i18n/index.ts`.
 <!-- @bodyshell:if gallery -->

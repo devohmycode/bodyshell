@@ -100,6 +100,7 @@ Source: T3 Code, https://github.com/pingdotgg/t3code, as Decurion adapted it.
 
 Copyright (c) 2026 T3 Tools Inc. MIT licence.
 
+<!-- @bodyshell:if glass -->
 ## liquid-glass and Glass HQ's liquid-glass
 
 Files: in `src/components/ui/`, the `glass-*.tsx` components and `lib/glass/` (module `glass`).
@@ -129,6 +130,7 @@ Source: Distortion Waves by Jakub Antalik, https://libraries.dev/waves,
 https://github.com/Jakubantalik/Libraries.dev.
 
 Copyright (c) 2026 Jakub Antalik. MIT licence.
+<!-- @bodyshell:end -->
 
 ## Editor themes
 
