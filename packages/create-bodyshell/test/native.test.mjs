@@ -57,6 +57,8 @@ test('add a native component: its file, its registration line, its crate, its Fr
   assert.match(fr, /"Volume" = "Volume"/);
   assert.match(fr, /"Settings" = "Réglages"/);
   assert.doesNotMatch(fr, /Press|Step/);
+  // The texts of the component's module that no component block holds stay with the module.
+  assert.doesNotMatch(fr, /Contrôles/);
   assert.deepEqual(JSON.parse(read(target, 'bodyshell.json')).components, ['slider']);
 
   // A component that needs another brings it, with the other's lines.
@@ -72,6 +74,7 @@ test('add a native component: its file, its registration line, its crate, its Fr
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'stepper'], { cwd: target });
   run(['add', 'controls', '--source', fixture], target);
   assert.equal([...read(target, 'src/controls/mod.rs').matchAll(/^pub mod /gm)].length, 3);
+  assert.match(read(target, 'locales/fr.toml'), /"Controls" = "Contrôles"/);
   assert.equal(JSON.parse(read(target, 'bodyshell.json')).components, undefined);
   rmSync(dir, { recursive: true, force: true });
 });

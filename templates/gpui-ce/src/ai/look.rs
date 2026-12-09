@@ -1,10 +1,6 @@
 //! The looks the agent components share: Zeron's palette of hues (`ui/ds/palette.luau`, MIT), an agent's states
 //! and their colours (`ui/ds/status.luau`), the code's wash and face, and a pulsing dot. The spinner and the tabs
 //! (Zeron's segmented control) are general controls: `controls::spinner`, `controls::tabs`.
-// @bodyshell:if !agents
-// (the AI agents pages use most of these; without them the app keeps them ready)
-#![allow(dead_code)]
-// @bodyshell:end
 
 use std::time::Duration;
 
