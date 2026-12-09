@@ -45,8 +45,8 @@ Usage
   npx create-bodyshell mcp [--source <path>]   the same tools as an MCP server over stdio, for assistants
                                              without a terminal (create and add write only in its roots)
   npx create-bodyshell add <name...>           add modules or components to a project made by create-bodyshell
-  npx create-bodyshell add <name|file|url...>  in a project of a native toolkit made otherwise (Cargo.lock), install
-                                             native registry items, the base item first
+  npx create-bodyshell add <name|file|url...>  in a project of a native toolkit made otherwise (Cargo.lock, uv.lock),
+                                             install native registry items, the base item first
   npx create-bodyshell verify                  run the checks of a project made by create-bodyshell (types, build, texts)
   npx create-bodyshell show <component> [--stack <stack>]
                                              a component: what it is, its props, events, slots and texts

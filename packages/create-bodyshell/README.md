@@ -147,7 +147,7 @@ all its components) or one by one with `add`, which generates the template with 
 difference like any other.
 
 A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`
-today, with room for `nuget`, `pip` and `pub`. Each package has its name, its version and its features (for Cargo,
+and `pip` today, with room for `nuget` and `pub`. Each package has its name, its version and its features (for Cargo,
 also `package` when the key differs from the crate's name, and `defaultFeatures: false`):
 
 ```json
@@ -158,12 +158,14 @@ also `package` when the key differs from the crate's name, and `defaultFeatures:
 ```
 
 `check` compares the declared crates with those of the component's block in `Cargo.toml` (item E5): a crate declared
-but absent, declared otherwise, or in the block without being declared fails it.
+but absent, declared otherwise, or in the block without being declared fails it. Likewise for `pip`: a component's
+block in the dependencies of `pyproject.toml`'s `[project]` holds one requirement a line (`"humanize>=4.12,<5",`),
+declared with the specifier as its `version` and the extras as its `features`.
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
-confirm dialog), and gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share). zgx, gpui, dioxus, slint and the terminal templates keep their design system in the core, so their
-pieces come with modules.
+confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
+look they share), and pyside its 24 base components. zgx, gpui, dioxus, slint and the terminal templates keep their
+design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -171,10 +173,12 @@ or shadcn-svelte: see
 
 ### Native components in a project made otherwise
 
-A Rust project of the same toolkit takes the components of a native registry
+A Rust or Python project of the same toolkit takes the components of a native registry
 ([its format](../../registry/README.md#native-registries)), with `add` run at its root. What it needs before the
 first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
-base) is in [Installing a gpui-ce component](../../registry/README.md#installing-a-gpui-ce-component).
+base) is in [Installing a gpui-ce component](../../registry/README.md#installing-a-gpui-ce-component); for pyside (a
+project set up with uv, which locks PySide6 6.12 in `uv.lock`) in
+[Installing a pyside component](../../registry/README.md#installing-a-pyside-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -190,14 +194,15 @@ npx create-bodyshell add ./slider.json https://example.com/r/stepper.json  # by 
 
 `--stack` takes the registry on GitHub at the default branch, or at the release `--version` names, or at `--ref`.
 With `--source <repository>` and no `--stack`, the registry is that of the one template written for the toolkit the
-project's `Cargo.lock` names, in that clone. `add` then:
+project's `Cargo.lock` (or `uv.lock`) names, in that clone. `add` then:
 
-1. checks the toolkit's version in `Cargo.lock` against the one the items accept (`E_TOOLKIT_VERSION` when it differs,
-   `E_TOOLKIT_MISSING` when the project does not lock it);
+1. checks the toolkit's version in `Cargo.lock` (`uv.lock` for a pip toolkit) against the one the items accept
+   (`E_TOOLKIT_VERSION` when it differs, `E_TOOLKIT_MISSING` when the project does not lock it);
 2. installs the items they need first, the base item included (for gpui-ce: the theme, the accent, the translation
    code and the state the controls share, with the crates `serde`, `toml` and `log`);
 3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
-4. adds the crates to `Cargo.toml`'s `[dependencies]`, leaving a crate the project already has as it is;
+4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`),
+   leaving one the project already has as it is;
 5. merges the French texts into the translation file, without writing one twice;
 6. inserts each registration line (`mod slider;`, `pub use slider::slider;`) once, after the line it follows in the
    template.

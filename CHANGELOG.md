@@ -56,9 +56,17 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   the five agent components (`conversation`, `composer`, `markdown`, `usage`, `provider-identity`) in `src/ai/`; and
   `agent-look`, which those five share. How to install them, from `cargo new` to the first build, is in
   [registry/README.md](registry/README.md#installing-a-gpui-ce-component).
-- **Tested.** `scripts/test-native-registry.sh gpui-ce` adds every item to a project made by create-bodyshell
-  (`minimal`) and to one made by `cargo new`. Both must build without a warning and pass their tests, and adding the
-  items again must change nothing. The CI job `registry gpui-ce` runs it.
+- **pyside's registry.** `registry/pyside/` holds the base item (`ui.py`, the theme and its palettes, the translation
+  code and its catalogues, the `AppStyle` module's `qmldir`, the `ThemedWindow` that dresses the controls) and the 24
+  base components for PySide6 6.12, the check box and the progress bar now in a file of their own. The toolkit is a
+  pip distribution locked in `uv.lock`; the items land in the project's own package (`src/{snake}/`), and their texts
+  go into the TOML tables of both catalogues. How to install them, from `uv init`, is in
+  [registry/README.md](registry/README.md#installing-a-pyside-component).
+- **Python packages.** `packages.pip` declares the Python packages a component's block adds to the dependencies of
+  `pyproject.toml`; `check` compares them (item E5) and `add` installs them.
+- **Tested.** `scripts/test-native-registry.sh gpui-ce|pyside` adds every item to a project made by create-bodyshell
+  (`minimal`) and to one made by `cargo new` or `uv init`. Both must build without a warning and pass their tests, and
+  adding the items again must change nothing. The CI jobs `registry gpui-ce` and `registry pyside` run it.
 - **Fixed in `add` along the way:**
   - a translation file with component markers took every text of the component's modules: a `minimal` gpui-ce
     project got the agents pages' French texts, and failed its translation test. It now gets the component's texts

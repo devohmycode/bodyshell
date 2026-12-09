@@ -26,6 +26,12 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   the crates added and the number of texts. Declare in `src/main.rs` `mod controls;`, the base's `accent`, `i18n` and
   `theme` under `#[allow(dead_code)]`, and `mod ai;` once an agent component is there, then build. The registry's
   README gives every step (`registry/README.md`, "Installing a gpui-ce component").
+- In a Python project made otherwise (set up with uv, PySide6 6.12 locked in `uv.lock`), pyside's components install
+  the same way: `add <name> --stack pyside --json` at its root. The files go into the project's package
+  (`src/<package>/`), the texts into the TOML tables of `locales/en.toml` and `fr.toml`, a control of the style into
+  `qml/AppStyle/qmldir`, and `native.pip` lists the Python packages added. Then wire the base as its `docs` say
+  (`ui.use_style()`, `ui.expose(...)`, a `ThemedWindow`); the registry's README gives every step ("Installing a pyside
+  component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
