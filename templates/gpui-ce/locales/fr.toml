@@ -1,6 +1,17 @@
 # The French of the interface, keyed by its English text (see src/i18n.rs).
 # A text missing here shows in English; `cargo test` lists the texts of the code that have no French.
 
+# The texts of the base components, each in its component's block (installed with it).
+# @bodyshell:if component:toast
+"Close" = "Fermer"
+# @bodyshell:end
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+"Cut" = "Couper"
+"Copy" = "Copier"
+"Paste" = "Coller"
+"Select all" = "Tout sélectionner"
+# @bodyshell:end
+
 "Light or dark, accent, frosted glass, fonts and text size." = "Clair ou sombre, accent, verre dépoli, polices et taille du texte."
 # @bodyshell:if gallery
 "Buttons, fields, menus, dialog: the base controls." = "Boutons, champs, menus, dialogue : les contrôles de base."
@@ -79,11 +90,6 @@
 "Restore" = "Restaurer"
 "Minimize" = "Réduire"
 "Maximize" = "Agrandir"
-"Close" = "Fermer"
-"Cut" = "Couper"
-"Copy" = "Copier"
-"Paste" = "Coller"
-"Select all" = "Tout sélectionner"
 "Very small" = "Très petite"
 "Small" = "Petite"
 # @bodyshell:if gallery

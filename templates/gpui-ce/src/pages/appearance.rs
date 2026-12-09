@@ -435,8 +435,8 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         }, cx),
     );
     // the code font: the theme's, the system's own monospace, or an installed font
-    let theme_mono = if theme_look.mono.eq_ignore_ascii_case("system") { crate::fonts::SYSTEM_MONO.to_string() } else { theme_look.mono.clone() };
-    let mut mono_labels: Vec<SharedString> = vec![tr_with("Look's font ({font})", &[("font", &theme_mono)]).into(), tr_with("System font ({font})", &[("font", &crate::fonts::SYSTEM_MONO)]).into()];
+    let theme_mono = if theme_look.mono.eq_ignore_ascii_case("system") { crate::theme::SYSTEM_MONO.to_string() } else { theme_look.mono.clone() };
+    let mut mono_labels: Vec<SharedString> = vec![tr_with("Look's font ({font})", &[("font", &theme_mono)]).into(), tr_with("System font ({font})", &[("font", &crate::theme::SYSTEM_MONO)]).into()];
     mono_labels.extend(shell.fonts.iter().cloned());
     let mono_at = match mine.mono.as_deref() {
         None => 0,

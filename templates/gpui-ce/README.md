@@ -366,9 +366,11 @@ they offer, so a page calls `controls::button` or `controls::dialog`, and keeps 
 shared files it uses and the components it needs.
 
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
-pages or user layer: `src/theme.rs` (the palette, the style, the glasses), `src/accent.rs`, `src/fonts.rs` with
-`assets/fonts/`, `src/i18n.rs` with `locales/fr.toml`, and `src/controls.rs` without its `mod` and `pub use` lines (the
-`Ui` state). It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
+pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
+`src/i18n.rs` with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers
+of `src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
+fonts are not part of it: `src/fonts.rs` builds Instrument Sans and JetBrains Mono into the app, and where they are not,
+the system's fonts stand in. It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
 `theme::set_source`, which `settings::init` calls with the saved settings and the colours of the theme folder and the
 user layer; without it, the look takes `theme::Appearance::default()`: the system's light or dark, frosted glass, the
 theme's own tint, animations, and a solid window. In the same way `i18n::set_own_words` gives the user layer's words
