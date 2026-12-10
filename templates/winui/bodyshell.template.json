@@ -138,6 +138,9 @@
     "examples": [
       "src/Bodyshell/Views/Pages/ComponentsPage.xaml"
     ],
+    "messages": [
+      "src/Bodyshell/Strings/*/Resources.resw"
+    ],
     "items": {
       "button": {
         "description": "Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle, Styles/Button.xaml), with an icon and text or an icon alone.",
@@ -288,6 +291,28 @@
         "files": [
           "src/Bodyshell/Styles/Theme.xaml"
         ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-winui",
+      "toolkit": {
+        "crate": "Microsoft.WindowsAppSDK",
+        "version": "[2.7.0,3.0.0)",
+        "ecosystem": "nuget"
+      },
+      "base": {
+        "title": "WinUI base",
+        "description": "What every component reads: the theme's colours and the styles of a page (Styles/Theme.xaml), the accent (AccentService), and the texts in English and French with the code that reads them (Localizer, LocalizedPage).",
+        "files": [
+          "src/Bodyshell/Styles/Theme.xaml",
+          "src/Bodyshell/Services/AccentService.cs",
+          "src/Bodyshell/Services/Localizer.cs",
+          "src/Bodyshell/Views/LocalizedPage.cs",
+          "src/Bodyshell/Strings/en-US/Resources.resw",
+          "src/Bodyshell/Strings/fr-FR/Resources.resw"
+        ],
+        "docs": "Merge the theme into App.xaml, after WinUI's resources and the controls' looks: <ResourceDictionary Source=\"Styles/Theme.xaml\" /> last in ResourceDictionary.MergedDictionaries. Call AccentService.Apply(null) in App.OnLaunched before the window is made, for the accent of Windows (a #RRGGBB colour for one of the app's own). The texts are in Strings/<language>/Resources.resw, read with Localizer.Current.Get(\"key\"); Localizer.Current.SetLanguage(\"auto\") follows the language of Windows. The code needs C# with Nullable and ImplicitUsings enabled."
       }
     }
   },

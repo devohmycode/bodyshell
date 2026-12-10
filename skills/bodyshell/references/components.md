@@ -777,8 +777,8 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | --- | --- | --- |
 | `alert` | core | A message inside the page: WinUI's InfoBar, info, success, warning or error with its icon, a title, a text and an optional action. |
 | `badge` | core | A small count: WinUI's InfoBadge in its Informational (neutral), Attention (accent), Success, Caution (warning) and Critical (danger) styles. |
-| `button` | core | Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle in App.xaml), with an icon and text or an icon alone. |
-| `card` | core | A framed group: a Border with CardStyle (App.xaml), in the theme's card colours, holding a title, content and actions. |
+| `button` | core | Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle, Styles/Button.xaml), with an icon and text or an icon alone. |
+| `card` | core | A framed group: a Border with CardStyle (Styles/Card.xaml), in the theme's card colours, holding a title, content and actions. |
 | `checkbox` | core | A yes or no applied later, as in a form: WinUI's CheckBox, on, off or mixed (IsThreeState). |
 | `collapsible` | core | A header that shows or hides what is under it: WinUI's Expander, opened with a click, Enter or Space. |
 | `confirm-dialog` | core | A dialog that asks before an action: a ContentDialog whose default is the safe answer and whose destructive answer has DangerButtonStyle. |
@@ -789,7 +789,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `progress-bar` | core | How far a task has gone: WinUI's ProgressBar with its value beside it, or indeterminate when the total is unknown. |
 | `radio-group` | core | One choice among a few, all in sight: WinUI's RadioButtons, one tab stop, moved and chosen with the arrows. |
 | `select` | core | One choice from a drop-down list: WinUI's ComboBox, opened with Enter, Space or Alt+Down and closed with Escape. |
-| `separator` | core | A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (App.xaml). |
+| `separator` | core | A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (Styles/Separator.xaml). |
 | `slider` | core | A value within a range: WinUI's Slider with a step and its value beside it; the gallery adds Page Up and Page Down (VolumeSlider_PreviewKeyDown). |
 | `spinner` | core | Something is going on, for how long nobody knows: WinUI's ProgressRing with an accessible name, active while the task runs. |
 | `switch` | core | An on or off applied at once, as for a setting: WinUI's ToggleSwitch, which says its state in words. |

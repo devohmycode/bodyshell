@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on or off applied at once, as for a setting: WinUI's ToggleSwitch, which says its state in words.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Switch comes with the base item: it is in Styles/Theme.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/switch.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

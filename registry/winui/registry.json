@@ -1,0 +1,306 @@
+{
+  "name": "bodyshell-winui",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "WinUI base",
+      "description": "What every component reads: the theme's colours and the styles of a page (Styles/Theme.xaml), the accent (AccentService), and the texts in English and French with the code that reads them (Localizer, LocalizedPage)."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page: WinUI's InfoBar, info, success, warning or error with its icon, a title, a text and an optional action.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small count: WinUI's InfoBadge in its Informational (neutral), Attention (accent), Success, Caution (warning) and Critical (danger) styles.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle, Styles/Button.xaml), with an icon and text or an icon alone.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group: a Border with CardStyle (Styles/Card.xaml), in the theme's card colours, holding a title, content and actions.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A yes or no applied later, as in a form: WinUI's CheckBox, on, off or mixed (IsThreeState).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A header that shows or hides what is under it: WinUI's Expander, opened with a click, Enter or Space.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action: a ContentDialog whose default is the safe answer and whose destructive answer has DangerButtonStyle.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the app with a title, content and actions: WinUI's ContentDialog, which keeps the focus, closes with Escape and gives the focus back.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu opened from a button: WinUI's DropDownButton with a MenuFlyout of items, separators, a checked item, a disabled item and shortcuts.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of items, one or several selected: WinUI's ListView in Extended mode; the gallery adds Enter, double click and typing to open and find items.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "How far a task has gone: WinUI's ProgressBar with its value beside it, or indeterminate when the total is unknown.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice among a few, all in sight: WinUI's RadioButtons, one tab stop, moved and chosen with the arrows.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "One choice from a drop-down list: WinUI's ComboBox, opened with Enter, Space or Alt+Down and closed with Escape.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (Styles/Separator.xaml).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A value within a range: WinUI's Slider with a step and its value beside it; the gallery adds Page Up and Page Down (VolumeSlider_PreviewKeyDown).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Something is going on, for how long nobody knows: WinUI's ProgressRing with an accessible name, active while the task runs.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on or off applied at once, as for a setting: WinUI's ToggleSwitch, which says its state in words.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns under a header that stays in sight, sorted from the header, a row selected with the mouse or the arrows; written on a ListView, as WinUI 3 has no data grid.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between panels of one page: WinUI's SelectorBar, one tab stop; the gallery opens the tab the arrows move to (FileTabs_GotFocus).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "One line of text: WinUI's TextBox with its Header, a placeholder and a Description that holds the hint, or the error in the critical colour.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Several lines of text: a TextBox with AcceptsReturn and wrapping, which grows with its text up to MaxHeight and then scrolls.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification that goes away by itself: ToastHost stacks InfoBars that stay while hovered or focused, never take the focus and are announced.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short text about a control: WinUI's ToolTipService.ToolTip, shown on hover and on keyboard focus after a short delay.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

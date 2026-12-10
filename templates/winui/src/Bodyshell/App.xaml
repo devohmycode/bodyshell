@@ -6,8 +6,9 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- WinUI's resources, the controls' looks (one dictionary each, Styles/*.xaml), then the theme, last, so
+                     that its colours replace WinUI's brushes of the same name. -->
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- The controls' looks, one dictionary each (Styles/*.xaml). -->
                 <!-- @bodyshell:if component:button -->
                 <ResourceDictionary Source="Styles/Button.xaml" />
                 <!-- @bodyshell:end -->
@@ -17,7 +18,6 @@
                 <!-- @bodyshell:if component:separator -->
                 <ResourceDictionary Source="Styles/Separator.xaml" />
                 <!-- @bodyshell:end -->
-                <!-- The theme comes last, so that its colours replace WinUI's brushes of the same name. -->
                 <ResourceDictionary Source="Styles/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

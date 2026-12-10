@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (Styles/Separator.xaml).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.xaml",
+      "anchor": "<XamlControlsResources xmlns=\"using:Microsoft.UI.Xaml.Controls\" />",
+      "line": "                <ResourceDictionary Source=\"Styles/Separator.xaml\" />"
+    }
+  ],
+  "docs": "Separator is in Styles/Separator.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/separator.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Separator.xaml",
+      "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- The separator's looks (the colour is WinUI's divider). -->\n<ResourceDictionary\n    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n    <!-- A line between groups: across (in a column) or upright (in a row). -->\n    <Style x:Key=\"HorizontalSeparatorStyle\" TargetType=\"Rectangle\">\n        <Setter Property=\"Height\" Value=\"1\" />\n        <Setter Property=\"HorizontalAlignment\" Value=\"Stretch\" />\n        <Setter Property=\"Fill\" Value=\"{ThemeResource DividerStrokeColorDefaultBrush}\" />\n    </Style>\n    <Style x:Key=\"VerticalSeparatorStyle\" TargetType=\"Rectangle\">\n        <Setter Property=\"Width\" Value=\"1\" />\n        <Setter Property=\"VerticalAlignment\" Value=\"Stretch\" />\n        <Setter Property=\"Fill\" Value=\"{ThemeResource DividerStrokeColorDefaultBrush}\" />\n    </Style>\n</ResourceDictionary>\n",
+      "target": "Styles/Separator.xaml"
+    }
+  ]
+}

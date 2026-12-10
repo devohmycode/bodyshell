@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Empty state is in Controls/EmptyState.xaml.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/empty-state.md",
+  "meta": {
+    "template": "winui",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/EmptyState.xaml",
+      "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- The empty state (EmptyState.xaml.cs): an icon, a title, a text and an optional action, centred. -->\n<UserControl\n    x:Class=\"{pascal}.Controls.EmptyState\"\n    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n    <StackPanel\n        MaxWidth=\"400\"\n        Padding=\"24\"\n        HorizontalAlignment=\"Center\"\n        Spacing=\"8\">\n        <FontIcon\n            HorizontalAlignment=\"Center\"\n            AutomationProperties.AccessibilityView=\"Raw\"\n            FontSize=\"48\"\n            Foreground=\"{ThemeResource TextFillColorTertiaryBrush}\"\n            Glyph=\"{x:Bind Glyph, Mode=OneWay}\" />\n        <TextBlock\n            Margin=\"0,8,0,0\"\n            AutomationProperties.HeadingLevel=\"Level2\"\n            Style=\"{StaticResource SubtitleTextBlockStyle}\"\n            Text=\"{x:Bind Title, Mode=OneWay}\"\n            TextAlignment=\"Center\"\n            TextWrapping=\"Wrap\" />\n        <TextBlock\n            Foreground=\"{ThemeResource TextFillColorSecondaryBrush}\"\n            Text=\"{x:Bind Text, Mode=OneWay}\"\n            TextAlignment=\"Center\"\n            TextWrapping=\"Wrap\" />\n        <Button\n            Margin=\"0,8,0,0\"\n            HorizontalAlignment=\"Center\"\n            Click=\"Action_Click\"\n            Content=\"{x:Bind ActionText, Mode=OneWay}\"\n            Style=\"{StaticResource AccentButtonStyle}\"\n            Visibility=\"{x:Bind VisibleWhen(ActionText), Mode=OneWay}\" />\n    </StackPanel>\n</UserControl>\n",
+      "target": "Controls/EmptyState.xaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/EmptyState.xaml.cs",
+      "content": "// The empty state: what a page shows when it has nothing yet. An icon, a title, a text and an optional action (shown\n// when ActionText is set; ActionClick runs it). WinUI has none, so the template writes it.\n\nusing Microsoft.UI.Xaml;\nusing Microsoft.UI.Xaml.Controls;\n\nnamespace {pascal}.Controls;\n\npublic sealed partial class EmptyState : UserControl\n{\n    public static readonly DependencyProperty GlyphProperty =\n        DependencyProperty.Register(nameof(Glyph), typeof(string), typeof(EmptyState), new PropertyMetadata(\"\"));\n\n    public static readonly DependencyProperty TitleProperty =\n        DependencyProperty.Register(nameof(Title), typeof(string), typeof(EmptyState), new PropertyMetadata(\"\"));\n\n    public static readonly DependencyProperty TextProperty =\n        DependencyProperty.Register(nameof(Text), typeof(string), typeof(EmptyState), new PropertyMetadata(\"\"));\n\n    public static readonly DependencyProperty ActionTextProperty =\n        DependencyProperty.Register(nameof(ActionText), typeof(string), typeof(EmptyState), new PropertyMetadata(\"\"));\n\n    public EmptyState()\n    {\n        InitializeComponent();\n    }\n\n    /// <summary>The icon: a glyph of Segoe Fluent Icons (a folder by default).</summary>\n    public string Glyph\n    {\n        get => (string)GetValue(GlyphProperty);\n        set => SetValue(GlyphProperty, value);\n    }\n\n    public string Title\n    {\n        get => (string)GetValue(TitleProperty);\n        set => SetValue(TitleProperty, value);\n    }\n\n    public string Text\n    {\n        get => (string)GetValue(TextProperty);\n        set => SetValue(TextProperty, value);\n    }\n\n    /// <summary>The action button's text; none, no button.</summary>\n    public string ActionText\n    {\n        get => (string)GetValue(ActionTextProperty);\n        set => SetValue(ActionTextProperty, value);\n    }\n\n    public event RoutedEventHandler? ActionClick;\n\n    public Visibility VisibleWhen(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;\n\n    private void Action_Click(object sender, RoutedEventArgs e) => ActionClick?.Invoke(this, e);\n}\n",
+      "target": "Controls/EmptyState.xaml.cs"
+    }
+  ]
+}
