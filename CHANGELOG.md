@@ -153,6 +153,8 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `registry/<stack>/`), and all of them when it changes the tool's sources, the workflow or a script the template jobs
   run; the tool's own job runs every time, and checks `docs/*.md`. A push to main and a run started by hand build everything. The `templates passed` job
   fails when any job failed, so it and `create-bodyshell` are the checks to require.
+- **Release.** A second workflow publishes `create-bodyshell` to npm, with provenance, when the repository is tagged
+  `create-bodyshell-v<version>`.
 - **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
   Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the
   disabled states, and an axe audit of the page in the light and the dark theme. The tests are in

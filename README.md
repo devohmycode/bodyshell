@@ -181,6 +181,10 @@ A template is released by tagging the repository `<stack>-v<version>` (for examp
 `create-bodyshell` takes the latest release of the stack unless `--version` or `--ref` says otherwise. Until the
 first release, it takes the default branch.
 
+The tool is released on npm by tagging the repository `create-bodyshell-v<version>`, the version of its
+`package.json`: the Release workflow (`.github/workflows/release.yml`) tests it, then publishes it with a
+provenance statement. Run by hand, the workflow tests and packs without publishing.
+
 ## Licence
 
 The tool and the repository's own files are under the MIT licence. Each template keeps the licence and the

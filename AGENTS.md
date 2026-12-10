@@ -18,6 +18,7 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
 | `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-native-registry.sh` (adds every item of a native registry to a project made by the tool and to one made by `cargo new` or `uv init`, which must build without a warning, pass their tests and not change when the items are added again), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
 | `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile, and each registry installed with its stack (`test-registry.sh` in the jobs `registry react`, `registry vue` and `registry svelte`, `test-native-registry.sh` in `registry dioxus`, `registry gpui`, `registry gpui-ce`, `registry pyside`, `registry slint` and `registry zgx`). A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool's sources, the workflow or a script the template jobs run change (not the tool's tests and README, `docs/*.md` or the scripts `create-bodyshell` runs alone). A change to `test-registry.sh` builds react, vue and svelte; one to `test-native-registry.sh`, dioxus, gpui, gpui-ce, pyside, slint and zgx; one to `scripts/native-registry/<stack>/`, that stack. It builds each template on one system: Linux, or Windows for the desktop shells Linux does not build. A push to main, a run started by hand and a pull request labelled `full-ci` build everything on every system. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
+| `.github/workflows/release.yml` | Publishes the tool to npm on a `create-bodyshell-v<version>` tag. |
 
 ## Commands
 
@@ -142,4 +143,5 @@ Several agents or sessions often work in this repository at once.
   default.
 - **Dependencies.** Pin today's stable versions. Ask before adding a new library dependency to a template.
 - **Releases.** A template is released by tagging the repository `<stack>-v<version>`. Until then, the tool takes
-  the default branch.
+  the default branch. The tool itself is published to npm by tagging `create-bodyshell-v<version>`, the version
+  of its `package.json` (`.github/workflows/release.yml`). Only the maintainer tags.
