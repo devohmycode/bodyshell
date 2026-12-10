@@ -6,10 +6,11 @@
 
 use std::path::PathBuf;
 
-use gpui_kit::{App, BorrowAppContext as _, Global};
+use gpui_kit::{App, BorrowAppContext as _, Global, Window, WindowBackgroundAppearance};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::{Lang, tr_key};
+use crate::theme::{self, Palette};
 
 /// The folder name under the user's configuration folder. Rename it with the app.
 pub const APP_DIR: &str = "bodyshell";
@@ -153,7 +154,26 @@ pub fn init(cx: &mut App) {
     let s = load();
     s.apply_side_effects();
     cx.set_global(s);
+    crate::accent::set_system(crate::platform::accent_palette);
+    theme::set_source(cx, palette);
     apply_component_theme(cx);
+}
+
+/// The palette a window wears now: the theme chosen (or the system's), the window made opaque when there is no
+/// material behind it, then the colours of the user's theme folder over it.
+fn palette(window: &Window, cx: &App) -> Palette {
+    let s = get(cx);
+    let mut p = match s.theme {
+        ThemePref::Light => Palette::light(),
+        ThemePref::Dark => Palette::dark(),
+        ThemePref::Black => Palette::black(),
+        ThemePref::System => Palette::of_system(window),
+    };
+    if s.theme != ThemePref::Black && (s.backdrop == BackdropPref::Solid || !materials_available()) {
+        p.window_bg = theme::hex(if p.dark { 0x202020 } else { 0xF3F3F3 });
+    }
+    crate::themes::apply(&mut p);
+    p
 }
 
 pub fn get(cx: &App) -> &Settings {
@@ -163,6 +183,15 @@ pub fn get(cx: &App) -> &Settings {
 /// Whether the window can have a material (see `platform::materials_available`).
 pub fn materials_available() -> bool {
     crate::platform::materials_available()
+}
+
+/// The material a window may ask for: the one wanted where the system has materials, else opaque.
+pub fn window_material(wanted: WindowBackgroundAppearance) -> WindowBackgroundAppearance {
+    match wanted {
+        WindowBackgroundAppearance::Transparent | WindowBackgroundAppearance::Opaque => wanted,
+        _ if materials_available() => wanted,
+        _ => WindowBackgroundAppearance::Opaque,
+    }
 }
 
 /// Mutates the settings, applies them, saves and redraws every window.

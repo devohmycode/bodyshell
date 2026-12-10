@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A line between groups, across or upright. gpui-component's Separator, in the palette's divider colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod separator;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod separator;",
+      "line": "pub use separator::separator;"
+    }
+  ],
+  "docs": "Separator is in src/controls/separator.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/separator.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/separator.rs",
+      "content": "//! The separator: a line between groups, across or upright.\n\nuse gpui_kit::component::separator::Separator;\nuse gpui_kit::*;\n\nuse crate::theme::Palette;\n\n/// A line between two groups, across (`vertical` false) or upright; an upright one takes its parent's height.\n/// gpui-component's `Separator`, in the palette's divider colour.\npub fn separator(p: &Palette, vertical: bool) -> AnyElement {\n    if vertical { Separator::vertical() } else { Separator::horizontal() }.color(p.divider).into_any_element()\n}\n",
+      "target": "src/controls/separator.rs"
+    }
+  ]
+}

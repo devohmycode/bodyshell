@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Check box",
+  "description": "A yes or no applied later: on, off and mixed. The whole row, label included, toggles it; Space flips it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod checkbox;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod checkbox;",
+      "line": "pub use checkbox::{Check, checkbox, checkbox_of};"
+    }
+  ],
+  "docs": "Check box is in src/controls/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/checkbox.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/checkbox.rs",
+      "content": "//! The check box: a yes or no applied later, on, off or mixed.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse crate::theme::{self, Palette};\n\n/// The state of a check box: a group of boxes whose children are partly ticked is mixed.\n#[derive(Clone, Copy, PartialEq, Eq, Debug)]\npub enum Check {\n    Off,\n    On,\n    Mixed,\n}\n\nimpl Check {\n    /// The state of a box that stands for `on` of `count` others.\n    pub fn of(on: usize, count: usize) -> Self {\n        match on {\n            0 => Check::Off,\n            n if n >= count => Check::On,\n            _ => Check::Mixed,\n        }\n    }\n}\n\n/// A check box with its label.\npub fn checkbox(id: impl Into<ElementId>, p: &Palette, checked: bool, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    checkbox_of(id, p, if checked { Check::On } else { Check::Off }, label, toggle)\n}\n\n/// A check box that may also be mixed, with its label. The whole row toggles it; Tab reaches it, Space flips it.\npub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let label: SharedString = label.into();\n    let checked = state != Check::Off;\n    let mark = match state {\n        Check::Mixed => Some(L::Minus),\n        Check::On => Some(L::Check),\n        Check::Off => None,\n    };\n    let (accent, hover, secondary, ring) = (p.accent, p.hover, p.text_secondary, focus_ring(p));\n    h_flex()\n        .id(id)\n        .role(Role::CheckBox)\n        .aria_label(label.clone())\n        .aria_toggled(match state {\n            Check::On => Toggled::True,\n            Check::Off => Toggled::False,\n            Check::Mixed => Toggled::Mixed,\n        })\n        .gap_2()\n        .px_1()\n        .items_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .child(\n            div()\n                .size(px(18.))\n                .flex()\n                .items_center()\n                .justify_center()\n                .rounded(px(4.))\n                .border_1()\n                .when(checked, |d| d.bg(accent).border_color(accent))\n                .when(!checked, |d| d.border_color(secondary).hover(move |s| s.bg(hover)))\n                .children(mark.map(|m| Icon::new(m).size(px(12.)).text_color(p.accent_text))),\n        )\n        .child(div().text_sm().child(label))\n        .on_click(move |_, window, cx| toggle(window, cx))\n        .into_any_element()\n}\n\n#[cfg(test)]\nmod tests {\n    // (named, not `super::*`: GPUI's glob brings a `test` macro of its own, which would take the place of `#[test]`)\n    use super::Check;\n\n    #[test]\n    fn a_group_box_is_mixed_while_some_of_its_boxes_are_ticked() {\n        assert_eq!(Check::of(0, 3), Check::Off);\n        assert_eq!(Check::of(2, 3), Check::Mixed);\n        assert_eq!(Check::of(3, 3), Check::On);\n    }\n}\n",
+      "target": "src/controls/checkbox.rs"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows while it has nothing yet: an icon, a title, a text and an optional action. gpui-component's Empty, dressed in the palette.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use common::focus_ring;",
+      "line": "mod empty_state;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod empty_state;",
+      "line": "pub use empty_state::empty_state;"
+    }
+  ],
+  "docs": "Empty state is in src/controls/empty_state.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/empty-state.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/empty_state.rs",
+      "content": "//! The empty state: what a page shows while it has nothing yet.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::component::empty::{Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse crate::theme::Palette;\n\n/// What a page shows while it has nothing yet: an icon, a title, a line of text and an optional action.\n/// gpui-component's `Empty`.\npub fn empty_state(p: &Palette, icon: L, title: impl Into<SharedString>, text: impl Into<SharedString>, action: Option<AnyElement>) -> AnyElement {\n    let header = EmptyHeader::new()\n        .media(EmptyMedia::new().child(Icon::new(icon).size(px(20.)).text_color(p.text_secondary)))\n        .title(EmptyTitle::new().child(title.into()))\n        .description(EmptyDescription::new().child(text.into()));\n    Empty::new().w_full().header(header).when_some(action, |e, action| e.content(EmptyContent::new().child(action))).into_any_element()\n}\n",
+      "target": "src/controls/empty_state.rs"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! A gallery of the base controls (`src/controls.rs`), each one live and in its states, grouped as the base components
+//! A gallery of the base controls (`src/controls/`), each one live and in its states, grouped as the base components
 //! of a windowed app are: acting and typing, choosing, on top of the page, telling what happens, arranging. Its state is
 //! `Shell::demo` and the gallery's fields of `Shell`. Each component's block is marked `@bodyshell-example <name>`.
 
@@ -81,7 +81,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let demo = &shell.demo;
     let (switch_on, checked, radio, choice, level) = (demo.switch_on, demo.checked, demo.radio, demo.choice, demo.level);
     let last_action = if demo.last_action.is_empty() { SharedString::from(tr("No action yet")) } else { demo.last_action.clone() };
-    let mut page = vec![controls::page_header(p, tr("Components"), tr("The base controls, each one live and in its states. Each one is a function of src/controls.rs."))];
+    let mut page = vec![controls::page_header(p, tr("Components"), tr("The base controls, each one live and in its states. Each one has a file of its own in src/controls/."))];
 
     // ---------------------------------------------------------------- acting and typing
     page.push(controls::section(p, tr("Acting and typing")));
@@ -441,13 +441,14 @@ pub fn dialogs(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Option<An
             this.dialog_open = false;
             this.demo = Demo::default();
         });
-        return Some(controls::dialog(
+        return Some(controls::confirm_dialog(
             p,
             tr("Reset the demo?"),
             tr("The controls of this page go back to their starting state. Your appearance settings do not change."),
-            // the safe answer first, the one that cannot be undone in the danger colour
-            vec![controls::button("dialog-cancel", p, tr("Cancel"), cancel), controls::button_of("dialog-ok", p, ButtonKind::Danger, None, tr("Reset"), reset)],
-            act(cx, |this, _| this.dialog_open = false),
+            tr("Cancel"),
+            tr("Reset"),
+            cancel,
+            reset,
             cx,
         ));
     }
@@ -458,7 +459,7 @@ pub fn dialogs(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Option<An
         return Some(controls::dialog(
             p,
             tr("About this page"),
-            tr("Each control here is a function of src/controls.rs, drawn on the palette. Escape or a press outside closes this window."),
+            tr("Each control here is a function of src/controls/, drawn on the palette. Escape or a press outside closes this window."),
             vec![controls::button_of("dialog-close", p, ButtonKind::Accent, None, tr("Close"), close)],
             act(cx, |this, _| this.info_open = false),
             cx,

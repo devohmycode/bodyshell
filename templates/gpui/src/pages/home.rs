@@ -69,7 +69,7 @@ pub fn render(_shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<A
         .child(div().h(px(1.)).bg(p.divider))
         .child(step(p, 2, tr("Add a page"), tr("A variant of Page in src/app.rs, then its content in src/pages/.")))
         .child(div().h(px(1.)).bg(p.divider))
-        .child(step(p, 3, tr("Build with the controls"), tr("In src/controls.rs, each control is a function that returns an element drawn on the palette.")));
+        .child(step(p, 3, tr("Build with the controls"), tr("In src/controls/, each control is a function that returns an element drawn on the palette.")));
 
     vec![
         controls::page_header(p, &tr_with("Welcome to {name}", &[("name", &crate::APP_NAME)]), tr("A starting point for a desktop application in Rust with GPUI.")),

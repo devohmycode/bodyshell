@@ -70,6 +70,13 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   pip distribution locked in `uv.lock`; the items land in the project's own package (`src/{snake}/`), and their texts
   go into the TOML tables of both catalogues. How to install them, from `uv init`, is in
   [registry/README.md](registry/README.md#installing-a-pyside-component).
+- **gpui's registry.** `registry/gpui/` holds the base item (the Fluent palette and the dress it lends
+  gpui-component's controls, the accent, the translation code, the controls' shared state) and the 24 base components
+  for `gpui-kit` 0.12, one file each in `src/controls/` (the confirm dialog now a function of its own). The palette and
+  the accent read the template's settings and Windows' colour through `theme::set_source` and `accent::set_system`, so
+  the base works without them. How to install them, from `cargo new`, is in
+  [registry/README.md](registry/README.md#installing-a-gpui-component); `scripts/test-native-registry.sh gpui` and the
+  CI job `registry gpui` check them.
 - **Python packages.** `packages.pip` declares the Python packages a component's block adds to the dependencies of
   `pyproject.toml`; `check` compares them (item E5) and `add` installs them.
 - **Tested.** `scripts/test-native-registry.sh gpui-ce|pyside` adds every item to a project made by create-bodyshell

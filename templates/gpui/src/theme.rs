@@ -1,11 +1,13 @@
 //! The palette: Windows 11 Fluent surfaces with soft corners, gentle fills and calm secondary text. Light, dark and a
 //! pure black (OLED) variant; translucent surfaces so the window material (Mica, Acrylic) shows through.
 //! From rustyfiles (`rf-app/src/theme.rs`, MIT), without its file-manager surfaces.
+//!
+//! A window wears the palette the app gives through [`set_source`], which the app's settings call at start-up (the
+//! theme chosen, the material, the theme folder); without it, light or dark as the system is. So this file, with
+//! `accent.rs`, `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-
-use crate::settings::{self, BackdropPref, ThemePref};
 
 #[derive(Clone, Copy)]
 pub struct Palette {
@@ -146,28 +148,22 @@ impl Palette {
         }
     }
 
-    /// The palette a window wears now: the theme chosen (or the system's), the window made opaque when there is no
-    /// material behind it, then the colours of the user's theme folder over it.
+    /// The palette a window wears now: the app's own (see [`set_source`]), else [`Palette::of_system`].
     pub fn for_window(window: &Window, cx: &App) -> Self {
-        let s = settings::get(cx);
-        let system_dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
-        let mut p = match s.theme {
-            ThemePref::Light => Self::light(),
-            ThemePref::Dark => Self::dark(),
-            ThemePref::Black => Self::black(),
-            ThemePref::System => {
-                if system_dark {
-                    Self::dark()
-                } else {
-                    Self::light()
-                }
-            }
-        };
-        if s.theme != ThemePref::Black && (s.backdrop == BackdropPref::Solid || !settings::materials_available()) {
-            p.window_bg = hex(if p.dark { 0x202020 } else { 0xF3F3F3 });
+        match cx.try_global::<Source>() {
+            Some(source) => (source.0)(window, cx),
+            None => Self::of_system(window),
         }
-        crate::themes::apply(&mut p);
-        p
+    }
+
+    /// Light or dark, as the system is.
+    pub fn of_system(window: &Window) -> Self {
+        if Self::system_dark(window) { Self::dark() } else { Self::light() }
+    }
+
+    /// Whether the system shows its windows dark.
+    pub fn system_dark(window: &Window) -> bool {
+        matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark)
     }
 
     /// Opaque fill of a popup (menu, dropdown list, dialog).
@@ -176,13 +172,15 @@ impl Palette {
     }
 }
 
-/// The material a window may ask for: the one wanted where the system has materials, else opaque.
-pub fn window_material(wanted: WindowBackgroundAppearance) -> WindowBackgroundAppearance {
-    match wanted {
-        WindowBackgroundAppearance::Transparent | WindowBackgroundAppearance::Opaque => wanted,
-        _ if settings::materials_available() => wanted,
-        _ => WindowBackgroundAppearance::Opaque,
-    }
+/// Where a window's palette comes from (see [`set_source`]).
+struct Source(fn(&Window, &App) -> Palette);
+
+impl Global for Source {}
+
+/// Tells the look which palette a window wears: the app's own choice of theme, material and colours. Call it once at
+/// start-up; without it a window wears [`Palette::of_system`].
+pub fn set_source(cx: &mut App, palette: fn(&Window, &App) -> Palette) {
+    cx.set_global(Source(palette));
 }
 
 /// Dresses gpui-component's own controls (text fields, tooltips, the table, the empty state...) in the palette, so that

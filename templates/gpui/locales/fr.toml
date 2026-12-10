@@ -1,6 +1,15 @@
 # The French of every text of the interface, keyed by the English text written in the code (see src/i18n.rs).
 # The tests check that every text of the code is here and that nothing else is.
 
+# The texts of the base components, each in its component's block (installed with it).
+# @bodyshell:if component:switch
+"Off" = "Désactivé"
+"On" = "Activé"
+# @bodyshell:end
+# @bodyshell:if component:toast
+"Close" = "Fermer"
+# @bodyshell:end
+
 "A base ready to use" = "Une base prête à l'emploi"
 "A desktop application template: window, theme and appearance settings." = "Template d'application de bureau : fenêtre, thème et réglages d'apparence."
 "A font installed on this PC, for the whole interface" = "Une police installée sur ce PC, pour toute l'interface"
@@ -22,7 +31,6 @@
 "Black (OLED)" = "Noir (OLED)"
 "Blue" = "Bleu"
 "Build with the controls" = "Composez avec les contrôles"
-"Close" = "Fermer"
 "Custom colour" = "Couleur personnalisée"
 "Custom theme" = "Thème personnalisé"
 "Customise" = "Personnaliser"
@@ -41,7 +49,7 @@
 "Green" = "Vert"
 "Grey" = "Gris"
 "Home" = "Accueil"
-"In src/controls.rs, each control is a function that returns an element drawn on the palette." = "Dans src/controls.rs, chaque contrôle est une fonction qui rend un élément dessiné sur la palette."
+"In src/controls/, each control is a function that returns an element drawn on the palette." = "Dans src/controls/, chaque contrôle est une fonction qui rend un élément dessiné sur la palette."
 "Language" = "Langue"
 "Language of the interface" = "Langue de l'interface"
 "Large" = "Grande"
@@ -56,8 +64,6 @@
 "None" = "Aucun"
 "Normal" = "Normale"
 "Not found on this system" = "Introuvable sur ce système"
-"Off" = "Désactivé"
-"On" = "Activé"
 "Open" = "Ouvrir"
 "Open the folder" = "Ouvrir le dossier"
 "Open the pane" = "Ouvrir le volet"
@@ -164,7 +170,7 @@
 "Dropdown menu" = "Menu déroulant"
 "Due soon" = "Bientôt dû"
 "Duplicate" = "Dupliquer"
-"Each control here is a function of src/controls.rs, drawn on the palette. Escape or a press outside closes this window." = "Chaque contrôle ici est une fonction de src/controls.rs, dessinée sur la palette. Échap ou un clic à l'extérieur ferme cette fenêtre."
+"Each control here is a function of src/controls/, drawn on the palette. Escape or a press outside closes this window." = "Chaque contrôle ici est une fonction de src/controls/, dessinée sur la palette. Échap ou un clic à l'extérieur ferme cette fenêtre."
 "Email" = "E-mail"
 "Error, with an action" = "Erreur, avec une action"
 "Expandable card" = "Carte dépliable"
@@ -244,7 +250,7 @@
 "Switch" = "Interrupteur"
 "Telling what happens" = "Dire ce qui se passe"
 "The backup went well." = "La sauvegarde s'est bien passée."
-"The base controls, each one live and in its states. Each one is a function of src/controls.rs." = "Les contrôles de base, chacun en direct et dans ses états. Chacun est une fonction de src/controls.rs."
+"The base controls, each one live and in its states. Each one has a file of its own in src/controls/." = "Les contrôles de base, chacun en direct et dans ses états. Chacun a son propre fichier dans src/controls/."
 "The controls of this page go back to their starting state. Your appearance settings do not change." = "Les contrôles de cette page reprennent leur état de départ. Vos réglages d'apparence ne changent pas."
 "The disk is almost full." = "Le disque est presque plein."
 "The file could not be sent." = "Le fichier n'a pas pu être envoyé."
