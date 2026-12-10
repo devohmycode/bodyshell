@@ -1,5 +1,8 @@
 //! The accent colour: Windows' own palette (Settings → Personalization → Colors), so the app wears the same colour as the
 //! taskbar and Start, or the colour chosen in Settings → Appearance. From rustyfiles (`rf-win/src/accent.rs`, MIT).
+//!
+//! The system's palette is read where the app says ([`set_system`]: the template's `platform::accent_palette`), so this
+//! file works in a project that has none of the template's platform code.
 
 /// Shades of the accent, as 0xRRGGBB: `[light3, light2, light1, base, dark1, dark2, dark3]`.
 /// Fluent uses `light2` for accents on dark surfaces and `dark1` on light ones.
@@ -34,18 +37,19 @@ pub fn parse_palette(raw: &[u8]) -> Option<AccentPalette> {
     Some(AccentPalette { shades })
 }
 
-/// Windows' own palette, read from HKCU; `None` if unavailable (then use Fluent's default blue).
-#[cfg(windows)]
-pub fn system_palette() -> Option<AccentPalette> {
-    let key = windows_registry::CURRENT_USER.open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent").ok()?;
-    let raw = key.get_value("AccentPalette").ok()?;
-    parse_palette(&raw)
+/// Where the system's own palette is read (the template's `platform::accent_palette` reads Windows'), set once at
+/// start-up by [`set_system`].
+static SYSTEM: std::sync::OnceLock<fn() -> Option<AccentPalette>> = std::sync::OnceLock::new();
+
+/// Tells the accent where to read the system's own palette; it is read again at each draw, so a change in the system's
+/// settings shows at once. Without it, Fluent's default blue stands in.
+pub fn set_system(read: fn() -> Option<AccentPalette>) {
+    let _ = SYSTEM.set(read);
 }
 
-/// Other systems have no palette to read here: Fluent's default blue is used.
-#[cfg(not(windows))]
+/// The system's own palette (see [`set_system`]); `None` if there is none to read (then Fluent's default blue).
 pub fn system_palette() -> Option<AccentPalette> {
-    None
+    SYSTEM.get().and_then(|read| read())
 }
 
 /// The colour the user chose for the app in place of Windows' accent (`NO_OVERRIDE`: none). One value for the process, set from the

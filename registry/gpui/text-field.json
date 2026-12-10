@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "One line of text under its label (a press on the label puts the focus in it), with a placeholder, a hint or an error under it, and a disabled state. gpui-component's Input, dressed in the palette.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod text_field;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod text_field;",
+      "line": "pub use text_field::{Note, labelled_text_field, text_field};"
+    }
+  ],
+  "docs": "Text field is in src/controls/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/text-field.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/text_field.rs",
+      "content": "//! The text field: one line of text under its label, with a hint or an error under it.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::input::{Input, InputState};\nuse gpui_kit::component::{Icon, h_flex, v_flex};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse crate::theme::{self, Palette};\n\n/// What a field says under it: a hint, or an error in its place.\n#[derive(Clone, Default)]\npub enum Note {\n    #[default]\n    None,\n    Hint(SharedString),\n    Error(SharedString),\n}\n\n/// A single-line text field around an [`InputState`] (kept by the caller, so the text survives a redraw).\npub fn text_field(p: &Palette, state: &Entity<InputState>) -> AnyElement {\n    field_box(p, false, false).h(px(32.)).px_1().child(Input::new(state).appearance(false).cleanable(true)).into_any_element()\n}\n\n/// A single-line text field under its label, with a hint or an error under it. A press on the label puts the focus in\n/// the field; a disabled field shows its text but takes none.\npub fn labelled_text_field(id: &'static str, p: &Palette, label: impl Into<SharedString>, state: &Entity<InputState>, note: Note, disabled: bool) -> AnyElement {\n    let label: SharedString = label.into();\n    let invalid = matches!(note, Note::Error(_));\n    let input = Input::new(state).appearance(false).cleanable(!disabled).disabled(disabled).aria_label(label.clone());\n    let control = field_box(p, invalid, disabled).h(px(32.)).px_1().child(input).into_any_element();\n    let state = state.clone();\n    field_frame(id, p, label, note, control, move |window, cx| state.update(cx, |s, cx| s.focus(window, cx)))\n}\n\n/// The frame of a field's input: the danger colour when its text is wrong, no fill when it is disabled.\npub(super) fn field_box(p: &Palette, invalid: bool, disabled: bool) -> Div {\n    h_flex()\n        .w_full()\n        .items_center()\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .border_color(if invalid { p.danger } else { p.border })\n        .when(!disabled, |d| d.bg(p.tile_bg))\n        .when(disabled, |d| d.text_color(p.text_tertiary))\n}\n\n/// A field's label over its input and its note under it.\npub(super) fn field_frame(id: &'static str, p: &Palette, label: SharedString, note: Note, control: AnyElement, focus: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let note = match note {\n        Note::None => None,\n        Note::Hint(text) => Some(div().text_xs().text_color(p.text_secondary).child(text).into_any_element()),\n        Note::Error(text) => Some(h_flex().gap_1().items_center().text_xs().text_color(p.danger).child(Icon::new(L::CircleAlert).size(px(12.))).child(text).into_any_element()),\n    };\n    v_flex()\n        .w_full()\n        .gap_1()\n        .child(div().id(id).text_sm().cursor_pointer().child(label).on_click(move |_, window, cx| focus(window, cx)))\n        .child(control)\n        .children(note)\n        .into_any_element()\n}\n",
+      "target": "src/controls/text_field.rs"
+    }
+  ]
+}

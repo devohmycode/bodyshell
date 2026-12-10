@@ -34,7 +34,7 @@ fn main() {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1080.), px(720.)), cx))),
             window_min_size: Some(size(px(720.), px(420.))),
             // asked for at creation, so the first frame already has its material
-            window_background: theme::window_material(app::material_of(settings::get(cx).backdrop)),
+            window_background: settings::window_material(app::material_of(settings::get(cx).backdrop)),
             // (the name the taskbar and Alt+Tab show; the bar itself is drawn by the app: see `Shell::title_bar`)
             titlebar: Some(TitlebarOptions { title: Some(APP_NAME.into()), ..TitleBar::title_bar_options() }),
             app_id: Some(APP_ID.into()),

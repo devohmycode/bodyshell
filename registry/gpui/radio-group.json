@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice among a few, all in sight: one stop for Tab, the arrows move the choice, a press picks one.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod radio_group;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod radio_group;",
+      "line": "pub use radio_group::radio_group;"
+    }
+  ],
+  "docs": "Radio group is in src/controls/radio_group.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/radio-group.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/radio_group.rs",
+      "content": "//! The radio group: one choice among a few, all in sight.\n\nuse std::rc::Rc;\n\nuse gpui_kit::component::h_flex;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::focus_of;\nuse super::keys::step_key;\nuse crate::theme::{self, Palette};\n\n/// One choice among a few, all in sight. The group is one stop for Tab; the arrows move the choice, and a press picks\n/// one.\npub fn radio_group(id: &'static str, p: &Palette, labels: Vec<SharedString>, selected: usize, pick: impl Fn(usize, &mut Window, &mut App) + 'static, cx: &mut App) -> AnyElement {\n    let focus = focus_of(id, cx);\n    let count = labels.len();\n    let pick = Rc::new(pick);\n    let by_key = pick.clone();\n    let ring = focus_ring(p);\n    h_flex()\n        .id(id)\n        .role(Role::RadioGroup)\n        .track_focus(&focus)\n        .flex_wrap()\n        .gap_4()\n        .px_1()\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .on_key_down(move |ev: &KeyDownEvent, window, cx| {\n            if let Some(i) = step_key(selected, count, ev.keystroke.key.as_str(), true) {\n                by_key(i, window, cx);\n                cx.stop_propagation();\n            }\n        })\n        .children(labels.into_iter().enumerate().map(|(i, label)| {\n            let (pick, focus) = (pick.clone(), focus.clone());\n            radio_face((id, i), p, i == selected, label).when(i == selected, |d| d.aria_active_descendant()).on_click(move |_, window, cx| {\n                window.focus(&focus, cx);\n                pick(i, window, cx);\n            })\n        }))\n        .into_any_element()\n}\n\n/// The look of a radio choice: a round mark and its label.\nfn radio_face(id: impl Into<ElementId>, p: &Palette, selected: bool, label: SharedString) -> Stateful<Div> {\n    let (accent, hover, secondary) = (p.accent, p.hover, p.text_secondary);\n    h_flex()\n        .id(id)\n        .role(Role::RadioButton)\n        .aria_label(label.clone())\n        .aria_toggled(if selected { Toggled::True } else { Toggled::False })\n        .gap_2()\n        .px_1()\n        .items_center()\n        .cursor_pointer()\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .border_color(transparent_black())\n        .child(\n            div()\n                .size(px(18.))\n                .flex()\n                .items_center()\n                .justify_center()\n                .rounded_full()\n                .border_1()\n                .when(selected, |d| d.bg(accent).border_color(accent))\n                .when(!selected, |d| d.border_color(secondary).hover(move |s| s.bg(hover)))\n                .when(selected, |d| d.child(div().size(px(8.)).rounded_full().bg(p.accent_text))),\n        )\n        .child(div().text_sm().child(label))\n}\n",
+      "target": "src/controls/radio_group.rs"
+    }
+  ]
+}
