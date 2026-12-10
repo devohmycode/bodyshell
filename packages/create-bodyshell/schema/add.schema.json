@@ -40,6 +40,7 @@
         },
         "crates": { "type": "array", "items": { "type": "string" }, "description": "Crates added to Cargo.toml." },
         "pip": { "type": "array", "items": { "type": "string" }, "description": "Python packages added to the dependencies of pyproject.toml." },
+        "nuget": { "type": "array", "items": { "type": "string" }, "description": "NuGet packages added to the .csproj (their versions to Directory.Packages.props under central package management)." },
         "texts": { "type": "integer", "minimum": 0, "description": "Texts added to the translation files." }
       }
     }

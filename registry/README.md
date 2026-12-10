@@ -1,7 +1,7 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx and dioxus templates, one by one, for projects that
-were not made by `create-bodyshell`:
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus and winui templates, one by one,
+for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ were not made by `create-bodyshell`:
 | [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 | [`dioxus/`](dioxus/registry.json) | 47, and the base item | `npx create-bodyshell add` | a Rust project that depends on Dioxus 0.7.10 ([how](#installing-a-dioxus-component)) |
+| [`winui/`](winui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a WinUI 3 project in C# on the Windows App SDK 2.7 ([how](#installing-a-winui-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -23,13 +24,14 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's and dioxus's items
-install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's and
+winui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
-[Installing a zgx component](#installing-a-zgx-component) and
-[Installing a dioxus component](#installing-a-dioxus-component)).
+[Installing a zgx component](#installing-a-zgx-component),
+[Installing a dioxus component](#installing-a-dioxus-component) and
+[Installing a winui component](#installing-a-winui-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -177,7 +179,8 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 
 ## Native registries
 
-A native template (Rust and its toolkit crate, Python and its toolkit's distribution, later .NET or Dart) publishes its components in a format of
+A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
+package, later Dart) publishes its components in a format of
 Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
 by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
@@ -198,15 +201,20 @@ Four fields are Bodyshell's own:
   accepts 0.3.x). The installer reads the version in the project's `Cargo.lock` and stops on another one. A toolkit
   the template takes from git (zgx, pinned by its `rev`) is checked the same way: the template's `Cargo.lock` must
   lock a version the item accepts. With `"ecosystem": "pip"`, the crate is a Python distribution, the versions a pip
-  requirement (`>=6.12.1,<6.13`) and the lock `uv.lock`.
+  requirement (`>=6.12.1,<6.13`) and the lock `uv.lock`. With `"ecosystem": "nuget"`, the crate is a NuGet package,
+  the versions a NuGet range (`[2.7.0,3.0.0)`), and the version the one the project's `.csproj` asks for, or the
+  `Directory.Packages.props` above it under central package management.
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
-  dependencies of `pyproject.toml` (name, specifier, extras), by ecosystem, as the template's manifest declares them.
+  dependencies of `pyproject.toml` (name, specifier, extras), or the NuGet packages to reference in the `.csproj`
+  (name, version, which goes to `Directory.Packages.props` under central package management), by ecosystem, as the
+  template's manifest declares them.
 - **`messages`**: the item's texts, as the template's translation files hold them, and merged into the project's file
   in its own format: in a TOML file (gpui-ce's `locales/fr.toml`) or a gettext catalogue (slint's `.po`), its texts in
   another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
   `locales/en.toml` and `fr.toml` hold them (`control.on` is `on` under `[control]`), each going into its table; in a
   JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their
-  dotted path (`"ds.select.placeholder"`). A text already there is not written twice.
+  dotted path (`"ds.select.placeholder"`); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
+  the language of the file's folder, English too, keyed by their name. A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line with `"continues": true` belongs to the block of the line before
@@ -216,6 +224,8 @@ Four fields are Bodyshell's own:
 
 A path may name the project's own package with a placeholder: pyside's items land in `src/{snake}/`, which the
 installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] module-name`, else `[project] name`).
+A NuGet item's paths start from the folder of the project file, and its C# and XAML name the project's root namespace
+`{pascal}`, which the installer fills from the `.csproj` (`RootNamespace`, else the file's name).
 
 ```json
 {
@@ -246,15 +256,18 @@ installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] mo
 
 The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
-insertions, those of a translation file become `messages`, and those of `Cargo.toml` or `pyproject.toml` are the
-packages its manifest declares (`check` makes sure they agree). A JSON translation file holds no comment, so no
+insertions, those of a translation file become `messages`, and those of `Cargo.toml`, `pyproject.toml`, a `.csproj`
+or `Directory.Packages.props` are the packages its manifest declares (`check` makes sure they agree). An item never
+carries the base item's files: a component that is the toolkit's own control in the base's theme (most of winui's)
+brings no file. A JSON translation file holds no comment, so no
 marker: the manifest lists the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the
 base's in `components.registry.base.messageKeys`), and the item carries what is under them in each file, but for the
 keys of the components it needs.
 
 The base item holds what every component reads: for gpui-ce, the theme, the accent, the translation code and the
 state the controls share (its fonts are not in it: the app registers them, or the system's stand in); for zgx,
-Zeron's themes and tokens, the words' catalog, the motion, the glass and the pieces the components share. In a project not made
+Zeron's themes and tokens, the words' catalog, the motion, the glass and the pieces the components share; for winui, the
+theme's colours and the styles of a page, the accent, and the texts with the code that reads them. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
 has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
@@ -593,11 +606,63 @@ use. From a new one:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a winui component
+
+[`winui/`](winui/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md). Most of them are WinUI's own controls, so an item is a file of
+the template only where the template writes one:
+
+- **a control of its own**, XAML and code-behind in `Controls/`: `table` (`DataTable`), `toast` (`ToastHost`) and
+  `empty-state` (`EmptyState`), which WinUI lacks;
+- **a resource dictionary of the look** the template gives a WinUI control, in `Styles/`, merged by a line of
+  `App.xaml`: `button` (`DangerButtonStyle`), `card` (`CardStyle`) and `separator` (`HorizontalSeparatorStyle`,
+  `VerticalSeparatorStyle`);
+- **no file** for the 18 others (`text-field`, `checkbox`, `select`, `dialog`, `tooltip`…): each is WinUI's own
+  control in the base item's theme, so its item brings the base alone, and its page shows the control at work in the
+  gallery. `confirm-dialog` also brings `button`, whose danger look its destructive answer takes.
+
+`npx create-bodyshell list --stack winui --components` lists them; each has a page in [`winui/docs/`](winui/docs/),
+which `npx create-bodyshell show <name> --stack winui` prints.
+
+In a project made by create-bodyshell, every profile has the base, the button, the card, the separator and the 18
+WinUI controls, which belong to the template's core; the `minimal` profile lacks the table, the toast and the empty
+state, which belong to its `gallery` module: `npx create-bodyshell add table toast empty-state`.
+
+The items install into any other WinUI 3 project in C#, with `Nullable` and `ImplicitUsings` enabled, that depends on
+`Microsoft.WindowsAppSDK` 2.x from 2.7 on (the items accept `[2.7.0,3.0.0)`). From such a project:
+
+1. **Run `add` in the folder of the project file** (`.csproj`). It reads the version of `Microsoft.WindowsAppSDK` the
+   project asks for: its `PackageReference`'s `Version`, or, under central package management, the `PackageVersion`
+   of the `Directory.Packages.props` above it. It stops when the project does not reference it (`E_TOOLKIT_MISSING`)
+   or asks for a version out of that range (`E_TOOLKIT_VERSION`).
+
+2. **Add the components.** The base item comes first on its own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add table confirm-dialog --stack winui                          # from the registry on GitHub
+   npx create-bodyshell add table confirm-dialog --registry ../bodyshell/registry/winui  # from a clone
+   ```
+
+   The base brings `Styles/Theme.xaml` (the colours of the light, dark and high contrast themes, and the styles of a
+   page), `Services/AccentService.cs`, `Services/Localizer.cs`, `Views/LocalizedPage.cs`, and
+   `Strings/en-US/Resources.resw` and `Strings/fr-FR/Resources.resw`, made when the project lacks them. Their C# and
+   XAML name the project by its root namespace: the `.csproj`'s `RootNamespace`, else the file's name. A component
+   brings its files, its line in `App.xaml` (after `<XamlControlsResources />`) and its texts in both `.resw` files.
+
+3. **Wire the base into the app**, as its docs say: `<ResourceDictionary Source="Styles/Theme.xaml" />` last in
+   `App.xaml`'s `ResourceDictionary.MergedDictionaries`, so that its colours replace WinUI's;
+   `AccentService.Apply(null)` in `App.OnLaunched` before the window is made, for the accent of Windows (a `#RRGGBB`
+   colour for one of the app's own); `Localizer.Current.SetLanguage("auto")` to follow the language of Windows.
+
+4. **Build:** `dotnet build`, with no warning.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus):
+slint, zgx, dioxus, winui):
 
 ```bash
 cd packages/create-bodyshell
@@ -613,12 +678,15 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside) and set up as the base item says. Every item is added one by one (the base item first in the second
+pyside, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`) and set up as the base item
+says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
 and a page of every component (`scripts/native-registry/zgx`) must build headless in English and in French with all
-its words found. Run it before pushing a change to a native component:
+its words found. winui's second project shows a page of every component once in its window, which ends the app with
+an error when a component does not load or the texts are not found. Run it before pushing a change to a native
+component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

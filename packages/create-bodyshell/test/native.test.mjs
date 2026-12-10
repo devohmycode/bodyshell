@@ -611,3 +611,171 @@ test('add installs pip native items into a Python project: its package, its text
   assert.deepEqual(elsewhere.files, ['src/mine/locales/en.toml', 'src/mine/locales/fr.toml', 'src/mine/qml/AppStyle/Switch.qml', 'src/mine/qml/AppStyle/qmldir', 'src/mine/theme.py']);
   rmSync(src, { recursive: true, force: true });
 });
+
+test('NuGet: packages read from a project file and Directory.Packages.props, compared, added, and NuGet ranges', async () => {
+  const { accepts } = await import('../dist/native.js');
+  const { addNugetPackages, componentNugetPackages, requestedVersion } = await import('../dist/nuget.js');
+  assert.ok(accepts('[2.7.0,3.0.0)', '2.9.1'));
+  assert.ok(!accepts('[2.7.0,3.0.0)', '3.0.0'));
+  assert.ok(!accepts('(2.7.0,3.0.0]', '2.7.0'));
+  assert.ok(accepts('[2.7.0,)', '9.0.0'));
+  assert.ok(accepts('[2.7.0]', '2.7.0') && !accepts('[2.7.0]', '2.7.1'));
+
+  const props = '<Project>\n  <PropertyGroup>\n    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" />\n    <!-- @bodyshell:if component:chart -->\n    <PackageVersion Include="LiveChartsCore" Version="2.0.1" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n';
+  const csproj = '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n    <!-- @bodyshell:if component:chart -->\n    <PackageReference Include="LiveChartsCore" />\n    <PackageReference Include="SkiaSharp" Version="3.1.0" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n';
+  assert.deepEqual([...componentNugetPackages([csproj], [props])], [['chart', [{ name: 'LiveChartsCore', version: '2.0.1' }, { name: 'SkiaSharp', version: '3.1.0' }]]]);
+  assert.equal(requestedVersion(csproj, props, 'microsoft.windowsappsdk'), '2.7.0');
+  assert.equal(requestedVersion('<Project>\n  <PackageReference Include="A" VersionOverride="1.2.3" />\n</Project>\n', null, 'A'), '1.2.3');
+  assert.equal(requestedVersion(csproj, null, 'Nothing'), undefined);
+
+  // Central package management: the reference in the project file, its version in Directory.Packages.props.
+  const chart = { name: 'LiveChartsCore', version: '2.0.1' };
+  const central = addNugetPackages(csproj.replace(/ *<!--.*\n|.*LiveCharts.*\n|.*SkiaSharp.*\n/g, ''), props.replace(/ *<!--.*\n|.*LiveCharts.*\n/g, ''), [chart, { name: 'microsoft.windowsappsdk', version: '9' }]);
+  assert.deepEqual(central.added, ['LiveChartsCore']);
+  assert.equal(central.csproj, '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n    <PackageReference Include="LiveChartsCore" />\n  </ItemGroup>\n</Project>\n');
+  assert.match(central.props, /<PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" \/>\n    <PackageVersion Include="LiveChartsCore" Version="2.0.1" \/>\n/);
+  assert.deepEqual(addNugetPackages(central.csproj, central.props, [chart]).added, []);
+  // Without it, the version on the reference; with no reference yet, an ItemGroup of its own; CRLF kept.
+  const plain = addNugetPackages('<Project Sdk="Microsoft.NET.Sdk">\r\n  <PropertyGroup>\r\n    <OutputType>WinExe</OutputType>\r\n  </PropertyGroup>\r\n</Project>\r\n', null, [chart]);
+  assert.equal(plain.csproj, '<Project Sdk="Microsoft.NET.Sdk">\r\n  <PropertyGroup>\r\n    <OutputType>WinExe</OutputType>\r\n  </PropertyGroup>\r\n\r\n  <ItemGroup>\r\n    <PackageReference Include="LiveChartsCore" Version="2.0.1" />\r\n  </ItemGroup>\r\n</Project>\r\n');
+  assert.equal(addNugetPackages('<Project />', null, [chart]), null);
+});
+
+test('check compares the NuGet packages a component declares with its blocks of the .csproj and Directory.Packages.props', () => {
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/kit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const fails = (pattern) => assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => pattern.test(e.stdout));
+  writeFileSync(join(dir, 'templates/kit/Directory.Packages.props'), '<Project>\n  <ItemGroup>\n    <!-- @bodyshell:if component:slider -->\n    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(dir, 'templates/kit/Kit.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <!-- @bodyshell:if component:slider -->\n    <PackageReference Include="CommunityToolkit.Mvvm" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n');
+  manifest.components.items.slider.packages.nuget = [{ name: 'communitytoolkit.mvvm', version: '8.4.0' }];
+  save();
+  assert.doesNotMatch(run(['check', '--source', dir, '--stack', 'kit']), /E5/);
+  manifest.components.items.slider.packages.nuget = [{ name: 'CommunityToolkit.Mvvm', version: '8.3.0' }];
+  save();
+  fails(/E5 component "slider": package "CommunityToolkit.Mvvm" is declared as CommunityToolkit.Mvvm 8\.3\.0, its block of the \.csproj and Directory\.Packages\.props says CommunityToolkit.Mvvm 8\.4\.0/);
+  delete manifest.components.items.slider.packages.nuget;
+  save();
+  fails(/E5 component "slider": package "CommunityToolkit.Mvvm" of its block of the \.csproj and Directory\.Packages\.props is not declared in components\.items\.slider\.packages\.nuget/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('add installs NuGet items into a .NET project: the version its .csproj asks for, its packages, once', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'kit');
+  // The kit's items, as if written for a NuGet toolkit.
+  const toolkit = { crate: 'Microsoft.WindowsAppSDK', version: '[2.7.0,3.0.0)', ecosystem: 'nuget' };
+  for (const name of ['base', 'button', 'slider', 'stepper']) {
+    const item = JSON.parse(read(registry, `${name}.json`));
+    item.toolkit = toolkit;
+    delete item.packages;
+    if (name === 'slider') item.packages = { nuget: [{ name: 'CommunityToolkit.Mvvm', version: '8.4.0' }] };
+    writeFileSync(join(registry, `${name}.json`), JSON.stringify(item));
+    assert.deepEqual(validate(item, 'registry-item.native.schema.json'), [], name);
+  }
+  const solution = join(src, 'solution');
+  const project = join(solution, 'App');
+  mkdirSync(join(project, 'src', 'controls'), { recursive: true });
+  writeFileSync(join(project, 'src', 'controls', 'mod.rs'), '// Our own controls.\n');
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  assert.match(error(['add', join(registry, 'slider.json')]).hint, /folder of the project file/);
+  writeFileSync(join(project, 'App.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(solution, 'Directory.Packages.props'), '<Project>\n  <PropertyGroup>\n    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="1.8.2" />\n  </ItemGroup>\n</Project>\n');
+  assert.equal(error(['add', 'slider', '--registry', registry]).code, 'E_TOOLKIT_VERSION');
+  writeFileSync(join(solution, 'Directory.Packages.props'), read(solution, 'Directory.Packages.props').replace('1.8.2', '2.7.0'));
+
+  const first = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual(validate(first, 'add.schema.json'), []);
+  assert.deepEqual(first.native.toolkit, { crate: 'Microsoft.WindowsAppSDK', version: '2.7.0' });
+  assert.deepEqual(first.native.nuget, ['CommunityToolkit.Mvvm']);
+  assert.ok(first.files.includes('App.csproj') && first.files.includes('../Directory.Packages.props'));
+  assert.match(read(project, 'App.csproj'), /<PackageReference Include="Microsoft.WindowsAppSDK" \/>\n    <PackageReference Include="CommunityToolkit.Mvvm" \/>\n/);
+  assert.match(read(solution, 'Directory.Packages.props'), /Version="2.7.0" \/>\n    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" \/>\n/);
+  const second = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['slider'], []]);
+  rmSync(src, { recursive: true, force: true });
+});
+
+test("a native registry of a NuGet toolkit: files in the project's folder, named by its root namespace; add fills it", () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/netkit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'netkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'badge', 'chip']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  // Targets from the folder of the project file; the namespace as {pascal}.
+  assert.deepEqual(item('base').files.map((f) => f.target), ['Styles/Theme.xaml', 'Services/Localizer.cs']);
+  assert.match(item('base').files[1].content, /^namespace \{pascal\}\.Services;$/m);
+  const chip = item('chip');
+  assert.deepEqual(chip.files.map((f) => f.target), ['Controls/Chip.cs', 'Styles/Chip.xaml']);
+  assert.match(chip.files[0].content, /^using \{pascal\}\.Services;\n\nnamespace \{pascal\}\.Controls;$/m);
+  assert.deepEqual(chip.register, [{ file: 'App.xaml', anchor: '<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />', line: '                <ResourceDictionary Source="Styles/Chip.xaml" />' }]);
+  assert.deepEqual(chip.packages, { nuget: [{ name: 'CommunityToolkit.WinUI.Controls.Primitives', version: '8.2.0' }] });
+  // A component that is the toolkit's own control in the base's theme carries no file of the base.
+  assert.deepEqual(item('badge').files, []);
+  assert.match(item('badge').docs, /^Badge comes with the base item: it is in Styles\/Theme\.xaml\./);
+
+  // Installed into a project whose root namespace is not its file's name.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  writeFileSync(join(project, 'Other.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <RootNamespace>Acme.Other</RootNamespace>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.8.1" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(project, 'App.xaml'), '<Application>\n    <Application.Resources>\n        <ResourceDictionary>\n            <ResourceDictionary.MergedDictionaries>\n                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />\n            </ResourceDictionary.MergedDictionaries>\n        </ResourceDictionary>\n    </Application.Resources>\n</Application>\n');
+  const first = JSON.parse(run(['add', 'chip', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native.toolkit, { crate: 'Microsoft.WindowsAppSDK', version: '2.8.1' });
+  assert.deepEqual(first.files, ['App.xaml', 'Controls/Chip.cs', 'Other.csproj', 'Services/Localizer.cs', 'Strings/en-US/Resources.resw', 'Strings/fr-FR/Resources.resw', 'Styles/Chip.xaml', 'Styles/Theme.xaml']);
+  assert.match(read(project, 'Controls', 'Chip.cs'), /^using Acme\.Other\.Services;\n\nnamespace Acme\.Other\.Controls;$/m);
+  assert.match(read(project, 'App.xaml'), /<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" \/>\n {16}<ResourceDictionary Source="Styles\/Chip.xaml" \/>\n/);
+  assert.match(read(project, 'Other.csproj'), /<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.0" \/>/);
+  const second = JSON.parse(run(['add', 'chip', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['chip', 'badge'], []]);
+
+  // An item's file may name the app only by its namespace: its display name cannot be filled.
+  const xaml = join(src, 'templates/netkit/src/NetKit/Styles/Chip.xaml');
+  writeFileSync(xaml, read(xaml).replace('<Style', '<x:String x:Key="Who"><value>Net Kit</value></x:String>\n    <Style'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /Chip\.xaml holds "<value>Net Kit<\/value>", which a project names <value>\{name\}<\/value>/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('a native registry reads .resw texts by name, and add merges them into the project\'s own, or makes the file', () => {
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'netkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  // The base: of its .resw files, the texts its code shows by name; a component: the texts of its blocks.
+  assert.deepEqual(item('base').messages, [
+    { language: 'en-US', target: 'Strings/en-US/Resources.resw', texts: { 'app.title': 'Net Kit' } },
+    { language: 'fr-FR', target: 'Strings/fr-FR/Resources.resw', texts: { 'app.title': 'Net Kit' } },
+  ]);
+  assert.deepEqual(item('chip').messages.map((m) => [m.language, m.texts]), [['en-US', { 'chip.remove': 'Remove {0} & go' }], ['fr-FR', { 'chip.remove': 'Retirer {0} & partir' }]]);
+
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'Strings', 'en-US'), { recursive: true });
+  writeFileSync(join(project, 'Other.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(project, 'App.xaml'), '<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />\n');
+  const own = '<?xml version="1.0" encoding="utf-8"?>\r\n<root>\r\n    <data name="app.title" xml:space="preserve">\r\n        <value>Mine</value>\r\n    </data>\r\n</root>\r\n';
+  writeFileSync(join(project, 'Strings', 'en-US', 'Resources.resw'), own);
+  const first = JSON.parse(run(['add', 'chip', '--registry', registry, '--json'], project));
+  assert.equal(first.native.texts, 3);
+  // The project's own text is kept, the new one goes before </root> in its indentation and line endings.
+  assert.equal(read(project, 'Strings', 'en-US', 'Resources.resw'), own.replace('</root>', '    <data name="chip.remove" xml:space="preserve">\r\n        <value>Remove {0} &amp; go</value>\r\n    </data>\r\n</root>'));
+  // A file the project lacks is made, with the headers a .resw file starts with.
+  const fr = read(project, 'Strings', 'fr-FR', 'Resources.resw');
+  assert.match(fr, /^<\?xml version="1.0" encoding="utf-8"\?>\n<root>\n  <resheader name="resmimetype">\n    <value>text\/microsoft-resx<\/value>\n  <\/resheader>\n/);
+  assert.match(fr, /<\/resheader>\n  <data name="app.title" xml:space="preserve">\n    <value>Net Kit<\/value>\n  <\/data>\n  <data name="chip.remove" xml:space="preserve">\n    <value>Retirer \{0\} &amp; partir<\/value>\n  <\/data>\n<\/root>\n$/);
+  const second = JSON.parse(run(['add', 'chip', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['chip'], []]);
+
+  // A resource that is not a text cannot be carried.
+  const resw = join(src, 'templates/netkit/src/NetKit/Strings/fr-FR/Resources.resw');
+  writeFileSync(resw, read(resw).replace('<data name="chip.remove" xml:space="preserve">', '<data name="chip.icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>icon.png</value></data>\n  <data name="chip.remove" xml:space="preserve">'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /chip: src\/NetKit\/Strings\/fr-FR\/Resources\.resw: "chip\.icon" is not a text/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});

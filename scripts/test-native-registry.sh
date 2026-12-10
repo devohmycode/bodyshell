@@ -3,14 +3,15 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, set up as the registry's base item says), to which
-#     the base item, then every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, a WinUI 3 project written by hand, set up as the
+#     registry's base item says), to which the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
-# (scripts/native-registry/zgx).
+# (scripts/native-registry/zgx). winui's are C# and XAML: there the test is a page of every component, shown once in
+# the app's window (scripts/native-registry/winui).
 #
-#   scripts/test-native-registry.sh dioxus|gpui|gpui-ce|pyside|slint|zgx [work-folder]
+#   scripts/test-native-registry.sh dioxus|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -212,6 +213,30 @@ fn main() {
 EOF
     }
     ;;
+  winui)
+    ecosystem=nuget
+    project="$root/scripts/native-registry/winui"
+    # A WinUI 3 app written by hand, as small as `dotnet new winui` makes one (whose templates a machine may not have),
+    # on the template's versions of the Windows App SDK and its build tools.
+    fresh_project() { # <folder> <toolkit package> <toolkit versions>
+      local props="$root/templates/winui/Directory.Packages.props" sdk tools
+      sdk=$(sed -n 's/.*Include="Microsoft.WindowsAppSDK" Version="\([^"]*\)".*/\1/p' "$props")
+      tools=$(sed -n 's/.*Include="Microsoft.Windows.SDK.BuildTools" Version="\([^"]*\)".*/\1/p' "$props")
+      mkdir -p "$1"
+      cp "$project/project/App.xaml" "$project/project/App.xaml.cs" "$1/"
+      sed -e "s/@WINDOWSAPPSDK@/$sdk/" -e "s/@BUILDTOOLS@/$tools/" "$project/project/NativeApp.csproj" > "$1/NativeApp.csproj"
+      printf 'bin/
+obj/
+smoke.log
+' > "$1/.gitignore"
+    }
+    # The theme merged last into App.xaml and the accent applied at start, as the base item's docs say, and a page of
+    # every component as the window's content.
+    declare_modules() { # <folder>
+      sed -i 's|^\( *\)</ResourceDictionary.MergedDictionaries>|\1    <ResourceDictionary Source="Styles/Theme.xaml" />\n&|' "$1/App.xaml"
+      cp "$project/wired/App.xaml.cs" "$project/wired/MainPage.xaml" "$project/wired/MainPage.xaml.cs" "$1/"
+    }
+    ;;
   *) echo "no native setup for $stack in $(basename "$0"): add its case" >&2; exit 2 ;;
 esac
 
@@ -350,6 +375,27 @@ case "$ecosystem" in
         "$zgx" test ui 2>&1 | tee -a "$2"
       )
     }
+    ;;
+  nuget)
+    # NuGet asks the project file for the toolkit's version: nothing to lock.
+    lock() { :; }
+    # Warnings as errors, then the app shown once, if the project has a page that says how it went
+    # (NATIVE_APP_SMOKE): it ends with 0 when every component loaded.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        dotnet build -warnaserror 2>&1 | tee "$2"
+        [ -f MainPage.xaml.cs ] || exit 0
+        exe=$(find bin -name 'NativeApp.exe' | head -n 1)
+        rm -f smoke.log
+        code=0
+        NATIVE_APP_SMOKE="$PWD/smoke.log" timeout 300 "./$exe" || code=$?
+        cat smoke.log 2>/dev/null | tee -a "$2" || true
+        [ "$code" -eq 0 ] || { echo "the app shown once ended with $code" | tee -a "$2"; exit 1; }
+      )
+    }
+    # Where the compiler names a file: `D:\app\Controls\DataTable.xaml.cs(12,5): error CS…`, or a XAML error's.
+    fault='([^\s(:]+\.(?:cs|xaml))\(\d+'
     ;;
 esac
 

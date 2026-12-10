@@ -14,11 +14,13 @@ public sealed partial class Localizer : INotifyPropertyChanged
     public const string SystemLanguage = "auto";
 
     /// <summary>The languages of the app, each named in its own language. Add one with its Strings folder.</summary>
-    public static readonly IReadOnlyList<(string Code, string Name)> Languages =
-    [
+    // An array rather than a collection expression, which CsWinRT's trimming analyzer (CsWinRT1032) refuses for an
+    // interface type in some projects.
+    public static readonly IReadOnlyList<(string Code, string Name)> Languages = new (string Code, string Name)[]
+    {
         ("en-US", "English"),
         ("fr-FR", "Français"),
-    ];
+    };
 
     public static Localizer Current { get; } = new();
 

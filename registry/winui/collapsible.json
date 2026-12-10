@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A header that shows or hides what is under it: WinUI's Expander, opened with a click, Enter or Space.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Collapsible comes with the base item: it is in Styles/Theme.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/collapsible.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

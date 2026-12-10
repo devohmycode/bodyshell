@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle, Styles/Button.xaml), with an icon and text or an icon alone.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.xaml",
+      "anchor": "<XamlControlsResources xmlns=\"using:Microsoft.UI.Xaml.Controls\" />",
+      "line": "                <ResourceDictionary Source=\"Styles/Button.xaml\" />"
+    }
+  ],
+  "docs": "Button is in Styles/Button.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/button.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Button.xaml",
+      "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- The button's look of an action that destroys (the colours are the theme's, Styles/Theme.xaml). -->\n<ResourceDictionary\n    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n    <!-- Button looks. Primary is WinUI's AccentButtonStyle, secondary its default button, quiet its\n         SubtleButtonStyle; danger, for an action that destroys, is the accent button in the critical colour. -->\n    <Style x:Key=\"DangerButtonStyle\" TargetType=\"Button\" BasedOn=\"{StaticResource AccentButtonStyle}\">\n        <Setter Property=\"Foreground\" Value=\"{ThemeResource DangerButtonForeground}\" />\n        <Setter Property=\"Background\" Value=\"{ThemeResource DangerButtonBackground}\" />\n        <Setter Property=\"BorderBrush\" Value=\"{ThemeResource AccentControlElevationBorderBrush}\" />\n        <Setter Property=\"Template\">\n            <Setter.Value>\n                <ControlTemplate TargetType=\"Button\">\n                    <ContentPresenter\n                        x:Name=\"ContentPresenter\"\n                        Padding=\"{TemplateBinding Padding}\"\n                        HorizontalContentAlignment=\"{TemplateBinding HorizontalContentAlignment}\"\n                        VerticalContentAlignment=\"{TemplateBinding VerticalContentAlignment}\"\n                        AutomationProperties.AccessibilityView=\"Raw\"\n                        Background=\"{TemplateBinding Background}\"\n                        BackgroundSizing=\"{TemplateBinding BackgroundSizing}\"\n                        BorderBrush=\"{TemplateBinding BorderBrush}\"\n                        BorderThickness=\"{TemplateBinding BorderThickness}\"\n                        Content=\"{TemplateBinding Content}\"\n                        ContentTemplate=\"{TemplateBinding ContentTemplate}\"\n                        ContentTransitions=\"{TemplateBinding ContentTransitions}\"\n                        CornerRadius=\"{TemplateBinding CornerRadius}\"\n                        Foreground=\"{TemplateBinding Foreground}\">\n                        <ContentPresenter.BackgroundTransition>\n                            <BrushTransition Duration=\"0:0:0.083\" />\n                        </ContentPresenter.BackgroundTransition>\n                        <VisualStateManager.VisualStateGroups>\n                            <VisualStateGroup x:Name=\"CommonStates\">\n                                <VisualState x:Name=\"Normal\" />\n                                <VisualState x:Name=\"PointerOver\">\n                                    <VisualState.Setters>\n                                        <Setter Target=\"ContentPresenter.Background\" Value=\"{ThemeResource DangerButtonBackgroundPointerOver}\" />\n                                        <Setter Target=\"ContentPresenter.Foreground\" Value=\"{ThemeResource DangerButtonForegroundPointerOver}\" />\n                                    </VisualState.Setters>\n                                </VisualState>\n                                <VisualState x:Name=\"Pressed\">\n                                    <VisualState.Setters>\n                                        <Setter Target=\"ContentPresenter.Background\" Value=\"{ThemeResource DangerButtonBackgroundPressed}\" />\n                                        <Setter Target=\"ContentPresenter.Foreground\" Value=\"{ThemeResource DangerButtonForegroundPressed}\" />\n                                        <Setter Target=\"ContentPresenter.BorderBrush\" Value=\"{ThemeResource ControlFillColorTransparentBrush}\" />\n                                    </VisualState.Setters>\n                                </VisualState>\n                                <VisualState x:Name=\"Disabled\">\n                                    <VisualState.Setters>\n                                        <Setter Target=\"ContentPresenter.Background\" Value=\"{ThemeResource AccentFillColorDisabledBrush}\" />\n                                        <Setter Target=\"ContentPresenter.Foreground\" Value=\"{ThemeResource TextOnAccentFillColorDisabledBrush}\" />\n                                        <Setter Target=\"ContentPresenter.BorderBrush\" Value=\"{ThemeResource ControlFillColorTransparentBrush}\" />\n                                    </VisualState.Setters>\n                                </VisualState>\n                            </VisualStateGroup>\n                        </VisualStateManager.VisualStateGroups>\n                    </ContentPresenter>\n                </ControlTemplate>\n            </Setter.Value>\n        </Setter>\n    </Style>\n</ResourceDictionary>\n",
+      "target": "Styles/Button.xaml"
+    }
+  ]
+}

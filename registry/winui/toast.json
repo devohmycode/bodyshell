@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification that goes away by itself: ToastHost stacks InfoBars that stay while hovered or focused, never take the focus and are announced.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in Controls/ToastHost.xaml.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/toast.md",
+  "meta": {
+    "template": "winui",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/ToastHost.xaml",
+      "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- Where toasts appear (ToastHost.xaml.cs): put it over a page, in a corner. -->\n<UserControl\n    x:Class=\"{pascal}.Controls.ToastHost\"\n    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n    <UserControl.Resources>\n        <!-- A toast is an InfoBar, whose colours are a tint: a solid surface under it keeps the page from showing through. -->\n        <Style x:Key=\"ToastSurfaceStyle\" TargetType=\"Border\">\n            <Setter Property=\"Background\" Value=\"{ThemeResource SolidBackgroundFillColorTertiaryBrush}\" />\n            <Setter Property=\"BorderBrush\" Value=\"{ThemeResource SurfaceStrokeColorFlyoutBrush}\" />\n            <Setter Property=\"BorderThickness\" Value=\"1\" />\n            <Setter Property=\"CornerRadius\" Value=\"{ThemeResource ControlCornerRadius}\" />\n        </Style>\n    </UserControl.Resources>\n\n    <StackPanel x:Name=\"Stack\" Spacing=\"8\">\n        <StackPanel.ChildrenTransitions>\n            <TransitionCollection>\n                <AddDeleteThemeTransition />\n            </TransitionCollection>\n        </StackPanel.ChildrenTransitions>\n    </StackPanel>\n</UserControl>\n",
+      "target": "Controls/ToastHost.xaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/ToastHost.xaml.cs",
+      "content": "// The toast: a notification that goes away by itself after a few seconds, or stays while the pointer or the focus is\n// on it. It has the info, success, warning and error looks of WinUI's InfoBar, and an optional action. It never takes\n// the focus, and assistive technology announces it. WinUI has no toast inside a window, so the template writes this\n// host, which stacks them; put it over a page, in a corner, and call Show.\n\nusing Microsoft.UI.Dispatching;\nusing Microsoft.UI.Xaml;\nusing Microsoft.UI.Xaml.Automation.Peers;\nusing Microsoft.UI.Xaml.Controls;\nusing Microsoft.UI.Xaml.Input;\nusing Microsoft.UI.Xaml.Media;\n\nnamespace {pascal}.Controls;\n\npublic sealed partial class ToastHost : UserControl\n{\n    public ToastHost()\n    {\n        InitializeComponent();\n    }\n\n    /// <summary>How long a toast stays when nothing holds it.</summary>\n    public TimeSpan Duration { get; set; } = TimeSpan.FromSeconds(5);\n\n    /// <summary>The most toasts on screen; a new one pushes the oldest out.</summary>\n    public int MaxToasts { get; set; } = 3;\n\n    /// <summary>Shows a toast. With an action, its button runs it and closes the toast.</summary>\n    public void Show(InfoBarSeverity severity, string title, string message, string? actionText = null, Action? action = null)\n    {\n        var bar = new InfoBar { Severity = severity, Title = title, Message = message, IsClosable = true, IsOpen = true };\n        var surface = new Border { Style = (Style)Resources[\"ToastSurfaceStyle\"], Child = bar };\n        if (actionText is not null)\n        {\n            var button = new Button { Content = actionText };\n            button.Click += (_, _) =>\n            {\n                action?.Invoke();\n                bar.IsOpen = false;\n            };\n            bar.ActionButton = button;\n        }\n\n        var timer = DispatcherQueue.CreateTimer();\n        timer.Interval = Duration;\n        timer.IsRepeating = false;\n        timer.Tick += (_, _) => bar.IsOpen = false;\n        var hovered = false;\n        // The pointer or the focus on the toast holds it; it counts down again when both have left.\n        void Hold() => timer.Stop();\n        void Release()\n        {\n            if (!hovered && !HasFocusWithin(surface) && bar.IsOpen) timer.Start();\n        }\n        surface.PointerEntered += (_, _) =>\n        {\n            hovered = true;\n            Hold();\n        };\n        surface.PointerExited += (_, _) =>\n        {\n            hovered = false;\n            Release();\n        };\n        surface.GotFocus += (_, _) => Hold();\n        // The focus is not settled yet while LostFocus runs: look once it is.\n        surface.LostFocus += (_, _) => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, Release);\n        bar.Closed += (_, _) =>\n        {\n            timer.Stop();\n            Stack.Children.Remove(surface);\n        };\n\n        while (Stack.Children.Count >= MaxToasts)\n        {\n            var oldest = (Border)Stack.Children[0];\n            Stack.Children.RemoveAt(0);\n            ((InfoBar)oldest.Child).IsOpen = false;\n        }\n        Stack.Children.Add(surface);\n        timer.Start();\n        Announce(string.IsNullOrEmpty(message) ? title : $\"{title}. {message}\");\n    }\n\n    /// <summary>Tells assistive technology, without moving the focus.</summary>\n    private void Announce(string text)\n    {\n        var peer = FrameworkElementAutomationPeer.FromElement(this) ?? FrameworkElementAutomationPeer.CreatePeerForElement(this);\n        peer?.RaiseNotificationEvent(\n            AutomationNotificationKind.Other,\n            AutomationNotificationProcessing.ImportantAll,\n            text,\n            \"toast\");\n    }\n\n    private bool HasFocusWithin(DependencyObject root)\n    {\n        for (var element = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject; element is not null; element = VisualTreeHelper.GetParent(element))\n        {\n            if (element == root) return true;\n        }\n        return false;\n    }\n}\n",
+      "target": "Controls/ToastHost.xaml.cs"
+    }
+  ]
+}

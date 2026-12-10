@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A window over the app with a title, content and actions: WinUI's ContentDialog, which keeps the focus, closes with Escape and gives the focus back.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dialog comes with the base item: it is in Styles/Theme.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/dialog.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

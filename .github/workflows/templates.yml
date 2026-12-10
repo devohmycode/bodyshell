@@ -2,8 +2,8 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui, gpui-ce, pyside, slint, zgx)
-# by create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (dioxus, gpui, gpui-ce, pyside, slint,
+# winui, zgx) by create-bodyshell into a project it made and into one made by `cargo new`, `uv init` or by hand
 # (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
@@ -123,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\ndioxus\ngpui\ngpui-ce\npyside\nslint\nzgx' "$stacks")
+                stacks=$(printf '%s\ndioxus\ngpui\ngpui-ce\npyside\nslint\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -374,6 +374,26 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh dioxus out/native
+
+  # Every item of winui's native registry, added by create-bodyshell one by one to a project it made (minimal) and to a
+  # WinUI 3 project written by hand (scripts/native-registry/winui): both build without a warning, the second shows a
+  # page of every component once in its window, and adding the items again changes nothing. Windows only.
+  registry-winui:
+    name: registry winui (Windows)
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'winui')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/winui/global.json
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh winui out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1323,6 +1343,7 @@ jobs:
       - registry-gpui
       - registry-pyside
       - registry-slint
+      - registry-winui
       - registry-zgx
       - format-react
       - format-vue

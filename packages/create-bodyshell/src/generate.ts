@@ -262,19 +262,31 @@ function pruneJson(targetDir: string, manifest: Manifest, selected: ReadonlySet<
   }
 }
 
-function renameIdentity(targetDir: string, manifest: Manifest, names: AppNames, files: string[]): void {
-  const { tokens, include, exclude, renames } = manifest.identity;
-  // One pass over each file, so that a replacement is never replaced again ("Bodyshell" -> "{pascal}" must not touch
-  // the "{name}" an earlier token wrote). At one position, the first token in the manifest's order wins.
+/**
+ * A file's text with the identity's tokens replaced by the names given; the text as it is when the identity leaves the
+ * file alone. One pass, so that a replacement is never replaced again ("Bodyshell" -> "{pascal}" must not touch the
+ * "{name}" an earlier token wrote); at one position, the first token in the manifest's order wins. `found` hears of
+ * each token replaced.
+ */
+export function withIdentity(manifest: Manifest, names: AppNames, file: string, text: string, found?: (find: string, replacement: string) => void): string {
+  const { tokens, include, exclude } = manifest.identity;
+  if (!tokens.length || (include && !matchesAny(include, file)) || matchesAny(exclude, file)) return text;
   const replacements = new Map(tokens.map((t) => [t.find, fill(t.replace, names)] as const));
-  const pattern = tokens.length ? new RegExp(tokens.map((t) => t.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
-  for (const file of pattern ? files : []) {
-    if (include && !matchesAny(include, file)) continue;
-    if (matchesAny(exclude, file)) continue;
+  const pattern = new RegExp(tokens.map((t) => t.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  return text.replace(pattern, (find) => {
+    const replacement = replacements.get(find) ?? find;
+    found?.(find, replacement);
+    return replacement;
+  });
+}
+
+function renameIdentity(targetDir: string, manifest: Manifest, names: AppNames, files: string[]): void {
+  const { renames } = manifest.identity;
+  for (const file of files) {
     const full = join(targetDir, file);
     if (!existsSync(full) || !isText(full)) continue;
     const before = readFileSync(full, 'utf8');
-    const after = before.replace(pattern!, (found) => replacements.get(found) ?? found);
+    const after = withIdentity(manifest, names, file, before);
     if (after !== before) writeFileSync(full, after);
   }
   for (const r of renames ?? []) {

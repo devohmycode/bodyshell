@@ -24,11 +24,12 @@ import { declaredCrates, lockedVersions, parseDependency } from './cargo.js';
 import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
-import { hasComponentMarkers, isText, templateFiles } from './generate.js';
+import { hasComponentMarkers, isText, templateFiles, withIdentity } from './generate.js';
 import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
+import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine } from './nuget.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
 
 const HOMEPAGE = 'https://github.com/devohmycode/bodyshell';
@@ -228,28 +229,68 @@ export function poTexts(text: string, where?: string): Map<string, string> {
   return out;
 }
 
-/** How a translation file holds its texts: TOML pairs (`locales/fr.toml`) or a gettext catalogue (`.po`). */
-export function textsFormat(path: string): 'toml' | 'po' | null {
-  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : null;
+// ------------------------------------------------------------------------------------------- .resw texts
+
+function unescapeXml(s: string): string {
+  return s.replace(/&(#x[0-9a-fA-F]+|#\d+|lt|gt|amp|quot|apos);/g, (_, e: string) =>
+    e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" } as Record<string, string>)[e]!,
+  );
 }
 
-/** The texts of a translation file, by their English text. */
+export function escapeXml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const RESW_DATA = /<data\b([^>]*?)(?:\/>|>([\s\S]*?)<\/data>)/g;
+
+/**
+ * Every text of a .resw (or .resx) file, by its name (`<data name="home.title"><value>…</value></data>`), the
+ * resheaders left out. With `where`, a resource that is not a text (a `type` or a `mimetype`) is an error; without, it
+ * is skipped.
+ */
+export function reswTexts(text: string, where?: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of text.matchAll(RESW_DATA)) {
+    const name = /(?:^|\s)name\s*=\s*"([^"]*)"/.exec(m[1]!)?.[1];
+    const value = /<value>([\s\S]*?)<\/value>|<value\s*\/>/.exec(m[2] ?? '');
+    const odd = /(?:^|\s)(?:type|mimetype)\s*=/.test(m[1]!) || !value;
+    if (odd && where) throw new NativeRegistryError(`${where}: "${name ?? ''}" is not a text, which a registry item cannot carry`);
+    if (!odd && name) out.set(unescapeXml(name), unescapeXml(value![1] ?? ''));
+  }
+  return out;
+}
+
+/**
+ * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`) or a .resw file
+ * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name.
+ */
+export function textsFormat(path: string): 'toml' | 'po' | 'resw' | null {
+  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : path.endsWith('.resw') ? 'resw' : null;
+}
+
+/** The texts of a translation file, by their English text (by their name, in a .resw file). */
 export function textsOf(path: string, text: string): Map<string, string> {
-  return textsFormat(path) === 'po' ? poTexts(text) : tomlTexts(text);
+  const format = textsFormat(path);
+  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : tomlTexts(text);
 }
 
 /**
  * The language of a translation file: the folder above `LC_MESSAGES` for gettext (`locales/fr/LC_MESSAGES/app.po`),
- * else its own name (`locales/fr.toml`).
+ * the folder of a .resw file (`Strings/fr-FR/Resources.resw`), else its own name (`locales/fr.toml`).
  */
 export function languageOf(path: string): string {
   const parts = path.split('/');
   const at = parts.lastIndexOf('LC_MESSAGES');
-  return at > 0 ? parts[at - 1]! : posix.basename(path).replace(/\.[^.]+$/, '');
+  if (at > 0) return parts[at - 1]!;
+  if (path.endsWith('.resw') && parts.length > 1) return parts.at(-2)!;
+  return posix.basename(path).replace(/\.[^.]+$/, '');
 }
 
 /** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
 export const SLUG = '{slug}';
+
+/** In the files of a NuGet item, `{pascal}` stands for the project's root namespace, which its C# and XAML name. */
+export const PASCAL = '{pascal}';
 
 // ------------------------------------------------------------------------------------------- versions
 
@@ -295,11 +336,19 @@ function satisfies(comparator: string, v: [number, number, number]): boolean {
 }
 
 /**
- * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z") or pip's
- * (">=6.12.1,<6.13"), comparators joined by commas all holding.
+ * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z"), pip's
+ * (">=6.12.1,<6.13"), comparators joined by commas all holding, or a NuGet range ("[2.7.0,3.0.0)", "[2.7.0]").
  */
 export function accepts(requirement: string, version: string): boolean {
   const v = parseVersion(version);
+  const range = /^\s*([[(])\s*([^,\])]*?)\s*(?:,\s*([^\])]*?)\s*)?([\])])\s*$/.exec(requirement);
+  if (range) {
+    const [, open, low, high, close] = range;
+    if (!v) return false;
+    // [x] is x alone; a bound left empty is open.
+    if (high === undefined) return open === '[' && close === ']' && !!low && satisfies(`=${low}`, v);
+    return (!low || satisfies(`${open === '[' ? '>=' : '>'}${low}`, v)) && (!high || satisfies(`${close === ']' ? '<=' : '<'}${high}`, v));
+  }
   const comparators = requirement.split(',').filter((c) => c.trim());
   return !!v && comparators.length > 0 && comparators.every((c) => satisfies(c, v));
 }
@@ -323,6 +372,8 @@ class NativeRegistryBuilder {
   private readonly files: string[];
   private readonly texts = new Map<string, string>();
   private readonly baseModules: string[];
+  /** NuGet: the folder of the template's project file, which a project's folder stands for. */
+  private projectRoot: string | null = null;
 
   constructor(
     private readonly manifest: Manifest,
@@ -360,6 +411,13 @@ class NativeRegistryBuilder {
    * project: `{slug}` its package's name, `{snake}` its Python package.
    */
   private target(file: string): string {
+    if (this.projectRoot !== null) {
+      // NuGet: relative to the folder of the project file, where `add` runs.
+      const root = projectPath(this.manifest, PLACEHOLDERS, this.projectRoot);
+      const to = projectPath(this.manifest, PLACEHOLDERS, file);
+      if (!to.startsWith(`${root}/`)) this.fail(`"${file}" is outside ${this.projectRoot}, the folder of the project file, where an item's files land`);
+      return to.slice(root.length + 1);
+    }
     const to = projectPath(this.manifest, PLACEHOLDERS, file);
     const other = /\{(?!(?:slug|snake)\})[^}]*\}/.exec(to);
     if (other) this.fail(`"${file}" is renamed to "${to}": a target may name only ${SLUG}, the package's name, and {snake}, its Python package`);
@@ -382,6 +440,18 @@ class NativeRegistryBuilder {
     });
   }
 
+  /**
+   * What an item carries of a file of the template (its content, a registration line). NuGet: the project's root
+   * namespace as `{pascal}`, which the installer fills; any other name of the app (its display name, its slug) cannot
+   * be filled in a project not made by create-bodyshell, so an item's file must not hold it.
+   */
+  private carried(file: string, text: string): string {
+    if (this.projectRoot === null) return text;
+    return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
+      if (replacement !== PASCAL) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may name the app only by its root namespace (${PASCAL})`);
+    });
+  }
+
   /** The texts under these keys of each JSON translation file, by file. */
   private jsonMessages(keys: string[], where: string): NativeMessages[] {
     const files = this.files.filter((f) => this.isMessages(f) && f.endsWith('.json'));
@@ -398,9 +468,35 @@ class NativeRegistryBuilder {
     });
   }
 
-  /** The template's Cargo.toml (pyproject.toml) asks for the toolkit the registry names. */
+  /**
+   * The template's project file that references the toolkit (NuGet), and the version it asks for: its reference's own,
+   * else the one the Directory.Packages.props of its folder or one above sets.
+   */
+  private nugetProject(): { file: string; version: string | undefined } {
+    const { crate } = this.def.toolkit;
+    for (const file of this.files.filter((f) => f.endsWith('.csproj'))) {
+      const ref = nugetItems(this.read(file), 'PackageReference').get(nugetKey(crate));
+      if (!ref) continue;
+      if (ref.version) return { file, version: ref.version };
+      const props = this.files
+        .filter((f) => posix.basename(f) === PACKAGES_PROPS && file.startsWith(posix.dirname(f) === '.' ? '' : `${posix.dirname(f)}/`))
+        .sort((a, b) => b.length - a.length)[0];
+      const text = props ? this.read(props) : null;
+      return { file, version: centrallyManaged(text) ? nugetItems(text!, 'PackageVersion').get(nugetKey(crate))?.version : undefined };
+    }
+    this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
+  }
+
+  /** The template's Cargo.toml (pyproject.toml, .csproj) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'nuget') {
+      const { file, version: asked } = this.nugetProject();
+      if (!asked) this.fail(`${file} references ${crate}, and no Version nor Directory.Packages.props says which version`);
+      if (!accepts(version, asked)) this.fail(`${file} asks for ${crate} ${asked}, which components.registry.toolkit (${version}) does not accept`);
+      this.projectRoot = posix.dirname(file);
+      return;
+    }
     if (ecosystem === 'pip') {
       const pyproject = this.files.find((f) => f === 'pyproject.toml');
       if (!pyproject) this.fail('no pyproject.toml at the root of the template');
@@ -435,7 +531,7 @@ class NativeRegistryBuilder {
       // A translation file is merged into the project's, not copied over it.
       if (this.isMessages(path) && textsFormat(path)) translations.push({ path, content });
       else if (this.isMessages(path) && path.endsWith('.json')) jsonFiles.push(path);
-      else files.push({ path, content, target: this.target(path) });
+      else files.push({ path, content: this.carried(path, content), target: this.target(path) });
     }
     // Of a translation file, the texts the base's files show: the rest belong to the template's pages. The entry stays
     // when none is left, so that the installer makes the file the base's code reads. A text quoted in a comment is not
@@ -446,13 +542,13 @@ class NativeRegistryBuilder {
         .filter((l) => !/^\s*(\/\/|\/\*|\*|#(?!\[))/.test(l))
         .join('\n'),
     );
-    const shown = (en: string) => code.some((c) => c.includes(`"${escapeToml(en)}"`));
+    const shown = (en: string, byName = false) => code.some((c) => c.includes(`"${escapeToml(en)}"`) || (byName && c.includes(`'${en}'`)));
     const messages: NativeMessages[] = translations.map(({ path, content }) => {
       const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
       return {
         language: languageOf(path),
         target: this.target(path),
-        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en))),
+        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en, textsFormat(path) === 'resw'))),
         ...(keyed ? { keyed } : {}),
       };
     });
@@ -486,7 +582,8 @@ class NativeRegistryBuilder {
 
     const register: Insertion[] = [];
     const messages = new Map<string, Record<string, string>>();
-    // The lines a component adds to a gettext catalogue, read together once its file is done: an entry spans several.
+    // The lines a component adds to a gettext catalogue or a .resw file, read together once its file is done: an entry
+    // spans several.
     const catalogues = new Map<string, string[]>();
     for (const file of this.files) {
       if (!isText(join(this.templateDir, file))) continue;
@@ -508,8 +605,8 @@ class NativeRegistryBuilder {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
             const format = textsFormat(file);
-            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables) and gettext (.po) translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
-            if (format === 'po') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po) and .resw translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
+            if (format === 'po' || format === 'resw') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
             else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
@@ -521,11 +618,19 @@ class NativeRegistryBuilder {
           } else if (posix.basename(file) === 'Cargo.toml') {
             // The crates come from the manifest's declaration, which check compares with these lines.
             if (line.trim() && !line.trim().startsWith('#') && !parseDependency(line)) this.fail(`${where}: a component's block of Cargo.toml holds only dependencies`);
+          } else if (file.endsWith('.csproj') || posix.basename(file) === PACKAGES_PROPS) {
+            // So do its NuGet packages.
+            if (line.trim() && !/^\s*<!--.*-->\s*$/.test(line) && !parseNugetLine(line)) this.fail(`${where}: a component's block of ${posix.basename(file)} holds only PackageReference and PackageVersion lines`);
           } else if (posix.basename(file) === 'pyproject.toml') {
             // So do its Python packages.
             if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
           } else if (line.trim()) {
-            register.push({ file: this.target(file), anchor, line, ...(inBlock ? { continues: true as const } : {}) });
+            register.push({
+              file: this.target(file),
+              anchor: anchor === null ? null : this.carried(file, anchor),
+              line: this.carried(file, line),
+              ...(inBlock ? { continues: true as const } : {}),
+            });
             inBlock = true;
           }
         } else inBlock = false;
@@ -533,12 +638,13 @@ class NativeRegistryBuilder {
       });
     }
     for (const [file, added] of catalogues) {
-      const texts = poTexts(added.join('\n'), `${c.name}: ${file}`);
+      const texts = textsFormat(file) === 'resw' ? reswTexts(added.join('\n'), `${c.name}: ${file}`) : poTexts(added.join('\n'), `${c.name}: ${file}`);
       if (texts.size) messages.set(file, Object.fromEntries(texts));
     }
 
-    const own = c.files.filter((f) => !otherFiles.has(f));
-    const files = own.map((path) => ({ path, content: applyMarkers(this.read(path), after, path) ?? this.read(path), target: this.target(path) }));
+    // Not the files of the components it needs, nor the base's, which every project of the toolkit has first.
+    const own = c.files.filter((f) => !otherFiles.has(f) && !this.def.base.files.includes(f));
+    const files = own.map((path) => ({ path, content: this.carried(path, applyMarkers(this.read(path), after, path) ?? this.read(path)), target: this.target(path) }));
     const module = ownersOf(this.manifest, c.file)[0] ?? 'core';
     const texts: NativeMessages[] = [...messages.entries()].map(([file, t]) => ({
       language: languageOf(file),
@@ -562,7 +668,7 @@ class NativeRegistryBuilder {
       ...(c.packages ? { packages: c.packages } : {}),
       ...(texts.length ? { messages: texts } : {}),
       ...(register.length ? { register } : {}),
-      docs: `${c.title} is in ${this.target(c.file)}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
+      docs: `${c.title} ${this.def.base.files.includes(c.file) ? 'comes with the base item: it is' : 'is'} in ${this.target(c.file)}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
       meta: { template: this.manifest.stack, module, components: others },
       files,
     };
@@ -580,7 +686,7 @@ class NativeRegistryBuilder {
     const others = (item.registryDependencies ?? []).filter((n) => n !== BASE_ITEM);
     if (others.length) out.push(`- the components it uses: ${others.map((n) => `[${n}](${n}.md)`).join(', ')}`);
     for (const [ecosystem, list] of Object.entries(item.packages ?? {})) {
-      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : `the ${ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
+      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : `the ${ecosystem === 'nuget' ? 'NuGet' : ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
     }
     for (const m of item.messages ?? []) {
       const n = Object.keys(m.texts).length;

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Switches between panels of one page: WinUI's SelectorBar, one tab stop; the gallery opens the tab the arrows move to (FileTabs_GotFocus).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs comes with the base item: it is in Styles/Theme.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/tabs.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

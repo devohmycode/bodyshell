@@ -9,6 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
 import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
+import { componentNugetPackages, nugetKey, nugetLine, PACKAGES_PROPS, sameNuget } from './nuget.js';
 import { componentRequirements, normalizeName, requirementLine, sameRequirement } from './pyproject.js';
 import { loadCatalog } from './components.js';
 import { readExamples } from './examples.js';
@@ -108,18 +109,31 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const field of mod.packageFields ?? []) if (!(field in pkg)) error('E5', `module "${name}": field "${field}" is not in package.json`);
       }
     }
-    // The crates (pip packages) a component declares are those its block of Cargo.toml (pyproject.toml) adds, no more,
-    // no fewer.
+    // The crates (pip, NuGet packages) a component declares are those its block of Cargo.toml (pyproject.toml; the
+    // project files and Directory.Packages.props) adds, no more, no fewer.
+    const named = (file: string) => files.filter((f) => f === file || f.endsWith(`/${file}`));
+    const read = (list: string[]) => list.map((f) => readFileSync(join(staging, f), 'utf8'));
+    const blocksOf = (list: string[], parse: (text: string) => Map<string, PackageDef[]>) => {
+      const blocks = new Map<string, PackageDef[]>();
+      for (const text of read(list)) for (const [c, deps] of parse(text)) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
+      return blocks;
+    };
     const ecosystems = [
-      { key: 'cargo', what: 'crate', file: 'Cargo.toml', read: componentCrates, line: dependencyLine, same: sameDependency, id: (d: PackageDef) => d.name },
-      { key: 'pip', what: 'package', file: 'pyproject.toml', read: componentRequirements, line: requirementLine, same: sameRequirement, id: (d: PackageDef) => normalizeName(d.name) },
+      { key: 'cargo', what: 'crate', file: 'Cargo.toml', blocks: () => blocksOf(named('Cargo.toml'), componentCrates), line: dependencyLine, same: sameDependency, id: (d: PackageDef) => d.name },
+      { key: 'pip', what: 'package', file: 'pyproject.toml', blocks: () => blocksOf(named('pyproject.toml'), componentRequirements), line: requirementLine, same: sameRequirement, id: (d: PackageDef) => normalizeName(d.name) },
+      {
+        key: 'nuget',
+        what: 'package',
+        file: `the .csproj and ${PACKAGES_PROPS}`,
+        blocks: () => componentNugetPackages(read(files.filter((f) => f.endsWith('.csproj'))), read(named(PACKAGES_PROPS))),
+        line: nugetLine,
+        same: sameNuget,
+        id: (d: PackageDef) => nugetKey(d.name),
+      },
     ] as const;
     const items = m.components?.items ?? {};
     for (const eco of ecosystems) {
-      const blocks = new Map<string, PackageDef[]>();
-      for (const f of files.filter((f) => f === eco.file || f.endsWith(`/${eco.file}`))) {
-        for (const [c, deps] of eco.read(readFileSync(join(staging, f), 'utf8'))) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
-      }
+      const blocks = eco.blocks();
       for (const name of new Set([...Object.keys(items), ...blocks.keys()])) {
         const declared = items[name]?.packages?.[eco.key] ?? [];
         const marked = blocks.get(name) ?? [];

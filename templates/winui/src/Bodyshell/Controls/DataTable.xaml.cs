@@ -4,8 +4,10 @@
 // come into view.
 //
 // Give it Columns (a header, a width, a cell's text, what to sort by) and ItemsSource; call Refresh() when the
-// language changes, so that the headers and the cells are read again.
+// language changes, so that the headers and the cells are read again. What assistive technology hears of the sort
+// comes from the app's texts (table.sorted_ascending, table.sorted_descending), unless the page gives its own.
 
+using Bodyshell.Services;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -34,6 +36,8 @@ public sealed class DataTableColumn
 
 public sealed partial class DataTable : UserControl
 {
+    private static Localizer Loc => Localizer.Current;
+
     private readonly List<(Button Button, TextBlock Label, FontIcon Arrow)> _headers = [];
     private List<object> _items = [];
     private int _sortColumn = -1;
@@ -74,10 +78,13 @@ public sealed partial class DataTable : UserControl
         set => AutomationProperties.SetName(Rows, value);
     }
 
-    /// <summary>What assistive technology hears after the name of the column the rows are sorted by.</summary>
-    public string SortedAscendingText { get; set; } = "";
+    /// <summary>
+    /// What assistive technology hears after the name of the column the rows are sorted by; by default the app's text
+    /// in the current language.
+    /// </summary>
+    public string? SortedAscendingText { get; set; }
 
-    public string SortedDescendingText { get; set; } = "";
+    public string? SortedDescendingText { get; set; }
 
     /// <summary>Lays the header out again and reads every cell again, keeping the sort and the selected row.</summary>
     public void Refresh()
@@ -130,7 +137,9 @@ public sealed partial class DataTable : UserControl
             label.Text = header;
             arrow.Glyph = _descending ? "" : "";
             arrow.Visibility = sorted ? Visibility.Visible : Visibility.Collapsed;
-            var state = _descending ? SortedDescendingText : SortedAscendingText;
+            var state = _descending
+                ? SortedDescendingText ?? Loc.Get("table.sorted_descending")
+                : SortedAscendingText ?? Loc.Get("table.sorted_ascending");
             AutomationProperties.SetName(button, sorted && state.Length > 0 ? $"{header}, {state}" : header);
         }
     }

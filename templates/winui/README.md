@@ -50,10 +50,11 @@ need Windows 11.
 | --- | --- |
 | Window: title bar, navigation pane, the page on screen | `src/Bodyshell/MainWindow.xaml` |
 | Pages: Home, Appearance, About | `src/Bodyshell/Views/Pages/` |
-| Theme, accent colour, window material | `src/Bodyshell/Services/ThemeService.cs` |
+| Theme, accent colour, window material | `src/Bodyshell/Services/ThemeService.cs`, `src/Bodyshell/Services/AccentService.cs` |
 | Texts and the language | `src/Bodyshell/Services/Localizer.cs`, `src/Bodyshell/Strings/` |
 | Settings and where they are saved | `src/Bodyshell/Settings/` |
-| Shared styles: page column, card, section title, hint, danger button, separators | `src/Bodyshell/App.xaml` |
+| Colours, and the styles of a page: column, section title, hint | `src/Bodyshell/Styles/Theme.xaml` |
+| The controls' looks: danger button, card, separators | `src/Bodyshell/Styles/Button.xaml`, `Card.xaml`, `Separator.xaml` |
 
 <!-- @bodyshell:if gallery -->
 The Components page is `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, and the controls WinUI lacks (table, toast,
@@ -80,20 +81,21 @@ The template keeps WinUI's theme and changes three things in it, from the settin
 
 Use WinUI's theme resources in your pages (`{ThemeResource CardBackgroundFillColorDefaultBrush}`,
 `{ThemeResource AccentTextFillColorPrimaryBrush}`, `{StaticResource BodyStrongTextBlockStyle}`…) and they follow all
-three. `App.xaml` adds the styles the pages share: `PageColumnStyle`, `CardStyle`, `SectionTitleStyle`, `HintTextStyle`,
-`DangerButtonStyle` (a button that destroys, in WinUI's critical colour), `HorizontalSeparatorStyle` and
-`VerticalSeparatorStyle`.
+three. `App.xaml` merges, after WinUI's own resources, a dictionary per control look (`Styles/Button.xaml`:
+`DangerButtonStyle`, a button that destroys, in WinUI's critical colour; `Styles/Card.xaml`: `CardStyle`;
+`Styles/Separator.xaml`: `HorizontalSeparatorStyle` and `VerticalSeparatorStyle`), then the theme, `Styles/Theme.xaml`,
+with the styles of a page: `PageColumnStyle`, `SectionTitleStyle` and `HintTextStyle`.
 
 ### Colours
 
-`App.xaml` also writes out, in its theme dictionaries ("Light", and "Default" for dark), the WinUI colours that the
+`Styles/Theme.xaml` also writes out, in its theme dictionaries ("Light", and "Default" for dark), the WinUI colours that the
 app's texts are drawn in and stand on: the window, cards, text, the accent, the critical, success and caution colours.
 They keep WinUI's names and values, so the app looks the same, and `docs/tokens.md` lists them with the pairs of a
 text and its background that must stay readable; `tokens.json` holds the same for tools, and
-`npx create-bodyshell verify` checks those pairs. The accent there is Windows 11's default blue: `ThemeService` writes
+`npx create-bodyshell verify` checks those pairs. The accent there is Windows 11's default blue: `AccentService` writes
 the accent in use over it before the window opens.
 
-A colour changed in `App.xaml` reaches what reads its name (`{ThemeResource TextFillColorPrimaryBrush}` in a page,
+A colour changed in `Styles/Theme.xaml` reaches what reads its name (`{ThemeResource TextFillColorPrimaryBrush}` in a page,
 some controls); WinUI's controls keep copies of their own (`ButtonForeground`…), which you override by their own names.
 
 ## Components
@@ -104,7 +106,7 @@ except three that WinUI lacks:
 
 | Component | WinUI |
 | --- | --- |
-| `button` | `Button`: `AccentButtonStyle` (primary), the default look (secondary), `SubtleButtonStyle` (quiet), `DangerButtonStyle` (danger, in `App.xaml`) |
+| `button` | `Button`: `AccentButtonStyle` (primary), the default look (secondary), `SubtleButtonStyle` (quiet), `DangerButtonStyle` (danger, in `Styles/Button.xaml`) |
 | `text-field`, `textarea` | `TextBox` with `Header`, `PlaceholderText` and a `Description` that holds the hint or the error; `AcceptsReturn`, wrapping and `MaxHeight` for the area |
 | `checkbox`, `switch`, `radio-group`, `select`, `slider` | `CheckBox` (`IsThreeState` for mixed), `ToggleSwitch`, `RadioButtons`, `ComboBox`, `Slider` |
 | `tabs`, `list` | `SelectorBar`, `ListView` |

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "stack": "netkit",
+  "title": "Netkit",
+  "description": "A tiny native template of a .NET toolkit for the CLI's tests",
+  "facets": {
+    "platforms": [
+      "windows"
+    ],
+    "languages": [
+      "C#",
+      "XAML"
+    ],
+    "rendering": [
+      "native"
+    ],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "Tiny.",
+      "Quick to generate."
+    ],
+    "cons": [
+      "Does nothing.",
+      "Only for the tool's tests."
+    ]
+  },
+  "requirements": [
+    "The .NET SDK"
+  ],
+  "modules": {
+    "core": {
+      "title": "Core",
+      "description": "The app, the theme and the controls",
+      "required": true
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "Everything",
+      "modules": [
+        "core"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "<value>Net Kit</value>",
+        "replace": "<value>{name}</value>"
+      },
+      {
+        "find": "NetKit",
+        "replace": "{pascal}"
+      }
+    ],
+    "include": [
+      "src/**"
+    ],
+    "renames": [
+      {
+        "from": "src/NetKit/NetKit.csproj",
+        "to": "src/{pascal}/{pascal}.csproj"
+      },
+      {
+        "from": "src/NetKit",
+        "to": "src/{pascal}"
+      }
+    ]
+  },
+  "install": {
+    "command": "dotnet restore"
+  },
+  "next": [
+    "dotnet run --project src/{pascal}"
+  ],
+  "components": {
+    "messages": [
+      "src/NetKit/Strings/*/Resources.resw"
+    ],
+    "items": {
+      "badge": {
+        "title": "Badge",
+        "description": "A small count: the toolkit's own control in the base's theme.",
+        "files": [
+          "src/NetKit/Styles/Theme.xaml"
+        ]
+      },
+      "chip": {
+        "title": "Chip",
+        "description": "A label that can be removed.",
+        "files": [
+          "src/NetKit/Controls/Chip.cs",
+          "src/NetKit/Styles/Chip.xaml"
+        ],
+        "packages": {
+          "nuget": [
+            {
+              "name": "CommunityToolkit.WinUI.Controls.Primitives",
+              "version": "8.2.0"
+            }
+          ]
+        }
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-netkit",
+      "toolkit": {
+        "crate": "Microsoft.WindowsAppSDK",
+        "version": "[2.7.0,3.0.0)",
+        "ecosystem": "nuget"
+      },
+      "base": {
+        "title": "Netkit base",
+        "description": "The theme and the texts every control reads.",
+        "files": [
+          "src/NetKit/Styles/Theme.xaml",
+          "src/NetKit/Services/Localizer.cs",
+          "src/NetKit/Strings/en-US/Resources.resw",
+          "src/NetKit/Strings/fr-FR/Resources.resw"
+        ],
+        "docs": "Merge Styles/Theme.xaml in App.xaml."
+      }
+    }
+  }
+}

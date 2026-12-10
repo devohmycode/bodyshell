@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>NetKit</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <!-- @bodyshell:if component:chip -->
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" />
+    <!-- @bodyshell:end -->
+  </ItemGroup>
+</Project>

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action: a ContentDialog whose default is the safe answer and whose destructive answer has DangerButtonStyle.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "docs": "Confirm dialog comes with the base item: it is in Styles/Theme.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/confirm-dialog.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": []
+}

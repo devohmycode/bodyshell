@@ -16,7 +16,7 @@
     ],
     "cons": [
       "Windows only.",
-      "Its colours are WinUI's own, written out in App.xaml: WinUI's controls keep copies of their own, so a colour changed there does not reach all of them."
+      "Its colours are WinUI's own, written out in Styles/Theme.xaml: WinUI's controls keep copies of their own, so a colour changed there does not reach all of them."
     ]
   },
   "requirements": [
@@ -138,65 +138,68 @@
     "examples": [
       "src/Bodyshell/Views/Pages/ComponentsPage.xaml"
     ],
+    "messages": [
+      "src/Bodyshell/Strings/*/Resources.resw"
+    ],
     "items": {
       "button": {
-        "description": "Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle in App.xaml), with an icon and text or an icon alone.",
+        "description": "Runs an action: WinUI's Button, primary (AccentButtonStyle), secondary, quiet (SubtleButtonStyle) or danger (DangerButtonStyle, Styles/Button.xaml), with an icon and text or an icon alone.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Button.xaml"
         ]
       },
       "text-field": {
         "description": "One line of text: WinUI's TextBox with its Header, a placeholder and a Description that holds the hint, or the error in the critical colour.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "textarea": {
         "description": "Several lines of text: a TextBox with AcceptsReturn and wrapping, which grows with its text up to MaxHeight and then scrolls.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "checkbox": {
         "description": "A yes or no applied later, as in a form: WinUI's CheckBox, on, off or mixed (IsThreeState).",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "switch": {
         "description": "An on or off applied at once, as for a setting: WinUI's ToggleSwitch, which says its state in words.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "radio-group": {
         "description": "One choice among a few, all in sight: WinUI's RadioButtons, one tab stop, moved and chosen with the arrows.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "select": {
         "description": "One choice from a drop-down list: WinUI's ComboBox, opened with Enter, Space or Alt+Down and closed with Escape.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "slider": {
         "description": "A value within a range: WinUI's Slider with a step and its value beside it; the gallery adds Page Up and Page Down (VolumeSlider_PreviewKeyDown).",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "tabs": {
         "description": "Switches between panels of one page: WinUI's SelectorBar, one tab stop; the gallery opens the tab the arrows move to (FileTabs_GotFocus).",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "list": {
         "description": "A list of items, one or several selected: WinUI's ListView in Extended mode; the gallery adds Enter, double click and typing to open and find items.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "table": {
@@ -209,37 +212,40 @@
       "dialog": {
         "description": "A window over the app with a title, content and actions: WinUI's ContentDialog, which keeps the focus, closes with Escape and gives the focus back.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "confirm-dialog": {
         "description": "A dialog that asks before an action: a ContentDialog whose default is the safe answer and whose destructive answer has DangerButtonStyle.",
+        "requires": [
+          "button"
+        ],
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "dropdown-menu": {
         "description": "A menu opened from a button: WinUI's DropDownButton with a MenuFlyout of items, separators, a checked item, a disabled item and shortcuts.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "tooltip": {
         "description": "A short text about a control: WinUI's ToolTipService.ToolTip, shown on hover and on keyboard focus after a short delay.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "progress-bar": {
         "description": "How far a task has gone: WinUI's ProgressBar with its value beside it, or indeterminate when the total is unknown.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "spinner": {
         "description": "Something is going on, for how long nobody knows: WinUI's ProgressRing with an accessible name, active while the task runs.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "toast": {
@@ -252,13 +258,13 @@
       "alert": {
         "description": "A message inside the page: WinUI's InfoBar, info, success, warning or error with its icon, a title, a text and an optional action.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "badge": {
         "description": "A small count: WinUI's InfoBadge in its Informational (neutral), Attention (accent), Success, Caution (warning) and Critical (danger) styles.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
       },
       "empty-state": {
@@ -269,22 +275,44 @@
         ]
       },
       "card": {
-        "description": "A framed group: a Border with CardStyle (App.xaml), in the theme's card colours, holding a title, content and actions.",
+        "description": "A framed group: a Border with CardStyle (Styles/Card.xaml), in the theme's card colours, holding a title, content and actions.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Card.xaml"
         ]
       },
       "separator": {
-        "description": "A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (App.xaml).",
+        "description": "A line between groups: a Rectangle with HorizontalSeparatorStyle or VerticalSeparatorStyle (Styles/Separator.xaml).",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Separator.xaml"
         ]
       },
       "collapsible": {
         "description": "A header that shows or hides what is under it: WinUI's Expander, opened with a click, Enter or Space.",
         "files": [
-          "src/Bodyshell/App.xaml"
+          "src/Bodyshell/Styles/Theme.xaml"
         ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-winui",
+      "toolkit": {
+        "crate": "Microsoft.WindowsAppSDK",
+        "version": "[2.7.0,3.0.0)",
+        "ecosystem": "nuget"
+      },
+      "base": {
+        "title": "WinUI base",
+        "description": "What every component reads: the theme's colours and the styles of a page (Styles/Theme.xaml), the accent (AccentService), and the texts in English and French with the code that reads them (Localizer, LocalizedPage).",
+        "files": [
+          "src/Bodyshell/Styles/Theme.xaml",
+          "src/Bodyshell/Services/AccentService.cs",
+          "src/Bodyshell/Services/Localizer.cs",
+          "src/Bodyshell/Views/LocalizedPage.cs",
+          "src/Bodyshell/Strings/en-US/Resources.resw",
+          "src/Bodyshell/Strings/fr-FR/Resources.resw"
+        ],
+        "docs": "Merge the theme into App.xaml, after WinUI's resources and the controls' looks: <ResourceDictionary Source=\"Styles/Theme.xaml\" /> last in ResourceDictionary.MergedDictionaries. Call AccentService.Apply(null) in App.OnLaunched before the window is made, for the accent of Windows (a #RRGGBB colour for one of the app's own). The texts are in Strings/<language>/Resources.resw, read with Localizer.Current.Get(\"key\"); Localizer.Current.SetLanguage(\"auto\") follows the language of Windows. The code needs C# with Nullable and ImplicitUsings enabled."
       }
     }
   },
@@ -300,7 +328,7 @@
   ],
   "tokens": {
     "format": "axaml",
-    "file": "src/Bodyshell/App.xaml",
+    "file": "src/Bodyshell/Styles/Theme.xaml",
     "light": "Light",
     "dark": "Default",
     "over": {

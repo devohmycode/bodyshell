@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group: a Border with CardStyle (Styles/Card.xaml), in the theme's card colours, holding a title, content and actions.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Microsoft.WindowsAppSDK",
+    "version": "[2.7.0,3.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.xaml",
+      "anchor": "<XamlControlsResources xmlns=\"using:Microsoft.UI.Xaml.Controls\" />",
+      "line": "                <ResourceDictionary Source=\"Styles/Card.xaml\" />"
+    }
+  ],
+  "docs": "Card is in Styles/Card.xaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/winui/docs/card.md",
+  "meta": {
+    "template": "winui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Card.xaml",
+      "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<!-- The card's look (the colours are the theme's, Styles/Theme.xaml). -->\n<ResourceDictionary\n    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n    <!-- A card: the raised surface that groups a setting or a sample. -->\n    <Style x:Key=\"CardStyle\" TargetType=\"Border\">\n        <Setter Property=\"Background\" Value=\"{ThemeResource CardBackgroundFillColorDefaultBrush}\" />\n        <Setter Property=\"BorderBrush\" Value=\"{ThemeResource CardStrokeColorDefaultBrush}\" />\n        <Setter Property=\"BorderThickness\" Value=\"1\" />\n        <Setter Property=\"CornerRadius\" Value=\"{ThemeResource OverlayCornerRadius}\" />\n        <Setter Property=\"Padding\" Value=\"16\" />\n    </Style>\n</ResourceDictionary>\n",
+      "target": "Styles/Card.xaml"
+    }
+  ]
+}
