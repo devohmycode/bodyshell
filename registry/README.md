@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui-ce, pyside, slint and zgx templates, one by one, for projects that
+The components of the React, Vue, Svelte, gpui-ce, pyside, slint, zgx and dioxus templates, one by one, for projects that
 were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -12,6 +12,7 @@ were not made by `create-bodyshell`:
 | [`pyside/`](pyside/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Python project, set up with uv, that depends on PySide6 6.12 ([how](#installing-a-pyside-component)) |
 | [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
+| [`dioxus/`](dioxus/registry.json) | 47, and the base item | `npx create-bodyshell add` | a Rust project that depends on Dioxus 0.7.10 ([how](#installing-a-dioxus-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -21,11 +22,12 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui-ce's, pyside's, slint's and zgx's items install with
-create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component),
+This section is about the React, Vue and Svelte registries; gpui-ce's, pyside's, slint's, zgx's and dioxus's items
+install with create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
-[Installing a slint component](#installing-a-slint-component) and
-[Installing a zgx component](#installing-a-zgx-component)).
+[Installing a slint component](#installing-a-slint-component),
+[Installing a zgx component](#installing-a-zgx-component) and
+[Installing a dioxus component](#installing-a-dioxus-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -468,11 +470,68 @@ The same items install into a Rust app on zgx whose interface is Luau under `ui/
 Adding an item again changes nothing. zgx's own command line checks the scripts: `cargo build -p zgx-script --bin zgx`,
 then `zgx lint ui` and `zgx test ui`.
 
+### Installing a dioxus component
+
+[`dioxus/`](dioxus/registry.json) holds the base item, the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md) and the 23 liquid glass components, for Dioxus 0.7.10 and its
+desktop renderer. A base component is an `rsx!` file and its style sheet in `src/components/` (`button.rs` and
+`button.css`); a glass component is a file in `src/components/glass/` and its part of the glass's engine in
+`src/components/glass/js/`, on the stage that `glass-stage` brings. Each has a page in [`dioxus/docs/`](dioxus/docs/),
+which `npx create-bodyshell show <name> --stack dioxus` prints, with an example from the gallery.
+
+In a project made by create-bodyshell, every profile already has the 24 base components, which belong to the
+template's core; `npx create-bodyshell add glass-switch` brings a glass component, with the stage.
+
+The same items install into a Rust project that depends on Dioxus 0.7.10 exactly, with the features the components
+use. From a new one:
+
+1. **Depend on the toolkit and lock it.** `add` reads Dioxus's version in `Cargo.lock`:
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add dioxus@=0.7.10 --no-default-features --features desktop,macro,html,signals,hooks,launch,document
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add select toast --stack dioxus                          # from the registry on GitHub
+   npx create-bodyshell add select toast --registry ../bodyshell/registry/dioxus  # from a clone
+   ```
+
+   The base brings `src/components/mod.rs` (which declares the components and gathers their style sheets),
+   `icons.rs`, `keys.rs` and `layout.rs` beside it, `src/styles/theme.css` (the colours, light on `:root` and dark on
+   `:root.dark`) and `src/styles/components.css` (what the components share), `src/i18n.rs` with an empty
+   `locales/fr.toml`, and the crates `tokio`, `serde` and `toml`. Each component brings its files, its lines in
+   `src/components/mod.rs` and its French texts in `locales/fr.toml`.
+
+3. **Declare the modules** in `src/main.rs`: `mod components;` and, as an app uses only part of it,
+   `#[allow(dead_code)] mod i18n;`.
+
+4. **Put the style sheets in the page's head**, and the scripts the glass components need:
+
+   ```rust
+   let head = format!("<style>{}{}</style>{}", components::TOKENS, components::style(), components::scripts());
+   dioxus::LaunchBuilder::desktop()
+       .with_cfg(dioxus::desktop::Config::new().with_custom_head(head))
+       .launch(App);
+   ```
+
+   The dark colours apply while `<html>` has the `dark` class. `i18n::follow(|| *LANGUAGE.read())`, before the window
+   opens, gives the interface its language from a signal of the app; without it, English. With the toast, mount
+   `ToastHost {}` once, near the root.
+
+5. **Build:** `cargo build`, with no warning; `cargo test` checks that every text has its French.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, pyside, slint,
-zgx):
+zgx, dioxus):
 
 ```bash
 cd packages/create-bodyshell

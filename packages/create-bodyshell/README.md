@@ -182,7 +182,9 @@ project set up with uv, which locks PySide6 6.12 in `uv.lock`) in
 [Installing a pyside component](../../registry/README.md#installing-a-pyside-component); for slint
 (Slint and slint-build at 1.19.1, a `build.rs`, the entry file), in [Installing a slint
 component](../../registry/README.md#installing-a-slint-component); for zgx (its crates from git at the template's rev,
-a `Cargo.lock`, `ui/.luaurc` naming `ds`), in [Installing a zgx component](../../registry/README.md#installing-a-zgx-component).
+a `Cargo.lock`, `ui/.luaurc` naming `ds`), in [Installing a zgx component](../../registry/README.md#installing-a-zgx-component);
+for dioxus (Dioxus 0.7.10 with its desktop features, a `Cargo.lock`, the style sheets in the page's head), in
+[Installing a dioxus component](../../registry/README.md#installing-a-dioxus-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -408,7 +410,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for gpui-ce, slint and zgx).
+for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui-ce, pyside, slint and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
