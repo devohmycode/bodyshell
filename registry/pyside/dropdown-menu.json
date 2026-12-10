@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "Dropdown menu",
+  "description": "A Button that opens Qt Quick's Menu: Actions with their shortcuts, separators, a checked and a disabled item; Escape closes it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dropdown menu is in src/{snake}/qml/components/DropdownMenu.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/dropdown-menu.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/DropdownMenu.qml",
+      "content": "// A menu opened from a button (dropdown-menu): Qt Quick's Button and Menu. The menu's items are Actions, with\n// MenuSeparators between them: an item shows its shortcut (`shortcut: \"ctrl+d\"`), a checkable one its tick, a disabled\n// one is greyed. A click, Enter or Space opens the menu; the arrows move, Enter chooses, Escape closes it, and the\n// focus goes back to the button.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Controls.impl\nimport QtQuick.Layouts\n\nButton {\n    id: opener\n\n    default property alias items: menu.contentData\n    property alias menu: menu\n\n    Accessible.role: Accessible.ButtonMenu\n\n    function open() {\n        menu.open()\n        menu.currentIndex = 0\n    }\n\n    onClicked: open()\n\n    contentItem: RowLayout {\n        spacing: 6\n\n        Label {\n            Layout.fillWidth: true\n            text: opener.text\n            color: opener.palette.buttonText\n            elide: Text.ElideRight\n        }\n\n        IconImage {\n            source: \"../icons/chevron.svg\"\n            sourceSize: Qt.size(14, 14)\n            rotation: 90\n            color: opener.palette.buttonText\n        }\n    }\n\n    Menu {\n        id: menu\n\n        y: opener.height + 2\n\n        delegate: MenuItem {\n            id: item\n\n            contentItem: RowLayout {\n                spacing: 24\n\n                Label {\n                    Layout.fillWidth: true\n                    leftPadding: item.checkable && item.indicator ? item.indicator.width + item.spacing : 0\n                    text: item.text\n                    color: !item.enabled ? theme.textDisabled : item.highlighted ? theme.accentText : theme.text\n                    elide: Text.ElideRight\n                }\n\n                Label {\n                    objectName: \"menu-shortcut\"\n                    visible: text !== \"\"\n                    text: keys.nativeText\n                    color: !item.enabled ? theme.textDisabled : item.highlighted ? theme.accentText : theme.textMuted\n                }\n\n                // Only to write the shortcut the way the system does (\"Ctrl+D\"); the Action runs it.\n                Shortcut {\n                    id: keys\n\n                    enabled: false\n                    sequences: item.action && item.action.shortcut ? [item.action.shortcut] : []\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/DropdownMenu.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/chevron.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m9.5 6 6 6-6 6\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/chevron.svg"
+    }
+  ]
+}

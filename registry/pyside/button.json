@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Qt Quick's Button, which Enter presses as Space does: secondary, primary (AccentButton), quiet (flat), danger (DangerButton), disabled, with an icon or an icon alone.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "Button 1.0 Button.qml"
+    }
+  ],
+  "docs": "Button is in src/{snake}/qml/AppStyle/Button.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/button.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/Button.qml",
+      "content": "// The app's button: Fusion's own, with room around its text, and pressed by Enter as it is by Space.\n// A file of this folder replaces the Fusion control of the same name everywhere in the app (list it in qmldir).\n\nimport QtQuick\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.Button {\n    leftPadding: 12\n    rightPadding: 12\n\n    Keys.onReturnPressed: click()\n    Keys.onEnterPressed: click()\n}\n",
+      "target": "src/{snake}/qml/AppStyle/Button.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/components/AccentButton.qml",
+      "content": "// A button in the accent colour, for the main action of a page or of a dialog.\n\nimport QtQuick\nimport QtQuick.Controls\n\nButton {\n    palette.button: theme.accent\n    palette.buttonText: theme.accentText\n    palette.brightText: theme.accentText\n}\n",
+      "target": "src/{snake}/qml/components/AccentButton.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/components/DangerButton.qml",
+      "content": "// A button in the danger colour, for an action that destroys or cannot be undone (the confirm dialog's answer).\n\nimport QtQuick\nimport QtQuick.Controls\n\nButton {\n    palette.button: theme.danger\n    palette.buttonText: theme.dangerText\n    palette.brightText: theme.dangerText\n}\n",
+      "target": "src/{snake}/qml/components/DangerButton.qml"
+    }
+  ]
+}

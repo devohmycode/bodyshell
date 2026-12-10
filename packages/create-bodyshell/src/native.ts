@@ -1,11 +1,13 @@
-// The native registry: the components of a native template (Rust and its toolkit crate) in Bodyshell's own item
+// The native registry: the components of a native template (Rust and its toolkit crate, Python and its toolkit's
+// distribution) in Bodyshell's own item
 // format (schema/registry-item.native.schema.json), for `create-bodyshell add` to install in any project of the
 // same toolkit.
 //
 // An item is derived from the template itself. Whatever a component adds to a shared file sits in a block marked
 // `@bodyshell:if component:<name>`: the lines a component keeps there, beyond what the components it needs keep,
-// become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml are the
-// crates its manifest declares (`check` compares them). The base item holds the files every component reads (theme,
+// become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml or
+// pyproject.toml are the packages its manifest declares (`check` compares them). Paths go through the identity's
+// renames with their names left as placeholders (`src/{snake}/theme.py`), which the installer fills from the project. The base item holds the files every component reads (theme,
 // fonts, translation code), as a project with the required modules and none of the components has them, and of its
 // translation files the texts those files show.
 //
@@ -17,14 +19,17 @@
 
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { projectPath } from './add.js';
 import { declaredCrates, lockedVersions, parseDependency } from './cargo.js';
 import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
 import { hasComponentMarkers, isText, templateFiles } from './generate.js';
 import { matches } from './glob.js';
-import { closeModules, type ComponentPackages, type Manifest, type RegistryDef } from './manifest.js';
+import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
+import type { AppNames } from './names.js';
+import { declaredRequirements, normalizeName } from './pyproject.js';
 
 const HOMEPAGE = 'https://github.com/devohmycode/bodyshell';
 const RAW = 'https://raw.githubusercontent.com/devohmycode/bodyshell/main';
@@ -42,6 +47,8 @@ export interface NativeMessages {
   language: string;
   target: string;
   texts: Record<string, string>;
+  /** The texts are keyed by their dotted TOML key (`control.on` is `on` under `[control]`), not by their English. */
+  keyed?: boolean;
 }
 
 export interface Insertion {
@@ -58,7 +65,7 @@ export interface NativeItem {
   title: string;
   description: string;
   categories?: string[];
-  toolkit: { crate: string; version: string };
+  toolkit: NativeToolkit;
   registryDependencies?: string[];
   packages?: ComponentPackages;
   messages?: NativeMessages[];
@@ -122,6 +129,60 @@ export function jsonTexts(data: unknown, keys: string[], where: string): Record<
   return out;
 }
 
+// ------------------------------------------------------------------------------------------- TOML texts by key
+
+const TABLE = /^\s*\[([^\[\]]+)\]\s*(?:#.*)?$/;
+const KEYED_PAIR = /^\s*([A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*")\s*=\s*"((?:[^"\\]|\\.)*)"\s*(?:#.*)?$/;
+
+/** Whether a translation file keys its texts (`[control]` then `on = "On"`) rather than by their English text. */
+export function isKeyedToml(text: string): boolean {
+  return text.split(/\r?\n/).some((l) => TABLE.test(l) || /^\s*[A-Za-z0-9_-]+\s*=/.test(l));
+}
+
+const keyOf = (raw: string) => (raw.startsWith('"') ? unescapeToml(raw.slice(1, -1)) : raw);
+
+/** Every text of a keyed TOML translation file, by its dotted key. */
+export function keyedTexts(text: string): Map<string, string> {
+  const out = new Map<string, string>();
+  let table = '';
+  for (const line of text.split(/\r?\n/)) {
+    const t = TABLE.exec(line);
+    if (t) table = t[1]!.trim();
+    const m = t ? null : KEYED_PAIR.exec(line);
+    if (m) out.set(table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!), unescapeToml(m[2]!));
+  }
+  return out;
+}
+
+/**
+ * A keyed TOML translation file with the texts it lacks: each after the last text of its table, or in a table added at
+ * the end. Returns the text and how many were added.
+ */
+export function mergeKeyedTexts(text: string, texts: Record<string, string>): { text: string; added: number } {
+  const have = keyedTexts(text);
+  const missing = Object.entries(texts).filter(([key]) => !have.has(key));
+  if (!missing.length) return { text, added: 0 };
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [];
+  for (const [key, value] of missing) {
+    const dot = key.lastIndexOf('.');
+    const table = dot < 0 ? '' : key.slice(0, dot);
+    const leaf = key.slice(dot + 1);
+    const line = `${/^[A-Za-z0-9_-]+$/.test(leaf) ? leaf : `"${escapeToml(leaf)}"`} = "${escapeToml(value)}"`;
+    const start = table ? lines.findIndex((l) => TABLE.exec(l)?.[1]!.trim() === table) : -1;
+    if (table && start < 0) {
+      if (lines.length && lines.at(-1)!.trim()) lines.push('');
+      lines.push(`[${table}]`, line);
+      continue;
+    }
+    // After the table's last text (the file's top keys: before the first table).
+    let at = start + 1;
+    for (let i = start + 1; i < lines.length && !TABLE.test(lines[i]!); i++) if (KEYED_PAIR.test(lines[i]!)) at = i + 1;
+    lines.splice(at, 0, line);
+  }
+  return { text: lines.join(eol) + eol, added: missing.length };
+}
+
 // ------------------------------------------------------------------------------------------- gettext texts
 
 function unescapePo(s: string): string {
@@ -182,7 +243,7 @@ export function languageOf(path: string): string {
   return at > 0 ? parts[at - 1]! : posix.basename(path).replace(/\.[^.]+$/, '');
 }
 
-/** In a target, `{slug}` stands for the project's package name (Cargo.toml's), as a file named after it needs. */
+/** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
 export const SLUG = '{slug}';
 
 // ------------------------------------------------------------------------------------------- versions
@@ -192,19 +253,54 @@ function parseVersion(v: string): [number, number, number] | null {
   return m ? [Number(m[1]), Number(m[2] ?? 0), Number(m[3] ?? 0)] : null;
 }
 
-/** Whether a version satisfies a Cargo requirement written as a version (caret: "0.3.0" takes 0.3.x from 0.3.0 on), or "=x.y.z". */
-export function accepts(requirement: string, version: string): boolean {
-  const exact = requirement.trim().startsWith('=');
-  const req = parseVersion(requirement.trim().replace(/^[\^=]/, ''));
-  const v = parseVersion(version);
-  if (!req || !v) return false;
-  if (exact) return req.every((n, i) => n === v[i]);
-  const notBelow = v[0] !== req[0] ? v[0] > req[0] : v[1] !== req[1] ? v[1] > req[1] : v[2] >= req[2];
-  if (!notBelow) return false;
-  if (req[0] > 0) return v[0] === req[0];
-  if (req[1] > 0) return v[0] === 0 && v[1] === req[1];
-  return v[0] === 0 && v[1] === 0 && v[2] === req[2];
+const compare = (a: number[], b: number[]) => a.map((n, i) => n - b[i]!).find((d) => d !== 0) ?? 0;
+
+/** Whether a version satisfies one comparator: a bare version (Cargo's caret), ^, =, ==, >=, <=, >, <, != or ~=. */
+function satisfies(comparator: string, v: [number, number, number]): boolean {
+  const m = /^(\^|==|=|>=|<=|>|<|!=|~=)?\s*(.+)$/.exec(comparator.trim());
+  const req = m ? parseVersion(m[2]!) : null;
+  if (!m || !req) return false;
+  const c = compare(v, req);
+  switch (m[1]) {
+    case '=':
+    case '==':
+      return c === 0;
+    case '>=':
+      return c >= 0;
+    case '<=':
+      return c <= 0;
+    case '>':
+      return c > 0;
+    case '<':
+      return c < 0;
+    case '!=':
+      return c !== 0;
+    case '~=': {
+      // ~=1.4.2 takes 1.4.x from 1.4.2 on; ~=1.4 takes 1.x from 1.4 on.
+      const parts = m[2]!.split('.').length;
+      return c >= 0 && (parts >= 3 ? v[0] === req[0] && v[1] === req[1] : v[0] === req[0]);
+    }
+    default:
+      // A bare version or ^ (Cargo): from it on, below the next change of its first figure that is not 0.
+      if (c < 0) return false;
+      if (req[0] > 0) return v[0] === req[0];
+      if (req[1] > 0) return v[0] === 0 && v[1] === req[1];
+      return v[0] === 0 && v[1] === 0 && v[2] === req[2];
+  }
 }
+
+/**
+ * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z") or pip's
+ * (">=6.12.1,<6.13"), comparators joined by commas all holding.
+ */
+export function accepts(requirement: string, version: string): boolean {
+  const v = parseVersion(version);
+  const comparators = requirement.split(',').filter((c) => c.trim());
+  return !!v && comparators.length > 0 && comparators.every((c) => satisfies(c, v));
+}
+
+/** The names of an app left as placeholders, which the installer fills from the project. */
+const PLACEHOLDERS: AppNames = { name: '{name}', slug: '{slug}', snake: '{snake}', constant: '{constant}', pascal: '{pascal}', id: '{id}', initial: '{initial}' };
 
 // ------------------------------------------------------------------------------------------- the builder
 
@@ -214,7 +310,7 @@ function fence(file: string): string {
   return ({ rs: 'rust', luau: 'lua', py: 'python', cs: 'csharp' } as Record<string, string>)[ext] ?? ext;
 }
 
-type NativeRegistryDef = RegistryDef & { toolkit: { crate: string; version: string }; base: NonNullable<RegistryDef['base']> };
+type NativeRegistryDef = RegistryDef & { toolkit: NativeToolkit; base: NonNullable<RegistryDef['base']> };
 
 class NativeRegistryBuilder {
   private readonly def: NativeRegistryDef;
@@ -254,13 +350,14 @@ class NativeRegistryBuilder {
   }
 
   /**
-   * Where a file of the template lands in a project: the path the manifest renames it to, `{slug}` standing for the
-   * package's name (a gettext catalogue is named after it), else its own path.
+   * Where a file of the template lands in a project: through the identity's renames (`src/bodyshell` to
+   * `src/{snake}`, `bodyshell.po` to `{slug}.po`), the names left as placeholders, which the installer fills from the
+   * project: `{slug}` its package's name, `{snake}` its Python package.
    */
   private target(file: string): string {
-    const to = this.manifest.identity.renames?.find((r) => r.from === file)?.to ?? file;
-    const other = /\{(?!slug\})[^}]*\}/.exec(to);
-    if (other) this.fail(`"${file}" is renamed to "${to}": a target may name only ${SLUG}, the package's name`);
+    const to = projectPath(this.manifest, PLACEHOLDERS, file);
+    const other = /\{(?!(?:slug|snake)\})[^}]*\}/.exec(to);
+    if (other) this.fail(`"${file}" is renamed to "${to}": a target may name only ${SLUG}, the package's name, and {snake}, its Python package`);
     return to;
   }
 
@@ -296,9 +393,17 @@ class NativeRegistryBuilder {
     });
   }
 
-  /** The template's Cargo.toml asks for the toolkit the registry names. */
+  /** The template's Cargo.toml (pyproject.toml) asks for the toolkit the registry names. */
   private checkToolkit(): void {
-    const { crate, version } = this.def.toolkit;
+    const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'pip') {
+      const pyproject = this.files.find((f) => f === 'pyproject.toml');
+      if (!pyproject) this.fail('no pyproject.toml at the root of the template');
+      const found = declaredRequirements(this.read(pyproject)).get(normalizeName(crate));
+      if (!found) this.fail(`pyproject.toml does not depend on the toolkit "${crate}" that components.registry.toolkit names`);
+      if (found.version !== version.replace(/\s+/g, '')) this.fail(`pyproject.toml asks for ${crate} ${found.version}, components.registry.toolkit says ${version}`);
+      return;
+    }
     const cargo = this.files.find((f) => f === 'Cargo.toml');
     if (!cargo) this.fail('no Cargo.toml at the root of the template');
     const found = [...declaredCrates(this.read(cargo)).values()].find((d) => (d.package ?? d.name) === crate);
@@ -337,11 +442,15 @@ class NativeRegistryBuilder {
         .join('\n'),
     );
     const shown = (en: string) => code.some((c) => c.includes(`"${escapeToml(en)}"`));
-    const messages: NativeMessages[] = translations.map(({ path, content }) => ({
-      language: languageOf(path),
-      target: this.target(path),
-      texts: Object.fromEntries([...textsOf(path, content)].filter(([en]) => shown(en))),
-    }));
+    const messages: NativeMessages[] = translations.map(({ path, content }) => {
+      const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
+      return {
+        language: languageOf(path),
+        target: this.target(path),
+        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en))),
+        ...(keyed ? { keyed } : {}),
+      };
+    });
     // Of a JSON translation file, what is under the base's keys (none: the file is made, empty).
     const keys = base.messageKeys ?? [];
     if (keys.length) messages.push(...this.jsonMessages(keys, 'base'));
@@ -381,21 +490,33 @@ class NativeRegistryBuilder {
       const lines = text.split('\n');
       const was = keptLines(text, before, file);
       const is = keptLines(text, after, file);
+      const keyed = this.isMessages(file) && isKeyedToml(text);
       let anchor: string | null = null;
+      let table = '';
       lines.forEach((line, i) => {
+        if (keyed && is[i] && TABLE.test(line)) table = TABLE.exec(line)![1]!.trim();
         if (was[i] && !is[i]) this.fail(`${c.name}: keeping it drops line ${i + 1} of ${file}; a component's block may only add lines`);
         const added = is[i] && !was[i];
         if (added) {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
             const format = textsFormat(file);
-            if (!format) this.fail(`${where}: only TOML ("text" = "translation") and gettext (.po) translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables) and gettext (.po) translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
             if (format === 'po') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
-            const pair = format === 'toml' ? tomlText(line, where) : null;
-            if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
+            else if (keyed) {
+              const m = KEYED_PAIR.exec(line);
+              if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
+              else if (line.trim() && !line.trim().startsWith('#') && !TABLE.test(line)) this.fail(`${where}: "${line.trim()}" is not a key = "text" line`);
+            } else {
+              const pair = tomlText(line, where);
+              if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
+            }
           } else if (posix.basename(file) === 'Cargo.toml') {
             // The crates come from the manifest's declaration, which check compares with these lines.
             if (line.trim() && !line.trim().startsWith('#') && !parseDependency(line)) this.fail(`${where}: a component's block of Cargo.toml holds only dependencies`);
+          } else if (posix.basename(file) === 'pyproject.toml') {
+            // So do its Python packages.
+            if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
           } else if (line.trim()) register.push({ file: this.target(file), anchor, line });
         }
         if (is[i] && line.trim()) anchor = line.trim();
@@ -409,7 +530,12 @@ class NativeRegistryBuilder {
     const own = c.files.filter((f) => !otherFiles.has(f));
     const files = own.map((path) => ({ path, content: applyMarkers(this.read(path), after, path) ?? this.read(path), target: this.target(path) }));
     const module = ownersOf(this.manifest, c.file)[0] ?? 'core';
-    const texts = [...messages.entries()].map(([file, t]) => ({ language: languageOf(file), target: this.target(file), texts: t }));
+    const texts: NativeMessages[] = [...messages.entries()].map(([file, t]) => ({
+      language: languageOf(file),
+      target: this.target(file),
+      texts: t,
+      ...(textsFormat(file) === 'toml' && isKeyedToml(this.read(file)) ? { keyed: true } : {}),
+    }));
     // The texts under its keys of the JSON translation files, but for those of the components it needs.
     const keysOf = (name: string) => this.manifest.components?.items?.[name]?.messageKeys ?? [];
     const theirs = new Set(others.flatMap(keysOf));
@@ -426,7 +552,7 @@ class NativeRegistryBuilder {
       ...(c.packages ? { packages: c.packages } : {}),
       ...(texts.length ? { messages: texts } : {}),
       ...(register.length ? { register } : {}),
-      docs: `${c.title} is in ${c.file}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
+      docs: `${c.title} is in ${this.target(c.file)}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
       meta: { template: this.manifest.stack, module, components: others },
       files,
     };

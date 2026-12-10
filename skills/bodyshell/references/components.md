@@ -26,6 +26,12 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   the crates added and the number of texts. Declare in `src/main.rs` `mod controls;`, the base's `accent`, `i18n` and
   `theme` under `#[allow(dead_code)]`, and `mod ai;` once an agent component is there, then build. The registry's
   README gives every step (`registry/README.md`, "Installing a gpui-ce component").
+- In a Python project made otherwise (set up with uv, PySide6 6.12 locked in `uv.lock`), pyside's components install
+  the same way: `add <name> --stack pyside --json` at its root. The files go into the project's package
+  (`src/<package>/`), the texts into the TOML tables of `locales/en.toml` and `fr.toml`, a control of the style into
+  `qml/AppStyle/qmldir`, and `native.pip` lists the Python packages added. Then wire the base as its `docs` say
+  (`ui.use_style()`, `ui.expose(...)`, a `ThemedWindow`); the registry's README gives every step ("Installing a pyside
+  component").
 - zgx's components, in Luau, install the same way into a Rust app on zgx made otherwise: zgx's crates from git at the
   template's rev with its patches (so that `Cargo.lock` locks zgx 0.1.x), `ui/.luaurc` naming `ds`, then `add <name>
   --stack zgx --json`. Their files go into `ui/ds/`, their lines into `ui/ds/components.luau`, which scripts require
@@ -699,14 +705,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `badge` | gallery | A small label or count: neutral, accent, success, warning or danger, each keeping a contrast of 4.5:1. |
 | `button` | core | Qt Quick's Button, which Enter presses as Space does: secondary, primary (AccentButton), quiet (flat), danger (DangerButton), disabled, with an icon or an icon alone. |
 | `card` | core | A framed group in the theme's surface colour: a title, its content, then optional actions. |
-| `checkbox` | core | Qt Quick's CheckBox, dressed by the palette of Main.qml: on, off and mixed (tristate), its label toggling it too, Space. |
+| `checkbox` | core | Qt Quick's CheckBox, dressed by the window's palette: on, off and mixed (tristate), its label toggling it too, Space. |
 | `collapsible` | gallery | A header that shows or hides what is under it: a click, Enter or Space; assistive technology hears whether it is open. |
 | `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the other in the danger colour, Escape cancels. |
 | `dialog` | gallery | Qt Quick's Dialog with a title, content and actions: the focus stays inside, Escape closes it and gives the focus back. |
 | `dropdown-menu` | gallery | A Button that opens Qt Quick's Menu: Actions with their shortcuts, separators, a checked and a disabled item; Escape closes it. |
 | `empty-state` | gallery | What a page shows when it has nothing yet: an icon, a title, a text and an optional action. |
 | `list` | gallery | Qt Quick's ListView with one or several rows selected in the accent: arrows, Home, End and typing move; Enter or a double click opens a row. |
-| `progress-bar` | core | Qt Quick's ProgressBar, dressed by the palette of Main.qml: a value, or indeterminate when the total is unknown. |
+| `progress-bar` | core | Qt Quick's ProgressBar, dressed by the window's palette: a value, or indeterminate when the total is unknown. |
 | `radio-group` | gallery | Qt Quick's RadioButtons in a group with one tab stop, on the chosen one; the arrows move to the next or previous choice and choose it. |
 | `select` | core | Qt Quick's ComboBox, opened by Enter, Space or Alt+Down; the arrows and the first letters move, Escape closes it without changing the value. |
 | `separator` | gallery | Qt Quick's ToolSeparator in the theme's border colour, horizontal or vertical. |

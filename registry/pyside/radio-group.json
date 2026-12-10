@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Qt Quick's RadioButtons in a group with one tab stop, on the chosen one; the arrows move to the next or previous choice and choose it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group is in src/{snake}/qml/components/RadioGroup.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/radio-group.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/RadioGroup.qml",
+      "content": "// One choice among a few, all in sight (radio-group): Qt Quick's RadioButtons, in a column or a row.\n// One tab stop for the group, on the chosen button; the arrows move to the next or the previous choice and choose\n// it, Space chooses the button in focus. `model` holds the texts of the choices, `label` names the group for\n// assistive technology, `activated` tells a choice the user made.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nGridLayout {\n    id: group\n\n    property var model: []\n    property int currentIndex: -1\n    property bool horizontal: false\n    property string label\n\n    signal activated(int index)\n\n    columns: horizontal ? Math.max(1, repeater.count) : 1\n    columnSpacing: 16\n    rowSpacing: 4\n\n    Accessible.role: Accessible.Grouping\n    Accessible.name: label\n\n    // Chooses a button, the first again after the last; `focus` moves the keyboard focus to it.\n    function choose(index, focus) {\n        if (repeater.count === 0)\n            return\n        const chosen = (index + repeater.count) % repeater.count\n        if (chosen !== currentIndex) {\n            currentIndex = chosen\n            activated(chosen)\n        }\n        if (focus)\n            repeater.itemAt(chosen).forceActiveFocus(Qt.TabFocusReason)\n    }\n\n    ButtonGroup {\n        id: buttons\n    }\n\n    Repeater {\n        id: repeater\n\n        model: group.model\n\n        RadioButton {\n            required property int index\n            required property var modelData\n\n            objectName: group.objectName + \"-\" + index\n            text: modelData\n            checked: index === group.currentIndex\n            ButtonGroup.group: buttons\n            // Tab reaches the chosen button only, or the first when none is chosen.\n            focusPolicy: checked || (group.currentIndex < 0 && index === 0) ? Qt.StrongFocus : Qt.ClickFocus\n\n            onToggled: if (checked) group.choose(index, false)\n\n            Keys.onPressed: event => {\n                if (event.key === Qt.Key_Down || event.key === Qt.Key_Right)\n                    group.choose(index + 1, true)\n                else if (event.key === Qt.Key_Up || event.key === Qt.Key_Left)\n                    group.choose(index - 1, true)\n                else\n                    return\n                event.accepted = true\n            }\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/RadioGroup.qml"
+    }
+  ]
+}

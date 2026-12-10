@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action: the focus on the safe answer, the other in the danger colour, Escape cancels.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Confirm dialog is in src/{snake}/qml/components/ConfirmDialog.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/confirm-dialog.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/ConfirmDialog.qml",
+      "content": "// A question with two answers, over the window; `accepted` and `rejected` tell which one was given.\n// Keys: Tab moves between the buttons, Space or Enter presses the one in focus, Escape cancels.\n// It opens with the focus on the answer that changes nothing; the other answer wears the danger colour.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nDialog {\n    id: dialog\n\n    property string message\n    property string confirmText\n    property string cancelText\n\n    parent: Overlay.overlay\n    anchors.centerIn: parent\n    width: Math.min(440, parent ? parent.width - 48 : 440)\n    padding: 20\n    topPadding: 8\n    modal: true\n    focus: true\n    closePolicy: Popup.CloseOnEscape\n\n    onOpened: cancel.forceActiveFocus(Qt.TabFocusReason)\n\n    background: Rectangle {\n        radius: 8\n        color: theme.surface\n        border.color: theme.border\n    }\n\n    header: Label {\n        text: dialog.title\n        padding: 20\n        bottomPadding: 0\n        font.pixelSize: 16\n        font.weight: Font.DemiBold\n        wrapMode: Text.WordWrap\n    }\n\n    contentItem: ColumnLayout {\n        Label {\n            Layout.fillWidth: true\n            text: dialog.message\n            color: theme.textMuted\n            wrapMode: Text.WordWrap\n        }\n    }\n\n    footer: DialogButtonBox {\n        alignment: Qt.AlignRight\n        padding: 20\n        topPadding: 8\n        spacing: 8\n\n        background: Item {}\n\n        Button {\n            id: cancel\n\n            objectName: \"dialog-cancel\"\n            text: dialog.cancelText\n            DialogButtonBox.buttonRole: DialogButtonBox.RejectRole\n        }\n\n        DangerButton {\n            objectName: \"dialog-confirm\"\n            text: dialog.confirmText\n            DialogButtonBox.buttonRole: DialogButtonBox.AcceptRole\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/ConfirmDialog.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/components/DangerButton.qml",
+      "content": "// A button in the danger colour, for an action that destroys or cannot be undone (the confirm dialog's answer).\n\nimport QtQuick\nimport QtQuick.Controls\n\nButton {\n    palette.button: theme.danger\n    palette.buttonText: theme.dangerText\n    palette.brightText: theme.dangerText\n}\n",
+      "target": "src/{snake}/qml/components/DangerButton.qml"
+    }
+  ]
+}

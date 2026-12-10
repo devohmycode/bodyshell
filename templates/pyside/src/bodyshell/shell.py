@@ -12,17 +12,14 @@ from pathlib import Path
 
 import PySide6
 from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot, qVersion
-from PySide6.QtQml import QQmlPropertyMap
 
 from . import APP_NAME, CONFIG_DIR_VARIABLE, __version__
-from .i18n import LANGUAGE_NAMES, LANGUAGES, resolve, texts
+from .i18n import LANGUAGE_NAMES, LANGUAGES, resolve, text_map, texts
 from .pages import PAGES
 from .settings import LANGUAGES as LANGUAGE_SETTINGS
 from .settings import THEMES, Settings, colour_or_empty, load, save, settings_path
 from .theme import ACCENTS, Theme
-
-QML_DIR = Path(__file__).parent / "qml"
-"""The QML files, the icons beside them: Qt reads them from the package's folder."""
+from .ui import QML_DIR
 
 
 def url(*parts: str) -> str:
@@ -44,7 +41,7 @@ class Shell(QObject):
         self._language = ""
         self._save_error = ""
         self.theme = Theme(self._settings.theme, self._settings.accent_color, self)
-        self.texts = QQmlPropertyMap.create(self)
+        self.texts = text_map(parent=self)
         self._apply_language()
 
     # ------------------------------------------------------------------ the app

@@ -17,13 +17,14 @@
     "description": { "type": "string", "minLength": 1 },
     "categories": { "description": "The template module the component comes from.", "type": "array", "items": { "type": "string" } },
     "toolkit": {
-      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock) and refuses one that `version` does not accept.",
+      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip) and refuses one that `version` does not accept.",
       "type": "object",
       "required": ["crate", "version"],
       "additionalProperties": false,
       "properties": {
-        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it).", "type": "string", "minLength": 1 },
-        "version": { "description": "The versions it accepts, as Cargo reads a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on.", "type": "string", "minLength": 1 }
+        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution.", "type": "string", "minLength": 1 },
+        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip).", "type": "string", "minLength": 1 },
+        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, or pip (pyproject.toml, uv.lock).", "enum": ["cargo", "pip"] }
       }
     },
     "registryDependencies": {
@@ -41,8 +42,9 @@
         "additionalProperties": false,
         "properties": {
           "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
-          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 },
-          "texts": { "description": "TOML and gettext: English text to translated text. JSON: dotted path (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } }
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
+          "texts": { "description": "English text to translated text; with `keyed`, or in a JSON file, dotted key (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } },
+          "keyed": { "description": "The file keys its texts by TOML tables (`control.on` is `on` under `[control]`) instead of by their English text: each text goes into its table.", "type": "boolean" }
         }
       }
     },
@@ -54,7 +56,7 @@
         "required": ["file", "anchor", "line"],
         "additionalProperties": false,
         "properties": {
-          "file": { "description": "Relative to the project; created when missing.", "type": "string", "minLength": 1 },
+          "file": { "description": "Relative to the project; created when missing. As for `files[].target`, `{slug}` and `{snake}` stand for the project's names.", "type": "string", "minLength": 1 },
           "anchor": {
             "description": "The line after which `line` goes, compared without leading and trailing spaces; null for the start of the file. When the file has no such line, `line` goes at its end.",
             "type": ["string", "null"]
@@ -84,7 +86,7 @@
         "properties": {
           "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
           "content": { "type": "string" },
-          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 }
+          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package as pyproject.toml names it.", "type": "string", "minLength": 1 }
         }
       }
     }

@@ -9,6 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
 import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
+import { componentRequirements, normalizeName, requirementLine, sameRequirement } from './pyproject.js';
 import { loadCatalog } from './components.js';
 import { readExamples } from './examples.js';
 import { copyTemplate, generate, hasJsonItem, hasJsonKey, isText } from './generate.js';
@@ -107,22 +108,29 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const field of mod.packageFields ?? []) if (!(field in pkg)) error('E5', `module "${name}": field "${field}" is not in package.json`);
       }
     }
-    // The crates a component declares are those its block of Cargo.toml adds, no more, no fewer.
-    const blocks = new Map<string, PackageDef[]>();
-    for (const f of files.filter((f) => /(^|\/)Cargo\.toml$/.test(f))) {
-      for (const [c, deps] of componentCrates(readFileSync(join(staging, f), 'utf8'))) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
-    }
+    // The crates (pip packages) a component declares are those its block of Cargo.toml (pyproject.toml) adds, no more,
+    // no fewer.
+    const ecosystems = [
+      { key: 'cargo', what: 'crate', file: 'Cargo.toml', read: componentCrates, line: dependencyLine, same: sameDependency, id: (d: PackageDef) => d.name },
+      { key: 'pip', what: 'package', file: 'pyproject.toml', read: componentRequirements, line: requirementLine, same: sameRequirement, id: (d: PackageDef) => normalizeName(d.name) },
+    ] as const;
     const items = m.components?.items ?? {};
-    for (const name of new Set([...Object.keys(items), ...blocks.keys()])) {
-      const declared = items[name]?.packages?.cargo ?? [];
-      const marked = blocks.get(name) ?? [];
-      for (const d of declared) {
-        const found = marked.find((b) => b.name === d.name);
-        if (!found) error('E5', `component "${name}": crate "${d.name}" is declared but not in its block of Cargo.toml (@bodyshell:if component:${name})`);
-        else if (!sameDependency(found, d)) error('E5', `component "${name}": crate "${d.name}" is declared as ${dependencyLine(d)}, its block of Cargo.toml says ${dependencyLine(found)}`);
+    for (const eco of ecosystems) {
+      const blocks = new Map<string, PackageDef[]>();
+      for (const f of files.filter((f) => f === eco.file || f.endsWith(`/${eco.file}`))) {
+        for (const [c, deps] of eco.read(readFileSync(join(staging, f), 'utf8'))) blocks.set(c, [...(blocks.get(c) ?? []), ...deps]);
       }
-      for (const b of marked) {
-        if (!declared.some((d) => d.name === b.name)) error('E5', `component "${name}": crate "${b.name}" of its block of Cargo.toml is not declared in components.items.${name}.packages.cargo`);
+      for (const name of new Set([...Object.keys(items), ...blocks.keys()])) {
+        const declared = items[name]?.packages?.[eco.key] ?? [];
+        const marked = blocks.get(name) ?? [];
+        for (const d of declared) {
+          const found = marked.find((b) => eco.id(b) === eco.id(d));
+          if (!found) error('E5', `component "${name}": ${eco.what} "${d.name}" is declared but not in its block of ${eco.file} (@bodyshell:if component:${name})`);
+          else if (!eco.same(found, d)) error('E5', `component "${name}": ${eco.what} "${d.name}" is declared as ${eco.line(d)}, its block of ${eco.file} says ${eco.line(found)}`);
+        }
+        for (const b of marked) {
+          if (!declared.some((d) => eco.id(d) === eco.id(b))) error('E5', `component "${name}": ${eco.what} "${b.name}" of its block of ${eco.file} is not declared in components.items.${name}.packages.${eco.key}`);
+        }
       }
     }
     for (const [name, mod] of Object.entries(m.modules)) {

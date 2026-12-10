@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "Notifications in the corner that go away after a few seconds or stay while hovered: info, success, warning, error, an optional action.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in src/{snake}/qml/components/ToastHost.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/toast.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Toast.qml",
+      "content": "// One notification of a ToastHost (toast): its kind's colour and icon, its text and an optional action.\n// It goes away after `duration` milliseconds, and stays while the pointer rests on it. It never takes the focus, not\n// even when its action is clicked; assistive technology reads it out when it appears.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Controls.impl\nimport QtQuick.Layouts\n\nRectangle {\n    id: toast\n\n    // \"info\", \"success\", \"warning\" or \"error\".\n    property string kind: \"info\"\n    property string text\n    property string actionText\n    property int duration: 5000\n    readonly property color tone: kind === \"success\" ? theme.success : kind === \"warning\" ? theme.warning : kind === \"error\" ? theme.danger : theme.accent\n    readonly property bool hovered: hover.hovered\n\n    signal action\n    signal expired\n\n    implicitWidth: 360\n    implicitHeight: row.implicitHeight + 24\n    radius: 8\n    color: theme.surface\n    border.color: theme.shade\n\n    Accessible.role: Accessible.AlertMessage\n    Accessible.name: text\n\n    Component.onCompleted: Accessible.announce(text, kind === \"error\" ? Accessible.Assertive : Accessible.Polite)\n\n    HoverHandler {\n        id: hover\n    }\n\n    Timer {\n        // Stopped while the pointer rests on the toast, started again from the beginning when it leaves.\n        interval: toast.duration\n        running: !toast.hovered\n        onTriggered: toast.expired()\n    }\n\n    Rectangle {\n        width: 4\n        height: parent.height - 16\n        anchors.left: parent.left\n        anchors.leftMargin: 6\n        anchors.verticalCenter: parent.verticalCenter\n        radius: 2\n        color: toast.tone\n    }\n\n    RowLayout {\n        id: row\n\n        anchors.fill: parent\n        anchors.leftMargin: 20\n        anchors.rightMargin: 12\n        spacing: 12\n\n        IconImage {\n            source: \"../icons/\" + toast.kind + \".svg\"\n            sourceSize: Qt.size(20, 20)\n            color: toast.tone\n        }\n\n        Label {\n            Layout.fillWidth: true\n            text: toast.text\n            wrapMode: Text.WordWrap\n        }\n\n        Button {\n            objectName: toast.objectName + \"-action\"\n            visible: toast.actionText !== \"\"\n            text: toast.actionText\n            flat: true\n            focusPolicy: Qt.NoFocus\n            palette.buttonText: theme.accent\n            onClicked: toast.action()\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Toast.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/components/ToastHost.qml",
+      "content": "// Notifications that go away by themselves (toast): one ToastHost per window, in the corner over the page.\n// `show(kind, text, actionText, onAction)` adds a toast; kind is \"info\", \"success\", \"warning\" or \"error\", the action\n// is optional. The host is a pop-up that never takes the focus and lets the page under it be clicked.\n\nimport QtQuick\nimport QtQuick.Controls\n\nPopup {\n    id: host\n\n    property int duration: 5000\n    readonly property int count: toasts.count\n\n    property int lastId: 0\n    property var handlers: ({})\n\n    function show(kind, text, actionText, onAction) {\n        lastId += 1\n        if (onAction)\n            handlers[lastId] = onAction\n        toasts.append({ toastId: lastId, kind: kind, text: text, actionText: actionText ?? \"\" })\n        open()\n    }\n\n    function dismiss(toastId) {\n        for (let i = 0; i < toasts.count; ++i) {\n            if (toasts.get(i).toastId === toastId) {\n                toasts.remove(i)\n                break\n            }\n        }\n        delete handlers[toastId]\n        if (toasts.count === 0)\n            close()\n    }\n\n    parent: Overlay.overlay\n    x: parent ? parent.width - width - 24 : 0\n    y: parent ? parent.height - height - 24 : 0\n    padding: 0\n    modal: false\n    focus: false\n    closePolicy: Popup.NoAutoClose\n    background: null\n\n    contentItem: Column {\n        spacing: 8\n\n        Repeater {\n            model: ListModel {\n                id: toasts\n            }\n\n            Toast {\n                required property int toastId\n                required kind\n                required text\n                required actionText\n\n                objectName: \"toast-\" + toastId\n                duration: host.duration\n                onExpired: host.dismiss(toastId)\n                onAction: {\n                    const handler = host.handlers[toastId]\n                    host.dismiss(toastId)\n                    if (handler)\n                        handler()\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/ToastHost.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/error.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"m9 9 6 6\"/>\n  <path d=\"m15 9-6 6\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/error.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/info.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"M12 11v5.5\"/>\n  <path d=\"M12 7.5v.01\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/info.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/success.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"12\" cy=\"12\" r=\"9\"/>\n  <path d=\"m8 12.5 2.8 2.8L16.5 9.5\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/success.svg"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/warning.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M12 3.5 21.5 20h-19z\"/>\n  <path d=\"M12 10v4.5\"/>\n  <path d=\"M12 17.5v.01\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/warning.svg"
+    }
+  ]
+}

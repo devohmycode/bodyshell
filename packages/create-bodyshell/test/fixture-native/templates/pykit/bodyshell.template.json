@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "stack": "pykit",
+  "title": "Pykit",
+  "description": "A tiny native template of a Python toolkit for the CLI's tests",
+  "facets": {
+    "platforms": [
+      "linux"
+    ],
+    "languages": [
+      "Python",
+      "QML"
+    ],
+    "rendering": [
+      "native"
+    ],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": [
+      "Tiny.",
+      "Quick to generate."
+    ],
+    "cons": [
+      "Does nothing.",
+      "Only for the tool's tests."
+    ]
+  },
+  "requirements": [
+    "uv"
+  ],
+  "modules": {
+    "core": {
+      "title": "Core",
+      "description": "The app, the theme and the controls",
+      "required": true
+    }
+  },
+  "profiles": {
+    "minimal": {
+      "title": "Minimal",
+      "description": "Everything",
+      "modules": [
+        "core"
+      ]
+    }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      {
+        "find": "pykit_app",
+        "replace": "{snake}"
+      },
+      {
+        "find": "pykit-app",
+        "replace": "{slug}"
+      },
+      {
+        "find": "Pykit App",
+        "replace": "{name}"
+      }
+    ],
+    "exclude": [
+      "LICENSE"
+    ],
+    "renames": [
+      {
+        "from": "src/pykit_app",
+        "to": "src/{snake}"
+      }
+    ]
+  },
+  "install": {
+    "command": "uv sync"
+  },
+  "next": [
+    "uv run pykit-app"
+  ],
+  "components": {
+    "messages": [
+      "src/pykit_app/locales/*.toml"
+    ],
+    "items": {
+      "switch": {
+        "title": "Switch",
+        "description": "On or off, said in words.",
+        "files": [
+          "src/pykit_app/qml/AppStyle/Switch.qml"
+        ]
+      },
+      "chip": {
+        "title": "Chip",
+        "description": "A label that can be removed.",
+        "files": [
+          "src/pykit_app/qml/components/Chip.qml"
+        ],
+        "packages": {
+          "pip": [
+            {
+              "name": "humanize",
+              "version": ">=4.12,<5"
+            }
+          ]
+        }
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-pykit",
+      "toolkit": {
+        "crate": "PySide6-Essentials",
+        "version": ">=6.12.1,<6.13",
+        "ecosystem": "pip"
+      },
+      "base": {
+        "title": "Pykit base",
+        "description": "The theme, the texts and the style every control reads.",
+        "files": [
+          "src/pykit_app/theme.py",
+          "src/pykit_app/locales/en.toml",
+          "src/pykit_app/locales/fr.toml",
+          "src/pykit_app/qml/AppStyle/qmldir"
+        ],
+        "docs": "Use the AppStyle style."
+      }
+    }
+  }
+}

@@ -39,6 +39,7 @@
           "properties": { "crate": { "type": "string" }, "version": { "type": "string" } }
         },
         "crates": { "type": "array", "items": { "type": "string" }, "description": "Crates added to Cargo.toml." },
+        "pip": { "type": "array", "items": { "type": "string" }, "description": "Python packages added to the dependencies of pyproject.toml." },
         "texts": { "type": "integer", "minimum": 0, "description": "Texts added to the translation files." }
       }
     }

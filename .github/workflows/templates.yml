@@ -2,8 +2,9 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, slint, zgx) by
-# create-bodyshell into a project it made and into one made by `cargo new` (`scripts/test-native-registry.sh`).
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside, slint, zgx)
+# by create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
+# (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -122,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\ngpui-ce\nslint\nzgx' "$stacks")
+                stacks=$(printf '%s\ngpui-ce\npyside\nslint\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -235,7 +236,38 @@ jobs:
         shell: bash
         run: scripts/test-native-registry.sh gpui-ce out/native
 
-  # The same for slint's native registry, on the systems that build slint.
+  # Every item of pyside's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # one made by `uv init`: every QML file of the items loads without a warning, the tests pass, and adding the items
+  # again changes nothing.
+  registry-pyside:
+    name: registry pyside (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'pyside')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    env:
+      UV_PYTHON: "3.12"            # the oldest Python the template supports
+      QT_QPA_PLATFORM: offscreen   # no screen on the runner (the tests set it too)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      # Qt loads these even without a screen.
+      - name: Libraries Qt needs
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh pyside out/native
+
+  # Every item of slint's native registry, as for gpui-ce's, on the systems that build slint.
   registry-slint:
     name: registry slint (${{ matrix.os }})
     needs: [cli, changes]
@@ -1235,6 +1267,7 @@ jobs:
       - registry-vue
       - registry-svelte
       - registry-gpui-ce
+      - registry-pyside
       - registry-slint
       - registry-zgx
       - format-react

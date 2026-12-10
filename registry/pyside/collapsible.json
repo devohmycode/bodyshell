@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A header that shows or hides what is under it: a click, Enter or Space; assistive technology hears whether it is open.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Collapsible is in src/{snake}/qml/components/Collapsible.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/collapsible.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Collapsible.qml",
+      "content": "// A header that shows or hides what is under it (collapsible): `Collapsible { title: …; expanded: true; … }`.\n// A click on the header, Enter or Space opens or closes it; assistive technology hears whether it is open.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Controls.impl\nimport QtQuick.Layouts\n\nColumnLayout {\n    id: collapsible\n\n    property string title\n    property bool expanded: false\n    default property alias content: body.data\n    property alias header: header\n\n    Layout.fillWidth: true\n    spacing: 4\n\n    ItemDelegate {\n        id: header\n\n        objectName: collapsible.objectName + \"-header\"\n        Layout.fillWidth: true\n        text: collapsible.title\n        focusPolicy: Qt.StrongFocus\n        leftPadding: 6\n\n        Accessible.role: Accessible.Button\n        Accessible.name: text\n        Accessible.expandable: true\n        Accessible.expanded: collapsible.expanded\n\n        contentItem: RowLayout {\n            spacing: 8\n\n            IconImage {\n                source: \"../icons/chevron.svg\"\n                sourceSize: Qt.size(16, 16)\n                rotation: collapsible.expanded ? 90 : 0\n                color: theme.text\n            }\n\n            Label {\n                Layout.fillWidth: true\n                text: header.text\n                font.weight: Font.DemiBold\n                elide: Text.ElideRight\n            }\n        }\n\n        onClicked: collapsible.expanded = !collapsible.expanded\n        Keys.onReturnPressed: click()\n        Keys.onEnterPressed: click()\n    }\n\n    ColumnLayout {\n        id: body\n\n        Layout.fillWidth: true\n        Layout.leftMargin: 30\n        visible: collapsible.expanded\n        spacing: 8\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Collapsible.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/chevron.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"m9.5 6 6 6-6 6\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/chevron.svg"
+    }
+  ]
+}

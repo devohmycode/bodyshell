@@ -1,0 +1,4 @@
+module AppStyle
+# @bodyshell:if component:switch
+Switch 1.0 Switch.qml
+# @bodyshell:end

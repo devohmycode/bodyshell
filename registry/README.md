@@ -1,7 +1,7 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui-ce, slint and zgx templates, one by one, for projects that were not made by
-`create-bodyshell`:
+The components of the React, Vue, Svelte, gpui-ce, pyside, slint and zgx templates, one by one, for projects that
+were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -9,6 +9,7 @@ The components of the React, Vue, Svelte, gpui-ce, slint and zgx templates, one 
 | [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
+| [`pyside/`](pyside/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Python project, set up with uv, that depends on PySide6 6.12 ([how](#installing-a-pyside-component)) |
 | [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 
@@ -20,9 +21,11 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui-ce's, slint's and zgx's items install with
-create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component), [Installing a slint
-component](#installing-a-slint-component) and [Installing a zgx component](#installing-a-zgx-component)).
+This section is about the React, Vue and Svelte registries; gpui-ce's, pyside's, slint's and zgx's items install with
+create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component),
+[Installing a pyside component](#installing-a-pyside-component),
+[Installing a slint component](#installing-a-slint-component) and
+[Installing a zgx component](#installing-a-zgx-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -170,7 +173,7 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 
 ## Native registries
 
-A native template (Rust and its toolkit crate, later .NET, Python or Dart) publishes its components in a format of
+A native template (Rust and its toolkit crate, Python and its toolkit's distribution, later .NET or Dart) publishes its components in a format of
 Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
 by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
@@ -190,17 +193,22 @@ Four fields are Bodyshell's own:
 - **`toolkit`**: the toolkit's crate and the versions the item accepts, as Cargo reads a requirement (`0.3.0`
   accepts 0.3.x). The installer reads the version in the project's `Cargo.lock` and stops on another one. A toolkit
   the template takes from git (zgx, pinned by its `rev`) is checked the same way: the template's `Cargo.lock` must
-  lock a version the item accepts.
-- **`packages`**: the crates to add to `Cargo.toml` (name, version, features), by ecosystem, as the template's
-  manifest declares them.
+  lock a version the item accepts. With `"ecosystem": "pip"`, the crate is a Python distribution, the versions a pip
+  requirement (`>=6.12.1,<6.13`) and the lock `uv.lock`.
+- **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
+  dependencies of `pyproject.toml` (name, specifier, extras), by ecosystem, as the template's manifest declares them.
 - **`messages`**: the item's texts, as the template's translation files hold them, and merged into the project's file
   in its own format: in a TOML file (gpui-ce's `locales/fr.toml`) or a gettext catalogue (slint's `.po`), its texts in
-  another language keyed by their English text; in a JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts
-  in that file's language, English too, keyed by their dotted path (`"ds.select.placeholder"`). A text already there
-  is not written twice.
+  another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
+  `locales/en.toml` and `fr.toml` hold them (`control.on` is `on` under `[control]`), each going into its table; in a
+  JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their
+  dotted path (`"ds.select.placeholder"`). A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line already in the file is not inserted again.
+
+A path may name the project's own package with a placeholder: pyside's items land in `src/{snake}/`, which the
+installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] module-name`, else `[project] name`).
 
 ```json
 {
@@ -231,11 +239,11 @@ Four fields are Bodyshell's own:
 
 The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
-insertions, those of a translation file become `messages`, and those of `Cargo.toml` are the crates its manifest
-declares (`check` makes sure they agree). A JSON translation file holds no comment, so no marker: the manifest lists
-the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the base's in
-`components.registry.base.messageKeys`), and the item carries what is under them in each file, but for the keys of
-the components it needs.
+insertions, those of a translation file become `messages`, and those of `Cargo.toml` or `pyproject.toml` are the
+packages its manifest declares (`check` makes sure they agree). A JSON translation file holds no comment, so no
+marker: the manifest lists the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the
+base's in `components.registry.base.messageKeys`), and the item carries what is under them in each file, but for the
+keys of the components it needs.
 
 The base item holds what every component reads: for gpui-ce, the theme, the accent, the translation code and the
 state the controls share (its fonts are not in it: the app registers them, or the system's stand in); for zgx,
@@ -332,6 +340,45 @@ Adding an item again changes nothing, and a later item reuses the base and the c
 texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
+### Installing a pyside component
+
+[`pyside/`](pyside/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md): seven of Qt Quick's controls in the app's style
+(`src/{snake}/qml/AppStyle/`: button, check box, select, progress bar, slider, switch, tabs) and the template's QML
+components where Qt has none (`src/{snake}/qml/components/`). `npx create-bodyshell list --stack pyside --components`
+lists them; each has a page in [`pyside/docs/`](pyside/docs/), with an example from the gallery.
+
+In a project made by create-bodyshell, the core already has the base, the controls of the style, the card and the
+confirm dialog; `npx create-bodyshell add toast list` brings the others, which belong to the `gallery` module.
+
+The same items install into a Python project set up with uv that depends on PySide6 6.12 (`pyside6-essentials`, or
+`pyside6`, which brings it):
+
+1. **Make the project and lock the toolkit.** `add` reads its version in `uv.lock`:
+
+   ```bash
+   uv init --package my-app
+   cd my-app
+   uv add "pyside6-essentials>=6.12.1,<6.13"
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first:
+
+   ```bash
+   npx create-bodyshell add switch toast --stack pyside                         # from the registry on GitHub
+   npx create-bodyshell add switch toast --registry ../bodyshell/registry/pyside  # from a clone
+   ```
+
+   The files go into the project's package (`src/my_app/`). The base brings `ui.py`, `theme.py` and the palettes,
+   `i18n.py` with `locales/en.toml` and `fr.toml`, the `AppStyle` module's `qmldir` and `qml/components/ThemedWindow.qml`.
+   A control of the style adds its line to the `qmldir`; a component's texts go into both catalogues.
+
+3. **Wire the base into the app**, as its `docs` say: call `ui.use_style()` before the QML engine loads anything, give
+   the engine `ui.expose(engine, theme.Theme(parent=engine), i18n.text_map("en", engine))`, and make the main window a
+   `ThemedWindow` (`import "components"` in a QML file of `qml/`). The components read `theme` and `tr`.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ### Installing a slint component
 
 [`slint/`](slint/registry.json) holds the base item and the 24 base components of
@@ -424,7 +471,8 @@ then `zgx lint ui` and `zgx test ui`.
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
-the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, slint, zgx):
+the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, pyside, slint,
+zgx):
 
 ```bash
 cd packages/create-bodyshell
@@ -439,9 +487,10 @@ type-check and build (`scripts/test-registry.sh react|vue|svelte`). For Svelte, 
 HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
-projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` and set up as the base
-item says. Every item is added one by one (the base item first in the second project). Both projects must build
-without a warning and pass their tests, and adding every item again must change nothing. When an item breaks, the
+projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
+pyside) and set up as the base item says. Every item is added one by one (the base item first in the second
+project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
+loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
 and a page of every component (`scripts/native-registry/zgx`) must build headless in English and in French with all
 its words found. Run it before pushing a change to a native component:
