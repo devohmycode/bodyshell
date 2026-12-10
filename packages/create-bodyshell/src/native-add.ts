@@ -11,7 +11,8 @@
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
 //      even with no text, since the code may read it): TOML ones by English text, or into their table when keyed by
 //      a dotted key, JSON ones by key;
-//   6. each registration line is inserted once, after its anchor.
+//   6. the registration lines are inserted after their anchors, each run of them (what a block adds at one place)
+//      once and whole, though some of its lines are elsewhere in the file.
 //
 // A path with a name placeholder (`src/{snake}/theme.py`) lands in the project's own package, named by its
 // pyproject.toml. Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
@@ -317,17 +318,52 @@ function mergeJson(text: string, texts: Record<string, string>, target: string):
   return { text: JSON.stringify(data, null, indent).replace(/\n/g, eol) + eol, added };
 }
 
-/** Inserts a line after its anchor (null: at the start; not found: at the end), unless the text has it already. */
-function insertLine(text: string, anchor: string | null, line: string): string | null {
+/** A run of registration lines: each after the one before it, the first after `anchor`. */
+interface Run {
+  file: string;
+  anchor: string | null;
+  lines: string[];
+}
+
+/**
+ * An item's registration lines as runs: a line whose anchor is the line before it in the same file continues that
+ * line's run. A run is what a component's blocks add at one place, and it is inserted or left alone as a whole: its
+ * lines one by one may each be elsewhere in the file already (a `}`, an attribute), though the run is not.
+ */
+function runsOf(register: { file: string; anchor: string | null; line: string }[]): Run[] {
+  const runs: Run[] = [];
+  for (const r of register) {
+    const last = runs.at(-1);
+    if (last && last.file === r.file && r.anchor === last.lines.at(-1)!.trim()) last.lines.push(r.line);
+    else runs.push({ file: r.file, anchor: r.anchor, lines: [r.line] });
+  }
+  return runs;
+}
+
+/**
+ * Inserts a run of lines after its anchor (null: at the start; not found: at the end), unless the text has the whole
+ * run already, one line after the other (blank lines aside). The lines the text has right after the anchor, the run's
+ * first ones, stay as they are: another component put them there (a block two components share), and only the rest
+ * of the run goes in, after them. Lines are compared without leading and trailing spaces.
+ */
+function insertRun(text: string, anchor: string | null, run: string[]): string | null {
   const eol = text ? eolOf(text) : '\n';
   const lines = text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [];
-  if (lines.some((l) => l.trim() === line.trim())) return null;
-  if (anchor === null) lines.unshift(line);
-  else {
-    const at = lines.findIndex((l) => l.trim() === anchor);
-    if (at < 0) lines.push(line);
-    else lines.splice(at + 1, 0, line);
+  const want = run.map((l) => l.trim());
+  const filled = lines.flatMap((l, i) => (l.trim() ? [i] : []));
+  for (let s = 0; s + want.length <= filled.length; s++) {
+    if (want.every((w, k) => lines[filled[s + k]!]!.trim() === w)) return null;
   }
+  let at = anchor === null ? -1 : lines.findIndex((l) => l.trim() === anchor);
+  if (anchor !== null && at < 0) at = lines.length - 1;
+  let k = 0;
+  for (const i of filled) {
+    if (i <= at) continue;
+    if (k >= want.length || lines[i]!.trim() !== want[k]) break;
+    at = i;
+    k++;
+  }
+  lines.splice(at + 1, 0, ...run.slice(k));
   return lines.join(eol) + eol;
 }
 
@@ -433,9 +469,9 @@ export async function addNativeItems(o: {
         changes.texts += missing.length;
       }
     }
-    for (const r of item.register ?? []) {
+    for (const r of runsOf(item.register ?? [])) {
       const target = place(r.file, from);
-      const next = insertLine(files.get(target) ?? '', r.anchor, r.line);
+      const next = insertRun(files.get(target) ?? '', r.anchor, r.lines);
       if (next !== null) {
         files.set(target, next);
         changes.lines++;

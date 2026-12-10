@@ -366,6 +366,86 @@ test('add installs native items into a project not made by create-bodyshell, and
   rmSync(src, { recursive: true, force: true });
 });
 
+// A shared file whose component blocks repeat lines found elsewhere in it (`}` closes the function too, every arm
+// returns `ACCENT`), and a block two components share ahead of one of them.
+const SHARED_THEME = `// The theme every control reads.
+pub const ACCENT: &str = "#3b82f6";
+/// The title of the settings, which the controls show (the app's "Quit" is not the theme's).
+pub const SETTINGS: &str = "Settings";
+// @bodyshell:if component:button || component:slider
+pub const PRESSED: &str = "#2563eb";
+// @bodyshell:end
+// @bodyshell:if component:slider
+pub const TRACK: &str = "#e5e7eb";
+// @bodyshell:end
+
+/// The accent of a control.
+pub fn accent(control: &str) -> &'static str {
+    match control {
+        // @bodyshell:if component:button
+        "button" => {
+            ACCENT
+        }
+        // @bodyshell:end
+        // @bodyshell:if component:slider
+        "slider" => {
+            ACCENT
+        }
+        // @bodyshell:end
+        _ => ACCENT,
+    }
+}
+`;
+
+test("add brings a component's block whole, though its lines are elsewhere in the file, and twice changes nothing", () => {
+  const src = copyFixture();
+  writeFileSync(join(src, 'templates/kit/src/theme.rs'), SHARED_THEME);
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'kit');
+  const arm = (name) => `        "${name}" => {\n            ACCENT\n        }\n`;
+  const commit = (cwd) => {
+    execFileSync('git', ['add', '-A'], { cwd });
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'add'], { cwd });
+  };
+
+  // A project made by create-bodyshell: the same file as the template's own, in either order.
+  run(['full', '-s', 'kit', '-p', 'full', '--source', src, '--no-git', '-y'], src);
+  const full = read(src, 'full', 'src', 'theme.rs');
+  assert.ok(full.includes(arm('button') + arm('slider')));
+  for (const order of [['button', 'slider'], ['slider', 'button']]) {
+    const name = `made-${order.join('-')}`;
+    run([name, '-s', 'kit', '-p', 'minimal', '--source', src, '-y'], src);
+    const target = join(src, name);
+    for (const c of order) {
+      run(['add', c, '--source', src], target);
+      commit(target);
+    }
+    // git may check the files out with CRLF.
+    assert.equal(read(target, 'src', 'theme.rs').replace(/\r\n/g, '\n'), full, name);
+    assert.match(run(['add', 'slider', '--source', src], target), /slider is already in the project/);
+  }
+
+  // A project made otherwise: each block arrives whole after its anchor, the shared one once.
+  for (const order of [['button', 'slider'], ['slider', 'button']]) {
+    const project = join(src, `other-${order.join('-')}`);
+    mkdirSync(join(project, 'src', 'controls'), { recursive: true });
+    writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n');
+    writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.2"\n');
+    writeFileSync(join(project, 'src', 'controls', 'mod.rs'), '// Our own controls.\n');
+    for (const c of order) run(['add', c, '--registry', registry], project);
+    const theme = read(project, 'src', 'theme.rs');
+    // The last one in goes first, right after its anchor.
+    const [first, second] = [...order].reverse();
+    assert.ok(theme.includes(`    match control {\n${arm(first)}${arm(second)}        _ => ACCENT,\n    }\n}\n`), theme);
+    assert.ok(theme.includes('pub const SETTINGS: &str = "Settings";\npub const PRESSED: &str = "#2563eb";\npub const TRACK: &str = "#e5e7eb";\n'), theme);
+    assert.equal(theme.split('PRESSED').length, 2, theme);
+    const again = JSON.parse(run(['add', 'button', 'slider', '--registry', registry, '--json'], project));
+    assert.deepEqual([again.present, again.files], [['button', 'slider'], []]);
+    assert.equal(read(project, 'src', 'theme.rs'), theme);
+  }
+  rmSync(src, { recursive: true, force: true });
+});
+
 test('add refuses another version of the toolkit, a file of other content and an unknown item, writing nothing', () => {
   const { src, project, registry } = foreignProject({ toolkit: '0.4.1' });
   const error = (args) => {

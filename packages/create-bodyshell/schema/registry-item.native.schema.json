@@ -49,7 +49,7 @@
       }
     },
     "register": {
-      "description": "Lines the component adds to files the project already has, in order: its module declaration (`pub mod slider;`), its entry in a list. Each is inserted once: a line already there is left alone.",
+      "description": "Lines the component adds to files the project already has, in order: its module declaration (`pub mod slider;`), its entry in a list. Lines that follow each other, each anchored on the one before, form a run, inserted whole and once: a run the file has already, its lines one after the other, is left alone; a line of it found elsewhere in the file does not count.",
       "type": "array",
       "items": {
         "type": "object",
