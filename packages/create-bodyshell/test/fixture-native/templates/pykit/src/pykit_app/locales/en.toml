@@ -1,0 +1,16 @@
+# English texts, by key.
+
+[app]
+title = "Pykit App"
+quit = "Quit"
+
+[control]
+# @bodyshell:if component:switch
+on = "On"
+off = "Off"
+# @bodyshell:end
+# @bodyshell:if component:chip
+
+[chip]
+remove = "Remove %1"
+# @bodyshell:end

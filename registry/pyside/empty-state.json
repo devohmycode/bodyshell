@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Empty state is in src/{snake}/qml/components/EmptyState.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/empty-state.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/EmptyState.qml",
+      "content": "// What a page shows when it has nothing yet (empty-state): an icon, a title, a text and an optional action\n// (`actionText`, then `action`), in the middle of the space it is given.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Controls.impl\nimport QtQuick.Layouts\n\nColumnLayout {\n    id: empty\n\n    property url icon: \"../icons/empty.svg\"\n    property string title\n    property string text\n    property string actionText\n\n    signal action\n\n    Layout.fillWidth: true\n    spacing: 8\n\n    Accessible.role: Accessible.Grouping\n    Accessible.name: title\n\n    IconImage {\n        Layout.alignment: Qt.AlignHCenter\n        Layout.bottomMargin: 4\n        source: empty.icon\n        sourceSize: Qt.size(40, 40)\n        color: theme.textMuted\n    }\n\n    Label {\n        Layout.fillWidth: true\n        horizontalAlignment: Text.AlignHCenter\n        text: empty.title\n        font.pixelSize: 16\n        font.weight: Font.DemiBold\n        wrapMode: Text.WordWrap\n    }\n\n    Label {\n        Layout.fillWidth: true\n        horizontalAlignment: Text.AlignHCenter\n        visible: text !== \"\"\n        text: empty.text\n        color: theme.textMuted\n        wrapMode: Text.WordWrap\n    }\n\n    Button {\n        objectName: empty.objectName + \"-action\"\n        Layout.alignment: Qt.AlignHCenter\n        Layout.topMargin: 4\n        visible: empty.actionText !== \"\"\n        text: empty.actionText\n        onClicked: empty.action()\n    }\n}\n",
+      "target": "src/{snake}/qml/components/EmptyState.qml"
+    },
+    {
+      "path": "src/bodyshell/qml/icons/empty.svg",
+      "content": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M3.5 13.5 6 5.5h12l2.5 8\"/>\n  <path d=\"M3.5 13.5V19h17v-5.5h-5l-1.5 2.5h-4l-1.5-2.5z\"/>\n</svg>\n",
+      "target": "src/{snake}/qml/icons/empty.svg"
+    }
+  ]
+}

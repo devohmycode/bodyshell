@@ -1,6 +1,23 @@
 module AppStyle
+# Each control of this folder replaces Fusion's of the same name everywhere in the app.
+# @bodyshell:if component:button
 Button 1.0 Button.qml
+# @bodyshell:end
+# @bodyshell:if component:checkbox
+CheckBox 1.0 CheckBox.qml
+# @bodyshell:end
+# @bodyshell:if component:select
 ComboBox 1.0 ComboBox.qml
+# @bodyshell:end
+# @bodyshell:if component:progress-bar
+ProgressBar 1.0 ProgressBar.qml
+# @bodyshell:end
+# @bodyshell:if component:slider
 Slider 1.0 Slider.qml
+# @bodyshell:end
+# @bodyshell:if component:switch
 Switch 1.0 Switch.qml
+# @bodyshell:end
+# @bodyshell:if component:tabs
 TabButton 1.0 TabButton.qml
+# @bodyshell:end

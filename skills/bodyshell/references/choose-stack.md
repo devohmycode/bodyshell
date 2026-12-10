@@ -60,7 +60,7 @@ needs that no template meets.
 | `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
-| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes | stable |
+| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any native project | stable |
 | `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes, and in any native project | stable |
 | `winui` | Windows | C#, XAML | native | — | yes | stable |
 | `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes | stable |

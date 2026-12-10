@@ -71,9 +71,11 @@ licences = "Licences"
 licences_app = "This app is under the MIT licence (LICENSE)."
 licences_qt = "It uses Qt for Python (PySide6) under the GNU Lesser General Public License, version 3: THIRD_PARTY_NOTICES.md says what that asks."
 
+# @bodyshell:if component:switch
 [control]
 on = "On"
 off = "Off"
+# @bodyshell:end
 
 # @bodyshell:if gallery
 [gallery]

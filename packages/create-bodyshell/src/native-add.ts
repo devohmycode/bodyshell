@@ -1,24 +1,29 @@
 // Installs native registry items (schema/registry-item.native.schema.json) into a project of their toolkit that
-// create-bodyshell did not make. An item comes by name (from a registry folder or address), by file or by URL; the
+// create-bodyshell did not make: a Rust project (Cargo.toml, Cargo.lock) or a Python one (pyproject.toml, uv.lock). An item comes by name (from a registry folder or address), by file or by URL; the
 // items it needs come first, the base item included. Each step leaves what is there alone, so that installing twice
 // changes nothing:
 //
-//   1. the toolkit's version locked in Cargo.lock must be one the items accept;
+//   1. the toolkit's version locked in Cargo.lock (uv.lock) must be one the items accept;
 //   2. the items they need are installed first, the base item included;
 //   3. files are copied (one already there with other content stops everything, before anything is written; one
 //      that holds the item's lines with registration lines among them is the item's);
-//   4. crates are added to Cargo.toml's [dependencies];
+//   4. crates are added to Cargo.toml's [dependencies], Python packages to pyproject.toml's;
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
-//      even with no text, since the code may read it);
+//      even with no text, since the code may read it); texts keyed by a dotted key go into their TOML table;
 //   6. each registration line is inserted once, after its anchor.
 //
-// Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing either.
+// A path with a name placeholder (`src/{snake}/theme.py`) lands in the project's own package, named by its
+// pyproject.toml. Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
+// either.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
 import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
-import { accepts, BASE_ITEM, escapePo, escapeToml, SLUG, textsFormat, textsOf, type NativeItem } from './native.js';
+import type { NativeToolkit } from './manifest.js';
+import { deriveNames, type AppNames } from './names.js';
+import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type NativeItem } from './native.js';
+import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
 
 export interface NativeAddResult {
@@ -32,6 +37,8 @@ export interface NativeAddResult {
   files: string[];
   /** Crates added to Cargo.toml. */
   crates: string[];
+  /** Python packages added to pyproject.toml. */
+  pip: string[];
   /** Texts added to translation files. */
   texts: number;
   /** The toolkit and the version the project locks. */
@@ -140,29 +147,42 @@ async function resolveItems(refs: string[], registry: string | undefined, cwd: s
   return { order, asked };
 }
 
+/** The lock file of a toolkit's ecosystem, and the versions of a package it holds. */
+export function lockOf(toolkit: Pick<NativeToolkit, 'ecosystem'>): { file: string; versions: (lock: string, name: string) => string[] } {
+  if (toolkit.ecosystem === 'pip') {
+    // uv.lock writes the same [[package]] blocks as Cargo.lock, with normalized names.
+    return { file: 'uv.lock', versions: (lock, name) => lockedVersions(lock, normalizeName(name)) };
+  }
+  return { file: 'Cargo.lock', versions: lockedVersions };
+}
+
 /** The version of the toolkit the project locks, if the items accept it. */
 function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string; version: string } {
-  const lockPath = join(projectDir, 'Cargo.lock');
-  const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : null;
   let found: { crate: string; version: string } | null = null;
   for (const { toolkit } of items) {
+    const pip = toolkit.ecosystem === 'pip';
+    const { file, versions } = lockOf(toolkit);
+    const lockPath = join(projectDir, file);
+    const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : null;
     if (lock === null) {
-      throw new BodyshellError('E_TOOLKIT_MISSING', `No Cargo.lock here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project locks decides`, {
-        hint: 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
+      throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project locks decides`, {
+        hint: pip ? 'Run "uv lock" at the root of the project, then add again.' : 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
-    const locked = lockedVersions(lock, toolkit.crate);
+    const locked = versions(lock, toolkit.crate);
     if (!locked.length) {
       throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
-        hint: `Add it first ("cargo add ${toolkit.crate}@${toolkit.version}"), or choose the items of the project's own toolkit.`,
+        hint: `Add it first ("${pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`}"), or choose the items of the project's own toolkit.`,
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
     const good = locked.find((v) => accepts(toolkit.version, v));
     if (!good) {
       throw new BodyshellError('E_TOOLKIT_VERSION', `The project locks ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
-        hint: `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
+        hint: pip
+          ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
+          : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
         details: { crate: toolkit.crate, locked, accepts: toolkit.version },
       });
     }
@@ -198,6 +218,28 @@ class Files {
       writeFileSync(full, this.now.get(path)!);
     }
   }
+}
+
+/**
+ * The project's names, for the placeholders of item paths: its package as pyproject.toml names it
+ * (`[tool.uv.build-backend] module-name`, else `[project] name`). Null when nothing names it.
+ */
+function projectNames(projectDir: string): AppNames | null {
+  const path = join(projectDir, 'pyproject.toml');
+  if (!existsSync(path)) return null;
+  const text = readFileSync(path, 'utf8');
+  const value = (section: string, key: string) => {
+    const at = text.search(new RegExp(`^[ \\t]*\\[${section.replace(/\./g, '\\.')}\\][ \\t]*$`, 'm'));
+    if (at < 0) return undefined;
+    const body = text.slice(at).split(/\r?\n/).slice(1);
+    const end = body.findIndex((l) => /^\s*\[/.test(l));
+    return (end < 0 ? body : body.slice(0, end)).map((l) => new RegExp(`^\\s*${key}\\s*=\\s*"([^"]+)"`).exec(l)?.[1]).find(Boolean);
+  };
+  const name = value('project', 'name');
+  if (!name) return null;
+  const names = deriveNames(name);
+  const module = value('tool.uv.build-backend', 'module-name');
+  return module ? { ...names, snake: module } : names;
 }
 
 /** A path an item may write: relative, inside the project. */
@@ -264,16 +306,31 @@ export async function addNativeItems(o: {
   const { order, asked } = await resolveItems(o.refs, o.registry, process.cwd());
   const toolkit = checkToolkit(o.projectDir, order.map((l) => l.item));
   const files = new Files(o.projectDir);
+  let appNames: AppNames | null | undefined;
+  const namesOf = () => {
+    appNames ??= projectNames(o.projectDir);
+    if (!appNames) {
+      throw new BodyshellError('E_USAGE', 'The items go into the project\'s package, and no pyproject.toml here names it ([project] name)', {
+        hint: 'Run "add" at the root of the Python project, where its pyproject.toml is.',
+      });
+    }
+    return appNames;
+  };
   const conflicts: string[] = [];
   const crates: string[] = [];
+  const pipAdded: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
   // `{slug}` in a target: the package's name, as Cargo.toml declares it (a gettext catalogue is named after it).
+  // `{snake}`: the Python package, as pyproject.toml names it (its files land in it).
   const place = (target: string, from: string) => {
-    if (!target.includes(SLUG)) return safeTarget(target, from);
-    const name = packageName(files.get('Cargo.toml') ?? '');
-    if (!name) throw new BodyshellError('E_TOOLKIT_MISSING', `${from}: "${target}" is named after the package, and no Cargo.toml here declares one`);
-    return safeTarget(target.split(SLUG).join(name), from);
+    if (target.includes(SLUG)) {
+      const name = packageName(files.get('Cargo.toml') ?? '') ?? (files.get('pyproject.toml') === null ? null : projectNames(o.projectDir)?.slug);
+      if (!name) throw new BodyshellError('E_TOOLKIT_MISSING', `${from}: "${target}" is named after the package, and no Cargo.toml here declares one`);
+      target = target.split(SLUG).join(name);
+    }
+    if (target.includes('{snake}')) target = target.split('{snake}').join(namesOf().snake);
+    return safeTarget(target, from);
   };
 
   for (const { item, from } of order) {
@@ -298,9 +355,29 @@ export async function addNativeItems(o: {
         changes.crates += done.added.length;
       }
     }
+    const pip = item.packages?.pip ?? [];
+    if (pip.length) {
+      const done = addRequirements(files.get('pyproject.toml') ?? '', pip);
+      if (!done) throw new BodyshellError('E_TOOLKIT_MISSING', 'No [project] in a pyproject.toml here: run "add" at the root of the Python project');
+      if (done.added.length) {
+        files.set('pyproject.toml', done.text);
+        pipAdded.push(...done.added.filter((p) => !pipAdded.includes(p)));
+        changes.crates += done.added.length;
+      }
+    }
     for (const m of item.messages ?? []) {
       const target = place(m.target, from);
       const text = files.get(target) ?? '';
+      if (m.keyed) {
+        if (files.get(target) === null) files.set(target, '');
+        const merged = mergeKeyedTexts(text, m.texts);
+        if (merged.added) {
+          files.set(target, merged.text);
+          texts += merged.added;
+          changes.texts += merged.added;
+        }
+        continue;
+      }
       const have = textsOf(target, text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
       if (files.get(target) === null) files.set(target, textsFormat(target) === 'po' ? addTexts('', target, m.language, []) : '');
@@ -334,6 +411,7 @@ export async function addNativeItems(o: {
     present: names.filter((n) => asked.has(n) && !touched.has(n)),
     files: [...files.changed].sort(),
     crates,
+    pip: pipAdded,
     texts,
     toolkit,
     conflicts,
@@ -349,7 +427,7 @@ export async function addNativeItems(o: {
     const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
     const withWhat = [...base, ...others];
     o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
-    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
   }
   return result;
 }
@@ -368,11 +446,12 @@ export function nativeRegistryOf(o: { projectDir: string; registry?: string; sta
   if (o.registry) return o.registry;
   let stack = o.stack;
   if (!stack && o.source) {
-    const lockPath = join(o.projectDir, 'Cargo.lock');
-    const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : '';
     const uses = localStacks(o.source).filter((m) => {
       const r = m.components?.registry;
-      return r?.format === 'native' && r.toolkit && lockedVersions(lock, r.toolkit.crate).length > 0;
+      if (r?.format !== 'native' || !r.toolkit) return false;
+      const { file, versions } = lockOf(r.toolkit);
+      const lockPath = join(o.projectDir, file);
+      return existsSync(lockPath) && versions(readFileSync(lockPath, 'utf8'), r.toolkit.crate).length > 0;
     });
     if (uses.length === 1) stack = uses[0]!.stack;
     else if (uses.length > 1) {

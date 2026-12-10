@@ -23,12 +23,16 @@ Nothing is compiled: run the app again to see a change. The tests need no screen
 
 - Name, identifier, settings folder, environment variable: `src/bodyshell/__init__.py`.
 - Qt's set-up, the QML engine, the window (`launch`, `run`): `src/bodyshell/app.py`.
+- What the QML components need from Python (the style, the QML folder, `theme` and `tr`, no setting):
+  `src/bodyshell/ui.py`.
 - `shell`, the object the QML reads and sets (name, pages, settings): `src/bodyshell/shell.py`.
 - Pages and their order: `src/bodyshell/pages.py`; their QML: `src/bodyshell/qml/pages/`.
-- The window and the palette that dresses the controls: `src/bodyshell/qml/Main.qml`.
+- The window: `src/bodyshell/qml/Main.qml`, a `ThemedWindow` (`qml/components/ThemedWindow.qml`), whose palette
+  dresses the controls.
 - The app's QML components (`ScrollPage`, `Card`, `SettingRow`, `ConfirmDialog`, `AccentButton`, `DangerButton`,
   `Swatch`, the navigation pane): `src/bodyshell/qml/components/`.
-- Controls redrawn for the whole app, over Qt's Fusion style: `src/bodyshell/qml/AppStyle/` (listed in its `qmldir`).
+- Controls redrawn for the whole app, over Qt's Fusion style: `src/bodyshell/qml/AppStyle/` (listed in its `qmldir`,
+  each line in a block marked for its component).
 - Colours: `src/bodyshell/palette/light.json` and `dark.json`; `src/bodyshell/theme.py` gives them to the QML as
   `theme`. `docs/tokens.md` and `tokens.json` list them with the pairs that must stay readable.
 - Every text, in English and French: `src/bodyshell/locales/en.toml` and `fr.toml`, read in the QML as `tr["key"]`

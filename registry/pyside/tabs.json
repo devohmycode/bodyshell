@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Qt Quick's TabBar and TabButtons: the selected tab marked, one tab stop for the row, the arrows moving between the tabs.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "TabButton 1.0 TabButton.qml"
+    }
+  ],
+  "docs": "Tabs is in src/{snake}/qml/AppStyle/TabButton.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/tabs.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/TabButton.qml",
+      "content": "// The app's tab: Fusion's own, with one tab stop for the whole row. Tab reaches the selected tab only; the arrows\n// move between the tabs, as Fusion's tab bar already does.\n\nimport QtQuick\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.TabButton {\n    focusPolicy: checked ? Qt.StrongFocus : Qt.ClickFocus\n}\n",
+      "target": "src/{snake}/qml/AppStyle/TabButton.qml"
+    }
+  ]
+}

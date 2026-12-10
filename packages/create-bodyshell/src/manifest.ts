@@ -167,6 +167,14 @@ export interface ComponentsDef {
   registry?: RegistryDef;
 }
 
+/** The toolkit a native registry is written for. */
+export interface NativeToolkit {
+  crate: string;
+  version: string;
+  /** cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock). */
+  ecosystem?: 'cargo' | 'pip';
+}
+
 export interface RegistryDef {
   /** shadcn, shadcn-vue, shadcn-svelte for the web templates; native for Bodyshell's own format (native toolkits). */
   format: 'shadcn' | 'shadcn-vue' | 'shadcn-svelte' | 'native';
@@ -197,8 +205,11 @@ export interface RegistryDef {
   cssVars?: { theme?: Record<string, string>; light?: string[]; dark?: string[] };
   /** shadcn: names of @keyframes read from `stylesheet`. */
   keyframes?: string[];
-  /** native: the toolkit's crate and the versions the items accept (a Cargo requirement). */
-  toolkit?: { crate: string; version: string };
+  /**
+   * native: the toolkit's crate (pip: its distribution) and the versions the items accept, as its ecosystem writes a
+   * requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip). The ecosystem is Cargo when not given.
+   */
+  toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */
   base?: { title?: string; description?: string; files: string[]; packages?: ComponentPackages; docs?: string };
 }
