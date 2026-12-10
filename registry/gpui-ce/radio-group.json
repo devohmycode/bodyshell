@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod radio_group;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod radio_group;",
+      "line": "pub use radio_group::radio_group;",
+      "continues": true
+    }
+  ],
+  "docs": "Radio group is in src/controls/radio_group.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/radio-group.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/radio_group.rs",
+      "content": "//! The radio group: one choice among a few, all in sight. The group is one stop of the Tab key; the arrows move the\n//! choice.\n\nuse std::rc::Rc;\n\nuse gpui_kit::component::h_flex;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::{focus_ring, toggled};\nuse super::keys::step;\nuse crate::theme::{self, Palette};\n\n/// The look of one radio choice: its round box and its label.\nfn radio_face(p: &Palette, selected: bool, label: SharedString) -> Div {\n    let (accent, secondary) = (p.accent, p.text_secondary);\n    // (the box of a choice not taken: cut into the glass, its rim the text's ink at 22 %)\n    let (field, edge) = (p.field_bg, p.text.opacity(0.22));\n    h_flex()\n        .gap_2()\n        .px_1()\n        .items_center()\n        .cursor_pointer()\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .child(\n            div()\n                .size(px(16.))\n                .flex_shrink_0()\n                .flex()\n                .items_center()\n                .justify_center()\n                .rounded_full()\n                .border_1()\n                .when(selected, |d| d.bg(accent).border_color(accent))\n                .when(!selected, |d| d.bg(field).border_color(edge).hover(move |s| s.border_color(secondary)))\n                .when(selected, |d| d.child(div().size(px(6.)).rounded_full().bg(p.accent_text))),\n        )\n        .child(div().text_sm().child(label))\n}\n\n/// One choice among a few, all in sight: the group is one stop of the Tab key, and the arrows move the choice (coming\n/// round at the ends), Home and End go to the first and the last.\npub fn radio_group(id: &'static str, p: &Palette, labels: &[impl Into<SharedString> + Clone], chosen: usize, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> AnyElement {\n    let pick = Rc::new(pick);\n    let (len, ring) = (labels.len(), focus_ring(p));\n    let key_pick = pick.clone();\n    h_flex()\n        .id(id)\n        .tab_index(0)\n        .role(Role::RadioGroup)\n        .flex_wrap()\n        .gap_4()\n        .p_1()\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .on_key_down(move |ev: &KeyDownEvent, window, cx| {\n            if ev.keystroke.modifiers.modified() {\n                return;\n            }\n            if let Some(i) = step(chosen, len, ev.keystroke.key.as_str(), true, 1) {\n                if i != chosen {\n                    key_pick(i, window, cx);\n                }\n                cx.stop_propagation();\n            }\n        })\n        .children(labels.iter().enumerate().map(|(i, label)| {\n            let (pick, label): (_, SharedString) = (pick.clone(), label.clone().into());\n            let on = i == chosen;\n            radio_face(p, on, label.clone())\n                .id((id, i))\n                .role(Role::RadioButton)\n                .aria_toggled(toggled(on))\n                .aria_label(label)\n                .aria_position_in_set(i + 1)\n                .aria_size_of_set(len)\n                .when(on, |d| d.aria_active_descendant())\n                .on_click(move |_, window, cx| pick(i, window, cx))\n        }))\n        .into_any_element()\n}\n",
+      "target": "src/controls/radio_group.rs"
+    }
+  ]
+}

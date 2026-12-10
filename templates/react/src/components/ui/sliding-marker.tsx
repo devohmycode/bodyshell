@@ -8,14 +8,7 @@
 import { cn } from "cn";
 import { useLayoutEffect, useRef } from "react";
 
-import {
-  type Box,
-  fromTransform,
-  type MarkerKind,
-  markerBox,
-  restTransform,
-  sameBox,
-} from "./lib/marker.ts";
+import { type Box, fromTransform, type MarkerKind, markerBox, restTransform, sameBox } from "./lib/marker.ts";
 
 function SlidingMarker({
   chosen,

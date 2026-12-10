@@ -27,129 +27,179 @@
   import ScrollArea from '@/components/ui/ScrollArea.svelte'
   import SkeletonBlock from '@/components/ui/SkeletonBlock.svelte'
   import SliderControl from '@/components/ui/SliderControl.svelte'
+  import { currentLanguage, formatNumber, formatPercent, t } from '@/i18n/index.svelte'
   import GallerySection from './GallerySection.svelte'
 
   let progress = $state(64)
 
   // A picture drawn here, so that the gallery needs no file and no network.
   const portrait = `data:image/svg+xml,${encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
-    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    + '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>'
-    + '</linearGradient></defs>'
-    + '<rect width="96" height="96" fill="url(#g)"/>'
-    + '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>'
-    + '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>'
-    + '</svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#f6a35c"/><stop offset=".55" stop-color="#d9508a"/><stop offset="1" stop-color="#5b6ee1"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="96" height="96" fill="url(#g)"/>' +
+      '<circle cx="48" cy="38" r="17" fill="#fff" fill-opacity=".9"/>' +
+      '<path d="M14 96c2-22 16-32 34-32s32 10 34 32z" fill="#fff" fill-opacity=".9"/>' +
+      '</svg>',
   )}`
 
-  const STATES = {
-    synced: { label: 'Synced', variant: 'success' },
-    pending: { label: 'Pending', variant: 'warning' },
-    failed: { label: 'Failed', variant: 'danger' },
-  } as const
+  /** The badge of each sync state. */
+  const VARIANTS = { synced: 'success', pending: 'warning', failed: 'danger' } as const
 
-  const columns: TableColumn<FileRow>[] = [
-    { key: 'name', label: 'Name', sortable: true },
-    { key: 'kind', label: 'Type', width: '120px', sortable: true },
-    { key: 'state', label: 'Status', width: '130px', sortable: true, sortValue: row => STATES[row.state].label },
-    { key: 'size', label: 'Size', align: 'end', width: '100px', sortable: true },
-  ]
+  const columns: TableColumn<FileRow>[] = $derived([
+    { key: 'name', label: t('gallery.display.table.columns.name'), sortable: true },
+    { key: 'kind', label: t('gallery.display.table.columns.kind'), width: '120px', sortable: true },
+    {
+      key: 'state',
+      label: t('gallery.display.table.columns.state'),
+      width: '130px',
+      sortable: true,
+      sortValue: (row) => t(`gallery.display.table.states.${row.state}`),
+    },
+    {
+      key: 'size',
+      label: t('gallery.display.table.columns.size'),
+      align: 'end',
+      width: '100px',
+      sortable: true,
+    },
+  ])
   type FileRow = {
     id: number
     name: string
     kind: string
-    state: keyof typeof STATES
+    state: keyof typeof VARIANTS
     /** In bytes: the column sorts by the number and shows it in KB or MB. */
     size: number
     icon: LucideIcon
   }
-  const files: FileRow[] = [
-    { id: 1, name: 'Mockup.fig', kind: 'Drawing', state: 'synced', size: 4_200_000, icon: Image },
-    { id: 2, name: 'Meeting notes.md', kind: 'Text', state: 'pending', size: 12_000, icon: FileText },
-    { id: 3, name: 'Theme.mp3', kind: 'Audio', state: 'failed', size: 7_900_000, icon: Music },
-    { id: 4, name: 'Budget 2027.xlsx', kind: 'Sheet', state: 'synced', size: 86_000, icon: FileSpreadsheet },
-    { id: 5, name: 'Photo 10.jpg', kind: 'Image', state: 'synced', size: 3_100_000, icon: Image },
-    { id: 6, name: 'Interview.wav', kind: 'Audio', state: 'pending', size: 52_400_000, icon: Music },
-    { id: 7, name: 'Roadmap.md', kind: 'Text', state: 'synced', size: 6_000, icon: FileText },
-    { id: 8, name: 'Photo 2.jpg', kind: 'Image', state: 'failed', size: 2_800_000, icon: Image },
-    { id: 9, name: 'Logo.svg', kind: 'Drawing', state: 'synced', size: 9_000, icon: Image },
-    { id: 10, name: 'Invoices.xlsx', kind: 'Sheet', state: 'pending', size: 140_000, icon: FileSpreadsheet },
-    { id: 11, name: 'Jingle.mp3', kind: 'Audio', state: 'synced', size: 1_600_000, icon: Music },
-    { id: 12, name: 'Readme.md', kind: 'Text', state: 'synced', size: 3_000, icon: FileText },
-  ]
+  // The sample files, by message key: `files` below gives their names and types in the current language.
+  const FILES = [
+    { id: 1, name: 'mockup', kind: 'drawing', state: 'synced', size: 4_200_000, icon: Image },
+    { id: 2, name: 'notes', kind: 'text', state: 'pending', size: 12_000, icon: FileText },
+    { id: 3, name: 'theme', kind: 'audio', state: 'failed', size: 7_900_000, icon: Music },
+    { id: 4, name: 'budget', kind: 'sheet', state: 'synced', size: 86_000, icon: FileSpreadsheet },
+    { id: 5, name: 'photo10', kind: 'image', state: 'synced', size: 3_100_000, icon: Image },
+    { id: 6, name: 'interview', kind: 'audio', state: 'pending', size: 52_400_000, icon: Music },
+    { id: 7, name: 'roadmap', kind: 'text', state: 'synced', size: 6_000, icon: FileText },
+    { id: 8, name: 'photo2', kind: 'image', state: 'failed', size: 2_800_000, icon: Image },
+    { id: 9, name: 'logo', kind: 'drawing', state: 'synced', size: 9_000, icon: Image },
+    {
+      id: 10,
+      name: 'invoices',
+      kind: 'sheet',
+      state: 'pending',
+      size: 140_000,
+      icon: FileSpreadsheet,
+    },
+    { id: 11, name: 'jingle', kind: 'audio', state: 'synced', size: 1_600_000, icon: Music },
+    { id: 12, name: 'readme', kind: 'text', state: 'synced', size: 3_000, icon: FileText },
+  ] as const
+  const files: FileRow[] = $derived(
+    FILES.map((file) => ({
+      ...file,
+      name: t(`gallery.display.table.files.${file.name}`),
+      kind: t(`gallery.display.table.kinds.${file.kind}`),
+    })),
+  )
   let selectedFile = $state<number | null>(2)
-  const selectedName = $derived(files.find(file => file.id === selectedFile)?.name ?? 'none')
+  const selectedName = $derived(
+    files.find((file) => file.id === selectedFile)?.name ?? t('gallery.display.table.none'),
+  )
 
   function formatSize(bytes: number) {
-    return bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.round(bytes / 1000)} KB`
+    if (bytes < 1_000_000)
+      return t('gallery.display.table.kilobytes', { value: formatNumber(Math.round(bytes / 1000)) })
+    const megabytes = new Intl.NumberFormat(currentLanguage(), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    })
+    return t('gallery.display.table.megabytes', { value: megabytes.format(bytes / 1_000_000) })
   }
 
-  const changes = Array.from({ length: 14 }, (_, index) => `Version 1.${14 - index}: fixes and tweaks.`)
+  const changes = $derived(
+    Array.from({ length: 14 }, (_, index) =>
+      t('gallery.display.scroll.change', { version: `1.${14 - index}` }),
+    ),
+  )
 </script>
 
 <div class="stack">
-  <GallerySection title="Badges" files="AppBadge" layout="row">
+  <GallerySection title={t('gallery.display.sections.badges')} files="AppBadge" layout="row">
     <!-- @bodyshell-example badge -->
-    <AppBadge>Neutral</AppBadge>
-    <AppBadge variant="accent">Accent</AppBadge>
-    <AppBadge variant="outline">Outline</AppBadge>
+    <AppBadge>{t('gallery.display.badges.neutral')}</AppBadge>
+    <AppBadge variant="accent">{t('gallery.display.badges.accent')}</AppBadge>
+    <AppBadge variant="outline">{t('gallery.display.badges.outline')}</AppBadge>
     <AppBadge variant="success">
-      <Check /> Published
+      <Check />
+      {t('gallery.display.badges.published')}
     </AppBadge>
-    <AppBadge variant="warning">Draft</AppBadge>
-    <AppBadge variant="danger">Rejected</AppBadge>
+    <AppBadge variant="warning">{t('gallery.display.badges.draft')}</AppBadge>
+    <AppBadge variant="danger">{t('gallery.display.badges.rejected')}</AppBadge>
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Alerts" files="AppAlert">
+  <GallerySection title={t('gallery.display.sections.alerts')} files="AppAlert">
     <!-- @bodyshell-example alert -->
-    <AppAlert title="Update available">
-      Version 2.4 installs at the next start.
+    <AppAlert title={t('gallery.display.alerts.update.title')}>
+      {t('gallery.display.alerts.update.text')}
       {#snippet actions()}
-        <AppButton size="sm">Restart</AppButton>
+        <AppButton size="sm">{t('gallery.display.alerts.restart')}</AppButton>
       {/snippet}
     </AppAlert>
-    <AppAlert variant="success" title="Backup complete">
-      All 128 files are safe.
+    <AppAlert variant="success" title={t('gallery.display.alerts.backup.title')}>
+      {t('gallery.display.alerts.backup.text')}
     </AppAlert>
-    <AppAlert variant="warning" title="Disk almost full">
-      1.2 GB left on this disk.
+    <AppAlert variant="warning" title={t('gallery.display.alerts.disk.title')}>
+      {t('gallery.display.alerts.disk.text')}
     </AppAlert>
-    <AppAlert variant="danger" title="Connection lost">
-      Changes will be sent when the network is back.
+    <AppAlert variant="danger" title={t('gallery.display.alerts.offline.title')}>
+      {t('gallery.display.alerts.offline.text')}
     </AppAlert>
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Avatars" files="AppAvatar" layout="row">
+  <GallerySection title={t('gallery.display.sections.avatars')} files="AppAvatar" layout="row">
     <!-- @bodyshell-example avatar -->
-    <AppAvatar src={portrait} name="Camille Durand" size="lg" glow />
-    <AppAvatar src={portrait} name="Camille Durand" />
-    <AppAvatar src={portrait} name="Camille Durand" shape="rounded" />
-    <AppAvatar name="Léa Martin" />
-    <AppAvatar name="Noé" size="sm" />
+    <AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} size="lg" glow />
+    <AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} />
+    <AppAvatar src={portrait} name={t('gallery.display.avatars.camille')} shape="rounded" />
+    <AppAvatar name={t('gallery.display.avatars.lea')} />
+    <AppAvatar name={t('gallery.display.avatars.noe')} size="sm" />
     <AppAvatar size="sm" />
-    <AppAvatar name="Inès Roy" size="xs" />
+    <AppAvatar name={t('gallery.display.avatars.ines')} size="xs" />
     <!-- @bodyshell-example-end -->
-    <p class="gallery-note">The first one has a halo: a blurred, saturated copy of the image.</p>
+    <p class="gallery-note">{t('gallery.display.avatars.halo')}</p>
   </GallerySection>
 
-  <GallerySection title="Waiting" files="ProgressBar · AppSpinner · SkeletonBlock">
+  <GallerySection
+    title={t('gallery.display.sections.waiting')}
+    files="ProgressBar · AppSpinner · SkeletonBlock"
+  >
     <div class="setting-row">
-      <span class="setting-row__label">Progress: {progress}%</span>
-      <SliderControl bind:value={progress} min={0} max={100} step={1} label="Progress" />
+      <span class="setting-row__label">
+        {t('gallery.display.waiting.progress', { value: formatPercent(progress / 100) })}
+      </span>
+      <SliderControl
+        bind:value={progress}
+        min={0}
+        max={100}
+        step={1}
+        label={t('gallery.display.waiting.progressLabel')}
+      />
     </div>
     <!-- @bodyshell-example progress-bar -->
-    <ProgressBar value={progress} label="Progress" />
-    <ProgressBar value={null} label="Unknown duration" />
+    <ProgressBar value={progress} label={t('gallery.display.waiting.progressLabel')} />
+    <ProgressBar value={null} label={t('gallery.display.waiting.unknown')} />
     <!-- @bodyshell-example-end -->
     <div class="gallery-row">
       <!-- @bodyshell-example spinner -->
       <AppSpinner />
-      <AppSpinner size={22} label="Sending" />
+      <AppSpinner size={22} label={t('gallery.display.waiting.sending')} />
       <AppButton disabled>
-        <AppSpinner size={15} /> Sending…
+        <AppSpinner size={15} />
+        {t('gallery.display.waiting.sendingButton')}
       </AppButton>
       <!-- @bodyshell-example-end -->
     </div>
@@ -164,31 +214,31 @@
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Keys and separators" files="KbdKey · AppSeparator">
+  <GallerySection title={t('gallery.display.sections.keys')} files="KbdKey · AppSeparator">
     <div class="gallery-row">
-      <span class="gallery-note">Command palette</span>
+      <span class="gallery-note">{t('gallery.display.keys.palette')}</span>
       <!-- @bodyshell-example kbd-key -->
       <KbdKey>Ctrl</KbdKey>
       <KbdKey>K</KbdKey>
       <!-- @bodyshell-example-end -->
       <AppSeparator orientation="vertical" />
-      <span class="gallery-note">Save</span>
+      <span class="gallery-note">{t('gallery.display.keys.save')}</span>
       <KbdKey>Ctrl</KbdKey>
       <KbdKey>S</KbdKey>
     </div>
     <!-- @bodyshell-example separator -->
     <AppSeparator />
-    <AppSeparator label="or" />
+    <AppSeparator label={t('gallery.display.keys.or')} />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Table" files="DataTable">
+  <GallerySection title={t('gallery.display.sections.table')} files="DataTable">
     <!-- @bodyshell-example data-table -->
     <DataTable
       {columns}
       rows={files}
       rowKey="id"
-      caption="Twelve files: a header sorts them, a click or the arrow keys select one."
+      caption={t('gallery.display.table.caption')}
       maxHeight="236px"
       selectable
       bind:selected={selectedFile}
@@ -200,8 +250,8 @@
             {row.name}
           </span>
         {:else if key === 'state'}
-          <AppBadge variant={STATES[row.state].variant}>
-            {STATES[row.state].label}
+          <AppBadge variant={VARIANTS[row.state]}>
+            {t(`gallery.display.table.states.${row.state}`)}
           </AppBadge>
         {:else if key === 'size'}
           {formatSize(row.size)}
@@ -211,47 +261,55 @@
       {/snippet}
     </DataTable>
     <!-- @bodyshell-example-end -->
-    <p class="gallery-note">Selected: {selectedName}</p>
+    <p class="gallery-note">{t('gallery.display.table.selected', { name: selectedName })}</p>
   </GallerySection>
 
-  <GallerySection title="Cards" files="AppCard" layout="grid">
+  <GallerySection title={t('gallery.display.sections.cards')} files="AppCard" layout="grid">
     <!-- @bodyshell-example card -->
-    <AppCard title="Storage" description="12.4 GB of 20 GB used" icon={HardDrive}>
+    <AppCard
+      title={t('gallery.display.cards.storage.title')}
+      description={t('gallery.display.cards.storage.description')}
+      icon={HardDrive}
+    >
       {#snippet extra()}
-        <AppBadge variant="warning">62%</AppBadge>
+        <AppBadge variant="warning">{formatPercent(0.62)}</AppBadge>
       {/snippet}
-      <ProgressBar value={62} label="Storage used" />
+      <ProgressBar value={62} label={t('gallery.display.cards.storage.label')} />
       {#snippet actions()}
-        <AppButton variant="ghost">Details</AppButton>
-        <AppButton variant="primary">Free up space</AppButton>
+        <AppButton variant="ghost">{t('gallery.display.cards.details')}</AppButton>
+        <AppButton variant="primary">{t('gallery.display.cards.free')}</AppButton>
       {/snippet}
     </AppCard>
-    <AppCard title="Release notes" description="Version 1.14">
-      Fixes the sync of large folders and makes the search faster.
+    <AppCard
+      title={t('gallery.display.cards.release.title')}
+      description={t('gallery.display.cards.release.description')}
+    >
+      {t('gallery.display.cards.release.text')}
     </AppCard>
-    <AppCard>A card without a title holds its content alone.</AppCard>
+    <AppCard>{t('gallery.display.cards.plain')}</AppCard>
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Empty state" files="EmptyState" layout="grid">
+  <GallerySection title={t('gallery.display.sections.empty')} files="EmptyState" layout="grid">
     <!-- @bodyshell-example empty-state -->
     <EmptyState
-      title="No projects"
-      description="Projects you create or open show up here."
+      title={t('gallery.display.empty.title')}
+      description={t('gallery.display.empty.description')}
       icon={FolderOpen}
     >
       <AppButton variant="primary">
-        <Plus size={15} /> New project
+        <Plus size={15} />
+        {t('gallery.display.empty.create')}
       </AppButton>
-      <AppButton>Open…</AppButton>
+      <AppButton>{t('gallery.display.empty.open')}</AppButton>
     </EmptyState>
     <!-- @bodyshell-example-end -->
-    <EmptyState title="Empty box" icon={Inbox} />
+    <EmptyState title={t('gallery.display.empty.inbox')} icon={Inbox} />
   </GallerySection>
 
-  <GallerySection title="Scroll area" files="ScrollArea">
+  <GallerySection title={t('gallery.display.sections.scroll')} files="ScrollArea">
     <!-- @bodyshell-example scroll-area -->
-    <ScrollArea class="display__scroll" maxHeight="150px" label="Version history">
+    <ScrollArea class="display__scroll" maxHeight="150px" label={t('gallery.display.scroll.label')}>
       <ul class="display__changes">
         {#each changes as change (change)}
           <li>{change}</li>

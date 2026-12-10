@@ -8,16 +8,23 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 ```bash
 npm install                    # once, and again after package.json changes
 npm run dev                    # the app at http://127.0.0.1:1420
-npx create-bodyshell verify    # after every change: types, build, texts, colour contrast
+npm run format                 # formats the code (Oxfmt); run it before verify
+npx create-bodyshell verify    # after every change: types, build, lint, texts, colour contrast
 ```
 <!-- @bodyshell:if desktop -->
 
 `npm run tauri:dev` opens the app in its desktop shell (Tauri 2; needs Rust).
 <!-- @bodyshell:end -->
 
-`verify` runs the checks that `bodyshell.json` lists (`npm run build`, then `npm run check:messages`), then checks
+`verify` runs the checks that `bodyshell.json` lists (`npm run build`, `npm run lint`, then `npm run check:messages`), then checks
 that every text stays readable on what it stands on. A change is done when it passes; `--json` gives its result to a
 program.
+<!-- @bodyshell:if gallery -->
+
+With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
+driven in Chromium, and an accessibility audit in both themes. A change to a base component or to its sample in the
+gallery keeps them passing; `tests/components/gallery.ts` says where each sample is.
+<!-- @bodyshell:end -->
 
 ## Where things are
 
@@ -29,6 +36,10 @@ program.
 - Shell: `src/Layout.tsx`, `src/TitleBar.tsx`, `src/Sidebar.tsx`. Settings: `src/settings/`. Preferences:
   `src/preferences.ts`. The app's name and storage prefix: `src/app.ts`.
 - Components: `src/components/ui/`, on Kobalte (`@kobalte/core`).
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.tsx`, each inside a `GlassStage`; the WebGL2 engine in
+  `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every component: `src/pages/ComponentsPage.tsx`, `src/pages/gallery/`.
 <!-- @bodyshell:end -->

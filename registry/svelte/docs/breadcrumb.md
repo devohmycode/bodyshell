@@ -10,10 +10,15 @@ The path from the root to the page on screen, as links. With `max`, the levels i
 
 ```svelte
 <AppBreadcrumb items={crumbs} onselect={chosen} />
-<AppBreadcrumb items={crumbs} max={3} label="Collapsed breadcrumb" onselect={chosen} />
+<AppBreadcrumb
+  items={crumbs}
+  max={3}
+  label={t('gallery.navigation.breadcrumb.collapsed')}
+  onselect={chosen}
+/>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L87), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L130), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppBreadcrumb
 

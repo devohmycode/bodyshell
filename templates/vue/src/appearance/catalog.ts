@@ -13,19 +13,10 @@ export const BLEND_GROUPS: BlendMode[][] = [
   ['color', 'luminosity'],
 ]
 
-export const TINTS = [
-  '#7f97a3',
-  '#6f8f86',
-  '#8d7f6a',
-  '#7d8794',
-  '#6e8aa0',
-  '#8a786c',
-  '#748a78',
-  '#857f8d',
-]
+export const TINTS = ['#7f97a3', '#6f8f86', '#8d7f6a', '#7d8794', '#6e8aa0', '#8a786c', '#748a78', '#857f8d']
 
 /** Built-in backgrounds; `name` is kept with a choice, the shown name is a message under `media.names`. */
-export const BUILTIN_MEDIA: { id: BuiltinMediaId, name: string, kind: MediaKind }[] = [
+export const BUILTIN_MEDIA: { id: BuiltinMediaId; name: string; kind: MediaKind }[] = [
   { id: 'brume', name: 'Mist', kind: 'image' },
   { id: 'lueur', name: 'Glow', kind: 'image' },
   { id: 'braise', name: 'Ember', kind: 'image' },
@@ -36,7 +27,7 @@ export const BUILTIN_MEDIA: { id: BuiltinMediaId, name: string, kind: MediaKind 
 const mediaCache = new Map<string, string>()
 
 export function isBuiltinMedia(id: string): id is BuiltinMediaId {
-  return BUILTIN_MEDIA.some(item => item.id === id)
+  return BUILTIN_MEDIA.some((item) => item.id === id)
 }
 
 export function builtinMediaUrl(id: string, width = 1280, height = 720): string {
@@ -56,12 +47,7 @@ export function builtinMediaUrl(id: string, width = 1280, height = 720): string 
   return url
 }
 
-function paintBuiltin(
-  context: CanvasRenderingContext2D,
-  id: BuiltinMediaId,
-  width: number,
-  height: number,
-) {
+function paintBuiltin(context: CanvasRenderingContext2D, id: BuiltinMediaId, width: number, height: number) {
   const base = context.createLinearGradient(0, 0, 0, height)
   base.addColorStop(0, '#6d7882')
   base.addColorStop(0.42, '#3c4450')
@@ -69,14 +55,7 @@ function paintBuiltin(
   context.fillStyle = base
   context.fillRect(0, 0, width, height)
 
-  const glow = context.createRadialGradient(
-    width * 0.5,
-    height * 0.02,
-    20,
-    width * 0.5,
-    height * 0.08,
-    width * 0.62,
-  )
+  const glow = context.createRadialGradient(width * 0.5, height * 0.02, 20, width * 0.5, height * 0.08, width * 0.62)
   glow.addColorStop(0, 'rgba(214, 224, 230, 0.95)')
   glow.addColorStop(0.28, 'rgba(150, 166, 176, 0.55)')
   glow.addColorStop(1, 'rgba(40, 48, 58, 0)')
@@ -101,14 +80,7 @@ function wash(
   x: number,
   y: number,
 ) {
-  const gradient = context.createRadialGradient(
-    width * x,
-    height * y,
-    10,
-    width * x,
-    height * y,
-    width * 0.48,
-  )
+  const gradient = context.createRadialGradient(width * x, height * y, 10, width * x, height * y, width * 0.48)
   gradient.addColorStop(0, withAlpha(color, alpha))
   gradient.addColorStop(1, withAlpha(color, 0))
   context.fillStyle = gradient

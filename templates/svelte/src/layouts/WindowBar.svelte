@@ -21,10 +21,19 @@
       <button type="button" aria-label={t('window.minimize')} onclick={() => minimizeWindow()}>
         <Minus size={15} />
       </button>
-      <button type="button" aria-label={t('window.maximize')} onclick={() => toggleMaximizeWindow()}>
+      <button
+        type="button"
+        aria-label={t('window.maximize')}
+        onclick={() => toggleMaximizeWindow()}
+      >
         <Square size={12} />
       </button>
-      <button class="window-bar__close" type="button" aria-label={t('common.close')} onclick={() => closeWindow()}>
+      <button
+        class="window-bar__close"
+        type="button"
+        aria-label={t('common.close')}
+        onclick={() => closeWindow()}
+      >
         <X size={16} />
       </button>
     </div>
@@ -52,7 +61,7 @@
     flex: 0 0 auto;
     border-radius: var(--radius-sm);
     background: linear-gradient(160deg, hsl(200 10% 62%), hsl(220 12% 34%));
-    color: white;
+    color: hsl(var(--on-colour));
     font-size: 0.82rem;
     font-weight: 650;
     place-items: center;
@@ -95,7 +104,7 @@
 
   .window-bar__controls .window-bar__close:hover {
     background: hsl(4 72% 48%);
-    color: white;
+    color: hsl(var(--on-colour));
   }
   /* @bodyshell:end */
 </style>

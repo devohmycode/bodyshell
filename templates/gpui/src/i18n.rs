@@ -1,7 +1,7 @@
 //! The interface's languages: English, the default, and French.
 //!
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
-//! holds values (`"Welcome to {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
+//! holds values (`"Good morning, {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
 //! [`tr_key`] where it is written and translated with [`tr`] where it is shown. `locales/fr.toml` gives the French of
 //! each text, keyed by the English one; a text missing from it shows in English, and the tests list it.
 //!
@@ -193,6 +193,6 @@ mod tests {
     #[test]
     fn values_take_their_place_in_a_text() {
         assert_eq!(fill("{n} of {total}", &[("n", &3), ("total", &12)]), "3 of 12");
-        assert_eq!(fill("Welcome to {name}", &[("name", &"Notes")]), "Welcome to Notes");
+        assert_eq!(fill("Good morning, {name}", &[("name", &"Notes")]), "Good morning, Notes");
     }
 }

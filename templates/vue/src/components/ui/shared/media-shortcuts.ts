@@ -87,8 +87,20 @@ export function mediaShortcuts(
       },
       once: true,
     },
-    { id: 'back-10', keys: ['J'], label: labels.back10, matches: letter('j'), run: timed((_, t) => clock.seek(t - 10_000)) },
-    { id: 'forward-10', keys: ['L'], label: labels.forward10, matches: letter('l'), run: timed((_, t) => clock.seek(t + 10_000)) },
+    {
+      id: 'back-10',
+      keys: ['J'],
+      label: labels.back10,
+      matches: letter('j'),
+      run: timed((_, t) => clock.seek(t - 10_000)),
+    },
+    {
+      id: 'forward-10',
+      keys: ['L'],
+      label: labels.forward10,
+      matches: letter('l'),
+      run: timed((_, t) => clock.seek(t + 10_000)),
+    },
     {
       id: 'step-back',
       keys: ['←'],
@@ -103,10 +115,34 @@ export function mediaShortcuts(
       matches: arrow('ArrowRight', false),
       run: timed((_, t) => clock.seek(stepTime(t, state().fps, 1))),
     },
-    { id: 'back-1', keys: [labels.keys.shift, '←'], label: labels.back1, matches: arrow('ArrowLeft', true), run: timed((_, t) => clock.seek(t - 1000)) },
-    { id: 'forward-1', keys: [labels.keys.shift, '→'], label: labels.forward1, matches: arrow('ArrowRight', true), run: timed((_, t) => clock.seek(t + 1000)) },
-    { id: 'start', keys: [labels.keys.home], label: labels.start, matches: arrow('Home', false), run: timed(() => clock.seek(0)) },
-    { id: 'end', keys: [labels.keys.end], label: labels.end, matches: arrow('End', false), run: timed((d) => clock.seek(d)) },
+    {
+      id: 'back-1',
+      keys: [labels.keys.shift, '←'],
+      label: labels.back1,
+      matches: arrow('ArrowLeft', true),
+      run: timed((_, t) => clock.seek(t - 1000)),
+    },
+    {
+      id: 'forward-1',
+      keys: [labels.keys.shift, '→'],
+      label: labels.forward1,
+      matches: arrow('ArrowRight', true),
+      run: timed((_, t) => clock.seek(t + 1000)),
+    },
+    {
+      id: 'start',
+      keys: [labels.keys.home],
+      label: labels.start,
+      matches: arrow('Home', false),
+      run: timed(() => clock.seek(0)),
+    },
+    {
+      id: 'end',
+      keys: [labels.keys.end],
+      label: labels.end,
+      matches: arrow('End', false),
+      run: timed((d) => clock.seek(d)),
+    },
     {
       id: 'loop-start',
       keys: ['I'],
@@ -122,8 +158,20 @@ export function mediaShortcuts(
       run: timed((_, t) => clock.setLoop({ startMs: state().loop?.startMs ?? 0, endMs: t })),
     },
     { id: 'clear-loop', keys: ['X'], label: labels.clearLoop, matches: letter('x'), run: () => clock.setLoop(null) },
-    { id: 'slower', keys: ['['], label: labels.slower, matches: symbol('['), run: () => clock.setRate(nextRate(state().rate, -1)) },
-    { id: 'faster', keys: [']'], label: labels.faster, matches: symbol(']'), run: () => clock.setRate(nextRate(state().rate, 1)) },
+    {
+      id: 'slower',
+      keys: ['['],
+      label: labels.slower,
+      matches: symbol('['),
+      run: () => clock.setRate(nextRate(state().rate, -1)),
+    },
+    {
+      id: 'faster',
+      keys: [']'],
+      label: labels.faster,
+      matches: symbol(']'),
+      run: () => clock.setRate(nextRate(state().rate, 1)),
+    },
   ]
   // 0 to 9 go to that many tenths of the length; a digit may need Shift on some keyboards.
   for (let digit = 0; digit <= 9; digit++) {
@@ -136,7 +184,14 @@ export function mediaShortcuts(
     })
   }
   if (actions.toggleMute !== undefined) {
-    list.push({ id: 'mute', keys: ['M'], label: labels.mute, matches: letter('m'), run: actions.toggleMute, once: true })
+    list.push({
+      id: 'mute',
+      keys: ['M'],
+      label: labels.mute,
+      matches: letter('m'),
+      run: actions.toggleMute,
+      once: true,
+    })
   }
   if (actions.toggleFullscreen !== undefined) {
     list.push({

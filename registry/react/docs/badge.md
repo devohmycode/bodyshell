@@ -10,18 +10,18 @@ A small label in a pill for a status, a count or a tag: filled, quiet, outlined,
 
 ```tsx
 <Row>
-  <Badge>New</Badge>
-  <Badge variant="secondary">Draft</Badge>
-  <Badge variant="outline">Archived</Badge>
-  <Badge variant="success">Published</Badge>
-  <Badge variant="warning">Pending</Badge>
-  <Badge variant="destructive">Error</Badge>
+  <Badge>{texts.badges.new}</Badge>
+  <Badge variant="secondary">{texts.badges.draft}</Badge>
+  <Badge variant="outline">{texts.badges.archived}</Badge>
+  <Badge variant="success">{texts.badges.published}</Badge>
+  <Badge variant="warning">{texts.badges.pending}</Badge>
+  <Badge variant="destructive">{texts.badges.error}</Badge>
   <Kbd className="px-1.5 text-xs max-sm:inline">Ctrl+B</Kbd>
   <Spinner labels={spinnerLabels} />
 </Row>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L251), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L270), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Badge
 

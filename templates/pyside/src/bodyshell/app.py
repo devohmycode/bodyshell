@@ -15,17 +15,11 @@ from PySide6.QtCore import QCoreApplication, QEvent, QUrl
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
-from PySide6.QtQuickControls2 import QQuickStyle
 
 from . import APP_ID, APP_NAME, APP_SLUG
 from .i18n import QtTexts
-from .shell import QML_DIR, Shell
-
-STYLE = "AppStyle"
-"""The style of Qt Quick's controls: `qml/AppStyle`, the few controls the app draws its own way."""
-
-FALLBACK_STYLE = "Fusion"
-"""The style of every other control. Fusion draws from the palette alone, the same on every system."""
+from .shell import Shell
+from .ui import FALLBACK_STYLE, QML_DIR, STYLE, expose, use_style
 
 
 def icon() -> QIcon:
@@ -48,10 +42,7 @@ def application(argv: Sequence[str] = ()) -> QGuiApplication:
     app.setApplicationDisplayName(APP_NAME)
     app.setDesktopFileName(APP_ID)
     app.setWindowIcon(icon())
-    # Set here, the style does not depend on the desktop: some set QT_QUICK_CONTROLS_STYLE to a style of their own,
-    # which the Qt of this app does not have.
-    QQuickStyle.setStyle(STYLE)
-    QQuickStyle.setFallbackStyle(FALLBACK_STYLE)
+    use_style()
     return app
 
 
@@ -80,7 +71,6 @@ def launch(path: Path | None = None) -> Running:
     """Opens the window on a settings file (the user's own when none is given)."""
     application()
     engine = QQmlApplicationEngine()
-    engine.addImportPath(str(QML_DIR))  # where the QML finds the AppStyle module
     # Children of the engine: it deletes them after the QML that reads them.
     shell = Shell(path, engine)
     qt_texts = QtTexts()
@@ -92,10 +82,8 @@ def launch(path: Path | None = None) -> Running:
     shell.languageChanged.connect(follow_language)
     follow_language()
 
-    context = engine.rootContext()
-    context.setContextProperty("shell", shell)
-    context.setContextProperty("theme", shell.theme)
-    context.setContextProperty("tr", shell.texts)
+    engine.rootContext().setContextProperty("shell", shell)
+    expose(engine, shell.theme, shell.texts)
     engine.load(QUrl.fromLocalFile(str(QML_DIR / "Main.qml")))
     roots = engine.rootObjects()
     if not roots:

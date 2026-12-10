@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Slint's StandardTableView in its Fluent style, exported by ui/components/table.slint: the header stays while the rows scroll, a click on a header sorts by its column (the page sorts the rows: the gallery asks Rust, which sorts numbers as numbers), and the mouse and the arrows select a row.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { StandardTableView } from \"components/table.slint\";"
+    }
+  ],
+  "docs": "Table is in ui/components/table.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/table.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/table.slint",
+      "content": "// A table: Slint's own StandardTableView, in the Fluent style that build.rs chooses, with a header that stays while\n// the rows scroll and sorts by its column.\nexport { StandardTableView } from \"std-widgets.slint\";\n",
+      "target": "ui/components/table.slint"
+    }
+  ]
+}

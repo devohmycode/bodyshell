@@ -1,0 +1,33 @@
+//! The confirm dialog: a dialog that asks before an action. The focus goes to the safe answer, the destructive one
+//! wears the danger colour, and Escape or a press beside the dialog is the safe answer.
+
+use std::rc::Rc;
+
+use gpui_kit::*;
+
+use super::button::ButtonKind;
+use super::dialog::{dialog_button, dialog_of};
+use crate::theme::Palette;
+
+/// A dialog that asks before an action: the focus goes to the safe answer (`cancel`), the destructive one wears the
+/// danger colour, and Escape (the window's root) or a press beside the dialog is the safe answer.
+#[allow(clippy::too_many_arguments)]
+pub fn confirm_dialog(
+    p: &Palette,
+    title: &str,
+    text: &str,
+    cancel_label: impl Into<SharedString>,
+    confirm_label: impl Into<SharedString>,
+    cancel: impl Fn(&mut Window, &mut App) + 'static,
+    confirm: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &mut App,
+) -> AnyElement {
+    let cancel = Rc::new(cancel);
+    let (on_cancel, on_dismiss) = (cancel.clone(), cancel);
+    let actions = vec![
+        dialog_button("confirm-cancel", p, ButtonKind::Standard, cancel_label, move |window, cx| on_cancel(window, cx), cx),
+        dialog_button("confirm-ok", p, ButtonKind::Danger, confirm_label, confirm, cx),
+    ];
+    let body = div().text_sm().text_color(p.text_secondary).child(text.to_string()).into_any_element();
+    dialog_of(p, Role::AlertDialog, title, body, 420., actions, move |window, cx| on_dismiss(window, cx))
+}

@@ -7,7 +7,7 @@ from collections.abc import Callable
 import pytest
 from conftest import click, find, focus, page, press, read, settle, type_text, wait_until
 from PySide6.QtCore import QObject, QPointF, Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QKeySequence
 from PySide6.QtQuick import QQuickItem
 from PySide6.QtTest import QTest
 
@@ -600,7 +600,9 @@ def test_a_dropdown_menu_with_the_keyboard(gallery: Running) -> None:
     press(gallery.window, Qt.Key.Key_Space)
     wait_until(lambda: menu_open(gallery), "the menu open")
     shortcuts = sorted(str(label.property("text")) for label in every(gallery.window.contentItem(), "menu-shortcut") if label.isVisible())
-    assert shortcuts == ["Ctrl+D", "Ctrl+Del", "Ctrl+E"]
+    # Written the way the system writes them: Ctrl+D on Windows and Linux, the Command key on macOS.
+    native = QKeySequence.SequenceFormat.NativeText
+    assert shortcuts == sorted(QKeySequence(keys).toString(native) for keys in ("Ctrl+D", "Ctrl+Del", "Ctrl+E"))
     press(gallery.window, Qt.Key.Key_Down)
     press(gallery.window, Qt.Key.Key_Return)
     wait_until(lambda: not menu_open(gallery), "Enter chooses and closes")

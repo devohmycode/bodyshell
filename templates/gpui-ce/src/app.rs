@@ -622,7 +622,7 @@ impl Shell {
                 crate::platform::clear_system_backdrop(window);
             }
             self.applied_backdrop = Some(backdrop);
-            window.set_background_appearance(theme::window_material(material_of(backdrop)));
+            window.set_background_appearance(theme::window_material(material_of(backdrop), cx));
         }
         let frame = (p.dark, window.appearance());
         if self.applied_frame != Some(frame) {

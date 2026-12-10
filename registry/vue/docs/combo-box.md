@@ -9,10 +9,15 @@ A field that picks one option from a list: a labelled box where typing filters t
 ## Example
 
 ```vue
-<ComboBox v-model="language" :options="languages" label="Language" placeholder="Choose a language…" />
+<ComboBox
+  v-model="language"
+  :options="languages"
+  :label="t('gallery.fields.combo.language')"
+  :placeholder="t('gallery.fields.combo.placeholder')"
+/>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L131), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L144), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ComboBox
 

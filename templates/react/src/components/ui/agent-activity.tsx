@@ -3,14 +3,7 @@
 // works, then the log folds to one line such as "Thought for 4 s". After
 // the Agent Activity of beUI (MIT), on this folder's collapsible.
 import { cn } from "cn";
-import {
-  BrainIcon,
-  ChevronDownIcon,
-  FileTextIcon,
-  PencilIcon,
-  SearchIcon,
-  WrenchIcon,
-} from "lucide-react";
+import { BrainIcon, ChevronDownIcon, FileTextIcon, PencilIcon, SearchIcon, WrenchIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.tsx";
@@ -102,11 +95,7 @@ function AgentActivity({
       <CollapsibleTrigger className="group/trigger flex w-fit max-w-full items-center gap-1.5 rounded-md py-0.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
         <BrainIcon aria-hidden className="size-3.5 shrink-0" />
         <span className="min-w-0 truncate tabular-nums">
-          {status === "working" ? (
-            <ShimmerText>{labels.working}</ShimmerText>
-          ) : (
-            labels.done(duration)
-          )}
+          {status === "working" ? <ShimmerText>{labels.working}</ShimmerText> : labels.done(duration)}
         </span>
         <ChevronDownIcon
           aria-hidden

@@ -13,12 +13,15 @@ pub fn Slider(
     /// What follows the value shown beside the slider (a unit: `" %"`).
     #[props(into, default)]
     suffix: String,
+    /// What is shown beside the slider and read as its value, in place of the value and its suffix (`"1.18×"`).
+    #[props(into)]
+    text: Option<String>,
     #[props(default)] disabled: bool,
     oninput: EventHandler<u32>,
     onchange: Option<EventHandler<u32>>,
 ) -> Element {
     let fill = if max > min { (value.clamp(min, max) - min) as f32 * 100.0 / (max - min) as f32 } else { 0.0 };
-    let shown = format!("{value}{suffix}");
+    let shown = text.unwrap_or_else(|| format!("{value}{suffix}"));
     rsx! {
         span { class: "slider",
             input {

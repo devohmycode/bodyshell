@@ -13,7 +13,7 @@ A command palette in a dialog: a search box over commands in groups, each with a
 <CommandPalette v-model:open="paletteOpen" :groups="commands" @select="onCommand" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L309), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L374), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CommandPalette
 

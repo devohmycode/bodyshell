@@ -13,20 +13,18 @@ The keyboard shortcuts of a player, and the sheet that lists them. Space or K pl
 <div
   ref={setArea}
   role="group"
-  aria-label="Player"
+  aria-label={texts.player}
   tabIndex={0}
   className="grid gap-3 rounded-lg border border-dashed p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 >
-  <p className="text-sm text-muted-foreground">
-    Click here, then: Space plays, J and L move ten seconds, I and O set a loop, ? lists every key.
-  </p>
+  <p className="text-sm text-muted-foreground">{texts.keysHint}</p>
   <TransportBar clock={clock} labels={t.ui.transport} />
   <Row>
     <Button variant="outline" onClick={() => setSheet(true)}>
-      Shortcuts
+      {texts.shortcuts}
     </Button>
     <Button variant="outline" onClick={() => setPalette(true)}>
-      Commands
+      {texts.commands}
     </Button>
   </Row>
   <MediaShortcuts clock={clock} target={area} labels={t.ui.shortcuts} open={sheet} onOpenChange={setSheet} />
@@ -40,7 +38,7 @@ The keyboard shortcuts of a player, and the sheet that lists them. Space or K pl
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L79), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MediaGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MediaGallery.tsx#L158), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MediaShortcuts
 

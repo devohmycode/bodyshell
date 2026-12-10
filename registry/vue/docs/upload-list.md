@@ -13,7 +13,7 @@ The list of files being uploaded, each with its size, where it stands and its ac
 <UploadList :items="uploadItems" @cancel="uploads.cancel" @retry="uploads.retry" @remove="uploads.remove" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L165), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryFields.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryFields.vue#L187), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UploadList
 

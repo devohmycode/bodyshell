@@ -9,10 +9,10 @@ What an agent did on the way to its answer, as one quiet log: thoughts, searches
 ## Example
 
 ```vue
-<AgentActivity :items="STEPS.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />
+<AgentActivity :items="steps.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L281), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L322), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AgentActivity
 

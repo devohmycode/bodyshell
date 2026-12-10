@@ -30,7 +30,12 @@ const unread = computed(() => unreadCount(items.value))
 
 <template>
   <AppPopover align="end" width="360px">
-    <AppButton variant="ghost" size="icon" class="notification-center" :aria-label="t('controls.notifications.open', unread)">
+    <AppButton
+      variant="ghost"
+      size="icon"
+      class="notification-center"
+      :aria-label="t('controls.notifications.open', unread)"
+    >
       <Bell :size="17" />
       <span v-if="unread > 0" class="notification-center__badge" aria-hidden="true">{{ badgeText(unread) }}</span>
     </AppButton>

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "dialog"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use common::{MenuRun, focus_ring};",
+      "line": "mod confirm_dialog;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod confirm_dialog;",
+      "line": "pub use confirm_dialog::confirm_dialog;",
+      "continues": true
+    }
+  ],
+  "docs": "Confirm dialog is in src/controls/confirm_dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/confirm-dialog.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "button",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/confirm_dialog.rs",
+      "content": "//! The confirm dialog: a dialog that asks before an action. The focus goes to the safe answer, the destructive one\n//! wears the danger colour, and Escape or a press beside the dialog is the safe answer.\n\nuse std::rc::Rc;\n\nuse gpui_kit::*;\n\nuse super::button::ButtonKind;\nuse super::dialog::{dialog_button, dialog_of};\nuse crate::theme::Palette;\n\n/// A dialog that asks before an action: the focus goes to the safe answer (`cancel`), the destructive one wears the\n/// danger colour, and Escape (the window's root) or a press beside the dialog is the safe answer.\n#[allow(clippy::too_many_arguments)]\npub fn confirm_dialog(\n    p: &Palette,\n    title: &str,\n    text: &str,\n    cancel_label: impl Into<SharedString>,\n    confirm_label: impl Into<SharedString>,\n    cancel: impl Fn(&mut Window, &mut App) + 'static,\n    confirm: impl Fn(&mut Window, &mut App) + 'static,\n    cx: &mut App,\n) -> AnyElement {\n    let cancel = Rc::new(cancel);\n    let (on_cancel, on_dismiss) = (cancel.clone(), cancel);\n    let actions = vec![\n        dialog_button(\"confirm-cancel\", p, ButtonKind::Standard, cancel_label, move |window, cx| on_cancel(window, cx), cx),\n        dialog_button(\"confirm-ok\", p, ButtonKind::Danger, confirm_label, confirm, cx),\n    ];\n    let body = div().text_sm().text_color(p.text_secondary).child(text.to_string()).into_any_element();\n    dialog_of(p, Role::AlertDialog, title, body, 420., actions, move |window, cx| on_dismiss(window, cx))\n}\n",
+      "target": "src/controls/confirm_dialog.rs"
+    }
+  ]
+}

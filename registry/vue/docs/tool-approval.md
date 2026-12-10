@@ -12,8 +12,8 @@ An agent asks before it acts: what it wants to do, how risky it is, the tool's a
 ```vue
 <ToolApproval
   tool="run_command"
-  title="Run the type check"
-  description="The agent wants to run a command in the project folder."
+  :title="t('gallery.agents.tools.approvalTitle')"
+  :description="t('gallery.agents.tools.approvalDescription')"
   :parameters="COMMAND"
   risk="low"
   :status="approval"
@@ -24,7 +24,7 @@ An agent asks before it acts: what it wants to do, how risky it is, the tool's a
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L183), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L211), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolApproval
 

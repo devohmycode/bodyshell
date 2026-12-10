@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  // The component tests shared with the other web templates stay byte for byte the same as react's
+  // (scripts/check-component-tests.mjs), whatever each template's style.
+  "ignorePatterns": [
+    "tests/components/checks.ts",
+    "tests/components/base-components.spec.ts",
+    "tests/components/warm-up.setup.ts",
+    "**/*.md",
+    "**/*.json",
+    "**/*.css",
+    "**/*.html",
+    "build/**",
+    "public/**",
+    "dist/**",
+    "dist-electron/**",
+    "release/**"
+  ]
+}

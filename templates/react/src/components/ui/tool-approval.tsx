@@ -78,9 +78,7 @@ function ToolApproval({
         ) : (
           <CircleSlashIcon aria-hidden className="size-3.5 shrink-0" />
         )}
-        <span className="shrink-0 font-medium text-foreground">
-          {approved ? labels.approved : labels.denied}
-        </span>
+        <span className="shrink-0 font-medium text-foreground">{approved ? labels.approved : labels.denied}</span>
         <span className="min-w-0 truncate">{title}</span>
       </p>
     );
@@ -95,10 +93,7 @@ function ToolApproval({
       className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border bg-card p-3 text-sm", className)}
     >
       <div className="flex items-start gap-2.5">
-        <span
-          aria-hidden
-          className="grid size-7 shrink-0 place-items-center rounded-lg bg-warning/20 text-foreground"
-        >
+        <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-warning/20 text-foreground">
           <ShieldQuestionIcon className="size-4" />
         </span>
         <div className="grid min-w-0 flex-1 gap-0.5">
@@ -150,10 +145,4 @@ function ToolApproval({
   );
 }
 
-export {
-  type ApprovalParameter,
-  type ApprovalRisk,
-  type ApprovalStatus,
-  ToolApproval,
-  type ToolApprovalLabels,
-};
+export { type ApprovalParameter, type ApprovalRisk, type ApprovalStatus, ToolApproval, type ToolApprovalLabels };

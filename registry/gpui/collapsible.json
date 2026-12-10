@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A card whose header shows or hides the rows under it: a press, Enter or Space opens and closes it, and assistive technology hears whether it is open.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base",
+    "card"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use card::{card, panel, shell};",
+      "line": "mod collapsible;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod collapsible;",
+      "line": "pub use collapsible::{expander, sub};",
+      "continues": true
+    }
+  ],
+  "docs": "Collapsible is in src/controls/collapsible.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/collapsible.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": [
+      "card"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/collapsible.rs",
+      "content": "//! The collapsible: a card whose header shows or hides the rows under it.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex, v_flex};\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::card::{card_body, shell};\nuse super::common::{WORDS_MIN, beside, focus_ring};\nuse super::ui;\nuse crate::theme::{self, Palette};\n\n/// A card that opens to show `children` (state kept per `key`). The whole header opens and closes it, as in Windows\n/// 11's own Settings; a control in the header keeps its press to itself.\npub fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Option<&str>, control: Option<AnyElement>, children: impl FnOnce(&mut App) -> Vec<AnyElement>, cx: &mut App) -> AnyElement {\n    let open = ui(cx).open.contains(key);\n    let pressed = p.pressed;\n    let chevron = div()\n        .size(px(28.))\n        .flex()\n        .items_center()\n        .justify_center()\n        .rounded(theme::RADIUS_SM)\n        .child(Icon::new(if open { L::ChevronUp } else { L::ChevronDown }).size(px(14.)));\n    let control = control.map(|c| div().on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(c));\n    let header_control = h_flex().gap_2().items_center().children(control).child(chevron).into_any_element();\n    let ring = focus_ring(p);\n    // (Tab reaches the header, Enter or Space opens and closes it, and assistive technology hears whether it is open)\n    let body = div()\n        .id(SharedString::from(format!(\"exp-head-{key}\")))\n        .role(Role::Button)\n        .aria_label(title.to_string())\n        .aria_expanded(open)\n        .tab_index(0)\n        .rounded(theme::RADIUS)\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .cursor_pointer()\n        .hover(move |s| s.bg(pressed))\n        .on_click(move |_, window, cx| {\n            let u = ui(cx);\n            if !u.open.remove(key) {\n                u.open.insert(key);\n            }\n            window.refresh();\n        })\n        .child(card_body(p, icon, title.to_string().into(), desc.map(|d| d.to_string().into()), Some(header_control)));\n    let kids = open.then(|| children(cx));\n    shell(p).child(body).when_some(kids, |d, kids| d.child(div().h(px(1.)).bg(p.divider)).child(v_flex().py_1().children(kids))).into_any_element()\n}\n\n/// A child row inside an expander (no icon, indented under the title).\npub fn sub(p: &Palette, title: &str, desc: Option<&str>, control: AnyElement) -> AnyElement {\n    h_flex()\n        .min_h(px(48.))\n        .pl(px(50.))\n        .pr_4()\n        .py_2()\n        .gap_x_4()\n        .gap_y_2()\n        .items_center()\n        .flex_wrap()\n        .child(\n            v_flex()\n                .flex_1()\n                .min_w(px(WORDS_MIN))\n                .child(div().text_sm().child(title.to_string()))\n                .children(desc.map(|d| div().text_xs().text_color(p.text_secondary).child(d.to_string()))),\n        )\n        .child(beside(control))\n        .into_any_element()\n}\n",
+      "target": "src/controls/collapsible.rs"
+    }
+  ]
+}

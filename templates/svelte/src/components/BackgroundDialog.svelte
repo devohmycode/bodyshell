@@ -8,12 +8,12 @@
   import { appearance } from '@/stores/appearance.svelte'
   import AppDialog from './ui/AppDialog.svelte'
 
-  const thumbs = BUILTIN_MEDIA.map(item => ({
+  const thumbs = BUILTIN_MEDIA.map((item) => ({
     ...item,
     url: builtinMediaUrl(item.id, 320, 180),
   }))
 
-  function chooseBuiltin(item: { id: BuiltinMediaId, name: string, kind: MediaKind }) {
+  function chooseBuiltin(item: { id: BuiltinMediaId; name: string; kind: MediaKind }) {
     appearance.applyMedia({
       source: 'builtin',
       id: item.id,
@@ -36,7 +36,9 @@
     }
   }
   title={t('media.manager')}
-  description={appearance.mediaDialog === 'banner' ? t('media.feedsBanner') : t('media.feedsOverlay')}
+  description={appearance.mediaDialog === 'banner'
+    ? t('media.feedsBanner')
+    : t('media.feedsOverlay')}
   width="640px"
 >
   <div class="media__grid">

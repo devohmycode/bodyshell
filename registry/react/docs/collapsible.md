@@ -11,22 +11,19 @@ A block that folds: a trigger and a panel whose height opens and shuts. The conv
 ```tsx
 <Collapsible className="rounded-lg border">
   <CollapsibleTrigger className="group/trigger flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-    Advanced options
+    {texts.advanced}
     <ChevronDownIcon
       aria-hidden
       className="size-4 text-muted-foreground transition-transform duration-200 group-data-panel-open/trigger:rotate-180"
     />
   </CollapsibleTrigger>
   <CollapsibleContent>
-    <p className="border-t px-3 py-2 text-sm text-muted-foreground">
-      The block opens and closes in height, without a jump. Under “reduce
-      motion”, it changes state at once.
-    </p>
+    <p className="border-t px-3 py-2 text-sm text-muted-foreground">{texts.advancedText}</p>
   </CollapsibleContent>
 </Collapsible>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L331), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L300), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Collapsible
 

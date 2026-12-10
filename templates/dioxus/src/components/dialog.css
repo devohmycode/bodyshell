@@ -1,0 +1,49 @@
+/* Dialog: the veil and the panel over the app. */
+
+.dialog__scrim {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  backdrop-filter: blur(var(--dialog-blur));
+  background: hsl(225 16% 6% / 62%);
+  animation: fade-in 0.15s ease-out;
+}
+
+.dialog__panel {
+  position: fixed;
+  z-index: 41;
+  top: 50%;
+  left: 50%;
+  width: min(440px, calc(100% - 48px));
+  max-height: calc(100% - 48px);
+  padding: 18px;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px);
+  background: hsl(var(--panel) / 88%);
+  box-shadow: var(--shadow);
+  color: hsl(var(--fg));
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  animation: fade-in 0.15s ease-out;
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.dialog__body {
+  margin-top: 10px;
+  color: hsl(var(--muted));
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  gap: 8px;
+}

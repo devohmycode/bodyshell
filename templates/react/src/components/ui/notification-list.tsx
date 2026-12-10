@@ -3,7 +3,15 @@
 // out; each can be marked read or unread, or removed, and "Mark all as read"
 // clears the count. Taking an action marks the notification read.
 import { cn } from "cn";
-import { CheckCheckIcon, CircleAlertIcon, CircleCheckIcon, CircleDotIcon, CircleIcon, InfoIcon, XIcon } from "lucide-react";
+import {
+  CheckCheckIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  CircleDotIcon,
+  CircleIcon,
+  InfoIcon,
+  XIcon,
+} from "lucide-react";
 import { useId } from "react";
 
 import { Button } from "./button.tsx";
@@ -89,7 +97,10 @@ function NotificationList({
                       {item.body === undefined ? null : (
                         <p className="text-xs text-muted-foreground wrap-anywhere">{item.body}</p>
                       )}
-                      <time dateTime={new Date(item.at).toISOString()} className="text-xs text-muted-foreground tabular-nums">
+                      <time
+                        dateTime={new Date(item.at).toISOString()}
+                        className="text-xs text-muted-foreground tabular-nums"
+                      >
                         {notificationTime(item.at, locale)}
                       </time>
                       {item.actions === undefined || item.actions.length === 0 ? null : (

@@ -1,0 +1,28 @@
+/* Select: its box (a field's frame) and its list (a pop-up of src/styles/components.css). */
+
+.select {
+  position: relative;
+  min-width: 180px;
+}
+
+.select__box {
+  width: 100%;
+  justify-content: space-between;
+  color: hsl(var(--fg));
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.select__box[aria-expanded="true"] {
+  border-color: hsl(var(--accent));
+}
+
+.select__box .icon {
+  color: hsl(var(--icon));
+}
+
+.select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

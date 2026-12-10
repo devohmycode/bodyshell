@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "Qt Quick's ComboBox, opened by Enter, Space or Alt+Down; the arrows and the first letters move, Escape closes it without changing the value.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/qml/AppStyle/qmldir",
+      "anchor": "# Each control of this folder replaces Fusion's of the same name everywhere in the app.",
+      "line": "ComboBox 1.0 ComboBox.qml"
+    }
+  ],
+  "docs": "Select is in src/{snake}/qml/AppStyle/ComboBox.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/select.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/AppStyle/ComboBox.qml",
+      "content": "// The app's drop-down list (select): Fusion's own, opened by Enter and Alt+Down as it is by Space.\n// Fusion already moves with the arrows and by a first letter typed, and Escape closes the list without changing the\n// value. Here several letters typed in a row go to the item that starts with them, and Enter opens the list when the\n// key comes up: Qt closes an open list when Enter comes up.\n\nimport QtQuick\nimport QtQuick.Controls.Fusion as Fusion\n\nFusion.ComboBox {\n    id: control\n\n    readonly property bool closedList: !popup.visible && !editable\n    // The letters typed lately; a pause empties it.\n    property string typed: \"\"\n\n    Timer {\n        id: typing\n\n        interval: 800\n        onTriggered: control.typed = \"\"\n    }\n\n    Keys.onPressed: event => {\n        if (!closedList)\n            return\n        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {\n            event.accepted = true\n        } else if (event.key === Qt.Key_Down && (event.modifiers & Qt.AltModifier)) {\n            popup.open()\n            event.accepted = true\n        } else if (event.text.trim() !== \"\" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) {\n            typed = typing.running ? typed + event.text : event.text\n            typing.restart()\n            // One letter is Fusion's: the next item that starts with it.\n            const found = typed.length > 1 ? find(typed, Qt.MatchStartsWith) : -1\n            if (found >= 0) {\n                // Step by step, as the arrows do: a binding on currentIndex stays, and `activated` tells the move.\n                for (let step = 0; step < count && currentIndex !== found; ++step) {\n                    if (found > currentIndex)\n                        incrementCurrentIndex()\n                    else\n                        decrementCurrentIndex()\n                }\n                event.accepted = true\n            }\n        }\n    }\n\n    Keys.onReleased: event => {\n        if (closedList && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {\n            popup.open()\n            event.accepted = true\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/AppStyle/ComboBox.qml"
+    }
+  ]
+}

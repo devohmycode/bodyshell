@@ -12,7 +12,7 @@ Page buttons for a long list: previous and next, the first and last page, the nu
 <Pagination total={230} page={page} onPageChange={setPage} labels={t.ui.pagination} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L237), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L246), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Pagination
 

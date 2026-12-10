@@ -52,7 +52,7 @@ test('new page and new component in a React project: the files, their texts, the
     assert.match(page, /export function TimeSheetsPage\(\)/);
     assert.match(page, /\{t\.pages\.timeSheets\}[\s\S]*\{t\.timeSheets\.intro\}/);
     const router = read(dir, 'src/router.ts');
-    assert.match(router, /import \{ SettingsPage \} from "\.\/pages\/SettingsPage\.tsx";\nimport \{ TimeSheetsPage \} from "\.\/pages\/TimeSheetsPage\.tsx";/);
+    assert.match(router, /import \{ HomePage \} from "\.\/pages\/HomePage\.tsx";\nimport \{ TimeSheetsPage \} from "\.\/pages\/TimeSheetsPage\.tsx";/);
     assert.match(router, /path: "\/time-sheets", component: TimeSheetsPage \}\),\n {2}\/\/ New pages above/);
     const sidebar = read(dir, 'src/Sidebar.tsx');
     assert.match(sidebar, /^ {2}ClockIcon,\n {2}FolderIcon,$/m, 'the icon joins the import from lucide-react, in order');

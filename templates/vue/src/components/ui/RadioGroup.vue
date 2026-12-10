@@ -12,27 +12,24 @@ export interface RadioOption {
   disabled?: boolean
 }
 
-withDefaults(defineProps<{
-  options: RadioOption[]
-  label: string
-  orientation?: 'vertical' | 'horizontal'
-  disabled?: boolean
-}>(), {
-  orientation: 'vertical',
-})
+withDefaults(
+  defineProps<{
+    options: RadioOption[]
+    label: string
+    orientation?: 'vertical' | 'horizontal'
+    disabled?: boolean
+  }>(),
+  {
+    orientation: 'vertical',
+  },
+)
 
 const model = defineModel<string>({ required: true })
 const id = useId()
 </script>
 
 <template>
-  <RadioGroupRoot
-    v-model="model"
-    class="radio"
-    :orientation="orientation"
-    :disabled="disabled"
-    :aria-label="label"
-  >
+  <RadioGroupRoot v-model="model" class="radio" :orientation="orientation" :disabled="disabled" :aria-label="label">
     <div v-for="(option, index) in options" :key="option.value" class="radio__option">
       <RadioGroupItem
         :id="`${id}-${index}`"
@@ -60,7 +57,7 @@ const id = useId()
   gap: 10px;
 }
 
-.radio[data-orientation="horizontal"] {
+.radio[data-orientation='horizontal'] {
   flex-flow: row wrap;
   gap: 10px 20px;
 }
@@ -85,7 +82,7 @@ const id = useId()
   transition: border-color 0.15s ease-out;
 }
 
-.radio__button[data-state="checked"] {
+.radio__button[data-state='checked'] {
   border-color: hsl(var(--accent));
 }
 

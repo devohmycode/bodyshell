@@ -10,20 +10,18 @@ The system's own select, styled like the fields: a box with a chevron, as wide a
 
 ```tsx
 <div className="grid gap-1.5">
-  <Label htmlFor="sample-language">Language</Label>
-  <NativeSelect
-    id="sample-language"
-    value={language}
-    onChange={(event) => setLanguage(event.target.value)}
-  >
-    <NativeSelectOption value="en">English</NativeSelectOption>
-    <NativeSelectOption value="fr">Français</NativeSelectOption>
-    <NativeSelectOption value="de">Deutsch</NativeSelectOption>
+  <Label htmlFor="sample-language">{texts.language}</Label>
+  <NativeSelect id="sample-language" value={language} onChange={(event) => setLanguage(event.target.value)}>
+    {SAMPLE_LANGUAGES.map((entry) => (
+      <NativeSelectOption key={entry.id} value={entry.id}>
+        {entry.name}
+      </NativeSelectOption>
+    ))}
   </NativeSelect>
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L191), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L197), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NativeSelect
 

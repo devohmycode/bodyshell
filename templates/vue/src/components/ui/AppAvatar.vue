@@ -7,36 +7,44 @@ import { User } from '@lucide/vue'
 import { AvatarFallback, AvatarImage, AvatarRoot } from 'reka-ui'
 import { computed, ref, watch } from 'vue'
 
-const props = withDefaults(defineProps<{
-  src?: string
-  alt?: string
-  /** Gives the initials shown when there is no image, or while it loads. */
-  name?: string
-  size?: 'xs' | 'sm' | 'md' | 'lg'
-  shape?: 'circle' | 'rounded'
-  /** Draws a blurred, saturated copy of the image behind it. */
-  glow?: boolean
-}>(), {
-  size: 'md',
-  shape: 'circle',
-})
+const props = withDefaults(
+  defineProps<{
+    src?: string
+    alt?: string
+    /** Gives the initials shown when there is no image, or while it loads. */
+    name?: string
+    size?: 'xs' | 'sm' | 'md' | 'lg'
+    shape?: 'circle' | 'rounded'
+    /** Draws a blurred, saturated copy of the image behind it. */
+    glow?: boolean
+  }>(),
+  {
+    size: 'md',
+    shape: 'circle',
+  },
+)
 
 const loaded = ref(false)
-watch(() => props.src, () => {
-  loaded.value = false
-})
+watch(
+  () => props.src,
+  () => {
+    loaded.value = false
+  },
+)
 
-const initials = computed(() => (props.name ?? '')
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map(word => word.charAt(0).toUpperCase())
-  .join(''))
+const initials = computed(() =>
+  (props.name ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join(''),
+)
 </script>
 
 <template>
   <AvatarRoot class="avatar" :class="[`avatar--${size}`, `avatar--${shape}`]">
-    <img v-if="glow && src && loaded" class="avatar__glow" :src="src" alt="" aria-hidden="true">
+    <img v-if="glow && src && loaded" class="avatar__glow" :src="src" alt="" aria-hidden="true" />
     <AvatarImage
       v-if="src"
       class="avatar__image"

@@ -21,7 +21,7 @@ How full the model's context is: a small ring and a percentage, which open onto 
 <ContextMeter segments={segments} limit={90_000} labels={contextLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L646), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L651), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMeter
 

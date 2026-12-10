@@ -18,27 +18,35 @@ import { Reasoning } from "../../components/ui/reasoning.tsx";
 import { StackTrace } from "../../components/ui/stack-trace.tsx";
 import { Terminal, type TerminalStatus } from "../../components/ui/terminal.tsx";
 import { TestResults, type TestSuite } from "../../components/ui/test-results.tsx";
-import { useI18n } from "../../i18n/index.ts";
+import { type Messages, useI18n } from "../../i18n/index.ts";
 import { Caption, Row, Section } from "./parts.tsx";
 
-const MODELS: ReadonlyArray<ModelOption> = [
-  { id: "claude-opus", label: "Claude Opus", provider: "anthropic", description: "The most capable", tag: "200 k" },
-  { id: "claude-sonnet", label: "Claude Sonnet", provider: "anthropic", description: "Balanced", tag: "200 k" },
-  { id: "claude-haiku", label: "Claude Haiku", provider: "anthropic", description: "Fast and light", tag: "200 k" },
-  { id: "gpt", label: "GPT", provider: "openai", description: "General purpose", tag: "400 k" },
-  { id: "codex", label: "Codex", provider: "codex", description: "For code", tag: "400 k" },
-  { id: "gemini-pro", label: "Gemini Pro", provider: "gemini", description: "Long documents", tag: "1 M" },
-  { id: "gemini-flash", label: "Gemini Flash", provider: "gemini", description: "Quick answers", tag: "1 M" },
-  { id: "mistral-large", label: "Mistral Large", provider: "mistral", description: "Multilingual", tag: "128 k" },
-  { id: "grok", label: "Grok", provider: "grok", description: "Current events", tag: "256 k" },
-  { id: "local", label: "Local model", provider: "ollama", description: "On this machine", tag: "32 k" },
-];
+type Texts = Messages["gallery"]["agentsDemo"];
 
-const EFFORTS: ReadonlyArray<EffortOption> = [
-  { id: "low", label: "Low" },
-  { id: "medium", label: "Medium" },
-  { id: "high", label: "High" },
-];
+// The models keep their product names in every language; what they are good at comes from the messages.
+function modelsOf(texts: Texts["composer"]): ReadonlyArray<ModelOption> {
+  const about = texts.models;
+  return [
+    { id: "claude-opus", label: "Claude Opus", provider: "anthropic", description: about.opus, tag: "200 k" },
+    { id: "claude-sonnet", label: "Claude Sonnet", provider: "anthropic", description: about.sonnet, tag: "200 k" },
+    { id: "claude-haiku", label: "Claude Haiku", provider: "anthropic", description: about.haiku, tag: "200 k" },
+    { id: "gpt", label: "GPT", provider: "openai", description: about.gpt, tag: "400 k" },
+    { id: "codex", label: "Codex", provider: "codex", description: about.codex, tag: "400 k" },
+    { id: "gemini-pro", label: "Gemini Pro", provider: "gemini", description: about.geminiPro, tag: "1 M" },
+    { id: "gemini-flash", label: "Gemini Flash", provider: "gemini", description: about.geminiFlash, tag: "1 M" },
+    { id: "mistral-large", label: "Mistral Large", provider: "mistral", description: about.mistral, tag: "128 k" },
+    { id: "grok", label: "Grok", provider: "grok", description: about.grok, tag: "256 k" },
+    { id: "local", label: texts.localModel, provider: "ollama", description: about.local, tag: "32 k" },
+  ];
+}
+
+function effortsOf(texts: Texts["composer"]["efforts"]): ReadonlyArray<EffortOption> {
+  return [
+    { id: "low", label: texts.low },
+    { id: "medium", label: texts.medium },
+    { id: "high", label: texts.high },
+  ];
+}
 
 // Pictures drawn here, so that the gallery loads nothing from the network.
 const picture = (from: string, to: string): string =>
@@ -46,20 +54,32 @@ const picture = (from: string, to: string): string =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><circle cx="68" cy="30" r="11" fill="#fff" fill-opacity=".85"/><path d="M0 96 34 52l20 22 14-12 28 34z" fill="#fff" fill-opacity=".55"/></svg>`,
   )}`;
 
-const FILES: ReadonlyArray<AttachmentData> = [
-  { id: "shot", name: "screenshot.png", type: "image/png", size: "412 KB", url: picture("#5b6ee1", "#d9508a") },
-  { id: "spec", name: "requirements.pdf", type: "application/pdf", size: "1.2 MB" },
-  { id: "data", name: "sales-2026.csv", type: "text/csv", size: "88 KB" },
-  { id: "code", name: "palette.ts", size: "3 KB" },
-];
+const SHOT = picture("#5b6ee1", "#d9508a");
+
+function filesOf(texts: Texts["composer"]["files"]): ReadonlyArray<AttachmentData> {
+  return [
+    { id: "shot", ...texts.shot, type: "image/png", url: SHOT },
+    { id: "spec", ...texts.spec, type: "application/pdf" },
+    { id: "data", ...texts.data, type: "text/csv" },
+    { id: "code", name: "palette.ts", ...texts.code },
+  ];
+}
+
+const FILE_IDS: ReadonlyArray<string> = ["shot", "spec", "data", "code"];
 
 function Composer() {
-  const { attachments: attachmentsLabels, model: modelLabels, queue: queueLabels } = useI18n().t.ui;
+  const { t } = useI18n();
+  const { attachments: attachmentsLabels, model: modelLabels, queue: queueLabels } = t.ui;
+  const texts = t.gallery.agentsDemo.composer;
+  const allFiles = filesOf(texts.files);
+  const allQueued = queueOf(texts.queue);
   const [model, setModel] = useState("claude-sonnet");
   const [effort, setEffort] = useState("medium");
-  const [files, setFiles] = useState(FILES);
+  const [kept, setKept] = useState(FILE_IDS);
+  const files = allFiles.filter((file) => kept.includes(file.id));
   const [progress, setProgress] = useState<number | null>(null);
-  const [queue, setQueue] = useState<ReadonlyArray<QueuedMessage>>(QUEUE);
+  const [queued, setQueued] = useState(QUEUE_IDS);
+  const queue = allQueued.filter((item) => queued.includes(item.id));
 
   // A file being sent: its share grows until it is in.
   useEffect(() => {
@@ -73,51 +93,44 @@ function Composer() {
   }, [progress]);
 
   const sending: ReadonlyArray<AttachmentData> =
-    progress === null
-      ? []
-      : [{ id: "new", name: "mockup.fig", size: "4.2 MB", ...(progress < 1 ? { progress } : {}) }];
-  const failed: AttachmentData = {
-    id: "big",
-    name: "archive.zip",
-    size: "2.1 GB",
-    error: "Too large: 25 MB at most",
-  };
+    progress === null ? [] : [{ id: "new", ...texts.files.upload, ...(progress < 1 ? { progress } : {}) }];
+  const failed: AttachmentData = { id: "big", ...texts.files.big };
   return (
-    <Section title="Around the prompt">
-      <Caption>Model and effort choice</Caption>
+    <Section title={t.gallery.agentsDemo.sections.composer}>
+      <Caption>{texts.modelChoice}</Caption>
       {/* @bodyshell-example model-selector */}
       <ModelSelector
-        models={MODELS}
+        models={modelsOf(texts)}
         value={model}
         onValueChange={setModel}
-        efforts={EFFORTS}
+        efforts={effortsOf(texts.efforts)}
         effort={effort}
         onEffortChange={setEffort}
         labels={modelLabels}
       />
       {/* @bodyshell-example-end */}
-      <Caption>Attachments as tiles, with an upload in progress</Caption>
+      <Caption>{texts.tiles}</Caption>
       <Attachments
         items={[...files, ...sending]}
-        onRemove={(id) => setFiles((all) => all.filter((file) => file.id !== id))}
+        onRemove={(id) => setKept((all) => all.filter((each) => each !== id))}
         labels={attachmentsLabels}
       />
       <Row>
         <Button variant="outline" size="sm" disabled={progress !== null} onClick={() => setProgress(0)}>
           <PaperclipIcon data-icon="inline-start" />
-          Attach a file
+          {texts.attach}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setFiles(FILES)}>
-          Bring the files back
+        <Button variant="ghost" size="sm" onClick={() => setKept(FILE_IDS)}>
+          {texts.bringFiles}
         </Button>
       </Row>
-      <Caption>Inline, in a message</Caption>
+      <Caption>{texts.inline}</Caption>
       {/* @bodyshell-example attachments */}
-      <Attachments items={FILES.slice(0, 3)} variant="inline" labels={attachmentsLabels} />
+      <Attachments items={allFiles.slice(0, 3)} variant="inline" labels={attachmentsLabels} />
       {/* @bodyshell-example-end */}
-      <Caption>As a list, with an upload and a failure</Caption>
+      <Caption>{texts.list}</Caption>
       <Attachments
-        items={[FILES[1], { id: "up", name: "mockup.fig", size: "4.2 MB", progress: 0.42 }, failed].filter(
+        items={[allFiles[1], { id: "up", ...texts.files.upload, progress: 0.42 }, failed].filter(
           (file): file is AttachmentData => file !== undefined,
         )}
         variant="list"
@@ -125,21 +138,21 @@ function Composer() {
         labels={attachmentsLabels}
         className="max-w-md"
       />
-      <Caption>Messages queued while an answer is written</Caption>
+      <Caption>{texts.queued}</Caption>
       {/* @bodyshell-example message-queue */}
       <MessageQueue
         items={queue}
-        onSendNow={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
-        onEdit={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
-        onRemove={(id) => setQueue((all) => all.filter((item) => item.id !== id))}
+        onSendNow={(id) => setQueued((all) => all.filter((each) => each !== id))}
+        onEdit={(id) => setQueued((all) => all.filter((each) => each !== id))}
+        onRemove={(id) => setQueued((all) => all.filter((each) => each !== id))}
         labels={queueLabels}
         className="max-w-md"
       />
       {/* @bodyshell-example-end */}
-      {queue.length < QUEUE.length && (
+      {queue.length < allQueued.length && (
         <Row>
-          <Button variant="ghost" size="sm" onClick={() => setQueue(QUEUE)}>
-            Bring the queue back
+          <Button variant="ghost" size="sm" onClick={() => setQueued(QUEUE_IDS)}>
+            {texts.bringQueue}
           </Button>
         </Row>
       )}
@@ -147,27 +160,26 @@ function Composer() {
   );
 }
 
-const QUEUE: ReadonlyArray<QueuedMessage> = [
-  { id: "q1", text: "Also add a high-contrast light theme." },
-  { id: "q2", text: "And check that the sidebar stays readable with these screenshots.", attachments: 2 },
-  { id: "q3", text: "Then update the README." },
-];
+function queueOf(texts: Texts["composer"]["queue"]): ReadonlyArray<QueuedMessage> {
+  return [
+    { id: "q1", text: texts.q1 },
+    { id: "q2", text: texts.q2, attachments: 2 },
+    { id: "q3", text: texts.q3 },
+  ];
+}
 
-const THOUGHTS =
-  "The request is about the dark theme. The project already derives all its colours from two values, the background and the accent, so adding an entry to the catalogue is enough.\n\nWhat is left is to check the contrast of text on the accent, which depends on the chosen lightness.";
-
-const VERSIONS = [
-  "Add an entry to the theme catalogue with a dark background and your accent colour.",
-  "Two colours are enough: the background and the accent. The rest of the palette is derived from them.",
-  "Open Settings, Themes, then “New theme”: choose the background, the accent, and save.",
-] as const;
+const QUEUE_IDS: ReadonlyArray<string> = ["q1", "q2", "q3"];
 
 function Replies() {
-  const { branches: branchLabels, checkpoint: checkpointLabels, reasoning: reasoningLabels } = useI18n().t.ui;
-  const [written, setWritten] = useState(THOUGHTS.length);
+  const { t } = useI18n();
+  const { branches: branchLabels, checkpoint: checkpointLabels, reasoning: reasoningLabels } = t.ui;
+  const texts = t.gallery.agentsDemo.replies;
+  const thoughts = texts.thoughts;
+  const versions = texts.versions;
+  const [written, setWritten] = useState(Number.POSITIVE_INFINITY);
   const [version, setVersion] = useState(1);
   const [restoring, setRestoring] = useState(false);
-  const streaming = written < THOUGHTS.length;
+  const streaming = written < thoughts.length;
 
   useEffect(() => {
     if (!streaming) return undefined;
@@ -182,40 +194,35 @@ function Replies() {
   }, [restoring]);
 
   return (
-    <Section title="Reasoning, versions and checkpoints">
-      <Caption>The reasoning opens while it is written, then folds</Caption>
+    <Section title={t.gallery.agentsDemo.sections.replies}>
+      <Caption>{texts.reasoning}</Caption>
       {/* @bodyshell-example reasoning */}
       <Reasoning streaming={streaming} labels={reasoningLabels}>
-        {THOUGHTS.slice(0, written)}
+        {thoughts.slice(0, written)}
       </Reasoning>
       {/* @bodyshell-example-end */}
       <Row>
         <Button variant="outline" size="sm" disabled={streaming} onClick={() => setWritten(0)}>
           <RotateCwIcon data-icon="inline-start" />
-          Replay
+          {texts.replay}
         </Button>
       </Row>
-      <Caption>An answer asked again keeps its versions</Caption>
+      <Caption>{texts.branches}</Caption>
       <Message from="assistant">
         <MessageBody>
-          <MessageContent variant="plain">{VERSIONS[version]}</MessageContent>
+          <MessageContent variant="plain">{versions[version]}</MessageContent>
           <MessageFooter>
             {/* @bodyshell-example message-branches */}
-            <MessageBranches
-              index={version}
-              count={VERSIONS.length}
-              onIndexChange={setVersion}
-              labels={branchLabels}
-            />
+            <MessageBranches index={version} count={versions.length} onIndexChange={setVersion} labels={branchLabels} />
             {/* @bodyshell-example-end */}
           </MessageFooter>
         </MessageBody>
       </Message>
-      <Caption>A point to come back to</Caption>
+      <Caption>{texts.point}</Caption>
       {/* @bodyshell-example checkpoint */}
       <Checkpoint
-        label="Checkpoint"
-        detail="2:32 pm, 3 files"
+        label={texts.checkpoint}
+        detail={texts.checkpointDetail}
         restoring={restoring}
         onRestore={() => setRestoring(true)}
         labels={checkpointLabels}
@@ -225,19 +232,23 @@ function Replies() {
   );
 }
 
-const OUTPUT = [
-  "\x1b[2m> bodyshell@0.1.0 test\x1b[0m",
+/** What `npm test` writes, line by line; the failing test's name is in the language in use. */
+const outputOf = (failing: string): ReadonlyArray<string> => [
+  "\x1b[2m> lighthouse@0.1.0 test\x1b[0m",
   "\x1b[2m> vitest run\x1b[0m",
   "",
   " \x1b[32m✓\x1b[0m src/theme/palette.test.ts \x1b[2m(6 tests)\x1b[0m 18ms",
   " \x1b[32m✓\x1b[0m src/theme/color.test.ts \x1b[2m(9 tests)\x1b[0m 11ms",
   " \x1b[31m✗\x1b[0m src/store.test.ts \x1b[2m(4 tests | 1 failed)\x1b[0m 42ms",
-  "   \x1b[31m→ keeps the chosen theme after a reload\x1b[0m",
+  `   \x1b[31m→ ${failing}\x1b[0m`,
   "",
   " \x1b[1mTest Files\x1b[0m  \x1b[31m1 failed\x1b[0m | \x1b[32m2 passed\x1b[0m (3)",
   " \x1b[1m     Tests\x1b[0m  \x1b[31m1 failed\x1b[0m | \x1b[32m18 passed\x1b[0m (19)",
   " \x1b[1m  Duration\x1b[0m  \x1b[33m1.42s\x1b[0m",
-] as const;
+];
+
+/** How many lines the output has. */
+const OUTPUT_LINES = 11;
 
 const TREE: ReadonlyArray<FileTreeNode> = [
   {
@@ -270,57 +281,65 @@ const TRACE = `TypeError: Cannot read properties of undefined (reading 'accent')
     at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom-client.development.js:11905:29)
     at node:internal/process/task_queues:105:5`;
 
-const SUITES: ReadonlyArray<TestSuite> = [
-  {
-    name: "src/store.test.ts",
-    tests: [
-      { name: "loads the saved preferences", status: "passed", duration: "6 ms" },
-      {
-        name: "keeps the chosen theme after a reload",
-        status: "failed",
-        duration: "31 ms",
-        error: "AssertionError: expected 'light' to be 'dark'\n  at src/store.test.ts:48:27",
-      },
-      { name: "ignores an unknown theme", status: "passed", duration: "3 ms" },
-      { name: "migrates the old format", status: "skipped" },
-    ],
-  },
-  {
-    name: "src/theme/palette.test.ts",
-    tests: [
-      { name: "derives the palette from the background and the accent", status: "passed", duration: "9 ms" },
-      { name: "keeps text readable on the accent", status: "passed", duration: "5 ms" },
-    ],
-  },
-  {
-    name: "src/theme/color.test.ts",
-    tests: [
-      { name: "reads a hexadecimal colour", status: "passed", duration: "2 ms" },
-      { name: "rejects a malformed colour", status: "passed", duration: "2 ms" },
-    ],
-  },
-];
+function suitesOf(names: Texts["runs"]["tests"]): ReadonlyArray<TestSuite> {
+  return [
+    {
+      name: "src/store.test.ts",
+      tests: [
+        { name: names.loads, status: "passed", duration: "6 ms" },
+        {
+          name: names.keeps,
+          status: "failed",
+          duration: "31 ms",
+          error: "AssertionError: expected 'light' to be 'dark'\n  at src/store.test.ts:48:27",
+        },
+        { name: names.ignores, status: "passed", duration: "3 ms" },
+        { name: names.migrates, status: "skipped" },
+      ],
+    },
+    {
+      name: "src/theme/palette.test.ts",
+      tests: [
+        { name: names.derives, status: "passed", duration: "9 ms" },
+        { name: names.readable, status: "passed", duration: "5 ms" },
+      ],
+    },
+    {
+      name: "src/theme/color.test.ts",
+      tests: [
+        { name: names.reads, status: "passed", duration: "2 ms" },
+        { name: names.rejects, status: "passed", duration: "2 ms" },
+      ],
+    },
+  ];
+}
 
 function Runs() {
-  const { fileTree: fileTreeLabels, stack: stackLabels, terminal: terminalLabels, tests: testLabels } = useI18n().t.ui;
-  const [lines, setLines] = useState<number>(OUTPUT.length);
+  const { t } = useI18n();
+  const { fileTree: fileTreeLabels, stack: stackLabels, terminal: terminalLabels, tests: testLabels } = t.ui;
+  const texts = t.gallery.agentsDemo;
+  const output = outputOf(texts.runs.tests.keeps);
+  const [lines, setLines] = useState<number>(OUTPUT_LINES);
   const [selected, setSelected] = useState("src/theme/palette.ts");
   const [opened, setOpened] = useState("");
-  const status: TerminalStatus = lines < OUTPUT.length ? "running" : "error";
+  const status: TerminalStatus = lines < OUTPUT_LINES ? "running" : "error";
 
   useEffect(() => {
-    if (lines >= OUTPUT.length) return undefined;
+    if (lines >= OUTPUT_LINES) return undefined;
     const timer = window.setTimeout(() => setLines((before) => before + 1), 260);
     return () => window.clearTimeout(timer);
   }, [lines]);
 
   return (
-    <Section title="Runs">
-      <Caption>A command and its output, as it comes</Caption>
+    <Section title={texts.sections.runs}>
+      <Caption>{texts.runs.output}</Caption>
       {/* @bodyshell-example terminal */}
       <Terminal
         command="npm test"
-        output={OUTPUT.slice(0, lines).map((line) => `${line}\n`).join("")}
+        output={output
+          .slice(0, lines)
+          .map((line) => `${line}\n`)
+          .join("")}
         status={status}
         exitCode={1}
         labels={terminalLabels}
@@ -329,23 +348,17 @@ function Runs() {
       <Row>
         <Button variant="outline" size="sm" disabled={status === "running"} onClick={() => setLines(0)}>
           <RotateCwIcon data-icon="inline-start" />
-          Run again
+          {texts.runs.runAgain}
         </Button>
       </Row>
-      <Caption>The files touched</Caption>
+      <Caption>{texts.runs.touched}</Caption>
       {/* @bodyshell-example file-tree */}
-      <FileTree
-        nodes={TREE}
-        selected={selected}
-        onSelect={setSelected}
-        labels={fileTreeLabels}
-        className="max-w-md"
-      />
+      <FileTree nodes={TREE} selected={selected} onSelect={setSelected} labels={fileTreeLabels} className="max-w-md" />
       {/* @bodyshell-example-end */}
       <p className="text-xs text-muted-foreground">
-        Chosen file: <code className="font-mono">{selected}</code>
+        {texts.runs.chosen} <code className="font-mono">{selected}</code>
       </p>
-      <Caption>An error and its call stack</Caption>
+      <Caption>{texts.runs.error}</Caption>
       {/* @bodyshell-example stack-trace */}
       <StackTrace
         trace={TRACE}
@@ -355,58 +368,77 @@ function Runs() {
       {/* @bodyshell-example-end */}
       {opened !== "" && (
         <p className="text-xs text-muted-foreground">
-          Opened location: <code className="font-mono">{opened}</code>
+          {texts.runs.opened} <code className="font-mono">{opened}</code>
         </p>
       )}
-      <Caption>The test results</Caption>
+      <Caption>{texts.runs.results}</Caption>
       {/* @bodyshell-example test-results */}
-      <TestResults suites={SUITES} duration="1.42 s" labels={testLabels} />
+      <TestResults suites={suitesOf(texts.runs.tests)} duration={texts.seconds(1.42)} labels={testLabels} />
       {/* @bodyshell-example-end */}
     </Section>
   );
 }
 
-const DATABASES: ReadonlyArray<QuestionOption> = [
-  { value: "sqlite", label: "SQLite", description: "One file, nothing to install." },
-  { value: "postgres", label: "PostgreSQL", description: "A server, for several users." },
-  { value: "later", label: "I don't know yet", description: "Keep the data in memory for now." },
-];
+function databasesOf(texts: Texts["questions"]["databases"]): ReadonlyArray<QuestionOption> {
+  return [
+    { value: "sqlite", label: "SQLite", description: texts.sqlite },
+    { value: "postgres", label: "PostgreSQL", description: texts.postgres },
+    { value: "later", label: texts.later, description: texts.laterHint },
+  ];
+}
 
-const SCOPES: ReadonlyArray<QuestionOption> = [
-  { value: "src", label: "The app's code" },
-  { value: "tests", label: "The tests" },
-  { value: "docs", label: "The documentation" },
-];
+function scopesOf(texts: Texts["questions"]["scopes"]): ReadonlyArray<QuestionOption> {
+  return [
+    { value: "src", label: texts.src },
+    { value: "tests", label: texts.tests },
+    { value: "docs", label: texts.docs },
+  ];
+}
 
 const labelsOf = (options: ReadonlyArray<QuestionOption>, values: ReadonlyArray<string>): Array<string> =>
   options.filter((option) => values.includes(option.value)).map((option) => option.label);
 
+/** An answer as given: the values chosen and the text typed, or a skipped question. Its words follow the language. */
+type Answer = { readonly values: ReadonlyArray<string>; readonly other?: string | undefined } | "skipped";
+
 function Questions() {
-  const { questions: questionLabels } = useI18n().t.ui;
-  const [database, setDatabase] = useState<string | undefined>(undefined);
-  const [scope, setScope] = useState<string | undefined>(undefined);
+  const { t } = useI18n();
+  const questionLabels = t.ui.questions;
+  const texts = t.gallery.agentsDemo.questions;
+  const databases = databasesOf(texts.databases);
+  const scopes = scopesOf(texts.scopes);
+  const [chosenDatabase, setDatabase] = useState<Answer | undefined>(undefined);
+  const [chosenScope, setScope] = useState<Answer | undefined>(undefined);
+  const said = (options: ReadonlyArray<QuestionOption>, answer: Answer | undefined): string | undefined =>
+    answer === undefined
+      ? undefined
+      : answer === "skipped"
+        ? texts.skipped
+        : [...labelsOf(options, answer.values), answer.other].filter(Boolean).join(", ");
+  const database = said(databases, chosenDatabase);
+  const scope = said(scopes, chosenScope);
   return (
-    <Section title="Agent questions">
-      <Caption>One choice, or another answer</Caption>
+    <Section title={t.gallery.agentsDemo.sections.questions}>
+      <Caption>{texts.single}</Caption>
       {/* @bodyshell-example questionnaire */}
       <Questionnaire
-        question="Which database for this project?"
-        description="The choice decides how the data is stored."
-        options={DATABASES}
+        question={texts.database}
+        description={texts.databaseHint}
+        options={databases}
         allowOther
-        onSubmit={(values, other) => setDatabase([...labelsOf(DATABASES, values), other].filter(Boolean).join(", "))}
-        onSkip={() => setDatabase("Question skipped")}
+        onSubmit={(values, other) => setDatabase({ values, other })}
+        onSkip={() => setDatabase("skipped")}
         labels={questionLabels}
         className="max-w-md"
         {...(database === undefined ? {} : { answer: database })}
       />
       {/* @bodyshell-example-end */}
-      <Caption>Several choices</Caption>
+      <Caption>{texts.several}</Caption>
       <Questionnaire
-        question="What can I change?"
-        options={SCOPES}
+        question={texts.scope}
+        options={scopes}
         multiple
-        onSubmit={(values) => setScope(labelsOf(SCOPES, values).join(", "))}
+        onSubmit={(values) => setScope({ values })}
         labels={questionLabels}
         className="max-w-md"
         {...(scope === undefined ? {} : { answer: scope })}
@@ -421,7 +453,7 @@ function Questions() {
               setScope(undefined);
             }}
           >
-            Ask the questions again
+            {texts.again}
           </Button>
         </Row>
       )}

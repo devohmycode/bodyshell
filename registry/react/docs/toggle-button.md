@@ -10,20 +10,20 @@ A button that stays pressed: it holds a label or an icon, and its look shows whe
 
 ```tsx
 <Row>
-  <ToggleButton size="icon" label="Bold" pressed={bold} onPressedChange={setBold}>
+  <ToggleButton size="icon" label={texts.bold} pressed={bold} onPressedChange={setBold}>
     <BoldIcon />
   </ToggleButton>
-  <ToggleButton size="icon" label="Italic" pressed={italic} onPressedChange={setItalic}>
+  <ToggleButton size="icon" label={texts.italic} pressed={italic} onPressedChange={setItalic}>
     <ItalicIcon />
   </ToggleButton>
   <ToggleButton pressed={pinned} onPressedChange={setPinned}>
     <PinIcon />
-    {pinned ? "Pinned" : "Pin"}
+    {pinned ? texts.pinned : texts.pin}
   </ToggleButton>
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L157), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L168), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToggleButton
 

@@ -2,7 +2,8 @@
 // A list of items to pick from, one at a time or several (with `multiple`): each item has a label,
 // and an icon and a line under it if wished, and the selection is drawn in the accent colour. The
 // arrows, Home and End and the first letters of a label move through it, Space selects, and Enter
-// or a double click opens an item. Past `maxHeight`, the list scrolls.
+// or a double click opens an item. Past `maxHeight`, the list scrolls. Empty, it says so, as a
+// paragraph: a list box with no option would puzzle a screen reader.
 import { Check } from '@lucide/vue'
 import { ListboxContent, ListboxItem, ListboxItemIndicator, ListboxRoot } from 'reka-ui'
 import { computed, type Component } from 'vue'
@@ -37,7 +38,7 @@ const emit = defineEmits<{
 
 // An item is drawn by the slot `item` when there is one, as its icon, label and line otherwise.
 defineSlots<{
-  item?: (props: { item: ListItem, selected: boolean }) => unknown
+  item?: (props: { item: ListItem; selected: boolean }) => unknown
 }>()
 
 const { t } = useI18n()
@@ -52,7 +53,11 @@ function open(item: ListItem) {
 </script>
 
 <template>
+  <p v-if="items.length === 0" class="list list__empty" :data-disabled="disabled ? '' : undefined">
+    {{ emptyTextText }}
+  </p>
   <ListboxRoot
+    v-else
     v-model="model"
     class="list"
     :multiple="multiple"
@@ -82,7 +87,6 @@ function open(item: ListItem) {
           <Check :size="15" aria-hidden="true" />
         </ListboxItemIndicator>
       </ListboxItem>
-      <p v-if="items.length === 0" class="list__empty">{{ emptyTextText }}</p>
     </ListboxContent>
   </ListboxRoot>
 </template>
@@ -136,7 +140,7 @@ function open(item: ListItem) {
   outline-offset: -2px;
 }
 
-.list__item[data-state="checked"] {
+.list__item[data-state='checked'] {
   background: hsl(var(--accent));
   color: hsl(var(--accent-fg));
 }
@@ -151,7 +155,7 @@ function open(item: ListItem) {
   color: hsl(var(--icon));
 }
 
-.list__item[data-state="checked"] .list__icon {
+.list__item[data-state='checked'] .list__icon {
   color: inherit;
 }
 
@@ -174,7 +178,7 @@ function open(item: ListItem) {
   font-size: 0.8rem;
 }
 
-.list__item[data-state="checked"] .list__description {
+.list__item[data-state='checked'] .list__description {
   color: inherit;
   opacity: 0.85;
 }

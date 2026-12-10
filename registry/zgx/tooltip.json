@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tTooltip = require(\"@self/tooltip\"),"
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "Tooltip = require(\"@self/tooltip\"),",
+      "line": "\t-- What shows as the pointer rests on something: every node tooltip's",
+      "continues": true
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "-- What shows as the pointer rests on something: every node tooltip's",
+      "line": "\t-- frame (`HoverCard.Card`, `HoverCard.Tip`).",
+      "continues": true
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "-- frame (`HoverCard.Card`, `HoverCard.Tip`).",
+      "line": "\tHoverCard = require(\"@self/hover_card\"),",
+      "continues": true
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "HoverCard = require(\"@self/hover_card\"),",
+      "line": "\t-- An icon alone, its label its tooltip.",
+      "continues": true
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "-- An icon alone, its label its tooltip.",
+      "line": "\tIconButton = require(\"@self/icon_button\").IconButton,",
+      "continues": true
+    }
+  ],
+  "docs": "Tooltip is in ui/ds/tooltip.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/tooltip.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/hover_card.luau",
+      "content": "-- What shows as the pointer rests on something (a node `tooltip`): a card,\n-- or a tip of words, framed once, in the menus' own surface: the glass the\n-- pickers' panels wear (ds/glass `menu`: the menus' tint over a blur of\n-- what's behind, their edge, their shadow, their corner), so a hover card\n-- and a menu are one material. Every node tooltip in the app draws through\n-- here (tests/hover_cards.rs fails on one that doesn't).\n--\n-- zgx shows a node tooltip in a popup window of its own, its panel zgx's\n-- clear layer hugging the card. Since zgx b75d8e74f (#1390) the popup finds\n-- the card through that layer: a card with its own shadow turns the window\n-- server's off (no second rim round it), and a translucent card gets\n-- AppKit's material under it, cut to its corners, as a menu's panel does\n-- (zgx-asks/popup-layer-shadow, adopted).\n--\n--   tooltip = HoverCard.Card { w = 248, p = \"$space.1\", … },\n--   tooltip_placement = { side = \"top\", align = \"end\", offset = 8 },\n--\n-- `Card` and `Tip` (the small one words take: ds/tooltip) are the same\n-- surface; each takes a column's props and children. `frame(props)` adds\n-- it to props of the caller's own.\n\nlocal glass = require(\"@self/glass\")\n\nlocal M = {}\n\nexport type Kind = \"card\" | \"tip\"\n\n-- Adds the frame to `props` (changed in place, and returned): the menus'\n-- glass, once; what it holds paints none of its own round it.\nfunction M.frame(props: { [any]: any }, _kind: Kind?): { [any]: any }\n\tprops.class = if props.class then `{props.class} hover-card-frame` else \"hover-card-frame\"\n\treturn glass.style(props, \"menu\")\nend\n\nexport type Props = Merge<ContainerProps, { [number]: Child }>\n\n-- A card: a column in the frame.\nfunction M.Card(props: Props): Node\n\treturn ui.column(M.frame(table.clone(props), \"card\"))\nend\n\n-- A tip of words: a column in the frame.\nfunction M.Tip(props: Props): Node\n\treturn ui.column(M.frame(table.clone(props), \"tip\"))\nend\n\nreturn M\n",
+      "target": "ui/ds/hover_card.luau"
+    },
+    {
+      "path": "ui/ds/icon_button.luau",
+      "content": "-- An icon button: a glyph alone on a square, clear until it is touched.\n-- Every bar and row control that is only a glyph is one of these: the title\n-- bar's, a sidebar row's corner, a \"…\" that opens a menu, a find bar's.\n--\n-- `IconButton { icon = \"close\", label = \"Close\", on_click = … }`. `label`\n-- names it to assistive technology and is its tooltip (`tooltip` says\n-- something else, or `false` none). `size`: `sm` (22, a 14 glyph: a row's\n-- corner, a dense bar), `md` (24, a 16 glyph: the title bar's) or `lg`\n-- (28). `tone`: `normal` (the secondary ink) or `quiet` (the tertiary,\n-- for controls that sit among content and shouldn't draw the eye) or\n-- `danger` (quiet, turning to the danger's wash and ink under the pointer:\n-- a delete among other actions) or `bar` (the secondary ink, held under the\n-- pointer and pressed, the wash alone coming: a title bar's controls, as\n-- Zeron's, whose glyphs never brighten).\n-- `lit` (a boolean, state or function) holds it lit while what it opens\n-- is open. `tooltip_side` moves the tooltip off whatever it would cover\n-- (`\"bottom\"` in a bar at the top of something). Children, if given, take\n-- the glyph's place (a glyph that isn't an `Icon`, as the sidebar's toggle).\n--\n-- Each state says its own fill and ink, so zgx's button (its raised fill,\n-- its pressed wash over it) never shows through.\n\nlocal Icon = require(\"@self/icon\")\nlocal Tooltip = require(\"@self/tooltip\")\n\nlocal recipe = ui.variants {\n\tbase = {\n\t\tshrink = 0,\n\t\titems = \"center\",\n\t\tjustify = \"center\",\n\t\tp = 0,\n\t\trounded = \"$zeron.icon_button.radius\",\n\t\tbg = \"#00000000\",\n\t\tcursor = \"pointer\",\n\t\thover = { bg = \"$hover\", color = \"$text.primary\" },\n\t\tactive = { bg = \"$pressed\", color = \"$text.primary\" },\n\t\tdisabled = { bg = \"#00000000\", color = \"$text.disabled\", cursor = \"default\" },\n\t},\n\tvariants = {\n\t\tsize = {\n\t\t\tsm = { w = \"$zeron.icon_button.sm\", h = \"$zeron.icon_button.sm\" },\n\t\t\tmd = { w = \"$zeron.icon_button.md\", h = \"$zeron.icon_button.md\" },\n\t\t\tlg = { w = \"$zeron.icon_button.lg\", h = \"$zeron.icon_button.lg\" },\n\t\t},\n\t\ttone = {\n\t\t\tnormal = { color = \"$text.secondary\" },\n\t\t\tquiet = { color = \"$text.tertiary\" },\n\t\t\t-- Quiet at rest; under the pointer, what it does is destructive:\n\t\t\t-- the danger's wash and ink (a menu's destructive row's).\n\t\t\tdanger = {\n\t\t\t\tcolor = \"$text.tertiary\",\n\t\t\t\thover = { bg = \"$zeron.menu.danger\", color = \"$danger\" },\n\t\t\t\tactive = { bg = \"$zeron.menu.danger\", color = \"$danger\" },\n\t\t\t},\n\t\t\tbar = {\n\t\t\t\tcolor = \"$zeron.bar.ink\",\n\t\t\t\thover = { bg = \"$zeron.bar.hover\", color = \"$zeron.bar.ink\" },\n\t\t\t\tactive = { bg = \"$zeron.bar.pressed\", color = \"$zeron.bar.ink\" },\n\t\t\t},\n\t\t},\n\t\t-- Lit: what it opens is open (the hover wash, held, the ink full;\n\t\t-- below, over either tone; a bar's keeps its ink).\n\t\tlit = { [true] = {}, [false] = {} },\n\t},\n\tcompound = {\n\t\t{ lit = true, bg = \"$hover\", color = \"$text.primary\" },\n\t\t{ lit = true, tone = \"bar\", bg = \"$zeron.bar.hover\", color = \"$zeron.bar.ink\" },\n\t},\n\tdefaults = { size = \"md\", tone = \"normal\", lit = false },\n}\n\nlocal GLYPH = { sm = \"$zeron.icon_button.glyph.sm\", md = \"$zeron.icon_button.glyph.md\", lg = \"$zeron.icon_button.glyph.lg\" }\n\nexport type Size = \"sm\" | \"md\" | \"lg\"\nexport type Tone = \"normal\" | \"quiet\" | \"danger\" | \"bar\"\nexport type Side = \"top\" | \"bottom\" | \"left\" | \"right\"\nexport type Props = Merge<ContainerProps, {\n\ticon: (Icon.Name | () -> Icon.Name)?,\n\t-- What it's called (a message, `ui.t`; a function, or a state, for one\n\t-- that changes: the button follows it; its tooltip is a plain name's or\n\t-- a message's only, a message's following the locale).\n\tlabel: Label,\n\tsize: Size?,\n\ttone: Tone?,\n\tlit: (boolean | State<boolean> | () -> boolean)?,\n\ttooltip: (string | false)?,\n\ttooltip_side: Side?,\n\t[number]: Child,\n}>\n\n-- The glyph's size for a button size, in points (read as it is built: the\n-- theme's).\nlocal function glyph_size(size: Size): number\n\treturn (ui.theme.get(string.sub(GLYPH[size], 2)) :: number?) or if size == \"sm\" then 14 else 16\nend\n\nlocal M = {}\n\n-- Where a tooltip sits, `side` of its control, 6 points off (zgx's).\nfunction M.placement(side: Side?): { [string]: any }?\n\tif side == nil or side == \"top\" then\n\t\treturn nil\n\tend\n\treturn { side = side, align = \"center\", offset = 6 }\nend\n\nfunction M.glyph_size(size: Size?): number\n\treturn glyph_size(size or \"md\")\nend\n\n-- The tooltip its label gives: a plain name as it is (zgx's own tip, in the\n-- theme's look); a message (`ui.t`) as ds/tooltip, whose words follow the\n-- locale, where a string tooltip is read once and would keep the words of\n-- the locale it was built in. Nil for anything else.\nfunction M.tooltip(label: unknown): (string | Node)?\n\tif type(label) == \"string\" then\n\t\treturn label\n\telseif typeof(label) == \"MessageUd\" then\n\t\treturn Tooltip { label :: any }\n\tend\n\treturn nil\nend\n\nfunction M.IconButton(props: Props): Node\n\tlocal p = table.clone(props) :: any\n\tlocal size: Size = props.size or \"md\"\n\tp.variants = recipe { size = size, tone = props.tone, lit = (props.lit or false) :: any }\n\tp.size, p.tone, p.lit, p.icon, p.tooltip_side = nil, nil, nil, nil, nil\n\tif props.tooltip == false then\n\t\tp.tooltip = nil\n\telseif props.tooltip == nil then\n\t\tp.tooltip = M.tooltip(props.label)\n\tend\n\tif p.tooltip then\n\t\tp.tooltip_placement = M.placement(props.tooltip_side)\n\tend\n\tlocal icon = props.icon\n\tif icon ~= nil and p[1] == nil then\n\t\tlocal name: Icon.Name | () -> Icon.Name = icon\n\t\tp[1] = Icon { name = name, size = glyph_size(size) }\n\tend\n\treturn ui.button(p)\nend\n\nreturn M\n",
+      "target": "ui/ds/icon_button.luau"
+    },
+    {
+      "path": "ui/ds/tooltip.luau",
+      "content": "-- A tooltip whose words follow a state: `tooltip = Tooltip { function() … end }`.\n-- zgx draws a string tooltip in the theme's look, but a node as it is (no\n-- fill, no edge), so live words are framed here: zgx's tip's size (8 by 4\n-- inset, 320 at most, the extra-small text) in ds/hover_card's frame, the\n-- menus' glass, as every node tooltip is.\n\nlocal HoverCard = require(\"@self/hover_card\")\n\n-- (A message, `ui.t`, too: `tooltip = Tooltip { ui.t(…) }` follows the\n-- locale, where a string tooltip is read once.)\nexport type Props = { [number]: string | Message | () -> string }\n\nreturn function(props: Props): Node\n\treturn HoverCard.Tip {\n\t\tpx = \"$space.2\",\n\t\tpy = \"$space.1\",\n\t\tmax_w = 320,\n\t\tui.text { props[1], text_size = \"$font.size.xs\", color = \"$text.primary\", wrap = true },\n\t}\nend\n",
+      "target": "ui/ds/tooltip.luau"
+    }
+  ]
+}

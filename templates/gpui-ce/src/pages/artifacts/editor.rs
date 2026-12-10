@@ -366,7 +366,7 @@ fn version_menu(p: &Palette, a: &Artifact, shown: usize, colored: bool, cx: &mut
 
 /// The body: the page as it reads, its code, or both.
 fn body(shell: &mut Shell, p: &Palette, a: &Artifact, window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
-    let covered = shell.artifacts.covers_preview() || shell.dialog_open || shell.ai.consent.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context.is_some();
+    let covered = shell.artifacts.covers_preview() || shell.dialog_open || shell.ai.consent.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context;
     let view = if a.is_html() { shell.artifacts.view } else if shell.artifacts.view == View::Split { View::Preview } else { shell.artifacts.view };
     let text = shell.artifacts.text(cx);
     let (doc, weak) = (shell.artifacts.doc.clone(), cx.entity().downgrade());

@@ -212,13 +212,11 @@ function ResizablePanels({
 
   /** The size of each panel on screen, 0 for a folded one. */
   const measure = () =>
-    [...(group.current?.querySelectorAll<HTMLElement>(':scope > [data-slot="resizable-panel"]') ?? [])].map(
-      (panel) => {
-        if (panel.hidden) return 0;
-        const box = panel.getBoundingClientRect();
-        return horizontal ? box.width : box.height;
-      },
-    );
+    [...(group.current?.querySelectorAll<HTMLElement>(':scope > [data-slot="resizable-panel"]') ?? [])].map((panel) => {
+      if (panel.hidden) return 0;
+      const box = panel.getBoundingClientRect();
+      return horizontal ? box.width : box.height;
+    });
   const show = (next: PanelLayout) => {
     setOwn(next);
     onLayoutChange?.(next);
@@ -237,7 +235,9 @@ function ResizablePanels({
     const now = [...(group.current?.querySelectorAll<HTMLElement>(':scope > [data-slot="resizable-panel"]') ?? [])].map(
       (panel) => (panel.hidden ? 0 : Math.round(horizontal ? panel.offsetWidth : panel.offsetHeight)),
     );
-    setMeasured((before) => (before.length === now.length && before.every((size, at) => size === now[at]) ? before : now));
+    setMeasured((before) =>
+      before.length === now.length && before.every((size, at) => size === now[at]) ? before : now,
+    );
   }, [horizontal]);
   useEffect(read, [read, current, panels.length]);
   useEffect(() => {

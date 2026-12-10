@@ -6,6 +6,10 @@
 //!
 //! The shapes and fonts a theme folder may change are [`Style`]; `docs/themes/Zeron` gives back the look this
 //! template first wore. The palette's shape and the theme folders come from rustyfiles (`rf-app/src/theme.rs`, MIT).
+//!
+//! The look reads the appearance chosen (light or dark, material, glass, tint) through [`set_source`], which the
+//! app's settings call at start-up; without it, it takes [`Appearance::default`]. So this file, with `accent.rs`,
+//! `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
 
 use std::sync::RwLock;
 
@@ -13,7 +17,6 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
 
-use crate::settings::{self, BackdropPref, ThemePref};
 
 #[derive(Clone, Copy)]
 pub struct Palette {
@@ -205,11 +208,25 @@ pub struct Style {
     pub page_padding: f32,
 }
 
+/// The family the interface is set in when neither the user nor a theme folder chooses one. It and [`MONO`] are built
+/// into the app (`fonts.rs`); where they are not, the system puts its own in their place.
+pub const SANS: &str = "Instrument Sans";
+/// The family code, paths and figures are set in, unless a theme folder chooses another.
+pub const MONO: &str = "JetBrains Mono";
+/// The monospace face every system has, which a theme or the user asks for as `system`.
+pub const SYSTEM_MONO: &str = if cfg!(windows) {
+    "Consolas"
+} else if cfg!(target_os = "macos") {
+    "Menlo"
+} else {
+    "DejaVu Sans Mono"
+};
+
 impl Default for Style {
     fn default() -> Self {
         Self {
-            font: crate::fonts::SANS.into(),
-            mono: crate::fonts::MONO.into(),
+            font: SANS.into(),
+            mono: MONO.into(),
             radius: 16.,
             radius_small: 10.,
             radius_dialog: 22.,
@@ -446,7 +463,7 @@ pub fn page_padding() -> f32 {
 /// The family code, paths and figures are set in: the style's, or the system's own for `system`.
 pub fn mono_family() -> String {
     let mono = read_style(|s| s.mono.clone());
-    if mono.eq_ignore_ascii_case("system") { crate::fonts::SYSTEM_MONO.to_string() } else { mono }
+    if mono.eq_ignore_ascii_case("system") { SYSTEM_MONO.to_string() } else { mono }
 }
 
 /// The thin line of light along the top edge of a glass panel or a card: brightest in its middle, fading to nothing
@@ -470,6 +487,73 @@ pub fn sheen(p: &Palette) -> Option<AnyElement> {
             .child(div().flex_1().h_full().bg(linear_gradient(90., linear_color_stop(light, 0.), linear_color_stop(clear, 1.))))
             .into_any_element(),
     )
+}
+
+/// The theme chosen: light, dark, pure black, or the system's.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemePref {
+    /// Follow the system's light / dark setting.
+    #[default]
+    System,
+    Light,
+    Dark,
+    /// Pure black, for OLED screens.
+    Black,
+}
+
+/// The material behind the window (Windows 11 22H2 and later; opaque elsewhere).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BackdropPref {
+    Mica,
+    MicaAlt,
+    /// The blur of what is behind the window: the glass the look is made for.
+    #[default]
+    Acrylic,
+    /// No material: the palette paints an opaque window.
+    Solid,
+}
+
+/// What the look reads from the app's appearance settings. Without them (no [`set_source`]), the defaults: the
+/// system's light or dark, frosted glass, the theme's own tint, animations, and an opaque window.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Appearance {
+    pub theme: ThemePref,
+    pub backdrop: BackdropPref,
+    /// Whether menus, dialogs and islands blur what is under them.
+    pub glass: bool,
+    /// How much the window's tint hides its material, in percent; none for the theme's own.
+    pub window_tint: Option<u8>,
+    /// Whether things move: the spinner, the progress bar.
+    pub animations: bool,
+    /// Whether the system puts a material behind a window (Mica, Acrylic: Windows 11 22H2 and later).
+    pub materials: bool,
+}
+
+impl Default for Appearance {
+    fn default() -> Self {
+        Self { theme: ThemePref::System, backdrop: BackdropPref::Acrylic, glass: true, window_tint: None, animations: true, materials: false }
+    }
+}
+
+/// Where the look finds the appearance chosen, and the colours that come over the theme's.
+struct Source {
+    appearance: fn(&App) -> Appearance,
+    colors: fn(&mut Palette, &Appearance),
+}
+
+impl Global for Source {}
+
+/// Tells the look where the app keeps its appearance settings, and what colours it lays over the theme's (a theme
+/// folder's, a user layer's). Call it once at start-up; without it the look takes [`Appearance::default`].
+pub fn set_source(cx: &mut App, appearance: fn(&App) -> Appearance, colors: fn(&mut Palette, &Appearance)) {
+    cx.set_global(Source { appearance, colors });
+}
+
+/// The appearance chosen (see [`set_source`]).
+pub fn appearance(cx: &App) -> Appearance {
+    cx.try_global::<Source>().map(|s| (s.appearance)(cx)).unwrap_or_default()
 }
 
 /// What floats over the page: two kinds of glass.
@@ -609,10 +693,10 @@ impl Palette {
         }
     }
 
-    /// The palette a window wears now: the theme chosen (or the system's), the colours of the user's theme folder
-    /// over it, and the window made solid when nothing shows through it.
+    /// The palette a window wears now: the theme chosen (or the system's), the colours the app lays over it (its
+    /// theme folder's, its user layer's: see [`set_source`]), and the window made solid when nothing shows through it.
     pub fn for_window(window: &Window, cx: &App) -> Self {
-        let s = settings::get(cx);
+        let s = &appearance(cx);
         let system_dark = matches!(window.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
         let mut p = match s.theme {
             ThemePref::Light => Self::light(),
@@ -628,9 +712,9 @@ impl Palette {
         };
         p.glass = s.glass;
         let shows_through = window_shows_through(s);
-        crate::themes::apply(&mut p, s.theme == ThemePref::Black);
-        // the user layer's colours over the theme folder's (`custom::tokens`)
-        crate::custom::apply_colors(&mut p);
+        if let Some(source) = cx.try_global::<Source>() {
+            (source.colors)(&mut p, s);
+        }
         if !shows_through {
             // nothing shows through: the window's solid colour (a theme folder's included), pure black for OLED
             p.window_bg = if s.theme == ThemePref::Black { hex(0x000000) } else { p.window_opaque };
@@ -673,8 +757,8 @@ fn shadow_of(color: Hsla, Depth(drop, blur, spread): Depth) -> Vec<BoxShadow> {
 
 /// Whether something shows through the window, so that its tint can be chosen: a material behind it (Mica or
 /// Acrylic, where the system has them) and a theme other than pure black.
-pub fn window_shows_through(s: &settings::Settings) -> bool {
-    s.theme != ThemePref::Black && s.backdrop != BackdropPref::Solid && settings::materials_available()
+pub fn window_shows_through(s: &Appearance) -> bool {
+    s.theme != ThemePref::Black && s.backdrop != BackdropPref::Solid && s.materials
 }
 
 /// The window's tint at the opacity chosen (in percent, at most 100), or as the theme has it when none is. Pure.
@@ -707,10 +791,10 @@ pub fn glass(panel: Div, p: &Palette, kind: Glass) -> Div {
 }
 
 /// The material a window may ask for: the one wanted where the system has materials, else opaque.
-pub fn window_material(wanted: WindowBackgroundAppearance) -> WindowBackgroundAppearance {
+pub fn window_material(wanted: WindowBackgroundAppearance, cx: &App) -> WindowBackgroundAppearance {
     match wanted {
         WindowBackgroundAppearance::Transparent | WindowBackgroundAppearance::Opaque => wanted,
-        _ if settings::materials_available() => wanted,
+        _ if appearance(cx).materials => wanted,
         _ => WindowBackgroundAppearance::Opaque,
     }
 }
@@ -751,7 +835,7 @@ pub fn with_window_material(mut options: WindowOptions, wanted: WindowBackground
 #[cfg(test)]
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
-    use super::{Palette, hex, ink_on, tint_percent, with_tint};
+    use super::{Appearance, Palette, ThemePref, hex, ink_on, tint_percent, window_shows_through, with_tint};
 
     #[test]
     fn the_accent_wears_the_ink_that_reads_on_it() {
@@ -772,5 +856,14 @@ mod tests {
         expected.alpha = 0.35;
         assert_eq!(light_veil, expected, "the theme's colour stays, only its opacity changes");
         assert_eq!(tint_percent(with_tint(dark, Some(250))), 100);
+    }
+
+    #[test]
+    fn without_settings_the_window_is_opaque() {
+        let alone = Appearance::default();
+        assert!(!window_shows_through(&alone), "no material is known without the settings: the window is solid");
+        let with_material = Appearance { materials: true, ..alone.clone() };
+        assert!(window_shows_through(&with_material));
+        assert!(!window_shows_through(&Appearance { theme: ThemePref::Black, ..with_material }), "pure black is always solid");
     }
 }

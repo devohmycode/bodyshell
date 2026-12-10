@@ -17,7 +17,9 @@ export interface ListOption {
   /** A short text at the end of the item: a count, a size, a date. */
   readonly detail?: string | undefined;
   /** An icon before the label, such as one of lucide-solid. */
-  readonly icon?: ((props: { readonly class?: string; readonly "aria-hidden"?: "true" }) => JSX.Element) | undefined;
+  readonly icon?:
+    | ((props: { readonly class?: string; readonly "aria-hidden"?: "true" }) => JSX.Element)
+    | undefined;
   readonly disabled?: boolean | undefined;
 }
 
@@ -51,12 +53,15 @@ function ListItem(props: {
       class="group/list-item flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground"
       onFocus={() => {
         const selection = listbox.listState().selectionManager();
-        if (props.follow && !selection.isSelected(props.node.key)) selection.replaceSelection(props.node.key);
+        if (props.follow && !selection.isSelected(props.node.key))
+          selection.replaceSelection(props.node.key);
       }}
       onDblClick={() => props.onOpen?.(option().value)}
     >
       <Show when={option().icon}>
-        {(icon) => <Dynamic component={icon()} aria-hidden="true" class="size-4 shrink-0 opacity-80" />}
+        {(icon) => (
+          <Dynamic component={icon()} aria-hidden="true" class="size-4 shrink-0 opacity-80" />
+        )}
       </Show>
       {/* On the accent, the line and the detail keep their full strength: dimmed, they would not read. */}
       <span class="grid min-w-0 flex-1 gap-0.5">
@@ -85,7 +90,12 @@ function ListItem(props: {
  * ones. Name it with `aria-label` or `aria-labelledby`.
  */
 function List<T extends ValidComponent = "ul">(props: PolymorphicProps<T, ListProps<T>>) {
-  const [local, others] = splitProps(props as ListProps, ["options", "selectionMode", "onOpen", "class"]);
+  const [local, others] = splitProps(props as ListProps, [
+    "options",
+    "selectionMode",
+    "onOpen",
+    "class",
+  ]);
   const several = () => local.selectionMode === "multiple";
   let list: HTMLElement | undefined;
 

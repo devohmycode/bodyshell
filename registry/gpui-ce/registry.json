@@ -1,0 +1,394 @@
+{
+  "name": "bodyshell-gpui-ce",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "gpui-ce base",
+      "description": "What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings, islands). It reads no setting of the template."
+    },
+    {
+      "name": "agent-look",
+      "type": "registry:ui",
+      "title": "Agent look",
+      "description": "What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "spinner"
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Check box",
+      "description": "On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "card"
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "provider-identity",
+        "tabs"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "dialog"
+      ]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "title": "Conversation",
+      "description": "A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "button",
+        "provider-identity",
+        "spinner"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Drop-down menu",
+      "description": "A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "markdown",
+      "type": "registry:ui",
+      "title": "Markdown",
+      "description": "A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "provider-identity",
+      "type": "registry:ui",
+      "title": "Provider identity",
+      "description": "The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Drop-down list",
+      "description": "One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A hairline between groups, across or down (`separator`, `separator_vertical`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A value within a range, by steps: the mouse, the arrows, Page Up and Page Down, Home and End (`slider`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Something is going on: named for assistive technology, it turns, or only breathes where the system asks for less motion (`spinner`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on or off applied at once, read as a switch by assistive technology; its label flips it too (`switch`, `switch_labeled`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns under a header that stays in sight; a header sorts by its column, rows are selected with the mouse and the arrows (`table`, `Column`, `Sort`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "A row that switches between panels: the chosen tab marked, one Tab stop, the arrows move between tabs; with words or icons (`tabs`, `tabs_icons`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "One line of text round a GPUI Kit `InputState`, in a form field: label that focuses it, placeholder, hint or error under it, disabled (`field`, `text_input`, `text_field`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "text-field"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "usage",
+      "type": "registry:ui",
+      "title": "Usage",
+      "description": "How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-look",
+        "provider-identity"
+      ]
+    }
+  ]
+}

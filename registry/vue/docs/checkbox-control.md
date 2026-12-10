@@ -10,13 +10,13 @@ A checkbox with its label: a box that shows a check once ticked, a dash when mix
 
 ```vue
 <div class="setting-row">
-  <span class="setting-row__label">Checkbox</span>
-  <CheckboxControl v-model="remember" label="Remember this choice" />
+  <span class="setting-row__label">{{ t('gallery.controls.choices.checkbox') }}</span>
+  <CheckboxControl v-model="remember" :label="t('gallery.controls.choices.remember')" />
 </div>
 <div class="setting-row">
-  <span class="setting-row__label">Mixed while only some are ticked</span>
+  <span class="setting-row__label">{{ t('gallery.controls.choices.mixed') }}</span>
   <div class="controls__formats">
-    <CheckboxControl v-model="allFormats" label="Every format" />
+    <CheckboxControl v-model="allFormats" :label="t('gallery.controls.choices.allFormats')" />
     <CheckboxControl
       v-for="format in formats"
       :key="format.id"
@@ -28,7 +28,7 @@ A checkbox with its label: a box that shows a check once ticked, a dash when mix
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L160), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L200), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CheckboxControl
 

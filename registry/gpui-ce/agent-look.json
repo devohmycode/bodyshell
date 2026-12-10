@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "agent-look",
+  "type": "registry:ui",
+  "title": "Agent look",
+  "description": "What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "spinner"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Working": "En cours",
+        "Waiting": "En attente",
+        "Asks you": "Vous demande",
+        "Awaits your approval": "Attend votre accord",
+        "Planning": "Planifie",
+        "Done": "Terminé",
+        "Failed": "Échec",
+        "Limit reached": "Limite atteinte"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/ai/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod look;"
+    }
+  ],
+  "docs": "Agent look is in src/ai/look.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/agent-look.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "spinner"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/ai/look.rs",
+      "content": "//! The looks the agent components share: Zeron's palette of hues (`ui/ds/palette.luau`, MIT), an agent's states\n//! and their colours (`ui/ds/status.luau`), the code's wash and face, and a pulsing dot. The spinner and the tabs\n//! (Zeron's segmented control) are general controls: `controls::spinner`, `controls::tabs`.\n\nuse std::time::Duration;\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse crate::theme::{self, Palette};\nuse crate::i18n::tr;\n\n/// A hue of Zeron's palette. Each is drawn at its 400 step on the dark glass and at its 600 step on the light one,\n/// so every hue reads at the same perceived lightness. (The whole palette is here, for your own components: not\n/// every hue is used by the demonstration.)\n#[allow(dead_code)]\n#[derive(Clone, Copy, PartialEq, Eq, Debug)]\npub enum Hue {\n    Gray,\n    Red,\n    Orange,\n    Amber,\n    Yellow,\n    Lime,\n    Green,\n    Emerald,\n    Teal,\n    Cyan,\n    Sky,\n    Blue,\n    Indigo,\n    Violet,\n    Purple,\n    Fuchsia,\n    Pink,\n    Rose,\n}\n\nimpl Hue {\n    /// The steps 300, 400, 500 and 600 of the hue (Zeron's OKLCH palette).\n    const fn steps(self) -> [u32; 4] {\n        match self {\n            Hue::Gray => [0xC5C5CA, 0xAAAAB0, 0x909097, 0x77777D],\n            Hue::Red => [0xFFADA6, 0xF9837B, 0xE4605B, 0xC54744],\n            Hue::Orange => [0xFFB58F, 0xF4925E, 0xE07434, 0xC25A14],\n            Hue::Amber => [0xF5C283, 0xE9A64B, 0xD68D0A, 0xB47501],\n            Hue::Yellow => [0xE6D288, 0xD7BD54, 0xC6A81C, 0xA88C04],\n            Hue::Lime => [0xBBDB95, 0x9FC768, 0x86B241, 0x6D9624],\n            Hue::Green => [0x9EDAA5, 0x73C580, 0x4DAE60, 0x329248],\n            Hue::Emerald => [0x91DAB5, 0x5DC496, 0x27AC7A, 0x039062],\n            Hue::Teal => [0x8ED8CB, 0x58C2B2, 0x18AA99, 0x068D7E],\n            Hue::Cyan => [0x8AD5E1, 0x51BFCE, 0x09A6B7, 0x058A98],\n            Hue::Sky => [0x8BD0F4, 0x54B7E6, 0x149DD2, 0x0482AF],\n            Hue::Blue => [0xA3C8FE, 0x74ACFE, 0x4B8FF3, 0x3375D4],\n            Hue::Indigo => [0xB5C2FF, 0x93A3FE, 0x7584F4, 0x5E6AD5],\n            Hue::Violet => [0xC6BBFE, 0xAD98FE, 0x9579EE, 0x7C5FD0],\n            Hue::Purple => [0xD6B4FE, 0xC191F6, 0xA971E3, 0x8F58C5],\n            Hue::Fuchsia => [0xEBACEE, 0xDA88DE, 0xC367C9, 0xA64EAC],\n            Hue::Pink => [0xFAA9CF, 0xEC83B7, 0xD6629E, 0xB84984],\n            Hue::Rose => [0xFFABB5, 0xF78192, 0xE25E76, 0xC3445E],\n        }\n    }\n}\n\n/// A hue as a mark, a dot or a bar wears it: 400 in the dark, 600 in the light.\npub fn hue(p: &Palette, h: Hue) -> Hsla {\n    let s = h.steps();\n    theme::hex(if p.dark { s[1] } else { s[3] })\n}\n\n/// A hue as text on its own wash wears it: a step paler in the dark (300), a step deeper in the light (600).\npub fn ink(p: &Palette, h: Hue) -> Hsla {\n    let s = h.steps();\n    theme::hex(if p.dark { s[0] } else { s[3] })\n}\n\n/// `c` at an opacity, whatever its own.\npub fn alpha(c: Hsla, a: f32) -> Hsla {\n    let mut c = c;\n    c.alpha = a;\n    c\n}\n\n/// The tones of a note (Zeron's `tone`): its ink, its wash and its edge.\n#[derive(Clone, Copy)]\npub struct Tone {\n    pub ink: Hsla,\n    pub wash: Hsla,\n    pub edge: Hsla,\n}\n\npub fn tone(p: &Palette, h: Hue) -> Tone {\n    let c = hue(p, h);\n    Tone { ink: ink(p, h), wash: alpha(c, 0.14), edge: alpha(c, 0.30) }\n}\n\n/// The wash code sits on (a command's output, a diff, a code block): deeper than the page in the dark, a breath of\n/// grey on the light.\npub fn code_bg(p: &Palette) -> Hsla {\n    if p.dark { theme::hex8(0x00000047) } else { theme::hex8(0x0000000A) }\n}\n\n/// The face code is set in: JetBrains Mono, built into the app, unless a theme folder or the user chooses another.\npub fn mono() -> SharedString {\n    theme::mono_family().into()\n}\n\n/// Where an agent, a tool or a task stands (Zeron's `ds/status`): each state has a word, a glyph and a hue. (All of\n/// Zeron's states are here, though the demonstration does not show every one.)\n#[allow(dead_code)]\n#[derive(Clone, Copy, PartialEq, Eq, Debug)]\npub enum Status {\n    /// Under way: the working ring, in the text's own ink.\n    Working,\n    /// Not started yet, or waiting on others.\n    Waiting,\n    /// Asks you something.\n    Input,\n    /// Waits for your yes before it acts.\n    Approval,\n    /// Plans before it acts.\n    Plan,\n    Done,\n    Failed,\n    /// Stopped by a limit (a quota, a budget).\n    Limited,\n}\n\nimpl Status {\n    pub fn label(self) -> &'static str {\n        match self {\n            Status::Working => tr(\"Working\"),\n            Status::Waiting => tr(\"Waiting\"),\n            Status::Input => tr(\"Asks you\"),\n            Status::Approval => tr(\"Awaits your approval\"),\n            Status::Plan => tr(\"Planning\"),\n            Status::Done => tr(\"Done\"),\n            Status::Failed => tr(\"Failed\"),\n            Status::Limited => tr(\"Limit reached\"),\n        }\n    }\n\n    pub fn color(self, p: &Palette) -> Hsla {\n        match self {\n            Status::Working => p.text_secondary,\n            Status::Waiting => hue(p, Hue::Gray),\n            Status::Input => hue(p, Hue::Indigo),\n            Status::Approval => hue(p, Hue::Amber),\n            Status::Plan => hue(p, Hue::Violet),\n            Status::Done => hue(p, Hue::Emerald),\n            Status::Failed => hue(p, Hue::Red),\n            Status::Limited => hue(p, Hue::Orange),\n        }\n    }\n\n    pub fn icon(self) -> L {\n        match self {\n            Status::Working => L::LoaderCircle,\n            Status::Waiting => L::Circle,\n            Status::Input => L::MessageCircleQuestionMark,\n            Status::Approval => L::ShieldAlert,\n            Status::Plan => L::ListTodo,\n            Status::Done => L::CircleCheck,\n            Status::Failed => L::CircleX,\n            Status::Limited => L::Gauge,\n        }\n    }\n}\n\n/// A state's glyph in its hue; the working one turns.\npub fn status_icon(id: impl Into<ElementId>, p: &Palette, status: Status, size: f32) -> AnyElement {\n    if status == Status::Working {\n        return crate::controls::spinner(id, p, size, status.label());\n    }\n    Icon::new(status.icon()).size(px(size)).text_color(status.color(p)).into_any_element()\n}\n\n/// A list row's dot: the state's hue, breathing while it works or waits on you.\npub fn status_dot(id: impl Into<ElementId>, p: &Palette, status: Status) -> AnyElement {\n    let color = status.color(p);\n    let dot = div().size(px(7.)).flex_shrink_0().rounded_full().bg(color);\n    if matches!(status, Status::Working | Status::Input | Status::Approval) {\n        dot.with_animation(id, Animation::new(Duration::from_millis(1400)).repeat().with_easing(pulsating_between(0.35, 1.0)), |d, t| d.opacity(t)).into_any_element()\n    } else {\n        dot.into_any_element()\n    }\n}\n\n/// A state as a small word on its wash, with its glyph.\npub fn status_pill(id: impl Into<ElementId>, p: &Palette, status: Status) -> AnyElement {\n    let color = status.color(p);\n    let wash = if status == Status::Working { p.secondary_bg } else { alpha(color, 0.14) };\n    h_flex_row()\n        .h(px(22.))\n        .px(px(8.))\n        .gap(px(5.))\n        .rounded_full()\n        .bg(wash)\n        .text_xs()\n        .font_weight(FontWeight::MEDIUM)\n        .text_color(if status == Status::Working { p.text_secondary } else { color })\n        .child(status_icon(id, p, status, 12.))\n        .child(status.label())\n        .into_any_element()\n}\n\n/// A row of items centred on one line (what `h_flex` gives, without its import in every file).\npub fn h_flex_row() -> Div {\n    div().flex().flex_row().items_center().flex_shrink_0()\n}\n\n/// A small grey count or label in tabular figures, for a line of metadata.\npub fn meta(p: &Palette, text: impl Into<SharedString>) -> Div {\n    div().text_xs().text_color(p.text_tertiary).whitespace_nowrap().child(text.into())\n}\n\n/// A hairline, across or down.\npub fn rule(p: &Palette) -> Div {\n    div().h(px(1.)).w_full().flex_shrink_0().bg(p.divider)\n}\n\n/// A keyboard key, as a hint shows it (Zeron's `kbd`).\npub fn kbd(p: &Palette, key: &'static str) -> AnyElement {\n    div()\n        .h(px(18.))\n        .min_w(px(18.))\n        .px(px(4.))\n        .flex()\n        .items_center()\n        .justify_center()\n        .rounded(px(4.))\n        .border_1()\n        .border_color(p.border)\n        .bg(p.secondary_bg)\n        .text_xs()\n        .text_color(p.text_secondary)\n        .child(key)\n        .into_any_element()\n}\n\n/// A hint at a panel's foot: keys and what they do (`↑↓ Naviguer`).\npub fn key_hints(p: &Palette, hints: &[(&[&'static str], &'static str)]) -> AnyElement {\n    h_flex_row()\n        .w_full()\n        .gap_3()\n        .px_2()\n        .py(px(6.))\n        .children(hints.iter().map(|(keys, what)| {\n            h_flex_row().gap_1().children(keys.iter().map(|k| kbd(p, k))).child(div().text_xs().text_color(p.text_tertiary).child(*what))\n        }))\n        .into_any_element()\n}\n\n/// A figure in large type over its label, with a change beside it (Zeron's `stat`).\npub fn stat(p: &Palette, value: impl Into<SharedString>, label: impl Into<SharedString>, delta: Option<(String, Hsla)>) -> AnyElement {\n    div()\n        .flex()\n        .flex_col()\n        .gap(px(2.))\n        .child(\n            h_flex_row()\n                .items_baseline()\n                .gap_2()\n                .child(div().text_2xl().font_weight(FontWeight::SEMIBOLD).child(value.into()))\n                .when_some(delta, |d, (text, color)| d.child(div().text_xs().font_weight(FontWeight::MEDIUM).text_color(color).child(text))),\n        )\n        .child(div().text_xs().text_color(p.text_secondary).child(label.into()))\n        .into_any_element()\n}\n",
+      "target": "src/ai/look.rs"
+    },
+    {
+      "path": "src/ai/mod.rs",
+      "content": "//! Components for the interface of an AI product: providers and their identities, usage and quotas, a conversation\n//! with an agent and its composer, a little Markdown. The pages under \"AI agents\" (`src/pages/`) put them to work.\n//!\n//! Each component's line below sits in a block of its own, so that the component can be installed alone\n//! (`create-bodyshell add`); `look.rs` holds what they all share. An app that is given them declares this module in\n//! its `main.rs` (`mod ai;`).\n// (without the AI agents pages, the components here stay ready until the app uses them)\n#![allow(dead_code, unused_imports)]\n\n// The components, one file each.\npub mod look;\n",
+      "target": "src/ai/mod.rs"
+    }
+  ]
+}

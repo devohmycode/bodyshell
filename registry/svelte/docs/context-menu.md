@@ -15,13 +15,13 @@ A menu of actions that opens on a right click, a long press or the Menu key over
     <!-- Focusable so that the Menu key (or Shift+F10) can open the menu from the keyboard. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div {...props} class="overlays__zone" tabindex="0">
-      Right click, long press or the Menu key in this area
+      {t('gallery.overlays.menus.zone')}
     </div>
   {/snippet}
 </ContextMenu>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L118), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L164), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ContextMenu
 

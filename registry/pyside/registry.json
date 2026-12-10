@@ -1,0 +1,305 @@
+{
+  "name": "bodyshell-pyside",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "pyside base",
+      "description": "What every pyside component stands on: the palettes and the theme (theme.py, palette/), the translation code and its catalogues (i18n.py, locales/), the style of Qt Quick's controls and what the QML is given (ui.py, the AppStyle module's qmldir), and the window that dresses the controls (ThemedWindow.qml). It reads no setting of the template."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page: info, success, warning or error with its colour and icon, a title, a text and an optional action.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label or count: neutral, accent, success, warning or danger, each keeping a contrast of 4.5:1.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Qt Quick's Button, which Enter presses as Space does: secondary, primary (AccentButton), quiet (flat), danger (DangerButton), disabled, with an icon or an icon alone.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group in the theme's surface colour: a title, its content, then optional actions.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Qt Quick's CheckBox, dressed by the window's palette: on, off and mixed (tristate), its label toggling it too, Space.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A header that shows or hides what is under it: a click, Enter or Space; assistive technology hears whether it is open.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action: the focus on the safe answer, the other in the danger colour, Escape cancels.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Qt Quick's Dialog with a title, content and actions: the focus stays inside, Escape closes it and gives the focus back.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A Button that opens Qt Quick's Menu: Actions with their shortcuts, separators, a checked and a disabled item; Escape closes it.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "Qt Quick's ListView with one or several rows selected in the accent: arrows, Home, End and typing move; Enter or a double click opens a row.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "Qt Quick's ProgressBar, dressed by the window's palette: a value, or indeterminate when the total is unknown.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Qt Quick's RadioButtons in a group with one tab stop, on the chosen one; the arrows move to the next or previous choice and choose it.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Qt Quick's ComboBox, opened by Enter, Space or Alt+Down; the arrows and the first letters move, Escape closes it without changing the value.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Qt Quick's ToolSeparator in the theme's border colour, horizontal or vertical.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Qt Quick's Slider with a step: the arrows move a step, Page Up and Page Down a tenth of the range, Home and End to its ends.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Qt Quick's BusyIndicator with a label for assistive technology; it stops with the task and only fades where the system asks for less motion.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Qt Quick's Switch, which tells assistive technology its state in words; Space and its label toggle it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Qt Quick's TableView under a HorizontalHeaderView: the header stays in sight, a column's header sorts by it, a click or the arrows select a row.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Qt Quick's TabBar and TabButtons: the selected tab marked, one tab stop for the row, the arrows moving between the tabs.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "Qt Quick's TextField in a FormField: its label above, which focuses and names it, a placeholder, and a hint or an error under it.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Qt Quick's TextArea, which grows with its text up to a number of lines and then scrolls, with the label, hint and error of a FormField.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Notifications in the corner that go away after a few seconds or stay while hovered: info, success, warning, error, an optional action.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Qt Quick's ToolTip, shown after a short delay on hover and on keyboard focus, hidden by Escape.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

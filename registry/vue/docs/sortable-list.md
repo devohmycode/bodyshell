@@ -9,10 +9,14 @@ A list whose items the user puts in order, by dragging a handle or from the keyb
 ## Example
 
 ```vue
-<SortableList v-model:items="chapters" class="display__chapters" label="Chapters" />
+<SortableList
+  v-model:items="chapters"
+  class="display__chapters"
+  :label="t('gallery.display.ordering.chapters')"
+/>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L298), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L342), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SortableList
 

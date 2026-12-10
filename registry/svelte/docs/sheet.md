@@ -11,26 +11,28 @@ A panel that slides in from an edge of the window, with a title, a close button,
 ```svelte
 <AppSheet
   bind:open={sheetOpen}
-  title="Notifications"
-  description="A panel that slides in from an edge of the window."
+  title={t('gallery.overlays.sheet.title')}
+  description={t('gallery.overlays.sheet.description')}
 >
   <div class="gallery-stack">
     <div class="setting-row">
-      <span class="setting-row__label">Desktop alerts</span>
-      <SwitchControl bind:checked={alerts} label="Desktop alerts" />
+      <span class="setting-row__label">{t('gallery.overlays.sheet.alerts')}</span>
+      <SwitchControl bind:checked={alerts} label={t('gallery.overlays.sheet.alerts')} />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">Sounds</span>
-      <SwitchControl bind:checked={sounds} label="Sounds" />
+      <span class="setting-row__label">{t('gallery.overlays.sheet.sounds')}</span>
+      <SwitchControl bind:checked={sounds} label={t('gallery.overlays.sheet.sounds')} />
     </div>
   </div>
   {#snippet footer()}
-    <AppButton variant="primary" onclick={() => (sheetOpen = false)}>Done</AppButton>
+    <AppButton variant="primary" onclick={() => (sheetOpen = false)}
+      >{t('gallery.overlays.sheet.done')}</AppButton
+    >
   {/snippet}
 </AppSheet>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L206), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L268), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSheet
 

@@ -26,13 +26,13 @@ const toasts = ref<Toast[]>([])
 let nextId = 1
 
 // The time left to each toast, and its running timer: hovering a toast pauses it.
-const clocks = new Map<number, { left: number, startedAt: number, timer?: number }>()
+const clocks = new Map<number, { left: number; startedAt: number; timer?: number }>()
 
 function dismiss(id: number) {
   const clock = clocks.get(id)
   if (clock?.timer !== undefined) window.clearTimeout(clock.timer)
   clocks.delete(id)
-  toasts.value = toasts.value.filter(toast => toast.id !== id)
+  toasts.value = toasts.value.filter((toast) => toast.id !== id)
 }
 
 function start(id: number) {

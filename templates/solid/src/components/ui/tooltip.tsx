@@ -9,25 +9,37 @@ import { type JSX, splitProps, type ValidComponent } from "solid-js";
 /** Where it opens is `placement` ("top" by default, "right", "bottom-start"…). */
 function Tooltip(props: TooltipPrimitive.TooltipRootProps) {
   return (
-    <TooltipPrimitive.Root
-      gutter={6}
-      openDelay={300}
-      closeDelay={0}
-      placement="top"
-      {...props}
-    />
+    <TooltipPrimitive.Root gutter={6} openDelay={300} closeDelay={0} placement="top" {...props} />
   );
 }
 
-/** Takes a button's look from `buttonVariants`. */
-const TooltipTrigger = TooltipPrimitive.Trigger;
+/**
+ * Takes a button's look from `buttonVariants`. Escape on it closes the
+ * tooltip itself: Kobalte's layer would leave it open while the tooltip the
+ * focus just left is still closing.
+ */
+function TooltipTrigger<T extends ValidComponent = "button">(
+  props: PolymorphicProps<T, TooltipPrimitive.TooltipTriggerProps<T>>,
+) {
+  const tooltip = TooltipPrimitive.useTooltipContext();
+  return (
+    <TooltipPrimitive.Trigger
+      {...props}
+      onKeyDown={(event: KeyboardEvent) => {
+        if (event.key === "Escape") tooltip.hideTooltip(true);
+      }}
+    />
+  );
+}
 
 type ContentProps<T extends ValidComponent = "div"> = TooltipPrimitive.TooltipContentProps<T> & {
   readonly class?: string | undefined;
   readonly children?: JSX.Element;
 };
 
-function TooltipContent<T extends ValidComponent = "div">(props: PolymorphicProps<T, ContentProps<T>>) {
+function TooltipContent<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ContentProps<T>>,
+) {
   const [local, others] = splitProps(props as ContentProps, ["class"]);
   return (
     <TooltipPrimitive.Portal>

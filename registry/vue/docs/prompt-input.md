@@ -12,19 +12,19 @@ Where a prompt is written: a field that grows with its text, a menu to add somet
 ```vue
 <PromptInput
   v-model="draft"
-  placeholder="Ask a question…"
-  :actions="ACTIONS"
+  :placeholder="t('gallery.agents.placeholder')"
+  :actions="actions"
   :loading="busy"
   @submit="ask"
   @stop="stop"
 >
   <template #toolbar>
-    <ContextMeter :segments="CONTEXT" :limit="200_000" />
+    <ContextMeter :segments="context" :limit="200_000" />
   </template>
 </PromptInput>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L230), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L260), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PromptInput
 

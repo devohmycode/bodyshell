@@ -9,10 +9,10 @@ An agent's plan as a list of tasks: waiting, under way, done or dropped. The hea
 ## Example
 
 ```vue
-<TodoList title="Add a dark theme" :items="todos" />
+<TodoList :title="t('gallery.agents.thinking.todoTitle')" :items="todos" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L292), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L333), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TodoList
 

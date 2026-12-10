@@ -33,6 +33,39 @@ SIGMA-UI itself says it builds on the following projects, all under the MIT lice
 | shadcn-vue | https://github.com/unovue/shadcn-vue | Copyright (c) 2023 unovue |
 | Reka UI | https://github.com/unovue/reka-ui | Copyright (c) 2023 UnoVue |
 
+<!-- @bodyshell:if glass -->
+## liquid-glass and Glass HQ's liquid-glass
+
+Files: in `src/components/ui/`, the `Glass*.svelte` components and `shared/glass/` (module `glass`).
+
+Adaptation: these files port a prototype of liquid glass built on two libraries, first written for the
+`react` template, then ported to the `vue` template and to this one as Svelte 5 components on the HSL tokens
+of `src/styles/theme.css`, with texts passed through properties. The lens shader draws their glass as
+formulas, and the motion values (springs, press, pull, hover, flash and press light, the droplet of the
+action button, the button group, slide to confirm, the controls, the tabs, the card, the badge, the input,
+the dialog, the popups and menus, the search, the accordions, the toasts and the sweep) are theirs. Every
+stage draws into one shared WebGL2 context, over a picture of the page taken as an SVG `foreignObject`.
+
+Sources:
+
+- liquid-glass, https://github.com/bilalgursen/liquid-glass (`engine.ts`, `glass-layer.tsx`, the components
+  and `controls/glass`). Copyright (c) 2026 Bilal Abdullah Gürşen. MIT licence.
+- liquid-glass 0.0.2 by Glass HQ, https://github.com/Glass-HQ/liquid-glass (the pull and the press light).
+  Copyright (c) 2026 Glass HQ. MIT licence.
+
+## Distortion Waves
+
+File: `src/components/ui/shared/glass/sweep.ts`, the wave of a sweep (module `glass`).
+
+Adaptation: its timeline, constants and shader port Distortion Waves 0.1.0 as formulas, drawn into a texture
+that the stage's lens bends, its colours taken from the theme or from properties.
+
+Source: Distortion Waves by Jakub Antalik, https://libraries.dev/waves,
+https://github.com/Jakubantalik/Libraries.dev.
+
+Copyright (c) 2026 Jakub Antalik. MIT licence.
+
+<!-- @bodyshell:end -->
 ## MIT licence text
 
 ```

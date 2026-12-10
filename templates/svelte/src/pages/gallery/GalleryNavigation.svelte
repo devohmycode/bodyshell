@@ -9,6 +9,7 @@
   import AppPagination from '@/components/ui/AppPagination.svelte'
   import AppStepper from '@/components/ui/AppStepper.svelte'
   import AppTabs, { type TabEntry } from '@/components/ui/AppTabs.svelte'
+  import { type MessageKey, t } from '@/i18n/index.svelte'
   import { notify } from '@/lib/toasts.svelte'
   import { href } from '@/router.svelte'
   import GallerySection from './GallerySection.svelte'
@@ -20,114 +21,172 @@
   let detailsOpen = $state(false)
   let step = $state(2)
 
-  const tabs: TabEntry[] = [
-    { value: 'activity', label: 'Activity', icon: Activity },
-    { value: 'members', label: 'Members', icon: Users },
-    { value: 'settings', label: 'Settings', icon: Settings },
-    { value: 'billing', label: 'Billing', disabled: true },
-  ]
-  const views: TabEntry[] = [
-    { value: 'day', label: 'Day' },
-    { value: 'week', label: 'Week' },
-    { value: 'month', label: 'Month' },
-  ]
-  const crumbs: Crumb[] = [
-    { label: 'Home', href: href('home') },
-    { label: 'Documents' },
-    { label: 'Projects' },
-    { label: 'Bodyshell' },
-    { label: 'Mockups' },
-  ]
-  const questions = [
-    { value: 'install', title: 'How do I install the template?' },
-    { value: 'theme', title: 'How do I change the accent colour?' },
-    { value: 'desktop', title: 'Is Tauri needed to use it?' },
-  ]
-  const steps = [
-    { title: 'Account', description: 'Name and address' },
-    { title: 'Workspace', description: 'Name and plan' },
-    { title: 'Invitations', description: 'Add the team' },
-  ]
+  const tabs: TabEntry[] = $derived([
+    { value: 'activity', label: t('gallery.navigation.tabs.items.activity'), icon: Activity },
+    { value: 'members', label: t('gallery.navigation.tabs.items.members'), icon: Users },
+    { value: 'settings', label: t('gallery.navigation.tabs.items.settings'), icon: Settings },
+    { value: 'billing', label: t('gallery.navigation.tabs.items.billing'), disabled: true },
+  ])
+  const VIEWS = ['day', 'week', 'month'] as const
+  const views: TabEntry[] = $derived(
+    VIEWS.map((value) => ({ value, label: t(`gallery.navigation.tabs.views.${value}`) })),
+  )
+  const crumbs: Crumb[] = $derived([
+    { label: t('gallery.navigation.breadcrumb.crumbs.home'), href: href('home') },
+    { label: t('gallery.navigation.breadcrumb.crumbs.documents') },
+    { label: t('gallery.navigation.breadcrumb.crumbs.projects') },
+    { label: t('gallery.navigation.breadcrumb.crumbs.project') },
+    { label: t('gallery.navigation.breadcrumb.crumbs.mockups') },
+  ])
+  const QUESTIONS = ['install', 'theme', 'desktop'] as const
+  const questions = $derived(
+    QUESTIONS.map((value) => ({
+      value,
+      title: t(`gallery.navigation.accordion.questions.${value}`),
+    })),
+  )
+  const STEPS = ['account', 'workspace', 'invitations'] as const
+  const steps = $derived(
+    STEPS.map((key) => ({
+      title: t(`gallery.navigation.steps.items.${key}.title`),
+      description: t(`gallery.navigation.steps.items.${key}.description`),
+    })),
+  )
+
+  /**
+   * A message whose values are code, cut into its pieces in order: the text between the values, and each value
+   * marked as code, wherever the language puts it.
+   */
+  function withCode(
+    key: MessageKey,
+    code: Record<string, string>,
+  ): { text: string; code: boolean }[] {
+    const marker = '\u0000'
+    const marked = Object.fromEntries(
+      Object.keys(code).map((name) => [name, `${marker}${name}${marker}`]),
+    )
+    return t(key, marked)
+      .split(marker)
+      .map((text, index) =>
+        index % 2 === 1 ? { text: code[text] ?? text, code: true } : { text, code: false },
+      )
+      .filter((piece) => piece.text !== '')
+  }
+
+  const answers = $derived({
+    install: withCode('gallery.navigation.accordion.answers.install', {
+      install: 'npm install',
+      dev: 'npm run dev',
+    }),
+    theme: withCode('gallery.navigation.accordion.answers.theme', {
+      token: '--accent',
+      file: 'src/styles/theme.css',
+      light: ':root',
+      dark: ':root.dark',
+    }),
+    desktop: withCode('gallery.navigation.accordion.answers.desktop', { folder: 'src-tauri' }),
+  })
 
   function chosen(index: number) {
-    notify(`Level chosen: ${crumbs[index]?.label}`)
+    notify(t('gallery.navigation.breadcrumb.chosen', { level: crumbs[index]?.label ?? '' }))
   }
 </script>
 
 <div class="stack">
-  <GallerySection title="Tabs" files="AppTabs">
+  <GallerySection title={t('gallery.navigation.sections.tabs')} files="AppTabs">
     <!-- @bodyshell-example tabs -->
-    <AppTabs bind:value={tab} {tabs} label="Project sections">
+    <AppTabs bind:value={tab} {tabs} label={t('gallery.navigation.tabs.label')}>
       {#snippet panel(value)}
         {#if value === 'activity'}
-          <p class="gallery-note">Three changes this week. The arrow keys move from tab to tab.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.panels.activity')}</p>
         {:else if value === 'members'}
-          <p class="gallery-note">Five members, two of them guests.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.panels.members')}</p>
         {:else if value === 'settings'}
-          <p class="gallery-note">The project settings.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.panels.settings')}</p>
         {/if}
       {/snippet}
     </AppTabs>
     <!-- @bodyshell-example-end -->
-    <AppTabs bind:value={view} tabs={views} label="Period" variant="pill">
+    <AppTabs
+      bind:value={view}
+      tabs={views}
+      label={t('gallery.navigation.tabs.period')}
+      variant="pill"
+    >
       {#snippet panel(value)}
         {#if value === 'day'}
-          <p class="gallery-note">The “pill” variant: the day view.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.viewPanels.day')}</p>
         {:else if value === 'week'}
-          <p class="gallery-note">The “pill” variant: the week view.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.viewPanels.week')}</p>
         {:else if value === 'month'}
-          <p class="gallery-note">The “pill” variant: the month view.</p>
+          <p class="gallery-note">{t('gallery.navigation.tabs.viewPanels.month')}</p>
         {/if}
       {/snippet}
     </AppTabs>
   </GallerySection>
 
-  <GallerySection title="Breadcrumb" files="AppBreadcrumb">
+  <GallerySection title={t('gallery.navigation.sections.breadcrumb')} files="AppBreadcrumb">
     <!-- @bodyshell-example breadcrumb -->
     <AppBreadcrumb items={crumbs} onselect={chosen} />
-    <AppBreadcrumb items={crumbs} max={3} label="Collapsed breadcrumb" onselect={chosen} />
+    <AppBreadcrumb
+      items={crumbs}
+      max={3}
+      label={t('gallery.navigation.breadcrumb.collapsed')}
+      onselect={chosen}
+    />
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Pagination" files="AppPagination">
+  <GallerySection title={t('gallery.navigation.sections.pagination')} files="AppPagination">
     <!-- @bodyshell-example pagination -->
     <AppPagination bind:page total={240} pageSize={10} />
     <!-- @bodyshell-example-end -->
-    <p class="gallery-note">Page {page} of 24: entries {(page - 1) * 10 + 1} to {page * 10}.</p>
+    <p class="gallery-note">
+      {t('gallery.navigation.pagination.summary', {
+        page,
+        pages: 24,
+        first: (page - 1) * 10 + 1,
+        last: page * 10,
+      })}
+    </p>
   </GallerySection>
 
-  <GallerySection title="Accordion and collapsible" files="AppAccordion · AppCollapsible">
+  <GallerySection
+    title={t('gallery.navigation.sections.accordion')}
+    files="AppAccordion · AppCollapsible"
+  >
     <!-- @bodyshell-example accordion -->
     <AppAccordion bind:value={openEntry} items={questions}>
       {#snippet panel(value)}
-        {#if value === 'install'}
-          <code>npm install</code>, then <code>npm run dev</code>.
-        {:else if value === 'theme'}
-          By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under
-          <code>:root</code> and under <code>:root.dark</code>.
-        {:else if value === 'desktop'}
-          No: without the <code>src-tauri</code> folder, the template stays a web app.
+        {@const answer = QUESTIONS.find((key) => key === value)}
+        {#if answer}
+          {#each answers[answer] as piece, index (index)}{#if piece.code}<code>{piece.text}</code
+              >{:else}{piece.text}{/if}{/each}
         {/if}
       {/snippet}
     </AppAccordion>
     <!-- @bodyshell-example-end -->
     <!-- @bodyshell-example collapsible -->
-    <AppCollapsible bind:open={detailsOpen} title="Technical details">
-      Svelte 5, Vite and Bits UI, with no Tailwind and no preprocessor.
+    <AppCollapsible bind:open={detailsOpen} title={t('gallery.navigation.accordion.collapsible')}>
+      {t('gallery.navigation.accordion.details')}
     </AppCollapsible>
     <!-- @bodyshell-example-end -->
   </GallerySection>
 
-  <GallerySection title="Steps" files="AppStepper">
+  <GallerySection title={t('gallery.navigation.sections.steps')} files="AppStepper">
     <!-- @bodyshell-example stepper -->
-    <AppStepper bind:value={step} {steps} label="Creating the workspace" />
+    <AppStepper bind:value={step} {steps} label={t('gallery.navigation.steps.label')} />
     <!-- @bodyshell-example-end -->
     <div class="gallery-row">
-      <AppButton size="sm" disabled={step <= 1} onclick={() => step--}>Previous</AppButton>
-      <AppButton size="sm" variant="primary" disabled={step >= steps.length} onclick={() => step++}>
-        Next
+      <AppButton size="sm" disabled={step <= 1} onclick={() => step--}>
+        {t('gallery.navigation.steps.previous')}
       </AppButton>
-      <p class="gallery-note">Step {step} of {steps.length}.</p>
+      <AppButton size="sm" variant="primary" disabled={step >= steps.length} onclick={() => step++}>
+        {t('gallery.navigation.steps.next')}
+      </AppButton>
+      <p class="gallery-note">
+        {t('gallery.navigation.steps.current', { step, total: steps.length })}
+      </p>
     </div>
   </GallerySection>
 </div>

@@ -357,8 +357,24 @@ again within a second of a change.
 The app has the 24 base components every Bodyshell desktop template offers (`docs/gui-components.md` in the Bodyshell
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
-with the caller. Most are in `src/controls.rs`; the list, the table, the tabs, the text area, the spinner, the toasts,
-the empty state and the separator have a file each in `src/controls/`.
+with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
+a few files hold what several of them share: `common.rs` (the focus ring, the knob's shadow), `keys.rs` (the keys that
+move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
+menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
+they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
+(`Ui`: open popups, open expanders, toasts, focus). The manifest lists, for each component, its file first, then the
+shared files it uses and the components it needs.
+
+Every component stands on a small base that works alone, in a project that has none of this template's settings,
+pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
+`src/i18n.rs` with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers
+of `src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
+fonts are not part of it: `src/fonts.rs` builds Instrument Sans and JetBrains Mono into the app, and where they are not,
+the system's fonts stand in. It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
+`theme::set_source`, which `settings::init` calls with the saved settings and the colours of the theme folder and the
+user layer; without it, the look takes `theme::Appearance::default()`: the system's light or dark, frosted glass, the
+theme's own tint, animations, and a solid window. In the same way `i18n::set_own_words` gives the user layer's words
+their place before the catalogue's.
 <!-- @bodyshell:if gallery -->
 The **Components** page shows each one, with its states.
 <!-- @bodyshell:end -->
@@ -398,6 +414,24 @@ tabs, a list and a table's body are one stop each, moved through with the arrows
 `controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner and
 the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
 back out of it when it closes.
+
+Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
+root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
+`serde`, `toml` and `log`), then the component's files, the components it needs, its lines in `src/controls.rs` and
+its French texts in `locales/fr.toml`; installing again changes nothing. The project names the toolkit `gpui_kit`
+(`gpui-kit = { package = "gpui_ce_kit", version = "0.3.0" }`), declares `mod controls;` and the base's other modules,
+and calls `controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
+repository, under `registry/gpui-ce/docs/`, and the registry's README gives the install step by step, from `cargo new`
+to the first build: [Installing a gpui-ce
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component).
+
+The agent components of `src/ai/` install the same way, one by one: in a project of this template that has no AI
+agents pages (`npx create-bodyshell add conversation`), or in another `gpui_ce_kit` 0.3 project. They are
+`conversation` (`chat.rs`), `composer`, `markdown`, `usage` and `provider-identity` (`provider.rs` with the marks of
+`assets/providers/`); each brings `agent-look` (`look.rs`: the hues and the agents' states they share, and
+`src/ai/mod.rs`), the base components it uses, its line in `src/ai/mod.rs` and its French texts. Another project
+declares `mod ai;`. They read no setting: the app hands the providers' colours over with `provider::set_colored`, which
+`settings::init` calls; without it, the providers wear their colours.
 
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
@@ -442,7 +476,7 @@ Good to know:
 
 - **A provider's identity**: `provider::find("codex")` gives its mark, name and colour; `identity(p)` draws from it
   the ink, wash, edge and glow for the current theme; `tile`, `chip`, `mark`, `dot` and `series_color` draw them.
-  With the `provider_colors` setting at `false`, everything goes to the text's ink and the charts' series take greys
+  With the `provider_colors` setting at `false` (handed over by `provider::set_colored`), everything goes to the text's ink and the charts' series take greys
   of different opacities.
 - **States**: `look::Status` takes up Zeron's eight states (working, waiting, question, approval, plan, done, failed,
   limited), each with its word, icon and hue; `status_pill`, `status_dot` (which breathes) and `status_icon` (the

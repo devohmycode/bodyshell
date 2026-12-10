@@ -44,11 +44,13 @@ const id = useId()
   border-radius: 5px;
   background: hsl(var(--input) / 70%);
   place-items: center;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
-.checkbox__box[data-state="checked"],
-.checkbox__box[data-state="indeterminate"] {
+.checkbox__box[data-state='checked'],
+.checkbox__box[data-state='indeterminate'] {
   border-color: hsl(var(--accent));
   background: hsl(var(--accent));
 }

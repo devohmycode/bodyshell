@@ -10,15 +10,10 @@ An area to drop files on, which also opens the file picker with a click, Enter o
 
 ```tsx
 {/* Every file goes to the queue of uploads, which applies the rules and sends with the application's function. */}
-<Dropzone
-  onFiles={uploads.add}
-  accept={UPLOAD_ACCEPT}
-  hint="Pictures or PDF, up to 2 MB each"
-  labels={t.ui.dropzone}
-/>
+<Dropzone onFiles={uploads.add} accept={UPLOAD_ACCEPT} hint={texts.hint} labels={t.ui.dropzone} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L619), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L694), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Dropzone
 

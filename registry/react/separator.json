@@ -39,8 +39,8 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 289,
-        "code": "<Separator />"
+        "line": 304,
+        "code": "<Separator />\n<div className=\"flex h-5 items-center gap-3 text-sm\">\n  <span>{texts.stages.draft}</span>\n  <Separator orientation=\"vertical\" />\n  <span>{texts.stages.review}</span>\n  <Separator orientation=\"vertical\" />\n  <span>{texts.stages.published}</span>\n</div>"
       }
     ]
   },
@@ -48,7 +48,7 @@
     {
       "path": "components/ui/bodyshell/separator.tsx",
       "type": "registry:ui",
-      "content": "// A thin line between two parts of a screen, across or down\n// (`orientation`).\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Separator({ className, orientation = \"horizontal\", ...props }: SeparatorPrimitive.Props) {\n  return (\n    <SeparatorPrimitive\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Separator };\n"
+      "content": "// A thin line between two parts of a screen, across or down\n// (`orientation`).\nimport { Separator as SeparatorPrimitive } from \"@base-ui/react/separator\";\nimport { cn } from \"@/lib/utils\";\n\nfunction Separator({ className, orientation = \"horizontal\", ...props }: SeparatorPrimitive.Props) {\n  return (\n    <SeparatorPrimitive\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n\nexport { Separator };\n"
     }
   ],
   "cssVars": {

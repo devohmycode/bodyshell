@@ -87,8 +87,7 @@ function hsvToRgb({ h, s, v }: Pick<Hsva, "h" | "s" | "v">): Rgb {
 export const hsvToHex = (color: Hsva, alpha: boolean): string =>
   toHex({ ...hsvToRgb(color), ...(alpha ? { a: Math.round(color.a * 100) / 100 } : {}) });
 
-const RGB =
-  /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*(?:[,/]\s*([\d.]+)(%?)\s*)?\)$/i;
+const RGB = /^rgba?\(\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*[, ]\s*([\d.]+)\s*(?:[,/]\s*([\d.]+)(%?)\s*)?\)$/i;
 
 /** A colour as typed: hex (`#rgb`, `#rrggbb`, with or without its `#`, and alpha) or `rgb()`. */
 export function readColor(text: string): Rgba | undefined {
@@ -142,13 +141,7 @@ export function moveArea(color: Hsva, key: string, shift: boolean): Hsva | undef
  * Where a key moves a slider from `value` between `min` and `max`: the arrows
  * by one (ten with Shift), Page Up and Down by ten, Home and End to its ends.
  */
-export function moveSlider(
-  value: number,
-  key: string,
-  shift: boolean,
-  min: number,
-  max: number,
-): number | undefined {
+export function moveSlider(value: number, key: string, shift: boolean, min: number, max: number): number | undefined {
   const step = shift ? 10 : 1;
   switch (key) {
     case "ArrowLeft":

@@ -12,23 +12,23 @@ A command palette in a dialog: a search box over commands in groups, each with a
 ```tsx
 <Row>
   <Button variant="outline" onClick={() => setPalette(true)}>
-    Open the command palette
+    {texts.openPalette}
   </Button>
   <span className="flex gap-1">
     <Kbd>Ctrl</Kbd>
     <Kbd>K</Kbd>
   </span>
   <CommandPalette
-    groups={COMMANDS}
+    groups={commandsOf(texts.commands)}
     open={palette}
     onOpenChange={setPalette}
-    onSelect={(id) => notify(`Ran ${id}`)}
+    onSelect={(id) => notify(texts.ran(id))}
     labels={t.ui.commandPalette}
   />
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L366), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L378), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CommandPalette
 

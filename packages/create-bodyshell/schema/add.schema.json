@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/add.schema.json",
   "title": "create-bodyshell add <name...> --json",
-  "description": "What \"add\" brought into the project. Nothing added (everything was there) is a success with empty lists.",
+  "description": "What \"add\" brought into the project. Nothing added (everything was there) is a success with empty lists. In a project not made by create-bodyshell, the native registry items: \"added.components\" those asked for, \"added.brought\" those they needed (the base item among them), and \"native\" the toolkit, crates and texts.",
   "type": "object",
   "required": ["ok", "added", "present", "files", "reinstall"],
   "additionalProperties": false,
@@ -24,6 +24,24 @@
     "dryRun": { "const": true, "description": "With --dry-run: nothing was written; \"added\" and \"files\" say what would be." },
     "conflicts": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: files the patch does not apply to as they stand; a three-way merge may settle them, or leave conflicts." },
     "uncommitted": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: tracked files with changes not yet committed, which \"add\" would refuse (E_DIRTY_TREE)." },
-    "packages": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the npm packages package.json would gain." }
+    "packages": { "type": "array", "items": { "type": "string" }, "description": "--dry-run: the npm packages package.json would gain." },
+    "native": {
+      "description": "Native registry items installed in a project not made by create-bodyshell.",
+      "type": "object",
+      "required": ["toolkit", "crates", "texts"],
+      "additionalProperties": false,
+      "properties": {
+        "toolkit": {
+          "description": "The toolkit's crate and the version the project locks (Cargo.lock), which the items accept.",
+          "type": "object",
+          "required": ["crate", "version"],
+          "additionalProperties": false,
+          "properties": { "crate": { "type": "string" }, "version": { "type": "string" } }
+        },
+        "crates": { "type": "array", "items": { "type": "string" }, "description": "Crates added to Cargo.toml." },
+        "pip": { "type": "array", "items": { "type": "string" }, "description": "Python packages added to the dependencies of pyproject.toml." },
+        "texts": { "type": "integer", "minimum": 0, "description": "Texts added to the translation files." }
+      }
+    }
   }
 }

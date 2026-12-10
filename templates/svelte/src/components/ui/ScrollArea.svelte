@@ -63,11 +63,11 @@
     user-select: none;
   }
 
-  :global(.scroll .scroll__bar[data-orientation="vertical"]) {
+  :global(.scroll .scroll__bar[data-orientation='vertical']) {
     width: 10px;
   }
 
-  :global(.scroll .scroll__bar[data-orientation="horizontal"]) {
+  :global(.scroll .scroll__bar[data-orientation='horizontal']) {
     height: 10px;
     flex-direction: column;
   }

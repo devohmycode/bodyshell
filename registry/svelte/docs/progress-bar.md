@@ -9,11 +9,11 @@ A bar that fills as a task goes on; while the amount is not known (`null`), a st
 ## Example
 
 ```svelte
-<ProgressBar value={progress} label="Progress" />
-<ProgressBar value={null} label="Unknown duration" />
+<ProgressBar value={progress} label={t('gallery.display.waiting.progressLabel')} />
+<ProgressBar value={null} label={t('gallery.display.waiting.unknown')} />
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L144), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L193), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProgressBar
 

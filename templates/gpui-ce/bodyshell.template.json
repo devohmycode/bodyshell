@@ -16,7 +16,7 @@
     ],
     "cons": [
       "A community edition of GPUI, with a smaller ecosystem than GPUI's.",
-      "Its 24 base components come with every project, in src/controls: none is added on its own."
+      "Its 24 base components come with every project of the template; one by one, they and its agent components install only into a gpui_ce_kit 0.3 project, from a registry in Bodyshell's own format."
     ]
   },
   "requirements": [
@@ -218,6 +218,9 @@
       }
     ]
   },
+  "exclude": [
+    "CHANGELOG.md"
+  ],
   "install": {
     "command": "cargo fetch"
   },
@@ -293,22 +296,28 @@
     ]
   },
   "components": {
+    "messages": [
+      "locales/*.toml"
+    ],
     "examples": [
-      "src/pages/components.rs"
+      "src/pages/components.rs",
+      "src/pages/chat.rs",
+      "src/pages/providers.rs"
     ],
     "items": {
       "button": {
         "title": "Button",
         "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/button.rs"
         ]
       },
       "text-field": {
         "title": "Text field",
         "description": "One line of text round a GPUI Kit `InputState`, in a form field: label that focuses it, placeholder, hint or error under it, disabled (`field`, `text_input`, `text_field`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/text_field.rs",
+          "src/controls/context_menu.rs"
         ]
       },
       "textarea": {
@@ -316,35 +325,37 @@
         "description": "Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`).",
         "files": [
           "src/controls/textarea.rs",
-          "src/controls.rs"
-        ]
+          "src/controls/context_menu.rs"
+        ],
+        "requires": ["text-field"]
       },
       "checkbox": {
         "title": "Check box",
         "description": "On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/checkbox.rs"
         ]
       },
       "switch": {
         "title": "Switch",
         "description": "An on or off applied at once, read as a switch by assistive technology; its label flips it too (`switch`, `switch_labeled`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/switch.rs"
         ]
       },
       "radio-group": {
         "title": "Radio group",
         "description": "One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/radio_group.rs"
         ]
       },
       "select": {
         "title": "Drop-down list",
         "description": "One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/select.rs",
+          "src/controls/popup.rs"
         ],
         "aliases": [
           "dropdown"
@@ -354,52 +365,53 @@
         "title": "Slider",
         "description": "A value within a range, by steps: the mouse, the arrows, Page Up and Page Down, Home and End (`slider`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/slider.rs"
         ]
       },
       "tabs": {
         "title": "Tabs",
         "description": "A row that switches between panels: the chosen tab marked, one Tab stop, the arrows move between tabs; with words or icons (`tabs`, `tabs_icons`).",
         "files": [
-          "src/controls/tabs.rs",
-          "src/controls.rs"
+          "src/controls/tabs.rs"
         ]
       },
       "list": {
         "title": "List",
         "description": "Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`).",
         "files": [
-          "src/controls/list.rs",
-          "src/controls.rs"
+          "src/controls/list.rs"
         ]
       },
       "table": {
         "title": "Table",
         "description": "Rows and columns under a header that stays in sight; a header sorts by its column, rows are selected with the mouse and the arrows (`table`, `Column`, `Sort`).",
         "files": [
-          "src/controls/table.rs",
-          "src/controls.rs"
+          "src/controls/table.rs"
         ]
       },
       "dialog": {
         "title": "Dialog",
         "description": "A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`).",
         "files": [
-          "src/controls.rs"
-        ]
+          "src/controls/dialog.rs"
+        ],
+        "requires": ["button"]
       },
       "confirm-dialog": {
         "title": "Confirm dialog",
         "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
         "files": [
-          "src/controls.rs"
-        ]
+          "src/controls/confirm_dialog.rs"
+        ],
+        "requires": ["dialog", "button"]
       },
       "dropdown-menu": {
         "title": "Drop-down menu",
         "description": "A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/dropdown_menu.rs",
+          "src/controls/popup.rs",
+          "src/controls/context_menu.rs"
         ],
         "aliases": [
           "menu-button"
@@ -409,37 +421,36 @@
         "title": "Tooltip",
         "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
         "files": [
-          "src/controls.rs"
+          "src/controls/tooltip.rs"
         ]
       },
       "progress-bar": {
         "title": "Progress bar",
         "description": "How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/progress_bar.rs"
         ]
       },
       "spinner": {
         "title": "Spinner",
         "description": "Something is going on: named for assistive technology, it turns, or only breathes where the system asks for less motion (`spinner`).",
         "files": [
-          "src/controls/spinner.rs",
-          "src/controls.rs"
+          "src/controls/spinner.rs"
         ]
       },
       "toast": {
         "title": "Toast",
         "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
         "files": [
-          "src/controls/toast.rs",
-          "src/controls.rs"
-        ]
+          "src/controls/toast.rs"
+        ],
+        "requires": ["button"]
       },
       "alert": {
         "title": "Alert",
         "description": "A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/alert.rs"
         ],
         "aliases": [
           "banner",
@@ -450,7 +461,7 @@
         "title": "Badge",
         "description": "A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/badge.rs"
         ]
       },
       "empty-state": {
@@ -464,7 +475,7 @@
         "title": "Card",
         "description": "A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/card.rs"
         ]
       },
       "separator": {
@@ -478,11 +489,152 @@
         "title": "Collapsible",
         "description": "A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`).",
         "files": [
-          "src/controls.rs"
+          "src/controls/collapsible.rs"
         ],
+        "requires": ["card"],
         "aliases": [
           "expander"
         ]
+      },
+      "agent-look": {
+        "title": "Agent look",
+        "description": "What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`).",
+        "files": [
+          "src/ai/look.rs",
+          "src/ai/mod.rs"
+        ],
+        "requires": [
+          "spinner"
+        ]
+      },
+      "provider-identity": {
+        "title": "Provider identity",
+        "description": "The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`).",
+        "files": [
+          "src/ai/provider.rs",
+          "assets/providers/anthropic.svg",
+          "assets/providers/antigravity.svg",
+          "assets/providers/claude.svg",
+          "assets/providers/claudecode.svg",
+          "assets/providers/codex.svg",
+          "assets/providers/cursor.svg",
+          "assets/providers/deepseek.svg",
+          "assets/providers/gemini.svg",
+          "assets/providers/githubcopilot.svg",
+          "assets/providers/grok.svg",
+          "assets/providers/meta.svg",
+          "assets/providers/mistral.svg",
+          "assets/providers/ollama.svg",
+          "assets/providers/openai.svg",
+          "assets/providers/openrouter.svg",
+          "assets/providers/xai.svg"
+        ],
+        "requires": [
+          "agent-look"
+        ],
+        "aliases": [
+          "provider-icon"
+        ]
+      },
+      "usage": {
+        "title": "Usage",
+        "description": "How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`).",
+        "files": [
+          "src/ai/usage.rs"
+        ],
+        "requires": [
+          "agent-look",
+          "provider-identity"
+        ],
+        "aliases": [
+          "usage-meter"
+        ]
+      },
+      "markdown": {
+        "title": "Markdown",
+        "description": "A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`).",
+        "files": [
+          "src/ai/markdown.rs"
+        ],
+        "requires": [
+          "agent-look"
+        ]
+      },
+      "conversation": {
+        "title": "Conversation",
+        "description": "A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`).",
+        "files": [
+          "src/ai/chat.rs"
+        ],
+        "requires": [
+          "agent-look",
+          "provider-identity",
+          "button",
+          "spinner"
+        ],
+        "aliases": [
+          "chat",
+          "message"
+        ]
+      },
+      "composer": {
+        "title": "Composer",
+        "description": "Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`).",
+        "files": [
+          "src/ai/composer.rs"
+        ],
+        "requires": [
+          "agent-look",
+          "provider-identity",
+          "tabs"
+        ],
+        "aliases": [
+          "prompt-input"
+        ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-gpui-ce",
+      "toolkit": {
+        "crate": "gpui_ce_kit",
+        "version": "0.3.0"
+      },
+      "base": {
+        "title": "gpui-ce base",
+        "description": "What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings, islands). It reads no setting of the template.",
+        "files": [
+          "src/theme.rs",
+          "src/accent.rs",
+          "src/i18n.rs",
+          "locales/fr.toml",
+          "src/controls.rs",
+          "src/controls/common.rs",
+          "src/controls/keys.rs",
+          "src/controls/tone.rs",
+          "src/controls/heading.rs",
+          "src/controls/island.rs"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "serde",
+              "version": "1",
+              "features": [
+                "derive"
+              ]
+            },
+            {
+              "name": "toml",
+              "version": "0.9"
+            },
+            {
+              "name": "log",
+              "version": "0.4"
+            }
+          ]
+        },
+        "docs": "The code calls the toolkit gpui_kit: depend on it as gpui-kit = { package = \"gpui_ce_kit\", version = \"0.3.0\" }. Declare the base's modules in src/main.rs: mod controls; and, as an app uses only part of them, #[allow(dead_code)] mod accent; #[allow(dead_code)] mod i18n; #[allow(dead_code)] mod theme; (or pub mod in a library). Call gpui_kit::init(cx) at start-up, and call controls::begin_frame(cx) at the start of the window's render and controls::end_frame(window, cx) at its end. theme::set_source gives the look the app's own appearance; without it, the system's light or dark and frosted glass. The theme names Instrument Sans and JetBrains Mono: register them with GPUI's text system, or the system's fonts stand in."
       }
     }
   }

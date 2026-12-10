@@ -63,19 +63,27 @@ function Table<Row extends object>(props: {
     if (by === undefined || column === undefined) return props.rows;
     const value = (row: Row) => column.sortValue?.(row) ?? String(row[column.key] ?? "");
     // Words in the order of the interface's language, numbers by size.
-    const collator = new Intl.Collator(document.documentElement.lang || undefined, { numeric: true });
+    const collator = new Intl.Collator(document.documentElement.lang || undefined, {
+      numeric: true,
+    });
     const sign = by.direction === "ascending" ? 1 : -1;
     return [...props.rows].sort((a, b) => {
       const x = value(a);
       const y = value(b);
-      return sign * (typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y)));
+      return (
+        sign *
+        (typeof x === "number" && typeof y === "number"
+          ? x - y
+          : collator.compare(String(x), String(y)))
+      );
     });
   });
 
   const sortBy = (key: string) =>
     setSort((current) => ({
       key,
-      direction: current?.key === key && current.direction === "ascending" ? "descending" : "ascending",
+      direction:
+        current?.key === key && current.direction === "ascending" ? "descending" : "ascending",
     }));
 
   const choose = (key: string) => {
@@ -87,7 +95,11 @@ function Table<Row extends object>(props: {
   const stop = () => {
     const rows = sorted();
     const key = selected();
-    return rows.some((row) => keyOf(row) === key) ? key : rows[0] === undefined ? undefined : keyOf(rows[0]);
+    return rows.some((row) => keyOf(row) === key)
+      ? key
+      : rows[0] === undefined
+        ? undefined
+        : keyOf(rows[0]);
   };
 
   const move = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
@@ -114,9 +126,16 @@ function Table<Row extends object>(props: {
   return (
     <div
       data-slot="table"
-      class={cn("w-full overflow-auto rounded-lg border bg-background dark:bg-input/30", props.class)}
+      class={cn(
+        "w-full overflow-auto rounded-lg border bg-background dark:bg-input/30",
+        props.class,
+      )}
     >
-      <table role="grid" aria-label={props.label} class="w-full border-separate border-spacing-0 text-sm">
+      <table
+        role="grid"
+        aria-label={props.label}
+        class="w-full border-separate border-spacing-0 text-sm"
+      >
         <thead>
           <tr>
             <For each={props.columns}>
@@ -140,8 +159,14 @@ function Table<Row extends object>(props: {
                       )}
                     >
                       {column.label}
-                      <Switch fallback={<ChevronsUpDownIcon aria-hidden="true" class="size-3.5 opacity-50" />}>
-                        <Match when={sort()?.key === column.key && sort()?.direction === "ascending"}>
+                      <Switch
+                        fallback={
+                          <ChevronsUpDownIcon aria-hidden="true" class="size-3.5 opacity-50" />
+                        }
+                      >
+                        <Match
+                          when={sort()?.key === column.key && sort()?.direction === "ascending"}
+                        >
                           <ArrowUpIcon aria-hidden="true" class="size-3.5 text-foreground" />
                         </Match>
                         <Match when={sort()?.key === column.key}>
@@ -180,7 +205,10 @@ function Table<Row extends object>(props: {
           </For>
           <Show when={props.rows.length === 0}>
             <tr>
-              <td colSpan={props.columns.length} class="px-3 py-6 text-center text-muted-foreground">
+              <td
+                colSpan={props.columns.length}
+                class="px-3 py-6 text-center text-muted-foreground"
+              >
                 {props.labels.empty}
               </td>
             </tr>

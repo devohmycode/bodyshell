@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod alert;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod alert;",
+      "line": "pub use alert::{alert, banner, info_bar};",
+      "continues": true
+    }
+  ],
+  "docs": "Alert is in src/controls/alert.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/alert.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/alert.rs",
+      "content": "//! The alert: a message inside the page, in a tone with its icon; and the info bar and the banner, a line or a note on\n//! a strip washed with the info or the danger colour.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex, v_flex};\nuse gpui_kit::*;\n\nuse super::tone::Tone;\nuse crate::theme::{self, Palette};\n\n/// A message inside the page, in a tone (info, success, warning or danger) with its icon: a title, a text, and an\n/// optional action at the end, on a strip washed with the tone.\npub fn alert(p: &Palette, tone: Tone, title: impl Into<SharedString>, text: impl Into<SharedString>, action: Option<AnyElement>) -> AnyElement {\n    let tint = tone.color(p);\n    h_flex()\n        .w_full()\n        .px_4()\n        .py_3()\n        .gap_3()\n        .items_start()\n        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())\n        .bg(tint.opacity(0.14))\n        .border_1()\n        .border_color(tint.opacity(0.30))\n        .child(Icon::new(tone.icon()).size(px(16.)).mt(px(1.)).flex_shrink_0().text_color(tint))\n        .child(\n            v_flex()\n                .flex_1()\n                .min_w_0()\n                .gap(px(2.))\n                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(title.into()))\n                .child(div().text_sm().text_color(p.text_secondary).child(text.into())),\n        )\n        .children(action.map(|a| div().flex_shrink_0().child(a)))\n        .into_any_element()\n}\n\n/// A line of information with an icon, on a strip washed with its tone.\npub fn info_bar(p: &Palette, icon: L, text: impl Into<SharedString>, danger: bool) -> AnyElement {\n    let tint = if danger { p.danger } else { p.info };\n    h_flex()\n        .w_full()\n        .min_h(px(40.))\n        .px_4()\n        .py_3()\n        .gap_3()\n        .items_center()\n        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())\n        .bg(tint.opacity(0.14))\n        .border_1()\n        .border_color(tint.opacity(0.30))\n        .child(Icon::new(icon).size(px(16.)).flex_shrink_0().text_color(tint))\n        .child(div().text_sm().child(text.into()))\n        .into_any_element()\n}\n\n/// A note with a title and a line under it, on a strip washed with its tone.\npub fn banner(p: &Palette, icon: L, title: impl Into<SharedString>, text: impl Into<SharedString>, danger: bool) -> AnyElement {\n    let tint = if danger { p.danger } else { p.info };\n    h_flex()\n        .w_full()\n        .px_4()\n        .py_3()\n        .gap_3()\n        .items_start()\n        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())\n        .bg(tint.opacity(0.14))\n        .border_1()\n        .border_color(tint.opacity(0.30))\n        .child(Icon::new(icon).size(px(16.)).mt(px(1.)).flex_shrink_0().text_color(tint))\n        .child(\n            v_flex()\n                .flex_1()\n                .min_w_0()\n                .gap(px(2.))\n                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(title.into()))\n                .child(div().text_sm().text_color(p.text_secondary).child(text.into())),\n        )\n        .into_any_element()\n}\n",
+      "target": "src/controls/alert.rs"
+    }
+  ]
+}

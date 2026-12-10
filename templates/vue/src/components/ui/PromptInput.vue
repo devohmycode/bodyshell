@@ -9,21 +9,24 @@ import { useI18n } from 'vue-i18n'
 import DropdownMenu, { type MenuItem } from './DropdownMenu.vue'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  placeholder?: string
-  /** What the field is, for a screen reader. */
-  label?: string
-  /** True while a reply is being written: the send button becomes a stop button. */
-  loading?: boolean
-  disabled?: boolean
-  /** What the "+" button offers: a file, an image, a search… */
-  actions?: MenuItem[]
-  minRows?: number
-  maxRows?: number
-}>(), {
-  minRows: 2,
-  maxRows: 8,
-})
+const props = withDefaults(
+  defineProps<{
+    placeholder?: string
+    /** What the field is, for a screen reader. */
+    label?: string
+    /** True while a reply is being written: the send button becomes a stop button. */
+    loading?: boolean
+    disabled?: boolean
+    /** What the "+" button offers: a file, an image, a search… */
+    actions?: MenuItem[]
+    minRows?: number
+    maxRows?: number
+  }>(),
+  {
+    minRows: 2,
+    maxRows: 8,
+  },
+)
 
 const { t } = useI18n()
 const placeholderText = computed(() => props.placeholder ?? t('agents.prompt.placeholder'))
@@ -86,7 +89,13 @@ function onKeydown(event: KeyboardEvent) {
     />
     <div class="prompt__bar">
       <DropdownMenu v-if="actions?.length" :items="actions" align="start" @select="emit('action', $event)">
-        <button type="button" class="icon-btn prompt__add" :aria-label="t('agents.prompt.add')" :title="t('agents.prompt.add')" :disabled="disabled">
+        <button
+          type="button"
+          class="icon-btn prompt__add"
+          :aria-label="t('agents.prompt.add')"
+          :title="t('agents.prompt.add')"
+          :disabled="disabled"
+        >
           <Plus :size="16" aria-hidden="true" />
         </button>
       </DropdownMenu>
@@ -190,14 +199,16 @@ function onKeydown(event: KeyboardEvent) {
   border-radius: 999px;
   background: hsl(var(--accent));
   color: hsl(var(--accent-fg));
-  transition: background 0.15s ease-out, opacity 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    opacity 0.15s ease-out;
 }
 
 .prompt__send:hover {
   background: hsl(var(--accent) / 85%);
 }
 
-.prompt__send[aria-disabled="true"] {
+.prompt__send[aria-disabled='true'] {
   cursor: default;
   opacity: 0.45;
 }

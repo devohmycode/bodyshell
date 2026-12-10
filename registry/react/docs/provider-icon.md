@@ -20,7 +20,7 @@ The mark of a model provider or of a coding tool: OpenAI, Claude, Gemini, Cursor
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L165), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L171), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProviderIcon
 

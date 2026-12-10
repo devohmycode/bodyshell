@@ -12,14 +12,17 @@ A command the agent runs and what it prints: the output arrives line by line wit
 ```tsx
 <Terminal
   command="npm test"
-  output={OUTPUT.slice(0, lines).map((line) => `${line}\n`).join("")}
+  output={output
+    .slice(0, lines)
+    .map((line) => `${line}\n`)
+    .join("")}
   status={status}
   exitCode={1}
   labels={terminalLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L321), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L337), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Terminal
 

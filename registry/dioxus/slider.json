@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A native range input with a step, its value shown beside it and given as aria-valuetext; the arrows, Page Up, Page Down, Home and End move it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod slider;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod slider;",
+      "line": "pub use slider::Slider;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"slider.css\"),"
+    }
+  ],
+  "docs": "Slider is in src/components/slider.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/slider.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/slider.css",
+      "content": "/* Slider. */\n\n.slider {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n}\n\n.slider__input {\n  width: 210px;\n  height: 18px;\n  margin: 0;\n  appearance: none;\n  background: transparent;\n}\n\n.slider__input::-webkit-slider-runnable-track {\n  height: 4px;\n  border-radius: 999px;\n  background: linear-gradient(to right, hsl(var(--accent)) var(--fill), hsl(var(--line)) var(--fill));\n}\n\n.slider__input::-webkit-slider-thumb {\n  width: 16px;\n  height: 16px;\n  margin-top: -6px;\n  border: 2px solid hsl(var(--accent));\n  border-radius: 50%;\n  appearance: none;\n  background: hsl(var(--bg));\n  box-shadow: 0 0 0 3px hsl(var(--bg) / 80%);\n}\n\n.slider__input:disabled {\n  opacity: 0.45;\n}\n\n.slider__value {\n  min-width: 3.5em;\n  color: hsl(var(--muted));\n  font-size: 0.84rem;\n  font-variant-numeric: tabular-nums;\n  text-align: right;\n}\n",
+      "target": "src/components/slider.css"
+    },
+    {
+      "path": "src/components/slider.rs",
+      "content": "//! A slider: a native range input (the arrow keys, Page Up and Page Down, Home and End move it) and its value beside\n//! it. `oninput` follows the thumb; `onchange` comes once it is let go.\n\nuse dioxus::prelude::*;\n\n#[component]\npub fn Slider(\n    #[props(into)] label: String,\n    value: u32,\n    #[props(default = 0)] min: u32,\n    #[props(default = 100)] max: u32,\n    #[props(default = 1)] step: u32,\n    /// What follows the value shown beside the slider (a unit: `\" %\"`).\n    #[props(into, default)]\n    suffix: String,\n    /// What is shown beside the slider and read as its value, in place of the value and its suffix (`\"1.18×\"`).\n    #[props(into)]\n    text: Option<String>,\n    #[props(default)] disabled: bool,\n    oninput: EventHandler<u32>,\n    onchange: Option<EventHandler<u32>>,\n) -> Element {\n    let fill = if max > min { (value.clamp(min, max) - min) as f32 * 100.0 / (max - min) as f32 } else { 0.0 };\n    let shown = text.unwrap_or_else(|| format!(\"{value}{suffix}\"));\n    rsx! {\n        span { class: \"slider\",\n            input {\n                class: \"slider__input\",\n                r#type: \"range\",\n                min: \"{min}\",\n                max: \"{max}\",\n                step: \"{step}\",\n                value: \"{value}\",\n                disabled,\n                aria_label: \"{label}\",\n                aria_valuetext: \"{shown}\",\n                style: \"--fill: {fill:.1}%\",\n                oninput: move |e| {\n                    if let Ok(v) = e.value().parse::<u32>() {\n                        oninput.call(v);\n                    }\n                },\n                onchange: move |e| {\n                    if let (Some(onchange), Ok(v)) = (onchange, e.value().parse::<u32>()) {\n                        onchange.call(v);\n                    }\n                },\n            }\n            span { class: \"slider__value\", \"{shown}\" }\n        }\n    }\n}\n",
+      "target": "src/components/slider.rs"
+    }
+  ]
+}

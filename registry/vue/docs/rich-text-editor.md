@@ -11,18 +11,18 @@ A rich text editor on Tiptap (MIT), which takes and gives Markdown. Its toolbar 
 
 ```vue
 <!-- The value is Markdown; a chip is put in from outside, through the editor's ref. -->
-<RichTextEditor ref="editor" v-model="text" placeholder="Write something…" />
+<RichTextEditor ref="editor" v-model="text" :placeholder="t('gallery.editor.placeholder')" />
 <div class="gallery-row">
-  <AppButton @click="editor?.insertChip({ kind: 'tag', id: 'urgent', label: 'Urgent' })">
-    Insert a tag
+  <AppButton @click="editor?.insertChip({ kind: 'tag', id: 'urgent', label: t('gallery.editor.tag') })">
+    {{ t('gallery.editor.insertTag') }}
   </AppButton>
-  <AppButton @click="editor?.insertChip({ kind: 'mention', id: 'ada', label: '@Ada Martin' })">
-    Insert a mention
+  <AppButton @click="editor?.insertChip({ kind: 'mention', id: 'ada', label: t('gallery.editor.mention') })">
+    {{ t('gallery.editor.insertMention') }}
   </AppButton>
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryEditor.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryEditor.vue#L26), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryEditor.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryEditor.vue#L30), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RichTextEditor
 

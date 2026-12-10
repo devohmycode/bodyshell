@@ -167,9 +167,7 @@ export function oklchToRgb(color: Oklch): Rgb {
 
 /** `oklch(L C h)` or `oklch(L C h / A%)`, as index.css writes its colours; undefined otherwise. */
 export function parseOklch(value: string): Rgba | undefined {
-  const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(
-    value.trim(),
-  );
+  const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(value.trim());
   if (match === null) return undefined;
   const rgb = oklchToRgb({ L: Number(match[1]), C: Number(match[2]), h: Number(match[3]) });
   const alpha = match[4] === undefined ? 1 : Number(match[4]) / (match[5] === "%" ? 100 : 1);
@@ -187,8 +185,7 @@ export function solveLightness(
   minContrast: number,
   direction: "lighter" | "darker",
 ): Oklch {
-  const contrastOf = (color: Oklch) =>
-    Math.min(...against.map((surface) => contrastRatio(oklchToRgb(color), surface)));
+  const contrastOf = (color: Oklch) => Math.min(...against.map((surface) => contrastRatio(oklchToRgb(color), surface)));
   if (contrastOf(base) >= minContrast) return base;
   let low = direction === "lighter" ? base.L : 0;
   let high = direction === "lighter" ? 1 : base.L;
@@ -233,8 +230,7 @@ export function softened(
   amount: number,
   minContrast: number,
 ): Rgb {
-  const reads = (color: Rgb) =>
-    surfaces.every((surface) => contrastRatio(color, surface) >= minContrast);
+  const reads = (color: Rgb) => surfaces.every((surface) => contrastRatio(color, surface) >= minContrast);
   const full = mix(foreground, background, amount);
   if (reads(full)) return full;
   let best = foreground;

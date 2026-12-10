@@ -17,7 +17,7 @@ A failure and where it happened: the kind of error and its message, then the cal
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L350), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L363), where it builds and runs; the names it uses without defining them come from that page.
 
 ## StackTrace
 

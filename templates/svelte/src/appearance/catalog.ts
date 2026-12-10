@@ -14,21 +14,13 @@ export const BLEND_GROUPS: BlendMode[][] = [
 ]
 
 /** Accent colours offered as swatches; the first one is the default. Any other colour can be picked too. */
-export const ACCENTS = [
-  '#6b8694',
-  '#4a7bd0',
-  '#3f9488',
-  '#5a9a63',
-  '#c08a3e',
-  '#c45a72',
-  '#8268c4',
-]
+export const ACCENTS = ['#6b8694', '#4a7bd0', '#3f9488', '#5a9a63', '#c08a3e', '#c45a72', '#8268c4']
 
 /**
  * The hue (degrees) and saturation (percent) of a #rrggbb colour. The theme sets the lightness, so that one
  * accent reads well on both the light and the dark theme.
  */
-export function hueAndSaturation(hex: string): { hue: number, saturation: number } {
+export function hueAndSaturation(hex: string): { hue: number; saturation: number } {
   const value = Number.parseInt(hex.slice(1), 16)
   const red = ((value >> 16) & 255) / 255
   const green = ((value >> 8) & 255) / 255
@@ -57,8 +49,11 @@ export const TINTS = [
   '#857f8d',
 ]
 
+/** The face of the swatch that opens the colour picker: a wheel of tints. */
+export const CUSTOM_SWATCH = `conic-gradient(${[TINTS[0], TINTS[2], TINTS[1], TINTS[4], TINTS[0]].join(', ')})`
+
 /** Built-in backgrounds; `name` is kept with a choice, the shown name is a message under `media.names`. */
-export const BUILTIN_MEDIA: { id: BuiltinMediaId, name: string, kind: MediaKind }[] = [
+export const BUILTIN_MEDIA: { id: BuiltinMediaId; name: string; kind: MediaKind }[] = [
   { id: 'brume', name: 'Mist', kind: 'image' },
   { id: 'lueur', name: 'Glow', kind: 'image' },
   { id: 'braise', name: 'Ember', kind: 'image' },
@@ -69,7 +64,7 @@ export const BUILTIN_MEDIA: { id: BuiltinMediaId, name: string, kind: MediaKind 
 const mediaCache = new Map<string, string>()
 
 export function isBuiltinMedia(id: string): id is BuiltinMediaId {
-  return BUILTIN_MEDIA.some(item => item.id === id)
+  return BUILTIN_MEDIA.some((item) => item.id === id)
 }
 
 export function builtinMediaUrl(id: string, width = 1280, height = 720): string {

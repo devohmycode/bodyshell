@@ -27,7 +27,15 @@
     onchange?: (value: string | undefined) => void
   }
 
-  let { value = $bindable(), options, label, placeholder, emptyText, disabled = false, onchange }: Props = $props()
+  let {
+    value = $bindable(),
+    options,
+    label,
+    placeholder,
+    emptyText,
+    disabled = false,
+    onchange,
+  }: Props = $props()
 
   const id = $props.id()
 
@@ -36,15 +44,22 @@
   /** What is typed to narrow the list; empty shows every option. */
   let search = $state('')
 
-  const labelOf = (current: string | undefined) => options.find(option => option.value === current)?.label ?? ''
+  const labelOf = (current: string | undefined) =>
+    options.find((option) => option.value === current)?.label ?? ''
 
   /** The text in the field: what is typed, else the label of the option chosen (again when the value changes). */
   let text = $derived(labelOf(value))
 
   // Accents and case aside, as the Vue primitive compares.
-  const fold = (source: string) => source.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+  const fold = (source: string) =>
+    source
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase()
 
-  const shown = $derived(search ? options.filter(option => fold(option.label).includes(fold(search))) : options)
+  const shown = $derived(
+    search ? options.filter((option) => fold(option.label).includes(fold(search))) : options,
+  )
 
   function pick(next: string) {
     const chosen = next === '' ? undefined : next

@@ -2,24 +2,21 @@
 // A region that scrolls under thin bars of the theme, shown on hover, while scrolling or always. It
 // scrolls past a set height, and with a label the keyboard can reach it.
 // After the catalogue of SIGMA-UI (MIT).
-import {
-  ScrollAreaCorner,
-  ScrollAreaRoot,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from 'reka-ui'
+import { ScrollAreaCorner, ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from 'reka-ui'
 
-withDefaults(defineProps<{
-  /** Any CSS length; past it, the content scrolls. */
-  maxHeight?: string
-  /** Names the area for a screen reader, and lets the keyboard reach it to scroll. */
-  label?: string
-  /** When the scrollbars show: on hover, while scrolling, or always. */
-  type?: 'hover' | 'scroll' | 'always' | 'auto'
-}>(), {
-  type: 'hover',
-})
+withDefaults(
+  defineProps<{
+    /** Any CSS length; past it, the content scrolls. */
+    maxHeight?: string
+    /** Names the area for a screen reader, and lets the keyboard reach it to scroll. */
+    label?: string
+    /** When the scrollbars show: on hover, while scrolling, or always. */
+    type?: 'hover' | 'scroll' | 'always' | 'auto'
+  }>(),
+  {
+    type: 'hover',
+  },
+)
 </script>
 
 <template>
@@ -69,11 +66,11 @@ withDefaults(defineProps<{
   user-select: none;
 }
 
-.scroll :deep(.scroll__bar[data-orientation="vertical"]) {
+.scroll :deep(.scroll__bar[data-orientation='vertical']) {
   width: 10px;
 }
 
-.scroll :deep(.scroll__bar[data-orientation="horizontal"]) {
+.scroll :deep(.scroll__bar[data-orientation='horizontal']) {
   height: 10px;
   flex-direction: column;
 }

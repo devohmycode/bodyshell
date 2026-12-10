@@ -10,16 +10,16 @@ What can be done with an answer, in a quiet row under it: copy, try again, say w
 ## Example
 
 ```tsx
-<MessageActions label="Answer actions">
-  <MessageCopyAction text={ANSWER.slice(0, turn.shown)} labels={copyLabels} />
-  <MessageAction label="Regenerate" onClick={onRetry}>
+<MessageActions label={texts.conversation.answerActions}>
+  <MessageCopyAction text={answer} labels={copyLabels} />
+  <MessageAction label={texts.conversation.regenerate} onClick={onRetry}>
     <RotateCwIcon />
   </MessageAction>
   <MessageFeedback value={feedback} onValueChange={setFeedback} labels={feedbackLabels} />
 </MessageActions>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L166), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L138), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 

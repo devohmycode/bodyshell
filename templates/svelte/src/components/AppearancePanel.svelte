@@ -1,7 +1,16 @@
 <script lang="ts">
   // The appearance settings: theme, accent colour, font, banner, the frosted veil and the style filters.
-  import { Check, Image, Palette, RotateCcw, SlidersHorizontal, Sparkles, SunMoon, Type } from '@lucide/svelte'
-  import { ACCENTS, BLEND_GROUPS, FONT_CHOICES, TINTS } from '@/appearance/catalog'
+  import {
+    Check,
+    Image,
+    Palette,
+    RotateCcw,
+    SlidersHorizontal,
+    Sparkles,
+    SunMoon,
+    Type,
+  } from '@lucide/svelte'
+  import { ACCENTS, BLEND_GROUPS, CUSTOM_SWATCH, FONT_CHOICES, TINTS } from '@/appearance/catalog'
   import { PAGE_IDS } from '@/appearance/defaults'
   import type { BlendMode, ThemeMode } from '@/appearance/types'
   import { formatNumber, formatPercent, t } from '@/i18n/index.svelte'
@@ -15,21 +24,29 @@
   const state = appearance.state
   const overlay = $derived(state.overlays[appearance.overlayKey])
 
-  const themeOptions = $derived((['dark', 'light', 'system'] as const).map(value => ({
-    value,
-    label: t(`appearance.themes.${value}`),
-  })))
+  const themeOptions = $derived(
+    (['dark', 'light', 'system'] as const).map((value) => ({
+      value,
+      label: t(`appearance.themes.${value}`),
+    })),
+  )
 
   // The curated choices first, then the fonts read from the device, and the saved font if it is in neither.
   const fontOptions = $derived.by(() => {
-    const options = FONT_CHOICES.map(family => ({ value: family, label: family || t('appearance.systemFont') }))
+    const options = FONT_CHOICES.map((family) => ({
+      value: family,
+      label: family || t('appearance.systemFont'),
+    }))
     for (const family of [...appearance.installedFonts, state.uiFont]) {
-      if (!options.some(option => option.value === family)) options.push({ value: family, label: family })
+      if (!options.some((option) => option.value === family))
+        options.push({ value: family, label: family })
     }
     return options
   })
 
-  const blendGroups = $derived(BLEND_GROUPS.map(group => group.map(value => ({ value, label: t(`blend.${value}`) }))))
+  const blendGroups = $derived(
+    BLEND_GROUPS.map((group) => group.map((value) => ({ value, label: t(`blend.${value}`) }))),
+  )
 
   const percent = (value: number) => formatPercent(value / 100)
 </script>
@@ -41,7 +58,7 @@
         value={state.theme}
         options={themeOptions}
         label={t('appearance.theme')}
-        onchange={value => (state.theme = value as ThemeMode)}
+        onchange={(value) => (state.theme = value as ThemeMode)}
       />
     {/snippet}
   </SettingsCard>
@@ -61,7 +78,7 @@
             {#if state.accent === accent}<Check size={13} />{/if}
           </button>
         {/each}
-        <label class="swatch swatch--custom">
+        <label class="swatch swatch--custom" style:background={CUSTOM_SWATCH}>
           <input bind:value={state.accent} type="color" aria-label={t('appearance.customAccent')} />
         </label>
       </div>
@@ -74,7 +91,7 @@
         value={state.uiFont}
         options={fontOptions}
         label={t('appearance.font')}
-        onchange={value => (state.uiFont = value)}
+        onchange={(value) => (state.uiFont = value)}
       />
     {/snippet}
     <div class="setting-row">
@@ -101,7 +118,12 @@
   <SettingsCard title={t('appearance.effects')} icon={Sparkles} nested={state.effectsEnabled}>
     {#snippet actions()}
       {#if state.effectsEnabled}
-        <button class="icon-button" type="button" aria-label={t('appearance.resetEffects')} onclick={appearance.resetEffects}>
+        <button
+          class="icon-button"
+          type="button"
+          aria-label={t('appearance.resetEffects')}
+          onclick={appearance.resetEffects}
+        >
           <RotateCcw size={15} />
         </button>
       {/if}
@@ -114,17 +136,28 @@
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.pauseOverlay')}</span>
-      <SwitchControl bind:checked={state.pauseOverlayVideo} label={t('appearance.pauseOverlayShort')} />
+      <SwitchControl
+        bind:checked={state.pauseOverlayVideo}
+        label={t('appearance.pauseOverlayShort')}
+      />
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.pauseBanner')}</span>
-      <SwitchControl bind:checked={state.pauseBannerVideo} label={t('appearance.pauseBannerShort')} />
+      <SwitchControl
+        bind:checked={state.pauseBannerVideo}
+        label={t('appearance.pauseBannerShort')}
+      />
     </div>
 
     {#if !state.sameSettings}
       <div class="page-tabs" role="tablist" aria-label={t('appearance.pageToCustomize')}>
         {#each PAGE_IDS as page (page)}
-          <button type="button" role="tab" aria-selected={state.page === page} onclick={() => appearance.setPage(page)}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={state.page === page}
+            onclick={() => appearance.setPage(page)}
+          >
             {t(`pages.${page}`)}
           </button>
         {/each}
@@ -132,36 +165,112 @@
     {/if}
 
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.overlayBlur'), value: `${overlay.blur} px` })}</span>
-      <SliderControl bind:value={overlay.blur} min={0} max={128} step={1} label={t('appearance.overlayBlur')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.overlayBlur'),
+          value: `${overlay.blur} px`,
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.blur}
+        min={0}
+        max={128}
+        step={1}
+        label={t('appearance.overlayBlur')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.overlayOpacity'), value: percent(overlay.opacity) })}</span>
-      <SliderControl bind:value={overlay.opacity} min={0} max={50} step={1} label={t('appearance.overlayOpacity')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.overlayOpacity'),
+          value: percent(overlay.opacity),
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.opacity}
+        min={0}
+        max={50}
+        step={1}
+        label={t('appearance.overlayOpacity')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.mediaContrast'), value: percent(overlay.contrast) })}</span>
-      <SliderControl bind:value={overlay.contrast} min={50} max={200} step={1} label={t('appearance.mediaContrast')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.mediaContrast'),
+          value: percent(overlay.contrast),
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.contrast}
+        min={50}
+        max={200}
+        step={1}
+        label={t('appearance.mediaContrast')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.mediaBrightness'), value: percent(overlay.brightness) })}</span>
-      <SliderControl bind:value={overlay.brightness} min={50} max={200} step={1} label={t('appearance.mediaBrightness')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.mediaBrightness'),
+          value: percent(overlay.brightness),
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.brightness}
+        min={50}
+        max={200}
+        step={1}
+        label={t('appearance.mediaBrightness')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.overlayNoise'), value: percent(overlay.noise) })}</span>
-      <SliderControl bind:value={overlay.noise} min={0} max={20} step={1} label={t('appearance.overlayNoise')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.overlayNoise'),
+          value: percent(overlay.noise),
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.noise}
+        min={0}
+        max={20}
+        step={1}
+        label={t('appearance.overlayNoise')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.noiseScale'), value: formatNumber(overlay.noiseScale) })}</span>
-      <SliderControl bind:value={overlay.noiseScale} min={0.2} max={1} step={0.1} label={t('appearance.noiseScale')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.noiseScale'),
+          value: formatNumber(overlay.noiseScale),
+        })}</span
+      >
+      <SliderControl
+        bind:value={overlay.noiseScale}
+        min={0.2}
+        max={1}
+        step={0.1}
+        label={t('appearance.noiseScale')}
+      />
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.overlayBackground')}</span>
       <div class="card__actions">
-        <button class="outline-button" type="button" onclick={() => appearance.openMediaDialog('overlay')}>
-          <Image size={15} /> {t('media.manager')}
+        <button
+          class="outline-button"
+          type="button"
+          onclick={() => appearance.openMediaDialog('overlay')}
+        >
+          <Image size={15} />
+          {t('media.manager')}
         </button>
-        <button class="icon-button" type="button" aria-label={t('appearance.nextBackground')} onclick={() => appearance.cycleBuiltin('overlay')}>
+        <button
+          class="icon-button"
+          type="button"
+          aria-label={t('appearance.nextBackground')}
+          onclick={() => appearance.cycleBuiltin('overlay')}
+        >
           <RotateCcw size={15} />
         </button>
       </div>
@@ -172,9 +281,9 @@
         value={overlay.blend}
         groups={blendGroups}
         label={t('appearance.blendMode')}
-        onpreview={value => (appearance.blendPreview = value as BlendMode)}
+        onpreview={(value) => (appearance.blendPreview = value as BlendMode)}
         onclose={() => (appearance.blendPreview = null)}
-        onchange={value => (overlay.blend = value as BlendMode)}
+        onchange={(value) => (overlay.blend = value as BlendMode)}
       />
     </div>
 
@@ -182,10 +291,18 @@
       <div class="setting-row">
         <span class="setting-row__label">{t('appearance.blendTarget')}</span>
         <div class="page-tabs page-tabs--compact">
-          <button type="button" aria-pressed={overlay.blendTarget === 'ui'} onclick={() => (overlay.blendTarget = 'ui')}>
+          <button
+            type="button"
+            aria-pressed={overlay.blendTarget === 'ui'}
+            onclick={() => (overlay.blendTarget = 'ui')}
+          >
             {t('appearance.blendInterface')}
           </button>
-          <button type="button" aria-pressed={overlay.blendTarget === 'fill'} onclick={() => (overlay.blendTarget = 'fill')}>
+          <button
+            type="button"
+            aria-pressed={overlay.blendTarget === 'fill'}
+            onclick={() => (overlay.blendTarget = 'fill')}
+          >
             {t('appearance.blendBackground')}
           </button>
         </div>
@@ -206,8 +323,12 @@
                 {#if overlay.tint === tint}<Check size={13} />{/if}
               </button>
             {/each}
-            <label class="swatch swatch--custom">
-              <input bind:value={overlay.tint} type="color" aria-label={t('appearance.customTint')} />
+            <label class="swatch swatch--custom" style:background={CUSTOM_SWATCH}>
+              <input
+                bind:value={overlay.tint}
+                type="color"
+                aria-label={t('appearance.customTint')}
+              />
             </label>
           </div>
         </div>
@@ -217,21 +338,59 @@
 
   <SettingsCard title={t('appearance.style')} icon={SlidersHorizontal}>
     {#snippet actions()}
-      <button class="icon-button" type="button" aria-label={t('appearance.resetStyle')} onclick={appearance.resetFilters}>
+      <button
+        class="icon-button"
+        type="button"
+        aria-label={t('appearance.resetStyle')}
+        onclick={appearance.resetFilters}
+      >
         <RotateCcw size={15} />
       </button>
     {/snippet}
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.brightness'), value: percent(state.filters.brightness) })}</span>
-      <SliderControl bind:value={state.filters.brightness} min={80} max={200} step={1} label={t('appearance.brightness')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.brightness'),
+          value: percent(state.filters.brightness),
+        })}</span
+      >
+      <SliderControl
+        bind:value={state.filters.brightness}
+        min={80}
+        max={200}
+        step={1}
+        label={t('appearance.brightness')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.contrast'), value: percent(state.filters.contrast) })}</span>
-      <SliderControl bind:value={state.filters.contrast} min={80} max={200} step={1} label={t('appearance.contrast')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.contrast'),
+          value: percent(state.filters.contrast),
+        })}</span
+      >
+      <SliderControl
+        bind:value={state.filters.contrast}
+        min={80}
+        max={200}
+        step={1}
+        label={t('appearance.contrast')}
+      />
     </div>
     <div class="setting-row">
-      <span class="setting-row__label">{t('appearance.withValue', { label: t('appearance.dialogBlur'), value: `${state.filters.dialogBlur} px` })}</span>
-      <SliderControl bind:value={state.filters.dialogBlur} min={0} max={32} step={1} label={t('appearance.dialogBlurShort')} />
+      <span class="setting-row__label"
+        >{t('appearance.withValue', {
+          label: t('appearance.dialogBlur'),
+          value: `${state.filters.dialogBlur} px`,
+        })}</span
+      >
+      <SliderControl
+        bind:value={state.filters.dialogBlur}
+        min={0}
+        max={32}
+        step={1}
+        label={t('appearance.dialogBlurShort')}
+      />
     </div>
   </SettingsCard>
 </div>
@@ -255,8 +414,8 @@
     font-size: 0.78rem;
   }
 
-  .page-tabs button[aria-selected="true"],
-  .page-tabs button[aria-pressed="true"] {
+  .page-tabs button[aria-selected='true'],
+  .page-tabs button[aria-pressed='true'] {
     background: hsl(var(--panel));
     color: hsl(var(--fg));
   }
@@ -278,18 +437,16 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 1px solid hsl(0 0% 100% / 24%);
+    border: 1px solid hsl(var(--on-colour) / 24%);
     border-radius: 50%;
-    color: white;
+    color: hsl(var(--on-colour));
     place-items: center;
   }
 
-  .swatch[aria-pressed="true"] {
-    box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--fg));
-  }
-
-  .swatch--custom {
-    background: conic-gradient(#7f97a3, #8d7f6a, #6f8f86, #6e8aa0, #7f97a3);
+  .swatch[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px hsl(var(--bg)),
+      0 0 0 4px hsl(var(--fg));
   }
 
   .swatch--custom:focus-within {

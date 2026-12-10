@@ -22,7 +22,7 @@
           "props": [
             {
               "name": "options",
-              "type": "{ value: string, label: string }[]",
+              "type": "{ value: string; label: string }[]",
               "required": true
             },
             {
@@ -50,8 +50,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 142,
-        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">Segmented control</span>\n  <SegmentedControl v-model=\"layout\" :options=\"layoutOptions\" label=\"Layout\" />\n</div>"
+        "line": 175,
+        "code": "<div class=\"setting-row\">\n  <span class=\"setting-row__label\">{{ t('gallery.controls.choices.segmented') }}</span>\n  <SegmentedControl v-model=\"layout\" :options=\"layoutOptions\" :label=\"t('gallery.controls.choices.layout')\" />\n</div>"
       }
     ]
   },
@@ -59,7 +59,7 @@
     {
       "path": "components/ui/bodyshell/SegmentedControl.vue",
       "type": "registry:ui",
-      "content": "<script setup lang=\"ts\">\n// A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place;\n// unlike tabs, it holds no panels.\nimport './shared/bodyshell.css'\nimport { RadioGroupItem, RadioGroupRoot } from 'reka-ui'\n\ndefineProps<{\n  options: { value: string, label: string }[]\n  label: string\n}>()\n\nconst model = defineModel<string>({ required: true })\n</script>\n\n<template>\n  <RadioGroupRoot v-model=\"model\" class=\"segmented\" orientation=\"horizontal\" :aria-label=\"label\">\n    <RadioGroupItem\n      v-for=\"option in options\"\n      :key=\"option.value\"\n      class=\"segmented__item\"\n      :value=\"option.value\"\n    >\n      {{ option.label }}\n    </RadioGroupItem>\n  </RadioGroupRoot>\n</template>\n\n<style scoped>\n.segmented {\n  display: inline-flex;\n  padding: 3px;\n  border-radius: 9px;\n  background: hsl(var(--bodyshell-bg-deep));\n  gap: 2px;\n}\n\n.segmented__item {\n  padding: 6px 12px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.8rem;\n  transition: background 0.15s ease-out, color 0.15s ease-out;\n}\n\n.segmented__item:hover {\n  color: hsl(var(--bodyshell-fg));\n}\n\n.segmented__item[data-state=\"checked\"] {\n  background: hsl(var(--bodyshell-panel));\n  color: hsl(var(--bodyshell-fg));\n}\n</style>\n"
+      "content": "<script setup lang=\"ts\">\n// A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place;\n// unlike tabs, it holds no panels.\nimport './shared/bodyshell.css'\nimport { RadioGroupItem, RadioGroupRoot } from 'reka-ui'\n\ndefineProps<{\n  options: { value: string; label: string }[]\n  label: string\n}>()\n\nconst model = defineModel<string>({ required: true })\n</script>\n\n<template>\n  <RadioGroupRoot v-model=\"model\" class=\"segmented\" orientation=\"horizontal\" :aria-label=\"label\">\n    <RadioGroupItem v-for=\"option in options\" :key=\"option.value\" class=\"segmented__item\" :value=\"option.value\">\n      {{ option.label }}\n    </RadioGroupItem>\n  </RadioGroupRoot>\n</template>\n\n<style scoped>\n.segmented {\n  display: inline-flex;\n  padding: 3px;\n  border-radius: 9px;\n  background: hsl(var(--bodyshell-bg-deep));\n  gap: 2px;\n}\n\n.segmented__item {\n  padding: 6px 12px;\n  border: 0;\n  border-radius: 7px;\n  background: transparent;\n  color: hsl(var(--bodyshell-muted));\n  font-size: 0.8rem;\n  transition:\n    background 0.15s ease-out,\n    color 0.15s ease-out;\n}\n\n.segmented__item:hover {\n  color: hsl(var(--bodyshell-fg));\n}\n\n.segmented__item[data-state='checked'] {\n  background: hsl(var(--bodyshell-panel));\n  color: hsl(var(--bodyshell-fg));\n}\n</style>\n"
     },
     {
       "path": "components/ui/bodyshell/shared/bodyshell.css",

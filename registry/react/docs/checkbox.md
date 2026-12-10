@@ -13,13 +13,13 @@ A checkbox whose check draws itself, with a state for "some of them". After the 
   <Checkbox
     checked={all}
     indeterminate={checked.length > 0 && !all}
-    onCheckedChange={(next) => setChecked(next ? NOTIFICATIONS.map((entry) => entry.id) : [])}
+    onCheckedChange={(next) => setChecked(next ? [...NOTIFICATIONS] : [])}
   />
-  All notifications
+  {texts.all}
 </label>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L218), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L191), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Checkbox
 

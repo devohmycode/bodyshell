@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "Qt Quick's TextField in a FormField: its label above, which focuses and names it, a placeholder, and a hint or an error under it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field is in src/{snake}/qml/components/FormField.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/text-field.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/FormField.qml",
+      "content": "// A field with its label (text-field, textarea): the label above Qt Quick's control, a hint or an error under it.\n// The control is the field's content: `FormField { label: …; hint: …; TextField { … } }`. A click on the label puts\n// the focus in the control; the label names the control for assistive technology and the hint or the error\n// describes it. An error replaces the hint, in the danger colour, and outlines the control.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nColumnLayout {\n    id: field\n\n    property string label\n    property string hint\n    property string error\n    // The control the label focuses and names: the first item of the content, unless another one is given.\n    property Item control: holder.children.length > 0 ? holder.children[0] : null\n    default property alias content: holder.data\n\n    readonly property bool invalid: error !== \"\"\n    readonly property bool enabledControl: control === null || control.enabled\n\n    Layout.fillWidth: true\n    spacing: 4\n\n    function name() {\n        if (!control)\n            return\n        control.Accessible.name = Qt.binding(() => field.label)\n        control.Accessible.description = Qt.binding(() => field.invalid ? field.error : field.hint)\n    }\n\n    onControlChanged: name()\n    Component.onCompleted: name()\n\n    Label {\n        objectName: \"field-label\"\n        Layout.fillWidth: true\n        visible: text !== \"\"\n        text: field.label\n        color: field.enabledControl ? theme.text : theme.textDisabled\n        elide: Text.ElideRight\n\n        TapHandler {\n            onTapped: {\n                if (field.control && field.control.enabled)\n                    field.control.forceActiveFocus(Qt.MouseFocusReason)\n            }\n        }\n    }\n\n    Item {\n        Layout.fillWidth: true\n        implicitWidth: holder.implicitWidth\n        implicitHeight: holder.implicitHeight\n\n        ColumnLayout {\n            id: holder\n\n            width: parent.width\n            spacing: 0\n        }\n\n        // The outline of a control in error, drawn over its own border.\n        Rectangle {\n            anchors.fill: holder\n            visible: field.invalid\n            color: \"transparent\"\n            radius: 2\n            border.width: 1\n            border.color: theme.danger\n        }\n    }\n\n    Label {\n        objectName: \"field-note\"\n        Layout.fillWidth: true\n        visible: text !== \"\"\n        text: field.invalid ? field.error : field.hint\n        color: field.invalid ? theme.danger : field.enabledControl ? theme.textMuted : theme.textDisabled\n        font.pixelSize: 12\n        wrapMode: Text.WordWrap\n    }\n}\n",
+      "target": "src/{snake}/qml/components/FormField.qml"
+    }
+  ]
+}

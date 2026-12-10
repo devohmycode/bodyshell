@@ -10,12 +10,12 @@ A row of stars to rate with, five by default, by pointer or arrow keys; the star
 
 ```tsx
 <div className="grid gap-1.5">
-  <Caption>Rating: {rating} of 5</Caption>
-  <Rating label="Rating" value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />
+  <Caption>{texts.rating(rating, 5)}</Caption>
+  <Rating label={texts.ratingLabel} value={rating} onValueChange={setRating} clearable labels={t.ui.rating} />
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L194), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L205), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Rating
 

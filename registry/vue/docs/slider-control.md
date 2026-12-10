@@ -10,12 +10,14 @@ A slider to pick a number between two bounds, by steps: a track filled up to the
 
 ```vue
 <div class="setting-row">
-  <span class="setting-row__label">Slider: {{ volume }}%</span>
-  <SliderControl v-model="volume" :min="0" :max="100" :step="1" label="Volume" />
+  <span class="setting-row__label">
+    {{ t('gallery.controls.choices.slider', { value: n(volume / 100, 'percent') }) }}
+  </span>
+  <SliderControl v-model="volume" :min="0" :max="100" :step="1" :label="t('gallery.controls.choices.volume')" />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L181), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SliderControl
 

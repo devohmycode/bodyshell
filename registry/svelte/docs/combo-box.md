@@ -9,10 +9,15 @@ A labelled field that searches a list of choices: typing narrows the list, the a
 ## Example
 
 ```svelte
-<ComboBox bind:value={language} options={languages} label="Language" placeholder="Choose a language…" />
+<ComboBox
+  bind:value={language}
+  options={languages}
+  label={t('gallery.fields.combo.language')}
+  placeholder={t('gallery.fields.combo.placeholder')}
+/>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L73), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryFields.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryFields.svelte#L85), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ComboBox
 

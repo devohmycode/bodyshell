@@ -24,7 +24,8 @@ defineProps<{
         target="_blank"
         rel="noreferrer"
         :aria-label="`Source ${index} : ${source.title}`"
-      >{{ index }}</a>
+        >{{ index }}</a
+      >
     </HoverCardTrigger>
     <HoverCardPortal>
       <HoverCardContent class="popup popup--panel citation__card" side="top" :side-offset="6">

@@ -9,23 +9,30 @@ A framed group in the theme's surface colour: a title (with an optional icon and
 ## Example
 
 ```svelte
-<AppCard title="Storage" description="12.4 GB of 20 GB used" icon={HardDrive}>
+<AppCard
+  title={t('gallery.display.cards.storage.title')}
+  description={t('gallery.display.cards.storage.description')}
+  icon={HardDrive}
+>
   {#snippet extra()}
-    <AppBadge variant="warning">62%</AppBadge>
+    <AppBadge variant="warning">{formatPercent(0.62)}</AppBadge>
   {/snippet}
-  <ProgressBar value={62} label="Storage used" />
+  <ProgressBar value={62} label={t('gallery.display.cards.storage.label')} />
   {#snippet actions()}
-    <AppButton variant="ghost">Details</AppButton>
-    <AppButton variant="primary">Free up space</AppButton>
+    <AppButton variant="ghost">{t('gallery.display.cards.details')}</AppButton>
+    <AppButton variant="primary">{t('gallery.display.cards.free')}</AppButton>
   {/snippet}
 </AppCard>
-<AppCard title="Release notes" description="Version 1.14">
-  Fixes the sync of large folders and makes the search faster.
+<AppCard
+  title={t('gallery.display.cards.release.title')}
+  description={t('gallery.display.cards.release.description')}
+>
+  {t('gallery.display.cards.release.text')}
 </AppCard>
-<AppCard>A card without a title holds its content alone.</AppCard>
+<AppCard>{t('gallery.display.cards.plain')}</AppCard>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L219), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L269), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppCard
 

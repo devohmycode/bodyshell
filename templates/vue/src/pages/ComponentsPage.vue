@@ -14,6 +14,12 @@ import GalleryDisplay from './gallery/GalleryDisplay.vue'
 import GalleryEditor from './gallery/GalleryEditor.vue'
 // @bodyshell:end
 import GalleryFields from './gallery/GalleryFields.vue'
+// @bodyshell:if generate
+import GalleryGenerate from './gallery/GalleryGenerate.vue'
+// @bodyshell:end
+// @bodyshell:if glass
+import GalleryGlass from './gallery/GalleryGlass.vue'
+// @bodyshell:end
 // @bodyshell:if media
 import GalleryMedia from './gallery/GalleryMedia.vue'
 // @bodyshell:end
@@ -43,12 +49,18 @@ const FAMILIES = [
   // @bodyshell:if media
   'media',
   // @bodyshell:end
+  // @bodyshell:if generate
+  'generate',
+  // @bodyshell:end
+  // @bodyshell:if glass
+  'glass',
+  // @bodyshell:end
 ] as const
-const families = computed(() => FAMILIES.map(value => ({ value, label: t(`gallery.families.${value}`) })))
+const families = computed(() => FAMILIES.map((value) => ({ value, label: t(`gallery.families.${value}`) })))
 
 // The family on screen is in the address, so that a link or a reload comes back to it.
 const family = computed({
-  get: () => FAMILIES.find(item => item === route.query.family) ?? 'controls',
+  get: () => FAMILIES.find((item) => item === route.query.family) ?? 'controls',
   set: (value: string) => {
     void router.replace({ query: { family: value } })
   },
@@ -59,7 +71,7 @@ const family = computed({
   <div class="gallery">
     <div class="gallery__inner">
       <h1 class="shell__title">{{ t('pages.components') }}</h1>
-      <i18n-t keypath="gallery.lead" tag="p" class="gallery__lead">
+      <i18n-t scope="global" keypath="gallery.lead" tag="p" class="gallery__lead">
         <template #folder>
           <code>src/components/ui</code>
         </template>
@@ -106,6 +118,16 @@ const family = computed({
         <!-- @bodyshell:if media -->
         <template #media>
           <GalleryMedia />
+        </template>
+        <!-- @bodyshell:end -->
+        <!-- @bodyshell:if generate -->
+        <template #generate>
+          <GalleryGenerate />
+        </template>
+        <!-- @bodyshell:end -->
+        <!-- @bodyshell:if glass -->
+        <template #glass>
+          <GalleryGlass />
         </template>
         <!-- @bodyshell:end -->
       </AppTabs>

@@ -6,12 +6,12 @@
 //! colour (OpenAI, xAI, Cursor…) is given a hue of Zeron's palette, so it still has one in a chart.
 //!
 //! Zeron itself draws every agent's mark in the text's ink on a quiet tile, never in a colour of the agent's own
-//! (`ui/ds/agent_look.luau`): the setting **Provider colours** (`provider_colors`) gives that look back.
+//! (`ui/ds/agent_look.luau`): the setting **Provider colours**, which the app hands over with [`set_colored`], gives
+//! that look back.
 
 use gpui_kit::*;
 
 use super::look::{self, Hue};
-use crate::settings;
 use crate::theme::{self, Palette};
 
 /// A provider of models, or an agent that drives them.
@@ -101,9 +101,19 @@ impl Provider {
     }
 }
 
-/// Whether the providers wear their colours (the setting).
+/// Where the app keeps whether the providers wear their colours (see [`set_colored`]).
+struct Colored(fn(&App) -> bool);
+
+impl Global for Colored {}
+
+/// Hands over the app's setting **Provider colours**, read each time a page asks; without it, they wear them.
+pub fn set_colored(cx: &mut App, colored: fn(&App) -> bool) {
+    cx.set_global(Colored(colored));
+}
+
+/// Whether the providers wear their colours (the setting given to [`set_colored`]; on without one).
 pub fn colored(cx: &App) -> bool {
-    settings::get(cx).provider_colors
+    cx.try_global::<Colored>().is_none_or(|c| (c.0)(cx))
 }
 
 /// A provider's mark, `size` px square.

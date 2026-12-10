@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod badge;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod badge;",
+      "line": "pub use badge::{badge, badge_of, chip};",
+      "continues": true
+    }
+  ],
+  "docs": "Badge is in src/controls/badge.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/badge.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/badge.rs",
+      "content": "//! The badge: a small label or count, in a tone; and the chip, a small grey label.\n\nuse gpui_kit::*;\n\nuse super::tone::Tone;\nuse crate::theme::Palette;\n\n/// A small rounded label.\npub fn chip(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    div().h(px(20.)).px(px(6.)).flex().flex_shrink_0().items_center().rounded(px(6.)).bg(p.secondary_bg).text_xs().font_weight(FontWeight::MEDIUM).text_color(p.text_secondary).whitespace_nowrap().child(label.into()).into_any_element()\n}\n\n/// A small label in the accent colour (a count, \"new\").\npub fn badge(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    div().h(px(20.)).min_w(px(20.)).px(px(6.)).flex().flex_shrink_0().items_center().justify_center().rounded(px(6.)).bg(p.accent).text_xs().font_weight(FontWeight::MEDIUM).text_color(p.accent_text).whitespace_nowrap().child(label.into()).into_any_element()\n}\n\n/// A small label in a tone: neutral (the chip's grey), the accent, or the ink of success, warning or danger on its wash.\npub fn badge_of(p: &Palette, tone: Tone, label: impl Into<SharedString>) -> AnyElement {\n    let (bg, ink) = match tone {\n        Tone::Neutral => (p.secondary_bg, p.text_secondary),\n        Tone::Accent => (p.accent, p.accent_text),\n        other => (other.color(p).opacity(0.16), other.color(p)),\n    };\n    div().h(px(20.)).min_w(px(20.)).px(px(6.)).flex().flex_shrink_0().items_center().justify_center().rounded(px(6.)).bg(bg).text_xs().font_weight(FontWeight::MEDIUM).text_color(ink).whitespace_nowrap().child(label.into()).into_any_element()\n}\n",
+      "target": "src/controls/badge.rs"
+    }
+  ]
+}

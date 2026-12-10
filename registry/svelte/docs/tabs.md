@@ -9,20 +9,20 @@ Tabs: a row of tabs and the panel of the one open. Arrow keys move between tabs;
 ## Example
 
 ```svelte
-<AppTabs bind:value={tab} {tabs} label="Project sections">
+<AppTabs bind:value={tab} {tabs} label={t('gallery.navigation.tabs.label')}>
   {#snippet panel(value)}
     {#if value === 'activity'}
-      <p class="gallery-note">Three changes this week. The arrow keys move from tab to tab.</p>
+      <p class="gallery-note">{t('gallery.navigation.tabs.panels.activity')}</p>
     {:else if value === 'members'}
-      <p class="gallery-note">Five members, two of them guests.</p>
+      <p class="gallery-note">{t('gallery.navigation.tabs.panels.members')}</p>
     {:else if value === 'settings'}
-      <p class="gallery-note">The project settings.</p>
+      <p class="gallery-note">{t('gallery.navigation.tabs.panels.settings')}</p>
     {/if}
   {/snippet}
 </AppTabs>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L60), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L98), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTabs
 

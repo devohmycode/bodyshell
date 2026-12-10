@@ -29,6 +29,66 @@ Nothing is released yet: `create-bodyshell` takes templates from the default bra
   - `tokens`, `registry` and `docs` write the colour contracts, the component registries and the generated tables,
     and `--check` verifies them.
 - **For agents.** Every command answers in JSON with `--json`, with stable error codes.
+- **Native components**: component markers, a native registry and its installer, described below.
+
+#### Native components and the native registry
+
+A native template's components now come one by one, like those of the web templates: into a project made by
+create-bodyshell, and into any other project of the same toolkit. gpui-ce is the first.
+
+- **Component markers.** `@bodyshell:if component:<name>` … `@bodyshell:end` marks what a component adds to shared
+  files (its `mod` lines, its crates, its French texts). The block stays when the project keeps the component, through
+  its module or one by one with `add`. `check` refuses a marker that names no component (item F1).
+- **Declared packages.** `components.items.<name>.packages` declares a component's packages by ecosystem (Cargo crates
+  today), and `check` compares them with its block of `Cargo.toml` (item E5).
+- **Item format.** `schema/registry-item.native.schema.json` keeps shadcn's fields and adds `toolkit`, `packages`,
+  `messages` and `register` ([registry/README.md](registry/README.md#native-registries)).
+- **Registry.** For a manifest whose `components.registry` has `"format": "native"`, `registry` writes
+  `registry/<stack>/`: the base item, an item and a page per component, read from the component blocks; `registry
+  --check` compares them.
+- **Installer.** In a project not made by create-bodyshell, `add <name|file|url>` checks the toolkit's version in
+  `Cargo.lock`, installs the base item and the items needed first, then copies the files, adds the crates, merges the
+  texts and inserts the registration lines, each of the component's blocks once and whole (a line of it found
+  elsewhere in the file does not count), so that installing again changes nothing. It works everything
+  out before writing (`--dry-run`), and has the codes `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM` and
+  `E_INVALID_ITEM`. In a project made by create-bodyshell, an item's file or address is added by its name.
+- **gpui-ce's registry.** `registry/gpui-ce/` holds the base item (theme, accent, translation code, the controls'
+  shared state) and 30 components for `gpui_ce_kit` 0.3: the 24 base components, one file each in `src/controls/`;
+  the five agent components (`conversation`, `composer`, `markdown`, `usage`, `provider-identity`) in `src/ai/`; and
+  `agent-look`, which those five share. How to install them, from `cargo new` to the first build, is in
+  [registry/README.md](registry/README.md#installing-a-gpui-ce-component).
+- **zgx's registry.** `registry/zgx/` holds the base item (Zeron's themes and tokens, the words' catalog, motion,
+  glass, and the pieces the components share) and zgx's 24 base components, in Luau, for any Rust app on zgx 0.1.
+  `ui/ds/components.luau` gathers the base and the components installed; the spinner and the confirm dialog got files
+  of their own. The tool reads a toolkit taken from git (its version in `Cargo.lock`) and texts kept by key in JSON
+  files, which hold no marker: `messageKeys` lists each component's keys, and `add` merges them by key
+  ([registry/README.md](registry/README.md#installing-a-zgx-component)). `scripts/test-native-registry.sh zgx` checks
+  the scripts with zgx's lint and builds a page of every component headless in English and in French; the CI job
+  `registry zgx` runs it.
+- **pyside's registry.** `registry/pyside/` holds the base item (`ui.py`, the theme and its palettes, the translation
+  code and its catalogues, the `AppStyle` module's `qmldir`, the `ThemedWindow` that dresses the controls) and the 24
+  base components for PySide6 6.12, the check box and the progress bar now in a file of their own. The toolkit is a
+  pip distribution locked in `uv.lock`; the items land in the project's own package (`src/{snake}/`), and their texts
+  go into the TOML tables of both catalogues. How to install them, from `uv init`, is in
+  [registry/README.md](registry/README.md#installing-a-pyside-component).
+- **gpui's registry.** `registry/gpui/` holds the base item (the Fluent palette and the dress it lends
+  gpui-component's controls, the accent, the translation code, the controls' shared state) and the 24 base components
+  for `gpui-kit` 0.12, one file each in `src/controls/` (the confirm dialog now a function of its own). The palette and
+  the accent read the template's settings and Windows' colour through `theme::set_source` and `accent::set_system`, so
+  the base works without them. How to install them, from `cargo new`, is in
+  [registry/README.md](registry/README.md#installing-a-gpui-component); `scripts/test-native-registry.sh gpui` and the
+  CI job `registry gpui` check them.
+- **Python packages.** `packages.pip` declares the Python packages a component's block adds to the dependencies of
+  `pyproject.toml`; `check` compares them (item E5) and `add` installs them.
+- **Tested.** `scripts/test-native-registry.sh gpui-ce|pyside` adds every item to a project made by create-bodyshell
+  (`minimal`) and to one made by `cargo new` or `uv init`. Both must build without a warning and pass their tests, and
+  adding the items again must change nothing. The CI jobs `registry gpui-ce` and `registry pyside` run it.
+- **Fixed in `add` along the way:**
+  - a translation file with component markers took every text of the component's modules: a `minimal` gpui-ce
+    project got the agents pages' French texts, and failed its translation test. It now gets the component's texts
+    alone;
+  - in a project with no `.git` of its own inside another repository, `add` reported the files it changed but wrote
+    none.
 
 #### Templates
 
@@ -61,15 +121,51 @@ Twenty-three templates, each a working app in English and French.
 
 #### Maturity
 
-The Templates workflow builds and tests every profile of every template. All are `stable` except `flutter` and `winui`,
-which have no colour contract (`tokens.json`), and `textual`.
+The Templates workflow builds and tests every profile of every template, and every template is `stable`. `flutter`
+and `winui` became `stable` once their colours had a contract (`tokens.json`): `tokens` reads Dart constants
+(`dart` format) and WinUI's theme dictionaries (`axaml` format). `textual` became `stable` once a test, run in a
+pseudo-terminal on Linux and macOS, showed that it gives the terminal back on q, on Ctrl+C and after a crash; after
+a crash it now also ends with code 1.
+
+Every template that lists macOS among its platforms is also built and tested on macOS, `flutter` aside. Building
+there brought fixes: the `dioxus` window builder (a warning on macOS), tests of `egui` and `pyside` that expected
+Windows's title bar or shortcut keys, and the settings folder of `avalonia` and `terminalgui`, now
+`~/Library/Application Support` on macOS as their READMEs said. Tests of the `ink` conversation read the screen after
+fixed delays and sometimes found it not yet drawn on a slow runner; they now wait until it shows what they check.
 
 #### Registries, skill and CI
 
 - **Registries.** The React, Vue and Svelte components install one by one in any shadcn, shadcn-vue or shadcn-svelte
-  project (`registry/`).
+  project, and gpui-ce's in any `gpui_ce_kit` 0.3 project (`registry/`).
+- **Slint's native registry.** Each of slint's 24 base components has its own `.slint` file and installs alone, with
+  `create-bodyshell add`, into any Slint 1.19.1 project (`registry/slint/`), its French texts merged into the
+  project's gettext catalogue. CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Dioxus's native registry.** Each of dioxus's 24 base components has its own `rsx!` file and style sheet in
+  `src/components/` (the checkbox and the switch, the card and the confirm dialog got files of their own), and so do
+  its 23 liquid glass components, each with its part of the glass's engine. They install alone, with
+  `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
+  colours, the rules the components share, the icons and the translation code, which now takes its language from
+  the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
-- **CI.** A GitHub Actions workflow builds and verifies every profile of every template.
+- **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
+  template that lists it, `flutter` aside. A pull request builds only the templates it changes (`templates/<stack>/`,
+  `registry/<stack>/`), and all of them when it changes the tool's sources, the workflow or a script the template jobs
+  run; the tool's own job runs every time, and checks `docs/*.md`. A push to main and a run started by hand build everything. The `templates passed` job
+  fails when any job failed, so it and `create-bodyshell` are the checks to require.
 - **Release.** A second workflow publishes `create-bodyshell` to npm, with provenance, when the repository is tagged
   `create-bodyshell-v<version>`.
+- **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
+  Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the
+  disabled states, and an axe audit of the page in the light and the dark theme. The tests are in
+  `tests/components`, in the `gallery` module; `verify` runs them (`npm run test:components`), and so does CI on the
+  `full` profiles. The four templates share one list of checks, which `scripts/check-component-tests.mjs` compares.
+  What the tests found is fixed:
+  - the `destructive` button's text read at 4:1 in the light theme (react, solid, angular);
+  - react's separators had no thickness, and its toasts no warning look and no action;
+  - vue's `menu-select` did not answer the keyboard and its name hid its value; an empty `list` was an empty list
+    box; `switch-control` had no disabled state;
+  - solid's dialogs named their close buttons "Dismiss" in English, its slider held a hidden second slider, its
+    vertical separator and text area did not keep their size, and a tooltip could stay open on Escape;
+  - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
+    states, the vertical separator and the disabled menu item the base components promise.

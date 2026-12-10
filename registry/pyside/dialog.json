@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "Qt Quick's Dialog with a title, content and actions: the focus stays inside, Escape closes it and gives the focus back.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dialog is in src/{snake}/qml/components/ModalDialog.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/dialog.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/ModalDialog.qml",
+      "content": "// A window over the app (dialog): Qt Quick's Dialog with a title, its content and its actions\n// (`actions: [Button { … }]`, each with its DialogButtonBox.buttonRole). While it is open the focus stays inside:\n// Tab goes round its controls. Escape closes it (rejected), and the focus goes back to what had it.\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nDialog {\n    id: dialog\n\n    default property alias content: body.data\n    property alias actions: buttons.contentData\n\n    parent: Overlay.overlay\n    anchors.centerIn: parent\n    width: Math.min(480, parent ? parent.width - 48 : 480)\n    padding: 20\n    topPadding: 8\n    modal: true\n    focus: true\n    closePolicy: Popup.CloseOnEscape\n\n    background: Rectangle {\n        radius: 8\n        color: theme.surface\n        border.color: theme.border\n    }\n\n    header: Label {\n        text: dialog.title\n        padding: 20\n        bottomPadding: 0\n        font.pixelSize: 16\n        font.weight: Font.DemiBold\n        wrapMode: Text.WordWrap\n    }\n\n    contentItem: ColumnLayout {\n        id: body\n\n        spacing: 12\n    }\n\n    footer: DialogButtonBox {\n        id: buttons\n\n        alignment: Qt.AlignRight\n        padding: 20\n        topPadding: 8\n        spacing: 8\n\n        background: Item {}\n    }\n}\n",
+      "target": "src/{snake}/qml/components/ModalDialog.qml"
+    }
+  ]
+}

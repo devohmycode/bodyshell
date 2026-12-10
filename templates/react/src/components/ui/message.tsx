@@ -32,9 +32,7 @@ function Message({
 }
 
 function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div data-slot="message-avatar" className={cn("mt-0.5 shrink-0", className)} {...props} />
-  );
+  return <div data-slot="message-avatar" className={cn("mt-0.5 shrink-0", className)} {...props} />;
 }
 
 /** The column beside the avatar: header, what was said, footer. */
@@ -87,13 +85,7 @@ function MessageContent({
   variant,
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof contentVariants>) {
-  return (
-    <div
-      data-slot="message-content"
-      className={cn(contentVariants({ variant }), className)}
-      {...props}
-    />
-  );
+  return <div data-slot="message-content" className={cn(contentVariants({ variant }), className)} {...props} />;
 }
 
 function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {

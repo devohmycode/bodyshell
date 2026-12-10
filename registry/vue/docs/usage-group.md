@@ -9,14 +9,14 @@ A named group of usage bars: a heading with a coloured dot, a mark and a control
 ## Example
 
 ```vue
-<UsageGroup v-for="account in ACCOUNTS" :key="account.name" :name="account.name" :color="account.color">
+<UsageGroup v-for="account in accounts" :key="account.name" :name="account.name" :color="account.color">
   <template #icon>
     <ProviderIcon v-if="account.provider" :provider="account.provider" />
     <Bot v-else :size="16" aria-hidden="true" />
   </template>
   <UsageCard
     v-for="allowance in account.allowances"
-    :key="allowance.label"
+    :key="allowance.kind"
     :label="allowance.label"
     :value="allowance.value"
     :reset="allowance.reset"
@@ -26,7 +26,7 @@ A named group of usage bars: a heading with a coloured dot, a mark and a control
 </UsageGroup>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L96), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L120), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageGroup
 

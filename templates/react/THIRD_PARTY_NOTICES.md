@@ -100,6 +100,38 @@ Source: T3 Code, https://github.com/pingdotgg/t3code, as Decurion adapted it.
 
 Copyright (c) 2026 T3 Tools Inc. MIT licence.
 
+<!-- @bodyshell:if glass -->
+## liquid-glass and Glass HQ's liquid-glass
+
+Files: in `src/components/ui/`, the `glass-*.tsx` components and `lib/glass/` (module `glass`).
+
+These files port a prototype of liquid glass built on two libraries: the lens shader draws their glass as
+formulas, and the motion values (springs, press, pull, hover, flash and press light, the droplet of the action
+button, the button group, slide to confirm, the controls, the tabs, the card, the badge, the input, the dialog,
+the popups and menus, the search, the accordions, the toasts and the sweep) are theirs.
+Adaptation: one shared WebGL2 context, a picture of the page taken as an SVG `foreignObject`, React components
+on theme tokens, texts passed through properties.
+
+Sources:
+
+- liquid-glass, https://github.com/bilalgursen/liquid-glass (`engine.ts`, `glass-layer.tsx`, the components
+  and `controls/glass`). Copyright (c) 2026 Bilal Abdullah Gürşen. MIT licence.
+- liquid-glass 0.0.2 by Glass HQ, https://github.com/Glass-HQ/liquid-glass (the pull and the press light).
+  Copyright (c) 2026 Glass HQ. MIT licence.
+
+## Distortion Waves
+
+File: `src/components/ui/lib/glass/sweep.ts` (the wave of `glass-sweep.tsx`, module `glass`).
+
+Its timeline, constants and shader port Distortion Waves 0.1.0 as formulas. Adaptation: drawn into a texture
+that the stage's lens bends, its colours taken from the theme or from properties.
+
+Source: Distortion Waves by Jakub Antalik, https://libraries.dev/waves,
+https://github.com/Jakubantalik/Libraries.dev.
+
+Copyright (c) 2026 Jakub Antalik. MIT licence.
+<!-- @bodyshell:end -->
+
 ## Editor themes
 
 File: `src/theme/bundledThemes.ts`, the themes bundled with the template.

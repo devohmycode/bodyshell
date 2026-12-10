@@ -19,7 +19,16 @@ public sealed class SettingsStore
     public SettingsStore(string? directory = null) =>
         Directory = directory
                     ?? Environment.GetEnvironmentVariable("BODYSHELL_DATA_DIR")
-                    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppFolder);
+                    ?? DefaultDirectory();
+
+    /// <summary>
+    /// The app's folder in the user's application data. .NET maps ApplicationData to ~/.config on macOS as on Linux;
+    /// a Mac app's data belongs in ~/Library/Application Support, which is LocalApplicationData there.
+    /// </summary>
+    public static string DefaultDirectory() =>
+        Path.Combine(Environment.GetFolderPath(OperatingSystem.IsMacOS()
+            ? Environment.SpecialFolder.LocalApplicationData
+            : Environment.SpecialFolder.ApplicationData), AppFolder);
 
     /// <summary>The data folder: settings.json, and the user's own theme.json.</summary>
     public string Directory { get; }

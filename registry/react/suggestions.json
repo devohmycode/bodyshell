@@ -51,8 +51,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 253,
-        "code": "{!busy && (\n  <Suggestions label=\"Suggested questions\" className=\"duration-300 animate-in fade-in\">\n    {FOLLOW_UPS.map((text) => (\n      <Suggestion key={text} onClick={() => ask(text)}>\n        {text}\n      </Suggestion>\n    ))}\n  </Suggestions>\n)}"
+        "line": 239,
+        "code": "{!busy && (\n  <Suggestions label={texts.conversation.suggested} className=\"duration-300 animate-in fade-in\">\n    {texts.conversation.followUps.map((text) => (\n      <Suggestion key={text} onClick={() => ask(text)}>\n        {text}\n      </Suggestion>\n    ))}\n  </Suggestions>\n)}"
       }
     ]
   },

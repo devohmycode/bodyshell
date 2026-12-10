@@ -1,17 +1,7 @@
 <script setup lang="ts">
-import {
-  Copy,
-  Ellipsis,
-  House,
-  LayoutGrid,
-  Monitor,
-  Moon,
-  Pencil,
-  Settings,
-  Sun,
-  Trash2,
-} from '@lucide/vue'
+import { Copy, Ellipsis, House, LayoutGrid, Monitor, Moon, Pencil, Settings, Sun, Trash2 } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AppAvatar from '@/components/ui/AppAvatar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -35,11 +25,12 @@ import { useToasts } from '@/composables/useToasts'
 import { useAppearanceStore } from '@/stores/appearance'
 import GallerySection from './GallerySection.vue'
 
+const { t } = useI18n()
 const { notify } = useToasts()
 const router = useRouter()
 const store = useAppearanceStore()
 
-const name = ref('Untitled project')
+const name = ref(t('gallery.overlays.dialog.nameValue'))
 const width = ref('1280')
 const height = ref('720')
 const dialogOpen = ref(false)
@@ -51,51 +42,87 @@ const sounds = ref(false)
 
 const showHidden = ref(true)
 const menuItems = computed<MenuItem[]>(() => [
-  { id: 'rename', label: 'Rename', icon: Pencil, shortcut: ['F2'] },
-  { id: 'duplicate', label: 'Duplicate', icon: Copy, shortcut: ['Ctrl', 'D'] },
-  { id: 'move', label: 'Move to another folder', disabled: true },
-  { id: 'hidden', label: 'Show hidden files', checked: showHidden.value, separated: true },
-  { id: 'delete', label: 'Delete', icon: Trash2, danger: true, separated: true, shortcut: ['Del'] },
+  { id: 'rename', label: t('gallery.overlays.menus.rename'), icon: Pencil, shortcut: ['F2'] },
+  { id: 'duplicate', label: t('gallery.overlays.menus.duplicate'), icon: Copy, shortcut: ['Ctrl', 'D'] },
+  { id: 'move', label: t('gallery.overlays.menus.move'), disabled: true },
+  { id: 'hidden', label: t('gallery.overlays.menus.hidden'), checked: showHidden.value, separated: true },
+  {
+    id: 'delete',
+    label: t('gallery.overlays.menus.delete'),
+    icon: Trash2,
+    danger: true,
+    separated: true,
+    shortcut: ['Del'],
+  },
 ])
 
-const commands: CommandGroup[] = [
+const commands = computed<CommandGroup[]>(() => [
   {
-    label: 'Go to',
+    label: t('gallery.overlays.palette.groups.go'),
     items: [
-      { id: 'go:home', label: 'Home', icon: House },
-      { id: 'go:components', label: 'Components', icon: LayoutGrid, keywords: 'gallery' },
-      { id: 'go:settings', label: 'Settings', icon: Settings, keywords: 'settings appearance', shortcut: ['Ctrl', ','] },
+      { id: 'go:home', label: t('pages.home'), icon: House },
+      {
+        id: 'go:components',
+        label: t('pages.components'),
+        icon: LayoutGrid,
+        keywords: t('gallery.overlays.palette.keywords.components'),
+      },
+      {
+        id: 'go:settings',
+        label: t('pages.settings'),
+        icon: Settings,
+        keywords: t('gallery.overlays.palette.keywords.settings'),
+        shortcut: ['Ctrl', ','],
+      },
     ],
   },
   {
-    label: 'Theme',
+    label: t('gallery.overlays.palette.groups.theme'),
     items: [
-      { id: 'theme:light', label: 'Light theme', icon: Sun, keywords: 'day' },
-      { id: 'theme:dark', label: 'Dark theme', icon: Moon, keywords: 'night' },
-      { id: 'theme:system', label: 'System theme', icon: Monitor, keywords: 'automatic' },
+      {
+        id: 'theme:light',
+        label: t('gallery.overlays.palette.themes.light'),
+        icon: Sun,
+        keywords: t('gallery.overlays.palette.keywords.light'),
+      },
+      {
+        id: 'theme:dark',
+        label: t('gallery.overlays.palette.themes.dark'),
+        icon: Moon,
+        keywords: t('gallery.overlays.palette.keywords.dark'),
+      },
+      {
+        id: 'theme:system',
+        label: t('gallery.overlays.palette.themes.system'),
+        icon: Monitor,
+        keywords: t('gallery.overlays.palette.keywords.system'),
+      },
     ],
   },
-]
+])
 
 function onMenu(id: string) {
   if (id === 'hidden') {
     showHidden.value = !showHidden.value
-    notify(showHidden.value ? 'Hidden files shown' : 'Hidden files left out')
+    notify(showHidden.value ? t('gallery.overlays.menus.hiddenShown') : t('gallery.overlays.menus.hiddenLeft'))
     return
   }
-  const label = menuItems.value.find(item => item.id === id)?.label ?? id
-  notify(`Action chosen: ${label}`, id === 'delete' ? 'danger' : 'info')
+  const label = menuItems.value.find((item) => item.id === id)?.label ?? id
+  notify(t('gallery.overlays.menus.chosen', { action: label }), id === 'delete' ? 'danger' : 'info')
 }
 
 function archive() {
-  notify('Message archived', 'info', {
-    action: { label: 'Undo', run: () => notify('Message restored', 'success') },
+  notify(t('gallery.overlays.toasts.archived'), 'info', {
+    action: {
+      label: t('gallery.overlays.toasts.undo'),
+      run: () => notify(t('gallery.overlays.toasts.restored'), 'success'),
+    },
   })
 }
 
 function saveDialog() {
   dialogOpen.value = false
-  notify('Changes saved', 'success')
+  notify(t('gallery.overlays.dialog.saved'), 'success')
 }
 
 function onCommand(id: string) {
@@ -111,39 +138,65 @@ function onKey(event: KeyboardEvent) {
   paletteOpen.value = !paletteOpen.value
 }
 
-// Notifications that came before the page opened: two today, unread, and two older, read.
+// Notifications that came before the page opened: two today, unread, and two older, read. They are
+// written in the language of the moment, as notifications an application receives would be.
 const HOUR = 3_600_000
 function sampleNotifications(now: number): NewNotification[] {
   return [
     {
-      title: 'Render finished',
-      body: 'intro.mp4 is ready to download.',
+      title: t('gallery.overlays.notifications.render.title'),
+      body: t('gallery.overlays.notifications.render.body'),
       tone: 'success',
       at: now - 0.2 * HOUR,
-      actions: [{ id: 'open', label: 'Open' }],
+      actions: [{ id: 'open', label: t('gallery.overlays.notifications.open') }],
     },
     {
-      title: 'Ada Martin mentioned you',
-      body: '“Can you check the voice of scene 3?”',
+      title: t('gallery.overlays.notifications.mention.title'),
+      body: t('gallery.overlays.notifications.mention.body'),
       at: now - 1.5 * HOUR,
-      actions: [{ id: 'reply', label: 'Reply' }],
+      actions: [{ id: 'reply', label: t('gallery.overlays.notifications.reply') }],
     },
-    { title: 'Quota at 80%', body: 'Your images will slow down at 100%.', tone: 'danger', at: now - 26 * HOUR, read: true },
-    { title: 'Version 2.4 is out', at: now - 74 * HOUR, read: true },
+    {
+      title: t('gallery.overlays.notifications.quota.title'),
+      body: t('gallery.overlays.notifications.quota.body'),
+      tone: 'danger',
+      at: now - 26 * HOUR,
+      read: true,
+    },
+    { title: t('gallery.overlays.notifications.release'), at: now - 74 * HOUR, read: true },
   ]
 }
 
 // One store for the page: the bell and the list below show the same notifications. One added with the
 // toast option also shows as a toast.
 const notifications = createNotificationStore({
-  toast: item => notify(item.title, item.tone),
+  toast: (item) => notify(item.title, item.tone),
   initial: sampleNotifications(Date.now()),
 })
 const notificationItems = useNotifications(notifications)
 
 function onNotificationAction(id: string, action: string) {
-  const title = notificationItems.value.find(item => item.id === id)?.title ?? id
-  notify(`${action}: ${title}`)
+  const item = notificationItems.value.find((entry) => entry.id === id)
+  const label = item?.actions?.find((entry) => entry.id === action)?.label ?? action
+  notify(t('gallery.overlays.notifications.action', { action: label, title: item?.title ?? id }))
+}
+
+function addNotification() {
+  notifications.add({
+    title: t('gallery.overlays.notifications.export.title'),
+    body: t('gallery.overlays.notifications.export.body'),
+  })
+}
+
+function addToastNotification() {
+  notifications.add(
+    {
+      title: t('gallery.overlays.notifications.failed.title'),
+      body: t('gallery.overlays.notifications.failed.body'),
+      tone: 'danger',
+    },
+    { toast: true },
+  )
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -152,98 +205,110 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <div class="stack">
-    <GallerySection title="Dialogs" files="AppDialog · ConfirmDialog · AppSheet" layout="row">
+    <GallerySection
+      :title="t('gallery.overlays.sections.dialogs')"
+      files="AppDialog · ConfirmDialog · AppSheet"
+      layout="row"
+    >
       <!-- @bodyshell-example button -->
-      <AppButton @click="dialogOpen = true">Open a dialog</AppButton>
+      <AppButton @click="dialogOpen = true">{{ t('gallery.overlays.dialogs.open') }}</AppButton>
       <AppButton variant="danger" @click="confirmOpen = true">
-        <Trash2 :size="15" /> Delete the project…
+        <Trash2 :size="15" /> {{ t('gallery.overlays.dialogs.deleteProject') }}
       </AppButton>
-      <AppButton @click="sheetOpen = true">Open a side sheet</AppButton>
+      <AppButton @click="sheetOpen = true">{{ t('gallery.overlays.dialogs.openSheet') }}</AppButton>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Menus" files="DropdownMenu · ContextMenu">
+    <GallerySection :title="t('gallery.overlays.sections.menus')" files="DropdownMenu · ContextMenu">
       <div class="gallery-row">
         <!-- @bodyshell-example dropdown-menu -->
         <DropdownMenu :items="menuItems" align="start" @select="onMenu">
-          <AppButton>
-            Actions menu <Ellipsis :size="15" />
-          </AppButton>
+          <AppButton> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" /> </AppButton>
         </DropdownMenu>
         <!-- @bodyshell-example-end -->
       </div>
       <!-- @bodyshell-example context-menu -->
       <ContextMenu :items="menuItems" @select="onMenu">
         <div class="overlays__zone" tabindex="0">
-          Right click, long press or the Menu key in this area
+          {{ t('gallery.overlays.menus.zone') }}
         </div>
       </ContextMenu>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Popovers" files="AppPopover · HoverCard · AppTooltip" layout="row">
+    <GallerySection
+      :title="t('gallery.overlays.sections.popovers')"
+      files="AppPopover · HoverCard · AppTooltip"
+      layout="row"
+    >
       <!-- @bodyshell-example popover -->
       <AppPopover align="start" width="260px">
-        <AppButton>Dimensions…</AppButton>
+        <AppButton>{{ t('gallery.overlays.popovers.dimensions') }}</AppButton>
         <template #content="{ close }">
           <div class="gallery-stack">
-            <TextField v-model="width" label="Width" />
-            <TextField v-model="height" label="Height" />
-            <AppButton variant="primary" size="sm" @click="close">Apply</AppButton>
+            <TextField v-model="width" :label="t('gallery.overlays.popovers.width')" />
+            <TextField v-model="height" :label="t('gallery.overlays.popovers.height')" />
+            <AppButton variant="primary" size="sm" @click="close">{{ t('gallery.overlays.popovers.apply') }}</AppButton>
           </div>
         </template>
       </AppPopover>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example hover-card -->
       <HoverCard align="start">
-        <a class="overlays__link" href="#/settings/about">@camille</a>
+        <a class="overlays__link" href="#/settings/about">{{ t('gallery.overlays.popovers.handle') }}</a>
         <template #content>
           <div class="overlays__profile">
-            <AppAvatar name="Camille Durand" size="sm" />
+            <AppAvatar :name="t('gallery.overlays.popovers.name')" size="sm" />
             <div>
-              <p class="overlays__name">Camille Durand</p>
-              <p class="gallery-note">Designs the interface. Member since 2024.</p>
+              <p class="overlays__name">{{ t('gallery.overlays.popovers.name') }}</p>
+              <p class="gallery-note">{{ t('gallery.overlays.popovers.bio') }}</p>
             </div>
           </div>
         </template>
       </HoverCard>
       <!-- @bodyshell-example-end -->
-      <AppTooltip text="A tooltip on hover or focus" side="bottom">
-        <AppButton>Tooltip</AppButton>
+      <AppTooltip :text="t('gallery.overlays.popovers.tooltip')" side="bottom">
+        <AppButton>{{ t('gallery.overlays.popovers.tooltipButton') }}</AppButton>
       </AppTooltip>
     </GallerySection>
 
-    <GallerySection title="Toasts" files="ToastHost" layout="row">
-      <AppButton @click="notify('A new version is ready')">Information</AppButton>
-      <AppButton @click="notify('Copied to the clipboard', 'success')">Success</AppButton>
-      <AppButton @click="notify('The disk is almost full', 'warning')">Warning</AppButton>
-      <AppButton @click="notify('The upload failed', 'danger')">Error</AppButton>
-      <AppButton @click="archive">With an action</AppButton>
-      <p class="gallery-note">A toast stays while the pointer or the focus is on it.</p>
+    <GallerySection :title="t('gallery.overlays.sections.toasts')" files="ToastHost" layout="row">
+      <AppButton @click="notify(t('gallery.overlays.toasts.infoText'))">{{
+        t('gallery.overlays.toasts.info')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.successText'), 'success')">{{
+        t('gallery.overlays.toasts.success')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.warningText'), 'warning')">{{
+        t('gallery.overlays.toasts.warning')
+      }}</AppButton>
+      <AppButton @click="notify(t('gallery.overlays.toasts.errorText'), 'danger')">{{
+        t('gallery.overlays.toasts.error')
+      }}</AppButton>
+      <AppButton @click="archive">{{ t('gallery.overlays.toasts.withAction') }}</AppButton>
+      <p class="gallery-note">{{ t('gallery.overlays.toasts.hint') }}</p>
     </GallerySection>
 
-    <GallerySection title="Command palette" files="CommandPalette" layout="row">
-      <AppButton @click="paletteOpen = true">Open the palette</AppButton>
+    <GallerySection :title="t('gallery.overlays.sections.palette')" files="CommandPalette" layout="row">
+      <AppButton @click="paletteOpen = true">{{ t('gallery.overlays.palette.open') }}</AppButton>
       <span class="gallery-row overlays__keys">
         <KbdKey>Ctrl</KbdKey>
         <KbdKey>K</KbdKey>
       </span>
-      <p class="gallery-note">The commands change the page or the theme.</p>
+      <p class="gallery-note">{{ t('gallery.overlays.palette.hint') }}</p>
     </GallerySection>
 
-    <GallerySection title="Notifications" files="NotificationCenter · NotificationList">
+    <GallerySection :title="t('gallery.overlays.sections.notifications')" files="NotificationCenter · NotificationList">
       <div class="gallery-row">
         <!-- @bodyshell-example notification-center -->
         <!-- The store is the application's; the bell counts its unread notifications. -->
         <NotificationCenter :store="notifications" @action="onNotificationAction" />
         <!-- @bodyshell-example-end -->
-        <AppButton @click="notifications.add({ title: 'Export started', body: 'The project goes out as a zip.' })">
-          Add a notification
+        <AppButton @click="addNotification">
+          {{ t('gallery.overlays.notifications.add') }}
         </AppButton>
-        <AppButton
-          @click="notifications.add({ title: 'Upload failed', body: 'The server refused scan.pdf.', tone: 'danger' }, { toast: true })"
-        >
-          Add one shown as a toast
+        <AppButton @click="addToastNotification">
+          {{ t('gallery.overlays.notifications.addToast') }}
         </AppButton>
       </div>
       <!-- @bodyshell-example notification-list -->
@@ -261,13 +326,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <!-- @bodyshell-example dialog -->
     <AppDialog
       v-model:open="dialogOpen"
-      title="Rename the project"
-      description="The blur behind the dialog follows the Settings › Appearance setting."
+      :title="t('gallery.overlays.dialog.title')"
+      :description="t('gallery.overlays.dialog.description')"
     >
-      <TextField v-model="name" label="Name" />
+      <TextField v-model="name" :label="t('gallery.overlays.dialog.name')" />
       <template #footer>
-        <AppButton variant="ghost" @click="dialogOpen = false">Cancel</AppButton>
-        <AppButton variant="primary" @click="saveDialog">Save</AppButton>
+        <AppButton variant="ghost" @click="dialogOpen = false">{{ t('gallery.overlays.dialog.cancel') }}</AppButton>
+        <AppButton variant="primary" @click="saveDialog">{{ t('gallery.overlays.dialog.save') }}</AppButton>
       </template>
     </AppDialog>
     <!-- @bodyshell-example-end -->
@@ -275,32 +340,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <!-- @bodyshell-example confirm-dialog -->
     <ConfirmDialog
       v-model:open="confirmOpen"
-      title="Delete “Bodyshell”?"
-      description="The project and its 128 files will be deleted. This cannot be undone."
-      confirm-label="Delete"
+      :title="t('gallery.overlays.confirm.title')"
+      :description="t('gallery.overlays.confirm.description')"
+      :confirm-label="t('gallery.overlays.confirm.confirm')"
       danger
-      @confirm="notify('Project deleted', 'danger')"
+      @confirm="notify(t('gallery.overlays.confirm.deleted'), 'danger')"
     />
     <!-- @bodyshell-example-end -->
 
     <!-- @bodyshell-example sheet -->
     <AppSheet
       v-model:open="sheetOpen"
-      title="Notifications"
-      description="A panel that slides in from an edge of the window."
+      :title="t('gallery.overlays.sheet.title')"
+      :description="t('gallery.overlays.sheet.description')"
     >
       <div class="gallery-stack">
         <div class="setting-row">
-          <span class="setting-row__label">Desktop alerts</span>
-          <SwitchControl v-model="alerts" label="Desktop alerts" />
+          <span class="setting-row__label">{{ t('gallery.overlays.sheet.alerts') }}</span>
+          <SwitchControl v-model="alerts" :label="t('gallery.overlays.sheet.alerts')" />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">Sounds</span>
-          <SwitchControl v-model="sounds" label="Sounds" />
+          <span class="setting-row__label">{{ t('gallery.overlays.sheet.sounds') }}</span>
+          <SwitchControl v-model="sounds" :label="t('gallery.overlays.sheet.sounds')" />
         </div>
       </div>
       <template #footer>
-        <AppButton variant="primary" @click="sheetOpen = false">Done</AppButton>
+        <AppButton variant="primary" @click="sheetOpen = false">{{ t('gallery.overlays.sheet.done') }}</AppButton>
       </template>
     </AppSheet>
     <!-- @bodyshell-example-end -->

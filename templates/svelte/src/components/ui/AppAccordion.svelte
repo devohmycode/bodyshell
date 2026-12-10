@@ -97,7 +97,7 @@
     transition: transform 0.2s ease-out;
   }
 
-  :global(.accordion__trigger[data-state="open"] .accordion__chevron) {
+  :global(.accordion__trigger[data-state='open'] .accordion__chevron) {
     transform: rotate(180deg);
   }
 
@@ -105,11 +105,11 @@
     overflow: hidden;
   }
 
-  :global(.accordion__content[data-state="open"]) {
+  :global(.accordion__content[data-state='open']) {
     animation: accordion-open 0.2s ease-out;
   }
 
-  :global(.accordion__content[data-state="closed"]) {
+  :global(.accordion__content[data-state='closed']) {
     animation: accordion-close 0.2s ease-out;
   }
 

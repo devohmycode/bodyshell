@@ -4,15 +4,18 @@
 // button beside the title.
 import type { Component } from 'vue'
 
-withDefaults(defineProps<{
-  title?: string
-  description?: string
-  icon?: Component
-  /** The level of the title's heading. */
-  level?: 2 | 3 | 4 | 5 | 6
-}>(), {
-  level: 3,
-})
+withDefaults(
+  defineProps<{
+    title?: string
+    description?: string
+    icon?: Component
+    /** The level of the title's heading. */
+    level?: 2 | 3 | 4 | 5 | 6
+  }>(),
+  {
+    level: 3,
+  },
+)
 </script>
 
 <template>

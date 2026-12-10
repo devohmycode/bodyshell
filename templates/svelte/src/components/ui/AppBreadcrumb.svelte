@@ -31,7 +31,7 @@
     crumb: Crumb
   }
 
-  type Part = ({ kind: 'item' } & Entry) | { kind: 'fold', entries: Entry[] }
+  type Part = ({ kind: 'item' } & Entry) | { kind: 'fold'; entries: Entry[] }
 
   const parts = $derived.by((): Part[] => {
     const entries = items.map((crumb, index): Entry => ({ index, crumb }))
@@ -137,7 +137,9 @@
     background: transparent;
     color: hsl(var(--muted));
     text-decoration: none;
-    transition: background 0.15s ease-out, color 0.15s ease-out;
+    transition:
+      background 0.15s ease-out,
+      color 0.15s ease-out;
   }
 
   .crumbs__link:hover {

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A value within a range, with a step and its value shown; the arrows, Page Up and Page Down, Home and End move it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "ui/locales/en.json",
+      "texts": {
+        "ds.slider.name_value": "{name}, {value}"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "ui/locales/fr.json",
+      "texts": {
+        "ds.slider.name_value": "{name}, {value}"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tSlider = require(\"@self/slider\"),"
+    }
+  ],
+  "docs": "Slider is in ui/ds/slider.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/slider.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/slider.luau",
+      "content": "-- A slider: a number in a range, dragged along a groove. The groove is the\n-- switch's (translucent, the glass showing through), filled with the\n-- accent up to a white knob that is the switch's knob, so the two read as\n-- one family. The knob swells a little under the pointer and more while\n-- held; the arrows step it (ten steps with Shift), Home and End go to its\n-- ends. Marks along the groove, if given, are where a drag settles.\n--\n-- `Slider { value = state, min = 0, max = 100, step = 5, label = \"Volume\" }`;\n-- `format` shows the value at the end (`function(v) return `{v}%` end`).\n\nlocal control = require(\"@self/control\")\nlocal locale = require(\"@self/locale\")\n\nexport type Props = {\n\tvalue: State<number>,\n\tmin: number?,\n\tmax: number?,\n\tstep: number?,\n\t-- Where a drag settles, and what each says under the groove.\n\tmarks: { { value: number, label: (string | Message)? } }?,\n\t-- What assistive technology calls it (a message too).\n\tlabel: (string | Message)?,\n\tformat: ((v: number) -> string)?,\n\tdisabled: boolean?,\n\ton_change: ((v: number) -> ())?,\n\tw: number?,\n\tw_full: boolean?,\n\tgrow: number?,\n}\n\nlocal TRACK, KNOB = 4, 16\n\nreturn ui.component(function(props: Props): Node\n\tlocal value = props.value\n\tlocal lo, hi = props.min or 0, props.max or 1\n\tlocal step = props.step\n\tlocal hovered = ui.use_state(false)\n\tlocal held = ui.use_state(false)\n\tlocal focused = ui.use_state(false)\n\tlocal track = ui.ref()\n\n\tlocal function fraction(): number\n\t\treturn math.clamp((value:get() - lo) / (hi - lo), 0, 1)\n\tend\n\tlocal function snap(v: number): number\n\t\tv = math.clamp(v, lo, hi)\n\t\tlocal marks = props.marks\n\t\tif marks and #marks > 0 and not step then\n\t\t\tlocal best, dist = v, math.huge\n\t\t\tfor _, m in marks do\n\t\t\t\tlocal d = math.abs(m.value - v)\n\t\t\t\tif d < dist then\n\t\t\t\t\tbest, dist = m.value, d\n\t\t\t\tend\n\t\t\tend\n\t\t\treturn best\n\t\tend\n\t\tif step then\n\t\t\tv = lo + math.floor((v - lo) / step + 0.5) * step\n\t\tend\n\t\treturn math.clamp(v, lo, hi)\n\tend\n\tlocal function set(v: number)\n\t\tv = snap(v)\n\t\tif v ~= value:peek() then\n\t\t\tvalue:set(v)\n\t\t\tif props.on_change then\n\t\t\t\tprops.on_change(v)\n\t\t\tend\n\t\tend\n\tend\n\tlocal function at(local_x: number)\n\t\tlocal w = track.width or 1\n\t\tlocal usable = math.max(1, w - KNOB)\n\t\tset(lo + math.clamp((local_x - KNOB / 2) / usable, 0, 1) * (hi - lo))\n\tend\n\tlocal unit = step or (hi - lo) / 100\n\n\tlocal function knob_x(): number\n\t\tlocal w = track.width or 0\n\t\treturn fraction() * math.max(0, w - KNOB)\n\tend\n\n\tlocal marks: { Node } = {}\n\tfor _, m in props.marks or {} do\n\t\tlocal f = math.clamp((m.value - lo) / (hi - lo), 0, 1)\n\t\ttable.insert(\n\t\t\tmarks,\n\t\t\tui.div {\n\t\t\t\tabsolute = true,\n\t\t\t\ttop = (KNOB - TRACK) / 2 + TRACK / 2 - 2,\n\t\t\t\tw = 4,\n\t\t\t\th = 4,\n\t\t\t\trounded = \"$radius.full\",\n\t\t\t\tx = function()\n\t\t\t\t\treturn KNOB / 2 - 2 + f * math.max(0, (track.width or 0) - KNOB)\n\t\t\t\tend,\n\t\t\t\tbg = function()\n\t\t\t\t\treturn if fraction() >= f then \"$zeron.check.mark\" else \"$text.tertiary\"\n\t\t\t\tend,\n\t\t\t\topacity = 0.7,\n\t\t\t\tpointer_events = \"none\",\n\t\t\t}\n\t\t)\n\tend\n\n\tlocal groove = ui.div {\n\t\tref = track,\n\t\t-- A slider to screen readers: its value in its range, stepped as a drag\n\t\t-- snaps, read as it's formatted, set through the same path a drag is.\n\t\trole = \"slider\",\n\t\tvalue = value,\n\t\tmin = lo,\n\t\tmax = hi,\n\t\tstep = step,\n\t\tvalue_text = function(): string\n\t\t\tlocal v = value:get()\n\t\t\treturn if props.format then props.format(v) else tostring(v)\n\t\tend,\n\t\ton_change = set,\n\t\t-- Its name and value, read together (a label follows what it reads).\n\t\tlabel = function()\n\t\t\tlocal v = value:get()\n\t\t\tlocal said = if props.format then props.format(v) else tostring(v)\n\t\t\treturn if props.label then locale.s(\"ds.slider.name_value\", { name = control.text(props.label) or \"\", value = said }) else said\n\t\tend,\n\t\tfocusable = not props.disabled,\n\t\trelative = true,\n\t\th = KNOB,\n\t\tw_full = true,\n\t\tcursor = if props.disabled then nil else \"pointer\",\n\t\ton_hover = function(inside: boolean)\n\t\t\thovered:set(inside)\n\t\tend,\n\t\ton_press = function(e)\n\t\t\tif props.disabled then\n\t\t\t\treturn\n\t\t\tend\n\t\t\theld:set(true)\n\t\t\tfocused:set(false)\n\t\t\tat(e.local_x)\n\t\tend,\n\t\ton_pointer_move = function(e)\n\t\t\tif held:peek() then\n\t\t\t\tat(e.local_x)\n\t\t\tend\n\t\tend,\n\t\ton_release = function()\n\t\t\theld:set(false)\n\t\tend,\n\t\ton_key = function(e)\n\t\t\tfocused:set(true)\n\t\t\tlocal big = if e.shift then 10 else 1\n\t\t\tif e.key == \"ArrowRight\" or e.key == \"ArrowUp\" then\n\t\t\t\tset(value:peek() + unit * big)\n\t\t\telseif e.key == \"ArrowLeft\" or e.key == \"ArrowDown\" then\n\t\t\t\tset(value:peek() - unit * big)\n\t\t\telseif e.key == \"PageUp\" then\n\t\t\t\tset(value:peek() + unit * 10)\n\t\t\telseif e.key == \"PageDown\" then\n\t\t\t\tset(value:peek() - unit * 10)\n\t\t\telseif e.key == \"Home\" then\n\t\t\t\tset(lo)\n\t\t\telseif e.key == \"End\" then\n\t\t\t\tset(hi)\n\t\t\telse\n\t\t\t\treturn false\n\t\t\tend\n\t\t\treturn true\n\t\tend,\n\t\t-- The ring round the knob, not the groove (below).\n\t\tfocus = {},\n\t\t-- The ring shows once a key reaches it (as zgx's `focus` does), not\n\t\t-- for a press.\n\t\ton_blur = function()\n\t\t\tfocused:set(false)\n\t\tend,\n\t\t-- The groove, the knob's half-width in from each end, so the knob's\n\t\t-- centre travels it end to end.\n\t\tui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = KNOB / 2,\n\t\t\tright = KNOB / 2,\n\t\t\ttop = (KNOB - TRACK) / 2,\n\t\t\th = TRACK,\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = \"$zeron.switch.track\",\n\t\t\tpointer_events = \"none\",\n\t\t},\n\t\t-- Its fill, up to the knob's centre.\n\t\tui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = KNOB / 2,\n\t\t\ttop = (KNOB - TRACK) / 2,\n\t\t\th = TRACK,\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = \"$zeron.switch.on\",\n\t\t\tpointer_events = \"none\",\n\t\t\tw = function()\n\t\t\t\treturn knob_x()\n\t\t\tend,\n\t\t},\n\t\ttable.unpack(marks),\n\t}\n\t-- The knob, over the groove, wearing the focus ring.\n\tlocal ring = control.ring_when(function()\n\t\treturn focused:get()\n\tend)\n\tlocal knob = ui.div {\n\t\toutline = ring.outline,\n\t\toutline_offset = ring.outline_offset,\n\t\toutline_color = ring.outline_color,\n\t\tabsolute = true,\n\t\tleft = 0,\n\t\ttop = 0,\n\t\tw = KNOB,\n\t\th = KNOB,\n\t\trounded = \"$radius.full\",\n\t\tbg = \"$zeron.switch.knob\",\n\t\tshadow = \"$zeron.switch.knob_lift\",\n\t\t-- A hairline, so the white knob holds its edge on a pale window.\n\t\tborder = 1,\n\t\tborder_color = \"$border.subtle\",\n\t\tpointer_events = \"none\",\n\t\tx = knob_x,\n\t\tscale = ui.spring(ui.computed(function(): number\n\t\t\treturn if held:get() then 1.15 elseif hovered:get() then 1.08 else 1\n\t\tend), { stiffness = 500, damping = 30 }),\n\t}\n\n\tlocal labels: Node? = nil\n\tif props.marks and #props.marks > 0 then\n\t\tlocal texts: { Node } = {}\n\t\tfor _, m in props.marks do\n\t\t\tif m.label then\n\t\t\t\tlocal f = math.clamp((m.value - lo) / (hi - lo), 0, 1)\n\t\t\t\t-- Centred on its mark: a box of no width at the mark, the\n\t\t\t\t-- label centred in it, running over both its sides.\n\t\t\t\ttable.insert(\n\t\t\t\t\ttexts,\n\t\t\t\t\tui.row {\n\t\t\t\t\t\tabsolute = true,\n\t\t\t\t\t\ttop = 0,\n\t\t\t\t\t\tleft = 0,\n\t\t\t\t\t\tw = 0,\n\t\t\t\t\t\tjustify = \"center\",\n\t\t\t\t\t\tx = function()\n\t\t\t\t\t\t\treturn KNOB / 2 + f * math.max(0, (track.width or 0) - KNOB)\n\t\t\t\t\t\tend,\n\t\t\t\t\t\tui.text {\n\t\t\t\t\t\t\tm.label,\n\t\t\t\t\t\t\tshrink = 0,\n\t\t\t\t\t\t\ttext_size = \"$font.size.xs\",\n\t\t\t\t\t\t\ttabular = true,\n\t\t\t\t\t\t\tcolor = function()\n\t\t\t\t\t\t\t\treturn if value:get() == m.value then \"$text.secondary\" else \"$text.tertiary\"\n\t\t\t\t\t\t\tend,\n\t\t\t\t\t\t},\n\t\t\t\t\t}\n\t\t\t\t)\n\t\t\tend\n\t\tend\n\t\tlabels = ui.div { relative = true, h = 14, w_full = true, table.unpack(texts) }\n\tend\n\n\tlocal body = ui.column {\n\t\trelative = true,\n\t\tgrow = 1,\n\t\tmin_w = 0,\n\t\tgap = \"$space.1\",\n\t\tui.div { relative = true, w_full = true, groove, knob },\n\t\tlabels,\n\t}\n\treturn ui.row {\n\t\tgap = \"$space.3\",\n\t\titems = \"start\",\n\t\tw = if props.w_full or props.grow then nil else (props.w or 240),\n\t\tw_full = props.w_full,\n\t\tgrow = props.grow,\n\t\tdisabled = props.disabled,\n\t\topacity = if props.disabled then \"$zeron.disabled\" else nil,\n\t\tbody,\n\t\tif props.format\n\t\t\tthen ui.text {\n\t\t\t\tfunction()\n\t\t\t\t\treturn (props.format :: (number) -> string)(value:get())\n\t\t\t\tend,\n\t\t\t\tshrink = 0,\n\t\t\t\tmin_w = 36,\n\t\t\t\talign = \"right\",\n\t\t\t\ttabular = true,\n\t\t\t\ttext_size = \"$font.size.sm\",\n\t\t\t\tline_height = KNOB,\n\t\t\t\tcolor = \"$text.secondary\",\n\t\t\t}\n\t\t\telse nil,\n\t}\nend)\n",
+      "target": "ui/ds/slider.luau"
+    }
+  ]
+}

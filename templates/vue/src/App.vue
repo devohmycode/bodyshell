@@ -14,13 +14,15 @@ const route = useRoute()
 const { idle, hidden } = useIdle()
 
 // The page on screen decides which overlay settings apply when pages have their own.
-watch(() => route.meta.page, (page) => {
-  if (page) store.setPage(page)
-}, { immediate: true })
+watch(
+  () => route.meta.page,
+  (page) => {
+    if (page) store.setPage(page)
+  },
+  { immediate: true },
+)
 
-const pauseOverlay = computed(() => (
-  store.state.pauseOverlayVideo && (idle.value || hidden.value)
-))
+const pauseOverlay = computed(() => store.state.pauseOverlayVideo && (idle.value || hidden.value))
 
 const stageStyle = computed(() => ({
   '--style-brightness': store.state.filters.brightness,
@@ -32,11 +34,7 @@ const stageStyle = computed(() => ({
   <TooltipProvider :delay-duration="400">
     <div class="app-stage" :style="stageStyle">
       <AppShell />
-      <VisualOverlay
-        v-if="store.state.effectsEnabled"
-        :overlay="store.activeOverlay"
-        :paused="pauseOverlay"
-      />
+      <VisualOverlay v-if="store.state.effectsEnabled" :overlay="store.activeOverlay" :paused="pauseOverlay" />
     </div>
     <BackgroundDialog />
     <!-- @bodyshell-example toast-host -->

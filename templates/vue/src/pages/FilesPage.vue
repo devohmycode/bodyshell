@@ -90,9 +90,7 @@ function kindText(row: FileRow): string {
 const status = computed(() => {
   if (!browser) return ''
   const total = t('files.items', browser.entries.value.length)
-  return browser.filter.value.trim()
-    ? t('files.filtered', { shown: browser.rows.value.length, total })
-    : total
+  return browser.filter.value.trim() ? t('files.filtered', { shown: browser.rows.value.length, total }) : total
 })
 
 const errorText = computed(() => {
@@ -128,7 +126,7 @@ function select(row: FileRow) {
 function onListKey(event: KeyboardEvent) {
   if (!browser) return
   const rows = browser.rows.value
-  const index = rows.findIndex(r => r.path === browser.selectedPath.value)
+  const index = rows.findIndex((r) => r.path === browser.selectedPath.value)
   const step = tiles.value ? { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 } : { ArrowDown: 1, ArrowUp: -1 }
   const move = (step as Record<string, number>)[event.key]
   if (move !== undefined && !event.altKey) {
@@ -138,8 +136,7 @@ function onListKey(event: KeyboardEvent) {
       void nextTick(() => document.getElementById(rowId(next))?.scrollIntoView({ block: 'nearest' }))
     }
     event.preventDefault()
-  }
-  else if (event.key === 'Enter' && index >= 0) {
+  } else if (event.key === 'Enter' && index >= 0) {
     void browser.open(rows[index]!)
     event.preventDefault()
   }
@@ -148,16 +145,24 @@ function onListKey(event: KeyboardEvent) {
 /** Page shortcuts: Backspace or Alt+Left back, Alt+Right forward, Alt+Up up, F5 refresh, Ctrl+L path, Ctrl+F filter. */
 function onPageKey(event: KeyboardEvent) {
   // Not while a dialog or menu of the app has the keyboard.
-  if (!browser || event.defaultPrevented || (event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"]'))) return
-  const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement
-    || (event.target instanceof HTMLElement && event.target.isContentEditable)
+  if (
+    !browser ||
+    event.defaultPrevented ||
+    (event.target instanceof Element && event.target.closest('[role="dialog"], [role="menu"]'))
+  )
+    return
+  const typing =
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement ||
+    (event.target instanceof HTMLElement && event.target.isContentEditable)
   const ctrl = event.ctrlKey || event.metaKey
   let handled = true
   if (event.key === 'F5') void browser.refresh()
   else if (ctrl && event.key.toLowerCase() === 'l') editPath()
   else if (ctrl && event.key.toLowerCase() === 'f') filterInput.value?.focus()
   else if (typing) handled = false
-  else if ((event.key === 'Backspace' && !event.altKey) || (event.altKey && event.key === 'ArrowLeft')) void browser.goBack()
+  else if ((event.key === 'Backspace' && !event.altKey) || (event.altKey && event.key === 'ArrowLeft'))
+    void browser.goBack()
   else if (event.altKey && event.key === 'ArrowRight') void browser.goForward()
   else if (event.altKey && event.key === 'ArrowUp') void browser.goUp()
   else handled = false
@@ -169,9 +174,13 @@ function rowId(row: FileRow): string {
 }
 
 // Keep the open folder, at the end of the path, in sight.
-watch(() => browser?.crumbs.value, () => void nextTick(() => {
-  if (crumbBar.value) crumbBar.value.scrollLeft = crumbBar.value.scrollWidth
-}))
+watch(
+  () => browser?.crumbs.value,
+  () =>
+    void nextTick(() => {
+      if (crumbBar.value) crumbBar.value.scrollLeft = crumbBar.value.scrollWidth
+    }),
+)
 
 onMounted(() => {
   window.addEventListener('keydown', onPageKey)
@@ -195,16 +204,44 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
       <!-- Toolbar: back, forward, up, refresh, the path, the filter, the view. -->
       <header class="files__toolbar">
         <div class="files__nav">
-          <button class="icon-button" type="button" :disabled="!browser.canGoBack.value" :title="t('files.back')" :aria-label="t('files.back')" @click="browser.goBack()">
+          <button
+            class="icon-button"
+            type="button"
+            :disabled="!browser.canGoBack.value"
+            :title="t('files.back')"
+            :aria-label="t('files.back')"
+            @click="browser.goBack()"
+          >
             <ArrowLeft :size="16" />
           </button>
-          <button class="icon-button" type="button" :disabled="!browser.canGoForward.value" :title="t('files.forward')" :aria-label="t('files.forward')" @click="browser.goForward()">
+          <button
+            class="icon-button"
+            type="button"
+            :disabled="!browser.canGoForward.value"
+            :title="t('files.forward')"
+            :aria-label="t('files.forward')"
+            @click="browser.goForward()"
+          >
             <ArrowRight :size="16" />
           </button>
-          <button class="icon-button" type="button" :disabled="!browser.canGoUp.value" :title="t('files.up')" :aria-label="t('files.up')" @click="browser.goUp()">
+          <button
+            class="icon-button"
+            type="button"
+            :disabled="!browser.canGoUp.value"
+            :title="t('files.up')"
+            :aria-label="t('files.up')"
+            @click="browser.goUp()"
+          >
             <ArrowUp :size="16" />
           </button>
-          <button class="icon-button" type="button" :disabled="browser.currentPath.value === null" :title="t('files.refresh')" :aria-label="t('files.refresh')" @click="browser.refresh()">
+          <button
+            class="icon-button"
+            type="button"
+            :disabled="browser.currentPath.value === null"
+            :title="t('files.refresh')"
+            :aria-label="t('files.refresh')"
+            @click="browser.refresh()"
+          >
             <RotateCw :size="15" />
           </button>
         </div>
@@ -220,7 +257,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
             @keydown.enter.prevent="commitPath"
             @keydown.escape.prevent="editingPath = false"
             @blur="editingPath = false"
-          >
+          />
           <template v-else>
             <nav ref="crumbBar" class="files__crumbs" :aria-label="t('files.path')">
               <template v-for="(crumb, index) in browser.crumbs.value" :key="crumb.path">
@@ -235,7 +272,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
                 </button>
               </template>
             </nav>
-            <button v-if="browser.source.kind === 'system'" class="files__path-edit" type="button" :title="t('files.editPath')" :aria-label="t('files.editPath')" @click="editPath">
+            <button
+              v-if="browser.source.kind === 'system'"
+              class="files__path-edit"
+              type="button"
+              :title="t('files.editPath')"
+              :aria-label="t('files.editPath')"
+              @click="editPath"
+            >
               <Pencil :size="13" />
             </button>
           </template>
@@ -243,17 +287,44 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
 
         <label class="files__filter">
           <Search :size="14" aria-hidden="true" />
-          <input ref="filterInput" v-model="browser.filter.value" :placeholder="t('files.filter')" :aria-label="t('files.filter')" spellcheck="false">
+          <input
+            ref="filterInput"
+            v-model="browser.filter.value"
+            :placeholder="t('files.filter')"
+            :aria-label="t('files.filter')"
+            spellcheck="false"
+          />
         </label>
 
         <div class="files__view">
-          <button class="icon-button" type="button" :aria-pressed="tiles" :title="t('files.tiles')" :aria-label="t('files.tiles')" @click="tiles = !tiles">
+          <button
+            class="icon-button"
+            type="button"
+            :aria-pressed="tiles"
+            :title="t('files.tiles')"
+            :aria-label="t('files.tiles')"
+            @click="tiles = !tiles"
+          >
             <LayoutGrid :size="15" />
           </button>
-          <button class="icon-button" type="button" :aria-pressed="browser.showHidden.value" :title="t('files.hidden')" :aria-label="t('files.hidden')" @click="browser.showHidden.value = !browser.showHidden.value">
+          <button
+            class="icon-button"
+            type="button"
+            :aria-pressed="browser.showHidden.value"
+            :title="t('files.hidden')"
+            :aria-label="t('files.hidden')"
+            @click="browser.showHidden.value = !browser.showHidden.value"
+          >
             <Eye :size="15" />
           </button>
-          <button class="icon-button" type="button" :aria-pressed="showPreview" :title="t('files.preview')" :aria-label="t('files.preview')" @click="showPreview = !showPreview">
+          <button
+            class="icon-button"
+            type="button"
+            :aria-pressed="showPreview"
+            :title="t('files.preview')"
+            :aria-label="t('files.preview')"
+            @click="showPreview = !showPreview"
+          >
             <PanelRight :size="15" />
           </button>
         </div>
@@ -263,7 +334,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
       <div v-if="browser.error.value" class="files__error" role="alert">
         <TriangleAlert :size="16" aria-hidden="true" />
         <span>{{ errorText }}</span>
-        <button class="files__error-close" type="button" :aria-label="t('common.close')" @click="browser.error.value = null">
+        <button
+          class="files__error-close"
+          type="button"
+          :aria-label="t('common.close')"
+          @click="browser.error.value = null"
+        >
           <X :size="14" />
         </button>
       </div>
@@ -284,7 +360,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
             <component :is="PLACE_ICONS[place.id]" :size="16" aria-hidden="true" />
             <span>{{ place.name ?? t(`files.place.${place.id}`) }}</span>
           </button>
-          <button v-if="browser.source.pick" type="button" class="files__side-row files__side-row--action" @click="browser.pick()">
+          <button
+            v-if="browser.source.pick"
+            type="button"
+            class="files__side-row files__side-row--action"
+            @click="browser.pick()"
+          >
             <FolderSearch :size="16" aria-hidden="true" />
             <span>{{ browser.places.value.length ? t('files.pick.another') : t('files.pick.action') }}</span>
           </button>
@@ -305,7 +386,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
                 <span class="files__meter" role="presentation">
                   <span :style="{ width: `${drive.total ? Math.round((1 - drive.free / drive.total) * 100) : 0}%` }" />
                 </span>
-                <span class="files__caption">{{ t('files.driveFree', { free: sizeText(drive.free), total: sizeText(drive.total) }) }}</span>
+                <span class="files__caption">{{
+                  t('files.driveFree', { free: sizeText(drive.free), total: sizeText(drive.total) })
+                }}</span>
               </span>
             </button>
           </template>
@@ -331,7 +414,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
                 :key="column"
                 type="button"
                 :class="`files__col files__col--${column}`"
-                :aria-sort="browser.sortColumn.value === column ? (browser.sortDescending.value ? 'descending' : 'ascending') : undefined"
+                :aria-sort="
+                  browser.sortColumn.value === column
+                    ? browser.sortDescending.value
+                      ? 'descending'
+                      : 'ascending'
+                    : undefined
+                "
                 @click="browser.sortBy(column)"
               >
                 {{ t(`files.columns.${column}`) }}
@@ -384,8 +473,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
         <!-- Preview of the chosen item, or of the folder when nothing is chosen. -->
         <aside v-if="showPreview" class="files__preview card">
           <div class="files__preview-art">
-            <img v-if="browser.previewImage.value" :src="browser.previewImage.value" alt="">
-            <component :is="browser.selected.value ? iconOf(browser.selected.value.kind) : FolderOpen" v-else :size="56" aria-hidden="true" />
+            <img v-if="browser.previewImage.value" :src="browser.previewImage.value" alt="" />
+            <component
+              :is="browser.selected.value ? iconOf(browser.selected.value.kind) : FolderOpen"
+              v-else
+              :size="56"
+              aria-hidden="true"
+            />
           </div>
           <h2 class="files__preview-name">{{ browser.selected.value?.name ?? browser.folderName.value }}</h2>
           <dl class="files__facts">
@@ -410,14 +504,29 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
           </dl>
           <pre v-if="browser.previewText.value !== null" class="files__text">{{ browser.previewText.value }}</pre>
           <div class="files__actions">
-            <button v-if="browser.selected.value" class="files__primary" type="button" @click="browser.open(browser.selected.value)">
+            <button
+              v-if="browser.selected.value"
+              class="files__primary"
+              type="button"
+              @click="browser.open(browser.selected.value)"
+            >
               {{ t('files.open') }}
             </button>
-            <button v-if="browser.source.kind === 'system' && browser.currentPath.value !== null" class="outline-button" type="button" @click="copyPath">
+            <button
+              v-if="browser.source.kind === 'system' && browser.currentPath.value !== null"
+              class="outline-button"
+              type="button"
+              @click="copyPath"
+            >
               <Copy :size="14" aria-hidden="true" />
               {{ copied ? t('files.copied') : t('files.copyPath') }}
             </button>
-            <button v-if="browser.source.reveal && browser.currentPath.value !== null" class="files__ghost" type="button" @click="browser.reveal()">
+            <button
+              v-if="browser.source.reveal && browser.currentPath.value !== null"
+              class="files__ghost"
+              type="button"
+              @click="browser.reveal()"
+            >
               <ExternalLink :size="14" aria-hidden="true" />
               {{ t('files.showInSystem') }}
             </button>
@@ -460,7 +569,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   gap: 4px;
 }
 
-.files__view .icon-button[aria-pressed="true"] {
+.files__view .icon-button[aria-pressed='true'] {
   border-color: hsl(var(--accent) / 60%);
   background: hsl(var(--accent) / 22%);
 }
@@ -499,7 +608,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   background: hsl(var(--fg) / 8%);
 }
 
-.files__crumb[aria-current="location"] {
+.files__crumb[aria-current='location'] {
   font-weight: 600;
 }
 
@@ -645,7 +754,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   background: hsl(var(--fg) / 7%);
 }
 
-.files__side-row[aria-current="location"] {
+.files__side-row[aria-current='location'] {
   background: hsl(var(--accent) / 18%);
 }
 
@@ -708,8 +817,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
 }
 
 @keyframes files-loading {
-  from { background-position: -50% 0; }
-  to { background-position: 150% 0; }
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
 }
 
 .files__head,
@@ -764,7 +877,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   background: hsl(var(--fg) / 6%);
 }
 
-.files__row[aria-selected="true"] {
+.files__row[aria-selected='true'] {
   background: hsl(var(--accent) / 22%);
 }
 

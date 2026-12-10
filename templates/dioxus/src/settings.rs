@@ -96,6 +96,11 @@ pub fn remember_launch(s: Settings) {
 /// The settings in use.
 pub static SETTINGS: GlobalSignal<Settings> = Signal::global(|| LAUNCH.get().cloned().unwrap_or_else(load));
 
+/// The language of the interface, as the settings in use say (read by a component, it redraws it on a change).
+pub fn language() -> Lang {
+    SETTINGS.read().language
+}
+
 /// Changes the settings without saving them.
 pub fn preview(f: impl FnOnce(&mut Settings)) {
     let mut next = SETTINGS.peek().clone();
@@ -188,6 +193,14 @@ pub fn open_dir() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_file_names_each_language_by_its_key() {
+        for (lang, _) in Lang::ALL {
+            let text = toml::to_string(&Settings { language: lang, ..Default::default() }).unwrap();
+            assert!(text.contains(&format!("language = \"{}\"", lang.key())), "{text}");
+        }
+    }
 
     #[test]
     fn the_file_keeps_every_setting_and_missing_ones_take_their_default() {

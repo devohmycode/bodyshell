@@ -192,7 +192,7 @@ pub fn draft_page(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut 
         .child(controls::chip(p, tr("Nothing granted: no network, storage kept for this run")))
         .child(div().flex_1())
         .child(controls::icon_button("draft-reload", p, L::RotateCcw, tr("Reload the preview"), act(cx, move |this, cx| this.open_draft(&reopen, cx))));
-    let covered = shell.dialog_open || shell.ai.consent.is_some() || shell.plugins.consent.is_some() || shell.plugins.ask_tool.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context.is_some();
+    let covered = shell.dialog_open || shell.ai.consent.is_some() || shell.plugins.consent.is_some() || shell.plugins.ask_tool.is_some() || controls::ui(cx).popup.is_some() || controls::ui(cx).context;
     let page = match shell.plugins.panes.get_mut(&key) {
         Some(pane) => pane.element(&key, p, covered, window, cx),
         None => div().size_full().flex().items_center().justify_center().child(look::meta(p, tr("This draft has no panel to show."))).into_any_element(),

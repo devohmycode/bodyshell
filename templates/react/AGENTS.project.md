@@ -8,7 +8,8 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 ```bash
 npm install                    # once, and again after package.json changes
 npm run dev                    # the app at http://127.0.0.1:5173
-npx create-bodyshell verify    # after every change: types, build, colour contrast
+npm run format                 # formats the code (Oxfmt); run it before verify
+npx create-bodyshell verify    # after every change: types, build, lint, colour contrast
 ```
 <!-- @bodyshell:if desktop -->
 
@@ -17,6 +18,12 @@ npx create-bodyshell verify    # after every change: types, build, colour contra
 
 `verify` runs the checks that `bodyshell.json` lists, then checks that every text stays readable on what it stands
 on. A change is done when it passes; `--json` gives its result to a program.
+<!-- @bodyshell:if gallery -->
+
+With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
+driven in Chromium, and an accessibility audit in both themes. A change to a base component or to its sample in the
+gallery keeps them passing; `tests/components/gallery.ts` says where each sample is.
+<!-- @bodyshell:end -->
 
 ## Where things are
 
@@ -32,6 +39,10 @@ on. A change is done when it passes; `--json` gives its result to a program.
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if files -->
 - The file browser: `src/pages/FilesPage.tsx`, `src/files/`.
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.tsx`, each inside a `GlassStage`; the WebGL2 engine in
+  `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 - The desktop shell: `electron/`, `scripts/electron-dev.mjs`.

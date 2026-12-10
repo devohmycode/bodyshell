@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-dropdown-menu",
+  "type": "registry:ui",
+  "title": "Glass dropdown menu",
+  "description": "A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage",
+    "glass-swap"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod dropdown_menu;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod dropdown_menu;",
+      "line": "pub use dropdown_menu::{GlassDropdownMenu, GlassMenuItem};",
+      "continues": true
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/morph.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass dropdown menu is in src/components/glass/dropdown_menu.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-dropdown-menu.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage",
+      "glass-swap"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/dropdown_menu.rs",
+      "content": "//! A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. The\n//! press throws the button down; the menu comes down from above and settles, and folds back into the button when it\n//! closes. From the keys it opens and closes at once: arrows, Home, End, a letter, Enter or Space to choose, Escape\n//! to close. Values from the liquid-glass kit (glass-popup.tsx, its MORPH).\n\nuse dioxus::prelude::*;\n\nuse super::super::{Icon, IconName, use_id};\nuse super::{Options, use_part};\n\n/// An entry of a [`GlassDropdownMenu`] or a [`super::GlassMenu`]: an item, built with [`GlassMenuItem::action`] then\n/// [`GlassMenuItem::icon`], [`GlassMenuItem::danger`], [`GlassMenuItem::disabled`] or (a GlassMenu's)\n/// [`GlassMenuItem::submenu`]; or a [`GlassMenuItem::Separator`].\n#[derive(Clone, PartialEq, Debug)]\npub enum GlassMenuItem {\n    /// An item: its id, given back when it is chosen, its label, an icon before it, whether it shows in the danger\n    /// colour, whether it can be chosen, and the items of its submenu (they open beside it).\n    Item { id: String, label: String, icon: Option<IconName>, danger: bool, disabled: bool, items: Vec<GlassMenuItem> },\n    /// A line between items.\n    Separator,\n}\n\nimpl GlassMenuItem {\n    pub fn action(id: impl Into<String>, label: impl Into<String>) -> Self {\n        GlassMenuItem::Item { id: id.into(), label: label.into(), icon: None, danger: false, disabled: false, items: Vec::new() }\n    }\n\n    /// An icon before the label.\n    pub fn icon(mut self, name: IconName) -> Self {\n        if let GlassMenuItem::Item { icon, .. } = &mut self {\n            *icon = Some(name);\n        }\n        self\n    }\n\n    /// Shown in the danger colour.\n    pub fn danger(mut self) -> Self {\n        if let GlassMenuItem::Item { danger, .. } = &mut self {\n            *danger = true;\n        }\n        self\n    }\n\n    #[allow(dead_code)]\n    pub fn disabled(mut self) -> Self {\n        if let GlassMenuItem::Item { disabled, .. } = &mut self {\n            *disabled = true;\n        }\n        self\n    }\n\n    /// The items of a submenu that opens beside this one (a GlassMenu holds one).\n    pub fn submenu(mut self, entries: Vec<GlassMenuItem>) -> Self {\n        if let GlassMenuItem::Item { items, .. } = &mut self {\n            *items = entries;\n        }\n        self\n    }\n}\n\n/// One row of a menu or its submenu: a separator, or an item whose click (unless it opens a submenu or is disabled)\n/// gives its id to `onselect`. `row_id` names the row a submenu opens from.\n#[component]\npub(super) fn GlassMenuRow(entry: GlassMenuItem, row_id: Option<String>, onselect: EventHandler<String>) -> Element {\n    match entry {\n        GlassMenuItem::Separator => rsx! {\n            div { class: \"glass-menu__separator\", role: \"separator\" }\n        },\n        GlassMenuItem::Item { id, label, icon, danger, disabled, items } => {\n            let parent = !items.is_empty();\n            rsx! {\n                div {\n                    id: row_id,\n                    class: if danger { \"glass-menu__item glass-menu__item--danger\" } else { \"glass-menu__item\" },\n                    role: \"menuitem\",\n                    tabindex: \"-1\",\n                    aria_disabled: if disabled { \"true\" },\n                    aria_haspopup: if parent { \"menu\" },\n                    aria_expanded: if parent { \"false\" },\n                    onclick: move |_| {\n                        if !disabled && !parent {\n                            onselect.call(id.clone());\n                        }\n                    },\n                    if let Some(icon) = icon {\n                        Icon { name: icon, size: 16 }\n                    }\n                    \"{label}\"\n                    if parent {\n                        span { class: \"glass-menu__more\",\n                            Icon { name: IconName::ChevronRight, size: 16 }\n                        }\n                    }\n                }\n            }\n        }\n    }\n}\n\n#[component]\npub fn GlassDropdownMenu(\n    /// What the glass button shows: its label (a GlassSwap comes back letter by letter) and an icon.\n    trigger: Element,\n    /// The button's accessible name, when what it shows is not text.\n    #[props(into)]\n    trigger_label: Option<String>,\n    /// The menu's accessible name.\n    #[props(into)]\n    label: String,\n    items: Vec<GlassMenuItem>,\n    #[props(into, default)] class: String,\n    /// The id of the item chosen.\n    onselect: EventHandler<String>,\n) -> Element {\n    let id = use_id(\"glass-dropdown-menu\");\n    let mounted = use_part(\"dropdown\", &id, Options::new().build());\n    rsx! {\n        div { id: \"{id}\", class: \"glass-morph {class}\", \"data-slot\": \"glass-dropdown-menu\", \"data-glass-skip\": \"\", onmounted: mounted,\n            span { class: \"glass-morph__wrap\", \"data-glass-wrap\": \"\",\n                button {\n                    r#type: \"button\",\n                    class: \"glass-trigger glass-trigger--wide\",\n                    \"data-glass-trigger\": \"\",\n                    aria_haspopup: \"menu\",\n                    aria_expanded: \"false\",\n                    aria_controls: \"{id}-menu\",\n                    aria_label: trigger_label,\n                    {trigger}\n                }\n            }\n            span { class: \"glass-shadow\", \"data-glass-shadow\": \"\", \"aria-hidden\": \"true\" }\n            div { id: \"{id}-menu\", class: \"glass-morph__panel glass-morph__panel--menu\", \"data-glass-panel\": \"\", hidden: true,\n                div { class: \"glass-menu__list\", \"data-glass-list\": \"\", role: \"menu\", aria_label: \"{label}\",\n                    for (index , entry) in items.into_iter().enumerate() {\n                        GlassMenuRow { key: \"{index}\", entry, onselect }\n                    }\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/glass/dropdown_menu.rs"
+    },
+    {
+      "path": "src/components/glass/js/morph.js",
+      "content": "// The Dropdown Menu and the Popover: a glass button whose glass grows over it into the surface, and folds back\n// (`MorphPopup`, popup.js). The menu comes down from above (its press throws the button down), the popover up\n// from below. Values from the liquid-glass kit (glass-popup.tsx, its MORPH).\n\n/** Mounts a morphing popup on `root` (`data-glass-<name>` marks its elements, see popupElements). */\nfunction morph(stage, root, way, radius) {\n  const part = new MorphPopup(stage, popupElements(root), way, radius);\n  const remove = stage.add(part);\n  return {\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n}\n\n// A dropdown menu (`[data-slot=glass-dropdown-menu]`): its items' clicks are Rust's.\ndefine(\"dropdown\", (stage, root) => morph(stage, root, 1, 24));\n\n// A popover (`[data-slot=glass-popover]`): its buttons marked `data-glass-close` close it.\ndefine(\"popover\", (stage, root) => morph(stage, root, -1, 26));\n",
+      "target": "src/components/glass/js/morph.js"
+    }
+  ]
+}

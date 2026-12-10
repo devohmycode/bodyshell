@@ -1,6 +1,21 @@
 # The French of the interface, keyed by its English text (see src/i18n.rs).
 # A text missing here shows in English; `cargo test` lists the texts of the code that have no French.
 
+# The texts of the base components, each in its component's block (installed with it).
+# @bodyshell:if component:toast || component:composer
+"Close" = "Fermer"
+# @bodyshell:end
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+"Cut" = "Couper"
+# @bodyshell:end
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:conversation
+"Copy" = "Copier"
+# @bodyshell:end
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+"Paste" = "Coller"
+"Select all" = "Tout sélectionner"
+# @bodyshell:end
+
 "Light or dark, accent, frosted glass, fonts and text size." = "Clair ou sombre, accent, verre dépoli, polices et taille du texte."
 # @bodyshell:if gallery
 "Buttons, fields, menus, dialog: the base controls." = "Boutons, champs, menus, dialogue : les contrôles de base."
@@ -79,11 +94,6 @@
 "Restore" = "Restaurer"
 "Minimize" = "Réduire"
 "Maximize" = "Agrandir"
-"Close" = "Fermer"
-"Cut" = "Couper"
-"Copy" = "Copier"
-"Paste" = "Coller"
-"Select all" = "Tout sélectionner"
 "Very small" = "Très petite"
 "Small" = "Petite"
 # @bodyshell:if gallery
@@ -430,7 +440,6 @@
 "Demo plans, usage and prices: the real ones change often, read them on each provider's site." = "Offres, consommations et prix de démonstration : les vrais changent souvent, lisez-les chez chaque fournisseur."
 "Swatch tint" = "Teinte du nuancier"
 "Text ink" = "Encre du texte"
-"Agent" = "Agent"
 "Model" = "Modèle"
 "Context" = "Contexte"
 "Output" = "Sortie"
@@ -446,11 +455,13 @@
 "Prices in dollars per million tokens." = "Prix en dollars par million de jetons."
 "Each mark in its colour, or all in the text's ink, for a quieter page. Every “AI agents” screen follows this setting." = "Chaque marque dans sa couleur, ou toutes à l'encre du texte, pour une page plus calme. Tous les écrans « Agents IA » suivent ce réglage."
 # @bodyshell:end
-# @bodyshell:if agents
+# The agent components' texts, each in its component's block (installed with it).
+# @bodyshell:if component:usage
 "% used" = "% utilisé"
 "Ahead of the pace" = "En avance sur le rythme"
 "On pace" = "Dans le rythme"
 # @bodyshell:end
+# @bodyshell:if component:agent-look
 "Working" = "En cours"
 "Waiting" = "En attente"
 "Asks you" = "Vous demande"
@@ -459,7 +470,8 @@
 "Done" = "Terminé"
 "Failed" = "Échec"
 "Limit reached" = "Limite atteinte"
-# @bodyshell:if agents
+# @bodyshell:end
+# @bodyshell:if component:conversation
 "Thought · {seconds} s" = "Réflexion · {seconds} s"
 "Show fewer lines" = "Afficher moins de lignes"
 "Show all {count} lines" = "Afficher les {count} lignes"
@@ -488,6 +500,8 @@
 "Not helpful" = "Pas utile"
 "Open as Markdown" = "Ouvrir en Markdown"
 "{kind} · version {version}" = "{kind} · version {version}"
+# @bodyshell:end
+# @bodyshell:if component:composer
 "folder" = "dossier"
 "Plan before acting" = "Planifier avant d'agir"
 "Review the branch's changes" = "Relire les changements de la branche"
@@ -506,6 +520,7 @@
 "Release notes from the commits" = "Notes de version à partir des commits"
 "Review an interface" = "Relire une interface"
 "Files and folders" = "Fichiers et dossiers"
+"Agent" = "Agent"
 "Commands" = "Commandes"
 "Skills" = "Compétences"
 "Nothing matches" = "Rien ne correspond"
@@ -519,6 +534,8 @@
 "AGENTS" = "AGENTS"
 "MODELS" = "MODÈLES"
 "Thinking" = "Réflexion"
+# @bodyshell:end
+# @bodyshell:if agents
 "Read files" = "Lire les fichiers"
 "Change files" = "Modifier les fichiers"
 "Run commands" = "Lancer des commandes"

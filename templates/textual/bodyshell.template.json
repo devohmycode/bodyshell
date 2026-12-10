@@ -9,7 +9,7 @@
     "languages": ["Python", "TCSS"],
     "rendering": ["terminal"],
     "desktopShell": null,
-    "maturity": "experimental",
+    "maturity": "stable",
     "pros": [
       "A terminal app in Python on Textual, styled with TCSS, set up with uv.",
       "Colour fallbacks down to NO_COLOR, ASCII symbols, settings kept in settings.toml; tested with Textual's Pilot.",
@@ -17,6 +17,7 @@
     ],
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. It needs Python 3.12 or newer to run.",
+      "Built and tested in CI on Linux and macOS, not on Windows.",
       "Components come with modules, not one by one."
     ]
   },

@@ -15,7 +15,7 @@
       "The interface is tested on a simulated terminal: dotnet test draws it, reads the screen back and presses its keys."
     ],
     "cons": [
-      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested in CI on Windows and Linux; macOS is untried.",
+      "A terminal interface: text in the terminal's cells, no window of its own. Built and tested in CI on Windows, Linux and macOS.",
       "No 256-colour palette: Terminal.Gui writes 24-bit colours or the terminal's 16, so a 256-colour terminal gets the 16.",
       "Components come with modules, not one by one."
     ]

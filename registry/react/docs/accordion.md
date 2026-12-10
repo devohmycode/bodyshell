@@ -11,21 +11,21 @@ A list of headings that each fold open onto their content, one at a time or seve
 ```tsx
 <Accordion defaultValue={["shipping"]}>
   <AccordionItem value="shipping">
-    <AccordionTrigger>Shipping</AccordionTrigger>
-    <AccordionContent>Orders leave within two working days.</AccordionContent>
+    <AccordionTrigger>{texts.shipping}</AccordionTrigger>
+    <AccordionContent>{texts.shippingText}</AccordionContent>
   </AccordionItem>
   <AccordionItem value="returns">
-    <AccordionTrigger>Returns</AccordionTrigger>
-    <AccordionContent>Thirty days to change your mind, free of charge.</AccordionContent>
+    <AccordionTrigger>{texts.returns}</AccordionTrigger>
+    <AccordionContent>{texts.returnsText}</AccordionContent>
   </AccordionItem>
   <AccordionItem value="support" disabled>
-    <AccordionTrigger>Support (soon)</AccordionTrigger>
-    <AccordionContent>Opens next month.</AccordionContent>
+    <AccordionTrigger>{texts.support}</AccordionTrigger>
+    <AccordionContent>{texts.supportText}</AccordionContent>
   </AccordionItem>
 </Accordion>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L243), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L252), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Accordion
 

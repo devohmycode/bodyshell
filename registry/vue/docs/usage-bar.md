@@ -10,13 +10,13 @@ How much of an allowance is spent: a bar whose spent part is solid and whose rem
 
 ```vue
 <div class="gallery-grid">
-  <UsageBar :value="18" color="hsl(var(--success))" label="Storage" />
-  <UsageBar :value="74" color="hsl(var(--warning))" label="Bandwidth" />
-  <UsageBar :value="96" color="hsl(var(--danger))" label="Tokens" />
+  <UsageBar :value="18" color="hsl(var(--success))" :label="t('gallery.usage.storage')" />
+  <UsageBar :value="74" color="hsl(var(--warning))" :label="t('gallery.usage.bandwidth')" />
+  <UsageBar :value="96" color="hsl(var(--danger))" :label="t('gallery.usage.tokens')" />
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L129), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L153), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageBar
 

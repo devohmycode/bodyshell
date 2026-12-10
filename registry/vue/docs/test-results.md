@@ -9,10 +9,10 @@ A test run by the agent: how many tests passed, failed, were skipped or are runn
 ## Example
 
 ```vue
-<TestResults :suites="SUITES" duration="1.42 s" />
+<TestResults :suites="suites" :duration="t('gallery.agents.seconds', { value: n(1.42) })" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L365), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L420), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TestResults
 

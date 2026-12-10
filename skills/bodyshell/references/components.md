@@ -19,6 +19,40 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   messages of the language in use (`t.ui.<component>`); Vue components read them with `t()`.
 - In a React, Vue or Svelte project made otherwise, the same components install with shadcn, shadcn-vue or
   shadcn-svelte from the repository's `registry/` folder (see its README).
+- In a Rust project made otherwise, gpui-ce's components install with create-bodyshell itself. The project depends on
+  `gpui_ce_kit` 0.3 under the name the code uses (`cargo add gpui_ce_kit@0.3.0 --rename gpui-kit`, which also writes
+  the `Cargo.lock` that `add` reads). Then `add <name> --stack gpui-ce --json` at its root brings the base item first,
+  then the files, the crates, the French texts and the registration lines, each once; its `native` gives the toolkit,
+  the crates added and the number of texts. Declare in `src/main.rs` `mod controls;`, the base's `accent`, `i18n` and
+  `theme` under `#[allow(dead_code)]`, and `mod ai;` once an agent component is there, then build. The registry's
+  README gives every step (`registry/README.md`, "Installing a gpui-ce component").
+- gpui's 24 base components install the same way into a Rust project that depends on `gpui-kit` 0.12 (`cargo add
+  gpui-kit@0.12.0`, and `cargo add gpui-kit@0.12.0 --dev --features test-support` for the tests the dialog and the
+  tooltip carry): `add <name> --stack gpui --json`. Declare `mod controls;` and the base's `accent`, `i18n` and
+  `theme` under `#[allow(dead_code)]`, then build. The registry's README gives every step (`registry/README.md`,
+  "Installing a gpui component").
+- slint's components install the same way into a Rust project on Slint 1.19.1 made otherwise (`slint = "=1.19.1"`
+  locked in `Cargo.lock`, `slint-build` at the same version): `add <name> --stack slint --json`. Their `.slint` files
+  go into `ui/components/`, their export lines into `ui/components.slint`, their French texts into the gettext
+  catalogue named after the package. Then compile `ui/app.slint` in `build.rs` and declare the base's modules; the
+  registry's README gives every step (`registry/README.md`, "Installing a slint component").
+- In a Python project made otherwise (set up with uv, PySide6 6.12 locked in `uv.lock`), pyside's components install
+  the same way: `add <name> --stack pyside --json` at its root. The files go into the project's package
+  (`src/<package>/`), the texts into the TOML tables of `locales/en.toml` and `fr.toml`, a control of the style into
+  `qml/AppStyle/qmldir`, and `native.pip` lists the Python packages added. Then wire the base as its `docs` say
+  (`ui.use_style()`, `ui.expose(...)`, a `ThemedWindow`); the registry's README gives every step ("Installing a pyside
+  component").
+- zgx's components, in Luau, install the same way into a Rust app on zgx made otherwise: zgx's crates from git at the
+  template's rev with its patches (so that `Cargo.lock` locks zgx 0.1.x), `ui/.luaurc` naming `ds`, then `add <name>
+  --stack zgx --json`. Their files go into `ui/ds/`, their lines into `ui/ds/components.luau`, which scripts require
+  (`require("@ds/components")`, `setup()` first), and their words, English and French, into `ui/locales/*.json` by
+  key. The registry's README gives every step (`registry/README.md`, "Installing a zgx component").
+- dioxus's components install the same way into a Rust project on Dioxus 0.7.10 made otherwise (its desktop
+  features, locked in `Cargo.lock`): `add <name> --stack dioxus --json`. Each component is an `rsx!` file and its style
+  sheet in `src/components/`, its lines go into `src/components/mod.rs`, its French texts into `locales/fr.toml`.
+  Declare `mod components;` and `#[allow(dead_code)] mod i18n;`, and put
+  `components::TOKENS`, `components::style()` and `components::scripts()` in the page's head; the registry's README
+  gives every step ("Installing a dioxus component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -40,6 +74,29 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dropdown-menu` | core | A menu that drops from a button: items, check boxes and radio choices, groups under a label, separators and shortcuts. The highlight glides from item to item as the pointer or the arrow keys move. |
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT). |
 | `form-field` | controls | A field of a form: its label or legend, "(optional)" when it may stay empty, a description, and what is wrong with its answer. |
+| `glass-accordion` | glass | An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused. |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round. |
+| `glass-dialog` | glass | A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. |
+| `glass-input` | glass | A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back. |
+| `glass-menu` | glass | A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes. |
+| `glass-popover` | glass | A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass on a GlassStage. |
+| `glass-select` | glass | A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it. |
+| `glass-swap` | glass | A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. |
+| `glass-sweep` | glass | A glass button that turns its GlassStage behind a wave of colour. |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass on a GlassStage: news that arrives on the stage. |
 | `icon` | core | An icon of Lucide, drawn inside an `<svg>` that takes the colour of the text around it and the size its classes give it. |
 | `input` | controls | A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. A directive on a native `<input>`. |
 | `kbd` | core | A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of. |
@@ -125,6 +182,33 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `file-diff` | agents | A change to a file: its name, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file says how many lines it gained and lost, and a folder sums up its files. The arrow keys walk the tree as in a file explorer. |
 | `form-field` | controls | A field of a form: its label or legend, "(optional)" when it may stay empty, a description, and what is wrong with its answer. |
+| `generation-composer` | generate | The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending. |
+| `generation-params` | generate | The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate. |
+| `generation-presets` | generate | Presets of a generation: camera moves, and styles that each carry a weight. |
+| `generation-queue` | generate | The generation jobs in progress and done, shown the same for every provider. |
+| `glass-accordion` | glass | An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused. |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round. |
+| `glass-dialog` | glass | A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. |
+| `glass-input` | glass | A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back. |
+| `glass-menu` | glass | A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes. |
+| `glass-popover` | glass | A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass on a GlassStage. |
+| `glass-select` | glass | A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2. The glass bends, magnifies and frosts it. |
+| `glass-swap` | glass | A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. |
+| `glass-sweep` | glass | A glass button that turns its GlassStage behind a wave of colour. |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass on a GlassStage: news that arrives on the stage. |
 | `hover-card` | controls | A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay, on the side chosen. |
 | `input` | controls | A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. |
 | `kanban` | controls | A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard. |
@@ -138,6 +222,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `message-queue` | agents | The messages typed while a reply was still being written: they wait in a stack over the input, in the order they will be sent, and each can be sent at once, taken back into the input or dropped. |
 | `message-scroller` | agents | The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT). |
 | `mini-calendar` | controls | A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days. |
+| `model-picker` | generate | The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution. |
 | `model-selector` | agents | Two controls side by side: one picks the model, in a list that a field filters and that groups the models by provider under their marks; the other picks how hard the model thinks. |
 | `native-select` | core | The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered. Its options can be grouped. |
 | `notification-center` | controls | A bell that counts the unread notifications and opens their list beside it. |
@@ -154,6 +239,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `radio-group` | controls | A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the RadioGroup of the Bodyshell Vue template, on Base UI. |
 | `rating` | controls | A row of stars to rate with, five by default, by pointer or arrow keys; the stars up to the one pointed at light up. Choosing the current rating again clears it (with `clearable`). |
 | `reasoning` | agents | The model's reasoning, folded under one line. |
+| `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
 | `resizable` | core | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, in paragraphs, with the newest words fading in and a caret at the end while it streams. A screen reader hears it once, when it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
@@ -176,7 +262,8 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `test-results` | agents | A test run by the agent: how many tests passed, failed and were skipped, a bar in the same shares, then each suite with its tests. |
 | `textarea` | controls | A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height. |
 | `thinking-loader` | agents | "The model is working", in one line: a spinner and a label under a sweeping light, which walks through phases (Thinking, Searching, …) and settles on a check and the time it took. |
-| `toast` | controls | The short notices that appear over the page to say something happened: information, success or an error, each with an icon and a close button. They stack, slide in and vanish after a few seconds. |
+| `timeline` | media | A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges. |
+| `toast` | controls | The short notices that appear over the page to say something happened: information, success, a warning or an error, each with an icon, an optional action and a close button. |
 | `todo-list` | agents | An agent's plan as a list of tasks: waiting, under way, done or dropped. A ring in the header fills as tasks are done, and the list folds once they all are. |
 | `toggle-button` | controls | A button that stays pressed: it holds a label or an icon, and its look shows whether it is on or off, by a ring as well as a tint. After the ToggleButton of the Bodyshell Vue template, on Base UI. |
 | `tool-approval` | agents | An agent asks before it acts: what it wants to do, with which tool and which values, and three answers: once, always, no. Answered, the card folds to one line that stays in the conversation. |
@@ -202,6 +289,29 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dropdown-menu` | core | A menu that drops from a button: items, check boxes and radio choices, groups under a label, separators and shortcuts. The highlight glides from item to item as the pointer or the arrow keys move. |
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT). |
 | `form-field` | controls | A field of a form: its label or legend, "(optional)" when it may stay empty, a description, and what is wrong with its answer. |
+| `glass-accordion` | glass | An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused. |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round. |
+| `glass-dialog` | glass | A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. |
+| `glass-input` | glass | A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back. |
+| `glass-menu` | glass | A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes. |
+| `glass-popover` | glass | A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass on a GlassStage. |
+| `glass-select` | glass | A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2. The glass bends, magnifies and frosts it. |
+| `glass-swap` | glass | A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. |
+| `glass-sweep` | glass | A glass button that turns its GlassStage behind a wave of colour. |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass on a GlassStage: news that arrives on the stage. |
 | `input` | controls | A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. |
 | `kbd` | core | A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of. |
 | `label` | controls | The name of a field, on one line with an icon or a control when it holds one, dimmed when its field or group is disabled. |
@@ -219,7 +329,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `switch` | controls | A switch for a setting that applies at once, with its label before it. After the Switch of affectUI (MIT), on Kobalte's Switch: Space turns it, a click on its label too. |
 | `table` | controls | Rows and columns under a header that stays in sight while the rows scroll. A click on a column's header sorts the rows by it, a second click the other way. |
 | `tabs` | controls | Tabs over panels, with a marker that slides to the chosen one: a line under it, or a fill behind it. |
-| `textarea` | controls | A field for several lines of text, which grows with what is written, styled like the one-line field. |
+| `textarea` | controls | A field for several lines of text, styled like the one-line field. It grows with what is written up to `max-h-48`, about nine lines, then scrolls; give it another `max-h-*` to change that height. |
 | `toast` | controls | Notifications that go away by themselves after a few seconds: information, success, a warning or an error, with an icon, a title, a text and an action if need be. |
 | `tooltip` | controls | A short hint beside what the pointer or the focus is on. After the Tooltip of affectUI and of beUI (MIT), on Kobalte's Tooltip: it opens on hover and on keyboard focus, and Escape closes it. |
 
@@ -244,6 +354,32 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dialog` | core | A modal dialog with a title, a close button, a body and an optional footer. Focus stays inside while it is open; Escape or a click on the backdrop closes it. |
 | `dropdown-menu` | controls | A menu of actions opened by its trigger (a click, Enter, Space or the down arrow). Arrow keys move, Enter picks, Escape closes; `onselect` hears the id of the action picked. |
 | `empty-state` | controls | What a list or a page shows while it has nothing in it: an icon, a title, a line of explanation and buttons to get started. |
+| `glass-accordion` | glass | An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room. |
+| `glass-accordion-tiles` | glass | One tile of a GlassAccordionTiles: its question; the `panel` snippet draws its answer. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused. |
+| `glass-button-group-body` | glass | One body of glass in a GlassButtonGroup: the items inside it swell, follow and light as one piece. Inverse glass takes the text colour, surface glass the card's, clear glass the stage's tint. |
+| `glass-button-group-item` | glass | A button of a GlassButtonGroup: an icon that opens into its word while pointed at or focused from the keyboard (`reveal`), or stays open while the stage is wide enough (`keep`). |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round. |
+| `glass-config` | glass | What the glass inside it does unless it says otherwise: the look of every GlassStage's lens, whether held glass follows the pointer, and the tempo of GlassSwap's label changes. |
+| `glass-dialog` | glass | A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. |
+| `glass-input` | glass | A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back. |
+| `glass-menu` | glass | A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes. |
+| `glass-popover` | glass | A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass on a GlassStage. |
+| `glass-select` | glass | One choice of a GlassSelect. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it. |
+| `glass-swap` | glass | A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. |
+| `glass-sweep` | glass | A glass button that turns its GlassStage behind a wave of colour. |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | One piece of news: a title, a line under it, and an action that dismisses it. |
 | `hover-card` | controls | A card of details that shows when the pointer rests on an element (a link, most often) or when it takes the keyboard focus. |
 | `kbd-key` | controls | A key of the keyboard, as in a shortcut: <KbdKey>Ctrl</KbdKey> + <KbdKey>K</KbdKey>. |
 | `list` | controls | A list of items to pick from: one, or several with `multiple`. |
@@ -286,6 +422,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `breadcrumb` | controls | Where the page sits in the site: the path from the root as links separated by arrows, the last one being the page on screen. With `max`, the middle levels fold into a menu behind an ellipsis. |
 | `button` | controls | A button in four looks (primary, outline, ghost, danger) and three sizes, the last for an icon alone. It can be a submit or a reset button. |
 | `calendar` | controls | A month of days to pick one from, or a range with two picks. The names, the first day of the week and the heading follow the language. |
+| `camera-presets` | generate | Camera moves for a generation, in tiles that play the move under the pointer or the focus, with an intensity. The moves come from shared/generation.ts; when the model takes none, the tiles are greyed. |
 | `card` | controls | A framed group on the theme's surface: a title, with an icon and a line under it if wished, then the content, and the actions at its foot (slot `actions`). |
 | `chat-message` | agents | A turn of a conversation: who it is from sets its side, a bubble or plain text holds what was said, with an avatar, a name and time, and a footer around it. |
 | `checkbox-control` | controls | A checkbox with its label: a box that shows a check once ticked, a dash when mixed (some of what it stands for is ticked), and a label that ticks it too. A mixed box becomes ticked when clicked. |
@@ -307,17 +444,48 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: an icon, a title, a line and what to do next. After the catalogue of SIGMA-UI (MIT). |
 | `file-diff` | agents | A change to a file: its path, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file shows the lines it gained and lost, and a folder sums up its files. |
+| `generation-composer` | generate | The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending. |
+| `generation-params` | generate | The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate. |
+| `generation-queue` | generate | The generation jobs in progress and done, shown the same for every provider. |
+| `glass-accordion` | glass | An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles on a GlassStage: a block of tiles that part. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused. |
+| `glass-button-group-body` | glass | One body of glass in a GlassButtonGroup: the items inside it swell, follow and light as one piece. Inverse glass takes the text colour, surface glass the card's, clear glass the stage's tint. |
+| `glass-button-group-item` | glass | A button of a GlassButtonGroup: an icon that opens into its word while pointed at or focused from the keyboard (`reveal`), or stays open while the stage is wide enough (`keep`). |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round. |
+| `glass-config` | glass | What the glass inside it does unless it says otherwise: the look of every GlassStage's lens, whether held glass follows the pointer, and the tempo of GlassSwap's label changes. |
+| `glass-dialog` | glass | A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass. |
+| `glass-input` | glass | A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back. |
+| `glass-menu` | glass | A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes. |
+| `glass-popover` | glass | A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass on a GlassStage. |
+| `glass-select` | glass | A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it. |
+| `glass-swap` | glass | A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. |
+| `glass-sweep` | glass | A glass button that turns its GlassStage behind a wave of colour. |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass on a GlassStage: news that arrives on the stage. |
 | `hover-card` | controls | A card of richer content that opens beside an element, most often a link, when the pointer rests on it or the focus comes, after a short delay (`openDelay`), on the side chosen. |
 | `kanban-board` | controls | A board of columns whose cards the user moves, within a column and from one to another, by dragging a handle or from the keyboard. |
 | `kbd-key` | controls | A key of the keyboard, drawn as a small keycap, for a command's row or a line of text. After the catalogue of SIGMA-UI (MIT). |
 | `list` | controls | A list of items to pick from, one at a time or several (with `multiple`): each item has a label, and an icon and a line under it if wished, and the selection is drawn in the accent colour. |
 | `media-shortcuts` | media | The keyboard shortcuts of a player, and the sheet that lists them. |
+| `media-timeline` | media | A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges. |
 | `menu-select` | core | A button that shows the current choice and opens a short list to pick another, in one list or in groups. |
 | `message-actions` | agents | What can be done with an answer, in a quiet row under it: copy, ask again, and say whether it helped with a thumb up or down. Each shows only when it is wanted, and more buttons can be added. |
 | `message-branches` | agents | A reply that was asked again has several versions: two arrows step through them, around the place of the one in view ("2 / 3"). Nothing is drawn while there is a single version. |
 | `message-queue` | agents | The messages typed while a reply was still being written, waiting in the order they will be sent: each can be sent at once, taken back into the input or dropped. |
 | `message-scroller` | agents | The transcript's box: it stays at the latest turn while an answer streams, lets go as soon as the reader scrolls up, and offers a button back to the end. After the Message Scroller of beUI (MIT). |
 | `mini-calendar` | controls | A strip of a few days to pick one from, a week by default, under the name of their month, with arrows that move on by as many days. |
+| `model-picker` | generate | The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution. |
 | `model-selector` | agents | Two controls side by side: a model picker, in a list that a field filters and groups by provider, and a picker for how hard the model thinks (only with `efforts`). |
 | `notification-center` | controls | A bell that counts the unread notifications and opens their list beside it. |
 | `notification-list` | controls | The notifications received, grouped by day with the newest first: each with its icon, its time, its text and its actions. |
@@ -333,6 +501,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `radio-group` | controls | A set of radio buttons to choose one option: each has a label and an optional line under it, laid out in a column or in a row. After the catalogue of SIGMA-UI (MIT). |
 | `rating-control` | controls | A row of stars to rate with, five by default, by pointer or keyboard. Choosing the current rating again clears it (with `clearable`). After the catalogue of SIGMA-UI (MIT). |
 | `reasoning-block` | agents | The model's reasoning, folded under one line that shimmers while it streams and then says how long it took. |
+| `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
 | `resizable-panels` | controls | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, the newest words fading in and a caret at the end while it streams. It is marked busy to a screen reader until it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
@@ -348,8 +517,9 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `spinner` | controls | A small spinning ring that says something is loading, with a label for a screen reader and a size of your choice. After the catalogue of SIGMA-UI (MIT). |
 | `stack-trace` | agents | A failure and where it happened: the kind of error and its message, then the calls that led to it, read from a raw trace and folded under a count. |
 | `stepper` | controls | The steps of a task in order: numbered markers joined by lines, each with a title and a line of detail, and a check on the steps done. |
+| `style-presets` | generate | Styles for a generation, in chips that each carry a weight and can be reordered by the keyboard or the pointer, added from a menu or removed. |
 | `suggestion-chips` | agents | What to ask next, as a row of chips: a press on one hands its text back to be sent. After the AI components of affectUI and beUI (MIT). |
-| `switch-control` | core | A switch for a setting that applies at once: a track and a thumb that slides. |
+| `switch-control` | core | A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click. |
 | `tabs` | controls | Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the panel of the chosen one below. Drawn as a line under the tab or as a pill behind it. |
 | `tags-input` | controls | A field that turns what is typed into tags: Enter or a comma adds one, leaving the field or pasting does too, and each tag has a button to remove it. |
 | `terminal-block` | agents | A command the agent runs and what it prints: the output keeps its colours, the view follows it while the reader stays at the bottom, and the heading ends on the exit code. |
@@ -412,6 +582,29 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dialog` | core | A modal window over the app with a title, content and two actions: it takes the focus, keeps Tab inside, closes with Escape or a click on the veil, and gives the focus back to what opened it. |
 | `dropdown-menu` | core | A menu opened from a button (ARIA menu button): actions, separators, ticked items, disabled items and their shortcuts (aria-keyshortcuts); the arrows go round it, Home, End and the first letters move too, Enter or Space chooses, Escape or Tab closes it and gives the focus back. |
 | `empty-state` | core | What a page shows when it has nothing yet: an icon, a title, a text and an optional action. |
+| `glass-accordion` | glass | An accordion of liquid glass: glass pills that each grow into a card, width and height together, while the others make room. |
+| `glass-accordion-tiles` | glass | An accordion of liquid glass tiles: a block of tiles that part to open one. |
+| `glass-action-button` | glass | A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done. |
+| `glass-badge` | glass | A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. |
+| `glass-button` | glass | A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body. |
+| `glass-button-group` | glass | A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused; the arrows move between the items. |
+| `glass-card` | glass | A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre. |
+| `glass-checkbox` | glass | A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round. |
+| `glass-dialog` | glass | A dialog of liquid glass: a glass button opens a pane of frosted glass over the stage; it closes with Escape or a press outside. |
+| `glass-dropdown-menu` | glass | A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled. |
+| `glass-input` | glass | A text field of liquid glass: as you type, its clear button pinches off its end as a droplet; clear it and the droplet melts back; what is wrong shows under it. |
+| `glass-menu` | glass | A menu of liquid glass: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes; an item can open a submenu. |
+| `glass-popover` | glass | A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back. |
+| `glass-search` | glass | A search field of liquid glass that finds in the layers it is given: its layers bud off as droplets and the results open under it. |
+| `glass-select` | glass | A select of liquid glass: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards. |
+| `glass-slide-to-confirm` | glass | Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done. |
+| `glass-slider` | glass | A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves. |
+| `glass-stage` | glass | A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2, which the glass bends, magnifies and frosts; GlassConfig gives the stages inside it their lens, pull and label tempo; without WebGL2 every component falls back on CSS. |
+| `glass-swap` | glass | A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur. |
+| `glass-sweep` | glass | A glass button that turns its stage behind a wave of colour (use_glass_sweep). |
+| `glass-switch` | glass | A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it. |
+| `glass-tabs` | glass | A segmented control whose selection travels as a glass lens: a flat highlight under the chosen option at rest, it clears while it travels or is held and frosts back over where it lands. |
+| `glass-toast` | glass | Toasts of liquid glass: news that arrives on the stage (use_glass_toasts), stacked, opened into a list and cleared. |
 | `list` | core | A listbox to choose one item: the arrows, Home, End and the first letters move the choice, Enter or a double click opens the item; the chosen one is shown in the accent colour and announced through aria-activedescendant. |
 | `progress-bar` | core | A progressbar with its label and value ("40 %"), or a running stripe while the total is unknown; under reduced motion the stripe stands still. |
 | `radio-group` | core | Choice (segments) and Swatches (colours): native radio buttons of one group in a radiogroup, one tab stop, the arrows move the choice. |
@@ -489,18 +682,23 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 
 | Component | Module | What it is |
 | --- | --- | --- |
+| `agent-look` | core | What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`). |
 | `alert` | core | A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`). |
 | `badge` | core | A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`). |
 | `button` | core | Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`). |
 | `card` | core | A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`). |
 | `checkbox` | core | On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`). |
 | `collapsible` | core | A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`). |
+| `composer` | agents | Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`). |
 | `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`). |
+| `conversation` | agents | A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`). |
 | `dialog` | core | A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`). |
 | `dropdown-menu` | core | A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`). |
 | `empty-state` | core | What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`). |
 | `list` | core | Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`). |
+| `markdown` | agents | A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`). |
 | `progress-bar` | core | How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`). |
+| `provider-identity` | agents | The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`). |
 | `radio-group` | core | One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`). |
 | `select` | core | One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`). |
 | `separator` | core | A hairline between groups, across or down (`separator`, `separator_vertical`). |
@@ -513,6 +711,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | core | Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`). |
 | `toast` | core | A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`). |
 | `tooltip` | core | A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button). |
+| `usage` | agents | How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`). |
 
 ### pyside
 
@@ -522,14 +721,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `badge` | gallery | A small label or count: neutral, accent, success, warning or danger, each keeping a contrast of 4.5:1. |
 | `button` | core | Qt Quick's Button, which Enter presses as Space does: secondary, primary (AccentButton), quiet (flat), danger (DangerButton), disabled, with an icon or an icon alone. |
 | `card` | core | A framed group in the theme's surface colour: a title, its content, then optional actions. |
-| `checkbox` | core | Qt Quick's CheckBox, dressed by the palette of Main.qml: on, off and mixed (tristate), its label toggling it too, Space. |
+| `checkbox` | core | Qt Quick's CheckBox, dressed by the window's palette: on, off and mixed (tristate), its label toggling it too, Space. |
 | `collapsible` | gallery | A header that shows or hides what is under it: a click, Enter or Space; assistive technology hears whether it is open. |
 | `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the other in the danger colour, Escape cancels. |
 | `dialog` | gallery | Qt Quick's Dialog with a title, content and actions: the focus stays inside, Escape closes it and gives the focus back. |
 | `dropdown-menu` | gallery | A Button that opens Qt Quick's Menu: Actions with their shortcuts, separators, a checked and a disabled item; Escape closes it. |
 | `empty-state` | gallery | What a page shows when it has nothing yet: an icon, a title, a text and an optional action. |
 | `list` | gallery | Qt Quick's ListView with one or several rows selected in the accent: arrows, Home, End and typing move; Enter or a double click opens a row. |
-| `progress-bar` | core | Qt Quick's ProgressBar, dressed by the palette of Main.qml: a value, or indeterminate when the total is unknown. |
+| `progress-bar` | core | Qt Quick's ProgressBar, dressed by the window's palette: a value, or indeterminate when the total is unknown. |
 | `radio-group` | gallery | Qt Quick's RadioButtons in a group with one tab stop, on the chosen one; the arrows move to the next or previous choice and choose it. |
 | `select` | core | Qt Quick's ComboBox, opened by Enter, Space or Alt+Down; the arrows and the first letters move, Escape closes it without changing the value. |
 | `separator` | gallery | Qt Quick's ToolSeparator in the theme's border colour, horizontal or vertical. |
@@ -565,7 +764,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `slider` | core | Slider: a value between two bounds, with a step; the arrows, Page Up, Page Down, Home and End move it, and the gallery shows its value beside it. |
 | `spinner` | core | Spinner: Slint's spinner in the accent colour with an optional text, named for screen readers; it goes when `running` ends, and stands still where the system asks for less motion. |
 | `switch` | core | Switch: on or off, applied at once, read as a switch with its state; a click on it or its text, or Space, toggles it. |
-| `table` | core | Slint's StandardTableView in its Fluent style, exported by ui/components.slint: the header stays while the rows scroll, a click on a header sorts by its column (the page sorts the rows: the gallery asks Rust, which sorts numbers as numbers), and the mouse and the arrows select a row. |
+| `table` | core | Slint's StandardTableView in its Fluent style, exported by ui/components/table.slint: the header stays while the rows scroll, a click on a header sorts by its column (the page sorts the rows: the gallery asks Rust, which sorts numbers as numbers), and the mouse and the arrows select a row. |
 | `tabs` | core | Tabs: a row of tabs over the panel of the selected one, given as children; the selected tab is marked in the accent, Tab reaches the row once, on the selected tab, the left and right arrows, Home and End move between the tabs and Enter or Space opens one; a click opens a tab and gives the row the focus. Slint's TabWidget does neither of the last two. |
 | `text-field` | core | TextField: one line of text under its label, with a placeholder, a hint or an error message under the field and a disabled state; a click on the label puts the focus in it (`label-shown: false` keeps the label for screen readers only); Enter calls `accepted`. |
 | `textarea` | core | TextArea: several lines of text with its label above (a click on it focuses the area), a placeholder, and a hint or an error under it; it grows with its text from `min-lines` to `max-lines`, then scrolls and keeps the caret in view. |

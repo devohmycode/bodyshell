@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group on the surface colour: a setting row (icon, title, text and its control) or a panel with a title, its content and its actions.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod card;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod card;",
+      "line": "pub use card::{card, panel, shell};",
+      "continues": true
+    }
+  ],
+  "docs": "Card is in src/controls/card.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/card.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/card.rs",
+      "content": "//! The card: a framed group on the surface colour, a setting row or a panel.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::{Icon, h_flex, v_flex};\nuse gpui_kit::*;\n\nuse super::common::{WORDS_MIN, beside};\nuse crate::theme::{self, Palette};\n\npub fn card_body(p: &Palette, icon: L, title: SharedString, desc: Option<SharedString>, control: Option<AnyElement>) -> Div {\n    h_flex()\n        .min_h(px(64.))\n        .px_4()\n        .py_3()\n        .gap_x_4()\n        .gap_y_2()\n        .items_center()\n        .flex_wrap()\n        .child(\n            // (the picture and the words stay together: it is the control that wraps)\n            h_flex()\n                .flex_1()\n                .min_w(px(WORDS_MIN + 34.))\n                .gap_4()\n                .items_center()\n                .child(Icon::new(icon).size(px(18.)).flex_shrink_0().text_color(p.text))\n                .child(\n                    v_flex()\n                        .flex_1()\n                        .min_w_0()\n                        .gap_0p5()\n                        .child(div().text_sm().child(title))\n                        .children(desc.map(|d| div().text_xs().text_color(p.text_secondary).child(d))),\n                ),\n        )\n        .children(control.map(beside))\n}\n\n/// The surface of a card.\npub fn shell(p: &Palette) -> Div {\n    v_flex().w_full().rounded(theme::RADIUS).bg(p.hover).border_1().border_color(p.border)\n}\n\n/// A card with free content: a padded surface to put a few controls on.\npub fn panel(p: &Palette) -> Div {\n    shell(p).p_4().gap_3()\n}\n\n/// One setting row: an icon, a title, a line under it, and the control at the right.\npub fn card(p: &Palette, icon: L, title: &str, desc: Option<&str>, control: AnyElement) -> AnyElement {\n    shell(p).child(card_body(p, icon, title.to_string().into(), desc.map(|d| d.to_string().into()), Some(control))).into_any_element()\n}\n",
+      "target": "src/controls/card.rs"
+    }
+  ]
+}

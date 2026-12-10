@@ -16,17 +16,20 @@ import {
 import { useI18n } from 'vue-i18n'
 import './shared/dialog.css'
 
-withDefaults(defineProps<{
-  title: string
-  description?: string
-  /** The edge of the window the panel slides from. */
-  side?: 'right' | 'left' | 'top' | 'bottom'
-  /** Any CSS length: the width of a side panel, the height of a top or bottom one. */
-  size?: string
-}>(), {
-  side: 'right',
-  size: '380px',
-})
+withDefaults(
+  defineProps<{
+    title: string
+    description?: string
+    /** The edge of the window the panel slides from. */
+    side?: 'right' | 'left' | 'top' | 'bottom'
+    /** Any CSS length: the width of a side panel, the height of a top or bottom one. */
+    size?: string
+  }>(),
+  {
+    side: 'right',
+    size: '380px',
+  },
+)
 
 const { t } = useI18n()
 
@@ -121,7 +124,7 @@ const open = defineModel<boolean>('open', { required: true })
   --sheet-from: translateY(100%);
 }
 
-.sheet[data-state="open"] {
+.sheet[data-state='open'] {
   animation: sheet-in 0.2s ease-out;
 }
 
@@ -132,7 +135,7 @@ const open = defineModel<boolean>('open', { required: true })
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-state="open"] {
+  .sheet[data-state='open'] {
     animation: none;
   }
 }

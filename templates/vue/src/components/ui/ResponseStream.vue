@@ -4,30 +4,35 @@
 // After the Streaming Response of beUI (MIT).
 import { ref, watch } from 'vue'
 
-const props = withDefaults(defineProps<{
-  /** The reply so far; it grows as the tokens arrive. */
-  text: string
-  status?: 'streaming' | 'complete' | 'error'
-}>(), {
-  status: 'streaming',
-})
+const props = withDefaults(
+  defineProps<{
+    /** The reply so far; it grows as the tokens arrive. */
+    text: string
+    status?: 'streaming' | 'complete' | 'error'
+  }>(),
+  {
+    status: 'streaming',
+  },
+)
 
 // What was already on screen stays still; only what has just arrived fades in.
 const settled = ref(props.text)
 const fresh = ref('')
 const turn = ref(0)
 
-watch(() => props.text, (text, before) => {
-  if (text.startsWith(before)) {
-    settled.value = before
-    fresh.value = text.slice(before.length)
-  }
-  else {
-    settled.value = text
-    fresh.value = ''
-  }
-  turn.value += 1
-})
+watch(
+  () => props.text,
+  (text, before) => {
+    if (text.startsWith(before)) {
+      settled.value = before
+      fresh.value = text.slice(before.length)
+    } else {
+      settled.value = text
+      fresh.value = ''
+    }
+    turn.value += 1
+  },
+)
 </script>
 
 <template>
@@ -45,7 +50,7 @@ watch(() => props.text, (text, before) => {
   white-space: pre-wrap;
 }
 
-.stream[data-status="error"] {
+.stream[data-status='error'] {
   color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--fg)));
 }
 

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice among a few, all in sight: one Tab stop for the group, the arrows moving and choosing.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tRadioGroup = require(\"@self/radio\"),"
+    }
+  ],
+  "docs": "Radio group is in ui/ds/radio.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/radio-group.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/radio.luau",
+      "content": "-- A radio group: one of a few options, each a round well beside its label\n-- (a line under it saying more), the chosen one filled with the accent\n-- round a dot that springs in. One Tab stop for the group; the arrows move\n-- the choice, as a native group's do.\n--\n-- `RadioGroup { value = state, options = { { value = \"merge\", label = \"Merge commit\" }, … } }`.\n-- `direction = \"row\"` lays them across (a few short ones).\n\nlocal control = require(\"@self/control\")\n\n-- (An option's words may be messages, `ui.t`, drawn as they are.)\nexport type Option = { value: any, label: string | Message, description: (string | Message)?, disabled: boolean? }\nexport type Props = {\n\tvalue: State<any>,\n\toptions: { Option },\n\tdirection: (\"column\" | \"row\")?,\n\t-- What assistive technology calls the group.\n\tlabel: Label?,\n\tdisabled: boolean?,\n\ton_change: ((value: any) -> ())?,\n}\n\nlocal DOT = 16\n\nlocal Radio = ui.component(function(props: { option: Option, value: State<any>, on_choose: (v: any) -> () }): Node\n\tlocal option = props.option\n\tlocal hovered = ui.use_state(false)\n\tlocal function chosen(): boolean\n\t\treturn props.value:get() == option.value\n\tend\n\treturn ui.row {\n\t\trole = \"radio\",\n\t\tchecked = chosen,\n\t\tlabel = option.label,\n\t\tfocusable = not option.disabled,\n\t\tdisabled = option.disabled,\n\t\topacity = if option.disabled then \"$zeron.disabled\" else nil,\n\t\tcursor = if option.disabled then nil else \"pointer\",\n\t\tgap = \"$space.2\",\n\t\titems = \"start\",\n\t\trounded = \"$radius.sm\",\n\t\tfocus = control.ring,\n\t\ton_hover = function(inside: boolean)\n\t\t\thovered:set(inside)\n\t\tend,\n\t\ton_click = function()\n\t\t\tprops.on_choose(option.value)\n\t\tend,\n\t\ton_focus = function()\n\t\t\t-- Arrowing onto an option chooses it, as a native group does.\n\t\t\tif not chosen() then\n\t\t\t\tprops.on_choose(option.value)\n\t\t\tend\n\t\tend,\n\t\tui.div {\n\t\t\tpt = ui.raw(1, \"centres the 16 dot on an 18 line\"),\n\t\t\tshrink = 0,\n\t\t\tui.div {\n\t\t\t\tw = DOT,\n\t\t\t\th = DOT,\n\t\t\t\trounded = \"$radius.full\",\n\t\t\t\tborder = 1,\n\t\t\t\titems = \"center\",\n\t\t\t\tjustify = \"center\",\n\t\t\t\tbg = function()\n\t\t\t\t\treturn if chosen() then \"$zeron.check.on\" else \"$zeron.check.bg\"\n\t\t\t\tend,\n\t\t\t\tborder_color = function()\n\t\t\t\t\tif chosen() then\n\t\t\t\t\t\treturn \"$zeron.check.on\"\n\t\t\t\t\tend\n\t\t\t\t\treturn if hovered:get() then \"$text.tertiary\" else \"$zeron.check.edge\"\n\t\t\t\tend,\n\t\t\t\tui.div {\n\t\t\t\t\tw = 6,\n\t\t\t\t\th = 6,\n\t\t\t\t\trounded = \"$radius.full\",\n\t\t\t\t\tbg = \"$zeron.check.mark\",\n\t\t\t\t\tscale = ui.spring(ui.computed(function(): number\n\t\t\t\t\t\treturn if chosen() then 1 else 0\n\t\t\t\t\tend), { stiffness = 520, damping = 26 }),\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\tui.column {\n\t\t\tgap = \"$zeron.space.hair\",\n\t\t\tmin_w = 0,\n\t\t\tgrow = 1,\n\t\t\tui.text {\n\t\t\t\toption.label,\n\t\t\t\ttext_size = \"$font.size.md\",\n\t\t\t\tline_height = \"$font.line.md\",\n\t\t\t\tcolor = \"$text.primary\",\n\t\t\t\twrap = true,\n\t\t\t},\n\t\t\tif option.description\n\t\t\t\tthen ui.text {\n\t\t\t\t\toption.description,\n\t\t\t\t\ttext_size = \"$font.size.sm\",\n\t\t\t\t\tline_height = \"$font.line.sm\",\n\t\t\t\t\tcolor = \"$text.tertiary\",\n\t\t\t\t\twrap = true,\n\t\t\t\t}\n\t\t\t\telse nil,\n\t\t},\n\t}\nend)\n\nreturn function(props: Props): Node\n\tlocal function choose(v: any)\n\t\tif props.value:peek() == v then\n\t\t\treturn\n\t\tend\n\t\tprops.value:set(v)\n\t\tif props.on_change then\n\t\t\tprops.on_change(v)\n\t\tend\n\tend\n\tlocal items: { Node } = {}\n\tfor _, option in props.options do\n\t\ttable.insert(items, Radio { option = option, value = props.value, on_choose = choose })\n\tend\n\tlocal row = props.direction == \"row\"\n\treturn ui.column {\n\t\trole = \"radiogroup\",\n\t\tlabel = props.label,\n\t\tfocus_group = if row then \"horizontal\" else \"vertical\",\n\t\tdirection = if row then \"row\" else \"column\",\n\t\tgap = if row then \"$space.5\" else \"$space.3\",\n\t\tdisabled = props.disabled,\n\t\topacity = if props.disabled then \"$zeron.disabled\" else nil,\n\t\ttable.unpack(items),\n\t}\nend\n",
+      "target": "ui/ds/radio.luau"
+    }
+  ]
+}

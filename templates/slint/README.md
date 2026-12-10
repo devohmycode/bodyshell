@@ -49,10 +49,10 @@ cargo build --release     # makes target\release\bodyshell.exe, which runs on it
 
 The first build downloads and compiles Slint (a few minutes); the next ones take seconds.
 
-The template targets Windows 11, where it was built, tested and run. Slint and winit also run on Linux and macOS, so
-the template should too, with a solid window (materials are Windows 11's), but that was not tried: on Linux it needs
-X11 or Wayland and an OpenGL driver. The look of the materials is still to be judged by eye on a Windows 11 PC;
-`docs/window-trial.md` says what was measured.
+The template targets Windows 11, where it was built, tested and run. Slint and winit also run on Linux and macOS,
+with a solid window (materials are Windows 11's). CI builds the template and runs its tests on macOS too, without a
+window; Linux was not tried: there it needs X11 or Wayland and an OpenGL driver. The look of the materials is still to
+be judged by eye on a Windows 11 PC; `docs/window-trial.md` says what was measured.
 
 Environment variables that help while developing:
 
@@ -217,7 +217,7 @@ A mixed `CheckBox` cannot be announced as mixed. Slint 1.19 gives a checkbox two
 AccessKit has. So a mixed box tells screen readers it is not checked, then says "Mixed" as its value, translated like
 the rest of the interface. On Windows, UI Automation reads it as a check box with a toggle state of Off and a value of
 "Mixed"; once ticked, On and no value. When Slint hands over a mixed state, the `accessible-checked` and
-`accessible-value` lines of `CheckBox` in `ui/components/toggles.slint` are the ones to change.
+`accessible-value` lines of `CheckBox` in `ui/components/checkbox.slint` are the ones to change.
 
 A dialog goes at the root of the window (`ui/app.slint`), shown by an `if`, so that it covers everything. The toast
 and the tooltip are drawn there too, over everything, by `ToastLayer` and `TooltipLayer`: show a toast with
@@ -226,6 +226,15 @@ and the tooltip are drawn there too, over everything, by `ToastLayer` and `Toolt
 Slint skips every `animate` when Windows asks for less motion (Settings > Accessibility > Visual effects > Animation
 effects); `Theme.reduced-motion` carries the same setting for what moves on its own, such as the spinner, which then
 stands still.
+
+Each component also installs alone into another Slint 1.19.1 project, one this tool did not make. At its root,
+`npx create-bodyshell add <component> --stack slint` brings the base first (`ui/theme.slint`, `ui/components.slint`,
+`ui/components/focus-ring.slint`, `ui/components/layout.slint`, `src/theme.rs`, `src/i18n.rs`, and the crates `serde`
+and `log`), then the component's file and icons, the components it needs, its line in `ui/components.slint` and its
+French texts in `locales/fr/LC_MESSAGES/<package>.po`; installing again changes nothing. That project compiles its
+entry file with slint-build in the Fluent style with the translations bundled, exports `Theme` and `Colors` from it,
+and gives `Theme` its palettes from `src/theme.rs`. Each component has a page in devohmycode/bodyshell, under
+`registry/slint/docs/`.
 
 ## Adding a page
 

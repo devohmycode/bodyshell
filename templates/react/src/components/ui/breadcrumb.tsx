@@ -6,12 +6,7 @@ import { cn } from "cn";
 import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import { Fragment } from "react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "./dropdown-menu.tsx";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu.tsx";
 
 export interface Crumb {
   readonly label: string;
@@ -99,7 +94,10 @@ function Breadcrumb({
             ) : (
               <li className="inline-flex items-center">
                 <DropdownMenu>
-                  <DropdownMenuTrigger aria-label={labels.showHidden} className={cn(LINK, "grid size-6 place-items-center")}>
+                  <DropdownMenuTrigger
+                    aria-label={labels.showHidden}
+                    className={cn(LINK, "grid size-6 place-items-center")}
+                  >
                     <EllipsisIcon className="size-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>

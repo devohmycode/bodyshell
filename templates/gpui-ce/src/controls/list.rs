@@ -11,7 +11,9 @@ use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::{focus_of, focus_ring, scroll_of, step, type_ahead, typed};
+use super::common::focus_ring;
+use super::keys::{step, type_ahead, typed};
+use super::{focus_of, scroll_of};
 use crate::theme::{self, Palette};
 
 /// One item: its words, an optional icon before them and an optional detail at the end.

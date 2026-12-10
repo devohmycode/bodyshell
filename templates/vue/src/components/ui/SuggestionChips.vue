@@ -3,12 +3,14 @@
 // After the AI components of affectUI and beUI (MIT).
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-const props = withDefaults(defineProps<{
-  /** The prompts offered, as they will be sent. */
-  items: string[]
-  label?: string
-}>(), {
-})
+const props = withDefaults(
+  defineProps<{
+    /** The prompts offered, as they will be sent. */
+    items: string[]
+    label?: string
+  }>(),
+  {},
+)
 
 const { t } = useI18n()
 const labelText = computed(() => props.label ?? t('agents.suggestions.label'))
@@ -42,7 +44,9 @@ const emit = defineEmits<{
   font-size: 0.82rem;
   overflow-wrap: anywhere;
   text-align: start;
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 .suggestions__chip:hover {

@@ -9,10 +9,10 @@ The model's reasoning, folded under one line that shimmers while it streams and 
 ## Example
 
 ```vue
-<ReasoningBlock :streaming="thinking">{{ THOUGHTS.slice(0, thought) }}</ReasoningBlock>
+<ReasoningBlock :streaming="thinking">{{ thoughts.slice(0, thought) }}</ReasoningBlock>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L317), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L358), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ReasoningBlock
 

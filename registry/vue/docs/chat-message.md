@@ -9,22 +9,27 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 ## Example
 
 ```vue
-<ChatMessage from="user" variant="solid" time="10:41">
-  Can you sum up this morning's meeting?
+<ChatMessage from="user" variant="solid" :time="t('gallery.agents.messages.askedAt')">
+  {{ t('gallery.agents.messages.question') }}
 </ChatMessage>
-<ChatMessage from="assistant" variant="soft" name="Bodyshell" time="10:42">
-  Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.
+<ChatMessage
+  from="assistant"
+  variant="soft"
+  :name="t('gallery.agents.messages.assistant')"
+  :time="t('gallery.agents.messages.answeredAt')"
+>
+  {{ t('gallery.agents.messages.answer') }}
 </ChatMessage>
 <ChatMessage from="assistant" variant="outline">
-  An outlined bubble, for a note or a quote.
+  {{ t('gallery.agents.messages.outline') }}
 </ChatMessage>
 <ChatMessage from="assistant" variant="danger">
-  The answer could not be generated. Try again in a moment.
+  {{ t('gallery.agents.messages.error') }}
 </ChatMessage>
 <ChatMessage from="assistant" variant="soft" typing />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L249), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L279), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ChatMessage
 

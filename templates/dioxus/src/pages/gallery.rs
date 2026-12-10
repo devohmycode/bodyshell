@@ -10,7 +10,7 @@ use std::time::Duration;
 use dioxus::prelude::*;
 
 use crate::components::{
-    Alert, AlertKind, Badge, BadgeKind, Button, ButtonKind, Checkbox, Choice, Collapsible, Column, Dialog, DropdownMenu, EmptyState, IconButton,
+    Alert, AlertKind, Badge, BadgeKind, Button, ButtonKind, Checkbox, Choice, Collapsible, Column, ConfirmDialog, Dialog, DropdownMenu, EmptyState, IconButton,
     IconName, ListBox, MenuItem, PageHeader, ProgressBar, Section, Select, Separator, SettingCard, Slider, Spinner, Switch, Table, Tabs, TextArea,
     TextField, ToastKind, Tooltip, next_sort, notify, notify_with_action,
 };
@@ -330,7 +330,7 @@ fn TabsDemo() -> Element {
 #[component]
 fn Lists() -> Element {
     let mut selected = use_signal(|| 0usize);
-    let items: Vec<String> = [tr("Inbox"), tr("Drafts"), tr("Sent"), tr("Archive"), tr("Bin")].iter().map(|s| s.to_string()).collect();
+    let items: Vec<String> = [tr("Inbox"), tr("Drafts"), tr("Sent items"), tr("Archives"), tr("Bin")].iter().map(|s| s.to_string()).collect();
     let chosen = items.get(selected()).cloned().unwrap_or_default();
     let names = items.clone();
     rsx! {
@@ -442,9 +442,10 @@ fn ConfirmDemo() -> Element {
             description: tr("The focus starts on Cancel; Escape cancels; the destructive answer is in red"),
             Button { label: tr("Delete the draft…"), kind: ButtonKind::Danger, onclick: move |_| open.set(true) }
         }
-        Dialog {
+        ConfirmDialog {
             open: open(),
             title: tr("Delete the draft?"),
+            message: tr("This cannot be undone."),
             confirm: tr("Delete"),
             cancel: tr("Cancel"),
             danger: true,
@@ -453,7 +454,6 @@ fn ConfirmDemo() -> Element {
                 notify(ToastKind::Success, tr("The draft is deleted"));
             },
             oncancel: move |_| open.set(false),
-            p { {tr("This cannot be undone.")} }
         }
     }
 }

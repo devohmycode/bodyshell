@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on or off applied at once, read as a switch by assistive technology; its label flips it too (`switch`, `switch_labeled`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod switch;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod switch;",
+      "line": "pub use switch::{switch, switch_labeled};",
+      "continues": true
+    }
+  ],
+  "docs": "Switch is in src/controls/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/switch.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/switch.rs",
+      "content": "//! The switch: an on / off applied at once, a flat track (the accent's when on) and a white knob. Tab reaches it,\n//! Enter or Space flips it; its label flips it too.\n\nuse gpui_kit::component::h_flex;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::{focus_ring, knob_lift, toggled};\nuse crate::theme::{self, Palette};\n\n/// A switch's flat track (the accent's when on) and its white knob.\nfn switch_track(p: &Palette, on: bool) -> Div {\n    let track = if on { p.accent.opacity(if p.dark { 0.78 } else { 0.82 }) } else { p.switch_track };\n    h_flex()\n        // (40 by 24 with its edge, the 18 px knob 3 px in)\n        .w(px(40.))\n        .h(px(24.))\n        .px(px(2.))\n        .flex_shrink_0()\n        .items_center()\n        .rounded_full()\n        .border_1()\n        .border_color(transparent_black())\n        .bg(track)\n        .when(on, |d| d.justify_end())\n        .child(div().size(px(18.)).rounded_full().bg(white()).shadow(knob_lift()))\n}\n\n/// An on / off switch, applied at once. Tab reaches it, Enter / Space flips it; assistive technology reads it as a\n/// switch, on or off.\npub fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let ring = focus_ring(p);\n    switch_track(p, on)\n        .id(id)\n        .role(Role::Switch)\n        .aria_toggled(toggled(on))\n        .cursor_pointer()\n        .tab_index(0)\n        .focus_visible(move |s| s.border_color(ring))\n        .on_click(move |_, window, cx| toggle(window, cx))\n        .into_any_element()\n}\n\n/// A switch with its label before it: the label names it, and a press on the label flips it too.\npub fn switch_labeled(id: impl Into<ElementId>, p: &Palette, on: bool, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let (label, ring): (SharedString, Hsla) = (label.into(), focus_ring(p));\n    h_flex()\n        .id(id)\n        .role(Role::Switch)\n        .aria_toggled(toggled(on))\n        .aria_label(label.clone())\n        .gap_3()\n        .px_1()\n        .items_center()\n        .cursor_pointer()\n        .tab_index(0)\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .child(div().text_sm().child(label))\n        .child(switch_track(p, on))\n        .on_click(move |_, window, cx| toggle(window, cx))\n        .into_any_element()\n}\n",
+      "target": "src/controls/switch.rs"
+    }
+  ]
+}

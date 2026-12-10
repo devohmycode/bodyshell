@@ -9,14 +9,14 @@ A short hint beside what the pointer or the focus is on, on any of the four side
 ## Example
 
 ```vue
-<AppTooltip text="More actions">
-  <AppButton size="icon" aria-label="More actions">
+<AppTooltip :text="t('gallery.controls.buttons.more')">
+  <AppButton size="icon" :aria-label="t('gallery.controls.buttons.more')">
     <Ellipsis :size="16" />
   </AppButton>
 </AppTooltip>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L109), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L144), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTooltip
 

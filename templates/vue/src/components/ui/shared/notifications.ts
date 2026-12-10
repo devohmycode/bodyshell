@@ -55,8 +55,7 @@ export interface NotificationStore {
   clear: () => void
 }
 
-export const unreadCount = (items: NotificationItem[]): number =>
-  items.filter((item) => !item.read).length
+export const unreadCount = (items: NotificationItem[]): number => items.filter((item) => !item.read).length
 
 /** What a badge shows of a count: nothing at 0, the count up to 99, then "99+". */
 export function badgeText(count: number): string {

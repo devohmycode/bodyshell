@@ -9,11 +9,11 @@ A colour chosen from a swatch button that opens a card: an area for saturation a
 ## Example
 
 ```vue
-<ColorPicker v-model="accent" label="Accent" :presets="colorPresets" />
-<ColorPicker v-model="tint" label="Tint with opacity" alpha />
+<ColorPicker v-model="accent" :label="t('gallery.controls.color.accent')" :presets="colorPresets" />
+<ColorPicker v-model="tint" :label="t('gallery.controls.color.tint')" alpha />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L212), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L258), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ColorPicker
 

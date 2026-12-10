@@ -13,11 +13,11 @@ template's `AGENTS.project.md` and `CLAUDE.project.md`, renamed `AGENTS.md` and 
 | --- | --- |
 | `packages/create-bodyshell` | The tool, in TypeScript. Its sources are in `src/`. Its data files are `needs.json` (what `recommend` asks) and `base-components.json` (the 24 base components). JSON schemas are in `schema/`, tests in `test/`. |
 | `templates/<stack>` | One working app per stack, with its manifest `bodyshell.template.json`. |
-| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries. Generated. |
+| `registry/` | The React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and the native templates' components in Bodyshell's own format (`registry/README.md`). Generated. |
 | `skills/bodyshell` | The skill for agents that use the tool. Its `references/` tables are generated. |
 | `docs/` | The rules templates share: [template-checklist.md](docs/template-checklist.md) (what every template must have), [gui-components.md](docs/gui-components.md) (the 24 base components of a windowed app), [tui-shell.md](docs/tui-shell.md) and [tui-agent.md](docs/tui-agent.md) (the terminal shell and its Agent page), [media.md](docs/media.md). |
-| `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-media-contracts.mjs`, `agent-scenarios.mjs`. |
-| `.github/workflows/templates.yml` | CI: the tool's tests, then each template generated and verified per profile. |
+| `scripts/` | `test-registry.sh` (installs a registry into a new project), `test-native-registry.sh` (adds every item of a native registry to a project made by the tool and to one made by `cargo new` or `uv init`, which must build without a warning, pass their tests and not change when the items are added again), `test-media-contracts.mjs`, `check-component-tests.mjs` (the web templates' component tests share one list of checks), `agent-scenarios.mjs`. |
+| `.github/workflows/templates.yml` | CI: the tool's tests on every run, then each template generated and verified per profile, and each registry installed with its stack (`test-registry.sh` in the jobs `registry react`, `registry vue` and `registry svelte`, `test-native-registry.sh` in `registry dioxus`, `registry gpui`, `registry gpui-ce`, `registry pyside`, `registry slint` and `registry zgx`). A pull request builds only the templates whose `templates/<stack>/` or `registry/<stack>/` it changes, and every template when the tool's sources, the workflow or a script the template jobs run change (not the tool's tests and README, `docs/*.md` or the scripts `create-bodyshell` runs alone). A change to `test-registry.sh` builds react, vue and svelte; one to `test-native-registry.sh`, dioxus, gpui, gpui-ce, pyside, slint and zgx; one to `scripts/native-registry/<stack>/`, that stack. It builds each template on one system: Linux, or Windows for the desktop shells Linux does not build. A push to main, a run started by hand and a pull request labelled `full-ci` build everything on every system. `templates passed` fails when any job failed: with `create-bodyshell`, it is the check to require. |
 | `.github/workflows/release.yml` | Publishes the tool to npm on a `create-bodyshell-v<version>` tag. |
 
 ## Commands
@@ -60,6 +60,24 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   format is `packages/create-bodyshell/schema/bodyshell.template.schema.json`.
 - **Module markers.** Code that belongs to a module sits between `@bodyshell:if <module>` and `@bodyshell:end`, in
   the file's comment syntax, each alone on its line.
+- **Component markers.** What a component adds to a shared file (`src/controls.rs`, `Cargo.toml`,
+  `locales/fr.toml`…) sits between `@bodyshell:if component:<name>` and `@bodyshell:end`. The block stays when the
+  project keeps the component: through its module, or one by one with `add`. `check` fails on a marker that names an
+  unknown component (item F1).
+- **Component packages.** The crates a component's block adds to `Cargo.toml` are declared in
+  `components.items.<name>.packages.cargo` (name, version, features, and `package` or `defaultFeatures` when needed),
+  the Python packages its block adds to the dependencies of `pyproject.toml` in `packages.pip` (name, specifier as
+  `version`, extras as `features`); `check` compares the two (item E5).
+- **Native items.** A native template whose manifest has `components.registry` with `"format": "native"` (dioxus,
+  gpui, gpui-ce, pyside, slint and zgx) gets `registry/<stack>/` in Bodyshell's own item format (`registry/README.md`): the base item that
+  `components.registry.base` lists, and an item per component. `add` installs them in a project of the template and
+  in any other project of the same toolkit. An item is read from its component's blocks: lines in a translation file
+  become its texts, lines in `Cargo.toml` or `pyproject.toml` must be its declared packages, other lines become insertions after the line
+  before them. An item is read with the modules of its own files kept, so a block whose condition also names the
+  component's module (`agents || component:usage`) is not in the item: mark with the component alone what the item
+  must carry. A JSON translation file (zgx's) holds no marker: `components.items.<name>.messageKeys` and
+  `components.registry.base.messageKeys` list the keys that hold the texts. After changing a component or its blocks, run
+  `registry`, then `scripts/test-native-registry.sh <stack>`, which the CI job `registry <stack>` runs.
 - **Names.** The app's name, slug, identifier and storage keys come from the manifest's identity tokens, never
   written by hand. `bodyshell` must not leak into a generated project.
 - **Folders never copied.** The tool never copies folders named `node_modules`, `target`, `bin`, `obj`, `dist`,
@@ -75,7 +93,8 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
 
 - **Texts.** Every text exists in English and French; no interface text is written in the code. Each template has
   its own translation check, which `verify` runs.
-- **Colours.** Every colour comes from the theme. Text pairs in `tokens.json` reach 4.5:1.
+- **Colours.** Every colour comes from the theme. Text pairs in `tokens.json` aim for 4.5:1: `tokens --check` and
+  `verify` fail below 3:1 and report a pair below 4.5:1.
 - **Windowed templates.** They offer the 24 base components of `docs/gui-components.md`:
   - each is declared under its name, or as an alias in `components.items.<name>.aliases`;
   - each is shown in the gallery, in a block marked `@bodyshell-example <its own name>` and closed by
@@ -84,6 +103,11 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   - never quote the marker text in a comment: `check` reads it anywhere in a gallery file, and the generator drops
     every line that holds it;
   - `check` fails on a missing one (item L8).
+- **Tests of the web templates' base components.** `vue`, `react`, `solid` and `angular` drive their gallery in
+  Chromium (`tests/components`, module `gallery`, run by `verify`):
+  - `checks.ts`, `base-components.spec.ts` and `warm-up.setup.ts` are the same file in all four: change react's,
+    then copy it; `scripts/check-component-tests.mjs` compares them;
+  - `gallery.ts` is each template's own: where every sample is on its Components page.
 - **Terminal templates.** They follow `docs/tui-shell.md` (shell, keys, palette, nine base components). Their `agent`
   profile follows `docs/tui-agent.md`.
 
@@ -93,7 +117,9 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
    `AGENTS.project.md` and `CLAUDE.project.md`.
 2. **Add its rows.** Add a row to the Templates table of the root README and to the Stacks table of
    `packages/create-bodyshell/README.md` (items K1 and K2).
-3. **Add a CI job.** Add a job to `.github/workflows/templates.yml` (item J1).
+3. **Add a CI job.** Add a job to `.github/workflows/templates.yml` (item J1). Copy an existing one: it needs `cli`
+   and `changes`, runs only `if` its stack is in `changes`'s list, and goes into the `needs` of the last job,
+   `templates passed`.
 4. **Regenerate the docs.** Run `docs`.
 5. **Mark it experimental.** Keep `facets.maturity` at `experimental` until the workflow has passed.
 

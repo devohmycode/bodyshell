@@ -10,8 +10,8 @@ What to ask next, as a row of chips under an answer or over an empty conversatio
 
 ```tsx
 {!busy && (
-  <Suggestions label="Suggested questions" className="duration-300 animate-in fade-in">
-    {FOLLOW_UPS.map((text) => (
+  <Suggestions label={texts.conversation.suggested} className="duration-300 animate-in fade-in">
+    {texts.conversation.followUps.map((text) => (
       <Suggestion key={text} onClick={() => ask(text)}>
         {text}
       </Suggestion>
@@ -20,7 +20,7 @@ What to ask next, as a row of chips under an answer or over an empty conversatio
 )}
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L253), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L239), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Suggestions
 

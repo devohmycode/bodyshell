@@ -160,9 +160,7 @@ function CitationSources({
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{source.title}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {source.site ?? hostOf(source.url)}
-                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{source.site ?? hostOf(source.url)}</span>
                 <ExternalLinkIcon
                   aria-hidden
                   className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/source:opacity-100 group-focus-visible/source:opacity-100"

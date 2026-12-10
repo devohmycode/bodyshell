@@ -86,20 +86,13 @@ function ModeMenu() {
   const Icon = MODE_ICONS[mode];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={FOOTER_ENTRY}
-        aria-label={t.sidebar.modeIs(t.modes[mode])}
-        title={t.sidebar.mode}
-      >
+      <DropdownMenuTrigger className={FOOTER_ENTRY} aria-label={t.sidebar.modeIs(t.modes[mode])} title={t.sidebar.mode}>
         <Icon className="size-4" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="min-w-44">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t.sidebar.mode}</DropdownMenuLabel>
-          <DropdownMenuRadioGroup
-            value={mode}
-            onValueChange={(value) => setPreference("mode", value as Mode)}
-          >
+          <DropdownMenuRadioGroup value={mode} onValueChange={(value) => setPreference("mode", value as Mode)}>
             {modes.map((each) => (
               <DropdownMenuRadioItem key={each} value={each}>
                 {t.modes[each]}
@@ -139,13 +132,7 @@ export function Sidebar({
           {APP_NAME}
         </Link>
         {onCollapse === undefined ? null : (
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label={collapseLabel}
-            title={collapseLabel}
-            onClick={onCollapse}
-          >
+          <Button size="icon-sm" variant="ghost" aria-label={collapseLabel} title={collapseLabel} onClick={onCollapse}>
             <PanelLeftCloseIcon />
           </Button>
         )}

@@ -10,34 +10,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use gpui_kit::{App, BorrowAppContext as _, Global};
 use serde::{Deserialize, Serialize};
 use crate::i18n::tr_key;
+// (the theme reads them through `Settings::appearance`, and works without the settings)
+pub use crate::theme::{BackdropPref, ThemePref};
 
 /// The folder name under the user's configuration folder. Rename it with the app.
 pub const APP_DIR: &str = "bodyshell-gpui-ce";
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ThemePref {
-    /// Follow the system's light / dark setting.
-    #[default]
-    System,
-    Light,
-    Dark,
-    /// Pure black, for OLED screens.
-    Black,
-}
-
-/// The material behind the window (Windows 11 22H2 and later; opaque elsewhere).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum BackdropPref {
-    Mica,
-    MicaAlt,
-    /// The blur of what is behind the window: the glass the look is made for.
-    #[default]
-    Acrylic,
-    /// No material: the palette paints an opaque window.
-    Solid,
-}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -113,6 +90,18 @@ impl Default for Settings {
 impl Global for Settings {}
 
 impl Settings {
+    /// What the look reads from the settings (see `theme::set_source`).
+    pub fn appearance(&self) -> crate::theme::Appearance {
+        crate::theme::Appearance {
+            theme: self.theme,
+            backdrop: self.backdrop,
+            glass: self.glass,
+            window_tint: self.window_tint,
+            animations: self.animations(),
+            materials: materials_available(),
+        }
+    }
+
     /// Whether animations run: the setting, or the system's own preference.
     pub fn animations(&self) -> bool {
         match self.animations {
@@ -178,7 +167,17 @@ pub fn init(cx: &mut App) {
     let s = load();
     s.apply_side_effects();
     cx.set_global(s);
+    crate::theme::set_source(cx, |cx| get(cx).appearance(), colors_over);
+    // @bodyshell:if agents || component:provider-identity
+    crate::ai::provider::set_colored(cx, |cx| get(cx).provider_colors);
+    // @bodyshell:end
     apply_component_theme(cx);
+}
+
+/// The colours that come over the theme's: the theme folder's, then the user layer's (`custom::tokens`).
+fn colors_over(p: &mut crate::theme::Palette, a: &crate::theme::Appearance) {
+    crate::themes::apply(p, a.theme == ThemePref::Black);
+    crate::custom::apply_colors(p);
 }
 
 pub fn get(cx: &App) -> &Settings {

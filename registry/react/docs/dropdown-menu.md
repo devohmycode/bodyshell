@@ -11,40 +11,41 @@ A menu that drops from a button: items, check boxes and radio choices, groups un
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger
-    render={<Button variant="outline" size="icon" aria-label="Actions" title="Actions" />}
+    render={<Button variant="outline" size="icon" aria-label={texts.actions} title={texts.actions} />}
   >
     <MoreHorizontalIcon />
   </DropdownMenuTrigger>
   <DropdownMenuContent align="start" className="min-w-52">
     <DropdownMenuGroup>
-      <DropdownMenuLabel>Project</DropdownMenuLabel>
+      <DropdownMenuLabel>{texts.project}</DropdownMenuLabel>
       <DropdownMenuItem>
         <PencilIcon />
-        Rename
+        {texts.rename}
         <DropdownMenuShortcut>F2</DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem>
         <CopyIcon />
-        Duplicate
+        {texts.duplicate}
       </DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
     <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>
-      Show the grid
+      {texts.showGrid}
     </DropdownMenuCheckboxItem>
     <DropdownMenuCheckboxItem checked={hidden} onCheckedChange={setHidden}>
-      Show hidden files
+      {texts.showHidden}
     </DropdownMenuCheckboxItem>
+    <DropdownMenuItem disabled>{texts.move}</DropdownMenuItem>
     <DropdownMenuSeparator />
     <DropdownMenuItem className="text-destructive focus:text-destructive">
       <Trash2Icon />
-      Delete
+      {texts.delete}
     </DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L348), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L372), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 

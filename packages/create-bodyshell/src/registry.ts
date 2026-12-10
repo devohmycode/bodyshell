@@ -17,6 +17,7 @@ import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
 import type { Manifest, RegistryDef } from './manifest.js';
 import { applyMarkers } from './markers.js';
+import { buildNativeRegistry } from './native.js';
 import { localStacks } from './source.js';
 
 /** Where items land in a project, under its ui folder, so that they never overwrite its own button or dialog. */
@@ -908,6 +909,7 @@ class RegistryBuilder {
  * a page per component under docs/ (reading the API needs loadApiParser() first).
  */
 export function buildRegistry(manifest: Manifest, templateDir: string, options: { api?: boolean } = {}): Map<string, string> {
+  if (manifest.components?.registry?.format === 'native') return buildNativeRegistry(manifest, templateDir);
   return new RegistryBuilder(manifest, templateDir, options.api ?? true).build();
 }
 
@@ -917,7 +919,7 @@ export function itemCount(files: ReadonlyMap<string, string>): number {
 }
 
 /**
- * Writes the registry of every web template under `outDir/<stack>/`, or with `check`, compares them
+ * Writes the registry of every template that has one (web and native) under `outDir/<stack>/`, or with `check`, compares them
  * with what is there and reports any difference (for CI).
  */
 export function buildRegistries(o: { repoRoot: string; outDir: string; stack?: string; check: boolean; log: (msg: string) => void }): boolean {

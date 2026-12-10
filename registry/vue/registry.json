@@ -245,6 +245,53 @@
       ]
     },
     {
+      "name": "camera-presets",
+      "type": "registry:ui",
+      "title": "Camera presets",
+      "description": "Camera moves for a generation, in tiles that play the move under the pointer or the focus, with an intensity. The moves come from shared/generation.ts; when the model takes none, the tiles are greyed.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/CameraPresets.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/SliderControl.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
@@ -907,6 +954,1454 @@
       ]
     },
     {
+      "name": "generation-composer",
+      "type": "registry:ui",
+      "title": "Generation composer",
+      "description": "The bar that asks for a generation: the prompt, the mode, the model, the parameters and the Generate button with the cost before sending.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GenerationComposer.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppSpinner.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppTooltip.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GenerationParams.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/ModelPicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/NumberField.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/SegmentedControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-params",
+      "type": "registry:ui",
+      "title": "Generation params",
+      "description": "The parameters of a generation in compact chips: aspect ratio, resolution, duration, number of outputs, seed and frame rate.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GenerationParams.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppTooltip.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/NumberField.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/field.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generation-queue",
+      "type": "registry:ui",
+      "title": "Generation queue",
+      "description": "The generation jobs in progress and done, shown the same for every provider.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GenerationQueue.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppCollapsible.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/ProgressBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/job-queue.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/provider-adapters.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-accordion",
+      "type": "registry:ui",
+      "title": "Glass accordion",
+      "description": "An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassAccordion.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/accordion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-accordion-tiles",
+      "type": "registry:ui",
+      "title": "Glass accordion tiles",
+      "description": "An accordion of liquid glass tiles on a GlassStage: a block of tiles that part.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassAccordionTiles.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/accordion-tiles.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-action-button",
+      "type": "registry:ui",
+      "title": "Glass action button",
+      "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassActionButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassSwap.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/action-button.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-badge",
+      "type": "registry:ui",
+      "title": "Glass badge",
+      "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/badge.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-button",
+      "type": "registry:ui",
+      "title": "Glass button",
+      "description": "A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group",
+      "type": "registry:ui",
+      "title": "Glass button group",
+      "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group-body",
+      "type": "registry:ui",
+      "title": "Glass button group body",
+      "description": "One body of glass in a GlassButtonGroup: the items inside it swell, follow and light as one piece. Inverse glass takes the text colour, surface glass the card's, clear glass the stage's tint.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroupBody.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group-item",
+      "type": "registry:ui",
+      "title": "Glass button group item",
+      "description": "A button of a GlassButtonGroup: an icon that opens into its word while pointed at or focused from the keyboard (`reveal`), or stays open while the stage is wide enough (`keep`).",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroupItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass card",
+      "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/card.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-checkbox",
+      "type": "registry:ui",
+      "title": "Glass checkbox",
+      "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassCheckbox.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/checkbox.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-config",
+      "type": "registry:ui",
+      "title": "Glass config",
+      "description": "What the glass inside it does unless it says otherwise: the look of every GlassStage's lens, whether held glass follows the pointer, and the tempo of GlassSwap's label changes.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassConfig.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-dialog",
+      "type": "registry:ui",
+      "title": "Glass dialog",
+      "description": "A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/dialog.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Glass dropdown menu",
+      "description": "A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassDropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-input",
+      "type": "registry:ui",
+      "title": "Glass input",
+      "description": "A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/input.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:ui",
+      "title": "Glass menu",
+      "description": "A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/menu.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-popover",
+      "type": "registry:ui",
+      "title": "Glass popover",
+      "description": "A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-search",
+      "type": "registry:ui",
+      "title": "Glass search",
+      "description": "A search field of liquid glass on a GlassStage.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSearch.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/search.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-select",
+      "type": "registry:ui",
+      "title": "Glass select",
+      "description": "A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
+      "categories": [
+        "glass"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSelect.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/select.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Glass slide to confirm",
+      "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSlideToConfirm.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassSwap.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/slide-to-confirm.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-slider",
+      "type": "registry:ui",
+      "title": "Glass slider",
+      "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSlider.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/slider.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-stage",
+      "type": "registry:ui",
+      "title": "Glass stage",
+      "description": "A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-swap",
+      "type": "registry:ui",
+      "title": "Glass swap",
+      "description": "A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSwap.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-sweep",
+      "type": "registry:ui",
+      "title": "Glass sweep",
+      "description": "A glass button that turns its GlassStage behind a wave of colour.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSweep.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/sweep.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/sweep.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass switch",
+      "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSwitch.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/switch.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-tabs",
+      "type": "registry:ui",
+      "title": "Glass tabs",
+      "description": "A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassTabs.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/tabs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-toast",
+      "type": "registry:ui",
+      "title": "Glass toast",
+      "description": "Toasts of liquid glass on a GlassStage: news that arrives on the stage.",
+      "categories": [
+        "glass"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassToast.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/toast.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover card",
@@ -1063,6 +2558,54 @@
         },
         {
           "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "media-timeline",
+      "type": "registry:ui",
+      "title": "Media timeline",
+      "description": "A multitrack timeline: tracks with mute, solo and lock, and clips to drag, trim, split, copy and paste, with snapping, zoom and scrolling at the edges.",
+      "categories": [
+        "media"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/MediaTimeline.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media-shortcuts.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/media.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/timeline.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/ToggleButton.vue",
           "type": "registry:ui"
         }
       ]
@@ -1245,6 +2788,58 @@
         },
         {
           "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-picker",
+      "type": "registry:ui",
+      "title": "Model picker",
+      "description": "The generation models of a catalogue, with what each one makes and its price: the modes, the longest output, the highest resolution.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ModelPicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppBadge.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
           "type": "registry:ui"
         }
       ]
@@ -1734,6 +3329,66 @@
       ]
     },
     {
+      "name": "reference-slots",
+      "type": "registry:ui",
+      "title": "Reference slots",
+      "description": "The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/ReferenceSlots.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppSpinner.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/SegmentedControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "resizable-panels",
       "type": "registry:ui",
       "title": "Resizable panels",
@@ -2158,6 +3813,70 @@
       ]
     },
     {
+      "name": "style-presets",
+      "type": "registry:ui",
+      "title": "Style presets",
+      "description": "Styles for a generation, in chips that each carry a weight and can be reordered by the keyboard or the pointer, added from a menu or removed.",
+      "categories": [
+        "generate"
+      ],
+      "dependencies": [
+        "@lucide/vue@^1.84.0",
+        "reka-ui@^2.12.0",
+        "vue-i18n@^11.4.25"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/StylePresets.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/AppPopover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/generation.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/jobs.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/messages.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/popup.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/references.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/uploads.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/SliderControl.vue",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "suggestion-chips",
       "type": "registry:ui",
       "title": "Suggestion chips",
@@ -2187,7 +3906,7 @@
       "name": "switch-control",
       "type": "registry:ui",
       "title": "Switch control",
-      "description": "A switch for a setting that applies at once: a track and a thumb that slides.",
+      "description": "A switch for a setting that applies at once: a track and a thumb that slides. Disabled, it fades and takes no click.",
       "categories": [
         "core"
       ],

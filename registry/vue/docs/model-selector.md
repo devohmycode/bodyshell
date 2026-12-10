@@ -10,10 +10,10 @@ Two controls side by side: a model picker, in a list that a field filters and gr
 ## Example
 
 ```vue
-<ModelSelector v-model="model" v-model:effort="effort" :models="MODELS" :efforts="EFFORTS" />
+<ModelSelector v-model="model" v-model:effort="effort" :models="models" :efforts="efforts" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L276), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L321), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ModelSelector
 

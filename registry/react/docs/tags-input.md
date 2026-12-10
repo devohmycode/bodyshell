@@ -10,17 +10,17 @@ A field that turns what is typed into tags, each with a button to remove it. Ent
 
 ```tsx
 <TagsInput
-  label="Topics"
+  label={texts.topics}
   value={topics}
   onValueChange={setTopics}
-  placeholder="Add a topic"
-  hint="Enter or a comma adds one; five at most."
+  placeholder={texts.addTopic}
+  hint={texts.topicsHint}
   max={5}
   labels={t.ui.tags}
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L171), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L182), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TagsInput
 

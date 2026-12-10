@@ -12,18 +12,18 @@ The agent stops to ask: a question, answers to pick from (several with `multiple
 ```vue
 <QuestionCard
   class="demo-narrow"
-  question="Which database for this project?"
-  description="The choice decides how the data is stored."
-  :options="DATABASES"
+  :question="t('gallery.agents.questions.database')"
+  :description="t('gallery.agents.questions.databaseDescription')"
+  :options="databases"
   allow-other
   skippable
   :answer="database"
   @submit="answerDatabase"
-  @skip="database = 'Question skipped'"
+  @skip="database = t('gallery.agents.questions.skipped')"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L372), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L427), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuestionCard
 

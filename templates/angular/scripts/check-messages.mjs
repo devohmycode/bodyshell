@@ -9,8 +9,9 @@
 // 3. No interface text is written in the code: in src/ (outside src/i18n), a text with a letter in it may not stand
 //    in a template between tags, in a `{{ "…" }}`, in an attribute that people read or hear (aria-label, title,
 //    placeholder, alt, label…), bound or not, in a component's `host`, nor in an object's `label`, `title`,
-//    `description`, `placeholder` or `text`. Names that no language translates (an app's name, a person's, a path)
-//    live in constants, which a component gives to its template as a field: `{{ name }}`.
+//    `description`, `placeholder`, `text` or `hint`. Any text with a letter counts there, a generated id such as
+//    `${id}-title` included: give such a value another key. Names that no language translates (an app's name, a
+//    person's, a path) live in constants, which a component gives to its template as a field: `{{ name }}`.
 //
 // Templates are read as Angular reads them (@angular/compiler), inline (`template`) or beside the component
 // (`templateUrl`); the code as TypeScript reads it. Both packages are the project's own.

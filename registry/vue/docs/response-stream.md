@@ -11,12 +11,12 @@ An answer as it arrives: the text so far, the newest words fading in and a caret
 ```vue
 <ResponseStream
   v-if="turn.stage === 'streaming' || turn.stage === 'complete'"
-  :text="ANSWER.slice(0, turn.shown)"
+  :text="answer.slice(0, turn.shown)"
   :status="turn.stage === 'streaming' ? 'streaming' : 'complete'"
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L203), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L233), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ResponseStream
 

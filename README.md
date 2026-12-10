@@ -37,11 +37,11 @@ On a Claude Code older than 2.1.275: `/plugin marketplace add devohmycode/bodysh
 
 | Stack | Template | Profiles |
 | --- | --- | --- |
-| `vue` | Vue 3 + Vite, frosted overlay, 91 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
-| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 90 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
-| `svelte` | Svelte 5 + Vite, the Vue template's look with an accent color, 45 components, optional Tauri 2 desktop shell | `minimal`, `full` |
-| `solid` | SolidJS 1.9 + Vite + Tailwind CSS 4, the React template's OKLCH themes, 32 components on Kobalte, optional Tauri 2 desktop shell | `minimal`, `full` |
-| `angular` | Angular 22 + Tailwind CSS 4, the Solid template's OKLCH themes, 33 components on the Angular CDK, optional Tauri 2 desktop shell | `minimal`, `full` |
+| `vue` | Vue 3 + Vite, frosted overlay, 125 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
+| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 120 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
+| `svelte` | Svelte 5 + Vite, the Vue template's look with an accent color, 71 components, optional Tauri 2 desktop shell | `minimal`, `full` |
+| `solid` | SolidJS 1.9 + Vite + Tailwind CSS 4, the React template's OKLCH themes, 55 components (32 on Kobalte), optional Tauri 2 desktop shell | `minimal`, `full` |
+| `angular` | Angular 22 + Tailwind CSS 4, the Solid template's OKLCH themes, 56 components (33 on the Angular CDK), optional Tauri 2 desktop shell | `minimal`, `full` |
 | `avalonia` | Avalonia 12 + .NET 10, Soft or Material You theme | `minimal`, `files`, `full` |
 | `winui` | WinUI 3 + .NET 10 (Windows only, not packaged): title bar drawn by the app, Mica, Mica Alt or Acrylic window, accent colour | `minimal`, `full` |
 | `flutter` | Flutter 3.41 + Material 3 (Dart), for Windows, macOS, Linux and the web: navigation pane that folds, colour scheme drawn from an accent colour, the system's title bar, no plugin | `minimal`, `full` |
@@ -89,27 +89,27 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
 | `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
-| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes | experimental |
+| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes | stable |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
 | `svelte` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-svelte project | stable |
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
 | `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes | stable |
-| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes | stable |
+| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any native project | stable |
 | `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
-| `gpui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
-| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes | stable |
-| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes | stable |
-| `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes | stable |
-| `winui` | Windows | C#, XAML | native | — | yes | experimental |
-| `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes | stable |
+| `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
+| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
+| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any native project | stable |
+| `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes, and in any native project | stable |
+| `winui` | Windows | C#, XAML | native | — | yes | stable |
+| `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes, and in any native project | stable |
 | `bubbletea` | Windows, macOS, Linux | Go | terminal | — | no | stable |
 | `ftxui` | Windows, macOS, Linux | C++ | terminal | — | no | stable |
 | `ink` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
 | `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
 | `ratatui` | Windows, macOS, Linux | Rust | terminal | — | no | stable |
 | `terminalgui` | Windows, macOS, Linux | C# | terminal | — | no | stable |
-| `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | experimental |
+| `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | stable |
 | `tview` | Windows, macOS, Linux | Go | terminal | — | no | stable |
 <!-- /create-bodyshell docs: stacks -->
 
@@ -123,11 +123,21 @@ npx create-bodyshell add code-block prompt-input          # in a project made by
 npx shadcn@latest add <url>/registry/react/code-block.json      # in any shadcn project (React)
 npx shadcn-vue@latest add <url>/registry/vue/code-block.json    # in any shadcn-vue project (Vue)
 npx shadcn-svelte@latest add <url>/registry/svelte/button.json  # in any shadcn-svelte project (Svelte)
+npx create-bodyshell add slider --stack gpui              # in any Rust project that depends on gpui-kit 0.12 (gpui)
+npx create-bodyshell add slider --stack gpui-ce           # in any Rust project that depends on gpui_ce_kit 0.3 (gpui-ce)
+npx create-bodyshell add select --stack zgx               # in any Rust app on zgx with its interface in Luau (zgx)
 npx create-bodyshell show code-block --stack react        # its page: props, events, slots, texts (--json for a machine)
 ```
 
-The 90 React, 91 Vue and 45 Svelte components are published as registries in [`registry/`](registry/README.md), which also
-gives their addresses on GitHub.
+The 120 React, 125 Vue and 71 Svelte components are published as registries in [`registry/`](registry/README.md), which also
+gives their addresses on GitHub. gpui-ce's 30 components (its 24 base components, its five agent components and the
+look they share) are published there too, in Bodyshell's own format: create-bodyshell installs them one by one, the
+base item first, into a project it made or into any other `gpui_ce_kit` 0.3 project. What such a project needs first,
+and the commands, are in [Installing a gpui-ce component](registry/README.md#installing-a-gpui-ce-component). gpui's
+24 base components are published the same way, for any `gpui-kit` 0.12 project: [Installing a gpui
+component](registry/README.md#installing-a-gpui-component). zgx's
+24 base components, in Luau, are published the same way, for any app on zgx: [Installing a zgx
+component](registry/README.md#installing-a-zgx-component).
 
 In a React or Vue project, a new page or component is written the way the template writes its own, texts in both
 languages, route, link or gallery section included:
@@ -143,9 +153,9 @@ npx create-bodyshell new component status-note --title "Status note" --title-fr 
 | --- | --- |
 | `packages/create-bodyshell` | the command line tool ([README](packages/create-bodyshell/README.md)) |
 | `templates/<stack>` | one template per stack, with its `bodyshell.template.json` manifest |
-| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, generated from the templates ([README](registry/README.md)) |
+| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and gpui's, gpui-ce's and zgx's in Bodyshell's own format, generated from the templates ([README](registry/README.md)) |
 | `skills/bodyshell` | the skill that guides a coding agent from choosing a stack to extending the app ([SKILL.md](skills/bodyshell/SKILL.md)); `create-bodyshell docs` writes its tables of stacks, profiles, components and errors |
-| `scripts/` | `mark-gpui-ce-french.py`, which marks gpui-ce's French texts by module, `test-registry.sh`, which installs a registry into a new project, and `test-media-contracts.mjs`, which tests the media and generation contracts ([docs/media.md](docs/media.md)) on their React and Vue copies, and `agent-scenarios.mjs`, which replays eight requests by an agent with no interface (`claude -p` with the `bodyshell` skill), each judged by `verify` or the project's files, for a release. The Vue, Svelte, Solid, Avalonia, WinUI and zgx templates carry their own translation check (`scripts/check-messages.mjs`), which their projects run with `npx create-bodyshell verify` |
+| `scripts/` | `mark-gpui-ce-french.py`, which marks gpui-ce's French texts by module, `test-registry.sh`, which installs a registry into a new project, `test-native-registry.sh`, which adds every item of gpui's, gpui-ce's or zgx's registry to a project made by create-bodyshell and to one made by `cargo new` (with, for zgx, a page of every component in `native-registry/zgx`), and `test-media-contracts.mjs`, which tests the media and generation contracts ([docs/media.md](docs/media.md)) on their React and Vue copies, `check-component-tests.mjs`, which checks that the Vue, React, Solid and Angular templates share one list of checks for their base components ([docs/gui-components.md](docs/gui-components.md)), and `agent-scenarios.mjs`, which replays eight requests by an agent with no interface (`claude -p` with the `bodyshell` skill), each judged by `verify` or the project's files, for a release. The Vue, Svelte, Solid, Avalonia, WinUI and zgx templates carry their own translation check (`scripts/check-messages.mjs`), which their projects run with `npx create-bodyshell verify` |
 
 A template is a working app: open its folder and run it as it is, every module included. The manifest says which
 files, packages and marked blocks belong to each module, so that `create-bodyshell` can leave out the ones a profile

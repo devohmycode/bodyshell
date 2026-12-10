@@ -18,16 +18,8 @@ watch([video, () => props.paused, () => props.src, () => props.kind], () => {
 </script>
 
 <template>
-  <img v-if="kind === 'image'" :src="src" alt="">
-  <video
-    v-else
-    ref="video"
-    :src="src"
-    autoplay
-    muted
-    loop
-    playsinline
-  />
+  <img v-if="kind === 'image'" :src="src" alt="" />
+  <video v-else ref="video" :src="src" autoplay muted loop playsinline />
 </template>
 
 <style scoped>

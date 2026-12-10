@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Qt Quick's ToolTip, shown after a short delay on hover and on keyboard focus, hidden by Escape.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tooltip is in src/{snake}/qml/components/Tooltip.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/tooltip.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Tooltip.qml",
+      "content": "// A short text about a control (tooltip): Qt Quick's ToolTip, declared inside the control (`Tooltip { text: … }`).\n// It shows after a short delay when the pointer rests on the control or the keyboard brings the focus to it; Escape\n// hides it until the pointer and the focus have left the control.\n\nimport QtQuick\nimport QtQuick.Controls\n\nToolTip {\n    id: tip\n\n    readonly property Item target: parent\n    readonly property bool wanted: target !== null && target.enabled && (pointer.hovered || target.visualFocus === true)\n    property bool dismissed: false\n\n    delay: 600\n    visible: wanted && !dismissed\n\n    onWantedChanged: if (!wanted) dismissed = false\n\n    // The pointer over the control, whether the control itself follows hovering or not.\n    HoverHandler {\n        id: pointer\n\n        parent: tip.target\n    }\n\n    Shortcut {\n        sequence: \"escape\"\n        enabled: tip.visible\n        onActivated: tip.dismissed = true\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Tooltip.qml"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ The mark of a model provider or of a coding tool: OpenAI, Claude, Gemini, Cursor
 <ProviderIcon provider="Zed" :size="22" label="Zed" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L148), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryUsage.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryUsage.vue#L172), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ProviderIcon
 

@@ -3,11 +3,7 @@
 // Electron or Node. The main process checks each request.
 import { contextBridge, ipcRenderer } from "electron";
 
-import {
-  DESKTOP_BRIDGE,
-  DESKTOP_CHANNELS,
-  type DesktopBridge,
-} from "../src/desktopBridge.ts";
+import { DESKTOP_BRIDGE, DESKTOP_CHANNELS, type DesktopBridge } from "../src/desktopBridge.ts";
 // @bodyshell:if files
 import { FILES_BRIDGE, FILES_CHANNELS, type FilesBridge } from "../src/files/bridge.ts";
 // @bodyshell:end

@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings && vite build",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "check": "svelte-check --tsconfig ./tsconfig.app.json",
     "check:messages": "node scripts/check-messages.mjs",
     "preview": "vite preview",
@@ -23,6 +26,8 @@
     "@tauri-apps/cli": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.11",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "typescript": "~6.0.3",

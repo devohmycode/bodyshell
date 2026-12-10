@@ -12,13 +12,17 @@ const store = useAppearanceStore()
 
 const open = computed({
   get: () => store.mediaDialog !== null,
-  set: (value) => { if (!value) store.closeMediaDialog() },
+  set: (value) => {
+    if (!value) store.closeMediaDialog()
+  },
 })
 
-const thumbs = computed(() => BUILTIN_MEDIA.map(item => ({
-  ...item,
-  url: builtinMediaUrl(item.id, 320, 180),
-})))
+const thumbs = computed(() =>
+  BUILTIN_MEDIA.map((item) => ({
+    ...item,
+    url: builtinMediaUrl(item.id, 320, 180),
+  })),
+)
 
 function chooseBuiltin(item: (typeof thumbs.value)[number]) {
   const media: MediaRef = {
@@ -44,21 +48,15 @@ function onFile(event: Event) {
     width="640px"
   >
     <div class="media__grid">
-      <button
-        v-for="item in thumbs"
-        :key="item.id"
-        type="button"
-        class="media__thumb"
-        @click="chooseBuiltin(item)"
-      >
-        <img :src="item.url" alt="">
+      <button v-for="item in thumbs" :key="item.id" type="button" class="media__thumb" @click="chooseBuiltin(item)">
+        <img :src="item.url" alt="" />
         <span>{{ t(`media.names.${item.id}`) }}</span>
       </button>
     </div>
     <label class="outline-button media__import">
       <ImagePlus :size="16" />
       {{ t('media.import') }}
-      <input type="file" accept="image/*,video/*" @change="onFile">
+      <input type="file" accept="image/*,video/*" @change="onFile" />
     </label>
     <p v-if="store.mediaError" class="media__error">{{ t(store.mediaError) }}</p>
   </AppDialog>

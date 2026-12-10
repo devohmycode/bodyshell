@@ -10,18 +10,18 @@ A code typed one character per cell: six cells by default, digits only by defaul
 
 ```tsx
 <div className="grid gap-1.5">
-  <Caption>Verification code{code.length === 6 ? ": complete" : ""}</Caption>
+  <Caption>{code.length === 6 ? texts.codeComplete : texts.code}</Caption>
   <PinInput
-    label="Verification code"
+    label={texts.code}
     value={code}
     onValueChange={setCode}
-    onComplete={(value) => notify(`Code ${value} entered`, "success")}
+    onComplete={(value) => notify(texts.codeEntered(value), "success")}
     labels={t.ui.pin}
   />
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L182), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L193), where it builds and runs; the names it uses without defining them come from that page.
 
 ## PinInput
 

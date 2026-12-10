@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Something is going on: named for assistive technology, it turns, or only breathes where the system asks for less motion (`spinner`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod spinner;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod spinner;",
+      "line": "pub use spinner::spinner;",
+      "continues": true
+    }
+  ],
+  "docs": "Spinner is in src/controls/spinner.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/spinner.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/spinner.rs",
+      "content": "//! The spinner: something is going on, for how long nobody knows. It turns while the system wants animations and only\n//! breathes where it asks for less motion (the Animations setting, read by `controls::begin_frame`). Its label names\n//! it to assistive technology; the caller stops drawing it when the task ends.\n\nuse std::time::Duration;\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::*;\n\nuse crate::theme::Palette;\n\n/// The working ring: a loader in the text's secondary ink, `size` px wide. `id` keeps its turn going across draws;\n/// `label` is what assistive technology reads (\"Loading\", \"Working\").\npub fn spinner(id: impl Into<ElementId>, p: &Palette, size: f32, label: impl Into<SharedString>) -> AnyElement {\n    let ring = Icon::new(L::LoaderCircle).size(px(size)).text_color(p.text_secondary);\n    let ring = if super::animate() {\n        ring.with_animation(\"turn\", Animation::new(Duration::from_millis(900)).repeat(), |icon, t| icon.rotate(percentage(t))).into_any_element()\n    } else {\n        // (less motion: the ring stays still and breathes slowly)\n        ring.with_animation(\"breathe\", Animation::new(Duration::from_millis(1800)).repeat().with_easing(pulsating_between(0.45, 1.0)), |icon, t| icon.opacity(t))\n            .into_any_element()\n    };\n    div().id(id).flex_shrink_0().role(Role::ProgressIndicator).aria_label(label).child(ring).into_any_element()\n}\n",
+      "target": "src/controls/spinner.rs"
+    }
+  ]
+}

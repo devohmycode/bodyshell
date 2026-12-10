@@ -9,20 +9,20 @@ Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed 
 ## Example
 
 ```vue
-<AppTabs v-model="tab" :tabs="tabs" label="Project sections">
+<AppTabs v-model="tab" :tabs="tabs" :label="t('gallery.navigation.tabs.label')">
   <template #activity>
-    <p class="gallery-note">Three changes this week. The arrow keys move from tab to tab.</p>
+    <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.activity') }}</p>
   </template>
   <template #members>
-    <p class="gallery-note">Five members, two of them guests.</p>
+    <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.members') }}</p>
   </template>
   <template #settings>
-    <p class="gallery-note">The project settings.</p>
+    <p class="gallery-note">{{ t('gallery.navigation.tabs.panels.settings') }}</p>
   </template>
 </AppTabs>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L57), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L65), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppTabs
 

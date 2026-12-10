@@ -10,10 +10,10 @@ The files joined to a message: as tiles with a preview, as chips in a line of te
 ## Example
 
 ```tsx
-<Attachments items={FILES.slice(0, 3)} variant="inline" labels={attachmentsLabels} />
+<Attachments items={allFiles.slice(0, 3)} variant="inline" labels={attachmentsLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L116), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L129), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Attachments
 

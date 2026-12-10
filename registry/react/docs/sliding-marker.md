@@ -9,24 +9,24 @@ A marker under the chosen option of a row of tabs or of a switch, an underline o
 ## Example
 
 ```tsx
-<div role="tablist" aria-label="View" className="relative flex w-fit gap-1 border-b">
+<div role="tablist" aria-label={texts.view} className="relative flex w-fit gap-1 border-b">
   {VIEWS.map((each) => (
     <button
-      key={each.id}
+      key={each}
       type="button"
       role="tab"
-      aria-selected={view === each.id}
-      onClick={() => setView(each.id)}
+      aria-selected={view === each}
+      onClick={() => setView(each)}
       className="rounded-t-md px-3 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-selected:text-foreground"
     >
-      {each.label}
+      {texts.views[each]}
     </button>
   ))}
   <SlidingMarker chosen={view} />
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L416), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L448), where it builds and runs; the names it uses without defining them come from that page.
 
 ## SlidingMarker
 

@@ -11,17 +11,17 @@ Two controls side by side: one picks the model, in a list that a field filters a
 
 ```tsx
 <ModelSelector
-  models={MODELS}
+  models={modelsOf(texts)}
   value={model}
   onValueChange={setModel}
-  efforts={EFFORTS}
+  efforts={effortsOf(texts.efforts)}
   effort={effort}
   onEffortChange={setEffort}
   labels={modelLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L89), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L102), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ModelSelector
 

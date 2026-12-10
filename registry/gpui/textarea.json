@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "Several lines of text that grow with what is typed from two to six lines, then scroll, with the text field's label, hint and error. gpui-component's Textarea, dressed in the palette.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base",
+    "text-field"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use text_field::{Note, labelled_text_field, text_field};",
+      "line": "mod textarea;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod textarea;",
+      "line": "pub use textarea::textarea;",
+      "continues": true
+    }
+  ],
+  "docs": "Text area is in src/controls/textarea.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/textarea.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": [
+      "text-field"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/textarea.rs",
+      "content": "//! The text area: several lines of text, with the text field's label, hint and error.\n\nuse gpui_kit::component::input::{Textarea, TextareaState};\nuse gpui_kit::*;\n\nuse super::text_field::{Note, field_box, field_frame};\nuse crate::theme::Palette;\n\n/// Several lines of text under a label: the field grows with its text from 2 to 6 lines, then scrolls. The same label,\n/// hint and error as [`labelled_text_field`].\npub fn textarea(id: &'static str, p: &Palette, label: impl Into<SharedString>, state: &Entity<TextareaState>, note: Note, disabled: bool) -> AnyElement {\n    let label: SharedString = label.into();\n    let invalid = matches!(note, Note::Error(_));\n    let input = Textarea::new(state).appearance(false).disabled(disabled).aria_label(label.clone());\n    let control = field_box(p, invalid, disabled).px_1().py_1().child(input).into_any_element();\n    let state = state.clone();\n    field_frame(id, p, label, note, control, move |window, cx| state.update(cx, |s, cx| s.focus(window, cx)))\n}\n",
+      "target": "src/controls/textarea.rs"
+    }
+  ]
+}

@@ -9,16 +9,24 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 npm install                    # once, and again after package.json changes
 npm run dev                    # the app at http://127.0.0.1:1420
 npm run build                  # type-checks, then builds into dist/
+npm run lint                   # Oxlint; a warning fails
+npm run format                 # formats the code (Oxfmt); run it before verify
 npm run check:messages         # every text key the code reads exists, and every key is read
-npx create-bodyshell verify    # after every change: build, messages, colour contrast
+npx create-bodyshell verify    # after every change: build, lint, messages, colour contrast
 ```
 <!-- @bodyshell:if desktop -->
 
 `npm run tauri:dev` opens the app in its desktop shell (Tauri 2, needs Rust); `npm run tauri:build` builds it.
 <!-- @bodyshell:end -->
 
-`verify` runs `npm run build` and `npm run check:messages`, as `bodyshell.json` lists them, then checks that every
+`verify` runs `npm run build`, `npm run lint` and `npm run check:messages`, as `bodyshell.json` lists them, then checks that every
 text stays readable on what it stands on. A change is done when it passes; `--json` gives its result to a program.
+<!-- @bodyshell:if gallery -->
+
+With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
+driven in Chromium, and an accessibility audit in both themes. A change to a base component or to its sample in the
+gallery keeps them passing; `tests/components/gallery.ts` says where each sample is.
+<!-- @bodyshell:end -->
 
 ## Where things are
 
@@ -35,6 +43,11 @@ text stays readable on what it stands on. A change is done when it passes; `--js
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if files -->
 - The file browser: `src/pages/FilesPage.vue`, `src/files/`.
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/Glass*.vue`, each inside a `GlassStage`; the WebGL2 engine, and the parts the
+  components put on their stage, in `src/components/ui/shared/glass/`
+  ([Liquid glass components](README.md#liquid-glass-components)).
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if desktop -->
 - The desktop shell: `src-tauri/`, `src/platform/window.ts`.

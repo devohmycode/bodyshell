@@ -9,17 +9,15 @@ A small label for a status or a count, in six tones: neutral, accent, outline, s
 ## Example
 
 ```vue
-<AppBadge>Neutral</AppBadge>
-<AppBadge variant="accent">Accent</AppBadge>
-<AppBadge variant="outline">Outline</AppBadge>
-<AppBadge variant="success">
-  <Check /> Published
-</AppBadge>
-<AppBadge variant="warning">Draft</AppBadge>
-<AppBadge variant="danger">Rejected</AppBadge>
+<AppBadge>{{ t('gallery.display.badges.neutral') }}</AppBadge>
+<AppBadge variant="accent">{{ t('gallery.display.badges.accent') }}</AppBadge>
+<AppBadge variant="outline">{{ t('gallery.display.badges.outline') }}</AppBadge>
+<AppBadge variant="success"> <Check /> {{ t('gallery.display.badges.published') }} </AppBadge>
+<AppBadge variant="warning">{{ t('gallery.display.badges.draft') }}</AppBadge>
+<AppBadge variant="danger">{{ t('gallery.display.badges.rejected') }}</AppBadge>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L103), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L136), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppBadge
 

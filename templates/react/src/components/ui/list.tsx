@@ -159,7 +159,8 @@ function List({
     else if (multiple && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
       const all = items.filter((_, index) => usable(index)).map((item) => item.value);
       commit(new Set(all.every((v) => selected.has(v)) ? [] : all));
-    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) search(event.key, event.timeStamp);
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey)
+      search(event.key, event.timeStamp);
     else handled = false;
     if (handled) event.preventDefault();
   };

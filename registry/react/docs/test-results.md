@@ -10,10 +10,10 @@ A test run by the agent: how many tests passed, failed and were skipped, a bar i
 ## Example
 
 ```tsx
-<TestResults suites={SUITES} duration="1.42 s" labels={testLabels} />
+<TestResults suites={suitesOf(texts.runs.tests)} duration={texts.seconds(1.42)} labels={testLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L363), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L376), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TestResults
 

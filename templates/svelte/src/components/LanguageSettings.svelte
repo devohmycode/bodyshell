@@ -13,7 +13,7 @@
 
   const options = $derived([
     { value: 'system', label: t('language.system') },
-    ...LANGUAGES.map(language => ({ value: language.value, label: language.label })),
+    ...LANGUAGES.map((language) => ({ value: language.value, label: language.label })),
   ])
 </script>
 
@@ -24,7 +24,7 @@
         value={languagePreference()}
         {options}
         label={t('language.title')}
-        onchange={value => setLanguagePreference(value as LanguagePreference)}
+        onchange={(value) => setLanguagePreference(value as LanguagePreference)}
       />
     {/snippet}
   </SettingsCard>

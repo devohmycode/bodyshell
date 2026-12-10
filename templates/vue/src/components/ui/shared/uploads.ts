@@ -49,7 +49,7 @@ export interface UploadItem {
  */
 export type SendFile<F> = (
   file: F,
-  report: { onProgress: (progress: number) => void, signal: AbortSignal },
+  report: { onProgress: (progress: number) => void; signal: AbortSignal },
 ) => Promise<void>
 
 export interface Uploads<F> {
@@ -115,7 +115,7 @@ export function formatBytes(bytes: number, locale?: Intl.LocalesArgument): strin
  */
 export function createUploads<F extends FileFacts>(
   send: SendFile<F>,
-  { rules = {}, concurrent = 3 }: { rules?: UploadRules, concurrent?: number } = {},
+  { rules = {}, concurrent = 3 }: { rules?: UploadRules; concurrent?: number } = {},
 ): Uploads<F> {
   interface Entry {
     file: F
@@ -170,8 +170,7 @@ export function createUploads<F extends FileFacts>(
           publish()
         },
       })
-    }
-    catch (error) {
+    } catch (error) {
       sending = Promise.reject(error)
     }
     sending.then(
@@ -216,9 +215,16 @@ export function createUploads<F extends FileFacts>(
         const refusal = refusalOf(file, rules, held())
         const limit = refusal === 'size' ? rules.maxSize : refusal === 'count' ? rules.maxFiles : undefined
         count += 1
-        const item: UploadItem = { id: `upload-${count}`, name: file.name, size: file.size, type: file.type, state: 'queued', progress: 0 }
-        const refused: UploadItem | null
-          = refusal === null ? null : { ...item, state: 'refused', refusal, ...(limit === undefined ? {} : { limit }) }
+        const item: UploadItem = {
+          id: `upload-${count}`,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          state: 'queued',
+          progress: 0,
+        }
+        const refused: UploadItem | null =
+          refusal === null ? null : { ...item, state: 'refused', refusal, ...(limit === undefined ? {} : { limit }) }
         entries.push({ file, stop: null, run: 0, item: refused ?? item })
       }
       pump()

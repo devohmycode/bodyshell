@@ -53,8 +53,8 @@ There is nothing to compile: Python and the QML are read as they are, so stop th
 change. Qt prints what is wrong with a QML file in the terminal, with the file and the line.
 
 Qt for Python has wheels for Windows (x64, ARM64), macOS 14 and later, and Linux (x86-64 with glibc 2.34, ARM64 with
-glibc 2.39). The template was built and run on Windows 11 with Python 3.12 and 3.14, and its tests pass on Ubuntu
-24.04 without a screen; its window on Linux, and macOS altogether, are still to be tried. On Linux, Qt loads
+glibc 2.39). The template was built and run on Windows 11 with Python 3.12 and 3.14, and its tests pass without a
+screen on Ubuntu 24.04 and on macOS; its window on Linux and on macOS is still to be tried. On Linux, Qt loads
 libraries of the system (libEGL, libGL, libxkbcommon, fontconfig, D-Bus), and an X11 session needs `libxcb-cursor0`
 too.
 
@@ -74,12 +74,14 @@ Environment variables that help while developing:
 | Name, identifier, settings folder and environment variable of the app | `src/bodyshell/__init__.py` |
 | The command (`uv run bodyshell`) | `src/bodyshell/__main__.py`, `[project.scripts]` in `pyproject.toml` |
 | Qt's set-up, the QML engine, the window's opening and closing | `src/bodyshell/app.py` |
+| What the QML components ask of Python: the style of the controls, the QML folder, `theme` and `tr` | `src/bodyshell/ui.py` |
 | What the QML reads and changes (`shell`): name, pages, settings | `src/bodyshell/shell.py` |
 | Pages and their order | `src/bodyshell/pages.py` |
-| The window: the palette of the controls, the pane, the page on screen | `src/bodyshell/qml/Main.qml` |
+| The window: the pane, the page on screen | `src/bodyshell/qml/Main.qml` |
+| The window that dresses the controls with the theme | `src/bodyshell/qml/components/ThemedWindow.qml` |
 | Pages: Home, Appearance, About | `src/bodyshell/qml/pages/` |
 | Navigation pane, scrolling page, card, setting row, confirm dialog, accent and danger buttons, colour swatch; with the gallery, the components the shell does not use | `src/bodyshell/qml/components/` |
-| The app's own version of a Qt Quick control (button, combo box, slider, switch, tab) | `src/bodyshell/qml/AppStyle/` |
+| The app's own version of a Qt Quick control (button, check box, combo box, progress bar, slider, switch, tab) | `src/bodyshell/qml/AppStyle/` |
 | Icons of the app and of the pages | `src/bodyshell/qml/icons/` |
 | Colours of each mode | `src/bodyshell/palette/light.json`, `dark.json` |
 | Theme: mode, accent colour, contrast | `src/bodyshell/theme.py` |
@@ -103,6 +105,9 @@ Python gives the QML three objects, which every QML file reads by name:
 | `shell` | The app's name and version, the pages, the page on screen, the settings | `Shell` in `shell.py` |
 | `theme` | The colours on screen (`theme.background`, `theme.accent`) and `theme.dark` | `Theme` in `theme.py` |
 | `tr` | Every text of the current language, by key (`tr["home.title"]`) | filled by `Shell` from `i18n.py` |
+
+`expose` in `ui.py` gives the engine `theme` and `tr`, which the components read; `launch` in `app.py` adds `shell`,
+which only the shell's own QML reads.
 
 ## Stack
 
@@ -139,13 +144,13 @@ change. The colours are in `src/bodyshell/palette/light.json` and `dark.json`, u
 | `border` | `theme.border` | `#c9cdd4` | `#3b4049` | Borders of cards, the line beside the pane |
 
 - **The controls** are Qt Quick's own. They take their colours from the window's palette, which `dress()` in
-  `Main.qml` fills from the theme: `window` is `background`, `base` is `surface`, `button` is `control`, `highlight`
+  `ThemedWindow.qml`, the window of `Main.qml`, fills from the theme: `window` is `background`, `base` is `surface`, `button` is `control`, `highlight`
   is `accent`, `highlightedText` is `accent-text`, and the texts of a control that is switched off are paler. Every
   page and every pop-up inherits it, so a control needs no colour of its own.
 - **The style** of the controls is Fusion, which draws every control from the palette alone and looks the same on
   every system. `src/bodyshell/qml/AppStyle/` holds the controls the app draws its own way: `Button.qml` gives
   Fusion's button room around its text and lets Enter press it. A file added there, and listed in its `qmldir`,
-  replaces the Fusion control of the same name everywhere. `STYLE` and `FALLBACK_STYLE` in `app.py` name them, and
+  replaces the Fusion control of the same name everywhere. `STYLE` and `FALLBACK_STYLE` in `ui.py` name them, and
   the app sets them itself, whatever the desktop asks for. To try another style of Qt Quick Controls (`Basic`,
   `Material`, `Universal`, `FluentWinUI3`), name it in `STYLE`; only Fusion takes all its colours from the palette.
 - **Light, dark or system**: "System" follows the device, and changes with it while the app runs.
@@ -236,9 +241,11 @@ The app's own pieces are QML files of `src/bodyshell/qml/components/`:
 | `NavigationPane`, `NavItem` | The pane and its rows |
 | `ConfirmDialog` | A question with two answers; opens on the answer that changes nothing, the other in the danger colour |
 | `AccentButton`, `DangerButton` | A button in the accent colour, for the main action; one in the danger colour, for an action that destroys |
+| `ThemedWindow` | The window, which dresses Qt Quick's controls with the theme |
 | `Swatch` | A colour to choose |
 
-`qml/AppStyle/` gives some of Qt Quick's controls what the keyboard asks of them: Enter presses a `Button`; Enter and
+`qml/AppStyle/` gives each base component that is a Qt Quick control a file of its own (`CheckBox` and `ProgressBar`
+are Fusion's as they are) and some of them what the keyboard asks of them: Enter presses a `Button`; Enter and
 Alt+↓ open a `ComboBox`; Page Up, Page Down, Home and End move a `Slider`; a `Switch` tells assistive technology
 "On" or "Off"; a row of `TabButton`s is one tab stop.
 

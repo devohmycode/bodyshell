@@ -8,13 +8,18 @@ import type { MediaClock, MediaClockState } from './media'
 export function useClockState(clock: WatchSource<MediaClock | null>): Readonly<ShallowRef<MediaClockState>> {
   const state = shallowRef<MediaClockState>(EMPTY_CLOCK_STATE)
   let stop = () => {}
-  watch(clock, (current) => {
-    stop()
-    state.value = current?.getState() ?? EMPTY_CLOCK_STATE
-    stop = current?.subscribe((next) => {
-      state.value = next
-    }) ?? (() => {})
-  }, { immediate: true })
+  watch(
+    clock,
+    (current) => {
+      stop()
+      state.value = current?.getState() ?? EMPTY_CLOCK_STATE
+      stop =
+        current?.subscribe((next) => {
+          state.value = next
+        }) ?? (() => {})
+    },
+    { immediate: true },
+  )
   onScopeDispose(() => stop())
   return state
 }
@@ -25,10 +30,14 @@ export function useElementClock(
   options: ElementClockOptions = {},
 ): Readonly<ShallowRef<ElementClock | null>> {
   const clock = shallowRef<ElementClock | null>(null)
-  watch(element, (current) => {
-    clock.value?.dispose()
-    clock.value = current === null ? null : elementClock(current, options)
-  }, { immediate: true })
+  watch(
+    element,
+    (current) => {
+      clock.value?.dispose()
+      clock.value = current === null ? null : elementClock(current, options)
+    },
+    { immediate: true },
+  )
   onScopeDispose(() => clock.value?.dispose())
   return clock
 }

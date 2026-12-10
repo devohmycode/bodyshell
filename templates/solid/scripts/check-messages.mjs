@@ -63,10 +63,15 @@ const keyName = (key) =>
 /** The object literal that a file exports under `name`: `export const en = { … }`. */
 function exportedObject(file, name) {
   for (const statement of parseFile(file).program.body) {
-    const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : undefined;
+    const declaration =
+      statement.type === "ExportNamedDeclaration" ? statement.declaration : undefined;
     if (declaration?.type !== "VariableDeclaration") continue;
     for (const each of declaration.declarations) {
-      if (each.id.type === "Identifier" && each.id.name === name && each.init?.type === "ObjectExpression") {
+      if (
+        each.id.type === "Identifier" &&
+        each.id.name === name &&
+        each.init?.type === "ObjectExpression"
+      ) {
         return each.init;
       }
     }
@@ -78,7 +83,9 @@ function exportedObject(file, name) {
 function flatten(file, object, prefix = "", out = new Map()) {
   for (const property of object.properties) {
     if (property.type !== "ObjectProperty") {
-      fail(`${file}: write every message of "${prefix || "the catalogue"}" as a key and a value (no spread, no method)`);
+      fail(
+        `${file}: write every message of "${prefix || "the catalogue"}" as a key and a value (no spread, no method)`,
+      );
       continue;
     }
     const name = keyName(property.key);
@@ -91,7 +98,8 @@ function flatten(file, object, prefix = "", out = new Map()) {
     if (value.type === "ObjectExpression") flatten(file, value, path, out);
     else {
       const kind = /Function/.test(value.type) ? "function" : "text";
-      if (value.type === "StringLiteral" && value.value.trim() === "") fail(`${file}: "${path}" is empty`);
+      if (value.type === "StringLiteral" && value.value.trim() === "")
+        fail(`${file}: "${path}" is empty`);
       out.set(path, kind);
     }
   }
@@ -102,9 +110,11 @@ const en = flatten(MESSAGES.en, exportedObject(MESSAGES.en, "en"));
 const fr = flatten(MESSAGES.fr, exportedObject(MESSAGES.fr, "fr"));
 for (const [key, kind] of en) {
   if (!fr.has(key)) fail(`${MESSAGES.fr}: "${key}" is missing`);
-  else if (fr.get(key) !== kind) fail(`${MESSAGES.fr}: "${key}" is a ${fr.get(key)} in French, a ${kind} in English`);
+  else if (fr.get(key) !== kind)
+    fail(`${MESSAGES.fr}: "${key}" is a ${fr.get(key)} in French, a ${kind} in English`);
 }
-for (const key of fr.keys()) if (!en.has(key)) fail(`${MESSAGES.fr}: "${key}" is not in ${MESSAGES.en}`);
+for (const key of fr.keys())
+  if (!en.has(key)) fail(`${MESSAGES.fr}: "${key}" is not in ${MESSAGES.en}`);
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
@@ -121,11 +131,18 @@ function traverse(node, visit, parents = []) {
   visit(node, parents);
   const next = [...parents, node];
   for (const [field, value] of Object.entries(node)) {
-    if (field === "loc" || field === "start" || field === "end" || field === "extra" || /Comments$/.test(field)) {
+    if (
+      field === "loc" ||
+      field === "start" ||
+      field === "end" ||
+      field === "extra" ||
+      field.endsWith("Comments")
+    ) {
       continue;
     }
     if (Array.isArray(value)) {
-      for (const child of value) if (child && typeof child.type === "string") traverse(child, visit, next);
+      for (const child of value)
+        if (child && typeof child.type === "string") traverse(child, visit, next);
     } else if (value && typeof value.type === "string") traverse(value, visit, next);
   }
 }
@@ -165,7 +182,9 @@ let unknown = 0;
 for (const file of walk("src")) {
   const where = (node) => `${file}:${node.loc?.start.line ?? "?"}`;
   const report = (node, text) => {
-    fail(`${where(node)}: text written in the code, put it in the messages: "${text.trim().slice(0, 60)}"`);
+    fail(
+      `${where(node)}: text written in the code, put it in the messages: "${text.trim().slice(0, 60)}"`,
+    );
     written++;
   };
   traverse(parseFile(file), (node, parents) => {
@@ -181,8 +200,10 @@ for (const file of walk("src")) {
       for (let i = parents.length - 1; i >= 0; i--) {
         const parent = parents[i];
         if (parent.type !== "MemberExpression" || parent.object !== child) break;
-        if (!parent.computed && parent.property.type === "Identifier") path.push(parent.property.name);
-        else if (parent.computed && parent.property.type === "StringLiteral") path.push(parent.property.value);
+        if (!parent.computed && parent.property.type === "Identifier")
+          path.push(parent.property.name);
+        else if (parent.computed && parent.property.type === "StringLiteral")
+          path.push(parent.property.value);
         else break;
         child = parent;
       }

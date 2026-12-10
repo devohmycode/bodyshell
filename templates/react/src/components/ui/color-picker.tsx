@@ -83,9 +83,7 @@ function Strip({
   readonly background: string;
   readonly onChange: (value: number) => void;
 }) {
-  const drag = usePointerDrag((event) =>
-    onChange(Math.round(placeIn(event, event.currentTarget).x * max)),
-  );
+  const drag = usePointerDrag((event) => onChange(Math.round(placeIn(event, event.currentTarget).x * max)));
   return (
     <div
       role="slider"
@@ -145,8 +143,7 @@ function ColorCard({
   const take = (text: string, onEnter: boolean) => {
     const read = readColor(text);
     // Six or eight digits and rgb() go as they are typed; a short hex waits for Enter.
-    const whole =
-      /^#?(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text.trim()) || /^rgba?\(/i.test(text.trim());
+    const whole = /^#?(?:[0-9a-f]{6}|[0-9a-f]{8})$/i.test(text.trim()) || /^rgba?\(/i.test(text.trim());
     if (read !== undefined && (onEnter || whole)) {
       setInvalid(false);
       onChange(rgbToHsv(read, alpha ? read.a : 1, color.h));

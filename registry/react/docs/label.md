@@ -10,12 +10,12 @@ The name of a field, on one line with an icon or a control when it holds one, di
 
 ```tsx
 <div className="grid gap-1.5">
-  <Label htmlFor="sample-search">Search</Label>
-  <Input id="sample-search" type="search" placeholder="Search" />
+  <Label htmlFor="sample-search">{texts.search}</Label>
+  <Input id="sample-search" type="search" placeholder={texts.searchPlaceholder} />
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L185), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L191), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Label
 

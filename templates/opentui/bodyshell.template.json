@@ -17,7 +17,7 @@
     ],
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. It needs Bun to run, not Node.js.",
-      "OpenTUI is young (0.9), so its API still moves; built and tested in CI on Windows and Linux, macOS is untried.",
+      "OpenTUI is young (0.9), so its API still moves; built and tested in CI on Windows, Linux and macOS.",
       "Components come with modules, not one by one."
     ]
   },

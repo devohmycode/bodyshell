@@ -9,13 +9,28 @@ A field for several lines of text, styled like the one-line field. It grows with
 ## Example
 
 ```tsx
-<div className="grid gap-1.5 sm:col-span-2">
-  <Label htmlFor="sample-notes">Notes</Label>
-  <Textarea id="sample-notes" placeholder="A few lines: it grows to about nine, then scrolls" />
+<div className="grid gap-4 sm:col-span-2">
+  <TextAreaField
+    label={texts.notes}
+    optional
+    description={texts.notesHint}
+    error={notes.length > 280 ? texts.notesTooLong : undefined}
+    value={notes}
+    onChange={(event) => setNotes(event.target.value)}
+    placeholder={texts.notesPlaceholder}
+    labels={fieldLabels}
+  />
+  <TextAreaField
+    label={texts.archivedNotes}
+    optional
+    defaultValue={texts.archivedValue}
+    disabled
+    labels={fieldLabels}
+  />
 </div>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L205), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L209), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Textarea
 

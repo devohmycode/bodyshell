@@ -4,6 +4,7 @@
 // how an agent shows that it thinks and what it plans.
 import { Globe, Image, Paperclip, Search, Sparkles } from '@lucide/vue'
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AgentActivity, { type ActivityItem } from '@/components/ui/AgentActivity.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import ChatMessage from '@/components/ui/ChatMessage.vue'
@@ -19,6 +20,8 @@ import TodoList, { type TodoItem, type TodoStatus } from '@/components/ui/TodoLi
 import ToolCall from '@/components/ui/ToolCall.vue'
 import GallerySection from './GallerySection.vue'
 
+const { t, n } = useI18n()
+
 // Every replay of this page runs on timers; they stop with the page.
 const timers = new Set<number>()
 function later(run: () => void, delay: number) {
@@ -29,31 +32,45 @@ function later(run: () => void, delay: number) {
   timers.add(id)
   return id
 }
-onBeforeUnmount(() => timers.forEach(id => window.clearTimeout(id)))
+onBeforeUnmount(() => timers.forEach((id) => window.clearTimeout(id)))
 
 /* Conversation */
 
-const ACTIONS: MenuItem[] = [
-  { id: 'file', label: 'Attach a file', icon: Paperclip },
-  { id: 'image', label: 'Add an image', icon: Image },
-  { id: 'web', label: 'Search the web', icon: Globe },
-]
+const actions = computed<MenuItem[]>(() => [
+  { id: 'file', label: t('gallery.agents.actions.file'), icon: Paperclip },
+  { id: 'image', label: t('gallery.agents.actions.image'), icon: Image },
+  { id: 'web', label: t('gallery.agents.actions.web'), icon: Globe },
+])
 
-const QUESTION = 'How do I add a dark theme to the app?'
+// The answer is written in the language of the moment; a turn keeps how much of it has arrived.
+const answer = computed(() => [t('gallery.agents.answer.first'), t('gallery.agents.answer.second')].join('\n\n'))
 
-const ANSWER = `A theme fits in two colours: the background and the accent. The rest of the palette is derived from them, and text stays readable on every surface.
+const followUps = computed(() => [
+  t('gallery.agents.followUps.font'),
+  t('gallery.agents.followUps.veil'),
+  t('gallery.agents.followUps.rename'),
+])
+const phases = computed(() => [
+  t('gallery.agents.phases.thinking'),
+  t('gallery.agents.phases.reading'),
+  t('gallery.agents.phases.writing'),
+])
 
-Add a block of variables to src/styles/theme.css, then pick the theme in Settings, Appearance. The change fades in, unless the system asks for reduced motion.`
+const CONTEXT = [
+  { id: 'instructions', tokens: 6_200 },
+  { id: 'files', tokens: 41_000 },
+  { id: 'conversation', tokens: 28_500 },
+  { id: 'tools', tokens: 12_300 },
+] as const
+const context = computed<ContextSegment[]>(() =>
+  CONTEXT.map(({ id, tokens }) => ({
+    label: t(`gallery.agents.context.${id}`),
+    tokens,
+  })),
+)
 
-const FOLLOW_UPS = ['Change the font', 'Turn on the veil', 'Rename the app']
-const PHASES = ['Thinking', 'Reading the project', 'Writing the answer']
-
-const CONTEXT: ContextSegment[] = [
-  { label: 'Instructions', tokens: 6_200 },
-  { label: 'Attached files', tokens: 41_000 },
-  { label: 'Conversation', tokens: 28_500 },
-  { label: 'Tool results', tokens: 12_300 },
-]
+/** Seconds as the language writes them: 1.4 s in English, 1,4 s in French. */
+const seconds = (value: number) => t('gallery.agents.seconds', { value: n(value) })
 
 // What the search tool is shown to receive and to return.
 const SEARCH = JSON.stringify({ query: '--accent', path: 'src/styles' }, null, 2)
@@ -63,7 +80,8 @@ type Stage = 'thinking' | 'tool' | 'streaming' | 'complete'
 
 interface Turn {
   id: number
-  question: string
+  /** What was asked; the sample question when there is none. */
+  question?: string
   stage: Stage
   /** How much of the answer has arrived, in characters. */
   shown: number
@@ -72,9 +90,7 @@ interface Turn {
   feedback: Feedback
 }
 
-const turns = ref<Turn[]>([
-  { id: 0, question: QUESTION, stage: 'complete', shown: ANSWER.length, seconds: 2, feedback: null },
-])
+const turns = ref<Turn[]>([{ id: 0, stage: 'complete', shown: Number.MAX_SAFE_INTEGER, seconds: 2, feedback: null }])
 const draft = ref('')
 const live = computed(() => turns.value[turns.value.length - 1])
 const busy = computed(() => live.value !== undefined && live.value.stage !== 'complete')
@@ -87,16 +103,19 @@ function play() {
   if (turn === undefined || turn.stage === 'complete') return
   if (turn.stage === 'streaming') {
     script = later(() => {
-      turn.shown = Math.min(turn.shown + 4, ANSWER.length)
-      if (turn.shown >= ANSWER.length) turn.stage = 'complete'
+      turn.shown = Math.min(turn.shown + 4, answer.value.length)
+      if (turn.shown >= answer.value.length) turn.stage = 'complete'
       play()
     }, 40)
     return
   }
-  script = later(() => {
-    turn.stage = turn.stage === 'thinking' ? 'tool' : 'streaming'
-    play()
-  }, turn.stage === 'thinking' ? 2400 : 1400)
+  script = later(
+    () => {
+      turn.stage = turn.stage === 'thinking' ? 'tool' : 'streaming'
+      play()
+    },
+    turn.stage === 'thinking' ? 2400 : 1400,
+  )
 }
 
 function ask(question: string) {
@@ -119,60 +138,71 @@ function retry(turn: Turn) {
 
 /* Thinking, activity and plan */
 
-const STEPS: ActivityItem[] = [
-  { id: 'plan', kind: 'thought', text: 'The theme is set in src/styles.' },
-  { id: 'search', kind: 'search', text: 'Searching for “--accent”', detail: '2 files found' },
-  { id: 'read', kind: 'read', text: 'Reading theme.css', detail: 'src/styles/theme.css' },
-  { id: 'edit', kind: 'edit', text: 'Adding the dark theme', detail: 'src/styles/theme.css' },
-  { id: 'check', kind: 'tool', text: 'Type check', detail: 'npm run typecheck' },
-]
+const steps = computed<ActivityItem[]>(() => [
+  { id: 'plan', kind: 'thought', text: t('gallery.agents.steps.plan', { folder: 'src/styles' }) },
+  {
+    id: 'search',
+    kind: 'search',
+    text: t('gallery.agents.steps.search', { query: '--accent' }),
+    detail: t('gallery.agents.steps.found'),
+  },
+  {
+    id: 'read',
+    kind: 'read',
+    text: t('gallery.agents.steps.read', { file: 'theme.css' }),
+    detail: 'src/styles/theme.css',
+  },
+  { id: 'edit', kind: 'edit', text: t('gallery.agents.steps.edit'), detail: 'src/styles/theme.css' },
+  { id: 'check', kind: 'tool', text: t('gallery.agents.steps.check'), detail: 'npm run typecheck' },
+])
 
-const PLAN = [
-  'Read the theme tokens',
-  'Derive the dark palette',
-  'Add the theme to the list',
-  'Check the contrasts',
-  'Document it in the README',
-]
+const PLAN = ['read', 'derive', 'add', 'contrasts', 'readme'] as const
 
 const thought = ref(false)
-const shownSteps = ref(STEPS.length)
+const shownSteps = ref(steps.value.length)
 const at = ref(2)
-const working = computed(() => shownSteps.value < STEPS.length)
+const working = computed(() => shownSteps.value < steps.value.length)
 
 // The log replays: one more row every 900 ms.
 function replaySteps() {
   shownSteps.value = 0
   const next = () => {
     shownSteps.value += 1
-    if (shownSteps.value < STEPS.length) later(next, 900)
+    if (shownSteps.value < steps.value.length) later(next, 900)
   }
   later(next, 900)
 }
 
-const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
-  const status: TodoStatus = index === 3 && at.value > 3
-    ? 'cancelled'
-    : index < at.value ? 'completed' : index === at.value ? 'in-progress' : 'pending'
-  return { id: text, text, status }
-}))
+const todos = computed<TodoItem[]>(() =>
+  PLAN.map((id, index) => {
+    const status: TodoStatus =
+      index === 3 && at.value > 3
+        ? 'cancelled'
+        : index < at.value
+          ? 'completed'
+          : index === at.value
+            ? 'in-progress'
+            : 'pending'
+    return { id, text: t(`gallery.agents.plan.${id}`), status }
+  }),
+)
 </script>
 
 <template>
   <div class="stack">
     <GallerySection
-      title="Conversation"
+      :title="t('gallery.agents.sections.conversation')"
       files="MessageScroller · ChatMessage · PromptInput · SuggestionChips · ResponseStream · MessageActions"
     >
       <p class="gallery-note">
-        A conversation played by a script: no model is called. Send a message to watch the thinking, the tool call and then the answer arrive.
+        {{ t('gallery.agents.intro') }}
       </p>
       <div class="demo-chat">
         <!-- @bodyshell-example message-scroller -->
         <MessageScroller class="demo-chat__thread">
           <template v-for="turn in turns" :key="turn.id">
             <ChatMessage from="user" :animate-in="turn.seconds === undefined">
-              {{ turn.question }}
+              {{ turn.question ?? t('gallery.agents.question') }}
             </ChatMessage>
             <ChatMessage from="assistant" :animate-in="turn.seconds === undefined">
               <template #avatar>
@@ -181,7 +211,7 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
               <div class="demo-turn">
                 <ThinkingLoader
                   variant="plain"
-                  :phases="PHASES"
+                  :phases="phases"
                   :interval="800"
                   :done="turn.stage !== 'thinking'"
                   :duration="turn.seconds"
@@ -189,9 +219,9 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
                 <ToolCall
                   v-if="turn.stage !== 'thinking'"
                   name="search_files"
-                  summary="Searching for “--accent” in src/styles"
+                  :summary="t('gallery.agents.toolSummary', { query: '--accent', folder: 'src/styles' })"
                   :status="turn.stage === 'tool' ? 'running' : 'success'"
-                  :duration="turn.stage === 'tool' ? undefined : '1.4 s'"
+                  :duration="turn.stage === 'tool' ? undefined : seconds(1.4)"
                   :input="SEARCH"
                   :output="FOUND"
                 >
@@ -202,7 +232,7 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
                 <!-- @bodyshell-example response-stream -->
                 <ResponseStream
                   v-if="turn.stage === 'streaming' || turn.stage === 'complete'"
-                  :text="ANSWER.slice(0, turn.shown)"
+                  :text="answer.slice(0, turn.shown)"
                   :status="turn.stage === 'streaming' ? 'streaming' : 'complete'"
                 />
                 <!-- @bodyshell-example-end -->
@@ -211,9 +241,9 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
                 <!-- @bodyshell-example message-actions -->
                 <MessageActions
                   v-model:feedback="turn.feedback"
-                  :text="ANSWER.slice(0, turn.shown)"
+                  :text="answer.slice(0, turn.shown)"
                   regenerable
-                  label="Answer actions"
+                  :label="t('gallery.agents.answerActions')"
                   @regenerate="retry(turn)"
                 />
                 <!-- @bodyshell-example-end -->
@@ -224,19 +254,19 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
         <!-- @bodyshell-example-end -->
         <div class="demo-chat__composer">
           <!-- @bodyshell-example suggestion-chips -->
-          <SuggestionChips v-if="!busy" :items="FOLLOW_UPS" label="Suggested questions" @select="ask" />
+          <SuggestionChips v-if="!busy" :items="followUps" :label="t('gallery.agents.suggested')" @select="ask" />
           <!-- @bodyshell-example-end -->
           <!-- @bodyshell-example prompt-input -->
           <PromptInput
             v-model="draft"
-            placeholder="Ask a question…"
-            :actions="ACTIONS"
+            :placeholder="t('gallery.agents.placeholder')"
+            :actions="actions"
             :loading="busy"
             @submit="ask"
             @stop="stop"
           >
             <template #toolbar>
-              <ContextMeter :segments="CONTEXT" :limit="200_000" />
+              <ContextMeter :segments="context" :limit="200_000" />
             </template>
           </PromptInput>
           <!-- @bodyshell-example-end -->
@@ -244,52 +274,63 @@ const todos = computed<TodoItem[]>(() => PLAN.map((text, index) => {
       </div>
     </GallerySection>
 
-    <GallerySection title="Messages" files="ChatMessage">
+    <GallerySection :title="t('gallery.agents.sections.messages')" files="ChatMessage">
       <!-- @bodyshell-example chat-message -->
-      <ChatMessage from="user" variant="solid" time="10:41">
-        Can you sum up this morning's meeting?
+      <ChatMessage from="user" variant="solid" :time="t('gallery.agents.messages.askedAt')">
+        {{ t('gallery.agents.messages.question') }}
       </ChatMessage>
-      <ChatMessage from="assistant" variant="soft" name="Bodyshell" time="10:42">
-        Three decisions: the dark theme ships on Monday, the sidebar keeps its width, and the veil stays off by default.
+      <ChatMessage
+        from="assistant"
+        variant="soft"
+        :name="t('gallery.agents.messages.assistant')"
+        :time="t('gallery.agents.messages.answeredAt')"
+      >
+        {{ t('gallery.agents.messages.answer') }}
       </ChatMessage>
       <ChatMessage from="assistant" variant="outline">
-        An outlined bubble, for a note or a quote.
+        {{ t('gallery.agents.messages.outline') }}
       </ChatMessage>
       <ChatMessage from="assistant" variant="danger">
-        The answer could not be generated. Try again in a moment.
+        {{ t('gallery.agents.messages.error') }}
       </ChatMessage>
       <ChatMessage from="assistant" variant="soft" typing />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Thinking and plan" files="ThinkingLoader · AgentActivity · TodoList" layout="grid">
+    <GallerySection
+      :title="t('gallery.agents.sections.thinking')"
+      files="ThinkingLoader · AgentActivity · TodoList"
+      layout="grid"
+    >
       <div class="gallery-column">
-        <p class="gallery-note">Thinking indicator</p>
+        <p class="gallery-note">{{ t('gallery.agents.thinking.indicator') }}</p>
         <div class="gallery-row">
           <!-- @bodyshell-example thinking-loader -->
-          <ThinkingLoader :phases="PHASES" loop :done="thought" />
+          <ThinkingLoader :phases="phases" loop :done="thought" />
           <!-- @bodyshell-example-end -->
           <AppButton variant="ghost" size="sm" @click="thought = !thought">
-            {{ thought ? 'Run again' : 'Finish' }}
+            {{ thought ? t('gallery.agents.thinking.runAgain') : t('gallery.agents.thinking.finish') }}
           </AppButton>
         </div>
         <div class="gallery-head">
-          <p class="gallery-note">Agent activity</p>
-          <AppButton variant="ghost" size="sm" :disabled="working" @click="replaySteps">Replay</AppButton>
+          <p class="gallery-note">{{ t('gallery.agents.thinking.activity') }}</p>
+          <AppButton variant="ghost" size="sm" :disabled="working" @click="replaySteps">{{
+            t('gallery.agents.thinking.replay')
+          }}</AppButton>
         </div>
         <!-- @bodyshell-example agent-activity -->
-        <AgentActivity :items="STEPS.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />
+        <AgentActivity :items="steps.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />
         <!-- @bodyshell-example-end -->
       </div>
       <div class="gallery-column">
         <div class="gallery-head">
-          <p class="gallery-note">Task plan</p>
+          <p class="gallery-note">{{ t('gallery.agents.thinking.taskPlan') }}</p>
           <AppButton variant="ghost" size="sm" @click="at = at >= PLAN.length ? 0 : at + 1">
-            {{ at >= PLAN.length ? 'Start over' : 'Advance one task' }}
+            {{ at >= PLAN.length ? t('gallery.agents.thinking.startOver') : t('gallery.agents.thinking.advance') }}
           </AppButton>
         </div>
         <!-- @bodyshell-example todo-list -->
-        <TodoList title="Add a dark theme" :items="todos" />
+        <TodoList :title="t('gallery.agents.thinking.todoTitle')" :items="todos" />
         <!-- @bodyshell-example-end -->
       </div>
     </GallerySection>

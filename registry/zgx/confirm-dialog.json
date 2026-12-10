@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action: a destructive one has its confirm in the danger colour and starts on Cancel, and Escape cancels.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base",
+    "dialog"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "Button = require(\"@self/button\"),",
+      "line": "\tConfirmDialog = require(\"@self/confirm_dialog\"),"
+    }
+  ],
+  "docs": "Confirm dialog is in ui/ds/confirm_dialog.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/confirm-dialog.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": [
+      "button",
+      "dropdown-menu",
+      "text-field",
+      "tooltip",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/ds/confirm_dialog.luau",
+      "content": "-- A confirm dialog: a dialog (ds/dialog) that asks before an action, with\n-- nothing of the caller's in it, only its words and its buttons. A\n-- destructive one (`tone = \"danger\"`) has its confirm in the danger colour\n-- and its focus starting on Cancel, so Enter can't take it by accident;\n-- `confirm_text` makes the person type a word (the branch's name) first.\n-- Escape, Cancel and a click outside cancel it.\n--\n--   ConfirmDialog { open = state, title = \"Discard 3 changes?\", body = \"…\",\n--     tone = \"danger\", confirm = { label = \"Discard\", on_click = … } }\n\nlocal dialog = require(\"@self/dialog\")\n\nexport type ConfirmDialogProps = {\n\topen: State<boolean>,\n\ttitle: string | Message | () -> string,\n\tbody: (string | Message | () -> string)?,\n\ttone: (\"default\" | \"danger\")?,\n\tsize: (\"sm\" | \"md\" | \"lg\")?,\n\tconfirm: dialog.Action,\n\tcancel: (string | Message)?,\n\t-- A word to type before the confirm will go.\n\tconfirm_text: string?,\n}\n\nreturn ui.component(function(props: ConfirmDialogProps): Node\n\treturn dialog.Dialog {\n\t\topen = props.open,\n\t\ttitle = props.title,\n\t\tbody = props.body,\n\t\ttone = props.tone,\n\t\tsize = props.size,\n\t\tconfirm = props.confirm,\n\t\tcancel = props.cancel,\n\t\tconfirm_text = props.confirm_text,\n\t}\nend)\n",
+      "target": "ui/ds/confirm_dialog.luau"
+    }
+  ]
+}

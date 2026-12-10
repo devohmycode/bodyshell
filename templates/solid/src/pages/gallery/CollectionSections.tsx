@@ -56,8 +56,16 @@ const FILES: ReadonlyArray<File> = [
 /** A size in the units of the language in use: "2.4 MB", "2,4 Mo". */
 function size(bytes: number): string {
   const [value, unit] =
-    bytes >= 1e9 ? [bytes / 1e9, "gigabyte"] : bytes >= 1e6 ? [bytes / 1e6, "megabyte"] : [bytes / 1e3, "kilobyte"];
-  return new Intl.NumberFormat(language(), { style: "unit", unit, maximumFractionDigits: 1 }).format(value);
+    bytes >= 1e9
+      ? [bytes / 1e9, "gigabyte"]
+      : bytes >= 1e6
+        ? [bytes / 1e6, "megabyte"]
+        : [bytes / 1e3, "kilobyte"];
+  return new Intl.NumberFormat(language(), {
+    style: "unit",
+    unit,
+    maximumFractionDigits: 1,
+  }).format(value);
 }
 
 function Lists() {
@@ -82,7 +90,9 @@ function Lists() {
         />
         <p role="status" class="min-h-4 text-xs text-muted-foreground">
           <Show when={opened()} fallback={t().gallery.collections.openHint}>
-            {(folder) => t().gallery.collections.opened(t().gallery.collections.folderNames[folder()])}
+            {(folder) => (
+              <>{t().gallery.collections.opened(t().gallery.collections.folderNames[folder()])}</>
+            )}
           </Show>
         </p>
         {/* @bodyshell-example-end */}

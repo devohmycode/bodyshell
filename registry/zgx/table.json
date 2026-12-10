@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Records in rows under a header that stays in sight as they scroll, on zgx's data grid: a header sorts its column, the mouse and the arrows select rows.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tTable = require(\"@self/table\"),"
+    }
+  ],
+  "docs": "Table is in ui/ds/table.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/table.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/table.luau",
+      "content": "-- A table: records in rows under a header of columns, on zgx's data grid\n-- (`ui.data_grid`, WAI-ARIA's grid) in the theme's colours, framed as the\n-- design system's sunken wells are. The header stays in sight while the\n-- rows scroll (and the rows are virtual: a hundred thousand build only what\n-- shows). A header's click, or Enter on it, sorts by its column (up, down,\n-- then as given); a click selects a row, Shift and ⌘ (Ctrl) take more, and\n-- the arrows move the current cell and its row. One Tab stop; Home, End and\n-- the Page keys move too, Enter or a double click activates a row\n-- (`on_activate`) and ⌘C (Ctrl+C) copies the rows selected.\n--\n-- `Table { label = \"People\", columns = { { id = \"name\", title = \"Name\", sortable = true }, … }, rows = state }`.\n-- A column's title may be a message (`ui.t`): the header follows the\n-- locale, keeping the widths and order the person gave the columns.\n\nlocal control = require(\"@self/control\")\n\n-- (`title` a string or a message; the rest as zgx's GridColumn.)\nexport type Column = {\n\tid: string,\n\ttitle: (string | Message)?,\n\twidth: number?,\n\tmin_width: number?,\n\tsortable: boolean?,\n\talign: (\"start\" | \"end\")?,\n}\nexport type Props = {\n\tlabel: Label?,\n\tcolumns: { Column },\n\trows: State<{ any }>,\n\tsort: State<GridSort?>?,\n\tselection: State<{ number }>?,\n\t-- A cell's text, from its value (numbers, dates, words in the locale).\n\tcell: ((value: any, column: string, record: any) -> string)?,\n\ton_activate: ((row: number) -> ())?,\n\th: number?,\n\tw: number?,\n\tw_full: boolean?,\n}\n\n-- (A component: its columns are a state of its own.)\nreturn ui.component(function(props: Props): Node\n\t-- The columns as the grid takes them, their titles in words now (read\n\t-- in an effect, a message's follow the locale).\n\tlocal function titled(): { GridColumn }\n\t\tlocal out: { GridColumn } = {}\n\t\tfor _, c in props.columns do\n\t\t\ttable.insert(out, {\n\t\t\t\tid = c.id,\n\t\t\t\ttitle = control.text(c.title) or \"\",\n\t\t\t\twidth = c.width,\n\t\t\t\tmin_width = c.min_width,\n\t\t\t\tsortable = c.sortable,\n\t\t\t\talign = c.align,\n\t\t\t})\n\t\tend\n\t\treturn out\n\tend\n\tlocal columns = ui.use_state(titled())\n\t-- The titles in the locale's words as it changes, each column keeping\n\t-- its width and its place.\n\tui.effect(function()\n\t\tlocal now = titled()\n\t\tlocal by: { [string]: GridColumn } = {}\n\t\tfor _, c in now do\n\t\t\tby[c.id] = c\n\t\tend\n\t\tlocal kept: { GridColumn } = {}\n\t\tfor _, c in columns:peek() do\n\t\t\tlocal fresh = by[c.id]\n\t\t\tif fresh then\n\t\t\t\tfresh.width = c.width\n\t\t\t\ttable.insert(kept, fresh)\n\t\t\tend\n\t\tend\n\t\tcolumns:set(if #kept == #now then kept else now)\n\tend)\n\treturn ui.column {\n\t\th = props.h or 280,\n\t\tw = props.w,\n\t\tw_full = if props.w then nil else (props.w_full ~= false),\n\t\trounded = \"$radius.lg\",\n\t\tborder = 1,\n\t\tborder_color = \"$zeron.well.edge\",\n\t\tbg = \"$surface.raised\",\n\t\toverflow = \"hidden\",\n\t\tui.data_grid {\n\t\t\tlabel = props.label,\n\t\t\tcolumns = columns,\n\t\t\trows = props.rows,\n\t\t\tsort = props.sort,\n\t\t\tselection = props.selection,\n\t\t\tcell = props.cell,\n\t\t\ton_activate = props.on_activate,\n\t\t\tgrow = 1,\n\t\t\tw_full = true,\n\t\t\t-- (Every other row on the grid's sunken fill: Zeron's is a deep\n\t\t\t-- well's, so the rows take the hover wash instead. Selected rows\n\t\t\t-- take the list box's accent wash: Zeron's selected chip is white\n\t\t\t-- in the light theme, unseen on its rows.)\n\t\t\ttheme = { surface = { sunken = \"{hover}\" }, selection = { item = \"{zeron.list.selected}\" } },\n\t\t},\n\t}\nend)\n",
+      "target": "ui/ds/table.luau"
+    }
+  ]
+}

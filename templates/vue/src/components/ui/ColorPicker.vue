@@ -16,23 +16,26 @@ export interface ColorPreset {
   label: string
 }
 
-const props = withDefaults(defineProps<{
-  /** What the colour is for: names the button ("Accent: #0190FE") and the card. */
-  label: string
-  /** The opacity slider; without it, a value's opacity is dropped. */
-  alpha?: boolean
-  presets?: ColorPreset[]
-  /** The hex beside the swatch; off, a square swatch button. */
-  showValue?: boolean
-  align?: 'start' | 'center' | 'end'
-  side?: 'top' | 'bottom'
-  disabled?: boolean
-}>(), {
-  presets: () => [],
-  showValue: true,
-  align: 'start',
-  side: 'bottom',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the colour is for: names the button ("Accent: #0190FE") and the card. */
+    label: string
+    /** The opacity slider; without it, a value's opacity is dropped. */
+    alpha?: boolean
+    presets?: ColorPreset[]
+    /** The hex beside the swatch; off, a square swatch button. */
+    showValue?: boolean
+    align?: 'start' | 'center' | 'end'
+    side?: 'top' | 'bottom'
+    disabled?: boolean
+  }>(),
+  {
+    presets: () => [],
+    showValue: true,
+    align: 'start',
+    side: 'bottom',
+  },
+)
 
 /** Lowercase hex; `#rgb` and `rgb()` are read too. It changes while dragging too. */
 const model = defineModel<string>({ required: true })
@@ -41,7 +44,7 @@ const { t } = useI18n()
 
 const hex = computed(() => hsvToHex(hsvOf(model.value), props.alpha))
 // The colour as the card holds it: its hue survives a grey, which hex forgets.
-const held = ref<{ hex: string, color: Hsva }>({ hex: hex.value, color: hsvOf(model.value) })
+const held = ref<{ hex: string; color: Hsva }>({ hex: hex.value, color: hsvOf(model.value) })
 const color = computed(() => (held.value.hex === hex.value ? held.value.color : hsvOf(model.value, held.value.color.h)))
 const solid = computed(() => hsvToHex({ ...color.value, a: 1 }, false))
 const saturation = computed(() => Math.round(color.value.s * 100))
@@ -111,15 +114,17 @@ interface Strip {
 const strips = computed<Strip[]>(() => {
   const hue = Math.round(color.value.h)
   const opacity = Math.round(color.value.a * 100)
-  const list: Strip[] = [{
-    key: 'hue',
-    label: t('controls.colorPicker.hue'),
-    value: color.value.h,
-    max: 360,
-    text: `${hue}°, ${t(`controls.colorPicker.hues.${hueName(hue)}`)}`,
-    background: 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)',
-    apply: (h) => change({ ...color.value, h }),
-  }]
+  const list: Strip[] = [
+    {
+      key: 'hue',
+      label: t('controls.colorPicker.hue'),
+      value: color.value.h,
+      max: 360,
+      text: `${hue}°, ${t(`controls.colorPicker.hues.${hueName(hue)}`)}`,
+      background: 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)',
+      apply: (h) => change({ ...color.value, h }),
+    },
+  ]
   if (props.alpha) {
     list.push({
       key: 'opacity',
@@ -134,7 +139,10 @@ const strips = computed<Strip[]>(() => {
   return list
 })
 
-const pointStrip = (strip: Strip): Move => (event, box) => strip.apply(Math.round(placeIn(event, box).x * strip.max))
+const pointStrip =
+  (strip: Strip): Move =>
+  (event, box) =>
+    strip.apply(Math.round(placeIn(event, box).x * strip.max))
 
 function onStripKey(strip: Strip, event: KeyboardEvent) {
   const next = moveSlider(Math.round(strip.value), event.key, event.shiftKey, 0, strip.max)
@@ -184,9 +192,12 @@ function choose(preset: ColorPreset) {
 }
 
 function onPresetKey(index: number, event: KeyboardEvent) {
-  const step = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-    ? 1
-    : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
+  const step =
+    event.key === 'ArrowRight' || event.key === 'ArrowDown'
+      ? 1
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+        ? -1
+        : 0
   if (step === 0) return
   event.preventDefault()
   const next = (index + step + props.presets.length) % props.presets.length
@@ -206,7 +217,9 @@ function onPresetKey(index: number, event: KeyboardEvent) {
       <span
         class="color-button__swatch"
         aria-hidden="true"
-        :style="{ background: `linear-gradient(${hex}, ${hex}), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 6px 6px` }"
+        :style="{
+          background: `linear-gradient(${hex}, ${hex}), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 6px 6px`,
+        }"
       />
       <!-- The default slot replaces the hex after the swatch. -->
       <slot>
@@ -234,7 +247,9 @@ function onPresetKey(index: number, event: KeyboardEvent) {
             aria-valuemax="100"
             :aria-valuenow="saturation"
             :aria-valuetext="t('controls.colorPicker.areaValue', { saturation, brightness })"
-            :style="{ background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${color.h} 100% 50%)` }"
+            :style="{
+              background: `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${color.h} 100% 50%)`,
+            }"
             @pointerdown="press($event, pointArea)"
             @pointermove="follow($event, pointArea)"
             @keydown="onAreaKey"
@@ -274,8 +289,13 @@ function onPresetKey(index: number, event: KeyboardEvent) {
             @input="onFieldInput"
             @keydown.enter.prevent="take(($event.target as HTMLInputElement).value, true)"
             @blur="onFieldBlur"
+          />
+          <div
+            v-if="presets.length > 0"
+            class="color-card__presets"
+            role="radiogroup"
+            :aria-label="t('controls.colorPicker.presets')"
           >
-          <div v-if="presets.length > 0" class="color-card__presets" role="radiogroup" :aria-label="t('controls.colorPicker.presets')">
             <button
               v-for="(preset, index) in presets"
               :key="preset.value"

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Rows and columns under a header that stays in sight: a press on a column's header sorts by it, a press or the arrows select a row. gpui-component's DataTable, its rows given by a delegate, dressed in the palette.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod table;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod table;",
+      "line": "pub use table::table;",
+      "continues": true
+    }
+  ],
+  "docs": "Table is in src/controls/table.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/table.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/table.rs",
+      "content": "//! The table: rows and columns under a header that stays in sight.\n\nuse gpui_kit::component::table::{DataTable, TableDelegate, TableState};\nuse gpui_kit::*;\n\n/// Rows and columns under a header that stays in sight while they scroll: a press on a sortable column's header sorts\n/// by it, a press or the arrows select a row, a double press opens it. gpui-component's `DataTable`, its rows and cells\n/// given by the delegate `D` (the gallery's `FilesTable` is one), its colours by the palette.\npub fn table<D: TableDelegate>(state: &Entity<TableState<D>>, name: impl Into<SharedString>) -> AnyElement {\n    DataTable::new(state).accessibility_label(name).stripe(false).bordered(true).into_any_element()\n}\n",
+      "target": "src/controls/table.rs"
+    }
+  ]
+}

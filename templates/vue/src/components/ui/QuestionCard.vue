@@ -48,7 +48,7 @@ const ready = computed(() => picked.value.length > 0 || free.value !== '')
 
 function toggle(value: string, checked: boolean) {
   if (!props.multiple) picked.value = checked ? [value] : []
-  else picked.value = checked ? [...picked.value, value] : picked.value.filter(item => item !== value)
+  else picked.value = checked ? [...picked.value, value] : picked.value.filter((item) => item !== value)
 }
 
 function submit() {
@@ -82,8 +82,12 @@ function submit() {
           :value="option.value"
           :checked="picked.includes(option.value)"
           @change="toggle(option.value, ($event.target as HTMLInputElement).checked)"
+        />
+        <span
+          class="question__mark"
+          :class="multiple ? 'question__mark--box' : 'question__mark--dot'"
+          aria-hidden="true"
         >
-        <span class="question__mark" :class="multiple ? 'question__mark--box' : 'question__mark--dot'" aria-hidden="true">
           <span />
         </span>
         <span class="question__heading">
@@ -99,10 +103,14 @@ function submit() {
       type="text"
       :aria-label="t('agents.question.other')"
       :placeholder="t('agents.question.other')"
-    >
+    />
     <div class="question__actions">
-      <AppButton v-if="skippable" variant="ghost" size="sm" @click="emit('skip')">{{ t('agents.question.skip') }}</AppButton>
-      <AppButton variant="primary" size="sm" type="submit" :disabled="!ready">{{ t('agents.question.submit') }}</AppButton>
+      <AppButton v-if="skippable" variant="ghost" size="sm" @click="emit('skip')">{{
+        t('agents.question.skip')
+      }}</AppButton>
+      <AppButton variant="primary" size="sm" type="submit" :disabled="!ready">{{
+        t('agents.question.submit')
+      }}</AppButton>
     </div>
   </form>
 </template>
@@ -187,7 +195,9 @@ function submit() {
   column-gap: 10px;
   cursor: pointer;
   grid-template-columns: auto minmax(0, 1fr);
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 .question__option:hover {
@@ -213,7 +223,9 @@ function submit() {
   border: 1px solid hsl(var(--fg) / 40%);
   margin-top: 2px;
   background: hsl(var(--bg));
-  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  transition:
+    background 0.15s ease-out,
+    border-color 0.15s ease-out;
 }
 
 .question__mark--dot {

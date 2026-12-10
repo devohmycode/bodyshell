@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Runs an action: accent, standard, subtle (ghost) and danger looks, a disabled state, an icon with its text or alone (named by its tooltip). Tab reaches it, Enter and Space press it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base",
+    "tooltip"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod button;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod button;",
+      "line": "pub use button::{ButtonKind, button, button_of, disabled_button, icon_button};",
+      "continues": true
+    }
+  ],
+  "docs": "Button is in src/controls/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/button.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": [
+      "tooltip"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/button.rs",
+      "content": "//! The buttons: accent, standard, subtle and danger looks, a disabled one, an icon with its text or alone (named by\n//! its tooltip, which `tooltip.rs` gives it).\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::Icon;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::tooltip::with_tooltip;\nuse crate::theme::{self, Palette};\n\n#[derive(Clone, Copy, PartialEq, Eq)]\npub enum ButtonKind {\n    /// The neutral button of a settings row.\n    Standard,\n    /// The one action a surface is about: filled with the accent.\n    Accent,\n    /// No fill until the pointer is over it.\n    Subtle,\n    /// Something that cannot be undone.\n    Danger,\n}\n\npub fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    button_of(id, p, ButtonKind::Standard, None, label, run)\n}\n\n/// A button of a kind, with an optional icon before its label. Tab reaches it, Enter / Space presses it.\npub fn button_of(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let label: SharedString = label.into();\n    let (hover, pressed, ring) = (p.hover, p.pressed, focus_ring(p));\n    let base = div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(label.clone())\n        .h(px(32.))\n        .px_4()\n        .flex()\n        .items_center()\n        .gap_2()\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .text_sm()\n        .cursor_pointer()\n        .tab_index(0)\n        .active(|s| s.opacity(0.8));\n    // (the ring is set last: a kind's own border must not hide it)\n    let styled = match kind {\n        ButtonKind::Standard => base.bg(p.hover).border_color(p.border).hover(move |s| s.bg(pressed)),\n        ButtonKind::Accent => base.bg(p.accent).border_color(p.accent).text_color(p.accent_text).hover(|s| s.opacity(0.9)),\n        ButtonKind::Subtle => base.border_color(transparent_black()).hover(move |s| s.bg(hover)),\n        ButtonKind::Danger => base.bg(p.hover).border_color(p.border).text_color(p.danger).hover(move |s| s.bg(pressed)),\n    };\n    let icon_color = match kind {\n        ButtonKind::Accent => p.accent_text,\n        ButtonKind::Danger => p.danger,\n        _ => p.text_secondary,\n    };\n    styled\n        .focus_visible(move |s| s.border_color(ring))\n        .children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color)))\n        .child(label)\n        .on_click(move |_, window, cx| run(window, cx))\n        .into_any_element()\n}\n\n/// A button that cannot be pressed.\npub fn disabled_button(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    div()\n        .h(px(32.))\n        .px_4()\n        .flex()\n        .items_center()\n        .rounded(theme::RADIUS_SM)\n        .bg(p.hover)\n        .border_1()\n        .border_color(p.border)\n        .text_sm()\n        .text_color(p.text_tertiary)\n        .child(label.into())\n        .into_any_element()\n}\n\n/// A square button with only an icon; its name is its tooltip.\npub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static, cx: &mut App) -> AnyElement {\n    let tip: SharedString = tip.into();\n    let (pressed, ring) = (p.pressed, focus_ring(p));\n    let button = div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(tip.clone())\n        .size(px(32.))\n        .flex()\n        .items_center()\n        .justify_center()\n        .cursor_pointer()\n        .active(|s| s.opacity(0.8))\n        .rounded(theme::RADIUS_SM)\n        .bg(p.hover)\n        .border_1()\n        .border_color(p.border)\n        .hover(move |s| s.bg(pressed))\n        .focus_visible(move |s| s.border_color(ring))\n        .child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary))\n        .on_click(move |_, window, cx| run(window, cx));\n    with_tooltip(button, tip, cx).into_any_element()\n}\n",
+      "target": "src/controls/button.rs"
+    }
+  ]
+}

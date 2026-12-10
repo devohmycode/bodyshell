@@ -113,7 +113,7 @@
     --sheet-from: translateY(100%);
   }
 
-  :global(.sheet[data-state="open"]) {
+  :global(.sheet[data-state='open']) {
     animation: sheet-in 0.2s ease-out;
   }
 
@@ -124,7 +124,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.sheet[data-state="open"]) {
+    :global(.sheet[data-state='open']) {
       animation: none;
     }
   }

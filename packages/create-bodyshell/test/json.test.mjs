@@ -355,12 +355,34 @@ test("the tests' validator refuses what the schemas exclude", () => {
   assert.deepEqual(validate({ ok: false, steps: [], error }, 'verify.schema.json'), []);
 });
 
+test('add of native items in a project made otherwise: the answer, and the codes of its failures', async () => {
+  const src = tmp();
+  cpSync(join(here, 'fixture-native'), src, { recursive: true });
+  assert.equal((await run(['registry', '--source', src])).status, 0);
+  const registry = join(src, 'registry', 'kit');
+  const other = tmp();
+  writeFileSync(join(other, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\n');
+  const add = (...args) => run(['add', ...args, '--registry', registry, '--json'], { cwd: other });
+  failure(await add('slider'), 'E_TOOLKIT_MISSING');
+  writeFileSync(join(other, 'Cargo.lock'), '[[package]]\nname = "gpui_ce_kit"\nversion = "0.2.9"\n');
+  failure(await add('slider'), 'E_TOOLKIT_VERSION');
+  writeFileSync(join(other, 'Cargo.lock'), '[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.1"\n');
+  failure(await add('slipper'), 'E_UNKNOWN_ITEM');
+  writeFileSync(join(other, 'item.json'), JSON.stringify({ name: 'x', files: [] }));
+  failure(await add('item.json'), 'E_INVALID_ITEM');
+  const done = answer(await add('slider'), 'add.schema.json');
+  assert.deepEqual(done.added, { modules: [], components: ['slider'], brought: ['base'] });
+  assert.deepEqual(done.native.toolkit, { crate: 'gpui_ce_kit', version: '0.3.1' });
+});
+
 test('every code is provoked above, the schema lists the same codes as the tool, and every schema is used', () => {
   assert.equal(asBodyshellError(new TypeError('a bug')).code, 'E_INTERNAL');
   provoked.add('E_INTERNAL');
   const schema = JSON.parse(readFileSync(join(schemaDir, 'error.schema.json'), 'utf8'));
   assert.deepEqual(schema.$defs.error.properties.code.enum, [...ERROR_CODES]);
   assert.deepEqual(ERROR_CODES.filter((c) => !provoked.has(c)), [], 'codes no test provokes');
-  const answers = readdirSync(schemaDir).filter((f) => f.endsWith('.schema.json') && f !== 'bodyshell.template.schema.json');
+  // The template manifest and the native registry item are files, not answers; native.test.mjs checks the item.
+  const files = ['bodyshell.template.schema.json', 'registry-item.native.schema.json'];
+  const answers = readdirSync(schemaDir).filter((f) => f.endsWith('.schema.json') && !files.includes(f));
   assert.deepEqual(answers.filter((f) => !used.has(f)), [], 'schemas no test checks an answer against');
 });

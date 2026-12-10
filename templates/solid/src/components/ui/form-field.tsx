@@ -1,14 +1,15 @@
 // A field of a form: its label or legend, "(optional)" when it may stay
 // empty, a description, and what is wrong with its answer. Both notes are
 // tied to the field by `aria-describedby`, the error by `aria-invalid` too.
-// A text in a field, on Kobalte's TextField; choices, one or several, as
-// radio buttons or boxes.
+// A text in a field, or several lines in an area, on Kobalte's TextField;
+// choices, one or several, as radio buttons or boxes.
 import type { PolymorphicProps } from "@kobalte/core/polymorphic";
 import * as TextFieldPrimitive from "@kobalte/core/text-field";
 import { cn } from "cn";
 import { createUniqueId, For, type JSX, Show, splitProps, type ValidComponent } from "solid-js";
 
 import { inputClass } from "./input.tsx";
+import { textareaClass } from "./textarea.tsx";
 
 export interface FieldLabels {
   /** After the label of a field that may stay empty. */
@@ -39,12 +40,16 @@ type TextFieldProps<T extends ValidComponent = "div"> = TextFieldPrimitive.TextF
   readonly size?: "xs" | "sm";
   readonly placeholder?: string | undefined;
   readonly type?: string | undefined;
+  /** Several lines, in an area that grows with them up to a height. */
+  readonly multiline?: boolean;
   readonly labels: FieldLabels;
   readonly class?: string | undefined;
 };
 
-/** A text: its label, its field and its notes. `onChange` gives the new text. */
-function TextField<T extends ValidComponent = "div">(props: PolymorphicProps<T, TextFieldProps<T>>) {
+/** A text: its label, its field (or its area) and its notes. `onChange` gives the new text. */
+function TextField<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, TextFieldProps<T>>,
+) {
   const [local, others] = splitProps(props as TextFieldProps, [
     "label",
     "optional",
@@ -53,6 +58,7 @@ function TextField<T extends ValidComponent = "div">(props: PolymorphicProps<T, 
     "size",
     "placeholder",
     "type",
+    "multiline",
     "labels",
     "class",
   ]);
@@ -66,12 +72,22 @@ function TextField<T extends ValidComponent = "div">(props: PolymorphicProps<T, 
       <TextFieldPrimitive.Label class="text-sm font-medium wrap-anywhere">
         <Legend label={local.label} optional={local.optional === true} labels={local.labels} />
       </TextFieldPrimitive.Label>
-      <TextFieldPrimitive.Input
-        class={cn(inputClass, local.size === "xs" ? "h-7 text-xs" : "h-8 text-sm", local.class)}
-        autocomplete="off"
-        placeholder={local.placeholder}
-        type={local.type ?? "text"}
-      />
+      <Show
+        when={local.multiline}
+        fallback={
+          <TextFieldPrimitive.Input
+            class={cn(inputClass, local.size === "xs" ? "h-7 text-xs" : "h-8 text-sm", local.class)}
+            autocomplete="off"
+            placeholder={local.placeholder}
+            type={local.type ?? "text"}
+          />
+        }
+      >
+        <TextFieldPrimitive.TextArea
+          class={cn(textareaClass, local.class)}
+          placeholder={local.placeholder}
+        />
+      </Show>
       <Show when={local.description}>
         {(description) => (
           <TextFieldPrimitive.Description class="text-xs wrap-anywhere text-muted-foreground">
@@ -140,7 +156,9 @@ function ChoiceField(props: {
             <span class="grid gap-0.5">
               <span class="wrap-anywhere">{option.label}</span>
               <Show when={option.description}>
-                <span class="text-xs wrap-anywhere text-muted-foreground">{option.description}</span>
+                <span class="text-xs wrap-anywhere text-muted-foreground">
+                  {option.description}
+                </span>
               </Show>
             </span>
           </label>

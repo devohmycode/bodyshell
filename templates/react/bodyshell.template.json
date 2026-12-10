@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "react",
   "title": "React 19 + Vite + Tailwind CSS 4 (+ Electron)",
-  "description": "A React app with the Decurion look: OKLCH tokens, 32 themes, a blurred veil, a resizable sidebar, settings in English and French, 90 components, an optional file browser and an optional Electron shell.",
+  "description": "A React app with the Decurion look: OKLCH tokens, 32 themes, a blurred veil, a resizable sidebar, settings in English and French, 120 components, an optional file browser and an optional Electron shell.",
   "facets": {
     "platforms": ["web", "windows", "macos", "linux"],
     "languages": ["TypeScript"],
@@ -197,7 +197,7 @@
     },
     "media": {
       "title": "Media",
-      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar and the keyboard shortcuts of a player.",
+      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar, the keyboard shortcuts of a player and a multitrack timeline.",
       "requires": [
         "controls"
       ],
@@ -205,16 +205,31 @@
         "src/components/ui/lib/media.ts",
         "src/components/ui/lib/media-clock.ts",
         "src/components/ui/lib/media-shortcuts.ts",
+        "src/components/ui/lib/timeline.ts",
         "src/components/ui/lib/use-media-clock.ts",
         "src/components/ui/media-shortcuts.tsx",
+        "src/components/ui/timeline.tsx",
         "src/components/ui/transport-bar.tsx"
       ]
     },
     "generate": {
-      "title": "Generation contracts",
-      "description": "Shared generation contracts: the ten states of a job, provider adapters, and the reading of fal and Replicate statuses.",
+      "title": "Generation",
+      "description": "The generation composer, with its models, parameters, camera and style presets and reference slots, and the queue of jobs: ten states, adapters for fal, Replicate, ElevenLabs and an offline one, and jobs that survive a reload.",
+      "requires": [
+        "controls"
+      ],
       "files": [
-        "src/components/ui/lib/jobs.ts"
+        "src/components/ui/generation-composer.tsx",
+        "src/components/ui/generation-params.tsx",
+        "src/components/ui/generation-presets.tsx",
+        "src/components/ui/generation-queue.tsx",
+        "src/components/ui/model-picker.tsx",
+        "src/components/ui/reference-slots.tsx",
+        "src/components/ui/lib/generation.ts",
+        "src/components/ui/lib/job-queue.ts",
+        "src/components/ui/lib/jobs.ts",
+        "src/components/ui/lib/provider-adapters.ts",
+        "src/components/ui/lib/references.ts"
       ]
     },
     "editor": {
@@ -236,9 +251,17 @@
         "src/components/ui/rich-text-editor.tsx"
       ]
     },
+    "glass": {
+      "title": "Liquid glass",
+      "description": "Components of liquid glass drawn in WebGL2 over a picture of what lies under them: a stage, and on it a button, action button, button group, slide to confirm, tabs, switch, checkbox, slider, card, badge, input, dialog, select, dropdown menu, popover, menu, search, two accordions, toasts and a sweep, with a CSS fallback.",
+      "files": [
+        "src/components/ui/glass-*.tsx",
+        "src/components/ui/lib/glass/**"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
-      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "description": "A Components page that shows every kept component in the current theme, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
       "requires": [
         "controls"
       ],
@@ -264,9 +287,26 @@
           "when": "media"
         },
         {
+          "path": "src/pages/gallery/GenerateGallery.tsx",
+          "when": "generate"
+        },
+        {
           "path": "src/pages/gallery/EditorGallery.tsx",
           "when": "editor"
-        }
+        },
+        {
+          "path": "src/pages/gallery/GlassGallery.tsx",
+          "when": "glass"
+        },
+        "playwright.config.ts",
+        "tests/components/**"
+      ],
+      "npm": [
+        "@playwright/test",
+        "@axe-core/playwright"
+      ],
+      "scripts": [
+        "test:components"
       ]
     }
   },
@@ -321,6 +361,18 @@
       {
         "find": "bodyshell-react",
         "replace": "{slug}"
+      },
+      {
+        "find": "BODYSHELL_",
+        "replace": "{constant}_"
+      },
+      {
+        "find": "app://bodyshell/",
+        "replace": "app://{slug}/"
+      },
+      {
+        "find": "const HOST = \"bodyshell\";",
+        "replace": "const HOST = \"{slug}\";"
       }
     ],
     "include": [
@@ -332,6 +384,7 @@
       "src/preferences.ts",
       "src/theme/theme.ts",
       "electron/main.ts",
+      "scripts/electron-dev.mjs",
       "AGENTS.project.md"
     ],
     "renames": [
@@ -345,6 +398,9 @@
       }
     ]
   },
+  "exclude": [
+    "test-results"
+  ],
   "install": {
     "command": "npm install"
   },
@@ -357,9 +413,14 @@
   ],
   "verify": [
     "npm run build",
+    "npm run lint",
     {
       "text": "npx tsc -p electron",
       "when": "desktop"
+    },
+    {
+      "text": "npm run test:components",
+      "when": "gallery"
     }
   ],
   "tokens": {

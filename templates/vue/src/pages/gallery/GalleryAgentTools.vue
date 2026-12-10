@@ -4,6 +4,7 @@
 // part replays on a script.
 import { Globe, Search } from '@lucide/vue'
 import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import CitationMarker from '@/components/ui/CitationMarker.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
@@ -14,6 +15,8 @@ import ToolApproval, { type ApprovalStatus } from '@/components/ui/ToolApproval.
 import ToolCall, { type ToolCallStatus } from '@/components/ui/ToolCall.vue'
 import GallerySection from './GallerySection.vue'
 
+const { t, n } = useI18n()
+
 // Every replay of this page runs on timers; they stop with the page.
 const timers = new Set<number>()
 function later(run: () => void, delay: number) {
@@ -23,14 +26,17 @@ function later(run: () => void, delay: number) {
   }, delay)
   timers.add(id)
 }
-onBeforeUnmount(() => timers.forEach(id => window.clearTimeout(id)))
+onBeforeUnmount(() => timers.forEach((id) => window.clearTimeout(id)))
 
-const CONTEXT: ContextSegment[] = [
-  { label: 'Instructions', tokens: 6_200 },
-  { label: 'Attached files', tokens: 41_000 },
-  { label: 'Conversation', tokens: 28_500 },
-  { label: 'Tool results', tokens: 12_300 },
-]
+const CONTEXT = [
+  { id: 'instructions', tokens: 6_200 },
+  { id: 'files', tokens: 41_000 },
+  { id: 'conversation', tokens: 28_500 },
+  { id: 'tools', tokens: 12_300 },
+] as const
+
+/** Seconds as the language writes them: 1.4 s in English, 1,4 s in French. */
+const seconds = (value: number) => t('gallery.agents.seconds', { value: n(value) })
 
 /* Tools and approval */
 
@@ -38,8 +44,15 @@ const pretty = (value: unknown) => JSON.stringify(value, null, 2)
 // Kept out of the template: vue-tsc loses track of the types that follow an
 // address ("//") written in a template expression.
 const PAGE = pretty({ url: 'https://exemple.org/contraste' })
-const PAGES = '3 pages found\n1. Understanding success criterion 1.4.3\n2. Computing a contrast ratio'
-const COMMAND = 'npm run typecheck\n~/projects/bodyshell'
+const pages = computed(() =>
+  [
+    t('gallery.agents.tools.found'),
+    `1. ${t('gallery.agents.tools.pages.criterion')}`,
+    `2. ${t('gallery.agents.tools.pages.ratio')}`,
+  ].join('\n'),
+)
+const query = computed(() => pretty({ query: t('gallery.agents.tools.query') }))
+const COMMAND = 'npm run typecheck\n~/projects/atlas'
 
 const fetchStatus = ref<ToolCallStatus>('error')
 const fetchOpen = ref(true)
@@ -69,10 +82,23 @@ export function register(themes: Map<string, Palette>): number {
 
 const DIFF: DiffLine[] = [
   { type: 'context', oldLine: 16, newLine: 16, content: 'const SPECS: ThemeSpec[] = [' },
-  { type: 'context', oldLine: 17, newLine: 17, content: '  { id: \'nord\', appearance: \'dark\', background: \'#2e3440\' },' },
-  { type: 'removed', oldLine: 18, content: '  { id: \'dusk\', appearance: \'dark\', background: \'#20222e\' },' },
-  { type: 'added', newLine: 18, content: '  { id: \'dusk\', appearance: \'dark\', background: \'#1b1d2a\', accent: \'#e8a35c\' },' },
-  { type: 'added', newLine: 19, content: '  { id: \'dawn\', appearance: \'light\', background: \'#fbf7f1\', accent: \'#b4541f\' },' },
+  {
+    type: 'context',
+    oldLine: 17,
+    newLine: 17,
+    content: "  { id: 'nord', appearance: 'dark', background: '#2e3440' },",
+  },
+  { type: 'removed', oldLine: 18, content: "  { id: 'dusk', appearance: 'dark', background: '#20222e' }," },
+  {
+    type: 'added',
+    newLine: 18,
+    content: "  { id: 'dusk', appearance: 'dark', background: '#1b1d2a', accent: '#e8a35c' },",
+  },
+  {
+    type: 'added',
+    newLine: 19,
+    content: "  { id: 'dawn', appearance: 'light', background: '#fbf7f1', accent: '#b4541f' },",
+  },
   { type: 'context', oldLine: 19, newLine: 20, content: ']' },
 ]
 
@@ -91,65 +117,67 @@ function replayCode() {
 
 /* Sources and context */
 
-const SOURCES: CitationSource[] = [
+const sources = computed<CitationSource[]>(() => [
   {
-    title: 'Understanding the minimum contrast criterion',
+    title: t('gallery.agents.sources.contrast.title'),
     url: 'https://exemple.org/wcag/contraste',
     site: 'exemple.org',
-    excerpt: 'Body text needs a contrast ratio of at least 4.5 to 1 against its background.',
+    excerpt: t('gallery.agents.sources.contrast.excerpt'),
   },
   {
-    title: 'Colours derived from two values',
+    title: t('gallery.agents.sources.palette.title'),
     url: 'https://exemple.org/couleurs/palette',
     site: 'exemple.org',
-    excerpt: 'The background and the accent are enough: surfaces, lines and text follow from them.',
+    excerpt: t('gallery.agents.sources.palette.excerpt'),
   },
   {
-    title: 'Reducing motion when the system asks',
+    title: t('gallery.agents.sources.motion.title'),
     url: 'https://exemple.org/animations',
     site: 'exemple.org',
   },
-]
+])
 
-const segments = reactive(CONTEXT.map(segment => ({ ...segment })))
+const tokens = reactive<Record<string, number>>(Object.fromEntries(CONTEXT.map(({ id, tokens }) => [id, tokens])))
+const segments = computed<ContextSegment[]>(() =>
+  CONTEXT.map(({ id }) => ({
+    label: t(`gallery.agents.context.${id}`),
+    tokens: tokens[id] ?? 0,
+  })),
+)
 const compacting = ref(false)
 
 // Compacting takes a moment, then the conversation's share shrinks.
 function compact() {
   compacting.value = true
   later(() => {
-    const conversation = segments.find(segment => segment.label === 'Conversation')
-    if (conversation) conversation.tokens = 6_000
+    tokens.conversation = 6_000
     compacting.value = false
   }, 1400)
 }
 
 function resetContext() {
-  CONTEXT.forEach((segment, index) => {
-    const target = segments[index]
-    if (target) target.tokens = segment.tokens
-  })
+  for (const { id, tokens: start } of CONTEXT) tokens[id] = start
 }
 </script>
 
 <template>
   <div class="stack">
-    <GallerySection title="Tools and permissions" files="ToolCall · ToolApproval" layout="grid">
+    <GallerySection :title="t('gallery.agents.sections.tools')" files="ToolCall · ToolApproval" layout="grid">
       <div class="gallery-column">
         <div class="gallery-head">
-          <p class="gallery-note">Tool calls</p>
+          <p class="gallery-note">{{ t('gallery.agents.tools.calls') }}</p>
           <AppButton variant="ghost" size="sm" :disabled="fetchStatus === 'error'" @click="fetchStatus = 'error'">
-            Bring back the failure
+            {{ t('gallery.agents.tools.bringBack') }}
           </AppButton>
         </div>
         <!-- @bodyshell-example tool-call -->
         <ToolCall
           name="search_web"
-          summary="Search for “WCAG text contrast”"
+          :summary="t('gallery.agents.tools.search', { query: t('gallery.agents.tools.query') })"
           status="success"
-          duration="1.5 s"
-          :input="pretty({ query: 'WCAG text contrast' })"
-          :output="PAGES"
+          :duration="seconds(1.5)"
+          :input="query"
+          :output="pages"
         >
           <template #icon>
             <Search :size="14" aria-hidden="true" />
@@ -158,11 +186,11 @@ function resetContext() {
         <ToolCall
           v-model:open="fetchOpen"
           name="fetch_page"
-          summary="Reading example.org/contrast"
+          :summary="t('gallery.agents.tools.reading')"
           :status="fetchStatus"
-          :duration="fetchStatus === 'running' ? undefined : fetchStatus === 'error' ? '8 s' : '1.4 s'"
+          :duration="fetchStatus === 'running' ? undefined : seconds(fetchStatus === 'error' ? 8 : 1.4)"
           :input="PAGE"
-          :error="fetchStatus === 'error' ? 'The page did not answer after 8 seconds.' : undefined"
+          :error="fetchStatus === 'error' ? t('gallery.agents.tools.timeout') : undefined"
           retryable
           @retry="retryFetch"
         >
@@ -174,16 +202,16 @@ function resetContext() {
       </div>
       <div class="gallery-column">
         <div class="gallery-head">
-          <p class="gallery-note">Permission request</p>
+          <p class="gallery-note">{{ t('gallery.agents.tools.permission') }}</p>
           <AppButton variant="ghost" size="sm" :disabled="approval === 'pending'" @click="approval = 'pending'">
-            Ask again
+            {{ t('gallery.agents.tools.askAgain') }}
           </AppButton>
         </div>
         <!-- @bodyshell-example tool-approval -->
         <ToolApproval
           tool="run_command"
-          title="Run the type check"
-          description="The agent wants to run a command in the project folder."
+          :title="t('gallery.agents.tools.approvalTitle')"
+          :description="t('gallery.agents.tools.approvalDescription')"
           :parameters="COMMAND"
           risk="low"
           :status="approval"
@@ -196,11 +224,13 @@ function resetContext() {
       </div>
     </GallerySection>
 
-    <GallerySection title="Code and changes" files="CodeBlock · FileDiff" layout="grid">
+    <GallerySection :title="t('gallery.agents.sections.code')" files="CodeBlock · FileDiff" layout="grid">
       <div class="gallery-column">
         <div class="gallery-head">
-          <p class="gallery-note">Code block</p>
-          <AppButton variant="ghost" size="sm" :disabled="writing" @click="replayCode">Replay the typing</AppButton>
+          <p class="gallery-note">{{ t('gallery.agents.code.block') }}</p>
+          <AppButton variant="ghost" size="sm" :disabled="writing" @click="replayCode">{{
+            t('gallery.agents.code.replay')
+          }}</AppButton>
         </div>
         <!-- @bodyshell-example code-block -->
         <CodeBlock
@@ -214,32 +244,42 @@ function resetContext() {
         <!-- @bodyshell-example-end -->
       </div>
       <div class="gallery-column">
-        <p class="gallery-note">A file change</p>
+        <p class="gallery-note">{{ t('gallery.agents.code.change') }}</p>
         <!-- @bodyshell-example file-diff -->
         <FileDiff file="src/theme/themes.ts" :lines="DIFF" />
         <!-- @bodyshell-example-end -->
-        <CodeBlock :code="pretty({ name: 'bodyshell-vue', private: true, port: 1420 })" language="json" />
+        <CodeBlock :code="pretty({ name: 'atlas', private: true, port: 1420 })" language="json" />
       </div>
     </GallerySection>
 
-    <GallerySection title="Sources and context" files="CitationMarker · SourceList · ContextMeter" layout="grid">
+    <GallerySection
+      :title="t('gallery.agents.sections.sources')"
+      files="CitationMarker · SourceList · ContextMeter"
+      layout="grid"
+    >
       <div class="gallery-column">
-        <p class="gallery-note">Citations</p>
+        <p class="gallery-note">{{ t('gallery.agents.sources.citations') }}</p>
         <!-- @bodyshell-example citation-marker -->
-        <p class="demo-prose">
-          Body text needs a contrast of at least 4.5 to 1<CitationMarker :index="1" :source="SOURCES[0]" />.
-          Two colours are enough to derive a whole palette<CitationMarker :index="2" :source="SOURCES[1]" />,
-          and animations fade out when the system asks for it<CitationMarker :index="3" :source="SOURCES[2]" />.
-        </p>
+        <i18n-t scope="global" keypath="gallery.agents.sources.prose" tag="p" class="demo-prose">
+          <template #first>
+            <CitationMarker :index="1" :source="sources[0]" />
+          </template>
+          <template #second>
+            <CitationMarker :index="2" :source="sources[1]" />
+          </template>
+          <template #third>
+            <CitationMarker :index="3" :source="sources[2]" />
+          </template>
+        </i18n-t>
         <!-- @bodyshell-example-end -->
         <!-- @bodyshell-example source-list -->
-        <SourceList :sources="SOURCES" />
+        <SourceList :sources="sources" />
         <!-- @bodyshell-example-end -->
       </div>
       <div class="gallery-column">
         <div class="gallery-head">
-          <p class="gallery-note">Context meter</p>
-          <AppButton variant="ghost" size="sm" @click="resetContext">Reset</AppButton>
+          <p class="gallery-note">{{ t('gallery.agents.sources.meter') }}</p>
+          <AppButton variant="ghost" size="sm" @click="resetContext">{{ t('gallery.agents.sources.reset') }}</AppButton>
         </div>
         <div class="gallery-row">
           <!-- @bodyshell-example context-meter -->
@@ -249,7 +289,7 @@ function resetContext() {
           <!-- @bodyshell-example-end -->
         </div>
         <p class="gallery-note">
-          The same conversation against three limits: the meter warns at 80%, then alerts at 95%. A press opens the details.
+          {{ t('gallery.agents.sources.limits') }}
         </p>
       </div>
     </GallerySection>

@@ -28,7 +28,7 @@ pub fn Home() -> Element {
             Panel { class: "steps",
                 Step { number: 1, title: tr("Rename the application"), text: tr("Its name, its identifier and its settings folder are in src/main.rs and src/settings.rs.") }
                 Step { number: 2, title: tr("Add a page"), text: tr("A variant of Page in src/app.rs, then its component in src/pages/.") }
-                Step { number: 3, title: tr("Build with the components"), text: tr("In src/components/, each component is written in rsx! and styled by src/styles/components.css.") }
+                Step { number: 3, title: tr("Build with the components"), text: tr("In src/components/, each component is written in rsx!, with its style sheet beside it.") }
             }
             Section { title: tr("What the template holds") }
             // @bodyshell:if gallery

@@ -10,12 +10,12 @@ A slider to pick a number between two bounds, by steps: a track filled up to the
 
 ```tsx
 <div className="grid gap-1.5">
-  <Caption>Volume: {volume}%</Caption>
-  <Slider label="Volume" value={volume} onValueChange={setVolume} min={0} max={100} step={1} />
+  <Caption>{texts.volume(volume)}</Caption>
+  <Slider label={texts.volumeLabel} value={volume} onValueChange={setVolume} min={0} max={100} step={1} />
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L145), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L156), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Slider
 

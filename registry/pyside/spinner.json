@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Qt Quick's BusyIndicator with a label for assistive technology; it stops with the task and only fades where the system asks for less motion.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in src/{snake}/qml/components/Spinner.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/spinner.md",
+  "meta": {
+    "template": "pyside",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Spinner.qml",
+      "content": "// Something is going on, for how long nobody knows (spinner): Qt Quick's BusyIndicator, named for assistive\n// technology by `label`. It turns while `running` and goes away when the task ends; where the system asks for less\n// motion (theme.reducedMotion), a still ring fades slowly in and out instead of turning.\n\nimport QtQuick\nimport QtQuick.Controls\n\nItem {\n    id: spinner\n\n    property bool running: true\n    property string label\n    readonly property bool turning: running && !theme.reducedMotion\n\n    implicitWidth: 40\n    implicitHeight: 40\n\n    Accessible.role: Accessible.Indicator\n    Accessible.name: label\n    Accessible.ignored: !running\n\n    BusyIndicator {\n        anchors.fill: parent\n        running: spinner.turning\n        Accessible.ignored: true\n    }\n\n    Rectangle {\n        anchors.centerIn: parent\n        width: Math.min(parent.width, parent.height) - 14\n        height: width\n        radius: width / 2\n        visible: spinner.running && theme.reducedMotion\n        color: \"transparent\"\n        border.width: 3\n        border.color: theme.accent\n\n        SequentialAnimation on opacity {\n            running: spinner.running && theme.reducedMotion\n            loops: Animation.Infinite\n\n            NumberAnimation {\n                from: 1\n                to: 0.35\n                duration: 1200\n            }\n\n            NumberAnimation {\n                from: 0.35\n                to: 1\n                duration: 1200\n            }\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Spinner.qml"
+    }
+  ]
+}

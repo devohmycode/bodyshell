@@ -12,7 +12,7 @@ A change to a file: its path, how many lines came and went, and the lines themse
 <FileDiff file="src/theme/themes.ts" :lines="DIFF" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L219), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L249), where it builds and runs; the names it uses without defining them come from that page.
 
 ## FileDiff
 

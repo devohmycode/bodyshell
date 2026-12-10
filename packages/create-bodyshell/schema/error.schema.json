@@ -34,6 +34,10 @@
             "E_UNSUPPORTED",
             "E_EXISTS",
             "E_MISSING_ANCHOR",
+            "E_UNKNOWN_ITEM",
+            "E_INVALID_ITEM",
+            "E_TOOLKIT_MISSING",
+            "E_TOOLKIT_VERSION",
             "E_CHECK_FAILED",
             "E_AUTH",
             "E_RATE_LIMIT",
@@ -47,7 +51,7 @@
         "hint": { "type": "string", "description": "What to do about it." },
         "details": {
           "type": "object",
-          "description": "Facts to act on, by code: the unknown name and those that exist (E_UNKNOWN_*: stack, stacks, profile, profiles, module, modules, component, suggestions, unknown), the files (E_DIRTY_TREE, E_EXISTS, E_MISSING_ANCHOR), the saved patch (E_CONFLICT), the released versions (E_UNKNOWN_VERSION), the HTTP status (E_AUTH, E_RATE_LIMIT, E_NOT_FOUND, E_NETWORK), the failed checks (E_CHECK_FAILED)."
+          "description": "Facts to act on, by code: the unknown name and those that exist (E_UNKNOWN_*: stack, stacks, profile, profiles, module, modules, component, suggestions, unknown), the files (E_DIRTY_TREE, E_EXISTS, E_MISSING_ANCHOR), the saved patch (E_CONFLICT), the released versions (E_UNKNOWN_VERSION), the HTTP status (E_AUTH, E_RATE_LIMIT, E_NOT_FOUND, E_NETWORK), the failed checks (E_CHECK_FAILED), the toolkit's crate, the versions locked and those accepted (E_TOOLKIT_MISSING, E_TOOLKIT_VERSION), the item and where it was looked for (E_UNKNOWN_ITEM)."
         }
       }
     }

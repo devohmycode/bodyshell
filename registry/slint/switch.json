@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Switch: on or off, applied at once, read as a switch with its state; a click on it or its text, or Space, toggles it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Switch } from \"components/switch.slint\";"
+    }
+  ],
+  "docs": "Switch is in ui/components/switch.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/switch.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/switch.slint",
+      "content": "import { Theme } from \"../theme.slint\";\nimport { FocusRing } from \"focus-ring.slint\";\n\n// An on/off switch. Give a switch without a visible text (in a card) a `label` for screen readers.\nexport component Switch {\n    in property <string> text;\n    in property <string> label;\n    in-out property <bool> checked;\n    in property <bool> enabled: true;\n    callback toggled(bool);\n\n    property <bool> keyboard-focus;\n    function toggle() {\n        if (!root.enabled) {\n            return;\n        }\n        root.checked = !root.checked;\n        root.toggled(root.checked);\n    }\n\n    min-height: Theme.control-height;\n    min-width: row.min-width;\n    preferred-width: row.preferred-width;\n    horizontal-stretch: 0;\n    accessible-role: switch;\n    accessible-label: root.label != \"\" ? root.label : root.text;\n    accessible-checkable: true;\n    accessible-checked: root.checked;\n    accessible-enabled: root.enabled;\n    accessible-action-default => {\n        root.toggle();\n    }\n    forward-focus: fs;\n\n    row := HorizontalLayout {\n        spacing: 12px;\n        if root.text != \"\": Text {\n            text: root.text;\n            color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n            vertical-alignment: center;\n        }\n        VerticalLayout {\n            alignment: center;\n            track := Rectangle {\n                width: 40px;\n                height: 20px;\n                border-radius: 10px;\n                border-width: root.checked && root.enabled ? 0px : 1px;\n                border-color: root.enabled ? Theme.c.control-strong : Theme.c.text-tertiary;\n                background: !root.enabled ? transparent\n                    : root.checked ? (ta.pressed ? Theme.accent-pressed : ta.has-hover ? Theme.accent-hover : Theme.accent)\n                    : (ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg);\n                animate background { duration: Theme.fast; }\n                knob := Rectangle {\n                    width: ta.pressed ? 16px : ta.has-hover ? 14px : 12px;\n                    height: ta.has-hover || ta.pressed ? 14px : 12px;\n                    y: (parent.height - self.height) / 2;\n                    x: root.checked ? parent.width - self.width - 4px : 4px;\n                    border-radius: self.height / 2;\n                    background: !root.enabled ? Theme.c.text-tertiary : root.checked ? Theme.c.accent-text : Theme.c.control-strong;\n                    animate x, width { duration: Theme.fast; easing: ease-out; }\n                }\n                FocusRing {\n                    x: -3px;\n                    y: -3px;\n                    width: parent.width + 6px;\n                    height: parent.height + 6px;\n                    radius: 10px;\n                    shown: fs.has-focus && root.keyboard-focus;\n                }\n            }\n        }\n    }\n\n    fs := FocusScope {\n        enabled: root.enabled;\n        focus-gained(reason) => {\n            root.keyboard-focus = reason != FocusReason.pointer-click;\n        }\n        key-pressed(event) => {\n            if (event.text == Key.Space) {\n                root.keyboard-focus = true;\n                root.toggle();\n                return accept;\n            }\n            return reject;\n        }\n        ta := TouchArea {\n            enabled: root.enabled;\n            pointer-event(event) => {\n                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {\n                    fs.focus();\n                    root.keyboard-focus = false;\n                }\n            }\n            clicked => {\n                root.toggle();\n            }\n        }\n    }\n}\n",
+      "target": "ui/components/switch.slint"
+    }
+  ]
+}

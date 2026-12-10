@@ -26,7 +26,7 @@ export type LanguagePreference = Language | 'system'
 const STORAGE_KEY = 'bodyshell-ui.language'
 
 function isLanguage(value: unknown): value is Language {
-  return LANGUAGES.some(language => language.value === value)
+  return LANGUAGES.some((language) => language.value === value)
 }
 
 /** The first language of the device that the app speaks, else English. */
@@ -42,8 +42,7 @@ function savedPreference(): LanguagePreference {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved === 'system' || isLanguage(saved)) return saved
-  }
-  catch {
+  } catch {
     // Storage can be off (private window, blocked site data): follow the device.
   }
   return 'system'
@@ -72,15 +71,18 @@ function apply() {
   document.documentElement.lang = language
 }
 
-watch(languagePreference, (preference) => {
-  apply()
-  try {
-    localStorage.setItem(STORAGE_KEY, preference)
-  }
-  catch {
-    // The choice still holds until the app closes.
-  }
-}, { immediate: true })
+watch(
+  languagePreference,
+  (preference) => {
+    apply()
+    try {
+      localStorage.setItem(STORAGE_KEY, preference)
+    } catch {
+      // The choice still holds until the app closes.
+    }
+  },
+  { immediate: true },
+)
 
 window.addEventListener('languagechange', () => {
   if (languagePreference.value === 'system') apply()

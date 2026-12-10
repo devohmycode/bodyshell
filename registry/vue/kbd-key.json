@@ -30,8 +30,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryDisplay.vue",
-        "line": 200,
-        "code": "<div class=\"gallery-row\">\n  <span class=\"gallery-note\">Command palette</span>\n  <KbdKey>Ctrl</KbdKey>\n  <KbdKey>K</KbdKey>\n  <AppSeparator orientation=\"vertical\" />\n  <span class=\"gallery-note\">Save</span>\n  <KbdKey>Ctrl</KbdKey>\n  <KbdKey>S</KbdKey>\n</div>"
+        "line": 241,
+        "code": "<div class=\"gallery-row\">\n  <span class=\"gallery-note\">{{ t('gallery.display.keys.palette') }}</span>\n  <KbdKey>Ctrl</KbdKey>\n  <KbdKey>K</KbdKey>\n  <AppSeparator orientation=\"vertical\" />\n  <span class=\"gallery-note\">{{ t('gallery.display.keys.save') }}</span>\n  <KbdKey>Ctrl</KbdKey>\n  <KbdKey>S</KbdKey>\n</div>"
       }
     ]
   },

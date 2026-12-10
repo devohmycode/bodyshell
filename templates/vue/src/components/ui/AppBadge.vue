@@ -2,11 +2,14 @@
 // A small label for a status or a count, in six tones: neutral, accent, outline, success, warning,
 // danger.
 // After the catalogue of SIGMA-UI (MIT).
-withDefaults(defineProps<{
-  variant?: 'neutral' | 'accent' | 'outline' | 'success' | 'warning' | 'danger'
-}>(), {
-  variant: 'neutral',
-})
+withDefaults(
+  defineProps<{
+    variant?: 'neutral' | 'accent' | 'outline' | 'success' | 'warning' | 'danger'
+  }>(),
+  {
+    variant: 'neutral',
+  },
+)
 </script>
 
 <template>

@@ -18,21 +18,21 @@ A person or an agent as a small picture: the image, or the initials on a quiet f
 <Avatar>
   <AvatarImage src={PORTRAIT} alt="Aya Diallo" />
   <AvatarFallback>{initialsOf("Aya Diallo")}</AvatarFallback>
-  <AvatarStatus status="online" label="Online" />
+  <AvatarStatus status="online" label={texts.online} />
 </Avatar>
 <Avatar size="lg">
   <AvatarFallback>{initialsOf("Noah Fabre")}</AvatarFallback>
-  <AvatarStatus status="away" label="Away" />
+  <AvatarStatus status="away" label={texts.away} />
 </Avatar>
 <Avatar size="lg" shape="square">
   <AvatarFallback className="bg-primary/15 text-foreground">
     <SparklesIcon aria-hidden />
   </AvatarFallback>
-  <AvatarStatus status="busy" label="Busy" />
+  <AvatarStatus status="busy" label={texts.busy} />
 </Avatar>
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L85), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L58), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Avatar
 

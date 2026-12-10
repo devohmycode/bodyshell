@@ -3,15 +3,17 @@
 // patch, with a three-way merge where the project changed the same lines.
 //
 // A component brings its files, the components and shared files it needs, its npm packages, and the
-// translation files as its module has them, so that its texts exist in every language.
+// translation files as its module has them, so that its texts exist in every language. What it brings to
+// shared files (a registration line, a crate, its texts) sits in blocks marked `component:<name>`, which
+// the second generation keeps; a translation file that marks its texts so gets the component's texts alone.
 
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { loadCatalog, ownersOf, coveredBy, type Catalog } from './components.js';
 import { BodyshellError } from './errors.js';
-import { generate, RECORD_FILE } from './generate.js';
+import { generate, hasComponentMarkers, RECORD_FILE, templateFiles } from './generate.js';
 import { matches } from './glob.js';
 import { closeModules, type Manifest } from './manifest.js';
 import type { AppNames } from './names.js';
@@ -87,8 +89,12 @@ function dependencies(text: string | null): string[] {
   return ['dependencies', 'devDependencies', 'optionalDependencies'].flatMap((k) => Object.keys(pkg[k] ?? {}));
 }
 
+// A folder without a repository of its own is not looked up in the folders above it: a project inside another
+// repository (a monorepo, a checkout's build folder) would make `git apply` read the patch's paths from that
+// repository's root and skip every file outside the project's folder, saying nothing.
 function git(cwd: string, ...args: string[]): string {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const env = existsSync(join(cwd, '.git')) ? process.env : { ...process.env, GIT_CEILING_DIRECTORIES: dirname(resolve(cwd)) };
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 /** Whether the repository has a first commit (a project made where git had no name to commit with has none). */
@@ -170,12 +176,15 @@ interface StateContext {
  */
 function buildState(ctx: StateContext, dir: string, modules: string[], components: string[]): void {
   const { manifest: m, record } = ctx;
+  // Blocks marked `component:<name>` stay for the components the project keeps, whichever modules a generation has.
   const gen = (target: string, mods: string[]) =>
     generate({
       manifest: m,
       templateDir: ctx.templateDir,
       targetDir: target,
       modules: mods,
+      components,
+      componentModules: modules,
       profile: record.profile,
       names: ctx.names,
       origin: { version: record.version, ref: record.ref, commit: record.commit, repo: record.repository },
@@ -204,8 +213,16 @@ function buildState(ctx: StateContext, dir: string, modules: string[], component
     if (!existsSync(join(dir, at)) && existsSync(join(full, at))) place(join(full, at), join(dir, at));
   }
   const globs = (m.components?.messages ?? []).map((g) => projectPath(m, ctx.names, g));
+  // A translation file that marks its texts by component already holds the components' texts in the generation
+  // above: the one with their modules would also bring the texts of those modules' pages, which the project lacks.
+  const byComponent = new Set(
+    templateFiles(ctx.templateDir, m)
+      .filter((f) => (m.components?.messages ?? []).some((g) => matches(g, f)))
+      .filter((f) => hasComponentMarkers(readFileSync(join(ctx.templateDir, f), 'utf8')))
+      .map((f) => projectPath(m, ctx.names, f)),
+  );
   for (const file of walk(full)) {
-    if (globs.some((g) => matches(g, file))) place(join(full, file), join(dir, file));
+    if (globs.some((g) => matches(g, file)) && !byComponent.has(file)) place(join(full, file), join(dir, file));
   }
   addPackages(dir, join(full, 'package.json'), closure.npm);
 

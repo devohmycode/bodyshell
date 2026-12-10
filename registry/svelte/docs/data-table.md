@@ -13,7 +13,7 @@ A table of rows under column headings, with a line of text when there are no row
   {columns}
   rows={files}
   rowKey="id"
-  caption="Twelve files: a header sorts them, a click or the arrow keys select one."
+  caption={t('gallery.display.table.caption')}
   maxHeight="236px"
   selectable
   bind:selected={selectedFile}
@@ -25,8 +25,8 @@ A table of rows under column headings, with a line of text when there are no row
         {row.name}
       </span>
     {:else if key === 'state'}
-      <AppBadge variant={STATES[row.state].variant}>
-        {STATES[row.state].label}
+      <AppBadge variant={VARIANTS[row.state]}>
+        {t(`gallery.display.table.states.${row.state}`)}
       </AppBadge>
     {:else if key === 'size'}
       {formatSize(row.size)}
@@ -37,7 +37,7 @@ A table of rows under column headings, with a line of text when there are no row
 </DataTable>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L187), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryDisplay.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryDisplay.svelte#L237), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DataTable
 

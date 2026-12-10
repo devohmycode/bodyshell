@@ -10,14 +10,14 @@ A reply that was asked again has several versions: two arrows step through them,
 
 ```vue
 <ChatMessage from="assistant">
-  {{ VERSIONS[version] }}
+  {{ t(`gallery.agents.reasoning.versions.${VERSIONS[version] ?? 'entry'}`) }}
   <template #footer>
     <MessageBranches v-model="version" :count="VERSIONS.length" />
   </template>
 </ChatMessage>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L327), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L368), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageBranches
 

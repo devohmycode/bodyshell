@@ -9,16 +9,12 @@ A table of rows and columns under a header row: columns aligned to the start, ce
 ## Example
 
 ```tsx
-<Caption>
-  A header sorts the rows, up then down. A click, the arrows, Home or End select a row; Enter or a double
-  click opens it; up from the first row reaches the headers. Selected: {name(member) ?? "none"}.
-  {opened === undefined ? "" : ` Opened: ${name(opened)}.`}
-</Caption>
+<Caption>{texts.tableHint(name(member), opened === undefined ? undefined : name(opened))}</Caption>
 <DataTable
-  columns={COLUMNS}
-  rows={MEMBERS}
+  columns={columns}
+  rows={rows}
   rowKey="id"
-  caption="The members of the team"
+  caption={texts.caption}
   labels={t.ui.table}
   selectable
   selectedKey={member}
@@ -26,11 +22,11 @@ A table of rows and columns under a header row: columns aligned to the start, ce
   onOpen={setOpened}
   className="max-h-64"
 />
-<DataTable columns={COLUMNS.slice(0, 3)} rows={MEMBERS.slice(0, 3)} rowKey="id" labels={t.ui.table} />
-<DataTable columns={COLUMNS} rows={[]} rowKey="id" labels={t.ui.table} />
+<DataTable columns={columns.slice(0, 3)} rows={rows.slice(0, 3)} rowKey="id" labels={t.ui.table} />
+<DataTable columns={columns} rows={[]} rowKey="id" labels={t.ui.table} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L447), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L483), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DataTable
 

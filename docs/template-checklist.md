@@ -13,7 +13,7 @@ Commands run from `packages/create-bodyshell` unless said otherwise (build the t
 node dist/cli.js check --source ../.. --stack <name>   # one template against the checklist, and all its profiles generated
 node dist/cli.js check --source ../..                  # all templates (what CI runs); --out <dir> keeps the projects
 node dist/cli.js tokens --source ../.. --check         # tokens.json and docs/tokens.md match the themes; contrast
-node dist/cli.js registry --source ../.. --check       # React and Vue registries still match
+node dist/cli.js registry --source ../.. --check       # React, Vue and Svelte registries still match
 node dist/cli.js docs --source ../.. --check           # the root README's table of stacks matches the facets
 npx create-bodyshell verify                            # in a generated project: the manifest's verify, then contrast
 ```
@@ -35,7 +35,7 @@ apply to terminal apps. Section T applies to terminal apps only.
 - A3. (windowed) Minimize, maximize and close (own buttons, or the system's drawn over the bar), and the bar moves
   the window. Check: run the desktop shell; the bar's code (`titleBarOverlay`, `SetTitleBar`, the kit's `TitleBar`).
 - A4. (windowed) Templates with an optional desktop shell (`vue`, `react`, `svelte`, `solid`, `angular`) still run
-  in a browser: `--without desktop` builds (CI's `web` job).
+  in a browser: `--without desktop` builds (CI's `web-<stack>` jobs).
 - A5. (windowed) The window's surface: the system's material (Mica, Acrylic) or a frosted veil drawn by the app, with
   a setting that turns it off or makes it solid. Check: the README's settings table.
 
@@ -87,14 +87,16 @@ apply to terminal apps. Section T applies to terminal apps only.
 - E4. **[check]** Every file rule, JSON key or item of every module, and every `components.messages` glob, matches
   something; every profile generates. A module's `requires` are modules that exist.
 - E5. **[check]** npm packages, scripts and package fields only a module uses are declared on it (`npm`, `scripts`,
-  `packageFields`), and what is declared exists; Cargo or NuGet dependencies of a module are behind markers. Check by
-  hand that nothing is missing: generate `minimal` and build it.
+  `packageFields`), and what is declared exists; Cargo or NuGet dependencies of a module are behind markers. The crates
+  of a component's block in `Cargo.toml` are those its `packages.cargo` declares. Check by hand that nothing is
+  missing: generate `minimal` and build it.
 - E6. **[check]** `install.command` and `next` give the commands to start; `components` is declared when single
   components can be added (`add <name>`), and `check` loads their catalogue.
 
 ### F. Markers
 
-- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, in the file's own comment syntax.
+- F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, or components as `component:<name>`,
+  in the file's own comment syntax.
 - F2. **[check]** Every marker is closed (`@bodyshell:end`), and none, nor any `@bodyshell-example`, is left in a
   generated project.
 - F3. The README's optional parts (profile table, module sections) are behind markers too.
@@ -149,7 +151,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K2. **[check]** `packages/create-bodyshell/README.md`: row in the Stacks and profiles table.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
-- K4. Registries (`registry/`) for React and Vue only: `registry --check` passes and `test-registry.sh` runs in CI.
+- K4. Registries (`registry/`) for React, Vue and Svelte only: `registry --check` passes and `test-registry.sh` runs
+  in CI.
 
 ### L. For coding agents
 
@@ -283,15 +286,15 @@ the first reading of the six original templates. L3 "6 of 9": `tokens.common` la
 
 Notes on the four added on 2026-12-05. A1 for `flutter` and `pyside` is a choice (README, `cons`); `angular` draws its
 bar under Tauri (`decorations: false`, `src/title-bar.ts`), `egui` with `with_decorations(false)` (`src/app.rs`, drag
-by `StartDrag`, eight resize zones). A4: angular's `web` job builds `minimal` `--without desktop`
-(`templates.yml:105-107`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
+by `StartDrag`, eight resize zones). A4: angular's `web-angular` job builds `minimal` `--without desktop`
+(its matrix entry `without: desktop` in `templates.yml`). A5: angular's veil is a setting, off by default (`src/visual-effects.ts:42`); pyside and egui
 say they have none (README, `cons`), flutter does not say (gap 14). D1: pyside's text-field menu (gap 16). D2:
 angular, flutter, pyside follow the device, English otherwise; egui defaults to English and has no "System". E6:
 flutter's one component is `confirm-dialog`, declared by `items`, so no L5 note. G1: angular's `{id}` is only in
 `src-tauri/tauri.conf.json`; flutter's is the bundle and application id; pyside's the AppUserModelID and desktop file
 name. H3 "no BSD-3 text": Flutter, Dart and `intl` go into the app under BSD-3-Clause, and the notices keep only their
 copyright lines. H4: egui's settings code follows the gpui template, from rustyfiles (notices and README). J2: angular
-fails on template diagnostics and budgets only, and its `tauri` job's `cargo check` has no `-D warnings`; flutter runs
+fails on template diagnostics and budgets only, and its `tauri-angular` job's `cargo check` has no `-D warnings`; flutter runs
 `flutter analyze` (infos and warnings fatal by default) and builds its runner with `/W4 /WX`; pyside's pytest also
 fails on a QML warning (`tests/conftest.py`). D4: angular `scripts/check-messages.mjs`, flutter `test/l10n_test.dart`,
 pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (`src/i18n.rs`).
@@ -306,21 +309,24 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | B4 E1–E6 F1 F2 G1 G5 H1 J1 K1 K2 L1 L2 L4 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | T2 T4 T5 T7 T9, B1–B3, C1–C3, D1–D3, D6, G2–G4, H2, J3, J4, K3, L3 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | T1 shell, keys | ✓, no mouse | ✓ | ✓ | ✓, mouse on the pane | ✓, mouse | ✓, mouse | ✓, mouse | ✓, mouse |
-| T3 terminal given back | ✓ | not checked | ✓ | ✓ library's | ✓ | ✓ | ✓ library's | ✓ |
+| T3 terminal given back | ✓ | ✓ library's, tested | ✓ | ✓ library's | ✓ | ✓ | ✓ library's | ✓ |
 | T6 fallbacks, "System" | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` | ✓ asks the terminal | partial: no 256; asks, then `COLORFGBG` | ✓ asks, then `COLORFGBG` | ✓ `COLORFGBG` | ✓ `COLORFGBG` |
-| T8 settings file | ✓ | ✓ | ✓ | ✓ | partial: macOS folder | ✓ | ✓ | ✓ |
+| T8 settings file | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | F3 README markers | ✓ | ✓ | ✓ | ✓ | partial: gallery files named | ✓ | ✓ | ✓ |
 | D4 D5 text check, in CI | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests | ✓ tests |
 | H3 licence texts | ✓ | ✓ | ✓ | ✓ | partial: two BSD-2 texts | ✓ | ✓ | ✓ |
-| H4 sources in notices | not checked | not checked | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
+| H4 sources in notices | not checked | ✓ | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | ✓ `tsc` only | ✓ pytest | ✓ `-D warnings` | ✓ `go vet` | ✓ `TreatWarningsAsErrors` | ✓ `tsc` only | ✓ `go vet` | ✓ `-Werror` |
 | A1, A3–A5, I1, K4, L5, L6 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 
 Notes on cells. T1: Ink drops the mouse reports (README "Where this template differs"); Bubble Tea's mouse opens a
 page of the pane and scrolls, a click on a control does nothing (README). T3: ink `src/main.tsx` restores on
 `uncaughtException` and `unhandledRejection`; ratatui `src/terminal.rs` sets a panic hook; bubbletea relies on Bubble
-Tea catching panics (`main.go` does not opt out), not run; textual leaves it to Textual, not read. T5: textual also
-lets `TEXTUAL_COLOR_SYSTEM` win. T6: bubbletea sends `tea.RequestBackgroundColor` (`internal/ui/app.go:72`) and
+Tea catching panics (`main.go` does not opt out), not run; textual leaves it to Textual's driver, and
+`tests/test_restore.py` runs the app in a pseudo-terminal (Linux and macOS) on q, Ctrl+C, a crash on a key and a
+crash while starting (checked on 2026-12-06, see "Fixed"). H4: textual takes no code from another project, and
+its notices name every package of `uv.lock` (checked on 2026-12-06). T5: textual also lets `TEXTUAL_COLOR_SYSTEM`
+win. T6: bubbletea sends `tea.RequestBackgroundColor` (`internal/ui/app.go:72`) and
 waits 300 ms. T9: ink `src/components/`, textual `components/` (`lists.py`, `fields.py`, `tabs.py`, `progress.py`,
 `dialog.py`), ratatui `src/components/`, bubbletea `internal/components/`.
 
@@ -356,7 +362,7 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
 4. **`react`: the text check is the type only.** `fr.ts` is typed `Messages`, so a missing text fails `tsc`; an
    orphan does not. `react/scripts/` holds only `electron-dev.mjs`, and `verify` is `npm run build` (and `npx tsc -p
    electron` with `desktop`); vue, svelte and solid run `npm run check:messages`.
-5. **Desktop shells partly built.** The `tauri` job checks vue `minimal` and `files` (not `agent`, `full`), svelte
+5. **Desktop shells partly built.** The `tauri-<stack>` jobs check vue `minimal` and `files` (not `agent`, `full`), svelte
    `full`, solid `minimal` and `full`. react's Electron shell is only type-checked (`npx tsc -p electron`). zgx's
    `verify` is `cargo check`, so its two `#[test]` never run in CI.
 6. **`--id` acts on eight templates of 23.** Only vue, react, svelte, solid, dioxus, angular (in its desktop shell),
@@ -368,7 +374,8 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
    `bodyshell.ico`. Its README offers Soft and Material You palettes, no Mica, Acrylic, blur or veil (A5).
 8. **`winui`: no colour contract.** No `tokens` in the manifest, no `tokens.json` (`check` note L3, `facets.cons`
    says so), so `verify` checks no contrast; `experimental`. Windows only, and not packaged: the job's `dotnet build`
-   makes the `.exe`.
+   makes the `.exe`. Fixed on 2026-12-06: `src/Bodyshell/App.xaml` writes out, under WinUI's names and with its
+   values, the Fluent colours the texts use, which the `axaml` format reads; the template is `stable`.
 9. **Registries out of date, in progress at the time of writing.** `registry --check`: react and vue
    `media-shortcuts`, `transport-bar` and `registry.json` out of date (vue also `docs/transport-bar.md`), components
    another session was adding.
@@ -381,6 +388,8 @@ their dependencies (`Directory.Packages.props`, `bun.lock`, `go.mod`, `CMakeList
 12. **`gpui`, `gpui-ce`, `slint`: six of the nine common names.** Their `tokens.common` lacks `accent`, `success` and
     `warning`, so the "Common names" table of their `docs/tokens.md` cannot be compared with the other stacks'.
 13. **Notices of nine of the first fifteen templates not checked** (H4), nor the terminal restore of `textual` (T3).
+    Partly fixed on 2026-12-06: textual's notices and its terminal restore are checked (see "Fixed"); the notices
+    of eight templates are left.
 
 The eight added on 2026-12-05:
 
@@ -396,35 +405,33 @@ The eight added on 2026-12-05:
     `qtbase_fr` and `qtdeclarative_fr`, but Qt 6.12's French catalogues lack the texts of Qt Quick's text-field menu
     (Cut, Copy, Paste, Undo…), and the app has no menu of its own. It hits `core` (the accent field of Appearance) and
     the gallery's fields. README:214 and `i18n.py:70-71` say so.
-17. **None of the eight has run in CI, and none runs on macOS.** All eight are `experimental` and list `macos` in
-    `facets.platforms`; no job of `templates.yml` runs on macOS. flutter and egui run on Windows only, tview on Ubuntu
-    only, so its `internal/i18n/locale_windows.go` is never compiled; pyside, terminalgui, opentui and ftxui on
-    Ubuntu and Windows; angular's `web` job on Ubuntu, its `tauri` job on Windows.
+17. **Partly fixed on 2026-12-06 (see "Fixed"): CI on macOS.** Every template that lists `macos` in
+    `facets.platforms` now has a `macos-latest` leg, except flutter, which runs on Windows only. egui runs on Windows
+    and macOS, not Linux; tview on Ubuntu and macOS, so its `internal/i18n/locale_windows.go` is never compiled.
 18. **`angular`: some warnings pass (J2).** `ng build` fails on template diagnostics (`tsconfig.json:33-35`) and
-    budgets (`angular.json:62-71`), not on its other warnings; the `tauri` job's `cargo check` has no `RUSTFLAGS: -D
+    budgets (`angular.json:62-71`), not on its other warnings; the `tauri-angular` job's `cargo check` has no `RUSTFLAGS: -D
     warnings` (as for vue, svelte and solid, gap 3).
 19. **`flutter`: no colour contract either (L3).** No `tokens` (`check` note L3): Material computes the colours from
     the accent while the app runs. `test/theme_test.dart:31` checks the contrast instead (4.5:1, every swatch, light
-    and dark), and `cons` says so.
+    and dark), and `cons` says so. Fixed on 2026-12-06: `lib/theme/app_theme.dart` writes out the scheme of the
+    default accent (`AppColors`), which the new `dart` format reads; other accents are still computed, and tested;
+    the template is `stable`.
 20. **Licence texts.** flutter: Flutter, Dart and `intl` go into the app under BSD-3-Clause, and
     `THIRD_PARTY_NOTICES.md:10-12` keeps only their copyright lines (tview and bubbletea keep the BSD text).
     terminalgui: the notices name Markdig and Oniguruma (BSD-2-Clause, `THIRD_PARTY_NOTICES.md:21, 26`) but carry
     only Tomlyn's BSD-2 text. (egui's README left out rustyfiles: fixed, see "Fixed".)
 21. **Fixed on 2026-12-05 (see "Fixed"): egui's and slint's CI dropped the static C runtime.**
-22. **`terminalgui`: the macOS settings folder is probably not the documented one (T8).** `SettingsStore.cs:27` uses
-    `SpecialFolder.ApplicationData`, which .NET maps to `~/.config` on macOS (only `LocalApplicationData` moved to
-    `~/Library/Application Support`, in .NET 8). README:157-159, the comment at `SettingsStore.cs:8` and
-    `docs/tui-shell.md` say `~/Library/Application Support`. Not run on a Mac.
+22. **Fixed on 2026-12-06 (see "Fixed"): `terminalgui`'s macOS settings folder was not the documented one (T8).**
 23. **`terminalgui`: no 256-colour palette (T6).** Terminal.Gui writes 24-bit colours or the terminal's 16, so a
     256-colour terminal gets the 16 (`Palette.cs:49-58`); `cons` and README:144-146 say so. The colour the terminal
     reports for "System" has no test (`TerminalEnvTests.cs` covers `COLORFGBG` and the dark default).
 24. **`terminalgui`: the minimal README names the gallery's catalogues (F3).** `README.md:183-184` ("one pair per
     module (`gallery.en.json`, `gallery.fr.json`)") is outside markers and stays in a `minimal` project.
 25. **`tview`: `go vet` and `gofmt` run in CI, not in `verify`.** `verify` is `go build ./...` and `go test ./...`
-    (manifest), the job adds `gofmt -l` and `go vet` (`templates.yml:526-528`): an agent that runs `verify` can pass
+    (manifest), the job adds `gofmt -l` and `go vet` (the `tview` job's step "Vet and format"): an agent that runs `verify` can pass
     code CI rejects. bubbletea's `verify` is the same.
 26. **`opentui`: the Bun floor is never tried.** README, manifest and `engines` say Bun 1.3.14 (1.4 on Windows arm64);
-    CI pins 1.4.5 (`templates.yml:479`) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
+    CI pins 1.4.5 (the `opentui` job's `oven-sh/setup-bun` step) and `@types/bun` is 1.4.5, so the types accept what only 1.4 has.
 27. **Crash restore partly untested.** opentui's crash path (`src/main.tsx:56-81`) was tried by hand only; its tests
     cover q and Ctrl+C. ftxui on Windows: after SIGSEGV, SIGILL or SIGFPE, FTXUI 7.0.3's `RestoreTerminalEmergency`
     resets the console modes but sends no escape sequence, so the alternate screen may stay. Not run.
@@ -437,7 +444,7 @@ The eight added on 2026-12-05:
 - textual `facets.cons`: "Not built in CI yet", but `templates.yml` has a `textual` job (`minimal`, `full`). Fixed
   on 2026-12-05, once the job had run.
 - textual README: on Windows "the app counts on truecolor"; `src/bodyshell/terminal.py` follows `WT_SESSION` and
-  gives 16 colours otherwise.
+  gives 16 colours otherwise. Fixed by 2026-12-06: the README's table of variables gives the code's rule.
 - ratatui README: Windows Terminal "gets the 16 colours of the terminal"; `src/terminal.rs:83` gives truecolor when
   `WT_SESSION` is set.
 - "System" theme: bubbletea asks the terminal for its background (T6) and reads no `COLORFGBG`; terminalgui and
@@ -447,8 +454,8 @@ The eight added on 2026-12-05:
 
 The eight added on 2026-12-05 (flutter and egui also call the section `Languages`):
 
-- angular `facets.cons`: "no job of the Templates workflow names it", but `templates.yml` has angular in `web`
-  (`minimal`, `full`, `minimal` without `desktop`) and `tauri` (`minimal`, `full`).
+- angular `facets.cons`: "no job of the Templates workflow names it", but `templates.yml` has angular in `web-angular`
+  (`minimal`, `full`, `minimal` without `desktop`) and `tauri-angular` (`minimal`, `full`).
 - angular README:25, "A build either passes clean or fails": only template diagnostics and budgets fail (gap 18).
 - angular README:338-340: a waiting button keeps the focus with `aria-disabled` and "ignores presses". The class
   `aria-disabled:pointer-events-none` (`src/components/ui/button.ts:11`) stops the mouse only; Enter and Space are
@@ -489,6 +496,23 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
   an `.exe` that needs the Visual C++ runtime. Both jobs now set `RUSTFLAGS: -D warnings -C
   target-feature=+crt-static`. gpui and gpui-ce have the same config but no `RUSTFLAGS`; dioxus and ratatui have
   `RUSTFLAGS` but no config.
+- Fixed on 2026-12-06 (gap 17): every template that lists `macos`, flutter aside, is generated and verified on
+  `macos-latest`, every profile. Jobs with a `matrix.os` gained it, the others became two-system matrices, the `web`
+  job has macOS rows and the `tauri` job checks the shells on macOS too; slint and egui keep `+crt-static` on Windows
+  only. What failed there first: dioxus's window builder (`unused_mut` under `-D warnings`, the shadow being Windows
+  only), egui's tests of the window buttons and edges (macOS keeps the system's), pyside's test of a menu's shortcuts
+  (macOS writes ⌘D).
+- Fixed on 2026-12-06 (gap 22): terminalgui and avalonia kept their settings in `~/.config` on macOS, where .NET maps
+  `ApplicationData`; they take `LocalApplicationData` there, `~/Library/Application Support`, as their READMEs say,
+  and a test checks it on the macOS runner.
+- Fixed on 2026-12-06 (gap 13): `textual`'s terminal restore (T3) and notices (H4). `tests/test_restore.py` runs the
+  app in an 80 × 24 pseudo-terminal on Linux and macOS, presses q, Ctrl+C, or F12 bound to an error, or fails it
+  while starting, then checks that the line settings are those from before, that every DEC private mode it set is
+  back to a terminal's default (main screen, cursor shown, mouse, focus reports and bracketed paste off, line wrap
+  on), that the kitty keyboard protocol is popped, and that colours end reset. Textual 8.2.8 passed as is; one fix:
+  after a crash the app ended with code 0, now 1 (`src/bodyshell/__main__.py`). The notices name every package of
+  `uv.lock` under its licence; linkify-it-py's project address was wrong (tsutsu3, not executablebooks). The
+  template is `stable`.
 
 ### Not a gap
 
@@ -504,7 +528,9 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - "Not built in CI yet" in the `cons` of flutter, pyside, egui, terminalgui and opentui: fixed on 2026-12-05, when the
   first run of the Templates workflow built every profile of every template.
 - A generated `tokens.json` keeps `dev.bodyshell` and the template's theme paths: the tool writes it for every template,
-  and `verify` finds the renamed theme file by the last two parts of its path (`src/tokens.ts:363-379`).
+  and `verify` finds the renamed theme file by the last two parts of its path (`src/tokens.ts:395-411`). winui's
+  theme file sits right in the renamed folder (`src/Bodyshell/App.xaml`), so its `tokens.json` and `docs/` are in
+  `identity.include` and name the project's folder.
 - `CLAUDE.project.md` outside `identity.include` in the eight: it holds only `@AGENTS.md`.
 - The licence section in prose in pyside, terminalgui, opentui, tview and ftxui: the tables are in the notices, as in
   ink and ratatui.
@@ -516,24 +542,23 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - `react`: About a section; one reset; type-only text check; Electron only type-checked; registry stale; 3 low pairs.
 - `solid`: Vite warnings pass; 3 low pairs. `dioxus`: 4 low pairs. `slint`: six common token names.
 - `avalonia`: system title bar (by design); icon not renamed; no material or veil; warnings pass.
-- `winui`: experimental: no tokens, Windows only, not packaged; warnings pass.
+- `winui`: stable since 2026-12-06, when its colours got a contract; Windows only, not packaged; warnings pass.
 - `gpui`, `gpui-ce`: warnings pass; six common token names. `zgx`: no reset; `cargo check` only; warnings pass.
 - `ink`: no mouse (library). `ratatui`: README on Windows Terminal colours out of date.
-- `textual`: experimental, with outdated `cons` and README on colour depth; terminal restore not read.
+- `textual`: stable since 2026-12-06, once its terminal restore was tested; CI on Linux and macOS, not Windows.
 - `bubbletea`: mouse on the pane and scrolling only; asks the terminal for its background.
-- The eight added on 2026-12-05: built in CI since that day and stable, except flutter (no `tokens`); no macOS job
-  (gap 17).
+- The eight added on 2026-12-05: built in CI since that day and stable, flutter since 2026-12-06 (`tokens`); on
+  macOS too since 2026-12-06, except flutter (gap 17).
 - `angular`: `cons` says no job names it; `ng build` and `cargo check` warnings pass; waiting buttons rely on their
   handlers for the keyboard; 3 low pairs.
-- `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; no tokens
-  (contrast tested); CI on Windows only; no BSD-3 text.
+- `flutter`: system title bar (by design) whose light or dark follows Windows; no material, unsaid; tokens of
+  the default accent (other accents tested); CI on Windows only; no BSD-3 text.
 - `pyside`: system title bar (by design); no material (said); text-field menu English in French; the renaming search
   line fits one-word names only.
-- `egui`: CI on Windows only; no material (said); no `{id}`.
-- `terminalgui`: no 256 colours (library); macOS settings folder doubtful; gallery catalogues named in a minimal
-  README; two BSD-2 texts missing.
+- `egui`: CI on Windows and macOS; no material (said); no `{id}`.
+- `terminalgui`: no 256 colours (library); gallery catalogues named in a minimal README; two BSD-2 texts missing.
 - `opentui`: asks the terminal for its background; Bun floor untried; crash restore tried by hand only; README names
   `LC_MESSAGES` for UTF-8.
-- `tview`: CI on Ubuntu only; `go vet` and `gofmt` in CI, not in `verify`; "(LANG)" hint.
+- `tview`: CI on Ubuntu and macOS; `go vet` and `gofmt` in CI, not in `verify`; "(LANG)" hint.
 - `ftxui`: `COLORFGBG` only (library); a crash on Windows may leave the alternate screen; README names `LC_MESSAGES`
   for UTF-8; "(LANG)" hint.

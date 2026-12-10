@@ -11,14 +11,14 @@ What an agent did on the way to its answer, as one quiet log: thoughts, searches
 
 ```tsx
 <AgentActivity
-  items={STEPS.slice(0, shown)}
+  items={steps.slice(0, shown)}
   status={working ? "working" : "complete"}
   duration={5}
   labels={activityLabels}
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L387), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L377), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AgentActivity
 

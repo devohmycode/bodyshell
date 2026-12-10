@@ -73,7 +73,8 @@ const DAY =
 function Calendar(props: CalendarProps) {
   const { min, max, isDisabled, locale, labels, className } = props;
   const range = props.mode === "range";
-  const picked: DateRange | null = props.mode === "range" ? props.value : props.value === null ? null : { start: props.value, end: props.value };
+  const picked: DateRange | null =
+    props.mode === "range" ? props.value : props.value === null ? null : { start: props.value, end: props.value };
   const todayDay = props.today ?? realToday();
   const [ownMonth, setOwnMonth] = useState(() => startOfMonth(picked?.start ?? todayDay));
   const month = startOfMonth(props.month ?? ownMonth);
@@ -172,7 +173,13 @@ function Calendar(props: CalendarProps) {
           <ChevronRightIcon />
         </Button>
       </div>
-      <table ref={grid} role="grid" aria-labelledby={heading} aria-multiselectable={range ? true : undefined} className="border-collapse">
+      <table
+        ref={grid}
+        role="grid"
+        aria-labelledby={heading}
+        aria-multiselectable={range ? true : undefined}
+        className="border-collapse"
+      >
         <thead>
           <tr>
             {short.map((name, at) => (
@@ -192,7 +199,12 @@ function Calendar(props: CalendarProps) {
                 const full = formatDate(day, locale, { dateStyle: "full" });
                 const single = isFirst && isLast;
                 return (
-                  <td key={day} role="gridcell" aria-selected={isFirst || isLast || between} className="p-0 py-px text-center">
+                  <td
+                    key={day}
+                    role="gridcell"
+                    aria-selected={isFirst || isLast || between}
+                    className="p-0 py-px text-center"
+                  >
                     <button
                       type="button"
                       data-day={day}

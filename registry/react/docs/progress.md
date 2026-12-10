@@ -11,14 +11,14 @@ How far something is: a bar, which runs from side to side while the end is unkno
 ```tsx
 <Progress value={share}>
   <div className="flex items-baseline justify-between">
-    <ProgressLabel>Download</ProgressLabel>
+    <ProgressLabel>{texts.download}</ProgressLabel>
     <ProgressValue />
   </div>
 </Progress>
-<Progress value={null} aria-label="Preparing" />
+<Progress value={null} aria-label={texts.preparing} />
 ```
 
-From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L312), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/MoreSections.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/MoreSections.tsx#L281), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Progress
 

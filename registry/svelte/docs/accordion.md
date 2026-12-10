@@ -11,19 +11,16 @@ A list of titles that each open their content below them, one at a time or sever
 ```svelte
 <AppAccordion bind:value={openEntry} items={questions}>
   {#snippet panel(value)}
-    {#if value === 'install'}
-      <code>npm install</code>, then <code>npm run dev</code>.
-    {:else if value === 'theme'}
-      By changing <code>--accent</code> in <code>src/styles/theme.css</code>, under
-      <code>:root</code> and under <code>:root.dark</code>.
-    {:else if value === 'desktop'}
-      No: without the <code>src-tauri</code> folder, the template stays a web app.
+    {@const answer = QUESTIONS.find((key) => key === value)}
+    {#if answer}
+      {#each answers[answer] as piece, index (index)}{#if piece.code}<code>{piece.text}</code
+          >{:else}{piece.text}{/if}{/each}
     {/if}
   {/snippet}
 </AppAccordion>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L101), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryNavigation.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryNavigation.svelte#L159), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppAccordion
 

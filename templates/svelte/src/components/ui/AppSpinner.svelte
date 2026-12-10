@@ -13,7 +13,12 @@
   let { size = 16, label }: Props = $props()
 </script>
 
-<LoaderCircle class="spinner" role="status" aria-label={label ?? t('controls.spinner.label')} {size} />
+<LoaderCircle
+  class="spinner"
+  role="status"
+  aria-label={label ?? t('controls.spinner.label')}
+  {size}
+/>
 
 <style>
   /* Global: the icon is drawn by its own component. */

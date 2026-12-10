@@ -39,7 +39,7 @@
     transition: background 0.15s ease;
   }
 
-  .switch[aria-checked="true"] {
+  .switch[aria-checked='true'] {
     background: hsl(var(--accent));
   }
 
@@ -48,12 +48,12 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: white;
+    background: hsl(var(--on-colour));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);
     transition: transform 0.15s ease;
   }
 
-  .switch[aria-checked="true"] .switch__thumb {
+  .switch[aria-checked='true'] .switch__thumb {
     transform: translateX(16px);
   }
 

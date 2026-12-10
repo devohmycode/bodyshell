@@ -106,6 +106,8 @@ export interface Job {
   /** How long such a job usually takes, shown while the provider gives no progress. */
   expectedMs?: number
   cost?: JobCost
+  /** What was asked, kept to retry with the same settings. */
+  request?: GenerationRequest
   /** The job this one retries. */
   retryOf?: string
   /** The result this one starts from: an extension, a remix, an upscale. */
@@ -139,6 +141,12 @@ export interface GenerationRequest {
   params?: Readonly<Record<string, unknown>>
 }
 
+/** What a job will likely take: how long, and what it will cost. */
+export interface JobEstimate {
+  expectedMs?: number
+  cost?: JobCost
+}
+
 /**
  * One provider behind one interface. An adapter runs where the keys are, in
  * the app's server or its desktop shell, never in the page. When the provider
@@ -149,10 +157,12 @@ export interface ProviderAdapter {
   /** "fal", "replicate", "elevenlabs", "offline"… */
   readonly id: string
   /** Sends the request; the provider's id comes back, to be saved with the job. */
-  submit(request: GenerationRequest, signal?: AbortSignal): Promise<{ requestId: string, snapshot: JobSnapshot }>
+  submit(request: GenerationRequest, signal?: AbortSignal): Promise<{ requestId: string; snapshot: JobSnapshot }>
   /** Asks where a request stands; also what resumes a job after a reload. */
   status(requestId: string, signal?: AbortSignal): Promise<JobSnapshot>
   cancel(requestId: string): Promise<void>
+  /** How long a request usually takes and what it costs, when the adapter knows. */
+  estimate?(request: GenerationRequest): JobEstimate
 }
 
 // The fields that have a value: an optional property stays absent rather than undefined.
@@ -169,8 +179,8 @@ export function isPolicyRefusal(message: string, code?: string): boolean {
   return POLICY.test(code ?? '') || POLICY.test(message)
 }
 
-// A failure, or a refusal on content grounds: blocked, never retried by itself.
-function failure(message: string, code: string | undefined, logs: readonly string[] | undefined): JobSnapshot {
+/** A failure, or a refusal on content grounds: blocked, never retried by itself. */
+export function errorSnapshot(message: string, code?: string, logs?: readonly string[]): JobSnapshot {
   const error: JobError = { message, ...defined({ code }) }
   return isPolicyRefusal(message, code)
     ? { state: 'blocked', error, blockedReason: code ?? 'content_policy', ...defined({ logs }) }
@@ -247,7 +257,7 @@ export function fromFalStatus(status: FalQueueStatus): JobSnapshot | null {
       return { state: 'running', ...defined({ logs }) }
     case 'COMPLETED':
       return status.error
-        ? failure(status.error, status.error_type ?? undefined, logs)
+        ? errorSnapshot(status.error, status.error_type ?? undefined, logs)
         : { state: 'finalizing', ...defined({ logs }) }
     default:
       return null
@@ -278,7 +288,7 @@ export function fromReplicatePrediction(prediction: ReplicatePrediction): JobSna
     case 'succeeded':
       return { state: 'finalizing', outputs: outputsOf(prediction.output), ...defined({ logs }) }
     case 'failed':
-      return failure(prediction.error ?? 'The prediction failed.', undefined, logs)
+      return errorSnapshot(prediction.error ?? 'The prediction failed.', undefined, logs)
     case 'canceled':
       return { state: 'canceled', ...defined({ logs }) }
     default:

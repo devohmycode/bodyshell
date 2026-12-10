@@ -10,10 +10,10 @@ A thin line between two parts, horizontal or vertical; a horizontal one can carr
 
 ```vue
 <AppSeparator />
-<AppSeparator label="or" />
+<AppSeparator :label="t('gallery.display.keys.or')" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L211), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryDisplay.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryDisplay.vue#L252), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppSeparator
 

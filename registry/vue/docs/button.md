@@ -9,14 +9,14 @@ A button in four looks (primary, outline, ghost, danger) and three sizes, the la
 ## Example
 
 ```vue
-<AppButton @click="dialogOpen = true">Open a dialog</AppButton>
+<AppButton @click="dialogOpen = true">{{ t('gallery.overlays.dialogs.open') }}</AppButton>
 <AppButton variant="danger" @click="confirmOpen = true">
-  <Trash2 :size="15" /> Delete the project…
+  <Trash2 :size="15" /> {{ t('gallery.overlays.dialogs.deleteProject') }}
 </AppButton>
-<AppButton @click="sheetOpen = true">Open a side sheet</AppButton>
+<AppButton @click="sheetOpen = true">{{ t('gallery.overlays.dialogs.openSheet') }}</AppButton>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L157), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L214), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppButton
 

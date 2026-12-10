@@ -1,11 +1,28 @@
 # Every profile of every template must generate and build. The tool's tests and
 # `check` run first; then each generated project builds with its own toolchain.
+#
+# The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui, gpui-ce, pyside, slint, zgx)
+# by create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
+# (`scripts/test-native-registry.sh`).
+#
+# A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
+# or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
+# is built when code they all depend on changes (the tool's sources, this workflow, a script the jobs run); the
+# tool's own tests, its README, `docs/*.md` and the scripts the `cli` job runs are checked by `cli` alone.
+#
+# A pull request builds each template on one system: Linux, or Windows for the desktop shells Linux does not build.
+# A push to main, a run started by hand and a pull request labelled `full-ci` build every system (Linux, Windows,
+# macOS), as the matrices list them. The `cli` job always runs. A job skipped this way counts as passed; the last
+# job, `templates passed`, fails when any job failed or was cancelled, so it and `create-bodyshell` are the checks to
+# require.
 name: Templates
 
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:
@@ -48,71 +65,393 @@ jobs:
       # The media and generation contracts (docs/media.md), the same tests on the React and Vue copies.
       - name: Media contracts
         run: node ../../scripts/test-media-contracts.mjs
+      # The web templates' tests of their base components share one list of checks.
+      - name: Shared component checks
+        run: node ../../scripts/check-component-tests.mjs
 
-  registry:
-    name: registry ${{ matrix.stack }}
-    needs: cli
+  # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches. And the
+  # systems to build them on, as the JSON arrays the matrices read: one system, or every one on a full run.
+  changes:
+    name: changed stacks
     runs-on: ubuntu-latest
+    outputs:
+      stacks: ${{ steps.list.outputs.stacks }}
+      full: ${{ steps.systems.outputs.full }}
+      # Linux and macOS: the templates that build on both.
+      unix_os: ${{ steps.systems.outputs.unix_os }}
+      # Linux, Windows and macOS.
+      all_os: ${{ steps.systems.outputs.all_os }}
+      # Windows and macOS: the desktop shells not built on Linux.
+      desktop_os: ${{ steps.systems.outputs.desktop_os }}
+    steps:
+      # Two commits: a pull request's merge commit and the base it was merged into, or a pushed commit and its parent.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: list
+        name: List the stacks to build
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          every=$(find templates -mindepth 2 -maxdepth 2 -name bodyshell.template.json | cut -d/ -f2 | sort)
+          changed=$(git diff --name-only HEAD^1 HEAD) || unset changed
+          if [ "$EVENT" = workflow_dispatch ]; then
+            reason='started by hand'
+            stacks=$every
+          elif [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
+            reason='a push to main'
+            stacks=$every
+          elif [ -z "${changed+set}" ]; then
+            reason='no parent commit to compare with'
+            stacks=$every
+          else
+            # What every template depends on. Not the tool's tests and README, nor the scripts the cli job runs
+            # alone, nor docs/*.md: cli checks those. test-registry.sh and test-native-registry.sh are the registry
+            # jobs' own.
+            shared=$(grep -E '^(packages/create-bodyshell/|\.github/workflows/|scripts/)' <<< "$changed" \
+              | grep -vE '^packages/create-bodyshell/(test/|README\.md$)' \
+              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py|native-registry/.+)$' \
+              || true)
+            if [ -n "$shared" ]; then
+              reason='code every template depends on changed'
+              stacks=$every
+            else
+              reason='the stacks the change touches'
+              stacks=$(sed -nE 's#^(templates|registry)/([^/]+)/.*#\2#p' <<< "$changed")
+              if grep -qx 'scripts/test-registry.sh' <<< "$changed"; then
+                stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
+              fi
+              if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
+                stacks=$(printf '%s\ndioxus\ngpui\ngpui-ce\npyside\nslint\nzgx' "$stacks")
+              fi
+              # A stack's own files for the native registry's test.
+              stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
+              if grep -qx 'scripts/mark-gpui-ce-french.py' <<< "$changed"; then
+                stacks=$(printf '%s\ngpui-ce' "$stacks")
+              fi
+              stacks=$(sort -u <<< "$stacks")
+            fi
+          fi
+          json=$(jq -Rnc '[inputs | select(length > 0)]' <<< "$stacks")
+          echo "stacks=$json" >> "$GITHUB_OUTPUT"
+          {
+            echo "Builds $reason: \`$json\`"
+            echo
+            echo '```'
+            echo "${changed:-}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "$reason: $json"
+      - id: systems
+        name: Choose the systems to build on
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || { [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; } \
+            || jq -e 'index("full-ci")' <<< "${LABELS:-[]}" > /dev/null; then
+            full=true
+            unix='["ubuntu-latest","macos-latest"]'
+            all='["ubuntu-latest","windows-latest","macos-latest"]'
+            desktop='["windows-latest","macos-latest"]'
+          else
+            full=false
+            unix='["ubuntu-latest"]'
+            all='["ubuntu-latest"]'
+            desktop='["windows-latest"]'
+          fi
+          {
+            echo "full=$full"
+            echo "unix_os=$unix"
+            echo "all_os=$all"
+            echo "desktop_os=$desktop"
+          } >> "$GITHUB_OUTPUT"
+          echo "Every system: $full" >> "$GITHUB_STEP_SUMMARY"
+          echo "every system: $full"
+
+  # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
+  registry-react:
+    name: registry react
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: ubuntu-latest
+    env:
+      STACK: react
+    steps: &registry-steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: scripts/test-registry.sh "$STACK" "$RUNNER_TEMP"
+
+  registry-vue:
+    name: registry vue
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: ubuntu-latest
+    env:
+      STACK: vue
+    steps: *registry-steps
+
+  registry-svelte:
+    name: registry svelte
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ubuntu-latest
+    env:
+      STACK: svelte
+    steps: *registry-steps
+
+  # Every item of gpui-ce's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # one made by `cargo new`: both build without a warning and pass their tests, and adding the items again changes
+  # nothing.
+  registry-gpui-ce:
+    name: registry gpui-ce (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui-ce')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        stack: [react, vue, svelte]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Every item, installed by shadcn, shadcn-vue or shadcn-svelte into a new project, type-checks and builds.
-      - run: scripts/test-registry.sh ${{ matrix.stack }} ${{ runner.temp }}
+      # What GPUI links on Linux: the keyboard (xkbcommon), the fonts, Wayland, X11 and Vulkan.
+      - name: Libraries GPUI needs
+        if: runner.os == 'Linux'
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-dev
+          libwayland-dev libfontconfig-dev libfreetype-dev libvulkan-dev libx11-xcb-dev libxcb1-dev
+      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh gpui-ce out/native
 
-  web:
-    name: ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}
-    needs: cli
-    runs-on: ubuntu-latest
+  # Every item of gpui's native registry, as for gpui-ce's, on the systems that build gpui.
+  registry-gpui:
+    name: registry gpui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        stack: [vue, react]
-        profile: [minimal, agent, files, full]
-        include:
-          # The file browser in a plain browser, without the desktop shell.
-          - stack: vue
-            profile: files
-            without: desktop
-          - stack: react
-            profile: files
-            without: desktop
-          # Svelte has two profiles; the minimal one is also built for a plain browser.
-          - stack: svelte
-            profile: minimal
-          - stack: svelte
-            profile: full
-          - stack: svelte
-            profile: minimal
-            without: desktop
-          # Solid has two profiles; the minimal one is also built for a plain browser.
-          - stack: solid
-            profile: minimal
-          - stack: solid
-            profile: full
-          - stack: solid
-            profile: minimal
-            without: desktop
-          # Angular has two profiles; the minimal one is also built for a plain browser.
-          - stack: angular
-            profile: minimal
-          - stack: angular
-            profile: full
-          - stack: angular
-            profile: minimal
-            without: desktop
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    env:
+      # RUSTFLAGS replaces the template's `.cargo/config.toml` flags, so on Windows it repeats `+crt-static` from there.
+      # The script adds `-D warnings`.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # GPUI 0.3.15 needs Rust 1.100.
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh gpui out/native
+
+  # Every item of pyside's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # one made by `uv init`: every QML file of the items loads without a warning, the tests pass, and adding the items
+  # again changes nothing.
+  registry-pyside:
+    name: registry pyside (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'pyside')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    env:
+      UV_PYTHON: "3.12"            # the oldest Python the template supports
+      QT_QPA_PLATFORM: offscreen   # no screen on the runner (the tests set it too)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      # Qt loads these even without a screen.
+      - name: Libraries Qt needs
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh pyside out/native
+
+  # Every item of slint's native registry, as for gpui-ce's, on the systems that build slint.
+  registry-slint:
+    name: registry slint (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'slint')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    env:
+      # As in the slint job: RUSTFLAGS replaces the template's `.cargo/config.toml` flags, so on Windows it repeats
+      # `+crt-static` from there. The script adds `-D warnings`.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Slint 1.19 needs Rust 1.95.
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh slint out/native
+
+  # Every item of zgx's native registry, added by create-bodyshell one by one to a project it made (minimal) and to one
+  # made by `cargo new`: both build without a warning, zgx's lint finds no error in their scripts, a page of every
+  # component builds headless in English and in French (scripts/native-registry/zgx), and adding the items again
+  # changes nothing. On the systems that build zgx.
+  registry-zgx:
+    name: registry zgx (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'zgx')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh zgx out/native
+
+  # Every item of dioxus's native registry, as for gpui-ce's, on the systems that build dioxus.
+  registry-dioxus:
+    name: registry dioxus (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'dioxus')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh dioxus out/native
+
+  # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
+  # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
+  format-react:
+    name: format react
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: ubuntu-latest
+    env:
+      STACK: react
+    steps: &format-steps
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: templates/${{ env.STACK }}
+      - run: npm run format:check
+        working-directory: templates/${{ env.STACK }}
+      - run: npm run lint
+        working-directory: templates/${{ env.STACK }}
+
+  format-vue:
+    name: format vue
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: ubuntu-latest
+    env:
+      STACK: vue
+    steps: *format-steps
+
+  format-svelte:
+    name: format svelte
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ubuntu-latest
+    env:
+      STACK: svelte
+    steps: *format-steps
+
+  format-solid:
+    name: format solid
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: ubuntu-latest
+    env:
+      STACK: solid
+    steps: *format-steps
+
+  # The web templates, one job per stack so that each runs only when its stack changes. Rows without `os` run on
+  # Ubuntu.
+  web-vue:
+    name: &web-name ${{ matrix.stack }} ${{ matrix.profile }}${{ matrix.without && format(' without {0}', matrix.without) || '' }}${{ matrix.os == 'macos-latest' && ' (macos-latest)' || '' }}
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: &web-runner ${{ matrix.os || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every row written out: a row of `include` that only adds a key to a row of a list would replace that row.
+        include:
+          - { stack: vue, profile: minimal }
+          - { stack: vue, profile: agent }
+          - { stack: vue, profile: files }
+          - { stack: vue, profile: full }
+          # The file browser in a plain browser, without the desktop shell.
+          - { stack: vue, profile: files, without: desktop }
+    steps: &web-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
           node-version: 22
           check-latest: true
+          cache: npm
+          cache-dependency-path: |
+            packages/create-bodyshell/package-lock.json
+            templates/${{ matrix.stack }}/package-lock.json
       - name: Build the tool
         working-directory: packages/create-bodyshell
         run: npm ci && npm run build
@@ -120,6 +459,10 @@ jobs:
         run: >
           node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }}
           ${{ matrix.without && format('--without {0}', matrix.without) || '' }} --source . --no-git --yes
+      # A repository of its own, as a project made without --no-git has: out/ is in this repository's .gitignore,
+      # which Oxlint would otherwise apply to every file of the project, leaving it nothing to lint.
+      - name: Repository of its own
+        run: git init -q out/app
       - name: Install
         working-directory: out/app
         run: npm install --no-audit --no-fund
@@ -130,45 +473,188 @@ jobs:
         run: |
           node ../../packages/create-bodyshell/dist/cli.js new page reports --title Reports --title-fr Rapports --icon ChartBar
           node ../../packages/create-bodyshell/dist/cli.js new component status-note --title "Status note" --title-fr "Note d'état"
-      # The checks the template's manifest lists for these modules: types, build, texts.
+      # With the gallery, verify drives the Components page in Chromium (tests/components): the browser and, on
+      # Linux, the libraries it needs.
+      - name: Browser for the component tests
+        if: matrix.profile == 'full' && contains(fromJSON('["react", "vue", "solid", "angular"]'), matrix.stack)
+        working-directory: out/app
+        run: npx playwright install --with-deps --only-shell chromium
+      # The checks the template's manifest lists for these modules: types, build, texts, component tests.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
+      # What a failed component test saw: its trace, to open with `npx playwright show-trace`.
+      - name: Keep the failed component tests
+        if: failure() && matrix.profile == 'full'
+        uses: actions/upload-artifact@v4
+        with:
+          name: component-tests-${{ matrix.stack }}-${{ matrix.os || 'ubuntu-latest' }}
+          path: out/app/test-results
+          if-no-files-found: ignore
 
-  tauri:
-    name: ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, Windows)
-    needs: cli
-    runs-on: windows-latest
+  web-react:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: *web-runner
     strategy:
       fail-fast: false
       matrix:
         include:
-          - stack: vue
-            profile: minimal
-          - stack: vue
-            profile: files
-          - stack: svelte
-            profile: full
-          - stack: solid
-            profile: minimal
-          - stack: solid
-            profile: full
-          - stack: angular
-            profile: minimal
-          - stack: angular
-            profile: full
-    steps:
+          - { stack: react, profile: minimal }
+          - { stack: react, profile: agent }
+          - { stack: react, profile: files }
+          - { stack: react, profile: full }
+          - { stack: react, profile: files, without: desktop }
+    steps: *web-steps
+
+  # Svelte, Solid and Angular have two profiles; the minimal one is also built for a plain browser.
+  web-svelte:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: svelte, profile: minimal }
+          - { stack: svelte, profile: full }
+          - { stack: svelte, profile: minimal, without: desktop }
+    steps: *web-steps
+
+  web-solid:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: solid, profile: minimal }
+          - { stack: solid, profile: full }
+          - { stack: solid, profile: minimal, without: desktop }
+    steps: *web-steps
+
+  web-angular:
+    name: *web-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { stack: angular, profile: minimal }
+          - { stack: angular, profile: full }
+          - { stack: angular, profile: minimal, without: desktop }
+    steps: *web-steps
+
+  # On a full run, the web templates on macOS too, every profile with its desktop shell.
+  web-vue-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: vue, profile: minimal }
+          - { os: macos-latest, stack: vue, profile: agent }
+          - { os: macos-latest, stack: vue, profile: files }
+          - { os: macos-latest, stack: vue, profile: full }
+    steps: *web-steps
+
+  web-react-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'react')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: react, profile: minimal }
+          - { os: macos-latest, stack: react, profile: agent }
+          - { os: macos-latest, stack: react, profile: files }
+          - { os: macos-latest, stack: react, profile: full }
+    steps: *web-steps
+
+  web-svelte-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: svelte, profile: minimal }
+          - { os: macos-latest, stack: svelte, profile: full }
+    steps: *web-steps
+
+  web-solid-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: solid, profile: minimal }
+          - { os: macos-latest, stack: solid, profile: full }
+    steps: *web-steps
+
+  web-angular-macos:
+    name: *web-name
+    needs: [cli, changes]
+    if: needs.changes.outputs.full == 'true' && contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: *web-runner
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, stack: angular, profile: minimal }
+          - { os: macos-latest, stack: angular, profile: full }
+    steps: *web-steps
+
+  # The desktop shell of the Tauri templates, one job per stack. Built: vue minimal and files, svelte full, solid and
+  # angular minimal and full.
+  tauri-vue:
+    name: &tauri-name ${{ matrix.stack }} ${{ matrix.profile }} (Tauri, ${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'vue')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+        stack: [vue]
+        profile: [minimal, files]
+    steps: &tauri-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           # Angular 22 needs Node 22.22.3 or newer: not an older 22 the runner may have cached.
           node-version: 22
           check-latest: true
+          cache: npm
+          cache-dependency-path: |
+            packages/create-bodyshell/package-lock.json
+            templates/${{ matrix.stack }}/package-lock.json
       - name: Build the tool
         working-directory: packages/create-bodyshell
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app/src-tauri -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build the page
         working-directory: out/app
         run: npm install --no-audit --no-fund && npm run build
@@ -177,13 +663,54 @@ jobs:
         working-directory: out/app/src-tauri
         run: cargo check
 
-  avalonia:
-    name: avalonia ${{ matrix.profile }}
-    needs: cli
-    runs-on: ubuntu-latest
+  tauri-svelte:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'svelte')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+        stack: [svelte]
+        profile: [full]
+    steps: *tauri-steps
+
+  tauri-solid:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+        stack: [solid]
+        profile: [minimal, full]
+    steps: *tauri-steps
+
+  tauri-angular:
+    name: *tauri-name
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+        stack: [angular]
+        profile: [minimal, full]
+    steps: *tauri-steps
+
+  avalonia:
+    name: avalonia ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'avalonia')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, files, full]
     steps:
       - uses: actions/checkout@v4
@@ -205,7 +732,8 @@ jobs:
 
   winui:
     name: winui ${{ matrix.profile }} (Windows)
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'winui')
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -230,17 +758,20 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   slint:
-    name: slint ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: slint ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'slint')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
-      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
-      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+      # template's `.cargo/config.toml` flags rather than adding to them, so on Windows it repeats `+crt-static`
+      # from there.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-D warnings -C target-feature=+crt-static' || '-D warnings' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -253,18 +784,25 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack slint --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test (settings, palette, translations, the interface driven headless), then contrast.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   dioxus:
-    name: dioxus ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: dioxus ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'dioxus')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # Any warning fails: each profile must build and test without one.
@@ -279,23 +817,31 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack dioxus --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   egui:
-    name: egui ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: egui ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'egui')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     env:
       # The app's own warnings fail the build (cargo caps the dependencies' warnings). RUSTFLAGS replaces the
-      # template's `.cargo/config.toml` flags rather than adding to them, so it repeats `+crt-static` from there.
-      RUSTFLAGS: -D warnings -C target-feature=+crt-static
+      # template's `.cargo/config.toml` flags rather than adding to them, so on Windows it repeats `+crt-static`
+      # from there.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-D warnings -C target-feature=+crt-static' || '-D warnings' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -308,18 +854,25 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack egui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test (palette, accent, settings, translations, the interface driven without a window), then contrast.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   ink:
-    name: ink ${{ matrix.profile }}
-    needs: cli
-    runs-on: ubuntu-latest
+    name: ink ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ink')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -340,12 +893,14 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   textual:
-    name: textual ${{ matrix.profile }}
-    needs: cli
-    runs-on: ubuntu-latest
+    name: textual ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'textual')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     env:
       UV_PYTHON: "3.12"   # the oldest Python the template supports
@@ -373,12 +928,13 @@ jobs:
 
   ratatui:
     name: ratatui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ratatui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     env:
       RUSTFLAGS: -D warnings
@@ -394,18 +950,25 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ratatui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: rendering on TestBackend, keys, settings, and every text with its French; then the contrast of tokens.json.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   bubbletea:
-    name: bubbletea ${{ matrix.profile }}
-    needs: cli
-    runs-on: ubuntu-latest
+    name: bubbletea ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'bubbletea')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -435,12 +998,13 @@ jobs:
 
   terminalgui:
     name: terminalgui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'terminalgui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -464,12 +1028,13 @@ jobs:
 
   opentui:
     name: opentui ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'opentui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -495,12 +1060,14 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   tview:
-    name: tview ${{ matrix.profile }}
-    needs: cli
-    runs-on: ubuntu-latest
+    name: tview ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'tview')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -531,14 +1098,16 @@ jobs:
 
   ftxui:
     name: ftxui ${{ matrix.profile }} (${{ matrix.os }}${{ matrix.cxx && format(', {0}', matrix.cxx) || '' }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ftxui')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, agent, full]
-        # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator).
+        # The runner's default compiler: GCC on Linux, MSVC on Windows (CMake's Visual Studio generator), Apple Clang
+        # on macOS.
         cxx: ['']
         include:
           # Clang builds the full profile once, on Linux.
@@ -566,7 +1135,8 @@ jobs:
 
   flutter:
     name: flutter ${{ matrix.profile }} (Windows)
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'flutter')
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -607,12 +1177,13 @@ jobs:
 
   pyside:
     name: pyside ${{ matrix.profile }} (${{ matrix.os }})
-    needs: cli
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'pyside')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
         profile: [minimal, full]
     env:
       UV_PYTHON: "3.12"            # the oldest Python the template supports
@@ -644,12 +1215,14 @@ jobs:
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   zgx:
-    name: zgx ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: zgx ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'zgx')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4
@@ -661,18 +1234,25 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack zgx --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo check, then the texts in English and French.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   gpui-ce:
-    name: gpui-ce ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: gpui-ce ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui-ce')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, agent, full]
     steps:
       - uses: actions/checkout@v4
@@ -684,18 +1264,25 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
 
   gpui:
-    name: gpui ${{ matrix.profile }} (Windows)
-    needs: cli
-    runs-on: windows-latest
+    name: gpui ${{ matrix.profile }} (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui')
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
         profile: [minimal, full]
     steps:
       - uses: actions/checkout@v4
@@ -709,7 +1296,75 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui --profile ${{ matrix.profile }} --source . --no-git --yes
+      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/app -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # cargo test.
       - name: Verify
         working-directory: out/app
         run: node ../../packages/create-bodyshell/dist/cli.js verify
+
+  # The check to require in branch protection, with `create-bodyshell`: a matrix job skipped as a whole reports no
+  # check under its rows' names, so those names cannot be required. It runs even when a job failed or the run was
+  # cancelled, and fails then. A new job must be added to its `needs`.
+  passed:
+    name: templates passed
+    if: always()
+    needs:
+      - cli
+      - changes
+      - registry-react
+      - registry-vue
+      - registry-svelte
+      - registry-dioxus
+      - registry-gpui-ce
+      - registry-gpui
+      - registry-pyside
+      - registry-slint
+      - registry-zgx
+      - format-react
+      - format-vue
+      - format-svelte
+      - format-solid
+      - web-vue
+      - web-react
+      - web-svelte
+      - web-solid
+      - web-angular
+      - web-vue-macos
+      - web-react-macos
+      - web-svelte-macos
+      - web-solid-macos
+      - web-angular-macos
+      - tauri-vue
+      - tauri-svelte
+      - tauri-solid
+      - tauri-angular
+      - avalonia
+      - winui
+      - slint
+      - dioxus
+      - egui
+      - ink
+      - textual
+      - ratatui
+      - bubbletea
+      - terminalgui
+      - opentui
+      - tview
+      - ftxui
+      - flutter
+      - pyside
+      - zgx
+      - gpui-ce
+      - gpui
+    runs-on: ubuntu-latest
+    steps:
+      - name: No job failed or was cancelled
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          ! jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<< "$NEEDS" > /dev/null

@@ -17,7 +17,10 @@ type SliderProps<T extends ValidComponent = "div"> = SliderPrimitive.SliderRootP
 };
 
 /** A thumb, which a screen reader reads as `format` writes its value. */
-function Thumb(props: { readonly index: number; readonly format: ((value: number) => string) | undefined }) {
+function Thumb(props: {
+  readonly index: number;
+  readonly format: ((value: number) => string) | undefined;
+}) {
   const slider = SliderPrimitive.useSliderContext();
   const text = () => {
     const value = slider.state.getThumbValue(props.index);
@@ -28,9 +31,7 @@ function Thumb(props: { readonly index: number; readonly format: ((value: number
       data-slot="slider-thumb"
       aria-valuetext={text()}
       class="top-1/2 block size-4 -translate-y-1/2 rounded-full border-2 border-primary bg-background shadow-sm transition-shadow outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:cursor-not-allowed"
-    >
-      <SliderPrimitive.Input />
-    </SliderPrimitive.Thumb>
+    />
   );
 }
 
@@ -38,16 +39,22 @@ function Thumb(props: { readonly index: number; readonly format: ((value: number
 function Slider<T extends ValidComponent = "div">(props: PolymorphicProps<T, SliderProps<T>>) {
   const [local, others] = splitProps(props as SliderProps, ["label", "format", "class"]);
   // One thumb per value given; the count of thumbs does not change afterwards.
-  const thumbs = (props.value ?? props.defaultValue ?? [props.minValue ?? 0]).map((_, index) => index);
+  const thumbs = (props.value ?? props.defaultValue ?? [props.minValue ?? 0]).map(
+    (_, index) => index,
+  );
   return (
     <SliderPrimitive.Root
       data-slot="slider"
       class={cn("grid w-full gap-2 select-none data-disabled:opacity-50", local.class)}
-      getValueLabel={({ values }) => values.map((value) => local.format?.(value) ?? String(value)).join(" – ")}
+      getValueLabel={({ values }) =>
+        values.map((value) => local.format?.(value) ?? String(value)).join(" – ")
+      }
       {...others}
     >
       <div class="flex items-baseline justify-between gap-3 text-sm">
-        <SliderPrimitive.Label class="font-medium wrap-anywhere">{local.label}</SliderPrimitive.Label>
+        <SliderPrimitive.Label class="font-medium wrap-anywhere">
+          {local.label}
+        </SliderPrimitive.Label>
         <SliderPrimitive.ValueLabel class="text-muted-foreground tabular-nums" />
       </div>
       <SliderPrimitive.Track

@@ -16,22 +16,25 @@ export interface TodoItem {
   status: TodoStatus
 }
 
-const props = withDefaults(defineProps<{
-  title?: string
-  items: TodoItem[]
-  /** Folds the list once every task is done. */
-  collapseOnComplete?: boolean
-  /** Any CSS length from which the list scrolls. */
-  maxHeight?: string
-}>(), {
-  maxHeight: '248px',
-})
+const props = withDefaults(
+  defineProps<{
+    title?: string
+    items: TodoItem[]
+    /** Folds the list once every task is done. */
+    collapseOnComplete?: boolean
+    /** Any CSS length from which the list scrolls. */
+    maxHeight?: string
+  }>(),
+  {
+    maxHeight: '248px',
+  },
+)
 
 const { t } = useI18n()
 const titleText = computed(() => props.title ?? t('agents.todo.title'))
 
-const live = computed(() => props.items.filter(item => item.status !== 'cancelled'))
-const completed = computed(() => live.value.filter(item => item.status === 'completed').length)
+const live = computed(() => props.items.filter((item) => item.status !== 'cancelled'))
+const completed = computed(() => live.value.filter((item) => item.status === 'completed').length)
 const allDone = computed(() => live.value.length > 0 && completed.value === live.value.length)
 const open = ref(true)
 
@@ -149,12 +152,12 @@ watch(allDone, (done) => {
   color: hsl(var(--muted));
 }
 
-.todo__item[data-status="completed"] .todo__sign {
+.todo__item[data-status='completed'] .todo__sign {
   background: hsl(var(--success));
   color: hsl(var(--panel));
 }
 
-.todo__item[data-status="in-progress"] .todo__sign {
+.todo__item[data-status='in-progress'] .todo__sign {
   color: hsl(var(--accent));
 }
 
@@ -167,16 +170,16 @@ watch(allDone, (done) => {
   overflow-wrap: anywhere;
 }
 
-.todo__item[data-status="completed"] .todo__text,
-.todo__item[data-status="cancelled"] .todo__text {
+.todo__item[data-status='completed'] .todo__text,
+.todo__item[data-status='cancelled'] .todo__text {
   color: hsl(var(--muted));
 }
 
-.todo__item[data-status="cancelled"] .todo__text {
+.todo__item[data-status='cancelled'] .todo__text {
   text-decoration: line-through;
 }
 
-.todo__item[data-status="in-progress"] .todo__text {
+.todo__item[data-status='in-progress'] .todo__text {
   font-weight: 500;
 }
 

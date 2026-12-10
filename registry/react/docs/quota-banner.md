@@ -13,14 +13,14 @@ What is left of an allowance, when it comes back and the way to get more. The co
 <QuotaBanner
   used={used}
   limit={limit}
-  resetsIn="3h 12m"
-  action="Upgrade to Pro"
+  resetsIn={texts.hours(3, 12)}
+  action={texts.upgrade}
   labels={quotaLabels}
   className="max-w-md"
 />
 ```
 
-From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L186), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L194), where it builds and runs; the names it uses without defining them come from that page.
 
 ## QuotaBanner
 

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod progress_bar;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod progress_bar;",
+      "line": "pub use progress_bar::progress_bar;",
+      "continues": true
+    }
+  ],
+  "docs": "Progress bar is in src/controls/progress_bar.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/progress-bar.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/progress_bar.rs",
+      "content": "//! The progress bar: how far a task has gone, or a stretch that runs along it while the total is unknown.\n\nuse std::time::Duration;\n\nuse gpui_kit::*;\n\nuse super::animate;\nuse crate::theme::Palette;\n\n/// A progress bar named `name` for assistive technology: filled to `value` (0 to 1), or, with None, a stretch that\n/// runs along it while the total is unknown (where the system asks for less motion, the bar breathes in place).\npub fn progress_bar(id: impl Into<ElementId>, p: &Palette, value: Option<f32>, name: impl Into<SharedString>) -> AnyElement {\n    let track = div().id(id).role(Role::ProgressIndicator).aria_label(name).relative().w_full().h(px(4.)).rounded_full().overflow_hidden().bg(p.switch_track);\n    let accent = p.accent;\n    match value {\n        Some(v) => {\n            let v = v.clamp(0., 1.);\n            track\n                .aria_numeric_value(f64::from(v * 100.))\n                .aria_min_numeric_value(0.)\n                .aria_max_numeric_value(100.)\n                .child(div().h_full().rounded_full().bg(accent).w(relative(v)))\n        }\n        None if animate() => track.child(\n            div()\n                .absolute()\n                .top_0()\n                .h_full()\n                .w(relative(0.3))\n                .rounded_full()\n                .bg(accent)\n                .with_animation(\"run\", Animation::new(Duration::from_millis(1400)).repeat().with_easing(ease_in_out), |d, t| d.left(relative(-0.3 + 1.3 * t))),\n        ),\n        None => track.child(\n            div()\n                .size_full()\n                .rounded_full()\n                .bg(accent)\n                .with_animation(\"breathe\", Animation::new(Duration::from_millis(1800)).repeat().with_easing(pulsating_between(0.25, 0.7)), |d, t| d.opacity(t)),\n        ),\n    }\n    .into_any_element()\n}\n",
+      "target": "src/controls/progress_bar.rs"
+    }
+  ]
+}

@@ -10,13 +10,13 @@ How much of an allowance is spent: a wide bar whose spent part is solid and whos
 
 ```tsx
 <div className="grid gap-2 sm:grid-cols-3">
-  <UsageBar value={18} color="var(--success)" label="Storage" labels={usageLabels} />
-  <UsageBar value={74} color="var(--warning)" label="Bandwidth" labels={usageLabels} />
-  <UsageBar value={96} color="var(--destructive)" label="Tokens" labels={usageLabels} />
+  <UsageBar value={18} color="var(--success)" label={texts.storage} labels={usageLabels} />
+  <UsageBar value={74} color="var(--warning)" label={texts.bandwidth} labels={usageLabels} />
+  <UsageBar value={96} color="var(--destructive)" label={texts.tokens} labels={usageLabels} />
 </div>
 ```
 
-From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L140), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/UsageGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/UsageGallery.tsx#L145), where it builds and runs; the names it uses without defining them come from that page.
 
 ## UsageBar
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Search } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppCalendar from '@/components/ui/AppCalendar.vue'
 import ComboBox from '@/components/ui/ComboBox.vue'
@@ -19,28 +20,25 @@ import { useUploads } from '@/components/ui/shared/use-uploads'
 import { useToasts } from '@/composables/useToasts'
 import GallerySection from './GallerySection.vue'
 
+const { t } = useI18n()
 const { notify } = useToasts()
 
-const name = ref('Untitled project')
+const name = ref(t('gallery.fields.text.nameValue'))
 const query = ref('')
-const email = ref('nom@')
-const notes = ref('A text area grows with its text, up to six lines here, then scrolls.')
+const email = ref('')
+const projectId = ref('prj-2041')
+const notes = ref(t('gallery.fields.text.notesValue'))
+const archivedNotes = ref(t('gallery.fields.text.archivedValue'))
 const copies = ref(2)
 const zoom = ref(1)
 const code = ref('')
 const tags = ref(['design', 'vue'])
 const language = ref<string | undefined>('en')
 
-const languages = [
-  { value: 'de', label: 'German' },
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Spanish' },
-  { value: 'fr', label: 'French' },
-  { value: 'it', label: 'Italian' },
-  { value: 'ja', label: 'Japanese' },
-  { value: 'nl', label: 'Dutch' },
-  { value: 'pt', label: 'Portuguese' },
-]
+const LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'pt'] as const
+const languages = computed(() =>
+  LANGUAGES.map((value) => ({ value, label: t(`gallery.fields.combo.languages.${value}`) })),
+)
 
 // What the example takes: pictures and PDF files, 2 MB each at most, six files in all.
 const uploadAccept = ['image/*', '.pdf']
@@ -54,13 +52,11 @@ const pretendSend: SendFile<File> = (file, { onProgress, signal }) =>
       sent += 0.1
       if (file.name.includes('fail') && sent > 0.5) {
         clearInterval(timer)
-        reject(new Error('The server refused the file'))
-      }
-      else if (sent >= 1) {
+        reject(new Error(t('gallery.fields.uploads.refused')))
+      } else if (sent >= 1) {
         clearInterval(timer)
         resolve()
-      }
-      else {
+      } else {
         onProgress(sent)
       }
     }, 200)
@@ -91,82 +87,108 @@ const stay = ref<DateRange | null>(presetRange('last7Days', today(), 1))
 
 <template>
   <div class="stack">
-    <GallerySection title="Text fields" files="TextField · TextArea" layout="grid">
+    <GallerySection :title="t('gallery.fields.sections.text')" files="TextField · TextArea" layout="grid">
       <!-- @bodyshell-example text-field -->
-      <TextField v-model="name" label="Name" hint="Shown in the title bar." />
-      <TextField v-model="query" label="Search" type="search" placeholder="Search…">
+      <TextField v-model="name" :label="t('gallery.fields.text.name')" :hint="t('gallery.fields.text.nameHint')" />
+      <TextField
+        v-model="query"
+        :label="t('gallery.fields.text.search')"
+        type="search"
+        :placeholder="t('gallery.fields.text.searchPlaceholder')"
+      >
         <template #leading>
           <Search :size="15" />
         </template>
       </TextField>
       <TextField
         v-model="email"
-        label="Email address"
+        :label="t('gallery.fields.text.email')"
         type="email"
-        :error="email.includes('.') ? undefined : 'Incomplete address.'"
+        :placeholder="t('gallery.fields.text.emailPlaceholder')"
+        :hint="t('gallery.fields.text.emailHint')"
+        :error="email === '' || email.includes('.') ? undefined : t('gallery.fields.text.emailError')"
       />
+      <TextField v-model="projectId" :label="t('gallery.fields.text.projectId')" disabled />
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example text-area -->
-      <TextArea v-model="notes" label="Notes" :rows="2" :max-rows="6" :maxlength="400" />
+      <TextArea
+        v-model="notes"
+        :label="t('gallery.fields.text.notes')"
+        :rows="2"
+        :max-rows="6"
+        :maxlength="400"
+        :hint="t('gallery.fields.text.notesHint')"
+        :error="notes.length > 300 ? t('gallery.fields.text.notesError') : undefined"
+      />
+      <TextArea v-model="archivedNotes" :label="t('gallery.fields.text.archived')" :rows="2" disabled />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Numbers" files="NumberField" layout="grid">
+    <GallerySection :title="t('gallery.fields.sections.numbers')" files="NumberField" layout="grid">
       <!-- @bodyshell-example number-field -->
-      <NumberField v-model="copies" label="Copies" :min="1" :max="99" />
+      <NumberField v-model="copies" :label="t('gallery.fields.numbers.copies')" :min="1" :max="99" />
       <NumberField
         v-model="zoom"
-        label="Zoom"
+        :label="t('gallery.fields.numbers.zoom')"
         :min="0.25"
         :max="4"
         :step="0.25"
         :format-options="{ style: 'percent' }"
-        hint="The up and down arrows change the value."
+        :hint="t('gallery.fields.numbers.zoomHint')"
       />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Searching a list" files="ComboBox" layout="grid">
+    <GallerySection :title="t('gallery.fields.sections.combo')" files="ComboBox" layout="grid">
       <!-- @bodyshell-example combo-box -->
-      <ComboBox v-model="language" :options="languages" label="Language" placeholder="Choose a language…" />
+      <ComboBox
+        v-model="language"
+        :options="languages"
+        :label="t('gallery.fields.combo.language')"
+        :placeholder="t('gallery.fields.combo.placeholder')"
+      />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Tags" files="TagsInput">
+    <GallerySection :title="t('gallery.fields.sections.tags')" files="TagsInput">
       <!-- @bodyshell-example tags-input -->
       <TagsInput
         v-model="tags"
-        label="Keywords"
-        placeholder="Add…"
-        hint="Enter or a comma adds the word; Backspace removes the last one."
+        :label="t('gallery.fields.tags.label')"
+        :placeholder="t('gallery.fields.tags.placeholder')"
+        :hint="t('gallery.fields.tags.hint')"
       />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="One-time code" files="PinInput">
+    <GallerySection :title="t('gallery.fields.sections.code')" files="PinInput">
       <div class="gallery-row">
         <!-- @bodyshell-example pin-input -->
-        <PinInput v-model="code" label="Verification code" @complete="notify(`Code entered: ${$event}`, 'success')" />
+        <PinInput
+          v-model="code"
+          :label="t('gallery.fields.code.label')"
+          @complete="notify(t('gallery.fields.code.entered', { code: $event }), 'success')"
+        />
         <!-- @bodyshell-example-end -->
-        <p class="gallery-note">{{ code.length }} of 6 digits. A pasted code fills every box.</p>
+        <p class="gallery-note">{{ t('gallery.fields.code.progress', { n: code.length, length: 6 }) }}</p>
       </div>
     </GallerySection>
 
-    <GallerySection title="Uploads" files="DropZone · UploadList">
+    <GallerySection :title="t('gallery.fields.sections.uploads')" files="DropZone · UploadList">
       <!-- @bodyshell-example drop-zone -->
       <!-- Every file goes to the queue of uploads, which applies the rules and sends with the application's function. -->
-      <DropZone :accept="uploadAccept" hint="Pictures or PDF, up to 2 MB each" @files="uploads.add" />
+      <DropZone :accept="uploadAccept" :hint="t('gallery.fields.uploads.hint')" @files="uploads.add" />
       <!-- @bodyshell-example-end -->
       <div class="gallery-row">
-        <AppButton @click="uploads.add(sampleFiles())">Add sample files</AppButton>
-        <AppButton variant="ghost" @click="uploads.clear()">Clear the list</AppButton>
+        <AppButton @click="uploads.add(sampleFiles())">{{ t('gallery.fields.uploads.addSamples') }}</AppButton>
+        <AppButton variant="ghost" @click="uploads.clear()">{{ t('gallery.fields.uploads.clear') }}</AppButton>
       </div>
       <!-- @bodyshell-example upload-list -->
       <UploadList :items="uploadItems" @cancel="uploads.cancel" @retry="uploads.retry" @remove="uploads.remove" />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Dates" files="AppCalendar · DatePicker · MiniCalendar">
+    <GallerySection :title="t('gallery.fields.sections.dates')" files="AppCalendar · DatePicker · MiniCalendar">
       <div class="gallery-row fields__calendars">
         <!-- @bodyshell-example calendar -->
         <!-- A day is written "2026-12-04"; with mode="range", two picks make a range. -->

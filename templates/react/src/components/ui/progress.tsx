@@ -4,17 +4,9 @@
 import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 import { cn } from "cn";
 
-function Progress({
-  className,
-  children,
-  ...props
-}: ProgressPrimitive.Root.Props) {
+function Progress({ className, children, ...props }: ProgressPrimitive.Root.Props) {
   return (
-    <ProgressPrimitive.Root
-      data-slot="progress"
-      className={cn("group/progress grid gap-1.5", className)}
-      {...props}
-    >
+    <ProgressPrimitive.Root data-slot="progress" className={cn("group/progress grid gap-1.5", className)} {...props}>
       {children}
       <ProgressPrimitive.Track
         data-slot="progress-track"
@@ -31,11 +23,7 @@ function Progress({
 
 function ProgressLabel({ className, ...props }: ProgressPrimitive.Label.Props) {
   return (
-    <ProgressPrimitive.Label
-      data-slot="progress-label"
-      className={cn("text-sm font-medium", className)}
-      {...props}
-    />
+    <ProgressPrimitive.Label data-slot="progress-label" className={cn("text-sm font-medium", className)} {...props} />
   );
 }
 

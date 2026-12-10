@@ -21,7 +21,9 @@ type ContentProps<T extends ValidComponent = "div"> = PopoverPrimitive.PopoverCo
   readonly children?: JSX.Element;
 };
 
-function PopoverContent<T extends ValidComponent = "div">(props: PolymorphicProps<T, ContentProps<T>>) {
+function PopoverContent<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ContentProps<T>>,
+) {
   const [local, others] = splitProps(props as ContentProps, ["class"]);
   return (
     <PopoverPrimitive.Portal>

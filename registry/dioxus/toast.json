@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "Notifications at the bottom right in info, success, warning and error looks, with an optional action (notify_with_action): each goes away after five seconds, stays while the pointer rests on it, never takes the focus and is announced (role status).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Dismiss": "Masquer"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod toast;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod toast;",
+      "line": "pub use toast::{ToastHost, ToastKind, notify, notify_with_action};",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"button.css\"),",
+      "line": "    include_str!(\"toast.css\"),"
+    }
+  ],
+  "docs": "Toast is in src/components/toast.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/toast.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/toast.css",
+      "content": "/* Notifications: the host at the bottom right and its toasts. */\n\n.toasts {\n  position: fixed;\n  z-index: 95;\n  right: 16px;\n  bottom: 16px;\n  display: flex;\n  width: min(360px, calc(100% - 32px));\n  flex-direction: column;\n  gap: 8px;\n  pointer-events: none;\n}\n\n.toast {\n  display: flex;\n  align-items: center;\n  padding: 10px 12px;\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius);\n  backdrop-filter: blur(24px);\n  background: hsl(var(--panel) / 92%);\n  box-shadow: var(--shadow);\n  color: hsl(var(--fg));\n  gap: 10px;\n  pointer-events: auto;\n  animation: rise-in 0.2s ease-out;\n}\n\n.toast__icon {\n  color: hsl(var(--icon));\n}\n\n.toast--success .toast__icon {\n  color: hsl(var(--success));\n}\n\n.toast--warning .toast__icon {\n  color: hsl(var(--warning));\n}\n\n.toast--error .toast__icon {\n  color: hsl(var(--danger));\n}\n\n.toast__text {\n  flex: 1;\n  margin: 0;\n  font-size: 0.88rem;\n}\n\n.toast__action {\n  height: 28px;\n  padding: 0 10px;\n  color: hsl(var(--accent));\n}\n",
+      "target": "src/components/toast.css"
+    },
+    {
+      "path": "src/components/toast.rs",
+      "content": "//! Notifications: [`notify`] shows a short message at the bottom right of the window for a few seconds, and stays\n//! while the pointer rests on it; its close button (reached with Tab) dismisses it sooner. [`notify_with_action`]\n//! adds a button that runs an action (\"Undo\"). A notification never takes the focus; screen readers read each one as\n//! it comes (`role=\"status\"`). [`ToastHost`] is placed once, at the root of the app.\n\nuse std::rc::Rc;\nuse std::sync::atomic::{AtomicU64, Ordering};\nuse std::time::Duration;\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconButton, IconName};\nuse crate::i18n::tr;\n\n/// What a notification tells, by its icon and colour.\n#[derive(Clone, Copy, PartialEq, Eq, Debug)]\npub enum ToastKind {\n    Info,\n    Success,\n    Warning,\n    Error,\n}\n\nimpl ToastKind {\n    fn class(self) -> &'static str {\n        match self {\n            ToastKind::Info => \"toast toast--info\",\n            ToastKind::Success => \"toast toast--success\",\n            ToastKind::Warning => \"toast toast--warning\",\n            ToastKind::Error => \"toast toast--error\",\n        }\n    }\n\n    fn icon(self) -> IconName {\n        match self {\n            ToastKind::Info => IconName::Info,\n            ToastKind::Success => IconName::CircleCheck,\n            ToastKind::Warning => IconName::TriangleAlert,\n            ToastKind::Error => IconName::CircleX,\n        }\n    }\n}\n\n/// A notification's button: its label and what it runs.\n#[derive(Clone)]\nstruct Action {\n    label: String,\n    run: Rc<dyn Fn()>,\n}\n\nimpl PartialEq for Action {\n    fn eq(&self, other: &Self) -> bool {\n        self.label == other.label && Rc::ptr_eq(&self.run, &other.run)\n    }\n}\n\n#[derive(Clone, PartialEq)]\nstruct Toast {\n    id: u64,\n    kind: ToastKind,\n    text: String,\n    action: Option<Action>,\n}\n\n/// How long a notification stays.\nconst SHOWN_FOR: Duration = Duration::from_secs(5);\n/// How often a notification left under the pointer looks whether the pointer has gone.\nconst RECHECK: Duration = Duration::from_millis(400);\n\nstatic TOASTS: GlobalSignal<Vec<Toast>> = Signal::global(Vec::new);\n/// The notification under the pointer, if any.\nstatic HOVERED: GlobalSignal<Option<u64>> = Signal::global(|| None);\nstatic NEXT_ID: AtomicU64 = AtomicU64::new(1);\n\n/// Shows a notification (a text already translated).\npub fn notify(kind: ToastKind, text: impl Into<String>) {\n    show(kind, text.into(), None);\n}\n\n/// Shows a notification with a button (`label`, already translated) that runs `action` and dismisses it.\npub fn notify_with_action(kind: ToastKind, text: impl Into<String>, label: impl Into<String>, action: impl Fn() + 'static) {\n    show(kind, text.into(), Some(Action { label: label.into(), run: Rc::new(action) }));\n}\n\nfn show(kind: ToastKind, text: String, action: Option<Action>) {\n    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);\n    TOASTS.write().push(Toast { id, kind, text, action });\n    // (at the root: the notification goes away even if the page that showed it is left)\n    dioxus::core::spawn_forever(async move {\n        tokio::time::sleep(SHOWN_FOR).await;\n        while *HOVERED.peek() == Some(id) {\n            tokio::time::sleep(RECHECK).await;\n        }\n        dismiss(id);\n    });\n}\n\nfn dismiss(id: u64) {\n    TOASTS.write().retain(|t| t.id != id);\n    if *HOVERED.peek() == Some(id) {\n        *HOVERED.write() = None;\n    }\n}\n\n#[component]\npub fn ToastHost() -> Element {\n    rsx! {\n        div { class: \"toasts\", role: \"status\", aria_live: \"polite\",\n            for toast in TOASTS.read().iter().cloned() {\n                div {\n                    key: \"{toast.id}\",\n                    class: toast.kind.class(),\n                    onmouseenter: move |_| *HOVERED.write() = Some(toast.id),\n                    onmouseleave: move |_| *HOVERED.write() = None,\n                    span { class: \"toast__icon\", Icon { name: toast.kind.icon() } }\n                    p { class: \"toast__text\", \"{toast.text}\" }\n                    if let Some(action) = toast.action.clone() {\n                        button {\n                            r#type: \"button\",\n                            class: \"btn btn--subtle toast__action\",\n                            onclick: move |_| {\n                                (action.run)();\n                                dismiss(toast.id);\n                            },\n                            \"{action.label}\"\n                        }\n                    }\n                    IconButton { icon: IconName::Close, label: tr(\"Dismiss\"), onclick: move |_| dismiss(toast.id) }\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/toast.rs"
+    }
+  ]
+}

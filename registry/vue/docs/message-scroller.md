@@ -12,7 +12,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 <MessageScroller class="demo-chat__thread">
   <template v-for="turn in turns" :key="turn.id">
     <ChatMessage from="user" :animate-in="turn.seconds === undefined">
-      {{ turn.question }}
+      {{ turn.question ?? t('gallery.agents.question') }}
     </ChatMessage>
     <ChatMessage from="assistant" :animate-in="turn.seconds === undefined">
       <template #avatar>
@@ -21,7 +21,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
       <div class="demo-turn">
         <ThinkingLoader
           variant="plain"
-          :phases="PHASES"
+          :phases="phases"
           :interval="800"
           :done="turn.stage !== 'thinking'"
           :duration="turn.seconds"
@@ -29,9 +29,9 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
         <ToolCall
           v-if="turn.stage !== 'thinking'"
           name="search_files"
-          summary="Searching for “--accent” in src/styles"
+          :summary="t('gallery.agents.toolSummary', { query: '--accent', folder: 'src/styles' })"
           :status="turn.stage === 'tool' ? 'running' : 'success'"
-          :duration="turn.stage === 'tool' ? undefined : '1.4 s'"
+          :duration="turn.stage === 'tool' ? undefined : seconds(1.4)"
           :input="SEARCH"
           :output="FOUND"
         >
@@ -41,16 +41,16 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
         </ToolCall>
         <ResponseStream
           v-if="turn.stage === 'streaming' || turn.stage === 'complete'"
-          :text="ANSWER.slice(0, turn.shown)"
+          :text="answer.slice(0, turn.shown)"
           :status="turn.stage === 'streaming' ? 'streaming' : 'complete'"
         />
       </div>
       <template v-if="turn.stage === 'complete'" #footer>
         <MessageActions
           v-model:feedback="turn.feedback"
-          :text="ANSWER.slice(0, turn.shown)"
+          :text="answer.slice(0, turn.shown)"
           regenerable
-          label="Answer actions"
+          :label="t('gallery.agents.answerActions')"
           @regenerate="retry(turn)"
         />
       </template>
@@ -59,7 +59,7 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L172), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L202), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 

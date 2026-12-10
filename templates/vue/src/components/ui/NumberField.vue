@@ -3,29 +3,26 @@
 // number format (percent, currency…) and a hint under it.
 // After the catalogue of SIGMA-UI (MIT).
 import { Minus, Plus } from '@lucide/vue'
-import {
-  NumberFieldDecrement,
-  NumberFieldIncrement,
-  NumberFieldInput,
-  NumberFieldRoot,
-} from 'reka-ui'
+import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './shared/field.css'
 
-withDefaults(defineProps<{
-  label: string
-  min?: number
-  max?: number
-  step?: number
-  /** How the number is written, for instance `{ style: 'percent' }`. */
-  formatOptions?: Intl.NumberFormatOptions
-  /** The language whose number format is used. */
-  locale?: string
-  hint?: string
-  disabled?: boolean
-}>(), {
-})
+withDefaults(
+  defineProps<{
+    label: string
+    min?: number
+    max?: number
+    step?: number
+    /** How the number is written, for instance `{ style: 'percent' }`. */
+    formatOptions?: Intl.NumberFormatOptions
+    /** The language whose number format is used. */
+    locale?: string
+    hint?: string
+    disabled?: boolean
+  }>(),
+  {},
+)
 
 const { t, locale: i18nLocale } = useI18n()
 
@@ -50,10 +47,7 @@ const id = useId()
       <NumberFieldDecrement class="number__step" :aria-label="t('controls.number.decrease')">
         <Minus :size="14" />
       </NumberFieldDecrement>
-      <NumberFieldInput
-        class="field__input number__input"
-        :aria-describedby="hint ? `${id}-note` : undefined"
-      />
+      <NumberFieldInput class="field__input number__input" :aria-describedby="hint ? `${id}-note` : undefined" />
       <NumberFieldIncrement class="number__step" :aria-label="t('controls.number.increase')">
         <Plus :size="14" />
       </NumberFieldIncrement>

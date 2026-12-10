@@ -22,8 +22,8 @@
   const blendsWithFill = $derived(overlay.blend !== 'normal' && overlay.blendTarget === 'fill')
 
   const filter = $derived(
-    `filter: blur(${overlay.blur}px) contrast(${overlay.contrast}%) brightness(${overlay.brightness}%) `
-    + 'contrast(calc(100% * 100 / var(--style-contrast, 100))) brightness(calc(100% * 100 / var(--style-brightness, 100)))',
+    `filter: blur(${overlay.blur}px) contrast(${overlay.contrast}%) brightness(${overlay.brightness}%) ` +
+      'contrast(calc(100% * 100 / var(--style-contrast, 100))) brightness(calc(100% * 100 / var(--style-brightness, 100)))',
   )
 </script>
 

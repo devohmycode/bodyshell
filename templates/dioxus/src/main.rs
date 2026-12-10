@@ -33,19 +33,21 @@ fn main() {
     // The settings of this launch: the window opens in the chosen theme, without a flash of the other one.
     let launch = settings::load();
     settings::remember_launch(launch.clone());
+    // (the interface's language follows the setting)
+    i18n::follow(settings::language);
     set_app_id();
 
-    let mut window = WindowBuilder::new()
+    let window = WindowBuilder::new()
         .with_title(APP_NAME)
         .with_decorations(false)
         .with_inner_size(LogicalSize::new(1080.0, 720.0))
         .with_min_inner_size(LogicalSize::new(720.0, 460.0));
     #[cfg(windows)]
-    {
+    let window = {
         // The system's shadow around the frameless window; its invisible edge is also where the window is resized.
         use dioxus::desktop::tao::platform::windows::WindowBuilderExtWindows as _;
-        window = window.with_undecorated_shadow(true);
-    }
+        window.with_undecorated_shadow(true)
+    };
 
     let mut config = Config::new()
         .with_window(window)

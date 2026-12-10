@@ -11,10 +11,10 @@ A dialog that asks before an action that changes things for good, and closes onc
 
 ```tsx
 <ConfirmDialog
-  trigger={<Button variant="destructive">Delete the project</Button>}
-  title="Delete this project?"
-  description="This cannot be undone."
-  confirm="Delete"
+  trigger={<Button variant="destructive">{texts.deleteProject}</Button>}
+  title={texts.deleteTitle}
+  description={texts.deleteText}
+  confirm={texts.delete}
   destructive
   pending={pending}
   error={undefined}
@@ -29,7 +29,7 @@ A dialog that asks before an action that changes things for good, and closes onc
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L328), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L352), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ConfirmDialog
 

@@ -81,6 +81,7 @@ the templates expected first.
 | `--ref <ref>` | a branch, tag or commit instead of a release |
 | `--repo <owner/name>` | template repository (default: `devohmycode/bodyshell`) |
 | `--source <path>` | a local checkout of the repository instead of GitHub |
+| `--registry <where>` | `add` outside a project made by create-bodyshell: the folder or address of the native registry whose items are named by name (default: the registry of `--stack`) |
 | `--install` | install dependencies once created |
 | `--dry-run` | creating a project, `add`: say what would be written (the files, the modules and why each is kept, the npm packages, for `add` the files that would need a merge), and write nothing |
 | `--no-git` | do not create a git repository |
@@ -139,12 +140,86 @@ translation files as its module has them, so that its texts exist in English and
 it under `components`; adding its module later folds it back into the module. A component the project already
 has (a core one, or one of a kept module) is left alone.
 
+What a native component adds to shared files sits in blocks marked by component, `@bodyshell:if component:<name>`
+… `@bodyshell:end`: its registration lines (gpui-ce's `mod slider;` and `pub use slider::slider;` in
+`src/controls.rs`), its crates in `Cargo.toml`, its French texts in `locales/fr.toml`. A block stays when the project keeps the component, through its module (a module keeps
+all its components) or one by one with `add`, which generates the template with the component kept and applies the
+difference like any other.
+
+A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`
+and `pip` today, with room for `nuget` and `pub`. Each package has its name, its version and its features (for Cargo,
+also `package` when the key differs from the crate's name, and `defaultFeatures: false`):
+
+```json
+"slider": {
+  "files": ["src/controls/slider.rs"],
+  "packages": { "cargo": [{ "name": "num-traits", "version": "0.2", "defaultFeatures": false, "features": ["std"] }] }
+}
+```
+
+`check` compares the declared crates with those of the component's block in `Cargo.toml` (item E5): a crate declared
+but absent, declared otherwise, or in the block without being declared fails it. Likewise for `pip`: a component's
+block in the dependencies of `pyproject.toml`'s `[project]` holds one requirement a line (`"humanize>=4.12,<5",`),
+declared with the specifier as its `version` and the extras as its `features`.
+
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
-confirm dialog). zgx, gpui, gpui-ce, dioxus, slint and the terminal templates keep their design system in the core, so their pieces come with modules.
+confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
+look they share), gpui, pyside and slint their 24 base components, and zgx its 24 (with `messageKeys`, the keys of
+its JSON translation files that hold a component's texts, since a JSON file holds no marker). dioxus and the
+terminal templates keep their design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
 [the registry](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md).
+
+### Native components in a project made otherwise
+
+A Rust or Python project of the same toolkit takes the components of a native registry
+([its format](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#native-registries)), with `add` run at its root. What it needs before the
+first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
+base) is in [Installing a gpui-ce component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component); for gpui
+(`gpui-kit` 0.12, its test support for the tests, a `Cargo.lock`, the `mod` lines of the base) in [Installing a gpui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-component); for pyside (a
+project set up with uv, which locks PySide6 6.12 in `uv.lock`) in
+[Installing a pyside component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-pyside-component); for slint
+(Slint and slint-build at 1.19.1, a `build.rs`, the entry file), in [Installing a slint
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-slint-component); for zgx (its crates from git at the template's rev,
+a `Cargo.lock`, `ui/.luaurc` naming `ds`), in [Installing a zgx component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-zgx-component);
+for dioxus (Dioxus 0.7.10 with its desktop features, a `Cargo.lock`, the style sheets in the page's head), in
+[Installing a dioxus component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component).
+
+```bash
+cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
+```
+
+Then, by name, file or address:
+
+```bash
+npx create-bodyshell add slider --stack gpui-ce                    # by name, from the registry on GitHub
+npx create-bodyshell add slider --registry ../bodyshell/registry/gpui-ce    # from a folder (or an address)
+npx create-bodyshell add ./slider.json https://example.com/r/stepper.json  # by file or address
+```
+
+`--stack` takes the registry on GitHub at the default branch, or at the release `--version` names, or at `--ref`.
+With `--source <repository>` and no `--stack`, the registry is that of the one template written for the toolkit the
+project's `Cargo.lock` (or `uv.lock`) names, in that clone. `add` then:
+
+1. checks the toolkit's version in `Cargo.lock` (`uv.lock` for a pip toolkit) against the one the items accept
+   (`E_TOOLKIT_VERSION` when it differs, `E_TOOLKIT_MISSING` when the project does not lock it);
+2. installs the items they need first, the base item included (for gpui-ce: the theme, the accent, the translation
+   code and the state the controls share, with the crates `serde`, `toml` and `log`);
+3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
+4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`),
+   leaving one the project already has as it is;
+5. merges the texts into the translation files, without writing one twice (by English text, by TOML table when the
+   file keys its texts, a JSON file by key);
+6. inserts the registration lines (`mod slider;`, `pub use slider::slider;`) after the line they follow in the
+   template, each of the component's blocks once and whole, though some of its lines (a `}`, an attribute) are
+   elsewhere in the file.
+
+Running it again changes nothing. `--dry-run` says what would come; `--json` answers as for any `add`, with the
+toolkit, the crates and the number of texts under `native`. In a project made by create-bodyshell, an item's file or
+address is added by its name, as above: from the template at the project's version, through its markers.
 
 ## Making a page or a component
 
@@ -260,8 +335,12 @@ standard error. The codes are stable (this table is written from `src/errors.ts`
 | `E_DIRTY_TREE` | `add`: tracked files have changes not yet committed | Commit or stash the changes first: "add" merges the template's code into the project. |
 | `E_CONFLICT` | `add`: the template's change meets the project's on the same lines; the patch is saved in the project | Resolve the conflicts in the files git lists, then delete the saved patch. |
 | `E_UNSUPPORTED` | `new`: not a React or Vue project | Follow the recipes of the project's AGENTS.md instead. |
-| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts) | Choose another name. |
+| `E_EXISTS` | `new`: the name is taken (a file, a route, a section of texts); `add`: a file of a native item is in the project with other content | Choose another name. |
 | `E_MISSING_ANCHOR` | `new`: a file, or a marked line, that it writes to is missing | Follow the recipe of the project's AGENTS.md instead. |
+| `E_UNKNOWN_ITEM` | `add`: no native registry item at that name, file or address | Check the name against the registry's registry.json, or the file or address. |
+| `E_INVALID_ITEM` | `add`: the file is not a native registry item, or writes outside the project | Take the item from a registry that create-bodyshell wrote (registry/<stack>/). |
+| `E_TOOLKIT_MISSING` | `add`: the project does not lock the toolkit a native item is written for (no Cargo.lock, or not that crate) | Add the toolkit's crate to the project and build it once, so that Cargo.lock names it. |
+| `E_TOOLKIT_VERSION` | `add`: the project locks a version of the toolkit that the native item does not accept | Move the project to the version the item is written for, or take the items of a release written for its version. |
 | `E_CHECK_FAILED` | `verify`: a check failed (the answer also has the steps) | Read the output of the failed checks (steps[].output with --json), fix the project and run verify again. |
 | `E_AUTH` | GitHub refused: a private repository needs a token | A private repository needs GITHUB_TOKEN (or GH_TOKEN) in the environment, or "gh auth login". |
 | `E_RATE_LIMIT` | GitHub's rate limit is reached | Wait for the limit to reset, or set GITHUB_TOKEN, which raises it. |
@@ -333,13 +412,14 @@ lines and without a word of the template's identity left; it notes a template th
 
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
-translation files a component takes along (`messages`), and for React and Vue how they are published (`registry`).
+translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
+for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui, gpui-ce, pyside, slint and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
 
 ```bash
-npx create-bodyshell registry --source <repository>            # writes registry/react and registry/vue
+npx create-bodyshell registry --source <repository>            # writes every folder of registry/
 npx create-bodyshell registry --source <repository> --check    # fails when they no longer match the templates
 scripts/test-registry.sh react                                # installs every item into a new shadcn project
 ```
@@ -348,6 +428,26 @@ scripts/test-registry.sh react                                # installs every i
 types it exports, its texts, and for Vue its events, slots and v-models) and writes it into the item (`meta.api`) and
 into a page per component (`docs/<name>.md`). It reads the sources with @babel/parser, a development dependency of
 this package: run it from this folder after `npm install`.
+
+A native template publishes its components in Bodyshell's own format (`"format": "native"`, described in
+[the registry README](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#native-registries)). Its `components.registry` names the toolkit's crate and the
+versions the items accept (`toolkit`, which the template's `Cargo.toml` must ask for), and the base item every other
+item needs (`base`: its files, such as the theme and the translation files, and its packages):
+
+```json
+"registry": {
+  "format": "native",
+  "name": "bodyshell-gpui-ce",
+  "toolkit": { "crate": "gpui_ce_kit", "version": "0.3.0" },
+  "base": { "files": ["src/theme.rs", "src/i18n.rs", "locales/fr.toml"] }
+}
+```
+
+`registry` then writes `registry/<stack>/<name>.json` for the base item and each component, a page per item
+(`docs/<name>.md`) and `registry.json`. An item takes its component's own files, and the lines its blocks
+(`@bodyshell:if component:<name>`) add beyond those of the components it needs: in a translation file they become its
+`messages`, in `Cargo.toml` they must be the crates it declares, elsewhere they become `register` insertions, each
+after the line that precedes it.
 
 Each page also shows the component at work, taken from the gallery. The manifest's `components.examples` names the
 files that show the components (globs), and in them a block between two marker lines, in the file's own comment
@@ -369,7 +469,8 @@ builds with every profile that keeps it, the examples always compile.
 Commit the registry with the template change that alters it; CI runs both checks.
 
 The manifest's `tokens` says where the theme's colours are (`format`: CSS custom properties, XAML resources, JSON
-themes or Rust palette functions; the file; the light and dark rule, dictionary or function), what each colour is for
+themes, Rust palette functions or Dart constants; the file; the light and dark rule, dictionary, function or
+constant), what each colour is for
 (`roles`), which of them are the names every template shares (`common`: background, surface, text, text-muted, accent,
 success, warning, danger, border) and which text stands on which background (`pairs`).
 

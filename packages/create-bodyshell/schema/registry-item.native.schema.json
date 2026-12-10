@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "title": "Bodyshell native registry item",
+  "description": "One component of a native template (a Rust, .NET, Python or Dart toolkit), as `create-bodyshell add <name|url|file>` installs it. The field names are shadcn's where they mean the same thing (name, type, title, description, files, registryDependencies, docs); toolkit, packages, messages and register are Bodyshell's own, for what a native project needs beyond copied files.",
+  "type": "object",
+  "required": ["name", "type", "title", "description", "toolkit", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "description": "The item's name in its registry, lowercase kebab case.", "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "type": {
+      "description": "registry:ui for a component; registry:style for the base item every other item of the registry needs (theme, fonts, translations).",
+      "enum": ["registry:ui", "registry:style"]
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "categories": { "description": "The template module the component comes from.", "type": "array", "items": { "type": "string" } },
+    "toolkit": {
+      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip) and refuses one that `version` does not accept.",
+      "type": "object",
+      "required": ["crate", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution.", "type": "string", "minLength": 1 },
+        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip).", "type": "string", "minLength": 1 },
+        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, or pip (pyproject.toml, uv.lock).", "enum": ["cargo", "pip"] }
+      }
+    },
+    "registryDependencies": {
+      "description": "Items of the same registry to install first, by name: the base item, then the components it uses.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    },
+    "packages": { "$ref": "bodyshell.template.schema.json#/$defs/componentPackages" },
+    "messages": {
+      "description": "Its interface texts, merged into the project's translation files without duplicates, in the file's own format: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), its texts in another language keyed by their English text; a JSON file, its texts in that file's language (English too) keyed by their dotted path.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["language", "target", "texts"],
+        "additionalProperties": false,
+        "properties": {
+          "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
+          "texts": { "description": "English text to translated text; with `keyed`, or in a JSON file, dotted key (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } },
+          "keyed": { "description": "The file keys its texts by TOML tables (`control.on` is `on` under `[control]`) instead of by their English text: each text goes into its table.", "type": "boolean" }
+        }
+      }
+    },
+    "register": {
+      "description": "Lines the component adds to files the project already has, in order: its module declaration (`pub mod slider;`), its entry in a list. A line marked `continues` belongs to the block of the line before it; a block is inserted whole and once: one the file has already, its lines one after the other, is left alone, and a line of it found elsewhere in the file does not count.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "anchor", "line"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "description": "Relative to the project; created when missing. As for `files[].target`, `{slug}` and `{snake}` stand for the project's names.", "type": "string", "minLength": 1 },
+          "anchor": {
+            "description": "The line after which `line` goes, compared without leading and trailing spaces; null for the start of the file. When the file has no such line, `line` goes at its end.",
+            "type": ["string", "null"]
+          },
+          "line": { "description": "The line to insert, with its indentation.", "type": "string", "minLength": 1 },
+          "continues": {
+            "description": "The line continues the block of the line before it, which is its anchor: the block goes in whole, or is left alone when the file has it whole. Without it, the line is a block of its own. A block whose anchor is the last line of the block before it goes right after that block.",
+            "const": true
+          }
+        }
+      }
+    },
+    "docs": { "description": "What to do after installing, in a few words.", "type": "string" },
+    "meta": {
+      "description": "Where the item comes from.",
+      "type": "object",
+      "required": ["template"],
+      "properties": {
+        "template": { "description": "The template's stack, e.g. \"gpui-ce\".", "type": "string" },
+        "module": { "type": "string" },
+        "components": { "description": "Other components it brings along (its registryDependencies but the base item).", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "files": {
+      "description": "Files copied into the project. A file already there with the same content is left alone; with another content, the installer stops.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "content", "target"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
+          "content": { "type": "string" },
+          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package as pyproject.toml names it.", "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

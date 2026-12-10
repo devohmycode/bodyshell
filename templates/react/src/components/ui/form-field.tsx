@@ -1,13 +1,14 @@
 // A field of a form: its label or legend, "(optional)" when it may stay
 // empty, a description, and what is wrong with its answer. The description
 // and the error are tied to the field by `aria-describedby`, the error by
-// `aria-invalid` too. A text or a number in a field; choices, one or
-// several, as radio buttons or boxes, with a text of the reader's own when
-// the form takes one.
+// `aria-invalid` too. A text or a number in a field; several lines in a text
+// area; choices, one or several, as radio buttons or boxes, with a text of the
+// reader's own when the form takes one.
 import { cn } from "cn";
 import { type ComponentProps, type ReactNode, useId } from "react";
 
 import { Input } from "./input.tsx";
+import { Textarea } from "./textarea.tsx";
 
 export interface FieldLabels {
   /** After the label of a field that may stay empty. */
@@ -25,10 +26,7 @@ function useNotes({ description, error }: Notes) {
   const id = useId();
   const described = `${id}-description`;
   const wrong = `${id}-problem`;
-  const about = [
-    description === undefined ? undefined : described,
-    error === undefined ? undefined : wrong,
-  ]
+  const about = [description === undefined ? undefined : described, error === undefined ? undefined : wrong]
     .filter((part) => part !== undefined)
     .join(" ");
   return {
@@ -66,9 +64,7 @@ function Legend({
   return (
     <>
       {label}
-      {optional ? (
-        <span className="font-normal text-muted-foreground"> {labels.optional}</span>
-      ) : null}
+      {optional ? <span className="font-normal text-muted-foreground"> {labels.optional}</span> : null}
     </>
   );
 }
@@ -104,6 +100,32 @@ function TextField({
         {...input}
         {...aria}
       />
+      {notes}
+    </div>
+  );
+}
+
+/** Several lines of text: its label, its area and its notes. */
+function TextAreaField({
+  label,
+  optional = false,
+  description,
+  error,
+  labels,
+  ...area
+}: Omit<ComponentProps<typeof Textarea>, "id" | "aria-invalid" | "aria-describedby"> &
+  Notes & {
+    readonly label: string;
+    readonly optional?: boolean;
+    readonly labels: FieldLabels;
+  }) {
+  const { id, aria, notes } = useNotes({ description, error });
+  return (
+    <div className="grid gap-1">
+      <label htmlFor={id} className="text-sm font-medium wrap-anywhere">
+        <Legend label={label} optional={optional} labels={labels} />
+      </label>
+      <Textarea id={id} required={!optional} {...area} {...aria} />
       {notes}
     </div>
   );
@@ -158,9 +180,7 @@ function ChoiceField({
           <span className="grid gap-0.5">
             <span className="wrap-anywhere">{option.label}</span>
             {option.description === undefined ? null : (
-              <span className="text-xs wrap-anywhere text-muted-foreground">
-                {option.description}
-              </span>
+              <span className="text-xs wrap-anywhere text-muted-foreground">{option.description}</span>
             )}
           </span>
         </label>
@@ -171,4 +191,4 @@ function ChoiceField({
   );
 }
 
-export { ChoiceField, TextField };
+export { ChoiceField, TextAreaField, TextField };

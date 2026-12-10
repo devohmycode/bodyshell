@@ -9,7 +9,7 @@ import { createUploads, type SendFile, type UploadItem, type UploadRules, type U
  */
 export function useUploads(
   send: SendFile<File>,
-  options?: { rules?: UploadRules, concurrent?: number },
+  options?: { rules?: UploadRules; concurrent?: number },
 ): Uploads<File> & { items: ShallowRef<UploadItem[]> } {
   const queue = createUploads(send, options)
   const items = shallowRef(queue.getItems())

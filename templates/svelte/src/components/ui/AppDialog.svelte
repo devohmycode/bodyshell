@@ -16,7 +16,14 @@
     footer?: Snippet
   }
 
-  let { open = $bindable(), title, description, width = '520px', children, footer }: Props = $props()
+  let {
+    open = $bindable(),
+    title,
+    description,
+    width = '520px',
+    children,
+    footer,
+  }: Props = $props()
 </script>
 
 <Dialog.Root bind:open>

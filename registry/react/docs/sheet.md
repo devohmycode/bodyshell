@@ -11,30 +11,30 @@ A panel that slides over the page from the right, the left, the top or the botto
 ```tsx
 <Row>
   <Sheet>
-    <SheetTrigger render={<Button variant="outline" />}>Open a sheet</SheetTrigger>
+    <SheetTrigger render={<Button variant="outline" />}>{texts.openSheet}</SheetTrigger>
     <SheetContent labels={t.ui.sheet}>
       <SheetHeader>
-        <SheetTitle>Filters</SheetTitle>
-        <SheetDescription>Narrow the list down.</SheetDescription>
+        <SheetTitle>{texts.filters}</SheetTitle>
+        <SheetDescription>{texts.filtersText}</SheetDescription>
       </SheetHeader>
-      <p className="text-muted-foreground">The content of the sheet goes here.</p>
+      <p className="text-muted-foreground">{texts.sheetContent}</p>
       <SheetFooter>
-        <SheetClose render={<Button />}>Apply</SheetClose>
+        <SheetClose render={<Button />}>{texts.apply}</SheetClose>
       </SheetFooter>
     </SheetContent>
   </Sheet>
   <Sheet>
-    <SheetTrigger render={<Button variant="outline" />}>From the bottom</SheetTrigger>
+    <SheetTrigger render={<Button variant="outline" />}>{texts.fromBottom}</SheetTrigger>
     <SheetContent side="bottom" size="40vh" labels={t.ui.sheet}>
       <SheetHeader>
-        <SheetTitle>Details</SheetTitle>
+        <SheetTitle>{texts.details}</SheetTitle>
       </SheetHeader>
     </SheetContent>
   </Sheet>
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L296), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L308), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Sheet
 

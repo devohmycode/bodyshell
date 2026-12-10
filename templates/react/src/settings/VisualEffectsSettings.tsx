@@ -6,12 +6,7 @@ import { Button } from "../components/ui/button.tsx";
 import { NativeSelect, NativeSelectOption } from "../components/ui/native-select.tsx";
 import { useI18n } from "../i18n/index.ts";
 import { preferences, setPreference } from "../preferences.ts";
-import {
-  blendModes,
-  BUILTIN_WASH,
-  defaultVisualEffects,
-  type VisualEffects,
-} from "../visualEffects.ts";
+import { blendModes, BUILTIN_WASH, defaultVisualEffects, type VisualEffects } from "../visualEffects.ts";
 
 const MAX_IMAGE_BYTES = 1_500_000;
 
@@ -74,26 +69,16 @@ function readImage(file: File): Promise<string> {
 
 export function VisualEffectsSettings() {
   const { t } = useI18n();
-  const effects = useSyncExternalStore(
-    preferences.subscribe,
-    () => preferences.get().visualEffects,
-  );
+  const effects = useSyncExternalStore(preferences.subscribe, () => preferences.get().visualEffects);
   // @bodyshell:if agents
-  const promptFrost = useSyncExternalStore(
-    preferences.subscribe,
-    () => preferences.get().promptFrost,
-  );
+  const promptFrost = useSyncExternalStore(preferences.subscribe, () => preferences.get().promptFrost);
   // @bodyshell:end
-  const set = (changes: Partial<VisualEffects>) =>
-    setPreference("visualEffects", { ...effects, ...changes });
+  const set = (changes: Partial<VisualEffects>) => setPreference("visualEffects", { ...effects, ...changes });
 
   return (
     <section id="visual-effects" className="grid scroll-mt-4 gap-4">
       <h2 className="text-base font-semibold">{t.effects.title}</h2>
-      <label
-        htmlFor="setting-visual-effects"
-        className="flex items-center gap-2 text-sm font-medium"
-      >
+      <label htmlFor="setting-visual-effects" className="flex items-center gap-2 text-sm font-medium">
         <input
           id="setting-visual-effects"
           type="checkbox"

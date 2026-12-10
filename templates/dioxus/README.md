@@ -23,7 +23,8 @@ npm create bodyshell@latest my-app -- --stack dioxus --profile full
 | Module | What it brings |
 | --- | --- |
 | `core` | frameless window and its title bar, foldable navigation pane, Home, Appearance and About pages, light and dark themes, accent colour, frosted veil, the 24 base components, settings in `settings.toml`, English and French (always there) |
-| `gallery` | the Gallery page, which shows the 24 base components live, each with its states |
+| `glass` | components of liquid glass drawn in WebGL2 over a picture of what lies under them: a stage and its settings, and on it buttons, controls, a field, menus, a dialog, a popover, a search, accordions, toasts and a sweep, with a CSS fallback |
+| `gallery` | the Gallery page, which shows the 24 base components live, each with its states; with `glass`, the Glass page |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and without
 the module and applies the difference with `git apply --3way`, so commit your work first:
@@ -42,7 +43,7 @@ WebView2 runtime, which Windows 11 has. On Linux, the web view is WebKitGTK: ins
 ```powershell
 cargo run                 # runs the application (debug)
 cargo run --release       # optimised build, without a console
-cargo test                # 23 unit tests (settings file, theme and accent colour, keys of the list, the table and the tabs, translations)
+cargo test                # unit tests (settings file, theme and accent colour, keys of the list, the table and the tabs, translations)
 cargo build --release     # makes target\release\bodyshell-dioxus.exe
 ```
 
@@ -51,7 +52,7 @@ seconds. There is no live reload with plain `cargo`: run `cargo run` again after
 install the Dioxus CLI (`cargo install dioxus-cli`).
 
 The template was built and run on Windows 11 (window, title bar buttons, every page, the keyboard and the settings
-file checked there). Linux and macOS are not tested yet.
+file checked there). CI builds it and runs its tests on macOS too, without a window; Linux is not tested yet.
 
 Environment variables that help while developing:
 
@@ -73,8 +74,8 @@ and its styles.
 | Appearance page (settings applied live) | `src/pages/appearance.rs` |
 | About page | `src/pages/about.rs` |
 | Colours of the light and dark themes (the Vue template's tokens) | `src/styles/theme.css` |
-| Title bar, navigation pane, pages, cards, frosted veil | `src/styles/shell.css` |
-| Look of the base components | `src/styles/components.css` |
+| Title bar, navigation pane, pages, frosted veil | `src/styles/shell.css` |
+| Look of the base components: each one's beside it, and what they share | `src/components/*.css`, `src/styles/components.css` |
 | Style sheets read into the binary, light or dark class, accent colour | `src/theme.rs` |
 | Base components and icons | `src/components/` |
 | Settings and their file (`settings.toml`) | `src/settings.rs` |
@@ -82,6 +83,13 @@ and its styles.
 | Icon and name in the Windows executable | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 <!-- @bodyshell:if gallery -->
 | Gallery page, every component live | `src/pages/gallery.rs` |
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+| Liquid glass components, and their engine in JavaScript | `src/components/glass/`, `src/components/glass/js/` |
+| Look of the glass components and their CSS fallback | `src/styles/glass.css` |
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass && gallery -->
+| Glass page, every glass component on its stage | `src/pages/glass.rs`, `src/pages/glass_pair.js` |
 <!-- @bodyshell:end -->
 
 The title bar moves the window; a double click on it maximizes or restores it. On Windows the
@@ -183,11 +191,18 @@ To add a text: write it in English through `tr`, then add its line to `locales/f
 step: one lists the texts of the code that have no French, the other the lines of the catalogue the code no longer
 uses. To add a language, see the head of `src/i18n.rs`.
 
+As the catalogue is keyed by the English text, one English text has one French text wherever it shows. When the
+same English word needs two French words (the verb "Archive", "Archiver", and the folder, "Archives"), write two
+English texts ("Archive" and "Archives").
+
 ## Components
 
 Each component of `src/components/` is written in `rsx!` and takes its value and a callback; the state stays with the
 caller. Each one is a native element (`button`, `input`) or carries its ARIA role and its keys, so it works with the
-keyboard as with the mouse. Their look is in `src/styles/components.css`, on the theme's tokens.
+keyboard as with the mouse. Each one has a file of its own and its style sheet beside it (`button.rs` and
+`button.css`), on the theme's tokens; `src/styles/components.css` holds what they share. `src/components/mod.rs`
+declares them and gathers their style sheets, each component's lines in a block of its own, so that one can be added
+alone (`npx create-bodyshell add <name>`) or taken into another Dioxus project ([the registry](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component)).
 
 They are the 24 base components every windowed Bodyshell template offers under the same names (the first column);
 `npx create-bodyshell list --components` lists them and `show <name>` describes one.
@@ -229,6 +244,70 @@ table, the search by first letters, and the table's sort. The rest was checked b
 WebView2 (2026-12-05): the select and the menu with the mouse and the keys (Escape leaves the value, focus given back),
 the table's sort and its header kept in sight, the tooltip on hover and on focus, the toast kept under the pointer and
 its action, the mixed checkbox, the spinner that stops. The light theme and reduced motion were not looked at by hand.
+<!-- @bodyshell:if glass -->
+
+### Liquid glass
+
+The Solid and React templates' liquid glass, ported to Dioxus (module `glass`, in `src/components/glass/`).
+`GlassStage` is a stage: its children are what the glass lies over, and the glass components inside it draw on one
+canvas over a picture of them, in WebGL2 (one context for the whole window). The glass bends, magnifies, splits and
+frosts that picture, and lights where it is pressed. On the stage: `GlassButton` (two buttons pulled together melt
+into one), `GlassActionButton` (its arrow floats apart as a droplet), `GlassButtonGroup` with
+`GlassButtonGroupBody` and `GlassButtonGroupItem`, `GlassSlideToConfirm`, `GlassTabs`, `GlassSwitch`,
+`GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput` (its clear button pinches off as a droplet),
+`GlassDialog`, `GlassSelect`, `GlassDropdownMenu`, `GlassPopover`, `GlassMenu` (with a submenu), `GlassSearch` (its
+layers bud off as droplets), `GlassAccordion` (pills that grow into cards), `GlassAccordionTiles`, `GlassToaster`
+and `GlassSweep` (a wave of colour turns the stage); `GlassSwap` changes a label letter by letter.
+
+```rust
+GlassStage { class: "my-stage",
+    div { class: "my-backdrop", "aria-hidden": "true" } // what the glass lies over
+    GlassButton { onclick: move |_| save(),
+        GlassSwap { text: if saved() { tr("Saved") } else { tr("Save") } }
+    }
+}
+```
+
+A stage's lens takes a `preset` (`LensPreset::Clear`, `Frosted` or `Thick`) or a `lens` (`LensSettings`: bend at the
+rim, magnify, colour split, frost, tint, bevel width); `pull: false` keeps held glass in place. `GlassConfig` gives
+every stage and label inside it these defaults and the tempo of label changes (`SwapTempo`); its properties may
+change, and the glass follows. Components hold no text: labels come through their properties. The controls take
+their value (`checked`, `value`, `open`) and call back with the new one (`onchange`); the action button, the slide to
+confirm and the sweep hand their action a `GlassDone`, to call `succeed()` once it is done (or `fail()`). The menus
+take `GlassMenuItem`s and give back the id of the one chosen (`onselect`); the search takes its layers
+(`GlassSearchLayer`) and finds in them itself. The toaster shows the toasts of `use_glass_toasts()`, and the sweep's
+handle (`use_glass_sweep()`) turns its stage from a side:
+
+```rust
+let toasts = use_glass_toasts();
+GlassToaster { toasts, label: tr("News"), title: tr("News"), show_less: tr("Show less"), clear: tr("Clear all") }
+GlassButton { onclick: move |_| toasts.notify(GlassToast { title: tr("Saved").into(), ..Default::default() }),
+    {tr("Save")}
+}
+```
+
+The pill accordion and the tiles open and close their items themselves once mounted (their parts read the rows
+once, kept by their place); `value` tells which one is open and follows them.
+
+How it is built: Dioxus has no bundler here, so the engine (the lens shader, the springs, the picture, the stage) and
+the per-frame motion of each component stay JavaScript, in `src/components/glass/js/`. Rust reads those files into
+the binary and puts them in the page's head as one script that defines the global `Glass`
+(`src/components/glass/mod.rs`). Each component renders its markup in `rsx!`, mounts its part by the id of its
+element once it is on the page (`Glass.mount`), passes its properties again when they change (`Glass.set`) and takes
+it off when it goes (`Glass.unmount`). The value lives in Rust; what the glass decides (a switch dragged across, a tab
+chosen, the slide reaching its end) comes back as an `input` event on the component's hidden input, which Dioxus
+hears; a slider's drag sets its native range input. As Dioxus puts a change on the page a moment after it is made,
+the toaster brings up the toasts it sees arrive among its children, and the sweep takes the new page's picture once
+its button shows a new `data-turn`, which Rust gives it in the same render as the page's change.
+
+The picture is the stage's markup and the app's style sheets painted as an SVG `foreignObject`, taken again when the
+stage changes size, when what lies under the glass changes and when the theme turns; images and anything loaded from
+another address are not in it. While the first picture is taken a stage says `data-glass="wait"`, then `ready`.
+Without WebGL2, or when the web view refuses the picture as a texture, it says `data-glass="css"` and every component
+falls back on CSS (`src/styles/glass.css`): a frosted look, the native range input, the colours of the theme.
+WebView2 on Windows 11 draws the glass (checked on 2026-12-09, with WebGL turned off too); WKWebView (macOS) and
+WebKitGTK (Linux) may refuse the picture as a texture, in which case the stages stay on CSS; neither was checked.
+<!-- @bodyshell:end -->
 
 ## Adding a page
 
@@ -275,3 +354,8 @@ shown, the letter of the mark and the identifier (`--id`, else `com.example.<nam
 The template is under the MIT licence (`LICENSE`). The components it uses keep their licence: Dioxus and wry (MIT or
 Apache-2.0), tao (Apache-2.0, whose text is in `LICENSE-APACHE-2.0.txt`), Lucide's icons (ISC), windows-rs (MIT or
 Apache-2.0), tokio (MIT). The details are in `THIRD_PARTY_NOTICES.md`, to ship with what you distribute.
+<!-- @bodyshell:if glass -->
+
+The liquid glass ports the liquid-glass kit and Glass HQ's liquid-glass (MIT), and its sweep Distortion Waves by
+Jakub Antalik (MIT); their notices are in `THIRD_PARTY_NOTICES.md` too.
+<!-- @bodyshell:end -->

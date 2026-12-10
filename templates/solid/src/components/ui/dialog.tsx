@@ -16,14 +16,23 @@ const Dialog = DialogPrimitive.Root;
 /** Takes a button's look from `buttonVariants`: `class={buttonVariants({ variant: "outline" })}`. */
 const DialogTrigger = DialogPrimitive.Trigger;
 
-/** Closes the dialog; takes a button's look from `buttonVariants`. */
-const DialogClose = DialogPrimitive.CloseButton;
+/**
+ * Closes the dialog, named by what it shows; takes a button's look from
+ * `buttonVariants`. Kobalte's own close button would be named "Dismiss",
+ * in English, whatever its text.
+ */
+function DialogClose(props: Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">) {
+  const dialog = DialogPrimitive.useDialogContext();
+  return <button type="button" {...props} onClick={() => dialog.close()} />;
+}
 
 type OverlayProps<T extends ValidComponent = "div"> = DialogPrimitive.DialogOverlayProps<T> & {
   readonly class?: string | undefined;
 };
 
-function DialogOverlay<T extends ValidComponent = "div">(props: PolymorphicProps<T, OverlayProps<T>>) {
+function DialogOverlay<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, OverlayProps<T>>,
+) {
   const [local, others] = splitProps(props as OverlayProps, ["class"]);
   return (
     <DialogPrimitive.Overlay
@@ -45,7 +54,9 @@ type ContentProps<T extends ValidComponent = "div"> = DialogPrimitive.DialogCont
   readonly labels: { readonly close: string };
 };
 
-function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps<T, ContentProps<T>>) {
+function DialogContent<T extends ValidComponent = "div">(
+  props: PolymorphicProps<T, ContentProps<T>>,
+) {
   const [local, others] = splitProps(props as ContentProps, [
     "class",
     "children",
@@ -67,6 +78,7 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
         <Show when={local.showCloseButton !== false}>
           <DialogPrimitive.CloseButton
             data-slot="dialog-close"
+            aria-label={local.labels.close}
             class={buttonVariants({
               variant: "ghost",
               size: "icon-sm",
@@ -74,7 +86,6 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
             })}
           >
             <XIcon aria-hidden="true" />
-            <span class="sr-only">{local.labels.close}</span>
           </DialogPrimitive.CloseButton>
         </Show>
       </DialogPrimitive.Content>
@@ -84,7 +95,9 @@ function DialogContent<T extends ValidComponent = "div">(props: PolymorphicProps
 
 function DialogHeader(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const [local, others] = splitProps(props, ["class"]);
-  return <div data-slot="dialog-header" class={cn("flex flex-col gap-2", local.class)} {...others} />;
+  return (
+    <div data-slot="dialog-header" class={cn("flex flex-col gap-2", local.class)} {...others} />
+  );
 }
 
 function DialogFooter(props: JSX.HTMLAttributes<HTMLDivElement>) {
@@ -116,9 +129,10 @@ function DialogTitle<T extends ValidComponent = "h2">(props: PolymorphicProps<T,
   );
 }
 
-type DescriptionProps<T extends ValidComponent = "p"> = DialogPrimitive.DialogDescriptionProps<T> & {
-  readonly class?: string | undefined;
-};
+type DescriptionProps<T extends ValidComponent = "p"> =
+  DialogPrimitive.DialogDescriptionProps<T> & {
+    readonly class?: string | undefined;
+  };
 
 function DialogDescription<T extends ValidComponent = "p">(
   props: PolymorphicProps<T, DescriptionProps<T>>,

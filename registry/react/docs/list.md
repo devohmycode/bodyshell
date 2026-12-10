@@ -11,37 +11,34 @@ A list of items to choose from, one at a time or several (`multiple`): the arrow
 ```tsx
 <div className="grid gap-4 sm:grid-cols-2">
   <div className="grid content-start gap-2">
-    <Caption>
-      One at a time: arrows, Home, End or first letters; Enter or a double click opens.
-      {opened === undefined ? "" : ` Opened: ${name(opened)}.`}
-    </Caption>
+    <Caption>{texts.oneHint(opened === undefined ? undefined : name(opened))}</Caption>
     <List
-      items={DOCUMENTS}
+      items={documents}
       value={picked}
       onValueChange={setPicked}
       onOpen={setOpened}
-      label="Documents"
+      label={texts.documents}
       labels={t.ui.list}
       className="max-h-56"
     />
   </div>
   <div className="grid content-start gap-2">
-    <Caption>Several at a time: Space or a click toggles, Shift adds a range, Ctrl+A takes all.</Caption>
+    <Caption>{texts.severalHint}</Caption>
     <List
-      items={TOPICS}
+      items={topicsOf(texts.topicItems)}
       value={topics}
       onValueChange={setTopics}
       multiple
-      label="Notify me about"
+      label={texts.notifyAbout}
       labels={t.ui.list}
     />
-    <Caption>{topics.length} selected</Caption>
+    <Caption>{texts.selected(topics.length)}</Caption>
   </div>
 </div>
-<List items={[]} value={[]} onValueChange={() => {}} label="Archived documents" labels={t.ui.list} />
+<List items={[]} value={[]} onValueChange={() => {}} label={texts.archived} labels={t.ui.list} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L502), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L540), where it builds and runs; the names it uses without defining them come from that page.
 
 ## List
 

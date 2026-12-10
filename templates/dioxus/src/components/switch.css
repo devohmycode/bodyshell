@@ -1,0 +1,63 @@
+/* Switch: a native checkbox with the switch role, hidden, drawn beside as a track and its thumb. */
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.switch__input:focus-visible + .switch__track {
+  outline: 2px solid hsl(var(--accent) / 70%);
+  outline-offset: 2px;
+}
+
+.switch__input:disabled + .switch__track {
+  opacity: 0.45;
+}
+
+.switch--disabled {
+  cursor: default;
+}
+
+.switch__label {
+  color: hsl(var(--fg));
+  font-size: 0.9rem;
+}
+
+.switch__track {
+  width: 38px;
+  height: 22px;
+  flex: 0 0 auto;
+  padding: 2px;
+  border-radius: 999px;
+  background: hsl(var(--line));
+  transition: background 0.15s ease;
+}
+
+.switch__thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);
+  transition: transform 0.15s ease;
+}
+
+.switch__input:checked + .switch__track {
+  background: hsl(var(--accent));
+}
+
+.switch__input:checked + .switch__track .switch__thumb {
+  transform: translateX(16px);
+}

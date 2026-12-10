@@ -15,10 +15,21 @@ no file of this project comes from it.
 npm install
 npm run dev        # http://127.0.0.1:1420
 npm run build      # type-checks, then builds into dist/
+npm run lint       # Oxlint; a warning fails
+npm run format     # formats the code with Oxfmt; format:check only checks
 npm run check:messages   # every text key the code reads exists, and every key is read
 ```
 
-`npx create-bodyshell verify` runs both checks, as CI does.
+`npx create-bodyshell verify` runs the build, the lint and the text check, as CI does. A new project may need one
+`npm run format` first: leaving modules out can leave a few lines the formatter would join.
+<!-- @bodyshell:if gallery -->
+
+`npm run test:components` opens the Components page in Chromium and tests its 24 base components
+(`tests/components`): the keyboard and the focus, their roles and names, Escape on what floats over the page, the
+disabled states, and an accessibility audit (axe) in the light and the dark theme. The first run downloads
+Playwright's Chromium, about 100 MB; on Linux, `npx playwright install --with-deps --only-shell chromium` adds the
+libraries it needs. `npx create-bodyshell verify` runs these tests too.
+<!-- @bodyshell:end -->
 
 Node 22.12 or newer.
 
@@ -46,6 +57,7 @@ npm create bodyshell@latest my-app -- --stack vue --profile agent
 | `agents` | 27 AI and agent components (needs `controls`) |
 | `usage` | provider icons, usage bars and cards, quota banner (needs `controls`) |
 | `files` | a Files page: places and drives, path bar, list or tiles, sorting, filter, preview, opening with the system's app |
+| `glass` | 26 liquid glass components drawn in WebGL2: a stage and its settings, and on it buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep |
 | `gallery` | the Components page that shows every kept component (`--demo`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -168,6 +180,13 @@ The Components page shows them by family, in the current theme, and keeps the fa
 <!-- @bodyshell:if usage -->
 - **Providers and quotas**: `ProviderIcon`, `UsageBar`, `UsageCard`, `UsageGroup`, `QuotaBanner`
 <!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+- **Glass**: `GlassStage`, `GlassConfig`, `GlassSwap`, `GlassButton`, `GlassActionButton`, `GlassButtonGroup`,
+  `GlassButtonGroupBody`, `GlassButtonGroupItem`, `GlassSlideToConfirm`, `GlassTabs`, `GlassSwitch`,
+  `GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput`, `GlassDialog`, `GlassSelect`,
+  `GlassDropdownMenu`, `GlassPopover`, `GlassMenu`, `GlassSearch`, `GlassAccordion`, `GlassAccordionTiles`,
+  `GlassToast`, `GlassSweep`
+<!-- @bodyshell:end -->
 
 How to use them:
 
@@ -203,8 +222,9 @@ How to use them:
   flip the value), and `shortcut` shows its keys at the end of the row. The menu does not set the shortcut.
 <!-- @bodyshell:end -->
 
-The template has no test runner: the behaviours above were checked by hand in a browser on 2026-12-05, with the
-mouse and the keyboard, in the light and the dark theme.
+The behaviours above were checked by hand in a browser on 2026-12-05, with the mouse and the keyboard, in the
+light and the dark theme. With the gallery, `npm run test:components` now checks those of the 24 base components
+in Chromium.
 
 A component's style is scoped to its file (`<style scoped>`). Two cases step out of that: what renders in a
 portal (menus, dialogs) has a `<style>` block without `scoped`, and parts that a Reka UI primitive draws deep
@@ -279,6 +299,49 @@ conversation list, image generation, the cost meter, and affectUI Pro items, whi
 
 Provider marks belong to their owners: they name a service and are not there to dress up the app. No component
 reads an account: the figures come from the app.
+<!-- @bodyshell:end -->
+
+<!-- @bodyshell:if glass -->
+### Liquid glass components
+
+`GlassStage` is a stage: what its slot holds is what the glass lies over, and the glass components inside it
+draw on one canvas over a picture of it, in WebGL2 (one context for the whole page). The glass bends,
+magnifies, splits and frosts that picture, and lights where it is pressed. On the stage: `GlassButton` (two
+buttons pulled together melt into one), `GlassActionButton`, `GlassButtonGroup` with its bodies
+(`GlassButtonGroupBody`) and items (`GlassButtonGroupItem`), `GlassSlideToConfirm`, `GlassTabs`,
+`GlassSwitch`, `GlassCheckbox`, `GlassSlider`, `GlassCard`, `GlassBadge`, `GlassInput` (its clear button pinches
+off as a droplet), `GlassDialog`, `GlassSelect` (its list swells out of the button, held by a neck),
+`GlassDropdownMenu`, `GlassPopover`, `GlassMenu` (with a submenu), `GlassSearch` (its layers bud off as
+droplets), `GlassAccordion` (pills that grow into cards), `GlassAccordionTiles`, `GlassToast` (the stage leans in
+and ripples as a toast arrives) and `GlassSweep` (a wave of colour turns the stage to its new page). `GlassSwap`
+changes a label letter by letter (`text`), or as one piece (what its slot holds, an icon for instance, told apart
+by `swapKey`). The dialog, the toasts and the pill accordion cover or stand in the corner of their stage: put
+them straight in their `GlassStage`. The popups and the dialog open inside their stage, which clips them. The
+engine is plain TypeScript in `src/components/ui/shared/glass/`, and so is what each component puts on its stage
+(`shared/glass/parts/`).
+
+- A stage's lens takes a `preset` (clear, frosted or thick) and a `lens` that sets any of its six settings (bend
+  at the rim, magnify, colour split, frost, tint, bevel width); `:pull="false"` keeps held glass in place.
+  `GlassConfig` gives every stage and label inside it these defaults and the tempo of label changes. The
+  gallery's Glass tab opens on a panel of these settings, as the kit's demo does.
+- `GlassTabs`, `GlassSwitch`, `GlassCheckbox`, `GlassSlider`, `GlassInput`, `GlassSelect` and both accordions
+  take `v-model`, or hold their own value from `defaultValue` or `defaultChecked`; `GlassDialog` takes
+  `v-model:open`. `GlassActionButton` runs `onAction`, `GlassSlideToConfirm` runs `onConfirm` and `GlassSweep`
+  runs `onAction`: each stays busy until the promise they return settles. Their texts are props (`label`,
+  `labels`, `text`, `title`); a menu's items carry their label, icon and `onSelect`.
+- The accordions take each item's content in the slot named after its value. `GlassToast` shows news through
+  `notify()` on a template ref; `GlassSweep` emits `turn` when the page should change under the wave, and its
+  template ref's `turn()` sweeps the stage from a side.
+- The colours come from the theme's tokens: `color`, `ink` and `dot` take any CSS colour, `hsl(var(--accent))`
+  by default.
+
+The picture is the stage's markup and the app's stylesheets painted as an SVG image; images and anything loaded
+from another address do not show in it. It is taken again when the stage changes size, when what lies under the
+glass changes and when the theme changes. The glass is tinted white in a light theme and black in a dark one.
+Without WebGL2, or when the picture cannot be read back (WebKit, the web view of the desktop shell on macOS and
+Linux, may refuse a canvas that drew an SVG image), the stage sets `data-glass="css"` and the components fall
+back on CSS blur. The motion values are those of the liquid-glass kit and Glass HQ's liquid-glass, and the
+sweep's wave follows Distortion Waves (see `THIRD_PARTY_NOTICES.md`).
 <!-- @bodyshell:end -->
 
 ## Translations
@@ -380,11 +443,15 @@ The template is under the MIT licence (`LICENSE`). Details and the notices to ke
 | Components written after affectUI (free items), beUI, assistant-ui and the shadcn/ui registry | MIT |
 | Components written after AI Elements (Vercel) and AI Elements Vue | Apache-2.0 |
 | Provider marks, paths from Lobe Icons | MIT, marks of their owners |
-| Vue, Vue Router, Pinia, Vite, vue-i18n | MIT |
+| Vue, Vue Router, Pinia, Vite, vue-i18n, Oxlint, Oxfmt | MIT |
 | Reka UI | MIT |
 | Lucide | ISC |
 | Tauri | MIT or Apache-2.0 |
 
 <!-- @bodyshell:if files && desktop -->
 The file browser's Rust commands also use the sysinfo and open crates (MIT).
+<!-- @bodyshell:end -->
+<!-- @bodyshell:if glass -->
+The liquid glass components port the liquid-glass kit and Glass HQ's liquid-glass, and the engine's sweep
+follows Distortion Waves; all three are under the MIT licence.
 <!-- @bodyshell:end -->

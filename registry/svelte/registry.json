@@ -472,6 +472,1426 @@
       ]
     },
     {
+      "name": "glass-accordion",
+      "type": "registry:ui",
+      "title": "Glass accordion",
+      "description": "An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassAccordion.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassAccordion.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/accordion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/accordion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-accordion-tiles",
+      "type": "registry:ui",
+      "title": "Glass accordion tiles",
+      "description": "One tile of a GlassAccordionTiles: its question; the `panel` snippet draws its answer.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassAccordionTiles.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassAccordionTiles.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/accordion-tiles.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/accordion-tiles.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-action-button",
+      "type": "registry:ui",
+      "title": "Glass action button",
+      "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassActionButton.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassActionButton.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassSwap.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSwap.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/action-button.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/action-button.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-badge",
+      "type": "registry:ui",
+      "title": "Glass badge",
+      "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassBadge.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassBadge.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/badge.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/badge.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-button",
+      "type": "registry:ui",
+      "title": "Glass button",
+      "description": "A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButton.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassButton.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/button.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group",
+      "type": "registry:ui",
+      "title": "Glass button group",
+      "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroup.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassButtonGroup.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/button-group.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group-body",
+      "type": "registry:ui",
+      "title": "Glass button group body",
+      "description": "One body of glass in a GlassButtonGroup: the items inside it swell, follow and light as one piece. Inverse glass takes the text colour, surface glass the card's, clear glass the stage's tint.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroupBody.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassButtonGroupBody.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/button-group.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-button-group-item",
+      "type": "registry:ui",
+      "title": "Glass button group item",
+      "description": "A button of a GlassButtonGroup: an icon that opens into its word while pointed at or focused from the keyboard (`reveal`), or stays open while the stage is wide enough (`keep`).",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroupItem.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassButtonGroupItem.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassButtonGroup.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassButtonGroup.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/button-group.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/button-group.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass card",
+      "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassCard.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassCard.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/card.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/card.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-checkbox",
+      "type": "registry:ui",
+      "title": "Glass checkbox",
+      "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassCheckbox.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassCheckbox.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/checkbox.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/checkbox.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-config",
+      "type": "registry:ui",
+      "title": "Glass config",
+      "description": "What the glass inside it does unless it says otherwise: the look of every GlassStage's lens, whether held glass follows the pointer, and the tempo of GlassSwap's label changes.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassConfig.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassConfig.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-dialog",
+      "type": "registry:ui",
+      "title": "Glass dialog",
+      "description": "A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassDialog.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassDialog.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/dialog.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/dialog.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Glass dropdown menu",
+      "description": "A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassDropdownMenu.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassDropdownMenu.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/popup.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-input",
+      "type": "registry:ui",
+      "title": "Glass input",
+      "description": "A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassInput.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassInput.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/input.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/input.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:ui",
+      "title": "Glass menu",
+      "description": "A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassMenu.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassMenu.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/menu.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/menu.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/popup.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-popover",
+      "type": "registry:ui",
+      "title": "Glass popover",
+      "description": "A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassPopover.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassPopover.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/popup.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-search",
+      "type": "registry:ui",
+      "title": "Glass search",
+      "description": "A search field of liquid glass on a GlassStage.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSearch.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSearch.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/search.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/search.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/popup.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-select",
+      "type": "registry:ui",
+      "title": "Glass select",
+      "description": "One choice of a GlassSelect.",
+      "dependencies": [
+        "@lucide/svelte@^1.87.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSelect.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSelect.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/select.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/select.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/popup.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/popup.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Glass slide to confirm",
+      "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSlideToConfirm.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSlideToConfirm.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassSwap.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSwap.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/slide-to-confirm.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/slide-to-confirm.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-slider",
+      "type": "registry:ui",
+      "title": "Glass slider",
+      "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSlider.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSlider.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/slider.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/slider.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-stage",
+      "type": "registry:ui",
+      "title": "Glass stage",
+      "description": "A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-swap",
+      "type": "registry:ui",
+      "title": "Glass swap",
+      "description": "A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSwap.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSwap.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-sweep",
+      "type": "registry:ui",
+      "title": "Glass sweep",
+      "description": "A glass button that turns its GlassStage behind a wave of colour.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSweep.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSweep.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/sweep.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/sweep.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/sweep.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/sweep.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass switch",
+      "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassSwitch.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassSwitch.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/switch.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/switch.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-tabs",
+      "type": "registry:ui",
+      "title": "Glass tabs",
+      "description": "A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassTabs.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassTabs.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/tabs.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/tabs.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
+      "name": "glass-toast",
+      "type": "registry:ui",
+      "title": "Glass toast",
+      "description": "One piece of news: a title, a line under it, and an action that dismisses it.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/GlassToast.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassToast.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/GlassStage.svelte",
+          "type": "registry:ui",
+          "target": "bodyshell/GlassStage.svelte"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/bodyshell.css",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/bodyshell.css"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/lens.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/lens.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/motion.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/motion.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/parts/toast.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/parts/toast.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/press.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/press.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/snapshot.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/snapshot.ts"
+        },
+        {
+          "path": "components/ui/bodyshell/shared/glass/stage.ts",
+          "type": "registry:ui",
+          "target": "bodyshell/shared/glass/stage.ts"
+        }
+      ]
+    },
+    {
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover card",

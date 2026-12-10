@@ -12,11 +12,26 @@ export interface AnsiRun {
 }
 
 const COLORS: Record<number, AnsiColor | undefined> = {
-  30: 'gray', 31: 'red', 32: 'green', 33: 'yellow', 34: 'blue', 35: 'magenta', 36: 'cyan', 37: undefined,
-  90: 'gray', 91: 'red', 92: 'green', 93: 'yellow', 94: 'blue', 95: 'magenta', 96: 'cyan', 97: undefined,
+  30: 'gray',
+  31: 'red',
+  32: 'green',
+  33: 'yellow',
+  34: 'blue',
+  35: 'magenta',
+  36: 'cyan',
+  37: undefined,
+  90: 'gray',
+  91: 'red',
+  92: 'green',
+  93: 'yellow',
+  94: 'blue',
+  95: 'magenta',
+  96: 'cyan',
+  97: undefined,
 }
 
 // A colour code ("m") is captured; any other control sequence is matched to be skipped.
+// oxlint-disable-next-line no-control-regex -- terminal sequences start with control characters.
 const SEQUENCE = /\x1B\[([0-9;]*)m|\x1B\[[0-9;?]*[A-Za-z]|\x1B\][^\x07]*\x07/g
 
 export function parseAnsi(output: string): AnsiRun[] {
@@ -40,21 +55,16 @@ export function parseAnsi(output: string): AnsiRun[] {
         color = undefined
         bold = false
         dim = false
-      }
-      else if (code === 1) {
+      } else if (code === 1) {
         bold = true
-      }
-      else if (code === 2) {
+      } else if (code === 2) {
         dim = true
-      }
-      else if (code === 22) {
+      } else if (code === 22) {
         bold = false
         dim = false
-      }
-      else if (code === 39) {
+      } else if (code === 39) {
         color = undefined
-      }
-      else if (code in COLORS) {
+      } else if (code in COLORS) {
         color = COLORS[code]
       }
     }

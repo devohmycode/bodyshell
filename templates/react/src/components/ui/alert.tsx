@@ -15,10 +15,8 @@ const alertVariants = cva(
           "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
         // The status colour drawn toward the text, so that the title and the
         // icon read on the card (4.5:1) in both themes.
-        success:
-          "bg-card text-[color:color-mix(in_oklab,var(--color-success)_70%,var(--color-card-foreground))]",
-        warning:
-          "bg-card text-[color:color-mix(in_oklab,var(--color-warning)_70%,var(--color-card-foreground))]",
+        success: "bg-card text-[color:color-mix(in_oklab,var(--color-success)_70%,var(--color-card-foreground))]",
+        warning: "bg-card text-[color:color-mix(in_oklab,var(--color-warning)_70%,var(--color-card-foreground))]",
       },
     },
     defaultVariants: {
@@ -27,19 +25,8 @@ const alertVariants = cva(
   },
 );
 
-function Alert({
-  className,
-  variant,
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    />
-  );
+function Alert({ className, variant, ...props }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -69,9 +56,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
 }
 
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div data-slot="alert-action" className={cn("absolute top-2 right-2", className)} {...props} />
-  );
+  return <div data-slot="alert-action" className={cn("absolute top-2 right-2", className)} {...props} />;
 }
 
 export { Alert, AlertTitle, AlertDescription, AlertAction };

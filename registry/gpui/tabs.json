@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "A row of tabs over the panels of one page, the open one marked with the accent: one stop for Tab; the arrows, Home and End move between the tabs.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod tabs;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod tabs;",
+      "line": "pub use tabs::tabs;",
+      "continues": true
+    }
+  ],
+  "docs": "Tabs is in src/controls/tabs.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/tabs.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/tabs.rs",
+      "content": "//! The tabs: a row of tabs over the panels of one page.\n\nuse std::rc::Rc;\n\nuse gpui_kit::component::h_flex;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::focus_of;\nuse super::keys::step_key;\nuse crate::theme::{self, Palette};\n\n/// A row of tabs over the panels of one page; the open one is marked with the accent. The row is one stop for Tab; the\n/// arrows go to the tab before or after (round at the ends), Home and End to the first and the last.\npub fn tabs(id: &'static str, p: &Palette, labels: Vec<SharedString>, selected: usize, pick: impl Fn(usize, &mut Window, &mut App) + 'static, cx: &mut App) -> AnyElement {\n    let focus = focus_of(id, cx);\n    let count = labels.len();\n    let pick = Rc::new(pick);\n    let by_key = pick.clone();\n    let (ring, hover, accent) = (focus_ring(p), p.hover, p.accent);\n    let tabs = labels.into_iter().enumerate().map(|(i, label)| {\n        let (pick, focus) = (pick.clone(), focus.clone());\n        let open = i == selected;\n        div()\n            .id((id, i))\n            .role(Role::Tab)\n            .aria_label(label.clone())\n            .aria_selected(open)\n            .aria_position_in_set(i + 1)\n            .aria_size_of_set(count)\n            .when(open, |d| d.aria_active_descendant())\n            .relative()\n            .h(px(36.))\n            .px_3()\n            .flex()\n            .items_center()\n            .rounded(theme::RADIUS_SM)\n            .text_sm()\n            .cursor_pointer()\n            .text_color(if open { p.text } else { p.text_secondary })\n            .when(open, |d| d.font_weight(FontWeight::SEMIBOLD))\n            .hover(move |s| s.bg(hover))\n            .child(label)\n            // the open tab's mark: a short accent bar under its label, as in Fluent's SelectorBar\n            .child(div().absolute().bottom(px(2.)).left(px(12.)).right(px(12.)).h(px(3.)).rounded_full().when(open, |d| d.bg(accent)))\n            .on_click(move |_, window, cx| {\n                window.focus(&focus, cx);\n                pick(i, window, cx);\n            })\n    });\n    h_flex()\n        .id(id)\n        .role(Role::TabList)\n        .track_focus(&focus)\n        .gap_1()\n        .rounded(theme::RADIUS_SM)\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        .on_key_down(move |ev: &KeyDownEvent, window, cx| {\n            if let Some(i) = step_key(selected, count, ev.keystroke.key.as_str(), true).filter(|_| !ev.keystroke.key.starts_with(\"page\")) {\n                by_key(i, window, cx);\n                cx.stop_propagation();\n            }\n        })\n        .children(tabs)\n        .into_any_element()\n}\n",
+      "target": "src/controls/tabs.rs"
+    }
+  ]
+}

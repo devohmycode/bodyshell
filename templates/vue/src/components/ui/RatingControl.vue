@@ -6,16 +6,19 @@ import { Star } from '@lucide/vue'
 import { RatingItem, RatingItemIndicator, RatingRoot } from 'reka-ui'
 import { useI18n } from 'vue-i18n'
 
-withDefaults(defineProps<{
-  label: string
-  /** How many stars there are. */
-  max?: number
-  /** Choosing the current rating again clears it. */
-  clearable?: boolean
-  disabled?: boolean
-}>(), {
-  max: 5,
-})
+withDefaults(
+  defineProps<{
+    label: string
+    /** How many stars there are. */
+    max?: number
+    /** Choosing the current rating again clears it. */
+    clearable?: boolean
+    disabled?: boolean
+  }>(),
+  {
+    max: 5,
+  },
+)
 
 const { t } = useI18n()
 
@@ -71,11 +74,11 @@ const model = defineModel<number>({ required: true })
   transition: color 0.12s ease-out;
 }
 
-.rating :deep(.rating__star[data-state="active"]) {
+.rating :deep(.rating__star[data-state='active']) {
   color: hsl(var(--warning));
 }
 
-.rating :deep(.rating__star[data-state="active"] svg) {
+.rating :deep(.rating__star[data-state='active'] svg) {
   fill: currentcolor;
 }
 

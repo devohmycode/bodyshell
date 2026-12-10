@@ -7,23 +7,26 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './shared/agent.css'
 
-const props = withDefaults(defineProps<{
-  /** What is spent, from 0 to `max`. */
-  value: number
-  max?: number
-  /** Any CSS colour; by default the group's, or the accent. */
-  color?: string
-  /** Where the spending would stand at an even pace, from 0 to `max`. */
-  marker?: number
-  /** The time left before the allowance comes back, written out: "5d 7h". */
-  reset?: string
-  /** What the bar measures. */
-  label: string
-  /** The value as a sentence, when the bare figure does not say enough. */
-  valueText?: string
-}>(), {
-  max: 100,
-})
+const props = withDefaults(
+  defineProps<{
+    /** What is spent, from 0 to `max`. */
+    value: number
+    max?: number
+    /** Any CSS colour; by default the group's, or the accent. */
+    color?: string
+    /** Where the spending would stand at an even pace, from 0 to `max`. */
+    marker?: number
+    /** The time left before the allowance comes back, written out: "5d 7h". */
+    reset?: string
+    /** What the bar measures. */
+    label: string
+    /** The value as a sentence, when the bare figure does not say enough. */
+    valueText?: string
+  }>(),
+  {
+    max: 100,
+  },
+)
 
 const { t, n } = useI18n()
 

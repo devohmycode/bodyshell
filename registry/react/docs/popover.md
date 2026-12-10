@@ -10,18 +10,16 @@ A floating card that opens beside its trigger, for more than a hint: a short for
 
 ```tsx
 <Popover>
-  <PopoverTrigger render={<Button variant="outline" />}>Open a popover</PopoverTrigger>
+  <PopoverTrigger render={<Button variant="outline" />}>{texts.openPopover}</PopoverTrigger>
   <PopoverContent align="start">
-    <p className="font-medium">Share</p>
-    <p className="text-muted-foreground">
-      Anyone with the link can view the project.
-    </p>
-    <Input readOnly value="https://example.com/p/bodyshell" aria-label="Share link" />
+    <p className="font-medium">{texts.share}</p>
+    <p className="text-muted-foreground">{texts.shareText}</p>
+    <Input readOnly value={SHARE_LINK} aria-label={texts.shareLink} />
   </PopoverContent>
 </Popover>
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L384), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L409), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Popover
 

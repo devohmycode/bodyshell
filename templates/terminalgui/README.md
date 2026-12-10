@@ -55,8 +55,8 @@ needs that line to run xUnit v3. Started with no terminal at all (from a service
 one and stops with the exit code 1.
 
 Terminal.Gui runs in the terminals of Windows, Linux and macOS. The template was built and tested on Windows 11 with
-the .NET SDK 10.0.404. Its interface is tested by drawing it on Terminal.Gui's driver with no terminal behind it and
-reading the screen back, not by eye in every terminal.
+the .NET SDK 10.0.404, and CI builds and tests it on Windows, Linux and macOS. Its interface is tested by drawing it
+on Terminal.Gui's driver with no terminal behind it and reading the screen back, not by eye in every terminal.
 
 Environment variables that change it:
 

@@ -1,13 +1,7 @@
 // What the gallery's sections are laid out with.
 import type { ReactNode } from "react";
 
-export function Section({
-  title,
-  children,
-}: {
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
+export function Section({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     // One column that may shrink under its content's width: in a narrow
     // window a wide example scrolls inside its own box, not the page.

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short text above a control, shown after a short delay on hover and on keyboard focus, hidden with Escape; the control is described by it (aria-describedby).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod tooltip;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod tooltip;",
+      "line": "pub use tooltip::Tooltip;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"tooltip.css\"),"
+    }
+  ],
+  "docs": "Tooltip is in src/components/tooltip.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/tooltip.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tooltip.css",
+      "content": "/* Tooltip. */\n\n.tooltip-anchor {\n  position: relative;\n  display: inline-flex;\n}\n\n.tooltip {\n  position: absolute;\n  z-index: 50;\n  bottom: calc(100% + 6px);\n  left: 50%;\n  width: max-content;\n  max-width: 260px;\n  padding: 5px 9px;\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius-sm);\n  background: hsl(var(--panel));\n  box-shadow: 0 6px 18px hsl(220 20% 10% / 16%);\n  color: hsl(var(--fg));\n  font-size: 0.8rem;\n  line-height: 1.4;\n  opacity: 0;\n  transform: translate(-50%, 2px);\n  transition: opacity 0.12s ease-out, transform 0.12s ease-out;\n  visibility: hidden;\n}\n\n.tooltip--shown {\n  opacity: 1;\n  transform: translate(-50%, 0);\n  visibility: visible;\n}\n",
+      "target": "src/components/tooltip.css"
+    },
+    {
+      "path": "src/components/tooltip.rs",
+      "content": "//! A short text about a control, shown above it when the pointer rests on it or the keyboard focuses it, after a short\n//! delay; Escape hides it, leaving the pointer or the focus too. It stays while the pointer is on the text itself. The\n//! control is described by it (`aria-describedby`), so assistive technology reads it with the control's name.\n\nuse std::time::Duration;\n\nuse dioxus::prelude::*;\n\nuse super::use_id;\n\n/// How long the pointer or the focus rests on the control before the text shows.\nconst DELAY: Duration = Duration::from_millis(500);\n\n/// `children` is the control the text is about: its first element that takes the focus gets the description.\n#[component]\npub fn Tooltip(#[props(into)] text: String, children: Element) -> Element {\n    let id = use_id(\"tooltip\");\n    let mut shown = use_signal(|| false);\n    // each pointer or focus move counts, so a late timer does not show a text already left\n    let mut turn = use_signal(|| 0u64);\n\n    let mut show_later = move || {\n        let mine = *turn.peek() + 1;\n        turn.set(mine);\n        spawn(async move {\n            tokio::time::sleep(DELAY).await;\n            if *turn.peek() == mine {\n                shown.set(true);\n            }\n        });\n    };\n    let mut hide = move || {\n        turn += 1;\n        if *shown.peek() {\n            shown.set(false);\n        }\n    };\n\n    let describe = format!(\n        \"const tip = document.getElementById('{id}'); const control = tip?.parentElement?.querySelector('button, a[href], input, select, textarea, [tabindex]'); if (control) control.setAttribute('aria-describedby', '{id}');\"\n    );\n    rsx! {\n        span {\n            class: \"tooltip-anchor\",\n            onmounted: move |_| {\n                document::eval(&describe);\n            },\n            onmouseenter: move |_| show_later(),\n            onmouseleave: move |_| hide(),\n            onfocusin: move |_| show_later(),\n            onfocusout: move |_| hide(),\n            onkeydown: move |e| {\n                if e.key() == Key::Escape && shown() {\n                    e.stop_propagation();\n                    hide();\n                }\n            },\n            {children}\n            span {\n                id: \"{id}\",\n                class: if shown() { \"tooltip tooltip--shown\" } else { \"tooltip\" },\n                role: \"tooltip\",\n                \"{text}\"\n            }\n        }\n    }\n}\n",
+      "target": "src/components/tooltip.rs"
+    }
+  ]
+}

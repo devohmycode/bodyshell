@@ -11,11 +11,11 @@ The model's reasoning, folded under one line. While the reasoning streams the bl
 
 ```tsx
 <Reasoning streaming={streaming} labels={reasoningLabels}>
-  {THOUGHTS.slice(0, written)}
+  {thoughts.slice(0, written)}
 </Reasoning>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L188), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L200), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Reasoning
 

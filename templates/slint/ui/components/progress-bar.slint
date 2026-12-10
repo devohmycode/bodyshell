@@ -1,0 +1,48 @@
+import { Theme } from "../theme.slint";
+
+// How far a task has gone, from 0 to 1. While the total is unknown, `indeterminate` runs a short bar across the track,
+// again and again; where the system asks for less motion, that bar stands still in the middle.
+export component ProgressBar {
+    in property <float> progress;
+    in property <bool> indeterminate;
+    in property <string> label;
+
+    // how far the running bar has gone across the track, from 0 to 1 (its left edge from -30% to 100% of the width)
+    property <float> phase: root.indeterminate && !Theme.reduced-motion ? Math.mod(animation-tick() / 1600ms, 1) : 0.5;
+
+    min-height: 8px;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    accessible-role: progress-indicator;
+    accessible-label: root.label;
+    // an unknown total has no value to tell
+    accessible-value: root.indeterminate ? "" : Math.round(Math.clamp(root.progress, 0, 1) * 100) + "%";
+    Rectangle {
+        height: 1px;
+        y: (root.height - self.height) / 2;
+        background: Theme.c.control-strong;
+    }
+    Rectangle {
+        x: 0;
+        width: root.width * Math.clamp(root.progress, 0, 1);
+        height: 3px;
+        y: (root.height - self.height) / 2;
+        border-radius: 1.5px;
+        background: Theme.accent;
+        visible: !root.indeterminate;
+        animate width { duration: Theme.fast; }
+    }
+    Rectangle {
+        height: 3px;
+        y: (root.height - self.height) / 2;
+        clip: true;
+        visible: root.indeterminate;
+        segment := Rectangle {
+            x: parent.width * (1.3 * root.phase - 0.3);
+            width: parent.width * 0.3;
+            border-radius: 1.5px;
+            background: Theme.accent;
+        }
+    }
+}

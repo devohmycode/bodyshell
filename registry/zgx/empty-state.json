@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows when it has nothing yet: an icon, a title, a text and optional actions.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "Button = require(\"@self/button\"),",
+      "line": "\tEmptyState = require(\"@self/empty_state\"),"
+    }
+  ],
+  "docs": "Empty state is in ui/ds/empty_state.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/empty-state.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/ds/empty_state.luau",
+      "content": "-- An empty state: what a list or page shows with nothing in it, saying\n-- what would be there and how to get some. A glyph on a quiet tile, a\n-- title, a line under it, and an action or two, centred in the room it\n-- has. `size = \"sm\"` for a panel or a list's room (a smaller tile, no\n-- second action's worth of space).\n--\n-- `EmptyState { icon = \"inbox\", title = \"No pull requests\", body = \"…\",\n--   action = { label = \"New pull request\", on_click = … } }`. `title` and\n-- `body` may be functions (words that follow a search as it is typed).\n\nlocal Button = require(\"@self/button\")\nlocal Icon = require(\"@self/icon\")\n\n-- (Its words may be messages, `ui.t`, each drawn as it is.)\nexport type Action = { label: string | Message | () -> string, on_click: (() -> ())?, icon: Icon.Name? }\nexport type Props = {\n\ticon: Icon.Name?,\n\t-- Anything in the tile's place (a mark, an illustration).\n\tart: Node?,\n\ttitle: string | Message | () -> string,\n\tbody: (string | Message | () -> string)?,\n\taction: Action?,\n\tsecondary: Action?,\n\tsize: (\"sm\" | \"md\")?,\n\t-- Grow into the room it is in (a page's).\n\tfill: boolean?,\n}\n\nreturn function(props: Props): Node\n\tlocal sm = props.size == \"sm\"\n\tlocal tile = props.art\n\tif not tile and props.icon then\n\t\tlocal box = if sm then 36 else 44\n\t\ttile = ui.row {\n\t\t\tw = box,\n\t\t\th = box,\n\t\t\tshrink = 0,\n\t\t\t-- (Decoration: the title says what the page is.)\n\t\t\taria_hidden = true,\n\t\t\titems = \"center\",\n\t\t\tjustify = \"center\",\n\t\t\trounded = \"$radius.xl\",\n\t\t\tbg = \"$zeron.secondary.bg\",\n\t\t\tborder = 1,\n\t\t\tborder_color = \"$border.subtle\",\n\t\t\tcolor = \"$text.secondary\",\n\t\t\tIcon { name = props.icon, size = if sm then 18 else 20 },\n\t\t}\n\tend\n\tlocal actions: { Node } = {}\n\tif props.action then\n\t\tlocal a = props.action\n\t\ttable.insert(actions, Button {\n\t\t\ttone = \"secondary\",\n\t\t\tsize = if sm then \"sm\" else \"md\",\n\t\t\ton_click = a.on_click,\n\t\t\tif a.icon then ui.div { y = -0.5, Icon { name = a.icon, size = if sm then 14 else 16 } } else nil,\n\t\t\ta.label,\n\t\t})\n\tend\n\tif props.secondary then\n\t\tlocal a = props.secondary\n\t\ttable.insert(actions, Button { a.label, tone = \"ghost\", size = if sm then \"sm\" else \"md\", on_click = a.on_click })\n\tend\n\treturn ui.column {\n\t\titems = \"center\",\n\t\tjustify = \"center\",\n\t\tgap = if sm then \"$space.3\" else \"$space.4\",\n\t\tw_full = true,\n\t\tgrow = if props.fill then 1 else nil,\n\t\tpy = if sm then \"$space.5\" else \"$space.7\",\n\t\ttile,\n\t\tui.column {\n\t\t\titems = \"center\",\n\t\t\tgap = \"$space.1\",\n\t\t\tmax_w = 340,\n\t\t\tui.text {\n\t\t\t\tprops.title,\n\t\t\t\talign = \"center\",\n\t\t\t\ttext_size = if sm then \"$font.size.md\" else \"$font.size.lg\",\n\t\t\t\tline_height = if sm then \"$font.line.md\" else \"$font.line.lg\",\n\t\t\t\tweight = \"$font.weight.medium\",\n\t\t\t\tcolor = \"$text.primary\",\n\t\t\t\twrap = true,\n\t\t\t},\n\t\t\tif props.body\n\t\t\t\tthen ui.text {\n\t\t\t\t\tprops.body,\n\t\t\t\t\talign = \"center\",\n\t\t\t\t\ttext_size = if sm then \"$font.size.sm\" else \"$font.size.md\",\n\t\t\t\t\tline_height = if sm then \"$font.line.sm\" else 20,\n\t\t\t\t\tcolor = \"$text.secondary\",\n\t\t\t\t\twrap = true,\n\t\t\t\t}\n\t\t\t\telse nil,\n\t\t},\n\t\tif #actions > 0 then ui.row { gap = \"$space.2\", items = \"center\", pt = \"$space.1\", table.unpack(actions) } else nil,\n\t}\nend\n",
+      "target": "ui/ds/empty_state.luau"
+    }
+  ]
+}

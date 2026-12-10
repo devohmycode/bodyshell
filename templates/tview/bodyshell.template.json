@@ -28,7 +28,7 @@
       "One executable, no runtime to install; go test drives the whole app on tcell's simulation screen, without a terminal."
     ],
     "cons": [
-      "Built and tested in CI on Linux; macOS is untried.",
+      "Built and tested in CI on Linux and macOS.",
       "A terminal interface: text cells, no images; colours depend on the terminal (256 or 16 colours, NO_COLOR).",
       "tview has no tabs, progress bar, spinner nor scrolling column: the template writes its own; components come with modules, not one by one."
     ]

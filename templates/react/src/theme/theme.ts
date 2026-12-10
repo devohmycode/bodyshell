@@ -7,13 +7,7 @@
 // index.html applies the appearance and the colours kept here from last time
 // before the first paint; this keeps them up to date afterwards.
 import { hasMaterials } from "../desktop.ts";
-import {
-  type Mode,
-  type Preferences,
-  preferences,
-  TINT,
-  type WindowMaterial,
-} from "../preferences.ts";
+import { type Mode, type Preferences, preferences, TINT, type WindowMaterial } from "../preferences.ts";
 import { BUNDLED_THEMES } from "./bundledThemes.ts";
 import {
   BUILTIN_PALETTES,
@@ -47,8 +41,7 @@ function writeCache(cache: Cache): void {
 const paintedOf = (palette: ThemePalette): Painted =>
   Object.fromEntries(THEME_ROLES.map((role) => [THEME_VARIABLES[role], palette[role]]));
 
-const isDark = (mode: Mode, systemDark: boolean): boolean =>
-  mode === "dark" || (mode === "system" && systemDark);
+const isDark = (mode: Mode, systemDark: boolean): boolean => mode === "dark" || (mode === "system" && systemDark);
 
 /** The theme id chosen for an appearance; null for the built-in one. */
 const chosenFor = (prefs: Preferences, appearance: ThemeAppearance): string | null =>

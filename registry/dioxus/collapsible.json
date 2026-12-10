@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A header button that shows or hides the region under it: a click, Enter or Space opens or closes it, and aria-expanded tells whether it is open.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod collapsible;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod collapsible;",
+      "line": "pub use collapsible::Collapsible;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"collapsible.css\"),"
+    }
+  ],
+  "docs": "Collapsible is in src/components/collapsible.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/collapsible.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/collapsible.css",
+      "content": "/* Collapsible. */\n\n.collapsible {\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius);\n  background: hsl(var(--panel));\n}\n\n.collapsible__header {\n  display: flex;\n  width: 100%;\n  align-items: center;\n  padding: 10px 12px;\n  border: 0;\n  border-radius: var(--radius);\n  background: transparent;\n  color: hsl(var(--fg));\n  font-size: 0.9rem;\n  font-weight: 600;\n  gap: 8px;\n  text-align: left;\n}\n\n.collapsible__header:hover {\n  background: hsl(var(--fg) / 5%);\n}\n\n.collapsible__chevron {\n  color: hsl(var(--icon));\n  transition: transform 0.15s ease-out;\n}\n\n.collapsible--open .collapsible__chevron {\n  transform: rotate(90deg);\n}\n\n.collapsible__panel {\n  padding: 2px 14px 14px 36px;\n  color: hsl(var(--muted));\n  font-size: 0.88rem;\n  line-height: 1.5;\n}\n\n.collapsible__panel[hidden] {\n  display: none;\n}\n",
+      "target": "src/components/collapsible.css"
+    },
+    {
+      "path": "src/components/collapsible.rs",
+      "content": "//! A header that shows or hides what is under it. The header is a button: a click, Enter or Space opens or closes it,\n//! and it tells assistive technology whether it is open (`aria-expanded`).\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName, use_id};\n\n#[component]\npub fn Collapsible(#[props(into)] title: String, open: bool, ontoggle: EventHandler<bool>, children: Element) -> Element {\n    let id = use_id(\"collapsible\");\n    rsx! {\n        div { class: if open { \"collapsible collapsible--open\" } else { \"collapsible\" },\n            button {\n                r#type: \"button\",\n                id: \"{id}-header\",\n                class: \"collapsible__header\",\n                aria_expanded: open,\n                aria_controls: \"{id}-panel\",\n                onclick: move |_| ontoggle.call(!open),\n                span { class: \"collapsible__chevron\", Icon { name: IconName::ChevronRight, size: 16 } }\n                span { \"{title}\" }\n            }\n            div {\n                id: \"{id}-panel\",\n                class: \"collapsible__panel\",\n                role: \"region\",\n                aria_labelledby: \"{id}-header\",\n                hidden: !open,\n                {children}\n            }\n        }\n    }\n}\n",
+      "target": "src/components/collapsible.rs"
+    }
+  ]
+}

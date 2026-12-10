@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group in the theme's surface colour: a title, its content, then optional actions.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "pyside6-essentials",
+    "version": ">=6.12.1,<6.13",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Card is in src/{snake}/qml/components/Card.qml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/pyside/docs/card.md",
+  "meta": {
+    "template": "pyside",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/qml/components/Card.qml",
+      "content": "// A card: a surface with a border, a title when it has one, then its content in a column, then its actions in a row\n// when it has some (`actions: [Button { … }]`).\n\nimport QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\n\nPane {\n    id: card\n\n    property string title\n    default property alias content: body.data\n    property alias actions: actionRow.data\n\n    Layout.fillWidth: true\n    padding: 16\n\n    background: Rectangle {\n        radius: 8\n        color: theme.surface\n        border.color: theme.border\n    }\n\n    ColumnLayout {\n        anchors.fill: parent\n        spacing: 12\n\n        Label {\n            Layout.fillWidth: true\n            visible: text !== \"\"\n            text: card.title\n            font.pixelSize: 15\n            font.weight: Font.DemiBold\n            elide: Text.ElideRight\n        }\n\n        ColumnLayout {\n            id: body\n\n            Layout.fillWidth: true\n            visible: children.length > 0\n            spacing: 12\n        }\n\n        RowLayout {\n            id: actionRow\n\n            Layout.alignment: Qt.AlignRight\n            visible: children.length > 0\n            spacing: 8\n        }\n    }\n}\n",
+      "target": "src/{snake}/qml/components/Card.qml"
+    }
+  ]
+}

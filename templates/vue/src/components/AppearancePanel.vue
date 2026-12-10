@@ -28,29 +28,37 @@ const { t, n } = useI18n()
 const store = useAppearanceStore()
 const overlay = computed(() => store.state.overlays[store.overlayKey])
 
-const themeOptions = computed(() => (['dark', 'light', 'system'] as const).map(value => ({
-  value,
-  label: t(`appearance.themes.${value}`),
-})))
-const iconOptions = computed(() => (['default', 'outline', 'filled'] as const).map(value => ({
-  value,
-  label: t(`appearance.iconThemes.${value}`),
-})))
+const themeOptions = computed(() =>
+  (['dark', 'light', 'system'] as const).map((value) => ({
+    value,
+    label: t(`appearance.themes.${value}`),
+  })),
+)
+const iconOptions = computed(() =>
+  (['default', 'outline', 'filled'] as const).map((value) => ({
+    value,
+    label: t(`appearance.iconThemes.${value}`),
+  })),
+)
 // The curated choices first, then the fonts read from the device, and the saved font if it is in neither.
 const fontOptions = computed(() => {
-  const options = FONT_CHOICES.map(family => ({ value: family, label: family || t('appearance.systemFont') }))
+  const options = FONT_CHOICES.map((family) => ({ value: family, label: family || t('appearance.systemFont') }))
   for (const family of [...store.installedFonts, store.state.uiFont]) {
-    if (!options.some(option => option.value === family)) options.push({ value: family, label: family })
+    if (!options.some((option) => option.value === family)) options.push({ value: family, label: family })
   }
   return options
 })
 
-const driveOptions = computed(() => (['linearVertical', 'linearHorizontal', 'circular'] as const).map(value => ({
-  value,
-  label: t(`appearance.driveStyles.${value}`),
-})))
+const driveOptions = computed(() =>
+  (['linearVertical', 'linearHorizontal', 'circular'] as const).map((value) => ({
+    value,
+    label: t(`appearance.driveStyles.${value}`),
+  })),
+)
 
-const blendGroups = computed(() => BLEND_GROUPS.map(group => group.map(value => ({ value, label: t(`blend.${value}`) }))))
+const blendGroups = computed(() =>
+  BLEND_GROUPS.map((group) => group.map((value) => ({ value, label: t(`blend.${value}`) }))),
+)
 
 const percent = (value: number) => n(value / 100, 'percent')
 
@@ -87,9 +95,13 @@ function setBlendTarget(value: BlendTarget) {
       </template>
       <div class="setting-row">
         <span class="setting-row__label">
-          {{ store.fontError ? t(store.fontError) : store.installedFonts.length
-            ? t('appearance.fontsListed', store.installedFonts.length)
-            : t('appearance.fontsHint') }}
+          {{
+            store.fontError
+              ? t(store.fontError)
+              : store.installedFonts.length
+                ? t('appearance.fontsListed', store.installedFonts.length)
+                : t('appearance.fontsHint')
+          }}
         </span>
         <button class="outline-button" type="button" @click="store.loadInstalledFonts()">
           {{ t('appearance.listFonts') }}
@@ -181,7 +193,12 @@ function setBlendTarget(value: BlendTarget) {
           />
         </div>
 
-        <div v-if="!store.state.sameSettings" class="page-tabs" role="tablist" :aria-label="t('appearance.pageToCustomize')">
+        <div
+          v-if="!store.state.sameSettings"
+          class="page-tabs"
+          role="tablist"
+          :aria-label="t('appearance.pageToCustomize')"
+        >
           <button
             v-for="page in PAGE_IDS"
             :key="page"
@@ -195,28 +212,64 @@ function setBlendTarget(value: BlendTarget) {
         </div>
 
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.overlayBlur'), value: `${overlay.blur} px` }) }}</span>
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.overlayBlur'), value: `${overlay.blur} px` })
+          }}</span>
           <SliderControl v-model="overlay.blur" :min="0" :max="128" :step="1" :label="t('appearance.overlayBlur')" />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.overlayOpacity'), value: percent(overlay.opacity) }) }}</span>
-          <SliderControl v-model="overlay.opacity" :min="0" :max="50" :step="1" :label="t('appearance.overlayOpacity')" />
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.overlayOpacity'), value: percent(overlay.opacity) })
+          }}</span>
+          <SliderControl
+            v-model="overlay.opacity"
+            :min="0"
+            :max="50"
+            :step="1"
+            :label="t('appearance.overlayOpacity')"
+          />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.mediaContrast'), value: percent(overlay.contrast) }) }}</span>
-          <SliderControl v-model="overlay.contrast" :min="50" :max="200" :step="1" :label="t('appearance.mediaContrast')" />
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.mediaContrast'), value: percent(overlay.contrast) })
+          }}</span>
+          <SliderControl
+            v-model="overlay.contrast"
+            :min="50"
+            :max="200"
+            :step="1"
+            :label="t('appearance.mediaContrast')"
+          />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.mediaBrightness'), value: percent(overlay.brightness) }) }}</span>
-          <SliderControl v-model="overlay.brightness" :min="50" :max="200" :step="1" :label="t('appearance.mediaBrightness')" />
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.mediaBrightness'), value: percent(overlay.brightness) })
+          }}</span>
+          <SliderControl
+            v-model="overlay.brightness"
+            :min="50"
+            :max="200"
+            :step="1"
+            :label="t('appearance.mediaBrightness')"
+          />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.overlayNoise'), value: percent(overlay.noise) }) }}</span>
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.overlayNoise'), value: percent(overlay.noise) })
+          }}</span>
           <SliderControl v-model="overlay.noise" :min="0" :max="20" :step="1" :label="t('appearance.overlayNoise')" />
         </div>
         <div class="setting-row">
-          <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.noiseScale'), value: n(overlay.noiseScale) }) }}</span>
-          <SliderControl v-model="overlay.noiseScale" :min="0.2" :max="1" :step="0.1" :label="t('appearance.noiseScale')" />
+          <span class="setting-row__label">{{
+            t('appearance.withValue', { label: t('appearance.noiseScale'), value: n(overlay.noiseScale) })
+          }}</span>
+          <SliderControl
+            v-model="overlay.noiseScale"
+            :min="0.2"
+            :max="1"
+            :step="0.1"
+            :label="t('appearance.noiseScale')"
+          />
         </div>
         <div class="setting-row">
           <span class="setting-row__label">{{ t('appearance.overlayBackground') }}</span>
@@ -224,7 +277,12 @@ function setBlendTarget(value: BlendTarget) {
             <button class="outline-button" type="button" @click="store.openMediaDialog('overlay')">
               <Image :size="15" /> {{ t('media.manager') }}
             </button>
-            <button class="icon-button" type="button" :aria-label="t('appearance.nextBackground')" @click="store.cycleBuiltin('overlay')">
+            <button
+              class="icon-button"
+              type="button"
+              :aria-label="t('appearance.nextBackground')"
+              @click="store.cycleBuiltin('overlay')"
+            >
               <RotateCcw :size="15" />
             </button>
           </div>
@@ -245,18 +303,10 @@ function setBlendTarget(value: BlendTarget) {
           <div class="setting-row">
             <span class="setting-row__label">{{ t('appearance.blendTarget') }}</span>
             <div class="page-tabs page-tabs--compact">
-              <button
-                type="button"
-                :aria-pressed="overlay.blendTarget === 'ui'"
-                @click="setBlendTarget('ui')"
-              >
+              <button type="button" :aria-pressed="overlay.blendTarget === 'ui'" @click="setBlendTarget('ui')">
                 {{ t('appearance.blendInterface') }}
               </button>
-              <button
-                type="button"
-                :aria-pressed="overlay.blendTarget === 'fill'"
-                @click="setBlendTarget('fill')"
-              >
+              <button type="button" :aria-pressed="overlay.blendTarget === 'fill'" @click="setBlendTarget('fill')">
                 {{ t('appearance.blendBackground') }}
               </button>
             </div>
@@ -277,7 +327,7 @@ function setBlendTarget(value: BlendTarget) {
                 <Check v-if="overlay.tint === tint" :size="13" />
               </button>
               <label class="swatch swatch--custom">
-                <input v-model="overlay.tint" type="color" :aria-label="t('appearance.customTint')">
+                <input v-model="overlay.tint" type="color" :aria-label="t('appearance.customTint')" />
               </label>
             </div>
           </div>
@@ -299,21 +349,56 @@ function setBlendTarget(value: BlendTarget) {
 
     <SettingsCard :title="t('appearance.style')" :icon="SlidersHorizontal">
       <template #actions>
-        <button class="icon-button" type="button" :aria-label="t('appearance.resetStyle')" @click="store.resetFilters()">
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="t('appearance.resetStyle')"
+          @click="store.resetFilters()"
+        >
           <RotateCcw :size="15" />
         </button>
       </template>
       <div class="setting-row">
-        <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.brightness'), value: percent(store.state.filters.brightness) }) }}</span>
-        <SliderControl v-model="store.state.filters.brightness" :min="80" :max="200" :step="1" :label="t('appearance.brightness')" />
+        <span class="setting-row__label">{{
+          t('appearance.withValue', {
+            label: t('appearance.brightness'),
+            value: percent(store.state.filters.brightness),
+          })
+        }}</span>
+        <SliderControl
+          v-model="store.state.filters.brightness"
+          :min="80"
+          :max="200"
+          :step="1"
+          :label="t('appearance.brightness')"
+        />
       </div>
       <div class="setting-row">
-        <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.contrast'), value: percent(store.state.filters.contrast) }) }}</span>
-        <SliderControl v-model="store.state.filters.contrast" :min="80" :max="200" :step="1" :label="t('appearance.contrast')" />
+        <span class="setting-row__label">{{
+          t('appearance.withValue', { label: t('appearance.contrast'), value: percent(store.state.filters.contrast) })
+        }}</span>
+        <SliderControl
+          v-model="store.state.filters.contrast"
+          :min="80"
+          :max="200"
+          :step="1"
+          :label="t('appearance.contrast')"
+        />
       </div>
       <div class="setting-row">
-        <span class="setting-row__label">{{ t('appearance.withValue', { label: t('appearance.dialogBlur'), value: `${store.state.filters.dialogBlur} px` }) }}</span>
-        <SliderControl v-model="store.state.filters.dialogBlur" :min="0" :max="32" :step="1" :label="t('appearance.dialogBlurShort')" />
+        <span class="setting-row__label">{{
+          t('appearance.withValue', {
+            label: t('appearance.dialogBlur'),
+            value: `${store.state.filters.dialogBlur} px`,
+          })
+        }}</span>
+        <SliderControl
+          v-model="store.state.filters.dialogBlur"
+          :min="0"
+          :max="32"
+          :step="1"
+          :label="t('appearance.dialogBlurShort')"
+        />
       </div>
     </SettingsCard>
 
@@ -357,8 +442,8 @@ function setBlendTarget(value: BlendTarget) {
   font-size: 0.78rem;
 }
 
-.page-tabs button[aria-selected="true"],
-.page-tabs button[aria-pressed="true"] {
+.page-tabs button[aria-selected='true'],
+.page-tabs button[aria-pressed='true'] {
   background: hsl(var(--panel));
   color: hsl(var(--fg));
 }
@@ -385,8 +470,10 @@ function setBlendTarget(value: BlendTarget) {
   place-items: center;
 }
 
-.swatch[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--fg));
+.swatch[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px hsl(var(--bg)),
+    0 0 0 4px hsl(var(--fg));
 }
 
 .swatch--custom {

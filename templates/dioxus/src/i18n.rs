@@ -3,10 +3,12 @@
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
 //! holds values (`"Welcome to {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
 //! [`tr_key`] where it is written and translated with [`tr`] where it is shown. `locales/fr.toml` gives the French of
-//! each text, keyed by the English one; a text missing from it shows in English, and the tests list it.
+//! each text, keyed by the English one; a text missing from it shows in English, and the tests list it. So one English
+//! text has one translation wherever it shows: when the same English word needs two French words (the verb
+//! "Archive" and the folder "Archives"), write two English texts.
 //!
-//! The language is a setting (Appearance > Language). A component that shows a text reads the language through [`tr`],
-//! so it is drawn again when the language changes. To add a language: a variant in [`Lang`], its name in
+//! The language comes from the app ([`follow`]: here the setting Appearance > Language); without a source, English. A
+//! component that shows a text reads the language through [`tr`], so it is drawn again when the language changes. To add a language: a variant in [`Lang`], its name in
 //! [`Lang::ALL`] and its catalogue beside `fr.toml` in [`Lang::catalogue`] and [`table`].
 
 use std::collections::HashMap;
@@ -46,10 +48,18 @@ impl Lang {
     }
 }
 
-/// The language of the interface, followed from the settings: it changes, and redraws its readers, only when the
+/// Where the language comes from: a function that reads it, set once by [`follow`].
+static SOURCE: OnceLock<fn() -> Lang> = OnceLock::new();
+/// The language of the interface, followed from its source: it changes, and redraws its readers, only when the
 /// language itself changes.
-static LANG: GlobalMemo<Lang> = Memo::global(|| crate::settings::SETTINGS.read().language);
+static LANG: GlobalMemo<Lang> = Memo::global(|| SOURCE.get().map_or_else(Lang::default, |source| source()));
 static FR: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+
+/// Gives the language its source, once and before the window opens: a function that reads it from a signal (the
+/// settings, `|| SETTINGS.read().language`), so that the interface follows it. Without one, the interface is in English.
+pub fn follow(source: fn() -> Lang) {
+    let _ = SOURCE.set(source);
+}
 
 /// The language of the interface (the component being drawn follows it).
 pub fn lang() -> Lang {
@@ -119,20 +129,27 @@ mod tests {
                     stack.push(path);
                 } else if path.extension().is_some_and(|e| e == "rs") && !path.ends_with("i18n.rs") {
                     let text = std::fs::read_to_string(&path).unwrap();
-                    for (i, _) in text.match_indices('(') {
-                        let before = &text[..i];
-                        let call = ["tr", "tr_with", "tr_key"].iter().any(|name| {
-                            before.ends_with(name) && !before[..before.len() - name.len()].ends_with(|c: char| c.is_alphanumeric() || c == '_')
-                        });
-                        if !call {
-                            continue;
-                        }
-                        let rest = text[i + 1..].trim_start();
-                        if let Some(literal) = rest.strip_prefix('"') {
-                            found.push((unescape(literal), path.display().to_string()));
-                        }
-                    }
+                    found.extend(texts_in(&text).into_iter().map(|en| (en, path.display().to_string())));
                 }
+            }
+        }
+        found
+    }
+
+    /// The texts of a source file that go through `tr`, `tr_with` and `tr_key`.
+    fn texts_in(text: &str) -> Vec<String> {
+        let mut found = Vec::new();
+        for (i, _) in text.match_indices('(') {
+            let before = &text[..i];
+            let call = ["tr", "tr_with", "tr_key"]
+                .iter()
+                .any(|name| before.ends_with(name) && !before[..before.len() - name.len()].ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+            if !call {
+                continue;
+            }
+            let rest = text[i + 1..].trim_start();
+            if let Some(literal) = rest.strip_prefix('"') {
+                found.push(unescape(literal));
             }
         }
         found
@@ -187,24 +204,22 @@ mod tests {
     }
 
     #[test]
-    fn the_code_has_texts_to_translate() {
+    fn the_scan_finds_the_texts_to_translate() {
         // (a guard for the two tests above: a scan that finds nothing would pass them both)
-        assert!(texts_of_the_code().len() > 50);
+        let code = "tr(\"Save\") tr_with(\"{n} files\", &[]) tr_key( \"Say \\\"hi\\\"\") str(\"no\") attr(\"no\")";
+        assert_eq!(texts_in(code), ["Save", "{n} files", "Say \"hi\""]);
     }
 
     #[test]
     fn values_take_their_place_in_a_text() {
         assert_eq!(fill("{n} of {total}", &[("n", &3), ("total", &12)]), "3 of 12");
-        assert_eq!(fill("Welcome to {name}", &[("name", &"Notes")]), "Welcome to Notes");
+        assert_eq!(fill("Hello, {name}", &[("name", &"Notes")]), "Hello, Notes");
     }
 
     #[test]
-    fn each_language_has_a_settings_key_and_a_name() {
+    fn each_language_has_a_key_and_a_name() {
         let keys: Vec<&str> = Lang::ALL.iter().map(|(l, _)| l.key()).collect();
         assert_eq!(keys, ["en", "fr"]);
-        for (lang, _) in Lang::ALL {
-            let text = toml::to_string(&crate::settings::Settings { language: lang, ..Default::default() }).unwrap();
-            assert!(text.contains(&format!("language = \"{}\"", lang.key())), "{text}");
-        }
+        assert!(Lang::ALL.iter().all(|(_, name)| !name.is_empty()));
     }
 }

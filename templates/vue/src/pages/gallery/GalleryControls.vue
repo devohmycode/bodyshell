@@ -1,6 +1,20 @@
 <script setup lang="ts">
-import { Bold, Ellipsis, FileText, Film, Image, Italic, LayoutGrid, Music, Pin, Plus, Trash2, Underline } from '@lucide/vue'
+import {
+  Bold,
+  Ellipsis,
+  FileText,
+  Film,
+  Image,
+  Italic,
+  LayoutGrid,
+  Music,
+  Pin,
+  Plus,
+  Trash2,
+  Underline,
+} from '@lucide/vue'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppList, { type ListItem } from '@/components/ui/AppList.vue'
 import AppTooltip from '@/components/ui/AppTooltip.vue'
@@ -16,9 +30,12 @@ import SwitchControl from '@/components/ui/SwitchControl.vue'
 import ToggleButton from '@/components/ui/ToggleButton.vue'
 import GallerySection from './GallerySection.vue'
 
+const { t, n } = useI18n()
+
 const density = ref('comfortable')
 const layout = ref('grid')
 const volume = ref(40)
+const mobileSync = ref(false)
 const notifications = ref(true)
 const remember = ref(true)
 const formats = ref([
@@ -29,7 +46,7 @@ const formats = ref([
 // Ticked when every format is, mixed when some are; ticking it sets them all.
 const allFormats = computed({
   get: () => {
-    const on = formats.value.filter(format => format.on).length
+    const on = formats.value.filter((format) => format.on).length
     return on === formats.value.length ? true : on > 0 ? 'indeterminate' : false
   },
   set: (value: boolean | 'indeterminate') => {
@@ -45,126 +62,149 @@ const pinned = ref(false)
 const accent = ref('#425bdd')
 const tint = ref('#1baf7a99')
 
-const colorPresets: ColorPreset[] = [
-  { value: '#425bdd', label: 'Indigo' },
-  { value: '#1baf7a', label: 'Green' },
-  { value: '#eda100', label: 'Yellow' },
-  { value: '#eb6834', label: 'Orange' },
-  { value: '#e87ba4', label: 'Pink' },
-]
+const colorPresets = computed<ColorPreset[]>(() => [
+  { value: '#425bdd', label: t('gallery.controls.color.presets.indigo') },
+  { value: '#1baf7a', label: t('gallery.controls.color.presets.green') },
+  { value: '#eda100', label: t('gallery.controls.color.presets.yellow') },
+  { value: '#eb6834', label: t('gallery.controls.color.presets.orange') },
+  { value: '#e87ba4', label: t('gallery.controls.color.presets.pink') },
+])
 
-const densityOptions = [
-  { value: 'compact', label: 'Compact' },
-  { value: 'comfortable', label: 'Comfortable' },
-  { value: 'spacious', label: 'Spacious' },
-]
-const layoutOptions = [
-  { value: 'grid', label: 'Grid' },
-  { value: 'list', label: 'List' },
-  { value: 'columns', label: 'Columns' },
-]
+const densityOptions = computed(() => [
+  { value: 'compact', label: t('gallery.controls.choices.densities.compact') },
+  { value: 'comfortable', label: t('gallery.controls.choices.densities.comfortable') },
+  { value: 'spacious', label: t('gallery.controls.choices.densities.spacious') },
+])
+const layoutOptions = computed(() => [
+  { value: 'grid', label: t('gallery.controls.choices.layouts.grid') },
+  { value: 'list', label: t('gallery.controls.choices.layouts.list') },
+  { value: 'columns', label: t('gallery.controls.choices.layouts.columns') },
+])
 // The first letters of a label move to it: try "s" in the list of files.
-const fileItems: ListItem[] = [
-  { value: 'brief', label: 'Brief.md', description: 'Text · 12 KB', icon: FileText },
-  { value: 'cover', label: 'Cover.png', description: 'Image · 1.8 MB', icon: Image },
-  { value: 'interview', label: 'Interview.mp3', description: 'Audio · 24 MB', icon: Music },
-  { value: 'mockup', label: 'Mockup.png', description: 'Image · 4.2 MB', icon: Image },
-  { value: 'notes', label: 'Notes.md', description: 'Text · 3 KB', icon: FileText },
-  { value: 'script', label: 'Script.md', description: 'Text · 8 KB', icon: FileText },
-  { value: 'storyboard', label: 'Storyboard.png', description: 'Image · 6.5 MB', icon: Image },
-  { value: 'teaser', label: 'Teaser.mp4', description: 'Video · 96 MB', icon: Film },
-]
+const FILES = [
+  { value: 'brief', icon: FileText },
+  { value: 'cover', icon: Image },
+  { value: 'interview', icon: Music },
+  { value: 'mockup', icon: Image },
+  { value: 'notes', icon: FileText },
+  { value: 'script', icon: FileText },
+  { value: 'storyboard', icon: Image },
+  { value: 'teaser', icon: Film },
+] as const
+const fileItems = computed<ListItem[]>(() =>
+  FILES.map(({ value, icon }) => ({
+    value,
+    label: t(`gallery.controls.lists.items.${value}.label`),
+    description: t(`gallery.controls.lists.items.${value}.description`),
+    icon,
+  })),
+)
 const file = ref('cover')
 const opened = ref('')
-const channelItems: ListItem[] = [
-  { value: 'general', label: 'General' },
-  { value: 'design', label: 'Design' },
-  { value: 'releases', label: 'Releases' },
-  { value: 'archive', label: 'Archive', description: 'Read only', disabled: true },
-  { value: 'support', label: 'Support' },
-]
+const openedName = computed(() => fileItems.value.find((item) => item.value === opened.value)?.label ?? opened.value)
+const channelItems = computed<ListItem[]>(() => [
+  { value: 'general', label: t('gallery.controls.lists.channelItems.general') },
+  { value: 'design', label: t('gallery.controls.lists.channelItems.design') },
+  { value: 'releases', label: t('gallery.controls.lists.channelItems.releases') },
+  {
+    value: 'archive',
+    label: t('gallery.controls.lists.channelItems.archive'),
+    description: t('gallery.controls.lists.channelItems.readOnly'),
+    disabled: true,
+  },
+  { value: 'support', label: t('gallery.controls.lists.channelItems.support') },
+])
 const channels = ref(['general', 'releases'])
 
-const syncOptions = [
-  { value: 'always', label: 'Always', description: 'Also on a metered connection.' },
-  { value: 'wifi', label: 'On Wi-Fi only' },
-  { value: 'never', label: 'Never', description: 'Sync is started by hand.' },
-]
+const syncOptions = computed(() => [
+  {
+    value: 'always',
+    label: t('gallery.controls.radios.options.always'),
+    description: t('gallery.controls.radios.hints.always'),
+  },
+  { value: 'wifi', label: t('gallery.controls.radios.options.wifi') },
+  {
+    value: 'never',
+    label: t('gallery.controls.radios.options.never'),
+    description: t('gallery.controls.radios.hints.never'),
+  },
+])
 </script>
 
 <template>
   <div class="stack">
-    <GallerySection title="Buttons" files="AppButton" layout="row">
-      <AppButton variant="primary">
-        <Plus :size="15" /> New
-      </AppButton>
-      <AppButton>Outline</AppButton>
-      <AppButton variant="ghost">Subtle</AppButton>
-      <AppButton variant="danger">
-        <Trash2 :size="15" /> Delete
-      </AppButton>
-      <AppButton size="sm">Small</AppButton>
-      <AppButton disabled>Disabled</AppButton>
+    <GallerySection :title="t('gallery.controls.sections.buttons')" files="AppButton" layout="row">
+      <AppButton variant="primary"> <Plus :size="15" /> {{ t('gallery.controls.buttons.new') }} </AppButton>
+      <AppButton>{{ t('gallery.controls.buttons.outline') }}</AppButton>
+      <AppButton variant="ghost">{{ t('gallery.controls.buttons.subtle') }}</AppButton>
+      <AppButton variant="danger"> <Trash2 :size="15" /> {{ t('gallery.controls.buttons.delete') }} </AppButton>
+      <AppButton size="sm">{{ t('gallery.controls.buttons.small') }}</AppButton>
+      <AppButton disabled>{{ t('gallery.controls.buttons.disabled') }}</AppButton>
       <!-- @bodyshell-example tooltip -->
-      <AppTooltip text="More actions">
-        <AppButton size="icon" aria-label="More actions">
+      <AppTooltip :text="t('gallery.controls.buttons.more')">
+        <AppButton size="icon" :aria-label="t('gallery.controls.buttons.more')">
           <Ellipsis :size="16" />
         </AppButton>
       </AppTooltip>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Toggle buttons" files="ToggleButton" layout="row">
+    <GallerySection :title="t('gallery.controls.sections.toggles')" files="ToggleButton" layout="row">
       <!-- @bodyshell-example toggle-button -->
-      <ToggleButton v-model="bold" size="icon" label="Bold">
+      <ToggleButton v-model="bold" size="icon" :label="t('gallery.controls.toggles.bold')">
         <Bold :size="16" />
       </ToggleButton>
-      <ToggleButton v-model="italic" size="icon" label="Italic">
+      <ToggleButton v-model="italic" size="icon" :label="t('gallery.controls.toggles.italic')">
         <Italic :size="16" />
       </ToggleButton>
-      <ToggleButton v-model="underline" size="icon" label="Underline">
+      <ToggleButton v-model="underline" size="icon" :label="t('gallery.controls.toggles.underline')">
         <Underline :size="16" />
       </ToggleButton>
-      <ToggleButton v-model="pinned">
-        <Pin :size="15" /> Pin
-      </ToggleButton>
+      <ToggleButton v-model="pinned"> <Pin :size="15" /> {{ t('gallery.controls.toggles.pin') }} </ToggleButton>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Choices">
+    <GallerySection :title="t('gallery.controls.sections.choices')">
       <!-- @bodyshell-example menu-select -->
       <div class="setting-row">
-        <span class="setting-row__label">Dropdown list</span>
-        <MenuSelect v-model="density" :options="densityOptions" label="Density" />
+        <span class="setting-row__label">{{ t('gallery.controls.choices.dropdown') }}</span>
+        <MenuSelect v-model="density" :options="densityOptions" :label="t('gallery.controls.choices.density')" />
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example segmented-control -->
       <div class="setting-row">
-        <span class="setting-row__label">Segmented control</span>
-        <SegmentedControl v-model="layout" :options="layoutOptions" label="Layout" />
+        <span class="setting-row__label">{{ t('gallery.controls.choices.segmented') }}</span>
+        <SegmentedControl v-model="layout" :options="layoutOptions" :label="t('gallery.controls.choices.layout')" />
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example slider-control -->
       <div class="setting-row">
-        <span class="setting-row__label">Slider: {{ volume }}%</span>
-        <SliderControl v-model="volume" :min="0" :max="100" :step="1" label="Volume" />
+        <span class="setting-row__label">
+          {{ t('gallery.controls.choices.slider', { value: n(volume / 100, 'percent') }) }}
+        </span>
+        <SliderControl v-model="volume" :min="0" :max="100" :step="1" :label="t('gallery.controls.choices.volume')" />
       </div>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example switch-control -->
-      <div class="setting-row">
-        <span class="setting-row__label">Switch</span>
-        <SwitchControl v-model="notifications" label="Notifications" />
-      </div>
+      <!-- In a label, a click on its text toggles the switch too. -->
+      <label class="setting-row">
+        <span class="setting-row__label">{{ t('gallery.controls.choices.notifications') }}</span>
+        <SwitchControl v-model="notifications" :label="t('gallery.controls.choices.notifications')" />
+      </label>
+      <label class="setting-row">
+        <span class="setting-row__label">{{ t('gallery.controls.choices.mobileSync') }}</span>
+        <SwitchControl v-model="mobileSync" :label="t('gallery.controls.choices.mobileSync')" disabled />
+      </label>
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example checkbox-control -->
       <div class="setting-row">
-        <span class="setting-row__label">Checkbox</span>
-        <CheckboxControl v-model="remember" label="Remember this choice" />
+        <span class="setting-row__label">{{ t('gallery.controls.choices.checkbox') }}</span>
+        <CheckboxControl v-model="remember" :label="t('gallery.controls.choices.remember')" />
       </div>
       <div class="setting-row">
-        <span class="setting-row__label">Mixed while only some are ticked</span>
+        <span class="setting-row__label">{{ t('gallery.controls.choices.mixed') }}</span>
         <div class="controls__formats">
-          <CheckboxControl v-model="allFormats" label="Every format" />
+          <CheckboxControl v-model="allFormats" :label="t('gallery.controls.choices.allFormats')" />
           <CheckboxControl
             v-for="format in formats"
             :key="format.id"
@@ -177,51 +217,57 @@ const syncOptions = [
       <!-- @bodyshell-example-end -->
       <!-- @bodyshell-example rating-control -->
       <div class="setting-row">
-        <span class="setting-row__label">Rating: {{ rating }} of 5</span>
-        <RatingControl v-model="rating" label="Rating" clearable />
+        <span class="setting-row__label">{{ t('gallery.controls.choices.rating', { value: rating, max: 5 }) }}</span>
+        <RatingControl v-model="rating" :label="t('gallery.controls.choices.ratingLabel')" clearable />
       </div>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Radio buttons" files="RadioGroup">
+    <GallerySection :title="t('gallery.controls.sections.radios')" files="RadioGroup">
       <!-- @bodyshell-example radio-group -->
-      <RadioGroup v-model="sync" :options="syncOptions" label="Sync" />
+      <RadioGroup v-model="sync" :options="syncOptions" :label="t('gallery.controls.radios.label')" />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Lists" files="AppList" layout="grid">
+    <GallerySection :title="t('gallery.controls.sections.lists')" files="AppList" layout="grid">
       <!-- @bodyshell-example list -->
       <div class="gallery-column">
-        <AppList v-model="file" :items="fileItems" label="Files" max-height="188px" @open="opened = $event.label" />
+        <AppList
+          v-model="file"
+          :items="fileItems"
+          :label="t('gallery.controls.lists.files')"
+          max-height="188px"
+          @open="opened = $event.value"
+        />
         <p class="gallery-note" aria-live="polite">
-          {{ opened ? `Opened ${opened}.` : 'Enter or a double click opens an item.' }}
+          {{ opened ? t('gallery.controls.lists.opened', { name: openedName }) : t('gallery.controls.lists.openHint') }}
         </p>
       </div>
       <div class="gallery-column">
-        <AppList v-model="channels" :items="channelItems" label="Channels" multiple />
-        <p class="gallery-note">Several at once: Space or a click adds or removes one.</p>
+        <AppList v-model="channels" :items="channelItems" :label="t('gallery.controls.lists.channels')" multiple />
+        <p class="gallery-note">{{ t('gallery.controls.lists.several') }}</p>
       </div>
       <div class="gallery-column">
-        <AppList :items="[]" label="Recent files" />
+        <AppList :items="[]" :label="t('gallery.controls.lists.recent')" />
       </div>
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
-    <GallerySection title="Colour picker" files="ColorPicker" layout="row">
+    <GallerySection :title="t('gallery.controls.sections.color')" files="ColorPicker" layout="row">
       <!-- @bodyshell-example color-picker -->
-      <ColorPicker v-model="accent" label="Accent" :presets="colorPresets" />
-      <ColorPicker v-model="tint" label="Tint with opacity" alpha />
+      <ColorPicker v-model="accent" :label="t('gallery.controls.color.accent')" :presets="colorPresets" />
+      <ColorPicker v-model="tint" :label="t('gallery.controls.color.tint')" alpha />
       <!-- @bodyshell-example-end -->
     </GallerySection>
 
     <!-- @bodyshell-example settings-card -->
-    <SettingsCard title="Settings card" :icon="LayoutGrid">
+    <SettingsCard :title="t('gallery.controls.settingsCard.title')" :icon="LayoutGrid">
       <template #actions>
-        <SwitchControl v-model="notifications" label="Turn on" />
+        <SwitchControl v-model="notifications" :label="t('gallery.controls.settingsCard.turnOn')" />
       </template>
       <div class="setting-row">
-        <span class="setting-row__label">A settings row, as in Settings</span>
-        <MenuSelect v-model="density" :options="densityOptions" label="Density" />
+        <span class="setting-row__label">{{ t('gallery.controls.settingsCard.row') }}</span>
+        <MenuSelect v-model="density" :options="densityOptions" :label="t('gallery.controls.choices.density')" />
       </div>
     </SettingsCard>
     <!-- @bodyshell-example-end -->

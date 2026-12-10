@@ -11,18 +11,22 @@ A modal dialog with a title, a close button, a body and an optional footer. Focu
 ```svelte
 <AppDialog
   bind:open={dialogOpen}
-  title="Rename the project"
-  description="The blur behind the dialog follows the Settings › Appearance setting."
+  title={t('gallery.overlays.dialog.title')}
+  description={t('gallery.overlays.dialog.description')}
 >
-  <TextField bind:value={name} label="Name" />
+  <TextField bind:value={name} label={t('gallery.overlays.dialog.name')} />
   {#snippet footer()}
-    <AppButton variant="ghost" onclick={() => (dialogOpen = false)}>Cancel</AppButton>
-    <AppButton variant="primary" onclick={saveDialog}>Save</AppButton>
+    <AppButton variant="ghost" onclick={() => (dialogOpen = false)}
+      >{t('gallery.overlays.dialog.cancel')}</AppButton
+    >
+    <AppButton variant="primary" onclick={saveDialog}
+      >{t('gallery.overlays.dialog.save')}</AppButton
+    >
   {/snippet}
 </AppDialog>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L181), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L239), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppDialog
 

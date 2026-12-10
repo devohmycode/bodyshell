@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A modal window over the app with a title, content and two actions: it takes the focus, keeps Tab inside, closes with Escape or a click on the veil, and gives the focus back to what opened it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use button::{Button, ButtonKind, IconButton};",
+      "line": "mod dialog;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod dialog;",
+      "line": "pub use dialog::Dialog;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"button.css\"),",
+      "line": "    include_str!(\"dialog.css\"),"
+    }
+  ],
+  "docs": "Dialog is in src/components/dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/dialog.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/dialog.css",
+      "content": "/* Dialog: the veil and the panel over the app. */\n\n.dialog__scrim {\n  position: fixed;\n  z-index: 40;\n  inset: 0;\n  backdrop-filter: blur(var(--dialog-blur));\n  background: hsl(225 16% 6% / 62%);\n  animation: fade-in 0.15s ease-out;\n}\n\n.dialog__panel {\n  position: fixed;\n  z-index: 41;\n  top: 50%;\n  left: 50%;\n  width: min(440px, calc(100% - 48px));\n  max-height: calc(100% - 48px);\n  padding: 18px;\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius-lg);\n  backdrop-filter: blur(24px);\n  background: hsl(var(--panel) / 88%);\n  box-shadow: var(--shadow);\n  color: hsl(var(--fg));\n  overflow: auto;\n  transform: translate(-50%, -50%);\n  animation: fade-in 0.15s ease-out;\n}\n\n.dialog__title {\n  margin: 0;\n  font-size: 1.15rem;\n  font-weight: 600;\n}\n\n.dialog__body {\n  margin-top: 10px;\n  color: hsl(var(--muted));\n  font-size: 0.9rem;\n  line-height: 1.5;\n}\n\n.dialog__footer {\n  display: flex;\n  justify-content: flex-end;\n  margin-top: 18px;\n  gap: 8px;\n}\n",
+      "target": "src/components/dialog.css"
+    },
+    {
+      "path": "src/components/dialog.rs",
+      "content": "//! A modal dialog that asks to confirm or cancel. It takes the focus when it opens (on Cancel, the safe choice), keeps\n//! Tab between its two buttons, closes on Escape or a click on the veil around it, and gives the focus back to what\n//! held it before.\n\nuse std::rc::Rc;\n\nuse dioxus::prelude::*;\n\n/// Records what holds the focus before the dialog takes it, and gives it back.\nconst KEEP_FOCUS: &str = \"window.dialogOpener = document.activeElement;\";\nconst GIVE_FOCUS_BACK: &str = \"if (window.dialogOpener && window.dialogOpener.focus) { window.dialogOpener.focus(); } window.dialogOpener = null;\";\n\n#[component]\npub fn Dialog(\n    open: bool,\n    #[props(into)] title: String,\n    #[props(into)] confirm: String,\n    #[props(into)] cancel: String,\n    /// The confirm button says the action cannot be undone.\n    #[props(default)]\n    danger: bool,\n    onconfirm: EventHandler<()>,\n    oncancel: EventHandler<()>,\n    children: Element,\n) -> Element {\n    let mut first = use_signal(|| None::<Rc<MountedData>>);\n    let mut last = use_signal(|| None::<Rc<MountedData>>);\n    if !open {\n        return rsx! {};\n    }\n    let focus = move |target: Signal<Option<Rc<MountedData>>>| {\n        if let Some(element) = target.peek().clone() {\n            spawn(async move {\n                let _ = element.set_focus(true).await;\n            });\n        }\n    };\n    let close = move |confirmed: bool| {\n        document::eval(GIVE_FOCUS_BACK);\n        if confirmed {\n            onconfirm.call(());\n        } else {\n            oncancel.call(());\n        }\n    };\n    rsx! {\n        div {\n            onkeydown: move |e| {\n                if e.key() == Key::Escape {\n                    e.stop_propagation();\n                    close(false);\n                }\n            },\n            div { class: \"dialog__scrim\", onclick: move |_| close(false) }\n            div {\n                class: \"dialog__panel\",\n                role: \"dialog\",\n                aria_modal: \"true\",\n                aria_labelledby: \"dialog-title\",\n                // (Tab past the last button comes back to the first, Shift+Tab before the first goes to the last)\n                div { tabindex: \"0\", onfocus: move |_| focus(last) }\n                h2 { id: \"dialog-title\", class: \"dialog__title\", \"{title}\" }\n                div { class: \"dialog__body\", {children} }\n                div { class: \"dialog__footer\",\n                    button {\n                        r#type: \"button\",\n                        class: \"btn btn--standard\",\n                        onmounted: move |e| {\n                            let element = e.data();\n                            first.set(Some(element.clone()));\n                            document::eval(KEEP_FOCUS);\n                            spawn(async move {\n                                let _ = element.set_focus(true).await;\n                            });\n                        },\n                        onclick: move |_| close(false),\n                        \"{cancel}\"\n                    }\n                    button {\n                        r#type: \"button\",\n                        class: if danger { \"btn btn--danger\" } else { \"btn btn--accent\" },\n                        onmounted: move |e| last.set(Some(e.data())),\n                        onclick: move |_| close(true),\n                        \"{confirm}\"\n                    }\n                }\n                div { tabindex: \"0\", onfocus: move |_| focus(first) }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/dialog.rs"
+    }
+  ]
+}

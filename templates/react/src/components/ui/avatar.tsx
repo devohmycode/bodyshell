@@ -6,24 +6,21 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-const avatarVariants = cva(
-  "relative inline-flex shrink-0 align-middle font-medium text-muted-foreground select-none",
-  {
-    variants: {
-      size: {
-        xs: "size-5 text-[0.6rem]",
-        sm: "size-6 text-[0.65rem]",
-        default: "size-8 text-xs",
-        lg: "size-10 text-sm",
-      },
-      shape: {
-        circle: "rounded-full",
-        square: "rounded-[30%]",
-      },
+const avatarVariants = cva("relative inline-flex shrink-0 align-middle font-medium text-muted-foreground select-none", {
+  variants: {
+    size: {
+      xs: "size-5 text-[0.6rem]",
+      sm: "size-6 text-[0.65rem]",
+      default: "size-8 text-xs",
+      lg: "size-10 text-sm",
     },
-    defaultVariants: { size: "default", shape: "circle" },
+    shape: {
+      circle: "rounded-full",
+      square: "rounded-[30%]",
+    },
   },
-);
+  defaultVariants: { size: "default", shape: "circle" },
+});
 
 /** The first letters of the first and last words of a name, at most two. */
 function initialsOf(name: string): string {
@@ -40,11 +37,7 @@ function Avatar({
   ...props
 }: AvatarPrimitive.Root.Props & VariantProps<typeof avatarVariants>) {
   return (
-    <AvatarPrimitive.Root
-      data-slot="avatar"
-      className={cn(avatarVariants({ size, shape }), className)}
-      {...props}
-    />
+    <AvatarPrimitive.Root data-slot="avatar" className={cn(avatarVariants({ size, shape }), className)} {...props} />
   );
 }
 
@@ -128,22 +121,10 @@ function AvatarGroupCount({
   return (
     <span
       data-slot="avatar"
-      className={cn(
-        avatarVariants({ size, shape }),
-        "items-center justify-center bg-muted tabular-nums",
-        className,
-      )}
+      className={cn(avatarVariants({ size, shape }), "items-center justify-center bg-muted tabular-nums", className)}
       {...props}
     />
   );
 }
 
-export {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarImage,
-  AvatarStatus,
-  initialsOf,
-};
+export { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, AvatarStatus, initialsOf };

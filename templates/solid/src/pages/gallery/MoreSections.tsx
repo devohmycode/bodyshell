@@ -386,7 +386,11 @@ function Choices() {
               <ProgressValue />
             </div>
           </Progress>
-          <Progress indeterminate aria-label={t().gallery.choices.preparing} labels={t().ui.progress} />
+          <Progress
+            indeterminate
+            aria-label={t().gallery.choices.preparing}
+            labels={t().ui.progress}
+          />
           {/* @bodyshell-example-end */}
           <Row>
             <ProgressRing

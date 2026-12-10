@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "vue",
   "title": "Vue 3 + Vite (+ Tauri 2)",
-  "description": "A Vue 3 app with the Bodyshell look: frosted overlay, themes, appearance settings, 91 components, an optional file browser and an optional Tauri desktop shell.",
+  "description": "A Vue 3 app with the Bodyshell look: frosted overlay, themes, appearance settings, 125 components, an optional file browser and an optional Tauri desktop shell.",
   "facets": {
     "platforms": ["web", "windows", "macos", "linux"],
     "languages": ["TypeScript"],
@@ -209,24 +209,40 @@
     },
     "media": {
       "title": "Media",
-      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar and the keyboard shortcuts of a player.",
+      "description": "The media clock and its contracts (timecodes, word timings tied to the text), the transport bar, the keyboard shortcuts of a player and a multitrack timeline.",
       "requires": [
         "controls"
       ],
       "files": [
         "src/components/ui/MediaShortcuts.vue",
+        "src/components/ui/MediaTimeline.vue",
         "src/components/ui/TransportBar.vue",
         "src/components/ui/shared/media.ts",
         "src/components/ui/shared/media-clock.ts",
         "src/components/ui/shared/media-shortcuts.ts",
+        "src/components/ui/shared/timeline.ts",
         "src/components/ui/shared/use-media-clock.ts"
       ]
     },
     "generate": {
-      "title": "Generation contracts",
-      "description": "Shared generation contracts: the ten states of a job, provider adapters, and the reading of fal and Replicate statuses.",
+      "title": "Generation",
+      "description": "The generation composer, with its models, parameters, camera and style presets and reference slots, and the queue of jobs: ten states, adapters for fal, Replicate, ElevenLabs and an offline one, and jobs that survive a reload.",
+      "requires": [
+        "controls"
+      ],
       "files": [
-        "src/components/ui/shared/jobs.ts"
+        "src/components/ui/CameraPresets.vue",
+        "src/components/ui/GenerationComposer.vue",
+        "src/components/ui/GenerationParams.vue",
+        "src/components/ui/GenerationQueue.vue",
+        "src/components/ui/ModelPicker.vue",
+        "src/components/ui/ReferenceSlots.vue",
+        "src/components/ui/StylePresets.vue",
+        "src/components/ui/shared/generation.ts",
+        "src/components/ui/shared/job-queue.ts",
+        "src/components/ui/shared/jobs.ts",
+        "src/components/ui/shared/provider-adapters.ts",
+        "src/components/ui/shared/references.ts"
       ]
     },
     "editor": {
@@ -248,9 +264,17 @@
         "src/components/ui/shared/rich-text.ts"
       ]
     },
+    "glass": {
+      "title": "Liquid glass",
+      "description": "Components of liquid glass drawn in WebGL2 over a picture of what lies under them: a stage and its settings, and on it a button, action button, button group, slide to confirm, tabs, switch, checkbox, slider, card, badge, input, dialog, select, dropdown menu, popover, menu, search, two accordions, toasts and a sweep, with a CSS fallback.",
+      "files": [
+        "src/components/ui/Glass*.vue",
+        "src/components/ui/shared/glass/**"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
-      "description": "A Components page that shows every kept component in the current theme. Handy while building; remove it before shipping.",
+      "description": "A Components page that shows every kept component in the current theme, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
       "requires": [
         "controls"
       ],
@@ -284,9 +308,30 @@
           "when": "media"
         },
         {
+          "path": "src/pages/gallery/GalleryGenerate.vue",
+          "when": "generate"
+        },
+        {
           "path": "src/pages/gallery/GalleryEditor.vue",
           "when": "editor"
-        }
+        },
+        {
+          "path": "src/pages/gallery/GalleryGlass.vue",
+          "when": "glass"
+        },
+        {
+          "path": "src/pages/gallery/GalleryGlassDemos.vue",
+          "when": "glass"
+        },
+        "playwright.config.ts",
+        "tests/components/**"
+      ],
+      "npm": [
+        "@playwright/test",
+        "@axe-core/playwright"
+      ],
+      "scripts": [
+        "test:components"
       ]
     }
   },
@@ -384,7 +429,8 @@
     ]
   },
   "exclude": [
-    "src-tauri/gen"
+    "src-tauri/gen",
+    "test-results"
   ],
   "install": {
     "command": "npm install"
@@ -398,7 +444,12 @@
   ],
   "verify": [
     "npm run build",
-    "npm run check:messages"
+    "npm run lint",
+    "npm run check:messages",
+    {
+      "text": "npm run test:components",
+      "when": "gallery"
+    }
   ],
   "tokens": {
     "format": "css",

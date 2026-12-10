@@ -131,8 +131,7 @@ export function firstDayOfWeek(locale?: string): number {
     if (info !== undefined) return info.firstDay % 7
     const region = language.maximize().region ?? ''
     return SUNDAY_FIRST.has(region) ? 0 : SATURDAY_FIRST.has(region) ? 6 : 1
-  }
-  catch {
+  } catch {
     return 1
   }
 }
@@ -249,5 +248,7 @@ export function weekdayNames(
   width: 'long' | 'short' | 'narrow' = 'short',
 ): string[] {
   // 1 January 2023 was a Sunday.
-  return Array.from({ length: 7 }, (_, day) => formatDate(isoDate(2023, 1, 1 + ((firstDay + day) % 7)), locale, { weekday: width }))
+  return Array.from({ length: 7 }, (_, day) =>
+    formatDate(isoDate(2023, 1, 1 + ((firstDay + day) % 7)), locale, { weekday: width }),
+  )
 }

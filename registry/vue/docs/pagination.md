@@ -12,7 +12,7 @@ Page buttons for a long list: previous and next, the first and last page, the nu
 <AppPagination v-model:page="page" :total="240" :page-size="10" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L96), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryNavigation.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryNavigation.vue#L99), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPagination
 

@@ -18,6 +18,12 @@ npx create-bodyshell verify    # after every change: types, templates, build, te
 `verify` runs the checks that `bodyshell.json` lists (`npm run build`, then `npm run check:messages`), then checks
 that every text stays readable on what it stands on. A change is done when it passes; `--json` gives its result to a
 program. `npm run build` fails on a template's warnings too (an import it does not use, a signal it does not call).
+<!-- @bodyshell:if gallery -->
+
+With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
+driven in Chromium, and an accessibility audit in both themes. A change to a base component or to its sample in the
+gallery keeps them passing; `tests/components/gallery.ts` says where each sample is.
+<!-- @bodyshell:end -->
 
 ## Where things are
 
@@ -29,6 +35,10 @@ program. `npm run build` fails on a template's warnings too (an import it does n
 - Shell: `src/layout.ts`, `src/title-bar.ts`, `src/sidebar.ts`. Settings: `src/settings/`. Preferences:
   `src/preferences.ts`. The app's name and storage prefix: `src/app.ts`. The page's own shell: `src/index.html`.
 - Components: `src/components/ui/`, on the Angular CDK (`@angular/cdk`) where a native element is not enough.
+<!-- @bodyshell:if glass -->
+- Liquid glass: `src/components/ui/glass-*.ts`, each inside an `<app-glass-stage>`, which it finds by injection; the
+  WebGL2 engine in `src/components/ui/lib/glass/` ([Liquid glass components](README.md#liquid-glass-components)).
+<!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every component in use, as examples to copy from:
   `src/pages/components-page.ts`, `src/pages/gallery/`.

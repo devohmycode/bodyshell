@@ -4,13 +4,7 @@
 // the number of tags.
 // After the catalogue of SIGMA-UI (MIT).
 import { X } from '@lucide/vue'
-import {
-  TagsInputInput,
-  TagsInputItem,
-  TagsInputItemDelete,
-  TagsInputItemText,
-  TagsInputRoot,
-} from 'reka-ui'
+import { TagsInputInput, TagsInputItem, TagsInputItemDelete, TagsInputItemText, TagsInputRoot } from 'reka-ui'
 import { useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import './shared/field.css'
@@ -80,7 +74,7 @@ const id = useId()
   gap: 3px;
 }
 
-.tags__item[data-state="active"] {
+.tags__item[data-state='active'] {
   outline: 2px solid hsl(var(--accent) / 70%);
   outline-offset: 1px;
 }

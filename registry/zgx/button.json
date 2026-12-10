@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button that runs an action: primary, secondary, ghost and danger tones, three sizes, an icon beside its text or alone with an accessible name, and a busy state.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tButton = require(\"@self/button\"),"
+    }
+  ],
+  "docs": "Button is in ui/ds/button.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/button.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/button.luau",
+      "content": "-- Buttons, as Zeron's are: 8-point corners (6 small) unless `shape =\n-- \"pill\"`. `Button { \"Continue\", on_click = … }` is the primary; `tone`\n-- picks its weight (`danger` for a confirm that can't be taken back),\n-- `size` its height (`xs`, a header's or a bar's, the panel controls' 24). An icon goes beside the text as a\n-- child (`ds.Icon`); `icon = true` makes a square button of an icon alone\n-- (give it a `label`). Every tone says its own hover and press: zgx's button\n-- would otherwise lay its own pressed wash over the fill.\n\nlocal recipe = ui.variants {\n\tbase = {\n\t\titems = \"center\",\n\t\tjustify = \"center\",\n\t\tgap = \"$space.2\",\n\t\tfont = \"$font.sans\",\n\t\tweight = \"$font.weight.medium\",\n\t\tcursor = \"pointer\",\n\t\tdisabled = { opacity = 0.4 },\n\t},\n\tvariants = {\n\t\ttone = {\n\t\t\t-- The way on: one per screen.\n\t\t\tprimary = {\n\t\t\t\tbg = \"$zeron.primary.bg\",\n\t\t\t\tcolor = \"$zeron.primary.text\",\n\t\t\t\thover = { bg = \"$zeron.primary.hover\" },\n\t\t\t\tactive = { bg = \"$zeron.primary.active\" },\n\t\t\t},\n\t\t\t-- Beside it: a fill, firmer as it is touched.\n\t\t\tsecondary = {\n\t\t\t\tbg = \"$zeron.secondary.bg\",\n\t\t\t\tcolor = \"$text.primary\",\n\t\t\t\thover = { bg = \"$zeron.secondary.hover\" },\n\t\t\t\tactive = { bg = \"$zeron.secondary.active\" },\n\t\t\t},\n\t\t\t-- Back, Skip: text until touched.\n\t\t\tghost = {\n\t\t\t\tbg = \"#00000000\",\n\t\t\t\tcolor = \"$text.secondary\",\n\t\t\t\thover = { bg = \"$zeron.secondary.bg\", color = \"$text.primary\" },\n\t\t\t\tactive = { bg = \"$zeron.secondary.hover\", color = \"$text.primary\" },\n\t\t\t},\n\t\t\taccent = {\n\t\t\t\tbg = \"$accent\",\n\t\t\t\tcolor = \"$accent.text\",\n\t\t\t\thover = { bg = \"$accent.hover\" },\n\t\t\t\tactive = { bg = \"$zeron.accent.active\" },\n\t\t\t},\n\t\t\t-- Delete, Discard: a confirm that can't be taken back.\n\t\t\tdanger = {\n\t\t\t\tbg = \"$zeron.destructive.bg\",\n\t\t\t\tcolor = \"$zeron.destructive.text\",\n\t\t\t\thover = { bg = \"$zeron.destructive.hover\" },\n\t\t\t\tactive = { bg = \"$zeron.destructive.active\" },\n\t\t\t},\n\t\t},\n\t\tsize = {\n\t\t\t-- A header's or a bar's: the panel's controls' height (its icon\n\t\t\t-- buttons', its chips'), their padding and corner.\n\t\t\txs = { h = 24, px = \"$zeron.space.tight\", rounded = \"$radius.lg\", text_size = \"$font.size.sm\" },\n\t\t\tsm = { h = 28, px = \"$zeron.space.snug\", rounded = \"$radius.md\", text_size = \"$font.size.sm\" },\n\t\t\tmd = { h = \"$control.height\", px = \"$space.3\", rounded = \"$radius.lg\", text_size = \"$font.size.md\" },\n\t\t\tlg = { h = 40, px = \"$space.5\", rounded = \"$radius.lg\", text_size = \"$font.size.lg\" },\n\t\t},\n\t\tshape = { rounded = {}, pill = {} },\n\t\ticon = { [true] = {}, [false] = {} },\n\t},\n\t-- Shape and icon decide over the sizes' corners and padding.\n\tcompound = {\n\t\t{ shape = \"pill\", rounded = \"$radius.full\" },\n\t\t{ icon = true, size = \"xs\", w = 24, px = 0 },\n\t\t{ icon = true, size = \"sm\", w = 28, px = 0 },\n\t\t{ icon = true, size = \"md\", w = \"$control.height\", px = 0 },\n\t\t{ icon = true, size = \"lg\", w = 40, px = 0 },\n\t},\n\tdefaults = { tone = \"primary\", size = \"md\", shape = \"rounded\", icon = false },\n}\n\nexport type Tone = \"primary\" | \"secondary\" | \"ghost\" | \"accent\" | \"danger\"\nexport type Size = \"xs\" | \"sm\" | \"md\" | \"lg\"\nexport type Shape = \"rounded\" | \"pill\"\nexport type Props = Merge<ContainerProps, {\n\ttone: Tone?,\n\tsize: Size?,\n\tshape: Shape?,\n\ticon: boolean?,\n\t-- Working (a state or a function): a spinner in the label's place, the\n\t-- label kept (unseen) so the button holds its width, and clicks ignored.\n\t-- Never \"Saving…\".\n\tbusy: (State<boolean> | () -> boolean)?,\n\t[number]: Child,\n}>\n\n-- The spinner in each tone's text colour, and at each size.\nlocal INK: { [string]: string } = {\n\tprimary = \"$zeron.primary.text\",\n\tsecondary = \"$text.primary\",\n\tghost = \"$text.secondary\",\n\taccent = \"$accent.text\",\n\tdanger = \"$zeron.destructive.text\",\n}\nlocal SPIN: { [string]: number } = { sm = 12, md = 14, lg = 16 }\n\nlocal status = require(\"@self/status\")\n\nreturn function(props: Props): Node\n\tlocal p = table.clone(props) :: any\n\tp.variants = recipe { tone = props.tone, size = props.size, shape = props.shape, icon = props.icon }\n\tp.tone, p.size, p.shape, p.icon, p.busy = nil, nil, nil, nil, nil\n\tlocal given = props.busy\n\tif given == nil then\n\t\treturn ui.button(p)\n\tend\n\tlocal function busy(): boolean\n\t\treturn if type(given) == \"function\" then given() == true else (given :: any):get() == true\n\tend\n\t-- The label, unseen while busy: it keeps the button's width.\n\tlocal label: { [any]: any } = {\n\t\titems = \"center\",\n\t\tgap = \"$space.2\",\n\t\topacity = function(): number\n\t\t\treturn if busy() then 0 else 1\n\t\tend,\n\t}\n\tfor i, child in ipairs(props :: any) do\n\t\tlabel[i] = child\n\t\tp[i] = nil\n\tend\n\tp.relative = true\n\tp[1] = ui.row(label)\n\t-- (Its box always there, out of the flow, the spinner shown in it: a\n\t-- shown-or-not beside the label counted a gap in the button's width as\n\t-- what it's in measured it, 8 points past its box.)\n\tp[2] = ui.row {\n\t\tabsolute = true,\n\t\tleft = 0,\n\t\tright = 0,\n\t\ttop = 0,\n\t\tbottom = 0,\n\t\titems = \"center\",\n\t\tjustify = \"center\",\n\t\tpointer_events = \"none\",\n\t\tui.show(busy, status.Spinner { size = SPIN[props.size or \"md\"], ink = INK[props.tone or \"primary\"] }),\n\t}\n\tlocal click = props.on_click\n\tif click then\n\t\tp.on_click = function(...)\n\t\t\tif not busy() then\n\t\t\t\tclick(...)\n\t\t\tend\n\t\tend\n\tend\n\treturn ui.button(p)\nend\n",
+      "target": "ui/ds/button.luau"
+    }
+  ]
+}

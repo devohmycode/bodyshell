@@ -1,0 +1,73 @@
+/* Button and IconButton: the four kinds of button, and a button with an icon alone. */
+
+.btn {
+  display: inline-flex;
+  height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-weight: 500;
+  gap: 8px;
+  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+  white-space: nowrap;
+}
+
+.btn--standard {
+  border-color: hsl(var(--line));
+  background: hsl(var(--input) / 70%);
+  color: hsl(var(--fg));
+}
+
+.btn--standard:hover:not(:disabled) {
+  background: hsl(var(--panel) / 90%);
+}
+
+.btn--accent {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-fg));
+}
+
+.btn--accent:hover:not(:disabled) {
+  background: hsl(var(--accent) / 85%);
+}
+
+.btn--subtle {
+  background: transparent;
+  color: hsl(var(--fg));
+}
+
+.btn--subtle:hover:not(:disabled) {
+  background: hsl(var(--fg) / 8%);
+}
+
+.btn--danger {
+  border-color: hsl(var(--danger) / 35%);
+  background: hsl(var(--danger) / 14%);
+  color: hsl(var(--danger));
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: hsl(var(--danger) / 22%);
+}
+
+.icon-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: hsl(var(--muted));
+  place-items: center;
+}
+
+.icon-button:hover {
+  background: hsl(var(--fg) / 8%);
+  color: hsl(var(--fg));
+}
