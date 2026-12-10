@@ -182,8 +182,6 @@ public sealed partial class ComponentsPage : LocalizedPage
     private void ShowFiles()
     {
         FilesTable.Label = Loc["gallery.table.label"];
-        FilesTable.SortedAscendingText = Loc["gallery.table.ascending"];
-        FilesTable.SortedDescendingText = Loc["gallery.table.descending"];
         if (FilesTable.Columns.Count == 0)
         {
             FilesTable.Columns.Add(new DataTableColumn { Text = row => ((SampleFile)row).Name });

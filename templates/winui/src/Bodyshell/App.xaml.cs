@@ -24,7 +24,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         // The accent colours are set before any control reads them.
-        ThemeService.ApplyAccent(Store.Settings.Theme.Accent);
+        AccentService.Apply(Store.Settings.Theme.Accent);
         Window = new MainWindow();
         Window.Activate();
     }

@@ -440,12 +440,6 @@
   <data name="gallery.table.size_value" xml:space="preserve">
     <value>{0:N0} KB</value>
   </data>
-  <data name="gallery.table.ascending" xml:space="preserve">
-    <value>sorted ascending</value>
-  </data>
-  <data name="gallery.table.descending" xml:space="preserve">
-    <value>sorted descending</value>
-  </data>
   <data name="gallery.table.selected" xml:space="preserve">
     <value>Selected: {0}</value>
   </data>
@@ -703,6 +697,14 @@
   </data>
   <data name="gallery.rating" xml:space="preserve">
     <value>Rating</value>
+  </data>
+  <!-- @bodyshell:end -->
+  <!-- @bodyshell:if component:table -->
+  <data name="table.sorted_ascending" xml:space="preserve">
+    <value>sorted ascending</value>
+  </data>
+  <data name="table.sorted_descending" xml:space="preserve">
+    <value>sorted descending</value>
   </data>
   <!-- @bodyshell:end -->
 </root>

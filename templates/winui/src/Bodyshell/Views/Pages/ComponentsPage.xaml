@@ -455,7 +455,7 @@
 
                 <TextBlock Style="{StaticResource ComponentTitleStyle}" Text="{x:Bind Loc.Get('gallery.names.card')}" />
                 <!-- @bodyshell-example card -->
-                <!-- CardStyle (App.xaml): the theme's card surface and stroke. -->
+                <!-- CardStyle (Styles/Card.xaml): the theme's card surface and stroke. -->
                 <Border MaxWidth="440" HorizontalAlignment="Left" Style="{StaticResource CardStyle}">
                     <StackPanel Spacing="8">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Loc.Get('gallery.card.title')}" />

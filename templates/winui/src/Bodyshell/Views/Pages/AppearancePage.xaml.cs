@@ -48,7 +48,7 @@ public sealed partial class AppearancePage : LocalizedPage
         AccentSwatches.Children.Clear();
         foreach (var hex in ThemeService.Accents)
         {
-            ThemeService.TryParse(hex, out var color);
+            AccentService.TryParse(hex, out var color);
             var chosen = string.Equals(Theme.Accent, hex, StringComparison.OrdinalIgnoreCase);
             var swatch = new Button
             {
@@ -68,7 +68,7 @@ public sealed partial class AppearancePage : LocalizedPage
             AccentSwatches.Children.Add(swatch);
         }
         SystemAccentButton.Style = (Style)Application.Current.Resources[Theme.Accent is null ? "AccentButtonStyle" : "DefaultButtonStyle"];
-        if (ThemeService.TryParse(Theme.Accent, out var current)) AccentPicker.Color = current;
+        if (AccentService.TryParse(Theme.Accent, out var current)) AccentPicker.Color = current;
     }
 
     private void ShowLanguages()
@@ -118,7 +118,7 @@ public sealed partial class AppearancePage : LocalizedPage
     private void ApplyCustomAccent_Click(object sender, RoutedEventArgs e)
     {
         CustomAccentFlyout.Hide();
-        SetAccent(ThemeService.ToHex(AccentPicker.Color));
+        SetAccent(AccentService.ToHex(AccentPicker.Color));
     }
 
     private void Reset_Click(object sender, RoutedEventArgs e)
