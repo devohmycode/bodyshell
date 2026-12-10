@@ -229,24 +229,61 @@ export function poTexts(text: string, where?: string): Map<string, string> {
   return out;
 }
 
-/** How a translation file holds its texts: TOML pairs (`locales/fr.toml`) or a gettext catalogue (`.po`). */
-export function textsFormat(path: string): 'toml' | 'po' | null {
-  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : null;
+// ------------------------------------------------------------------------------------------- .resw texts
+
+function unescapeXml(s: string): string {
+  return s.replace(/&(#x[0-9a-fA-F]+|#\d+|lt|gt|amp|quot|apos);/g, (_, e: string) =>
+    e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" } as Record<string, string>)[e]!,
+  );
 }
 
-/** The texts of a translation file, by their English text. */
+export function escapeXml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const RESW_DATA = /<data\b([^>]*?)(?:\/>|>([\s\S]*?)<\/data>)/g;
+
+/**
+ * Every text of a .resw (or .resx) file, by its name (`<data name="home.title"><value>…</value></data>`), the
+ * resheaders left out. With `where`, a resource that is not a text (a `type` or a `mimetype`) is an error; without, it
+ * is skipped.
+ */
+export function reswTexts(text: string, where?: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of text.matchAll(RESW_DATA)) {
+    const name = /(?:^|\s)name\s*=\s*"([^"]*)"/.exec(m[1]!)?.[1];
+    const value = /<value>([\s\S]*?)<\/value>|<value\s*\/>/.exec(m[2] ?? '');
+    const odd = /(?:^|\s)(?:type|mimetype)\s*=/.test(m[1]!) || !value;
+    if (odd && where) throw new NativeRegistryError(`${where}: "${name ?? ''}" is not a text, which a registry item cannot carry`);
+    if (!odd && name) out.set(unescapeXml(name), unescapeXml(value![1] ?? ''));
+  }
+  return out;
+}
+
+/**
+ * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`) or a .resw file
+ * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name.
+ */
+export function textsFormat(path: string): 'toml' | 'po' | 'resw' | null {
+  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : path.endsWith('.resw') ? 'resw' : null;
+}
+
+/** The texts of a translation file, by their English text (by their name, in a .resw file). */
 export function textsOf(path: string, text: string): Map<string, string> {
-  return textsFormat(path) === 'po' ? poTexts(text) : tomlTexts(text);
+  const format = textsFormat(path);
+  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : tomlTexts(text);
 }
 
 /**
  * The language of a translation file: the folder above `LC_MESSAGES` for gettext (`locales/fr/LC_MESSAGES/app.po`),
- * else its own name (`locales/fr.toml`).
+ * the folder of a .resw file (`Strings/fr-FR/Resources.resw`), else its own name (`locales/fr.toml`).
  */
 export function languageOf(path: string): string {
   const parts = path.split('/');
   const at = parts.lastIndexOf('LC_MESSAGES');
-  return at > 0 ? parts[at - 1]! : posix.basename(path).replace(/\.[^.]+$/, '');
+  if (at > 0) return parts[at - 1]!;
+  if (path.endsWith('.resw') && parts.length > 1) return parts.at(-2)!;
+  return posix.basename(path).replace(/\.[^.]+$/, '');
 }
 
 /** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
@@ -505,13 +542,13 @@ class NativeRegistryBuilder {
         .filter((l) => !/^\s*(\/\/|\/\*|\*|#(?!\[))/.test(l))
         .join('\n'),
     );
-    const shown = (en: string) => code.some((c) => c.includes(`"${escapeToml(en)}"`));
+    const shown = (en: string, byName = false) => code.some((c) => c.includes(`"${escapeToml(en)}"`) || (byName && c.includes(`'${en}'`)));
     const messages: NativeMessages[] = translations.map(({ path, content }) => {
       const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
       return {
         language: languageOf(path),
         target: this.target(path),
-        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en))),
+        texts: Object.fromEntries([...(keyed ? keyedTexts(content) : textsOf(path, content))].filter(([en]) => shown(en, textsFormat(path) === 'resw'))),
         ...(keyed ? { keyed } : {}),
       };
     });
@@ -545,7 +582,8 @@ class NativeRegistryBuilder {
 
     const register: Insertion[] = [];
     const messages = new Map<string, Record<string, string>>();
-    // The lines a component adds to a gettext catalogue, read together once its file is done: an entry spans several.
+    // The lines a component adds to a gettext catalogue or a .resw file, read together once its file is done: an entry
+    // spans several.
     const catalogues = new Map<string, string[]>();
     for (const file of this.files) {
       if (!isText(join(this.templateDir, file))) continue;
@@ -567,8 +605,8 @@ class NativeRegistryBuilder {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
             const format = textsFormat(file);
-            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables) and gettext (.po) translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
-            if (format === 'po') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po) and .resw translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
+            if (format === 'po' || format === 'resw') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
             else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
@@ -600,7 +638,7 @@ class NativeRegistryBuilder {
       });
     }
     for (const [file, added] of catalogues) {
-      const texts = poTexts(added.join('\n'), `${c.name}: ${file}`);
+      const texts = textsFormat(file) === 'resw' ? reswTexts(added.join('\n'), `${c.name}: ${file}`) : poTexts(added.join('\n'), `${c.name}: ${file}`);
       if (texts.size) messages.set(file, Object.fromEntries(texts));
     }
 

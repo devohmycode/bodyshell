@@ -730,7 +730,7 @@ test("a native registry of a NuGet toolkit: files in the project's folder, named
   writeFileSync(join(project, 'App.xaml'), '<Application>\n    <Application.Resources>\n        <ResourceDictionary>\n            <ResourceDictionary.MergedDictionaries>\n                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />\n            </ResourceDictionary.MergedDictionaries>\n        </ResourceDictionary>\n    </Application.Resources>\n</Application>\n');
   const first = JSON.parse(run(['add', 'chip', 'badge', '--registry', registry, '--json'], project));
   assert.deepEqual(first.native.toolkit, { crate: 'Microsoft.WindowsAppSDK', version: '2.8.1' });
-  assert.deepEqual(first.files, ['App.xaml', 'Controls/Chip.cs', 'Other.csproj', 'Services/Localizer.cs', 'Styles/Chip.xaml', 'Styles/Theme.xaml']);
+  assert.deepEqual(first.files, ['App.xaml', 'Controls/Chip.cs', 'Other.csproj', 'Services/Localizer.cs', 'Strings/en-US/Resources.resw', 'Strings/fr-FR/Resources.resw', 'Styles/Chip.xaml', 'Styles/Theme.xaml']);
   assert.match(read(project, 'Controls', 'Chip.cs'), /^using Acme\.Other\.Services;\n\nnamespace Acme\.Other\.Controls;$/m);
   assert.match(read(project, 'App.xaml'), /<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" \/>\n {16}<ResourceDictionary Source="Styles\/Chip.xaml" \/>\n/);
   assert.match(read(project, 'Other.csproj'), /<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.0" \/>/);
@@ -741,5 +741,41 @@ test("a native registry of a NuGet toolkit: files in the project's folder, named
   const xaml = join(src, 'templates/netkit/src/NetKit/Styles/Chip.xaml');
   writeFileSync(xaml, read(xaml).replace('<Style', '<x:String x:Key="Who"><value>Net Kit</value></x:String>\n    <Style'));
   assert.throws(() => run(['registry', '--source', src]), (e) => /Chip\.xaml holds "<value>Net Kit<\/value>", which a project names <value>\{name\}<\/value>/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('a native registry reads .resw texts by name, and add merges them into the project\'s own, or makes the file', () => {
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'netkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  // The base: of its .resw files, the texts its code shows by name; a component: the texts of its blocks.
+  assert.deepEqual(item('base').messages, [
+    { language: 'en-US', target: 'Strings/en-US/Resources.resw', texts: { 'app.title': 'Net Kit' } },
+    { language: 'fr-FR', target: 'Strings/fr-FR/Resources.resw', texts: { 'app.title': 'Net Kit' } },
+  ]);
+  assert.deepEqual(item('chip').messages.map((m) => [m.language, m.texts]), [['en-US', { 'chip.remove': 'Remove {0} & go' }], ['fr-FR', { 'chip.remove': 'Retirer {0} & partir' }]]);
+
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'Strings', 'en-US'), { recursive: true });
+  writeFileSync(join(project, 'Other.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(project, 'App.xaml'), '<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />\n');
+  const own = '<?xml version="1.0" encoding="utf-8"?>\r\n<root>\r\n    <data name="app.title" xml:space="preserve">\r\n        <value>Mine</value>\r\n    </data>\r\n</root>\r\n';
+  writeFileSync(join(project, 'Strings', 'en-US', 'Resources.resw'), own);
+  const first = JSON.parse(run(['add', 'chip', '--registry', registry, '--json'], project));
+  assert.equal(first.native.texts, 3);
+  // The project's own text is kept, the new one goes before </root> in its indentation and line endings.
+  assert.equal(read(project, 'Strings', 'en-US', 'Resources.resw'), own.replace('</root>', '    <data name="chip.remove" xml:space="preserve">\r\n        <value>Remove {0} &amp; go</value>\r\n    </data>\r\n</root>'));
+  // A file the project lacks is made, with the headers a .resw file starts with.
+  const fr = read(project, 'Strings', 'fr-FR', 'Resources.resw');
+  assert.match(fr, /^<\?xml version="1.0" encoding="utf-8"\?>\n<root>\n  <resheader name="resmimetype">\n    <value>text\/microsoft-resx<\/value>\n  <\/resheader>\n/);
+  assert.match(fr, /<\/resheader>\n  <data name="app.title" xml:space="preserve">\n    <value>Net Kit<\/value>\n  <\/data>\n  <data name="chip.remove" xml:space="preserve">\n    <value>Retirer \{0\} &amp; partir<\/value>\n  <\/data>\n<\/root>\n$/);
+  const second = JSON.parse(run(['add', 'chip', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['chip'], []]);
+
+  // A resource that is not a text cannot be carried.
+  const resw = join(src, 'templates/netkit/src/NetKit/Strings/fr-FR/Resources.resw');
+  writeFileSync(resw, read(resw).replace('<data name="chip.remove" xml:space="preserve">', '<data name="chip.icon" type="System.Resources.ResXFileRef, System.Windows.Forms"><value>icon.png</value></data>\n  <data name="chip.remove" xml:space="preserve">'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /chip: src\/NetKit\/Strings\/fr-FR\/Resources\.resw: "chip\.icon" is not a text/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });

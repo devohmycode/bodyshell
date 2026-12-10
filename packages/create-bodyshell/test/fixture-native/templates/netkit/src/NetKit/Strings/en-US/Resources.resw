@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <data name="app.title" xml:space="preserve">
+    <value>Net Kit</value>
+  </data>
+  <data name="home.lead" xml:space="preserve">
+    <value>Not shown by the base</value>
+  </data>
+  <!-- @bodyshell:if component:chip -->
+  <data name="chip.remove" xml:space="preserve">
+    <value>Remove {0} &amp; go</value>
+  </data>
+  <!-- @bodyshell:end -->
+</root>

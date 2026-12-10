@@ -77,6 +77,9 @@
     "dotnet run --project src/{pascal}"
   ],
   "components": {
+    "messages": [
+      "src/NetKit/Strings/*/Resources.resw"
+    ],
     "items": {
       "badge": {
         "title": "Badge",
@@ -112,10 +115,12 @@
       },
       "base": {
         "title": "Netkit base",
-        "description": "The theme every control reads.",
+        "description": "The theme and the texts every control reads.",
         "files": [
           "src/NetKit/Styles/Theme.xaml",
-          "src/NetKit/Services/Localizer.cs"
+          "src/NetKit/Services/Localizer.cs",
+          "src/NetKit/Strings/en-US/Resources.resw",
+          "src/NetKit/Strings/fr-FR/Resources.resw"
         ],
         "docs": "Merge Styles/Theme.xaml in App.xaml."
       }

@@ -26,7 +26,7 @@ import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, PASCAL, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
+import { accepts, BASE_ITEM, PASCAL, escapePo, escapeToml, escapeXml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
 import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
@@ -310,8 +310,34 @@ function holds(there: string, content: string): boolean {
   return i === want.length;
 }
 
-/** A translation file with texts added in its own format; a gettext catalogue gets its header when it is new. */
+/** The start and the end of a new .resw file, as Visual Studio writes one. */
+const RESW_HEAD = [
+  '<?xml version="1.0" encoding="utf-8"?>',
+  '<root>',
+  ...[
+    ['resmimetype', 'text/microsoft-resx'],
+    ['version', '2.0'],
+    ['reader', 'System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'],
+    ['writer', 'System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'],
+  ].flatMap(([name, value]) => [`  <resheader name="${name}">`, `    <value>${value}</value>`, '  </resheader>']),
+  '</root>',
+];
+
+/** A .resw file with texts added before its `</root>`, in the indentation of its own; made when it is new. */
+function addReswTexts(text: string, texts: [string, string][]): string {
+  const eol = text ? eolOf(text) : '\n';
+  const lines = text.trim() ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [...RESW_HEAD];
+  const indent = /^([ \t]*)<(?:data|resheader)\b/m.exec(lines.join('\n'))?.[1] ?? '  ';
+  const inner = indent.length ? indent + indent.slice(0, indent.length) : '    ';
+  const close = lines.findLastIndex((l) => /^\s*<\/root>/.test(l));
+  const entries = texts.flatMap(([name, value]) => [`${indent}<data name="${escapeXml(name).replace(/"/g, '&quot;')}" xml:space="preserve">`, `${inner}<value>${escapeXml(value)}</value>`, `${indent}</data>`]);
+  lines.splice(close < 0 ? lines.length : close, 0, ...entries);
+  return lines.join(eol) + eol;
+}
+
+/** A translation file with texts added in its own format; a gettext catalogue or a .resw file gets its header when it is new. */
 function addTexts(text: string, target: string, language: string, texts: [string, string][]): string {
+  if (textsFormat(target) === 'resw') return addReswTexts(text, texts);
   if (textsFormat(target) !== 'po') return append(text, texts.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`));
   const head = text.trim() ? [] : ['msgid ""', 'msgstr ""', '"Content-Type: text/plain; charset=UTF-8\\n"', `"Language: ${escapePo(language)}\\n"`];
   const lines = texts.flatMap(([en, tr]) => ['', `msgid "${escapePo(en)}"`, `msgstr "${escapePo(tr)}"`]);
@@ -539,7 +565,7 @@ export async function addNativeItems(o: {
       }
       const have = textsOf(target, text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
-      if (files.get(target) === null) files.set(target, textsFormat(target) === 'po' ? addTexts('', target, m.language, []) : '');
+      if (files.get(target) === null) files.set(target, textsFormat(target) === 'toml' || !textsFormat(target) ? '' : addTexts('', target, m.language, []));
       if (missing.length) {
         files.set(target, addTexts(files.get(target) ?? '', target, m.language, missing));
         texts += missing.length;
