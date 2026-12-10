@@ -83,6 +83,16 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
 - **Tested.** `scripts/test-native-registry.sh gpui-ce|pyside` adds every item to a project made by create-bodyshell
   (`minimal`) and to one made by `cargo new` or `uv init`. Both must build without a warning and pass their tests, and
   adding the items again must change nothing. The CI jobs `registry gpui-ce` and `registry pyside` run it.
+- **winui's registry.** `registry/winui/` holds the base item (the theme's colours and the styles of a page in
+  `Styles/Theme.xaml`, the accent in `AccentService`, the texts in both `Resources.resw` and the code that reads them)
+  and the 24 base components for any WinUI 3 project on the Windows App SDK 2.7: the table, the toast and the empty
+  state as controls of their own, the button, the card and the separator as dictionaries of their looks merged by
+  `App.xaml`, and the 18 others as WinUI's own controls in the base's theme, which bring no file. The tool reads a
+  toolkit that is a NuGet package (the version the `.csproj` or `Directory.Packages.props` asks for, NuGet ranges),
+  checks and installs `packages.nuget`, merges `.resw` texts by name, and lands a NuGet item's files in the folder of
+  the project file, named by its root namespace. `scripts/test-native-registry.sh winui` also shows a page of every
+  component once in a WinUI 3 app written by hand; the CI job `registry winui` runs it on Windows
+  ([registry/README.md](registry/README.md#installing-a-winui-component)).
 - **Fixed in `add` along the way:**
   - a translation file with component markers took every text of the component's modules: a `minimal` gpui-ce
     project got the agents pages' French texts, and failed its translation test. It now gets the component's texts

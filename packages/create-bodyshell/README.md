@@ -146,8 +146,8 @@ What a native component adds to shared files sits in blocks marked by component,
 all its components) or one by one with `add`, which generates the template with the component kept and applies the
 difference like any other.
 
-A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`
-and `pip` today, with room for `nuget` and `pub`. Each package has its name, its version and its features (for Cargo,
+A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`,
+`pip` and `nuget` today, with room for `pub`. Each package has its name, its version and its features (for Cargo,
 also `package` when the key differs from the crate's name, and `defaultFeatures: false`):
 
 ```json
@@ -160,12 +160,15 @@ also `package` when the key differs from the crate's name, and `defaultFeatures:
 `check` compares the declared crates with those of the component's block in `Cargo.toml` (item E5): a crate declared
 but absent, declared otherwise, or in the block without being declared fails it. Likewise for `pip`: a component's
 block in the dependencies of `pyproject.toml`'s `[project]` holds one requirement a line (`"humanize>=4.12,<5",`),
-declared with the specifier as its `version` and the extras as its `features`.
+declared with the specifier as its `version` and the extras as its `features`. For `nuget`, a component's block of a
+`.csproj` holds its `<PackageReference Include="…" />` lines, and its block of `Directory.Packages.props` their
+`<PackageVersion Include="…" Version="…" />` under central package management (or the reference holds its own
+`Version`).
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
 confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share), gpui, pyside and slint their 24 base components, and zgx its 24 (with `messageKeys`, the keys of
-its JSON translation files that hold a component's texts, since a JSON file holds no marker). dioxus and the
+look they share), gpui, pyside, slint and winui their 24 base components, and zgx its 24 (with `messageKeys`, the
+keys of its JSON translation files that hold a component's texts, since a JSON file holds no marker). dioxus and the
 terminal templates keep their design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
@@ -174,7 +177,7 @@ or shadcn-svelte: see
 
 ### Native components in a project made otherwise
 
-A Rust or Python project of the same toolkit takes the components of a native registry
+A Rust, Python or .NET project of the same toolkit takes the components of a native registry
 ([its format](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#native-registries)), with `add` run at its root. What it needs before the
 first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
 base) is in [Installing a gpui-ce component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component); for gpui
@@ -186,7 +189,10 @@ project set up with uv, which locks PySide6 6.12 in `uv.lock`) in
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-slint-component); for zgx (its crates from git at the template's rev,
 a `Cargo.lock`, `ui/.luaurc` naming `ds`), in [Installing a zgx component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-zgx-component);
 for dioxus (Dioxus 0.7.10 with its desktop features, a `Cargo.lock`, the style sheets in the page's head), in
-[Installing a dioxus component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component).
+[Installing a dioxus component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component);
+for winui (a WinUI 3 project on the Windows App SDK 2.7, `add` run in the folder of its `.csproj`, the theme merged
+into `App.xaml`), in [Installing a winui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-winui-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -202,17 +208,19 @@ npx create-bodyshell add ./slider.json https://example.com/r/stepper.json  # by 
 
 `--stack` takes the registry on GitHub at the default branch, or at the release `--version` names, or at `--ref`.
 With `--source <repository>` and no `--stack`, the registry is that of the one template written for the toolkit the
-project's `Cargo.lock` (or `uv.lock`) names, in that clone. `add` then:
+project's `Cargo.lock` (or `uv.lock`, or `.csproj`) names, in that clone. `add` then:
 
-1. checks the toolkit's version in `Cargo.lock` (`uv.lock` for a pip toolkit) against the one the items accept
+1. checks the toolkit's version in `Cargo.lock` (`uv.lock` for a pip toolkit; for a NuGet one, the version the
+   `.csproj` or the `Directory.Packages.props` above it asks for) against the one the items accept
    (`E_TOOLKIT_VERSION` when it differs, `E_TOOLKIT_MISSING` when the project does not lock it);
 2. installs the items they need first, the base item included (for gpui-ce: the theme, the accent, the translation
    code and the state the controls share, with the crates `serde`, `toml` and `log`);
 3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
-4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`),
-   leaving one the project already has as it is;
+4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`,
+   the NuGet packages to the `.csproj`, their versions to `Directory.Packages.props` when it manages them), leaving one
+   the project already has as it is;
 5. merges the texts into the translation files, without writing one twice (by English text, by TOML table when the
-   file keys its texts, a JSON file by key);
+   file keys its texts, a JSON file or a `.resw` file by key);
 6. inserts the registration lines (`mod slider;`, `pub use slider::slider;`) after the line they follow in the
    template, each of the component's blocks once and whole, though some of its lines (a `}`, an attribute) are
    elsewhere in the file.
@@ -413,7 +421,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui, gpui-ce, pyside, slint and zgx).
+for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui, gpui-ce, pyside, slint, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
