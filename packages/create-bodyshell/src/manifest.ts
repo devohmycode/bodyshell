@@ -173,8 +173,8 @@ export interface ComponentsDef {
 export interface NativeToolkit {
   crate: string;
   version: string;
-  /** cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock). */
-  ecosystem?: 'cargo' | 'pip';
+  /** cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock); nuget (the .csproj, Directory.Packages.props). */
+  ecosystem?: 'cargo' | 'pip' | 'nuget';
 }
 
 export interface RegistryDef {
@@ -208,8 +208,9 @@ export interface RegistryDef {
   /** shadcn: names of @keyframes read from `stylesheet`. */
   keyframes?: string[];
   /**
-   * native: the toolkit's crate (pip: its distribution) and the versions the items accept, as its ecosystem writes a
-   * requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip). The ecosystem is Cargo when not given.
+   * native: the toolkit's crate (pip: its distribution; nuget: its package) and the versions the items accept, as its
+   * ecosystem writes a requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip, "[2.7.0,3.0.0)" for NuGet). The
+   * ecosystem is Cargo when not given.
    */
   toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */

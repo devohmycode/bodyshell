@@ -3,11 +3,13 @@
 // items it needs come first, the base item included. Each step leaves what is there alone, so that installing twice
 // changes nothing:
 //
-//   1. the toolkit's version locked in Cargo.lock (uv.lock) must be one the items accept;
+//   1. the toolkit's version locked in Cargo.lock (uv.lock), or asked for by the .csproj (Directory.Packages.props),
+//      must be one the items accept;
 //   2. the items they need are installed first, the base item included;
 //   3. files are copied (one already there with other content stops everything, before anything is written; one
 //      that holds the item's lines with registration lines among them is the item's);
-//   4. crates are added to Cargo.toml's [dependencies], Python packages to pyproject.toml's;
+//   4. crates are added to Cargo.toml's [dependencies], Python packages to pyproject.toml's, NuGet packages to the
+//      .csproj (their versions to Directory.Packages.props when it manages them);
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
 //      even with no text, since the code may read it): TOML ones by English text, or into their table when keyed by
 //      a dotted key, JSON ones by key;
@@ -18,13 +20,14 @@
 // pyproject.toml. Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
 // either.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, normalize, relative, resolve } from 'node:path';
 import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
 import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
+import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
 
@@ -41,6 +44,8 @@ export interface NativeAddResult {
   crates: string[];
   /** Python packages added to pyproject.toml. */
   pip: string[];
+  /** NuGet packages added to the project file. */
+  nuget: string[];
   /** Texts added to translation files. */
   texts: number;
   /** The toolkit and the version the project locks. */
@@ -158,33 +163,72 @@ export function lockOf(toolkit: Pick<NativeToolkit, 'ecosystem'>): { file: strin
   return { file: 'Cargo.lock', versions: lockedVersions };
 }
 
-/** The version of the toolkit the project locks, if the items accept it. */
+/** The project file of a .NET project: the one .csproj in its folder; null when there is none, or several. */
+export function csprojIn(projectDir: string): string | null {
+  const found = existsSync(projectDir) ? readdirSync(projectDir).filter((f) => f.endsWith('.csproj')) : [];
+  return found.length === 1 ? found[0]! : null;
+}
+
+/** The Directory.Packages.props that governs a folder, as MSBuild finds it: there or in the nearest folder above. */
+export function packagesPropsFor(projectDir: string): string | null {
+  for (let dir = resolve(projectDir); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, PACKAGES_PROPS))) return join(dir, PACKAGES_PROPS);
+    if (dirname(dir) === dir) return null;
+  }
+}
+
+/**
+ * The versions of the toolkit a project locks (Cargo.lock, uv.lock) or asks for (NuGet: its .csproj, or the
+ * Directory.Packages.props above it), and the file that says so; null when that file is not there.
+ */
+export function toolkitVersions(projectDir: string, toolkit: Pick<NativeToolkit, 'crate' | 'ecosystem'>): { file: string; versions: string[] } | null {
+  if (toolkit.ecosystem === 'nuget') {
+    const csproj = csprojIn(projectDir);
+    if (!csproj) return null;
+    const props = packagesPropsFor(projectDir);
+    const asked = requestedVersion(readFileSync(join(projectDir, csproj), 'utf8'), props ? readFileSync(props, 'utf8') : null, toolkit.crate);
+    // A range ("[2.7.0,)") is read by its lower bound, the version a restore takes.
+    return { file: csproj, versions: asked ? [asked.replace(/^\s*[[(]\s*/, '')] : [] };
+  }
+  const { file, versions } = lockOf(toolkit);
+  const lockPath = join(projectDir, file);
+  return existsSync(lockPath) ? { file, versions: versions(readFileSync(lockPath, 'utf8'), toolkit.crate) } : null;
+}
+
+/** The version of the toolkit the project locks (asks for, with NuGet), if the items accept it. */
 function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string; version: string } {
   let found: { crate: string; version: string } | null = null;
   for (const { toolkit } of items) {
     const pip = toolkit.ecosystem === 'pip';
-    const { file, versions } = lockOf(toolkit);
-    const lockPath = join(projectDir, file);
-    const lock = existsSync(lockPath) ? readFileSync(lockPath, 'utf8') : null;
-    if (lock === null) {
-      throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project locks decides`, {
-        hint: pip ? 'Run "uv lock" at the root of the project, then add again.' : 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
+    const nuget = toolkit.ecosystem === 'nuget';
+    const there = toolkitVersions(projectDir, toolkit);
+    if (there === null) {
+      const file = nuget ? 'one .csproj' : lockOf(toolkit).file;
+      throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project ${nuget ? 'asks for' : 'locks'} decides`, {
+        hint: nuget
+          ? 'Run "add" in the folder of the project file (.csproj).'
+          : pip
+            ? 'Run "uv lock" at the root of the project, then add again.'
+            : 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
-    const locked = versions(lock, toolkit.crate);
+    const locked = there.versions;
     if (!locked.length) {
+      const command = nuget ? `dotnet add package ${toolkit.crate}` : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
       throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
-        hint: `Add it first ("${pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`}"), or choose the items of the project's own toolkit.`,
+        hint: `Add it first ("${command}"), or choose the items of the project's own toolkit.`,
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
     const good = locked.find((v) => accepts(toolkit.version, v));
     if (!good) {
-      throw new BodyshellError('E_TOOLKIT_VERSION', `The project locks ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
-        hint: pip
-          ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
-          : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
+      throw new BodyshellError('E_TOOLKIT_VERSION', `The project ${nuget ? 'asks for' : 'locks'} ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
+        hint: nuget
+          ? `Move the project to a version of ${toolkit.crate} in ${toolkit.version} (its PackageReference or PackageVersion), or take the items of a release written for its version.`
+          : pip
+            ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
+            : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
         details: { crate: toolkit.crate, locked, accepts: toolkit.version },
       });
     }
@@ -394,6 +438,7 @@ export async function addNativeItems(o: {
   const conflicts: string[] = [];
   const crates: string[] = [];
   const pipAdded: string[] = [];
+  const nugetAdded: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
   // `{slug}` in a target: the package's name, as Cargo.toml declares it (a gettext catalogue is named after it).
@@ -437,6 +482,21 @@ export async function addNativeItems(o: {
       if (done.added.length) {
         files.set('pyproject.toml', done.text);
         pipAdded.push(...done.added.filter((p) => !pipAdded.includes(p)));
+        changes.crates += done.added.length;
+      }
+    }
+    const nuget = item.packages?.nuget ?? [];
+    if (nuget.length) {
+      const csproj = csprojIn(o.projectDir);
+      if (!csproj) throw new BodyshellError('E_TOOLKIT_MISSING', 'No .csproj here, or several: run "add" in the folder of the project file');
+      const propsPath = packagesPropsFor(o.projectDir);
+      const props = propsPath ? relative(o.projectDir, propsPath).replace(/\\/g, '/') : null;
+      const done = addNugetPackages(files.get(csproj) ?? '', props ? files.get(props) : null, nuget);
+      if (!done) throw new BodyshellError('E_INVALID_ITEM', `${csproj} or ${PACKAGES_PROPS} has no </Project> to add the packages to`);
+      if (done.added.length) {
+        files.set(csproj, done.csproj);
+        if (props && done.props !== null) files.set(props, done.props);
+        nugetAdded.push(...done.added.filter((p) => !nugetAdded.includes(p)));
         changes.crates += done.added.length;
       }
     }
@@ -500,6 +560,7 @@ export async function addNativeItems(o: {
     files: [...files.changed].sort(),
     crates,
     pip: pipAdded,
+    nuget: nugetAdded,
     texts,
     toolkit,
     conflicts,
@@ -515,7 +576,7 @@ export async function addNativeItems(o: {
     const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
     const withWhat = [...base, ...others];
     o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
-    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${nugetAdded.length ? `; NuGet packages added: ${nugetAdded.join(', ')}` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
   }
   return result;
 }
@@ -537,9 +598,7 @@ export function nativeRegistryOf(o: { projectDir: string; registry?: string; sta
     const uses = localStacks(o.source).filter((m) => {
       const r = m.components?.registry;
       if (r?.format !== 'native' || !r.toolkit) return false;
-      const { file, versions } = lockOf(r.toolkit);
-      const lockPath = join(o.projectDir, file);
-      return existsSync(lockPath) && versions(readFileSync(lockPath, 'utf8'), r.toolkit.crate).length > 0;
+      return (toolkitVersions(o.projectDir, r.toolkit)?.versions.length ?? 0) > 0;
     });
     if (uses.length === 1) stack = uses[0]!.stack;
     else if (uses.length > 1) {

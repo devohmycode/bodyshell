@@ -611,3 +611,94 @@ test('add installs pip native items into a Python project: its package, its text
   assert.deepEqual(elsewhere.files, ['src/mine/locales/en.toml', 'src/mine/locales/fr.toml', 'src/mine/qml/AppStyle/Switch.qml', 'src/mine/qml/AppStyle/qmldir', 'src/mine/theme.py']);
   rmSync(src, { recursive: true, force: true });
 });
+
+test('NuGet: packages read from a project file and Directory.Packages.props, compared, added, and NuGet ranges', async () => {
+  const { accepts } = await import('../dist/native.js');
+  const { addNugetPackages, componentNugetPackages, requestedVersion } = await import('../dist/nuget.js');
+  assert.ok(accepts('[2.7.0,3.0.0)', '2.9.1'));
+  assert.ok(!accepts('[2.7.0,3.0.0)', '3.0.0'));
+  assert.ok(!accepts('(2.7.0,3.0.0]', '2.7.0'));
+  assert.ok(accepts('[2.7.0,)', '9.0.0'));
+  assert.ok(accepts('[2.7.0]', '2.7.0') && !accepts('[2.7.0]', '2.7.1'));
+
+  const props = '<Project>\n  <PropertyGroup>\n    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" />\n    <!-- @bodyshell:if component:chart -->\n    <PackageVersion Include="LiveChartsCore" Version="2.0.1" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n';
+  const csproj = '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n    <!-- @bodyshell:if component:chart -->\n    <PackageReference Include="LiveChartsCore" />\n    <PackageReference Include="SkiaSharp" Version="3.1.0" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n';
+  assert.deepEqual([...componentNugetPackages([csproj], [props])], [['chart', [{ name: 'LiveChartsCore', version: '2.0.1' }, { name: 'SkiaSharp', version: '3.1.0' }]]]);
+  assert.equal(requestedVersion(csproj, props, 'microsoft.windowsappsdk'), '2.7.0');
+  assert.equal(requestedVersion('<Project>\n  <PackageReference Include="A" VersionOverride="1.2.3" />\n</Project>\n', null, 'A'), '1.2.3');
+  assert.equal(requestedVersion(csproj, null, 'Nothing'), undefined);
+
+  // Central package management: the reference in the project file, its version in Directory.Packages.props.
+  const chart = { name: 'LiveChartsCore', version: '2.0.1' };
+  const central = addNugetPackages(csproj.replace(/ *<!--.*\n|.*LiveCharts.*\n|.*SkiaSharp.*\n/g, ''), props.replace(/ *<!--.*\n|.*LiveCharts.*\n/g, ''), [chart, { name: 'microsoft.windowsappsdk', version: '9' }]);
+  assert.deepEqual(central.added, ['LiveChartsCore']);
+  assert.equal(central.csproj, '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n    <PackageReference Include="LiveChartsCore" />\n  </ItemGroup>\n</Project>\n');
+  assert.match(central.props, /<PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" \/>\n    <PackageVersion Include="LiveChartsCore" Version="2.0.1" \/>\n/);
+  assert.deepEqual(addNugetPackages(central.csproj, central.props, [chart]).added, []);
+  // Without it, the version on the reference; with no reference yet, an ItemGroup of its own; CRLF kept.
+  const plain = addNugetPackages('<Project Sdk="Microsoft.NET.Sdk">\r\n  <PropertyGroup>\r\n    <OutputType>WinExe</OutputType>\r\n  </PropertyGroup>\r\n</Project>\r\n', null, [chart]);
+  assert.equal(plain.csproj, '<Project Sdk="Microsoft.NET.Sdk">\r\n  <PropertyGroup>\r\n    <OutputType>WinExe</OutputType>\r\n  </PropertyGroup>\r\n\r\n  <ItemGroup>\r\n    <PackageReference Include="LiveChartsCore" Version="2.0.1" />\r\n  </ItemGroup>\r\n</Project>\r\n');
+  assert.equal(addNugetPackages('<Project />', null, [chart]), null);
+});
+
+test('check compares the NuGet packages a component declares with its blocks of the .csproj and Directory.Packages.props', () => {
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/kit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const fails = (pattern) => assert.throws(() => run(['check', '--source', dir, '--stack', 'kit']), (e) => pattern.test(e.stdout));
+  writeFileSync(join(dir, 'templates/kit/Directory.Packages.props'), '<Project>\n  <ItemGroup>\n    <!-- @bodyshell:if component:slider -->\n    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(dir, 'templates/kit/Kit.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <!-- @bodyshell:if component:slider -->\n    <PackageReference Include="CommunityToolkit.Mvvm" />\n    <!-- @bodyshell:end -->\n  </ItemGroup>\n</Project>\n');
+  manifest.components.items.slider.packages.nuget = [{ name: 'communitytoolkit.mvvm', version: '8.4.0' }];
+  save();
+  assert.doesNotMatch(run(['check', '--source', dir, '--stack', 'kit']), /E5/);
+  manifest.components.items.slider.packages.nuget = [{ name: 'CommunityToolkit.Mvvm', version: '8.3.0' }];
+  save();
+  fails(/E5 component "slider": package "CommunityToolkit.Mvvm" is declared as CommunityToolkit.Mvvm 8\.3\.0, its block of the \.csproj and Directory\.Packages\.props says CommunityToolkit.Mvvm 8\.4\.0/);
+  delete manifest.components.items.slider.packages.nuget;
+  save();
+  fails(/E5 component "slider": package "CommunityToolkit.Mvvm" of its block of the \.csproj and Directory\.Packages\.props is not declared in components\.items\.slider\.packages\.nuget/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('add installs NuGet items into a .NET project: the version its .csproj asks for, its packages, once', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'kit');
+  // The kit's items, as if written for a NuGet toolkit.
+  const toolkit = { crate: 'Microsoft.WindowsAppSDK', version: '[2.7.0,3.0.0)', ecosystem: 'nuget' };
+  for (const name of ['base', 'button', 'slider', 'stepper']) {
+    const item = JSON.parse(read(registry, `${name}.json`));
+    item.toolkit = toolkit;
+    delete item.packages;
+    if (name === 'slider') item.packages = { nuget: [{ name: 'CommunityToolkit.Mvvm', version: '8.4.0' }] };
+    writeFileSync(join(registry, `${name}.json`), JSON.stringify(item));
+    assert.deepEqual(validate(item, 'registry-item.native.schema.json'), [], name);
+  }
+  const solution = join(src, 'solution');
+  const project = join(solution, 'App');
+  mkdirSync(join(project, 'src', 'controls'), { recursive: true });
+  writeFileSync(join(project, 'src', 'controls', 'mod.rs'), '// Our own controls.\n');
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  assert.match(error(['add', join(registry, 'slider.json')]).hint, /folder of the project file/);
+  writeFileSync(join(project, 'App.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(solution, 'Directory.Packages.props'), '<Project>\n  <PropertyGroup>\n    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="1.8.2" />\n  </ItemGroup>\n</Project>\n');
+  assert.equal(error(['add', 'slider', '--registry', registry]).code, 'E_TOOLKIT_VERSION');
+  writeFileSync(join(solution, 'Directory.Packages.props'), read(solution, 'Directory.Packages.props').replace('1.8.2', '2.7.0'));
+
+  const first = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual(validate(first, 'add.schema.json'), []);
+  assert.deepEqual(first.native.toolkit, { crate: 'Microsoft.WindowsAppSDK', version: '2.7.0' });
+  assert.deepEqual(first.native.nuget, ['CommunityToolkit.Mvvm']);
+  assert.ok(first.files.includes('App.csproj') && first.files.includes('../Directory.Packages.props'));
+  assert.match(read(project, 'App.csproj'), /<PackageReference Include="Microsoft.WindowsAppSDK" \/>\n    <PackageReference Include="CommunityToolkit.Mvvm" \/>\n/);
+  assert.match(read(solution, 'Directory.Packages.props'), /Version="2.7.0" \/>\n    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" \/>\n/);
+  const second = JSON.parse(run(['add', 'slider', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['slider'], []]);
+  rmSync(src, { recursive: true, force: true });
+});

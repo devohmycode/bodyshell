@@ -29,6 +29,7 @@ import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
+import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine } from './nuget.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
 
 const HOMEPAGE = 'https://github.com/devohmycode/bodyshell';
@@ -295,11 +296,19 @@ function satisfies(comparator: string, v: [number, number, number]): boolean {
 }
 
 /**
- * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z") or pip's
- * (">=6.12.1,<6.13"), comparators joined by commas all holding.
+ * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z"), pip's
+ * (">=6.12.1,<6.13"), comparators joined by commas all holding, or a NuGet range ("[2.7.0,3.0.0)", "[2.7.0]").
  */
 export function accepts(requirement: string, version: string): boolean {
   const v = parseVersion(version);
+  const range = /^\s*([[(])\s*([^,\])]*?)\s*(?:,\s*([^\])]*?)\s*)?([\])])\s*$/.exec(requirement);
+  if (range) {
+    const [, open, low, high, close] = range;
+    if (!v) return false;
+    // [x] is x alone; a bound left empty is open.
+    if (high === undefined) return open === '[' && close === ']' && !!low && satisfies(`=${low}`, v);
+    return (!low || satisfies(`${open === '[' ? '>=' : '>'}${low}`, v)) && (!high || satisfies(`${close === ']' ? '<=' : '<'}${high}`, v));
+  }
   const comparators = requirement.split(',').filter((c) => c.trim());
   return !!v && comparators.length > 0 && comparators.every((c) => satisfies(c, v));
 }
@@ -398,9 +407,34 @@ class NativeRegistryBuilder {
     });
   }
 
-  /** The template's Cargo.toml (pyproject.toml) asks for the toolkit the registry names. */
+  /**
+   * The template's project file that references the toolkit (NuGet), and the version it asks for: its reference's own,
+   * else the one the Directory.Packages.props of its folder or one above sets.
+   */
+  private nugetProject(): { file: string; version: string | undefined } {
+    const { crate } = this.def.toolkit;
+    for (const file of this.files.filter((f) => f.endsWith('.csproj'))) {
+      const ref = nugetItems(this.read(file), 'PackageReference').get(nugetKey(crate));
+      if (!ref) continue;
+      if (ref.version) return { file, version: ref.version };
+      const props = this.files
+        .filter((f) => posix.basename(f) === PACKAGES_PROPS && file.startsWith(posix.dirname(f) === '.' ? '' : `${posix.dirname(f)}/`))
+        .sort((a, b) => b.length - a.length)[0];
+      const text = props ? this.read(props) : null;
+      return { file, version: centrallyManaged(text) ? nugetItems(text!, 'PackageVersion').get(nugetKey(crate))?.version : undefined };
+    }
+    this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
+  }
+
+  /** The template's Cargo.toml (pyproject.toml, .csproj) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'nuget') {
+      const { file, version: asked } = this.nugetProject();
+      if (!asked) this.fail(`${file} references ${crate}, and no Version nor Directory.Packages.props says which version`);
+      if (!accepts(version, asked)) this.fail(`${file} asks for ${crate} ${asked}, which components.registry.toolkit (${version}) does not accept`);
+      return;
+    }
     if (ecosystem === 'pip') {
       const pyproject = this.files.find((f) => f === 'pyproject.toml');
       if (!pyproject) this.fail('no pyproject.toml at the root of the template');
@@ -521,6 +555,9 @@ class NativeRegistryBuilder {
           } else if (posix.basename(file) === 'Cargo.toml') {
             // The crates come from the manifest's declaration, which check compares with these lines.
             if (line.trim() && !line.trim().startsWith('#') && !parseDependency(line)) this.fail(`${where}: a component's block of Cargo.toml holds only dependencies`);
+          } else if (file.endsWith('.csproj') || posix.basename(file) === PACKAGES_PROPS) {
+            // So do its NuGet packages.
+            if (line.trim() && !/^\s*<!--.*-->\s*$/.test(line) && !parseNugetLine(line)) this.fail(`${where}: a component's block of ${posix.basename(file)} holds only PackageReference and PackageVersion lines`);
           } else if (posix.basename(file) === 'pyproject.toml') {
             // So do its Python packages.
             if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
@@ -580,7 +617,7 @@ class NativeRegistryBuilder {
     const others = (item.registryDependencies ?? []).filter((n) => n !== BASE_ITEM);
     if (others.length) out.push(`- the components it uses: ${others.map((n) => `[${n}](${n}.md)`).join(', ')}`);
     for (const [ecosystem, list] of Object.entries(item.packages ?? {})) {
-      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : `the ${ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
+      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : `the ${ecosystem === 'nuget' ? 'NuGet' : ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
     }
     for (const m of item.messages ?? []) {
       const n = Object.keys(m.texts).length;
