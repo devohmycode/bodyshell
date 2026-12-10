@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-popover",
+  "type": "registry:ui",
+  "title": "Glass popover",
+  "description": "A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage",
+    "glass-swap"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod popover;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod popover;",
+      "line": "pub use popover::GlassPopover;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/morph.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass popover is in src/components/glass/popover.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-popover.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage",
+      "glass-swap"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/js/morph.js",
+      "content": "// The Dropdown Menu and the Popover: a glass button whose glass grows over it into the surface, and folds back\n// (`MorphPopup`, popup.js). The menu comes down from above (its press throws the button down), the popover up\n// from below. Values from the liquid-glass kit (glass-popup.tsx, its MORPH).\n\n/** Mounts a morphing popup on `root` (`data-glass-<name>` marks its elements, see popupElements). */\nfunction morph(stage, root, way, radius) {\n  const part = new MorphPopup(stage, popupElements(root), way, radius);\n  const remove = stage.add(part);\n  return {\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n}\n\n// A dropdown menu (`[data-slot=glass-dropdown-menu]`): its items' clicks are Rust's.\ndefine(\"dropdown\", (stage, root) => morph(stage, root, 1, 24));\n\n// A popover (`[data-slot=glass-popover]`): its buttons marked `data-glass-close` close it.\ndefine(\"popover\", (stage, root) => morph(stage, root, -1, 26));\n",
+      "target": "src/components/glass/js/morph.js"
+    },
+    {
+      "path": "src/components/glass/popover.rs",
+      "content": "//! A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover,\n//! then folds back. A button marked `data-glass-close` inside it closes it (its own click does the rest); so do\n//! Escape, Tab out of it and a press outside. Values from the liquid-glass kit (glass-popup.tsx, its MORPH).\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{Options, use_part};\n\n#[component]\npub fn GlassPopover(\n    /// What the glass button shows: an icon and its label (a GlassSwap comes back letter by letter).\n    trigger: Element,\n    /// The button's accessible name, when what it shows is not text.\n    #[props(into)]\n    trigger_label: Option<String>,\n    #[props(into)] title: String,\n    #[props(into)] description: Option<String>,\n    #[props(into, default)] class: String,\n    /// The popover's content: mark the buttons that close it `data-glass-close`.\n    children: Element,\n) -> Element {\n    let id = use_id(\"glass-popover\");\n    let mounted = use_part(\"popover\", &id, Options::new().build());\n    rsx! {\n        div { id: \"{id}\", class: \"glass-morph {class}\", \"data-slot\": \"glass-popover\", \"data-glass-skip\": \"\", onmounted: mounted,\n            span { class: \"glass-morph__wrap\", \"data-glass-wrap\": \"\",\n                button {\n                    r#type: \"button\",\n                    class: \"glass-trigger\",\n                    \"data-glass-trigger\": \"\",\n                    aria_haspopup: \"dialog\",\n                    aria_expanded: \"false\",\n                    aria_controls: \"{id}-panel\",\n                    aria_label: trigger_label,\n                    {trigger}\n                }\n            }\n            span { class: \"glass-shadow\", \"data-glass-shadow\": \"\", \"aria-hidden\": \"true\" }\n            div {\n                id: \"{id}-panel\",\n                class: \"glass-morph__panel glass-morph__panel--popover\",\n                \"data-glass-panel\": \"\",\n                role: \"dialog\",\n                aria_labelledby: \"{id}-title\",\n                aria_describedby: if description.is_some() { \"{id}-description\" },\n                hidden: true,\n                div { class: \"glass-popover__body\", \"data-glass-list\": \"\",\n                    h2 { id: \"{id}-title\", class: \"glass-popover__title\", \"{title}\" }\n                    if let Some(description) = &description {\n                        p { id: \"{id}-description\", class: \"glass-popover__description\", \"{description}\" }\n                    }\n                    {children}\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/glass/popover.rs"
+    }
+  ]
+}

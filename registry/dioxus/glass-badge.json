@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-badge",
+  "type": "registry:ui",
+  "title": "Glass badge",
+  "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod badge;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod badge;",
+      "line": "pub use badge::GlassBadge;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/badge.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass badge is in src/components/glass/badge.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-badge.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/badge.rs",
+      "content": "//! A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass. It lies in\n//! what the stage shows (not over it): under its glass, the badge colour over the picture, then the word. Pointing at\n//! its parent speeds the word up. Values from the liquid-glass kit (glass-badge.tsx).\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{Options, use_part};\n\n#[component]\npub fn GlassBadge(\n    /// The word.\n    #[props(into)]\n    text: String,\n    /// The badge's colour: a theme colour by default (`hsl(var(--accent))`).\n    #[props(into)]\n    color: Option<String>,\n    /// The word's colour (`hsl(var(--accent-fg))` by default).\n    #[props(into)]\n    ink: Option<String>,\n    /// The dot's colour, the word's by default.\n    #[props(into)]\n    dot: Option<String>,\n    /// How much of the badge colour covers the picture under the glass, 0 to 1.\n    #[props(default = 0.82)]\n    tint: f64,\n    /// Words a second the word flows by; 0 holds it still.\n    #[props(default = 0.4)]\n    speed: f64,\n    #[props(into, default)] class: String,\n) -> Element {\n    let id = use_id(\"glass-badge\");\n    let color = color.unwrap_or_else(|| \"hsl(var(--accent))\".into());\n    let ink = ink.unwrap_or_else(|| \"hsl(var(--accent-fg))\".into());\n    let dot = dot.unwrap_or_else(|| ink.clone());\n    let options = Options::new()\n        .text(\"text\", &text)\n        .text(\"color\", &color)\n        .text(\"ink\", &ink)\n        .text(\"dot\", &dot)\n        .num(\"tint\", tint)\n        .num(\"speed\", speed)\n        .build();\n    let mounted = use_part(\"badge\", &id, options);\n    rsx! {\n        span {\n            id: \"{id}\",\n            class: \"glass-badge {class}\",\n            \"data-slot\": \"glass-badge\",\n            style: \"background: {color}; color: {ink}\",\n            onmounted: mounted,\n            span { class: \"glass-badge__word\", \"aria-hidden\": \"true\", \"{text}\" }\n            span { class: \"visually-hidden\", \"{text}\" }\n        }\n    }\n}\n",
+      "target": "src/components/glass/badge.rs"
+    },
+    {
+      "path": "src/components/glass/js/badge.js",
+      "content": "// A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.\n// It lies in what the stage shows (not over it): under its glass, the badge colour over the picture, then\n// the word. Pointing at its parent speeds the word up. Values from the liquid-glass kit (glass-badge.tsx).\n\n/**\n * @typedef {object} BadgeLook\n * @property {string} text\n * @property {string} color\n * @property {string} ink\n * @property {string} dot\n * @property {number} tint\n * @property {number} speed\n */\n\nclass BadgePart {\n  stage;\n  element;\n  look = { text: \"\", color: \"hsl(var(--accent))\", ink: \"hsl(var(--accent-fg))\", dot: \"hsl(var(--accent-fg))\", tint: 0.82, speed: 0.4 };\n  group;\n  offset = 0;\n  rate = 1;\n  hovered = false;\n  light = light();\n  held = false;\n  font = \"600 12px system-ui, sans-serif\";\n  r = { x: 0, y: 0, w: 1, h: 1 };\n  g = { cx: 0, cy: 0, hx: 1, hy: 1 };\n  off;\n\n  constructor(stage, element) {\n    this.stage = stage;\n    this.element = element;\n    this.group = stage.group();\n    const parent = listen(element.parentElement ?? element);\n    const host = listen(element.closest(\"[data-slot=glass-stage]\") ?? element);\n    this.off = () => {\n      parent.off();\n      host.off();\n    };\n    parent.on(\"pointerenter\", (e) => {\n      if (e.pointerType !== \"mouse\") return;\n      this.hovered = true;\n      ask();\n    });\n    parent.on(\"pointerleave\", () => {\n      this.hovered = false;\n      ask();\n    });\n    // Any press inside the badge lights it there (the badge itself lies under the canvas).\n    host.on(\"pointerdown\", (e) => {\n      const p = stage.toBox(e);\n      if (Math.abs(p[0] - this.g.cx) > this.g.hx || Math.abs(p[1] - this.g.cy) > this.g.hy) return;\n      this.held = true;\n      this.light.liAt = [p[0] - this.g.cx, p[1] - this.g.cy];\n      ask();\n    });\n    for (const type of [\"pointerup\", \"pointercancel\", \"pointerleave\"]) {\n      host.on(type, () => {\n        this.held = false;\n        ask();\n      });\n    }\n  }\n\n  dispose() {\n    this.off();\n  }\n\n  resize() {\n    const host = this.stage.host;\n    if (host) this.font = `600 12px ${getComputedStyle(host).fontFamily}`;\n  }\n\n  step(dt) {\n    let m = false;\n    if (stepLight(this.light, this.held, dt)) m = true;\n    if (!reduced() && this.stage.visible) {\n      this.rate += ((this.hovered ? 3.5 : 1) - this.rate) * Math.min(1, dt * 1.6);\n      this.offset += dt * this.look.speed * this.rate;\n      m = true;\n    }\n    if (m) this.stage.repaint = true;\n    return m;\n  }\n\n  place() {\n    this.r = this.stage.rectOf(this.element);\n    const g = this.g;\n    g.cx = this.r.x + this.r.w / 2;\n    g.cy = this.r.y + this.r.h / 2;\n    g.hx = this.r.w / 2;\n    g.hy = this.r.h / 2;\n  }\n\n  paint(context) {\n    const r = this.r;\n    const { text, tint, speed } = this.look;\n    const ink = this.stage.color(this.look.ink).css;\n    const dot = this.stage.color(this.look.dot).css;\n    context.save();\n    context.beginPath();\n    context.roundRect(r.x, r.y, r.w, r.h, r.h / 2);\n    context.clip();\n    context.globalAlpha = tint;\n    context.fillStyle = this.stage.color(this.look.color).css;\n    context.fillRect(r.x, r.y, r.w, r.h);\n    context.globalAlpha = 1;\n    context.font = this.font;\n    context.textBaseline = \"middle\";\n    context.fillStyle = ink;\n    const cy = r.y + r.h / 2 + 0.5;\n    if (reduced() || speed === 0) {\n      context.textAlign = \"center\";\n      context.fillText(text, r.x + r.w / 2, cy);\n      context.restore();\n      return;\n    }\n    // One period: the word, then a 4 px dot centred in a 12 px gap.\n    context.textAlign = \"left\";\n    const tw = context.measureText(text).width + 12;\n    for (let x = -(this.offset % 1) * tw - tw; x < r.w + tw; x += tw) {\n      context.fillStyle = ink;\n      context.fillText(text, r.x + x + 6, cy);\n      context.fillStyle = dot;\n      context.fillRect(r.x + x - 2, r.y + r.h / 2 - 1.5, 4, 4);\n    }\n    context.restore();\n  }\n\n  shapes(list) {\n    const g = this.g;\n    const u = (g.hy * 2) / 80;\n    list.push(\n      this.stage.prim(g, {\n        group: this.group,\n        k: 1e-3,\n        r: g.hy,\n        bevel: 33.6 * u,\n        bend: 19.8 * u,\n        mag: 0.1,\n        disp: 0.12,\n        frost: 0,\n        tint: this.stage.tint(0),\n        shadow: 0.6,\n        light: [\n          g.cx + this.light.liAt[0],\n          g.cy + this.light.liAt[1],\n          clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),\n          LIGHT.strength * Math.max(0, this.light.li.v),\n        ],\n      }),\n    );\n  }\n}\n\n// A badge (`[data-slot=glass-badge]`): options text, color, ink, dot, tint and speed (see BadgeLook).\ndefine(\"badge\", (stage, element, options) => {\n  const part = new BadgePart(stage, element);\n  const apply = (o) => {\n    const ink = o.ink ?? \"hsl(var(--accent-fg))\";\n    part.look = {\n      text: o.text ?? \"\",\n      color: o.color ?? \"hsl(var(--accent))\",\n      ink,\n      dot: o.dot ?? ink,\n      tint: o.tint ?? 0.82,\n      speed: o.speed ?? 0.4,\n    };\n    stage.repaint = true;\n    stage.mark();\n  };\n  apply(options);\n  const remove = stage.add(part);\n  return {\n    set: apply,\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n});\n",
+      "target": "src/components/glass/js/badge.js"
+    }
+  ]
+}

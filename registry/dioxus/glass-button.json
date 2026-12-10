@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-button",
+  "type": "registry:ui",
+  "title": "Glass button",
+  "description": "A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod button;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod button;",
+      "line": "pub use button::GlassButton;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/button.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass button is in src/components/glass/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-button.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/button.rs",
+      "content": "//! A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a\n//! little and swings back. It flashes where it was pressed and keeps a soft light there while held. Two glass buttons\n//! pulled together melt into one body, and a little of their light crosses over. A press let go outside the glass,\n//! or after carrying it, clicks nothing.\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{Options, use_part};\n\n#[component]\npub fn GlassButton(\n    #[props(into, default)] class: String,\n    /// Whether the glass follows a held pointer a little and swings back when let go (on by default).\n    #[props(default = true)]\n    pull: bool,\n    /// How much of the stage's tint covers the glass, 0 to 1 (the stage's lens setting by default; 0.6 reads well\n    /// over any backdrop).\n    cover: Option<f64>,\n    #[props(default)] disabled: bool,\n    /// Submits its form (a plain button by default).\n    #[props(default)]\n    submit: bool,\n    /// The button's name for assistive technology, when its content is an icon.\n    #[props(into)]\n    label: Option<String>,\n    /// Its click (a submit button may leave it to its form).\n    onclick: Option<EventHandler<MouseEvent>>,\n    children: Element,\n) -> Element {\n    let id = use_id(\"glass-button\");\n    let mut options = Options::new().flag(\"pull\", pull);\n    if let Some(cover) = cover {\n        options = options.num(\"cover\", cover);\n    }\n    let mounted = use_part(\"button\", &id, options.build());\n    rsx! {\n        button {\n            id: \"{id}\",\n            r#type: if submit { \"submit\" } else { \"button\" },\n            class: \"glass-button {class}\",\n            \"data-slot\": \"glass-button\",\n            \"data-glass-skip\": \"\",\n            disabled,\n            aria_label: label,\n            onmounted: mounted,\n            onclick: move |e| {\n                if let Some(onclick) = onclick {\n                    onclick.call(e);\n                }\n            },\n            {children}\n        }\n    }\n}\n",
+      "target": "src/components/glass/button.rs"
+    },
+    {
+      "path": "src/components/glass/js/button.js",
+      "content": "// A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held\n// pointer a little and swings back. It flashes where it was pressed and keeps a soft light there while\n// held. Two glass buttons pulled together melt into one body, and a little of their light crosses over.\n\n/** One glass button on its stage: measures where the button lies, moves its springs, draws its glass. */\nclass ButtonPart {\n  stage;\n  element;\n  pr = new Press();\n  group;\n  pull = true;\n  /** How much of the stage's tint covers the glass, when not the stage's lens setting. */\n  cover = undefined;\n  width = 1;\n  height = 1;\n  rest = [0, 0];\n  applied = [0, 0];\n  /** How fast the button's place at rest moves (it is carried by what holds it), in pixels a second. */\n  drift = [0, 0];\n  stepped = 0;\n  unbind;\n\n  constructor(stage, element) {\n    this.stage = stage;\n    this.element = element;\n    this.group = stage.group();\n    this.unbind = bindPress(element, this.pr, stage, {\n      keys: true,\n      geo: () => this.pr.g,\n      can: () => !element.disabled,\n    });\n  }\n\n  dispose() {\n    this.unbind();\n    this.element.style.translate = \"\";\n    this.element.style.scale = \"\";\n  }\n\n  /** The button's size and its centre at rest, in the stage's coordinates (what is applied taken off). */\n  measure() {\n    this.width = this.element.offsetWidth || 1;\n    this.height = this.element.offsetHeight || 1;\n    const rect = this.stage.rectOf(this.element);\n    this.rest = [rect.x + rect.w / 2 - this.applied[0], rect.y + rect.h / 2 - this.applied[1]];\n  }\n\n  step(dt) {\n    const [x, y] = this.rest;\n    this.measure();\n    // Carried along between two frames in a row, the glass stretches with the motion; a jump of the\n    // layout, or the first frame after a still spell, is not a motion.\n    const now = performance.now();\n    const dx = this.rest[0] - x;\n    const dy = this.rest[1] - y;\n    this.drift = now - this.stepped < 50 && Math.hypot(dx, dy) < 48 ? [dx / dt, dy / dt] : [0, 0];\n    this.stepped = now;\n    return this.pr.step(dt, this.width, this.height, this.rest[0], this.rest[1], this.pull && this.stage.pull && !this.element.disabled);\n  }\n\n  place() {\n    const pr = this.pr;\n    const g = pr.geo(this.width, this.height, this.rest[0], this.rest[1], this.drift);\n    this.applied = [g.cx - this.rest[0], g.cy - this.rest[1]];\n    this.element.style.translate = `${this.applied[0].toFixed(2)}px ${this.applied[1].toFixed(2)}px`;\n    this.element.style.scale = `${(pr.scale.v * g.sx).toFixed(4)} ${(pr.scale.v * g.sy).toFixed(4)}`;\n  }\n\n  shapes(list) {\n    const g = this.pr.g;\n    // Melted into another glass button, a little of each one's light crosses the bridge.\n    let k = clamp(COHESION.reach * this.height, COHESION.reachMin, COHESION.reachMax);\n    let cross = 0;\n    for (const other of this.stage.parts) {\n      if (!(other instanceof ButtonPart) || other === this) continue;\n      const o = other.pr.g;\n      const reach = clamp(COHESION.reach * Math.min(this.height, other.height), COHESION.reachMin, COHESION.reachMax);\n      const gap = Math.max(Math.abs(o.cx - g.cx) - o.hx - g.hx, Math.abs(o.cy - g.cy) - o.hy - g.hy);\n      cross = Math.max(cross, COHESION.light * smooth(reach / 2, 0, gap));\n      k = Math.min(k, reach);\n    }\n    const tint = this.cover === undefined ? {} : { tint: this.stage.tint(this.cover) };\n    list.push(this.stage.prim(g, { group: this.group, k, ...tint, light: this.pr.lightVec(g), flash: this.pr.flashVec(g), cross }));\n  }\n}\n\n// A button (`[data-slot=glass-button]`): options pull (true by default) and cover (the stage's lens tint when none).\ndefine(\"button\", (stage, element, options) => {\n  const part = new ButtonPart(stage, element);\n  const apply = (o) => {\n    part.pull = o.pull ?? true;\n    part.cover = o.cover ?? undefined;\n    stage.mark();\n  };\n  apply(options);\n  const remove = stage.add(part);\n  return {\n    set: apply,\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n});\n",
+      "target": "src/components/glass/js/button.js"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A line between groups, horizontal or vertical (role separator with its orientation).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod separator;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod separator;",
+      "line": "pub use separator::Separator;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"separator.css\"),"
+    }
+  ],
+  "docs": "Separator is in src/components/separator.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/separator.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/separator.css",
+      "content": "/* Separator. */\n\n.separator {\n  height: 1px;\n  flex: 0 0 auto;\n  align-self: stretch;\n  background: hsl(var(--line));\n}\n\n.separator--vertical {\n  width: 1px;\n  height: auto;\n  min-height: 20px;\n}\n",
+      "target": "src/components/separator.css"
+    },
+    {
+      "path": "src/components/separator.rs",
+      "content": "//! A line between groups: across, or upright between items of a row.\n\nuse dioxus::prelude::*;\n\n#[component]\npub fn Separator(#[props(default)] vertical: bool) -> Element {\n    rsx! {\n        div {\n            class: if vertical { \"separator separator--vertical\" } else { \"separator\" },\n            role: \"separator\",\n            aria_orientation: if vertical { \"vertical\" } else { \"horizontal\" },\n        }\n    }\n}\n",
+      "target": "src/components/separator.rs"
+    }
+  ]
+}

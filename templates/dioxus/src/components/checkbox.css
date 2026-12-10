@@ -1,0 +1,55 @@
+/* Checkbox: a native checkbox, hidden, drawn beside. */
+
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.checkbox__box {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1px solid hsl(var(--muted) / 60%);
+  border-radius: 5px;
+  background: hsl(var(--input) / 70%);
+  color: transparent;
+  place-items: center;
+  transition: background 0.15s ease-out, border-color 0.15s ease-out;
+}
+
+.checkbox__input:checked + .checkbox__box,
+.checkbox__input:indeterminate + .checkbox__box {
+  border-color: hsl(var(--accent));
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-fg));
+}
+
+.checkbox__input:focus-visible + .checkbox__box {
+  outline: 2px solid hsl(var(--accent) / 70%);
+  outline-offset: 2px;
+}
+
+.checkbox__input:disabled + .checkbox__box {
+  opacity: 0.45;
+}
+
+.checkbox--disabled {
+  cursor: default;
+}
+
+.checkbox__label {
+  color: hsl(var(--fg));
+  font-size: 0.9rem;
+}

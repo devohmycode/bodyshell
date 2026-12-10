@@ -1,0 +1,45 @@
+/* Badge. */
+
+.badge {
+  display: inline-flex;
+  height: 22px;
+  min-width: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge--neutral {
+  border-color: hsl(var(--line));
+  background: hsl(var(--input));
+  color: hsl(var(--fg));
+}
+
+.badge--accent {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-fg));
+}
+
+.badge--success {
+  border-color: hsl(var(--success) / 35%);
+  background: hsl(var(--success) / 12%);
+  color: hsl(var(--success));
+}
+
+.badge--warning {
+  border-color: hsl(var(--warning) / 35%);
+  background: hsl(var(--warning) / 12%);
+  color: hsl(var(--warning));
+}
+
+.badge--danger {
+  border-color: hsl(var(--danger) / 35%);
+  background: hsl(var(--danger) / 12%);
+  color: hsl(var(--danger));
+}

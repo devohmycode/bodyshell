@@ -33,6 +33,8 @@ fn main() {
     // The settings of this launch: the window opens in the chosen theme, without a flash of the other one.
     let launch = settings::load();
     settings::remember_launch(launch.clone());
+    // (the interface's language follows the setting)
+    i18n::follow(settings::language);
     set_app_id();
 
     let window = WindowBuilder::new()

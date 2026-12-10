@@ -95,7 +95,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `svelte` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-svelte project | stable |
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
 | `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes | stable |
-| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes | stable |
+| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any native project | stable |
 | `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |

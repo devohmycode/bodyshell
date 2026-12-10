@@ -42,6 +42,12 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   --stack zgx --json`. Their files go into `ui/ds/`, their lines into `ui/ds/components.luau`, which scripts require
   (`require("@ds/components")`, `setup()` first), and their words, English and French, into `ui/locales/*.json` by
   key. The registry's README gives every step (`registry/README.md`, "Installing a zgx component").
+- dioxus's components install the same way into a Rust project on Dioxus 0.7.10 made otherwise (its desktop
+  features, locked in `Cargo.lock`): `add <name> --stack dioxus --json`. Each component is an `rsx!` file and its style
+  sheet in `src/components/`, its lines go into `src/components/mod.rs`, its French texts into `locales/fr.toml`.
+  Declare `mod components;` and `#[allow(dead_code)] mod i18n;`, and put
+  `components::TOKENS`, `components::style()` and `components::scripts()` in the page's head; the registry's README
+  gives every step ("Installing a dioxus component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template

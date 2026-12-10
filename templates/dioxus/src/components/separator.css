@@ -1,0 +1,14 @@
+/* Separator. */
+
+.separator {
+  height: 1px;
+  flex: 0 0 auto;
+  align-self: stretch;
+  background: hsl(var(--line));
+}
+
+.separator--vertical {
+  width: 1px;
+  height: auto;
+  min-height: 20px;
+}

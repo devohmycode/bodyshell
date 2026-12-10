@@ -1,0 +1,32 @@
+/* ListBox. */
+
+.listbox {
+  display: flex;
+  max-width: 320px;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--input) / 70%);
+  gap: 2px;
+  list-style: none;
+}
+
+.listbox__item {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: hsl(var(--fg));
+  font-size: 0.88rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.listbox__item:hover {
+  background: hsl(var(--fg) / 6%);
+}
+
+.listbox__item[aria-selected="true"] {
+  background: hsl(var(--accent) / 18%);
+  box-shadow: inset 3px 0 0 hsl(var(--accent));
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod empty_state;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod empty_state;",
+      "line": "pub use empty_state::EmptyState;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"empty_state.css\"),"
+    }
+  ],
+  "docs": "Empty state is in src/components/empty_state.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/empty-state.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/empty_state.css",
+      "content": "/* EmptyState. */\n\n.empty-state {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  padding: 28px 20px;\n  border: 1px dashed hsl(var(--line));\n  border-radius: var(--radius);\n  gap: 6px;\n  text-align: center;\n}\n\n.empty-state__icon {\n  display: grid;\n  width: 52px;\n  height: 52px;\n  margin-bottom: 6px;\n  border-radius: 50%;\n  background: hsl(var(--fg) / 6%);\n  color: hsl(var(--icon));\n  place-items: center;\n}\n\n.empty-state__title {\n  margin: 0;\n  font-size: 0.98rem;\n  font-weight: 600;\n}\n\n.empty-state__text {\n  max-width: 360px;\n  margin: 0;\n  color: hsl(var(--muted));\n  font-size: 0.86rem;\n  line-height: 1.45;\n}\n\n.empty-state__action {\n  display: flex;\n  margin-top: 10px;\n  gap: 8px;\n}\n\n.empty-state__action:empty {\n  display: none;\n}\n",
+      "target": "src/components/empty_state.css"
+    },
+    {
+      "path": "src/components/empty_state.rs",
+      "content": "//! What a page or a part of it shows when it has nothing yet: an icon, a title, a text and, given as `children`, an\n//! optional action.\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName};\n\n#[component]\npub fn EmptyState(\n    #[props(default = IconName::Inbox)] icon: IconName,\n    #[props(into)] title: String,\n    #[props(into, default)] text: String,\n    children: Element,\n) -> Element {\n    rsx! {\n        div { class: \"empty-state\",\n            span { class: \"empty-state__icon\", Icon { name: icon, size: 28 } }\n            h3 { class: \"empty-state__title\", \"{title}\" }\n            if !text.is_empty() {\n                p { class: \"empty-state__text\", \"{text}\" }\n            }\n            div { class: \"empty-state__action\", {children} }\n        }\n    }\n}\n",
+      "target": "src/components/empty_state.rs"
+    }
+  ]
+}

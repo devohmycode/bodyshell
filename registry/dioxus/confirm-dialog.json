@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "The dialog asking before an action: the focus starts on the safe answer (Cancel), Escape cancels, and `danger` puts the destructive answer in the danger colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "dialog"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use button::{Button, ButtonKind, IconButton};",
+      "line": "mod confirm_dialog;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod confirm_dialog;",
+      "line": "pub use confirm_dialog::ConfirmDialog;"
+    }
+  ],
+  "docs": "Confirm dialog is in src/components/confirm_dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/confirm-dialog.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": [
+      "button",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/confirm_dialog.rs",
+      "content": "//! A dialog that asks before an action: what the action does, then Cancel and the action. As in every [`Dialog`],\n//! the focus starts on Cancel, the safe answer, and Escape or a click on the veil cancels; `danger` puts the action in\n//! the danger colour when it cannot be undone.\n\nuse dioxus::prelude::*;\n\nuse super::Dialog;\n\n#[component]\npub fn ConfirmDialog(\n    open: bool,\n    #[props(into)] title: String,\n    /// What the action does, under the title.\n    #[props(into)]\n    message: String,\n    #[props(into)] confirm: String,\n    #[props(into)] cancel: String,\n    /// The action cannot be undone.\n    #[props(default)]\n    danger: bool,\n    onconfirm: EventHandler<()>,\n    oncancel: EventHandler<()>,\n) -> Element {\n    rsx! {\n        Dialog {\n            open,\n            title,\n            confirm,\n            cancel,\n            danger,\n            onconfirm,\n            oncancel,\n            p { \"{message}\" }\n        }\n    }\n}\n",
+      "target": "src/components/confirm_dialog.rs"
+    }
+  ]
+}

@@ -139,6 +139,12 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
 - **Slint's native registry.** Each of slint's 24 base components has its own `.slint` file and installs alone, with
   `create-bodyshell add`, into any Slint 1.19.1 project (`registry/slint/`), its French texts merged into the
   project's gettext catalogue. CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Dioxus's native registry.** Each of dioxus's 24 base components has its own `rsx!` file and style sheet in
+  `src/components/` (the checkbox and the switch, the card and the confirm dialog got files of their own), and so do
+  its 23 liquid glass components, each with its part of the glass's engine. They install alone, with
+  `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
+  colours, the rules the components share, the icons and the translation code, which now takes its language from
+  the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
