@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod switch;",
-      "line": "pub use switch::{switch, switch_labeled};"
+      "line": "pub use switch::{switch, switch_labeled};",
+      "continues": true
     }
   ],
   "docs": "Switch is in src/controls/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/switch.md",

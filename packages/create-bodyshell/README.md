@@ -210,8 +210,8 @@ project's `Cargo.lock` (or `uv.lock`) names, in that clone. `add` then:
 5. merges the texts into the translation files, without writing one twice (by English text, by TOML table when the
    file keys its texts, a JSON file by key);
 6. inserts the registration lines (`mod slider;`, `pub use slider::slider;`) after the line they follow in the
-   template, each run of them (what a block adds at one place) once and whole, though some of its lines (a `}`, an
-   attribute) are elsewhere in the file.
+   template, each of the component's blocks once and whole, though some of its lines (a `}`, an attribute) are
+   elsewhere in the file.
 
 Running it again changes nothing. `--dry-run` says what would come; `--json` answers as for any `add`, with the
 toolkit, the crates and the number of texts under `native`. In a project made by create-bodyshell, an item's file or

@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod separator;",
-      "line": "pub use separator::{separator, separator_vertical};"
+      "line": "pub use separator::{separator, separator_vertical};",
+      "continues": true
     }
   ],
   "docs": "Separator is in src/controls/separator.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/separator.md",

@@ -48,8 +48,8 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   --check` compares them.
 - **Installer.** In a project not made by create-bodyshell, `add <name|file|url>` checks the toolkit's version in
   `Cargo.lock`, installs the base item and the items needed first, then copies the files, adds the crates, merges the
-  texts and inserts the registration lines, each run of them once and whole (a line of it found elsewhere in the file
-  does not count), so that installing again changes nothing. It works everything
+  texts and inserts the registration lines, each of the component's blocks once and whole (a line of it found
+  elsewhere in the file does not count), so that installing again changes nothing. It works everything
   out before writing (`--dry-run`), and has the codes `E_TOOLKIT_VERSION`, `E_TOOLKIT_MISSING`, `E_UNKNOWN_ITEM` and
   `E_INVALID_ITEM`. In a project made by create-bodyshell, an item's file or address is added by its name.
 - **gpui-ce's registry.** `registry/gpui-ce/` holds the base item (theme, accent, translation code, the controls'

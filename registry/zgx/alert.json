@@ -25,7 +25,8 @@
     {
       "file": "ui/ds/components.luau",
       "anchor": "Callout = require(\"@self/banner\").Callout,",
-      "line": "\tBanner = require(\"@self/banner\").Banner,"
+      "line": "\tBanner = require(\"@self/banner\").Banner,",
+      "continues": true
     }
   ],
   "docs": "Alert is in ui/ds/banner.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/alert.md",

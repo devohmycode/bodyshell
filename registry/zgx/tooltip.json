@@ -23,27 +23,32 @@
     {
       "file": "ui/ds/components.luau",
       "anchor": "Tooltip = require(\"@self/tooltip\"),",
-      "line": "\t-- What shows as the pointer rests on something: every node tooltip's"
+      "line": "\t-- What shows as the pointer rests on something: every node tooltip's",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "-- What shows as the pointer rests on something: every node tooltip's",
-      "line": "\t-- frame (`HoverCard.Card`, `HoverCard.Tip`)."
+      "line": "\t-- frame (`HoverCard.Card`, `HoverCard.Tip`).",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "-- frame (`HoverCard.Card`, `HoverCard.Tip`).",
-      "line": "\tHoverCard = require(\"@self/hover_card\"),"
+      "line": "\tHoverCard = require(\"@self/hover_card\"),",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "HoverCard = require(\"@self/hover_card\"),",
-      "line": "\t-- An icon alone, its label its tooltip."
+      "line": "\t-- An icon alone, its label its tooltip.",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "-- An icon alone, its label its tooltip.",
-      "line": "\tIconButton = require(\"@self/icon_button\").IconButton,"
+      "line": "\tIconButton = require(\"@self/icon_button\").IconButton,",
+      "continues": true
     }
   ],
   "docs": "Tooltip is in ui/ds/tooltip.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/tooltip.md",

@@ -205,9 +205,10 @@ Four fields are Bodyshell's own:
   dotted path (`"ds.select.placeholder"`). A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
-  anchor is not there) and the `line` itself. Lines that follow each other, each anchored on the one before, form a
-  run, inserted whole: it is left alone when the file has it already, its lines one after the other, and a line of it
-  that is elsewhere in the file (a `}`, an attribute) does not count.
+  anchor is not there) and the `line` itself. A line with `"continues": true` belongs to the block of the line before
+  it, as one of the component's marked blocks gave them: a block goes in whole, after the block before it when that is
+  its anchor, and is left alone when the file has it already, its lines one after the other; a line of it that is
+  elsewhere in the file (a `}`, an attribute) does not count.
 
 A path may name the project's own package with a placeholder: pyside's items land in `src/{snake}/`, which the
 installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] module-name`, else `[project] name`).

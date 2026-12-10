@@ -11,8 +11,8 @@
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
 //      even with no text, since the code may read it): TOML ones by English text, or into their table when keyed by
 //      a dotted key, JSON ones by key;
-//   6. the registration lines are inserted after their anchors, each run of them (what a block adds at one place)
-//      once and whole, though some of its lines are elsewhere in the file.
+//   6. the registration lines are inserted after their anchors, each block of them (`continues`) once and whole,
+//      though some of its lines are elsewhere in the file.
 //
 // A path with a name placeholder (`src/{snake}/theme.py`) lands in the project's own package, named by its
 // pyproject.toml. Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
@@ -24,7 +24,7 @@ import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type NativeItem } from './native.js';
+import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
 
@@ -318,53 +318,56 @@ function mergeJson(text: string, texts: Record<string, string>, target: string):
   return { text: JSON.stringify(data, null, indent).replace(/\n/g, eol) + eol, added };
 }
 
-/** A run of registration lines: each after the one before it, the first after `anchor`. */
+/** A block of registration lines: each after the one before it, the first after `anchor`. */
 interface Run {
   file: string;
   anchor: string | null;
   lines: string[];
+  /** Its anchor is the last line of the block before it, in the same file: it goes right after that block. */
+  follows: boolean;
 }
 
 /**
- * An item's registration lines as runs: a line whose anchor is the line before it in the same file continues that
- * line's run. A run is what a component's blocks add at one place, and it is inserted or left alone as a whole: its
- * lines one by one may each be elsewhere in the file already (a `}`, an attribute), though the run is not.
+ * An item's registration lines as blocks: a line marked `continues` whose anchor is the line before it, in the same
+ * file, belongs to that line's block; any other line starts a block. A block is what one of the component's marked
+ * blocks adds, inserted or left alone as a whole: its lines one by one may each be elsewhere in the file already (a
+ * `}`, an attribute), though the block is not.
  */
-function runsOf(register: { file: string; anchor: string | null; line: string }[]): Run[] {
+function runsOf(register: Insertion[]): Run[] {
   const runs: Run[] = [];
   for (const r of register) {
     const last = runs.at(-1);
-    if (last && last.file === r.file && r.anchor === last.lines.at(-1)!.trim()) last.lines.push(r.line);
-    else runs.push({ file: r.file, anchor: r.anchor, lines: [r.line] });
+    const chained = !!last && last.file === r.file && r.anchor === last.lines.at(-1)!.trim();
+    if (chained && r.continues) last.lines.push(r.line);
+    else runs.push({ file: r.file, anchor: r.anchor, lines: [r.line], follows: chained });
   }
   return runs;
 }
 
 /**
- * Inserts a run of lines after its anchor (null: at the start; not found: at the end), unless the text has the whole
- * run already, one line after the other (blank lines aside). The lines the text has right after the anchor, the run's
- * first ones, stay as they are: another component put them there (a block two components share), and only the rest
- * of the run goes in, after them. Lines are compared without leading and trailing spaces.
+ * Inserts a block of lines after the line at `after` (the end of the block before it), else after its anchor (null:
+ * at the start; not found: at the end), unless the text has the whole block already, one line after the other (blank
+ * lines aside); lines are compared without leading and trailing spaces. Returns the text, null when it is unchanged,
+ * and the index of the block's last line, which the next block may follow.
  */
-function insertRun(text: string, anchor: string | null, run: string[]): string | null {
+function insertRun(text: string, anchor: string | null, run: string[], after?: number): { text: string | null; end: number } {
   const eol = text ? eolOf(text) : '\n';
   const lines = text ? text.replace(/\r?\n$/, '').split(/\r?\n/) : [];
+  let at = after ?? (anchor === null ? -1 : lines.findIndex((l) => l.trim() === anchor));
+  if (after === undefined && anchor !== null && at < 0) at = lines.length - 1;
   const want = run.map((l) => l.trim());
   const filled = lines.flatMap((l, i) => (l.trim() ? [i] : []));
+  const starts: number[] = [];
   for (let s = 0; s + want.length <= filled.length; s++) {
-    if (want.every((w, k) => lines[filled[s + k]!]!.trim() === w)) return null;
+    if (want.every((w, k) => lines[filled[s + k]!]!.trim() === w)) starts.push(s);
   }
-  let at = anchor === null ? -1 : lines.findIndex((l) => l.trim() === anchor);
-  if (anchor !== null && at < 0) at = lines.length - 1;
-  let k = 0;
-  for (const i of filled) {
-    if (i <= at) continue;
-    if (k >= want.length || lines[i]!.trim() !== want[k]) break;
-    at = i;
-    k++;
+  if (starts.length) {
+    // Already there: where it goes, if it is there, else wherever it is.
+    const s = starts.find((x) => filled[x]! > at) ?? starts[0]!;
+    return { text: null, end: filled[s + want.length - 1]! };
   }
-  lines.splice(at + 1, 0, ...run.slice(k));
-  return lines.join(eol) + eol;
+  lines.splice(at + 1, 0, ...run);
+  return { text: lines.join(eol) + eol, end: at + run.length };
 }
 
 export async function addNativeItems(o: {
@@ -469,11 +472,14 @@ export async function addNativeItems(o: {
         changes.texts += missing.length;
       }
     }
+    let cursor: { file: string; end: number } | null = null;
     for (const r of runsOf(item.register ?? [])) {
       const target = place(r.file, from);
-      const next = insertRun(files.get(target) ?? '', r.anchor, r.lines);
-      if (next !== null) {
-        files.set(target, next);
+      const after = r.follows && cursor?.file === target ? cursor.end : undefined;
+      const done = insertRun(files.get(target) ?? '', r.anchor, r.lines, after);
+      cursor = { file: target, end: done.end };
+      if (done.text !== null) {
+        files.set(target, done.text);
         changes.lines++;
       }
     }

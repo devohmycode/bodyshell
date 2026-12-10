@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod card;",
-      "line": "pub use card::{card, card_body, card_with, panel, shell};"
+      "line": "pub use card::{card, card_body, card_with, panel, shell};",
+      "continues": true
     }
   ],
   "docs": "Card is in src/controls/card.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/card.md",

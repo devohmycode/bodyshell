@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod table;",
-      "line": "pub use table::{Column, Sort, table};"
+      "line": "pub use table::{Column, Sort, table};",
+      "continues": true
     }
   ],
   "docs": "Table is in src/controls/table.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/table.md",

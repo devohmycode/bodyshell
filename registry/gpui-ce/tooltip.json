@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod tooltip;",
-      "line": "pub use tooltip::tooltip_button;"
+      "line": "pub use tooltip::tooltip_button;",
+      "continues": true
     }
   ],
   "docs": "Tooltip is in src/controls/tooltip.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/tooltip.md",

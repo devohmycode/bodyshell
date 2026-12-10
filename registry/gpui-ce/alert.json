@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod alert;",
-      "line": "pub use alert::{alert, banner, info_bar};"
+      "line": "pub use alert::{alert, banner, info_bar};",
+      "continues": true
     }
   ],
   "docs": "Alert is in src/controls/alert.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/alert.md",

@@ -367,13 +367,16 @@ test('add installs native items into a project not made by create-bodyshell, and
 });
 
 // A shared file whose component blocks repeat lines found elsewhere in it (`}` closes the function too, every arm
-// returns `ACCENT`), and a block two components share ahead of one of them.
+// returns `ACCENT`), and a block two components share between a block of each.
 const SHARED_THEME = `// The theme every control reads.
 pub const ACCENT: &str = "#3b82f6";
 /// The title of the settings, which the controls show (the app's "Quit" is not the theme's).
 pub const SETTINGS: &str = "Settings";
-// @bodyshell:if component:button || component:slider
+// @bodyshell:if component:button
 pub const PRESSED: &str = "#2563eb";
+// @bodyshell:end
+// @bodyshell:if component:button || component:slider
+pub const HOVER: &str = "#60a5fa";
 // @bodyshell:end
 // @bodyshell:if component:slider
 pub const TRACK: &str = "#e5e7eb";
@@ -437,8 +440,8 @@ test("add brings a component's block whole, though its lines are elsewhere in th
     // The last one in goes first, right after its anchor.
     const [first, second] = [...order].reverse();
     assert.ok(theme.includes(`    match control {\n${arm(first)}${arm(second)}        _ => ACCENT,\n    }\n}\n`), theme);
-    assert.ok(theme.includes('pub const SETTINGS: &str = "Settings";\npub const PRESSED: &str = "#2563eb";\npub const TRACK: &str = "#e5e7eb";\n'), theme);
-    assert.equal(theme.split('PRESSED').length, 2, theme);
+    assert.ok(theme.includes('pub const SETTINGS: &str = "Settings";\npub const PRESSED: &str = "#2563eb";\npub const HOVER: &str = "#60a5fa";\npub const TRACK: &str = "#e5e7eb";\n'), theme);
+    assert.equal(theme.split('HOVER').length, 2, theme);
     const again = JSON.parse(run(['add', 'button', 'slider', '--registry', registry, '--json'], project));
     assert.deepEqual([again.present, again.files], [['button', 'slider'], []]);
     assert.equal(read(project, 'src', 'theme.rs'), theme);

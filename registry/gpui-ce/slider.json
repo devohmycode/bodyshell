@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod slider;",
-      "line": "pub use slider::slider;"
+      "line": "pub use slider::slider;",
+      "continues": true
     }
   ],
   "docs": "Slider is in src/controls/slider.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/slider.md",
