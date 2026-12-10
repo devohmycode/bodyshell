@@ -24,12 +24,14 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod toast;",
-      "line": "#[allow(unused_imports)] pub use toast::GlassToasts;"
+      "line": "#[allow(unused_imports)] pub use toast::GlassToasts;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "#[allow(unused_imports)] pub use toast::GlassToasts;",
-      "line": "pub use toast::{GlassToast, GlassToaster, use_glass_toasts};"
+      "line": "pub use toast::{GlassToast, GlassToaster, use_glass_toasts};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

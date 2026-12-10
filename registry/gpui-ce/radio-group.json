@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod radio_group;",
-      "line": "pub use radio_group::radio_group;"
+      "line": "pub use radio_group::radio_group;",
+      "continues": true
     }
   ],
   "docs": "Radio group is in src/controls/radio_group.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/radio-group.md",

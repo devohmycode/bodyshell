@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod switch;",
-      "line": "pub use switch::Switch;"
+      "line": "pub use switch::Switch;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

@@ -24,7 +24,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod search;",
-      "line": "pub use search::{GlassSearch, GlassSearchItem, GlassSearchLayer};"
+      "line": "pub use search::{GlassSearch, GlassSearchItem, GlassSearchLayer};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

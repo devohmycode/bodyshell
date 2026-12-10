@@ -46,7 +46,8 @@
     {
       "file": "ui/ds/components.luau",
       "anchor": "Dialog = require(\"@self/dialog\").Dialog,",
-      "line": "\tSheet = require(\"@self/dialog\").Sheet,"
+      "line": "\tSheet = require(\"@self/dialog\").Sheet,",
+      "continues": true
     }
   ],
   "docs": "Dialog is in ui/ds/dialog.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/dialog.md",

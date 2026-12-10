@@ -25,7 +25,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod menu;",
-      "line": "pub use menu::GlassMenu;"
+      "line": "pub use menu::GlassMenu;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

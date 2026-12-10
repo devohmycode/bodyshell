@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod textarea;",
-      "line": "pub use textarea::TextArea;"
+      "line": "pub use textarea::TextArea;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

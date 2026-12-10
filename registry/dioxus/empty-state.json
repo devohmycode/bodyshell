@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod empty_state;",
-      "line": "pub use empty_state::EmptyState;"
+      "line": "pub use empty_state::EmptyState;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

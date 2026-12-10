@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod button;",
-      "line": "pub use button::{Button, ButtonKind, IconButton};"
+      "line": "pub use button::{Button, ButtonKind, IconButton};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

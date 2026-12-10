@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod tooltip;",
-      "line": "pub use tooltip::{focusable, tooltip_on_hover, with_tooltip};"
+      "line": "pub use tooltip::{focusable, tooltip_on_hover, with_tooltip};",
+      "continues": true
     }
   ],
   "docs": "Tooltip is in src/controls/tooltip.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/tooltip.md",

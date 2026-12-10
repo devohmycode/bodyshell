@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod radio_group;",
-      "line": "pub use radio_group::{Choice, Swatches};"
+      "line": "pub use radio_group::{Choice, Swatches};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

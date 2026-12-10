@@ -79,17 +79,20 @@
     {
       "file": "ui/ds/components.luau",
       "anchor": "Badge = require(\"@self/badge\").Badge,",
-      "line": "\tTag = require(\"@self/badge\").Tag,"
+      "line": "\tTag = require(\"@self/badge\").Tag,",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "Tag = require(\"@self/badge\").Tag,",
-      "line": "\tCount = require(\"@self/badge\").Count,"
+      "line": "\tCount = require(\"@self/badge\").Count,",
+      "continues": true
     },
     {
       "file": "ui/ds/components.luau",
       "anchor": "Count = require(\"@self/badge\").Count,",
-      "line": "\tDot = require(\"@self/badge\").Dot,"
+      "line": "\tDot = require(\"@self/badge\").Dot,",
+      "continues": true
     }
   ],
   "docs": "Badge is in ui/ds/badge.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/badge.md",

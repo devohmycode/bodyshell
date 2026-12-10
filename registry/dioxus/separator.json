@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod separator;",
-      "line": "pub use separator::Separator;"
+      "line": "pub use separator::Separator;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

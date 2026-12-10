@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod table;",
-      "line": "pub use table::{Column, Table, next_sort};"
+      "line": "pub use table::{Column, Table, next_sort};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

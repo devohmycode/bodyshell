@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod select;",
-      "line": "pub use select::Select;"
+      "line": "pub use select::Select;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

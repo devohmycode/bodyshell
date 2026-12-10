@@ -24,7 +24,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod dialog;",
-      "line": "pub use dialog::dialog;"
+      "line": "pub use dialog::dialog;",
+      "continues": true
     }
   ],
   "docs": "Dialog is in src/controls/dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/dialog.md",

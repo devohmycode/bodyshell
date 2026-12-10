@@ -24,17 +24,20 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod sweep;",
-      "line": "// (the handles' types: for a component that takes one in its props; the Glass page only makes them)"
+      "line": "// (the handles' types: for a component that takes one in its props; the Glass page only makes them)",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "// (the handles' types: for a component that takes one in its props; the Glass page only makes them)",
-      "line": "#[allow(unused_imports)] pub use sweep::GlassSweepHandle;"
+      "line": "#[allow(unused_imports)] pub use sweep::GlassSweepHandle;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "#[allow(unused_imports)] pub use sweep::GlassSweepHandle;",
-      "line": "pub use sweep::{GlassSweep, GlassSweepFrom, use_glass_sweep};"
+      "line": "pub use sweep::{GlassSweep, GlassSweepFrom, use_glass_sweep};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

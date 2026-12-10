@@ -24,7 +24,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod collapsible;",
-      "line": "pub use collapsible::{expander, sub};"
+      "line": "pub use collapsible::{expander, sub};",
+      "continues": true
     }
   ],
   "docs": "Collapsible is in src/controls/collapsible.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/collapsible.md",

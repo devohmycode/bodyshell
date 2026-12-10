@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod progress_bar;",
-      "line": "pub use progress_bar::{progress, progress_indeterminate};"
+      "line": "pub use progress_bar::{progress, progress_indeterminate};",
+      "continues": true
     }
   ],
   "docs": "Progress bar is in src/controls/progress_bar.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/progress-bar.md",

@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod tabs;",
-      "line": "pub use tabs::tabs;"
+      "line": "pub use tabs::tabs;",
+      "continues": true
     }
   ],
   "docs": "Tabs is in src/controls/tabs.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/tabs.md",

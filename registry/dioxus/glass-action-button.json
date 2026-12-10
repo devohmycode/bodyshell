@@ -25,7 +25,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod action_button;",
-      "line": "pub use action_button::GlassActionButton;"
+      "line": "pub use action_button::GlassActionButton;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

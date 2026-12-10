@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod card;",
-      "line": "pub use card::{Panel, SettingCard};"
+      "line": "pub use card::{Panel, SettingCard};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

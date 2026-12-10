@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod spinner;",
-      "line": "pub use spinner::spinner;"
+      "line": "pub use spinner::spinner;",
+      "continues": true
     }
   ],
   "docs": "Spinner is in src/controls/spinner.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/spinner.md",

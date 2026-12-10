@@ -24,7 +24,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod dialog;",
-      "line": "pub use dialog::Dialog;"
+      "line": "pub use dialog::Dialog;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

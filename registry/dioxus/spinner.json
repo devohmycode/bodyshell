@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod spinner;",
-      "line": "pub use spinner::Spinner;"
+      "line": "pub use spinner::Spinner;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

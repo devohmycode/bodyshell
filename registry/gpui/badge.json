@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod badge;",
-      "line": "pub use badge::{badge, badge_of, chip};"
+      "line": "pub use badge::{badge, badge_of, chip};",
+      "continues": true
     }
   ],
   "docs": "Badge is in src/controls/badge.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/badge.md",

@@ -33,7 +33,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod toast;",
-      "line": "pub use toast::{toast, toast_layer};"
+      "line": "pub use toast::{toast, toast_layer};",
+      "continues": true
     }
   ],
   "docs": "Toast is in src/controls/toast.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/toast.md",

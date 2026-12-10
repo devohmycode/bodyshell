@@ -25,7 +25,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod slide_to_confirm;",
-      "line": "pub use slide_to_confirm::GlassSlideToConfirm;"
+      "line": "pub use slide_to_confirm::GlassSlideToConfirm;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

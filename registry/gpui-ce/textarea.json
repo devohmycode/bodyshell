@@ -24,7 +24,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod textarea;",
-      "line": "pub use textarea::textarea;"
+      "line": "pub use textarea::textarea;",
+      "continues": true
     }
   ],
   "docs": "Text area is in src/controls/textarea.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/textarea.md",

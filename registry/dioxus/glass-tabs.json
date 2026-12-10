@@ -24,7 +24,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod tabs;",
-      "line": "pub use tabs::{GlassTabs, GlassTabsOption};"
+      "line": "pub use tabs::{GlassTabs, GlassTabsOption};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

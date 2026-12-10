@@ -25,7 +25,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod dropdown_menu;",
-      "line": "pub use dropdown_menu::{GlassDropdownMenu, GlassMenuItem};"
+      "line": "pub use dropdown_menu::{GlassDropdownMenu, GlassMenuItem};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

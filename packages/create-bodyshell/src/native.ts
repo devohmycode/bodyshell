@@ -56,6 +56,11 @@ export interface Insertion {
   /** The line it goes after, trimmed; null for the start of the file. */
   anchor: string | null;
   line: string;
+  /**
+   * The line continues the block of the one before it, its anchor: a block goes in whole, or is left alone when the
+   * file has it whole. Without it, the line is a block of its own.
+   */
+  continues?: true;
 }
 
 export interface NativeItem {
@@ -492,6 +497,8 @@ class NativeRegistryBuilder {
       const is = keptLines(text, after, file);
       const keyed = this.isMessages(file) && isKeyedToml(text);
       let anchor: string | null = null;
+      // Whether the lines added since the last line kept in both states (or a marker) hold an insertion already.
+      let inBlock = false;
       let table = '';
       lines.forEach((line, i) => {
         if (keyed && is[i] && TABLE.test(line)) table = TABLE.exec(line)![1]!.trim();
@@ -517,8 +524,11 @@ class NativeRegistryBuilder {
           } else if (posix.basename(file) === 'pyproject.toml') {
             // So do its Python packages.
             if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
-          } else if (line.trim()) register.push({ file: this.target(file), anchor, line });
-        }
+          } else if (line.trim()) {
+            register.push({ file: this.target(file), anchor, line, ...(inBlock ? { continues: true as const } : {}) });
+            inBlock = true;
+          }
+        } else inBlock = false;
         if (is[i] && line.trim()) anchor = line.trim();
       });
     }

@@ -24,7 +24,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod button;",
-      "line": "pub use button::{ButtonKind, button, button_of, disabled_button, icon_button};"
+      "line": "pub use button::{ButtonKind, button, button_of, disabled_button, icon_button};",
+      "continues": true
     }
   ],
   "docs": "Button is in src/controls/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/button.md",

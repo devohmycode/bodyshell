@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod slider;",
-      "line": "pub use slider::Slider;"
+      "line": "pub use slider::Slider;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

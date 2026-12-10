@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod checkbox;",
-      "line": "pub use checkbox::{Check, checkbox, checkbox_of};"
+      "line": "pub use checkbox::{Check, checkbox, checkbox_of};",
+      "continues": true
     }
   ],
   "docs": "Check box is in src/controls/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/checkbox.md",

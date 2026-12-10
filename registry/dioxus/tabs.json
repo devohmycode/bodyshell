@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod tabs;",
-      "line": "pub use tabs::Tabs;"
+      "line": "pub use tabs::Tabs;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

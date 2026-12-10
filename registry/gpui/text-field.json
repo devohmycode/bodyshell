@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod text_field;",
-      "line": "pub use text_field::{Note, labelled_text_field, text_field};"
+      "line": "pub use text_field::{Note, labelled_text_field, text_field};",
+      "continues": true
     }
   ],
   "docs": "Text field is in src/controls/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/text-field.md",

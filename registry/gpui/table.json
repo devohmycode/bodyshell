@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod table;",
-      "line": "pub use table::table;"
+      "line": "pub use table::table;",
+      "continues": true
     }
   ],
   "docs": "Table is in src/controls/table.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/table.md",

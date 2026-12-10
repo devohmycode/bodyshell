@@ -24,7 +24,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod button_group;",
-      "line": "pub use button_group::{GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem, GlassMaterial};"
+      "line": "pub use button_group::{GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem, GlassMaterial};",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

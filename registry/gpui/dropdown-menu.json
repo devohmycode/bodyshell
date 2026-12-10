@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod dropdown_menu;",
-      "line": "pub use dropdown_menu::menu_button;"
+      "line": "pub use dropdown_menu::menu_button;",
+      "continues": true
     },
     {
       "file": "src/controls.rs",
@@ -33,7 +34,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod popup;",
-      "line": "pub use popup::Choice;"
+      "line": "pub use popup::Choice;",
+      "continues": true
     }
   ],
   "docs": "Drop-down menu is in src/controls/dropdown_menu.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/dropdown-menu.md",

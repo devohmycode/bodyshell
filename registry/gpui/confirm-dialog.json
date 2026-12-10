@@ -25,7 +25,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod confirm_dialog;",
-      "line": "pub use confirm_dialog::confirm_dialog;"
+      "line": "pub use confirm_dialog::confirm_dialog;",
+      "continues": true
     }
   ],
   "docs": "Confirm dialog is in src/controls/confirm_dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/confirm-dialog.md",

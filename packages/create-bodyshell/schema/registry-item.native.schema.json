@@ -49,7 +49,7 @@
       }
     },
     "register": {
-      "description": "Lines the component adds to files the project already has, in order: its module declaration (`pub mod slider;`), its entry in a list. Each is inserted once: a line already there is left alone.",
+      "description": "Lines the component adds to files the project already has, in order: its module declaration (`pub mod slider;`), its entry in a list. A line marked `continues` belongs to the block of the line before it; a block is inserted whole and once: one the file has already, its lines one after the other, is left alone, and a line of it found elsewhere in the file does not count.",
       "type": "array",
       "items": {
         "type": "object",
@@ -61,7 +61,11 @@
             "description": "The line after which `line` goes, compared without leading and trailing spaces; null for the start of the file. When the file has no such line, `line` goes at its end.",
             "type": ["string", "null"]
           },
-          "line": { "description": "The line to insert, with its indentation.", "type": "string", "minLength": 1 }
+          "line": { "description": "The line to insert, with its indentation.", "type": "string", "minLength": 1 },
+          "continues": {
+            "description": "The line continues the block of the line before it, which is its anchor: the block goes in whole, or is left alone when the file has it whole. Without it, the line is a block of its own. A block whose anchor is the last line of the block before it goes right after that block.",
+            "const": true
+          }
         }
       }
     },

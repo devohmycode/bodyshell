@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod alert;",
-      "line": "pub use alert::{Alert, AlertKind};"
+      "line": "pub use alert::{Alert, AlertKind};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod badge;",
-      "line": "pub use badge::{Badge, BadgeKind};"
+      "line": "pub use badge::{Badge, BadgeKind};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

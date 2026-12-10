@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod empty_state;",
-      "line": "pub use empty_state::empty_state;"
+      "line": "pub use empty_state::empty_state;",
+      "continues": true
     }
   ],
   "docs": "Empty state is in src/controls/empty_state.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/empty-state.md",

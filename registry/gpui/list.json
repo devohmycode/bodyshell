@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod list;",
-      "line": "pub use list::{ListSelection, list};"
+      "line": "pub use list::{ListSelection, list};",
+      "continues": true
     }
   ],
   "docs": "List is in src/controls/list.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/list.md",

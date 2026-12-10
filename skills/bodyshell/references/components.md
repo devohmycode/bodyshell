@@ -31,6 +31,11 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   tooltip carry): `add <name> --stack gpui --json`. Declare `mod controls;` and the base's `accent`, `i18n` and
   `theme` under `#[allow(dead_code)]`, then build. The registry's README gives every step (`registry/README.md`,
   "Installing a gpui component").
+- slint's components install the same way into a Rust project on Slint 1.19.1 made otherwise (`slint = "=1.19.1"`
+  locked in `Cargo.lock`, `slint-build` at the same version): `add <name> --stack slint --json`. Their `.slint` files
+  go into `ui/components/`, their export lines into `ui/components.slint`, their French texts into the gettext
+  catalogue named after the package. Then compile `ui/app.slint` in `build.rs` and declare the base's modules; the
+  registry's README gives every step (`registry/README.md`, "Installing a slint component").
 - In a Python project made otherwise (set up with uv, PySide6 6.12 locked in `uv.lock`), pyside's components install
   the same way: `add <name> --stack pyside --json` at its root. The files go into the project's package
   (`src/<package>/`), the texts into the TOML tables of `locales/en.toml` and `fr.toml`, a control of the style into

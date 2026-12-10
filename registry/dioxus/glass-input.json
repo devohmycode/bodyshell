@@ -24,7 +24,8 @@
     {
       "file": "src/components/glass/mod.rs",
       "anchor": "mod input;",
-      "line": "pub use input::GlassInput;"
+      "line": "pub use input::GlassInput;",
+      "continues": true
     },
     {
       "file": "src/components/glass/mod.rs",

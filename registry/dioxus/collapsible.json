@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod collapsible;",
-      "line": "pub use collapsible::Collapsible;"
+      "line": "pub use collapsible::Collapsible;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

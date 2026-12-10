@@ -24,7 +24,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod dropdown_menu;",
-      "line": "pub use dropdown_menu::{DropdownMenu, MenuItem};"
+      "line": "pub use dropdown_menu::{DropdownMenu, MenuItem};",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

@@ -35,7 +35,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod context_menu;",
-      "line": "pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};"
+      "line": "pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};",
+      "continues": true
     },
     {
       "file": "src/controls.rs",
@@ -45,7 +46,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod text_field;",
-      "line": "pub use text_field::{Note, field, text_field, text_input};"
+      "line": "pub use text_field::{Note, field, text_field, text_input};",
+      "continues": true
     }
   ],
   "docs": "Text field is in src/controls/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/text-field.md",

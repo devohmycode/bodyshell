@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod text_field;",
-      "line": "pub use text_field::TextField;"
+      "line": "pub use text_field::TextField;",
+      "continues": true
     }
   ],
   "docs": "Text field is in src/components/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/text-field.md",

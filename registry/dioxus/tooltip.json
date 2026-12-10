@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod tooltip;",
-      "line": "pub use tooltip::Tooltip;"
+      "line": "pub use tooltip::Tooltip;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

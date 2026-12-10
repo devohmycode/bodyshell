@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod checkbox;",
-      "line": "pub use checkbox::Checkbox;"
+      "line": "pub use checkbox::Checkbox;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",

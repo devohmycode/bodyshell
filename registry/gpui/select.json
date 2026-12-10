@@ -23,7 +23,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod popup;",
-      "line": "pub use popup::Choice;"
+      "line": "pub use popup::Choice;",
+      "continues": true
     },
     {
       "file": "src/controls.rs",
@@ -33,7 +34,8 @@
     {
       "file": "src/controls.rs",
       "anchor": "mod select;",
-      "line": "pub use select::dropdown;"
+      "line": "pub use select::dropdown;",
+      "continues": true
     }
   ],
   "docs": "Drop-down list is in src/controls/select.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/select.md",

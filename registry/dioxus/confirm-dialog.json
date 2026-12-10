@@ -24,7 +24,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod confirm_dialog;",
-      "line": "pub use confirm_dialog::ConfirmDialog;"
+      "line": "pub use confirm_dialog::ConfirmDialog;",
+      "continues": true
     }
   ],
   "docs": "Confirm dialog is in src/components/confirm_dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/confirm-dialog.md",

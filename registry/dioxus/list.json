@@ -23,7 +23,8 @@
     {
       "file": "src/components/mod.rs",
       "anchor": "mod list;",
-      "line": "pub use list::ListBox;"
+      "line": "pub use list::ListBox;",
+      "continues": true
     },
     {
       "file": "src/components/mod.rs",
