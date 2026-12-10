@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Something going on for a time nobody knows: gpui-component's Spinner beside its label, which assistive technology reads; still where the animations are off.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod spinner;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod spinner;",
+      "line": "pub use spinner::spinner;"
+    }
+  ],
+  "docs": "Spinner is in src/controls/spinner.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/spinner.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/spinner.rs",
+      "content": "//! The spinner: something going on for a time nobody knows.\n\nuse gpui_kit::assets::IconName as L;\nuse gpui_kit::component::spinner::Spinner;\nuse gpui_kit::component::{Icon, h_flex};\nuse gpui_kit::*;\n\nuse crate::theme::Palette;\n\n/// Something going on for a time nobody knows: a turning ring, its label beside it for everyone and for assistive\n/// technology. It stands still where the animations are off (`moving`). gpui-component's `Spinner`.\npub fn spinner(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, moving: bool) -> AnyElement {\n    let label: SharedString = label.into();\n    let ring = if moving { Spinner::new().color(p.accent).into_any_element() } else { Icon::new(L::LoaderCircle).size(px(16.)).text_color(p.accent).into_any_element() };\n    h_flex()\n        .id(id)\n        .role(Role::ProgressIndicator)\n        .aria_label(label.clone())\n        .gap_2()\n        .items_center()\n        .child(ring)\n        .child(div().text_sm().text_color(p.text_secondary).child(label))\n        .into_any_element()\n}\n",
+      "target": "src/controls/spinner.rs"
+    }
+  ]
+}

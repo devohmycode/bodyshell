@@ -76,7 +76,7 @@ impl Page {
 pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
     if !cfg!(windows) {
         // macOS has one material, its blur, which stands in for the three (Linux gets an opaque window: see
-        // `theme::window_material`)
+        // `settings::window_material`)
         return WindowBackgroundAppearance::Blurred;
     }
     match backdrop {
@@ -265,7 +265,7 @@ impl Shell {
         let backdrop = if s.theme == ThemePref::Black { BackdropPref::Solid } else { s.backdrop };
         if self.applied_backdrop != Some(backdrop) {
             self.applied_backdrop = Some(backdrop);
-            window.set_background_appearance(theme::window_material(material_of(backdrop)));
+            window.set_background_appearance(settings::window_material(material_of(backdrop)));
         }
         let frame = (p.dark, window.appearance());
         if self.applied_frame != Some(frame) {

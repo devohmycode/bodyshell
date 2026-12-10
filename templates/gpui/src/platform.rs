@@ -78,6 +78,21 @@ pub fn set_window_dark(window: &Window, dark: bool) {
 #[cfg(not(windows))]
 pub fn set_window_dark(_window: &Window, _dark: bool) {}
 
+/// Windows' own accent palette (Settings → Personalization → Colors), read from HKCU; `None` if unavailable (then
+/// Fluent's default blue). The app hands it to `accent::set_system`.
+#[cfg(windows)]
+pub fn accent_palette() -> Option<crate::accent::AccentPalette> {
+    let key = windows_registry::CURRENT_USER.open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent").ok()?;
+    let raw = key.get_value("AccentPalette").ok()?;
+    crate::accent::parse_palette(&raw)
+}
+
+/// Other systems have no palette to read here: Fluent's default blue is used.
+#[cfg(not(windows))]
+pub fn accent_palette() -> Option<crate::accent::AccentPalette> {
+    None
+}
+
 /// The typeface used when none is chosen: Windows 11's own (with optical sizes) when present.
 pub fn default_font() -> Option<&'static str> {
     (cfg!(windows) && std::path::Path::new(r"C:\Windows\Fonts\SegUIVar.ttf").exists()).then_some("Segoe UI Variable Text")

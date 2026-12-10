@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A value within a range, by steps of one, its value beside it: a press, a drag, the arrows, Page Up and Page Down, Home and End move it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod slider;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod slider;",
+      "line": "pub use slider::slider;"
+    }
+  ],
+  "docs": "Slider is in src/controls/slider.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/slider.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/slider.rs",
+      "content": "//! The slider: a value within a range, by steps of one.\n\nuse std::rc::Rc;\n\nuse gpui_kit::*;\n\nuse super::focus_of;\nuse crate::theme::Palette;\n\nconst SLIDER_W: f32 = 220.;\nconst THUMB: f32 = 18.;\n\n/// The position (0..=`max`) under the pointer: `left` and `width` are the slider's box, the thumb's centre travels from\n/// half a thumb inside the left edge to half a thumb inside the right one. Pure.\nfn slider_position_at(x: f32, left: f32, width: f32, max: u8) -> u8 {\n    let run = (width - THUMB).max(1.0);\n    (((x - left - THUMB / 2.0) / run).clamp(0.0, 1.0) * f32::from(max)).round() as u8\n}\n\n/// What a key does to a slider's value: the arrows move it by one step (by `big` with Shift), Page Up and Page Down by\n/// `big`, Home and End go to the ends.\nfn slider_key(value: u8, key: &str, shift: bool, max: u8, big: u8) -> Option<u8> {\n    let step = if shift { big.max(1) } else { 1 };\n    match key {\n        \"left\" | \"down\" => Some(value.saturating_sub(step)),\n        \"right\" | \"up\" => Some(value.saturating_add(step).min(max)),\n        \"pagedown\" => Some(value.saturating_sub(big.max(1))),\n        \"pageup\" => Some(value.saturating_add(big.max(1)).min(max)),\n        \"home\" => Some(0),\n        \"end\" => Some(max),\n        _ => None,\n    }\n}\n\nstruct SliderDrag(&'static str);\n\nstruct SliderGhost;\nimpl Render for SliderGhost {\n    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {\n        div()\n    }\n}\n\n/// A slider over the positions 0..=`max`: a thin track filled up to a round thumb. A click puts the thumb there, a drag\n/// moves it, the arrow keys move it while it has the focus. `apply` is called with every new position.\npub fn slider(id: &'static str, p: &Palette, value: u8, max: u8, apply: impl Fn(u8, &mut App) + 'static, cx: &mut App) -> AnyElement {\n    let max = max.max(1);\n    let value = value.min(max);\n    let frac = f32::from(value) / f32::from(max);\n    let focus = focus_of(id, cx);\n    let apply = Rc::new(apply);\n    let bounds = Rc::new(std::cell::Cell::new(Bounds::<Pixels>::default()));\n    let (apply_down, apply_drag, apply_key) = (apply.clone(), apply.clone(), apply);\n    let (b_down, b_drag, b_probe) = (bounds.clone(), bounds.clone(), bounds);\n    let f_down = focus.clone();\n    let accent = p.accent;\n    div()\n        .id(id)\n        .relative()\n        .w(px(SLIDER_W))\n        .h(px(24.))\n        .flex_shrink_0()\n        .cursor_pointer()\n        .rounded(px(12.))\n        .border_1()\n        .border_color(transparent_black())\n        .track_focus(&focus)\n        .role(Role::Slider)\n        .aria_numeric_value(f64::from(value))\n        .aria_min_numeric_value(0.)\n        .aria_max_numeric_value(f64::from(max))\n        .aria_numeric_value_step(1.)\n        .focus(move |s| s.border_color(accent))\n        // (the probe records where the slider is; the mouse events do not carry the element's box)\n        .child(canvas(move |b, _, _| b_probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())\n        .child(\n            // the track, filled up to the thumb\n            div()\n                .absolute()\n                .left(px(THUMB / 2.0))\n                .right(px(THUMB / 2.0))\n                .top(px(10.))\n                .h(px(4.))\n                .rounded_full()\n                .bg(p.pressed)\n                .child(div().h_full().rounded_full().bg(p.accent).w(relative(frac))),\n        )\n        .child(\n            // the thumb's lane is the slider's inner width less one thumb, and the thumb sits at a share of it\n            div().absolute().top(px(3.)).left_0().right(px(THUMB)).h(px(THUMB)).child(\n                div()\n                    .absolute()\n                    .top_0()\n                    .left(relative(frac))\n                    .size(px(THUMB))\n                    .rounded_full()\n                    .bg(p.card_bg)\n                    .border_1()\n                    .border_color(p.border)\n                    .child(div().m(px(4.)).size(px(8.)).rounded_full().bg(p.accent)),\n            ),\n        )\n        .on_mouse_down(MouseButton::Left, move |e, window, cx| {\n            window.focus(&f_down, cx);\n            let b = b_down.get();\n            apply_down(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), max), cx);\n            cx.stop_propagation();\n        })\n        .on_drag(SliderDrag(id), |_, _, _, cx| cx.new(|_| SliderGhost))\n        .on_drag_move(move |e: &DragMoveEvent<SliderDrag>, _, cx| {\n            if e.drag(cx).0 == id {\n                // the same box as a click uses, so a click and a drag agree on the value under the pointer\n                let b = b_drag.get();\n                apply_drag(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), max), cx);\n            }\n        })\n        .capture_key_down(move |ev: &KeyDownEvent, _, cx| {\n            if let Some(v) = slider_key(value, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, max, (max / 10).max(1)) {\n                apply_key(v, cx);\n                cx.stop_propagation();\n            }\n        })\n        .into_any_element()\n}\n\n#[cfg(test)]\nmod tests {\n    // (named, not `super::*`: GPUI's glob brings a `test` macro of its own, which would take the place of `#[test]`)\n    use super::{slider_key, slider_position_at};\n\n    #[test]\n    fn a_click_and_the_ends_of_a_slider_agree() {\n        // the thumb's centre runs from 9 px to width - 9 px\n        assert_eq!(slider_position_at(0., 0., 220., 100), 0);\n        assert_eq!(slider_position_at(9., 0., 220., 100), 0);\n        assert_eq!(slider_position_at(110., 0., 220., 100), 50);\n        assert_eq!(slider_position_at(211., 0., 220., 100), 100);\n        assert_eq!(slider_position_at(500., 0., 220., 100), 100);\n        assert_eq!(slider_position_at(110., 0., 220., 3), 2, \"four positions: the middle rounds up\");\n    }\n\n    #[test]\n    fn the_keys_move_a_slider_within_its_ends() {\n        assert_eq!(slider_key(5, \"right\", false, 10, 3), Some(6));\n        assert_eq!(slider_key(9, \"right\", true, 10, 3), Some(10));\n        assert_eq!(slider_key(1, \"left\", true, 10, 3), Some(0));\n        assert_eq!(slider_key(4, \"home\", false, 10, 3), Some(0));\n        assert_eq!(slider_key(4, \"end\", false, 10, 3), Some(10));\n        assert_eq!(slider_key(4, \"pageup\", false, 10, 3), Some(7));\n        assert_eq!(slider_key(4, \"pagedown\", false, 10, 3), Some(1));\n        assert_eq!(slider_key(4, \"a\", false, 10, 3), None);\n    }\n}\n",
+      "target": "src/controls/slider.rs"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label or count: neutral, accent, success, warning and danger looks.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod badge;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod badge;",
+      "line": "pub use badge::{badge, badge_of, chip};"
+    }
+  ],
+  "docs": "Badge is in src/controls/badge.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/badge.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/badge.rs",
+      "content": "//! The badge: a small label or count in a tone, and the chip, a small rounded label.\n\nuse gpui_kit::*;\n\nuse super::tone::Tone;\nuse crate::theme::Palette;\n\n/// A small rounded label.\npub fn chip(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    div().h(px(24.)).px_2p5().flex().items_center().rounded_full().bg(p.hover).border_1().border_color(p.border).text_xs().child(label.into()).into_any_element()\n}\n\n/// A small label in the accent colour (a count, \"new\").\npub fn badge(p: &Palette, label: impl Into<SharedString>) -> AnyElement {\n    badge_of(p, Tone::Accent, label)\n}\n\n/// A small label or count in a tone: neutral on the surface, the others filled with their colour.\npub fn badge_of(p: &Palette, tone: Tone, label: impl Into<SharedString>) -> AnyElement {\n    let fill = match tone {\n        Tone::Neutral => None,\n        Tone::Accent => Some(p.accent),\n        Tone::Success => Some(p.success),\n        Tone::Warning => Some(p.warning),\n        Tone::Danger => Some(p.danger),\n    };\n    let base = div().h(px(20.)).px_2().flex().items_center().rounded_full().text_xs().child(label.into());\n    match fill {\n        // (the accent's text colour reads on every filled tone: white on the light palette, near black on the dark ones)\n        Some(fill) => base.bg(fill).text_color(p.accent_text),\n        None => base.bg(p.hover).border_1().border_color(p.border).text_color(p.text),\n    }\n    .into_any_element()\n}\n",
+      "target": "src/controls/badge.rs"
+    }
+  ]
+}

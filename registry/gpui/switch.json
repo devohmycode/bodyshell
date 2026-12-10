@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on or off applied at once, its state in words beside it and for assistive technology. Space flips it, and its label too when it has one.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Off": "Désactivé",
+        "On": "Activé"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod switch;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod switch;",
+      "line": "pub use switch::{labelled_switch, switch};"
+    }
+  ],
+  "docs": "Switch is in src/controls/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/switch.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/controls/switch.rs",
+      "content": "//! The switch: an on or off applied at once, its state in words beside it.\n\nuse std::rc::Rc;\n\nuse gpui_kit::component::h_flex;\nuse gpui_kit::prelude::FluentBuilder as _;\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse crate::i18n::tr;\nuse crate::theme::Palette;\n\n/// An on / off switch with its state word before it. Tab reaches it, Enter / Space flips it.\npub fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    switch_named(id, p, None, on, toggle)\n}\n\n/// A switch after its label; a press on the label flips it too.\npub fn labelled_switch(id: &'static str, p: &Palette, label: impl Into<SharedString>, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let label: SharedString = label.into();\n    let toggle = Rc::new(toggle);\n    let by_label = toggle.clone();\n    h_flex()\n        .gap_4()\n        .items_center()\n        .child(div().id((id, 1usize)).text_sm().cursor_pointer().child(label.clone()).on_click(move |_, window, cx| by_label(window, cx)))\n        .child(switch_named((id, 0usize), p, Some(label), on, move |window, cx| toggle(window, cx)))\n        .into_any_element()\n}\n\n/// The switch itself; assistive technology reads its `name` and whether it is on.\nfn switch_named(id: impl Into<ElementId>, p: &Palette, name: Option<SharedString>, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {\n    let knob = if on { p.accent_text } else { p.text_secondary };\n    let (accent, hover, secondary, ring) = (p.accent, p.hover, p.text_secondary, focus_ring(p));\n    let track = h_flex()\n        .id(id)\n        .w(px(40.))\n        .h(px(20.))\n        .px(px(3.))\n        .items_center()\n        .rounded_full()\n        .border_1()\n        .cursor_pointer()\n        .tab_index(0)\n        .role(Role::Switch)\n        .aria_toggled(if on { Toggled::True } else { Toggled::False })\n        .when_some(name, |d, name| d.aria_label(name))\n        .when(on, |d| d.bg(accent).border_color(accent).justify_end())\n        .when(!on, |d| d.border_color(secondary).hover(move |s| s.bg(hover)))\n        .focus_visible(move |s| s.border_color(ring))\n        .child(div().size(px(12.)).rounded_full().bg(knob))\n        .on_click(move |_, window, cx| toggle(window, cx));\n    h_flex()\n        .gap_3()\n        .items_center()\n        .child(div().text_sm().text_color(p.text_secondary).child(if on { tr(\"On\") } else { tr(\"Off\") }))\n        .child(track)\n        .into_any_element()\n}\n",
+      "target": "src/controls/switch.rs"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside, slint, zgx)
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui, gpui-ce, pyside, slint, zgx)
 # by create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
 # (`scripts/test-native-registry.sh`).
 #
@@ -123,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\ngpui-ce\npyside\nslint\nzgx' "$stacks")
+                stacks=$(printf '%s\ngpui\ngpui-ce\npyside\nslint\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -235,6 +235,35 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh gpui-ce out/native
+
+  # Every item of gpui's native registry, as for gpui-ce's, on the systems that build gpui.
+  registry-gpui:
+    name: registry gpui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'gpui')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    env:
+      # RUSTFLAGS replaces the template's `.cargo/config.toml` flags, so on Windows it repeats `+crt-static` from there.
+      # The script adds `-D warnings`.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # GPUI 0.3.15 needs Rust 1.100.
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh gpui out/native
 
   # Every item of pyside's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
   # one made by `uv init`: every QML file of the items loads without a warning, the tests pass, and adding the items
@@ -1267,6 +1296,7 @@ jobs:
       - registry-vue
       - registry-svelte
       - registry-gpui-ce
+      - registry-gpui
       - registry-pyside
       - registry-slint
       - registry-zgx

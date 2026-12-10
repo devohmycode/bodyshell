@@ -1,0 +1,310 @@
+{
+  "name": "bodyshell-gpui",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "gpui base",
+      "description": "What every gpui component stands on: the Fluent palette and its radii, the dress it lends gpui-component's own controls, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings). It reads no setting of the template."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page, on a strip tinted with its kind's colour: info, success, warning and error, each with its icon, an optional title and an optional action.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label or count: neutral, accent, success, warning and danger looks.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Runs an action: accent, standard, subtle (ghost) and danger looks, a disabled state, an icon with its text or alone (named by its tooltip). Tab reaches it, Enter and Space press it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group on the surface colour: a setting row (icon, title, text and its control) or a panel with a title, its content and its actions.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Check box",
+      "description": "A yes or no applied later: on, off and mixed. The whole row, label included, toggles it; Space flips it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A card whose header shows or hides the rows under it: a press, Enter or Space opens and closes it, and assistive technology hears whether it is open.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "card"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action: the safe answer first, the one that cannot be undone in the danger colour. Escape answers cancel.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the app with a title, a text and its actions, over a scrim that takes every press. It takes the focus on its first button, Tab and Shift+Tab go round its buttons without leaving it (gpui-base's focus trap), Escape or a press outside closes it, and the focus goes back to what opened it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Drop-down menu",
+      "description": "A menu opened from a button: items with an icon, a tick or their keys, separators, items that cannot be chosen. The arrows move in it, Enter chooses, Escape closes it; the focus stays on the button.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows while it has nothing yet: an icon, a title, a text and an optional action. gpui-component's Empty, dressed in the palette.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of rows, one or several selected in the accent: the arrows, Page Up and Page Down, Home, End and the first letters move in it, Ctrl and Shift add to the selection, Enter or a double press opens a row.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "How far a task has gone, filled with the accent; when the total is unknown, a stretch runs along the track (still where the animations are off).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice among a few, all in sight: one stop for Tab, the arrows move the choice, a press picks one.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Drop-down list",
+      "description": "One choice from a drop-down list that stays inside the window: Enter, Space or Alt+Down open it, the arrows and the first letters move in it, Enter chooses, Escape closes it and keeps the value.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A line between groups, across or upright. gpui-component's Separator, in the palette's divider colour.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A value within a range, by steps of one, its value beside it: a press, a drag, the arrows, Page Up and Page Down, Home and End move it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Something going on for a time nobody knows: gpui-component's Spinner beside its label, which assistive technology reads; still where the animations are off.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on or off applied at once, its state in words beside it and for assistive technology. Space flips it, and its label too when it has one.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns under a header that stays in sight: a press on a column's header sorts by it, a press or the arrows select a row. gpui-component's DataTable, its rows given by a delegate, dressed in the palette.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "A row of tabs over the panels of one page, the open one marked with the accent: one stop for Tab; the arrows, Home and End move between the tabs.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "One line of text under its label (a press on the label puts the focus in it), with a placeholder, a hint or an error under it, and a disabled state. gpui-component's Input, dressed in the palette.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "Several lines of text that grow with what is typed from two to six lines, then scroll, with the text field's label, hint and error. gpui-component's Textarea, dressed in the palette.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "text-field"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification at the bottom right that goes after five seconds, or stays while the pointer is on it: info, success, warning and error looks, an optional action, a close button. It never takes the focus; a live region reads it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short text about a control, shown after a short delay on hover and when the keys bring the focus to the control; Escape hides it. It names an icon button. gpui-component's Tooltip, dressed in the palette.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}
