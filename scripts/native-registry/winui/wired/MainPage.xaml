@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every component of the registry on one page, in the base item's theme, as an app made otherwise uses them. -->
+<views:LocalizedPage
+    x:Class="NativeApp.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NativeApp.Controls"
+    xmlns:views="using:NativeApp.Views">
+    <Grid>
+        <ScrollViewer>
+            <StackPanel Style="{StaticResource PageColumnStyle}">
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="native_app" />
+                <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('table.sorted_ascending')}" />
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Primary" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="Delete" Style="{StaticResource DangerButtonStyle}" ToolTipService.ToolTip="Deletes it" />
+                            <DropDownButton Content="Menu">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem Text="Open" />
+                                        <MenuFlyoutSeparator />
+                                        <ToggleMenuFlyoutItem IsChecked="True" Text="Wrap" />
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
+                        </StackPanel>
+                        <Rectangle Style="{StaticResource HorizontalSeparatorStyle}" />
+                        <StackPanel Height="24" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Left" />
+                            <Rectangle Style="{StaticResource VerticalSeparatorStyle}" />
+                            <TextBlock Text="Right" />
+                        </StackPanel>
+                        <TextBox Description="A hint" Header="Name" PlaceholderText="Untitled" />
+                        <TextBox MaxHeight="120" AcceptsReturn="True" Header="Notes" TextWrapping="Wrap" />
+                        <CheckBox Content="All" IsChecked="{x:Null}" IsThreeState="True" />
+                        <ToggleSwitch Header="Sync" IsOn="True" />
+                        <RadioButtons Header="Density" SelectedIndex="0">
+                            <RadioButton Content="Compact" />
+                            <RadioButton Content="Spacious" />
+                        </RadioButtons>
+                        <ComboBox Header="Size" SelectedIndex="0">
+                            <ComboBoxItem Content="Small" />
+                            <ComboBoxItem Content="Large" />
+                        </ComboBox>
+                        <Slider Header="Volume" Maximum="100" Value="40" />
+                        <SelectorBar>
+                            <SelectorBarItem IsSelected="True" Text="Recent" />
+                            <SelectorBarItem Text="Shared" />
+                        </SelectorBar>
+                        <ListView Height="80" SelectionMode="Extended">
+                            <x:String>Inbox</x:String>
+                            <x:String>Drafts</x:String>
+                        </ListView>
+                        <controls:DataTable x:Name="Table" Height="120" />
+                        <ProgressBar Value="40" />
+                        <ProgressRing IsActive="True" />
+                        <InfoBar IsOpen="True" Message="Saved." Severity="Success" Title="Done" />
+                        <InfoBadge Style="{StaticResource AttentionValueInfoBadgeStyle}" Value="3" />
+                        <Expander Header="More">
+                            <TextBlock Text="Inside" />
+                        </Expander>
+                        <controls:EmptyState ActionText="Create" Glyph="&#xE8B7;" Text="Nothing here yet." Title="Empty" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <controls:ToastHost x:Name="Toasts" Margin="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+    </Grid>
+</views:LocalizedPage>
