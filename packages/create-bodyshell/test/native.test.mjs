@@ -702,3 +702,44 @@ test('add installs NuGet items into a .NET project: the version its .csproj asks
   assert.deepEqual([second.present, second.files], [['slider'], []]);
   rmSync(src, { recursive: true, force: true });
 });
+
+test("a native registry of a NuGet toolkit: files in the project's folder, named by its root namespace; add fills it", () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/netkit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'netkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'badge', 'chip']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  // Targets from the folder of the project file; the namespace as {pascal}.
+  assert.deepEqual(item('base').files.map((f) => f.target), ['Styles/Theme.xaml', 'Services/Localizer.cs']);
+  assert.match(item('base').files[1].content, /^namespace \{pascal\}\.Services;$/m);
+  const chip = item('chip');
+  assert.deepEqual(chip.files.map((f) => f.target), ['Controls/Chip.cs', 'Styles/Chip.xaml']);
+  assert.match(chip.files[0].content, /^using \{pascal\}\.Services;\n\nnamespace \{pascal\}\.Controls;$/m);
+  assert.deepEqual(chip.register, [{ file: 'App.xaml', anchor: '<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />', line: '                <ResourceDictionary Source="Styles/Chip.xaml" />' }]);
+  assert.deepEqual(chip.packages, { nuget: [{ name: 'CommunityToolkit.WinUI.Controls.Primitives', version: '8.2.0' }] });
+  // A component that is the toolkit's own control in the base's theme carries no file of the base.
+  assert.deepEqual(item('badge').files, []);
+  assert.match(item('badge').docs, /^Badge comes with the base item: it is in Styles\/Theme\.xaml\./);
+
+  // Installed into a project whose root namespace is not its file's name.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  writeFileSync(join(project, 'Other.csproj'), '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <RootNamespace>Acme.Other</RootNamespace>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.8.1" />\n  </ItemGroup>\n</Project>\n');
+  writeFileSync(join(project, 'App.xaml'), '<Application>\n    <Application.Resources>\n        <ResourceDictionary>\n            <ResourceDictionary.MergedDictionaries>\n                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />\n            </ResourceDictionary.MergedDictionaries>\n        </ResourceDictionary>\n    </Application.Resources>\n</Application>\n');
+  const first = JSON.parse(run(['add', 'chip', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native.toolkit, { crate: 'Microsoft.WindowsAppSDK', version: '2.8.1' });
+  assert.deepEqual(first.files, ['App.xaml', 'Controls/Chip.cs', 'Other.csproj', 'Services/Localizer.cs', 'Styles/Chip.xaml', 'Styles/Theme.xaml']);
+  assert.match(read(project, 'Controls', 'Chip.cs'), /^using Acme\.Other\.Services;\n\nnamespace Acme\.Other\.Controls;$/m);
+  assert.match(read(project, 'App.xaml'), /<XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" \/>\n {16}<ResourceDictionary Source="Styles\/Chip.xaml" \/>\n/);
+  assert.match(read(project, 'Other.csproj'), /<PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.0" \/>/);
+  const second = JSON.parse(run(['add', 'chip', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['chip', 'badge'], []]);
+
+  // An item's file may name the app only by its namespace: its display name cannot be filled.
+  const xaml = join(src, 'templates/netkit/src/NetKit/Styles/Chip.xaml');
+  writeFileSync(xaml, read(xaml).replace('<Style', '<x:String x:Key="Who"><value>Net Kit</value></x:String>\n    <Style'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /Chip\.xaml holds "<value>Net Kit<\/value>", which a project names <value>\{name\}<\/value>/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});

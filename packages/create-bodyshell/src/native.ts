@@ -24,7 +24,7 @@ import { declaredCrates, lockedVersions, parseDependency } from './cargo.js';
 import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
-import { hasComponentMarkers, isText, templateFiles } from './generate.js';
+import { hasComponentMarkers, isText, templateFiles, withIdentity } from './generate.js';
 import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
@@ -252,6 +252,9 @@ export function languageOf(path: string): string {
 /** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
 export const SLUG = '{slug}';
 
+/** In the files of a NuGet item, `{pascal}` stands for the project's root namespace, which its C# and XAML name. */
+export const PASCAL = '{pascal}';
+
 // ------------------------------------------------------------------------------------------- versions
 
 function parseVersion(v: string): [number, number, number] | null {
@@ -332,6 +335,8 @@ class NativeRegistryBuilder {
   private readonly files: string[];
   private readonly texts = new Map<string, string>();
   private readonly baseModules: string[];
+  /** NuGet: the folder of the template's project file, which a project's folder stands for. */
+  private projectRoot: string | null = null;
 
   constructor(
     private readonly manifest: Manifest,
@@ -369,6 +374,13 @@ class NativeRegistryBuilder {
    * project: `{slug}` its package's name, `{snake}` its Python package.
    */
   private target(file: string): string {
+    if (this.projectRoot !== null) {
+      // NuGet: relative to the folder of the project file, where `add` runs.
+      const root = projectPath(this.manifest, PLACEHOLDERS, this.projectRoot);
+      const to = projectPath(this.manifest, PLACEHOLDERS, file);
+      if (!to.startsWith(`${root}/`)) this.fail(`"${file}" is outside ${this.projectRoot}, the folder of the project file, where an item's files land`);
+      return to.slice(root.length + 1);
+    }
     const to = projectPath(this.manifest, PLACEHOLDERS, file);
     const other = /\{(?!(?:slug|snake)\})[^}]*\}/.exec(to);
     if (other) this.fail(`"${file}" is renamed to "${to}": a target may name only ${SLUG}, the package's name, and {snake}, its Python package`);
@@ -388,6 +400,18 @@ class NativeRegistryBuilder {
     return cargo.split('\n').some((line) => {
       const m = /^\s*([A-Za-z0-9_-]+)\s*=\s*\{(.*)\}\s*(?:#.*)?$/.exec(line);
       return !!m && /(?:^|[{,\s])git\s*=/.test(m[2]!) && ((/package\s*=\s*"([^"]+)"/.exec(m[2]!)?.[1] ?? m[1]) === crate);
+    });
+  }
+
+  /**
+   * What an item carries of a file of the template (its content, a registration line). NuGet: the project's root
+   * namespace as `{pascal}`, which the installer fills; any other name of the app (its display name, its slug) cannot
+   * be filled in a project not made by create-bodyshell, so an item's file must not hold it.
+   */
+  private carried(file: string, text: string): string {
+    if (this.projectRoot === null) return text;
+    return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
+      if (replacement !== PASCAL) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may name the app only by its root namespace (${PASCAL})`);
     });
   }
 
@@ -433,6 +457,7 @@ class NativeRegistryBuilder {
       const { file, version: asked } = this.nugetProject();
       if (!asked) this.fail(`${file} references ${crate}, and no Version nor Directory.Packages.props says which version`);
       if (!accepts(version, asked)) this.fail(`${file} asks for ${crate} ${asked}, which components.registry.toolkit (${version}) does not accept`);
+      this.projectRoot = posix.dirname(file);
       return;
     }
     if (ecosystem === 'pip') {
@@ -469,7 +494,7 @@ class NativeRegistryBuilder {
       // A translation file is merged into the project's, not copied over it.
       if (this.isMessages(path) && textsFormat(path)) translations.push({ path, content });
       else if (this.isMessages(path) && path.endsWith('.json')) jsonFiles.push(path);
-      else files.push({ path, content, target: this.target(path) });
+      else files.push({ path, content: this.carried(path, content), target: this.target(path) });
     }
     // Of a translation file, the texts the base's files show: the rest belong to the template's pages. The entry stays
     // when none is left, so that the installer makes the file the base's code reads. A text quoted in a comment is not
@@ -562,7 +587,12 @@ class NativeRegistryBuilder {
             // So do its Python packages.
             if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
           } else if (line.trim()) {
-            register.push({ file: this.target(file), anchor, line, ...(inBlock ? { continues: true as const } : {}) });
+            register.push({
+              file: this.target(file),
+              anchor: anchor === null ? null : this.carried(file, anchor),
+              line: this.carried(file, line),
+              ...(inBlock ? { continues: true as const } : {}),
+            });
             inBlock = true;
           }
         } else inBlock = false;
@@ -574,8 +604,9 @@ class NativeRegistryBuilder {
       if (texts.size) messages.set(file, Object.fromEntries(texts));
     }
 
-    const own = c.files.filter((f) => !otherFiles.has(f));
-    const files = own.map((path) => ({ path, content: applyMarkers(this.read(path), after, path) ?? this.read(path), target: this.target(path) }));
+    // Not the files of the components it needs, nor the base's, which every project of the toolkit has first.
+    const own = c.files.filter((f) => !otherFiles.has(f) && !this.def.base.files.includes(f));
+    const files = own.map((path) => ({ path, content: this.carried(path, applyMarkers(this.read(path), after, path) ?? this.read(path)), target: this.target(path) }));
     const module = ownersOf(this.manifest, c.file)[0] ?? 'core';
     const texts: NativeMessages[] = [...messages.entries()].map(([file, t]) => ({
       language: languageOf(file),
@@ -599,7 +630,7 @@ class NativeRegistryBuilder {
       ...(c.packages ? { packages: c.packages } : {}),
       ...(texts.length ? { messages: texts } : {}),
       ...(register.length ? { register } : {}),
-      docs: `${c.title} is in ${this.target(c.file)}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
+      docs: `${c.title} ${this.def.base.files.includes(c.file) ? 'comes with the base item: it is' : 'is'} in ${this.target(c.file)}. Its page: ${HOMEPAGE}/blob/main/registry/${this.manifest.stack}/docs/${c.name}.md`,
       meta: { template: this.manifest.stack, module, components: others },
       files,
     };

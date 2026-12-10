@@ -26,7 +26,7 @@ import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
+import { accepts, BASE_ITEM, PASCAL, escapePo, escapeToml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
 import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
@@ -453,16 +453,30 @@ export async function addNativeItems(o: {
     return safeTarget(target, from);
   };
 
+  // `{pascal}` in a NuGet item's files: the project's root namespace, as its .csproj names it (RootNamespace, else the
+  // file's name).
+  let namespace: string | undefined;
+  const fill = (text: string, item: NativeItem) => {
+    if (item.toolkit.ecosystem !== 'nuget' || !text.includes(PASCAL)) return text;
+    if (namespace === undefined) {
+      const csproj = csprojIn(o.projectDir);
+      if (!csproj) throw new BodyshellError('E_TOOLKIT_MISSING', 'No .csproj here, or several: run "add" in the folder of the project file');
+      namespace = /<RootNamespace>\s*([^<\s]+)\s*<\/RootNamespace>/.exec(files.get(csproj) ?? '')?.[1] ?? csproj.replace(/\.csproj$/, '');
+    }
+    return text.split(PASCAL).join(namespace);
+  };
+
   for (const { item, from } of order) {
     const before = files.changed.size;
     const changes = { files: 0, crates: 0, texts: 0, lines: 0 };
     for (const f of item.files) {
       const target = place(f.target, from);
+      const content = fill(f.content, item);
       const there = files.get(target);
       if (there === null) {
-        files.set(target, f.content);
+        files.set(target, content);
         changes.files++;
-      } else if (!holds(there, f.content)) conflicts.push(target);
+      } else if (!holds(there, content)) conflicts.push(target);
     }
     const cargo = item.packages?.cargo ?? [];
     if (cargo.length) {
@@ -533,7 +547,8 @@ export async function addNativeItems(o: {
       }
     }
     let cursor: { file: string; end: number } | null = null;
-    for (const r of runsOf(item.register ?? [])) {
+    const register = (item.register ?? []).map((r) => ({ ...r, anchor: r.anchor === null ? null : fill(r.anchor, item), line: fill(r.line, item) }));
+    for (const r of runsOf(register)) {
       const target = place(r.file, from);
       const after = r.follows && cursor?.file === target ? cursor.end : undefined;
       const done = insertRun(files.get(target) ?? '', r.anchor, r.lines, after);

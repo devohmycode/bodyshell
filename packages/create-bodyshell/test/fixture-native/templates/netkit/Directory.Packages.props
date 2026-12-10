@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <!-- @bodyshell:if component:chip -->
+    <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.0" />
+    <!-- @bodyshell:end -->
+  </ItemGroup>
+</Project>
