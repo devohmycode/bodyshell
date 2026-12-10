@@ -81,7 +81,7 @@ npx create-bodyshell add gallery
 | Light or dark mode and language (the app's own settings) | `ui/shell/prefs.luau` |
 | The page shown, remembered | `ui/shell/nav.luau` |
 | Pages: Home, Appearance, About | `ui/pages/` |
-| Zeron's design system (78 Luau files) | `ui/ds/` |
+| Zeron's design system (82 Luau files) | `ui/ds/` |
 | Themes: colour, type, spacing, radius and shadow tokens | `ui/ds/themes/zeron-dark.json`, `zeron-light.json`, `ui/ds/tokens.luau` |
 | The app's own palette (optional) | `ui/theme.luau` |
 | Interface text, in English and French | `ui/locales/en.json`, `fr.json` |
@@ -209,7 +209,8 @@ preferred language (English, the source language, when there is no file for it).
 
 ## Components
 
-`local ds = require("@ds")` gives every component.
+`local ds = require("@ds")` gives every component. `ui/ds/components.luau` gathers the base of the design system
+and the 24 base components alone (below), which `ui/ds/init.luau` adds the others to.
 
 | Family | Components |
 | --- | --- |
@@ -217,7 +218,7 @@ preferred language (English, the source language, when there is no file for it).
 | Actions | `Button`, `IconButton`, `ToggleButton`, `SplitButton`, `Toolbar` |
 | Input | `TextField`, `TextArea`, `SearchField`, `Checkbox`, `RadioGroup`, `Switch`, `Segmented`, `Select`, `Dropdown`, `Slider`, `NumberStepper`, `List` |
 | Surfaces | `Surface` (`plain`, `raised`, `sunken`, `overlay`), `Glass`, `Separator` (or `Divider`), `Collapsible`, `Tabs`, `Table`, `Tile` |
-| Menus and panels | `Menu`, `ContextMenu`, `Tooltip`, `HoverCard`, `Dialog`, `Sheet` |
+| Menus and panels | `Menu`, `ContextMenu`, `Tooltip`, `HoverCard`, `Dialog`, `ConfirmDialog`, `Sheet` |
 | Feedback | `toast`, `Callout`, `Banner`, `EmptyState`, `Skeleton`, `ProgressBar`, `ProgressRing`, `Status` |
 | Labels and people | `Badge`, `Tag`, `Count`, `Dot`, `Avatar`, `AvatarStack`, `Person`, `Timestamp` |
 | Settings | `Settings.Page`, `Settings.Section`, `Settings.Group`, `Settings.Row`, `AppearancePicker`, `KeyValue`, `Breadcrumbs` |
@@ -236,7 +237,12 @@ Every windowed template of create-bodyshell offers the same 24 base components u
 `text-field`, `list`, `table`, `collapsible`…). Here they are the design system's components, declared in
 `bodyshell.json`; `npx create-bodyshell list --components` lists them with what each one is, and the name the
 design system gives it where it differs (`card` is `Surface`, `alert` is `Callout`, `dropdown-menu` is `Menu`,
-`spinner` is a `ProgressRing` without a value).
+`confirm-dialog` is `ConfirmDialog`, `spinner` is a `ProgressRing` without a value). Each has a file of its own in
+`ui/ds/`, and its line in `ui/ds/components.luau`.
+
+They are also published one by one, with the base they stand on, for any app on zgx whose interface is Luau: `npx
+create-bodyshell add <name> --stack zgx` at its root brings each with its words, English and French (see the
+registry's README, "Installing a zgx component", in create-bodyshell's repository).
 
 - `Table` is zgx's data grid (`ui.data_grid`) in the theme's colours: its rows are virtual, its header stays in sight.
 - `List`, `Collapsible` and `Separator` are drawn by the design system, as its other controls are. zgx's own

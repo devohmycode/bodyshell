@@ -1,0 +1,316 @@
+{
+  "name": "bodyshell-zgx",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "zgx base",
+      "description": "What every zgx component stands on, in Luau under ui/: Zeron's two themes and the tokens, the palette, the words' catalog with its English and French, the motion and Reduce motion, the glass and its material, the look (accent, text size, fonts), and the pieces the components share (text, icons, hints, keys, status). It reads no setting of the template, and ui/ds/components.luau gathers it and the components installed."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page, a callout or a banner: info, success, warning, error and neutral tones with their icons, a title, a text and an optional action.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label or count: tones, looks and shapes, counts, dots and tags.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button that runs an action: primary, secondary, ghost and danger tones, three sizes, an icon beside its text or alone with an accessible name, and a busy state.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group on the theme's surface colour (raised, sunken or overlay) that holds a title, content and actions, and may be selected.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A yes or no applied later, in a form: on, off and mixed, its label toggling it too, with a line under the label saying more.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A header that shows or hides what is under it: a click, Enter or Space opens and closes it, its chevron turns, and assistive technology hears whether it is open.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action: a destructive one has its confirm in the danger colour and starts on Cancel, and Escape cancels.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the app with a title, content and actions: the focus stays inside, Escape closes it and the focus goes back to what opened it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "text-field",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu opened from a button, with headings, separators, checked, disabled and danger items and their shortcuts, moved with the arrows.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows when it has nothing yet: an icon, a title, a text and optional actions.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list box of items, one chosen or several, the choice in the theme's accent: arrows, Home, End and first letters move, Enter or a double click opens an item.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "How far a task has gone, as a bar: its value shown, or an indeterminate sweep while the total is unknown.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice among a few, all in sight: one Tab stop for the group, the arrows moving and choosing.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "One choice from a drop-down list: a field-shaped button showing the chosen option, opening the options as a menu, with a label, hint and error.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "dropdown-menu"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A hairline between groups, across or down, stronger for the rule that divides a page, or with a word in it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A value within a range, with a step and its value shown; the arrows, Page Up and Page Down, Home and End move it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Something is going on, for how long nobody knows: an indeterminate ring with a label for assistive technology, still where motion is reduced.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "An on or off applied at once, as a setting is: the label toggles it too, and assistive technology hears its state.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Records in rows under a header that stays in sight as they scroll, on zgx's data grid: a header sorts its column, the mouse and the arrows select rows.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between the views of one thing, underline or pill, the chosen tab marked by an indicator; one Tab stop, the arrows move between tabs.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "One line of text under its label, with a placeholder, a hint and an error message under it, sizes and a disabled state.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "dropdown-menu"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Several lines of text that grow with what is typed up to a cap and then scroll, with the text field's label, hint and error.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "dropdown-menu"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification that goes away by itself, kept while hovered, with info, success, warning and error tones and an optional action; it never takes the focus.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "tooltip"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

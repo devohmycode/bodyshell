@@ -2,8 +2,8 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside, slint) by
-# create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (gpui-ce, pyside, slint, zgx)
+# by create-bodyshell into a project it made and into one made by `cargo new` or `uv init`
 # (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
@@ -111,7 +111,7 @@ jobs:
             # jobs' own.
             shared=$(grep -E '^(packages/create-bodyshell/|\.github/workflows/|scripts/)' <<< "$changed" \
               | grep -vE '^packages/create-bodyshell/(test/|README\.md$)' \
-              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py)$' \
+              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py|native-registry/.+)$' \
               || true)
             if [ -n "$shared" ]; then
               reason='code every template depends on changed'
@@ -123,8 +123,10 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\ngpui-ce\npyside\nslint' "$stacks")
+                stacks=$(printf '%s\ngpui-ce\npyside\nslint\nzgx' "$stacks")
               fi
+              # A stack's own files for the native registry's test.
+              stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
               if grep -qx 'scripts/mark-gpui-ce-french.py' <<< "$changed"; then
                 stacks=$(printf '%s\ngpui-ce' "$stacks")
               fi
@@ -293,6 +295,33 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh slint out/native
+
+  # Every item of zgx's native registry, added by create-bodyshell one by one to a project it made (minimal) and to one
+  # made by `cargo new`: both build without a warning, zgx's lint finds no error in their scripts, a page of every
+  # component builds headless in English and in French (scripts/native-registry/zgx), and adding the items again
+  # changes nothing. On the systems that build zgx.
+  registry-zgx:
+    name: registry zgx (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'zgx')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh zgx out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1240,6 +1269,7 @@ jobs:
       - registry-gpui-ce
       - registry-pyside
       - registry-slint
+      - registry-zgx
       - format-react
       - format-vue
       - format-svelte

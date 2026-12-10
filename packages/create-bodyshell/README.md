@@ -164,8 +164,9 @@ declared with the specifier as its `version` and the extras as its `features`.
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
 confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share), pyside and slint their 24 base components. zgx, gpui, dioxus and the terminal templates keep their
-design system in the core, so their pieces come with modules.
+look they share), pyside and slint their 24 base components, and zgx its 24 (with `messageKeys`, the keys of its JSON
+translation files that hold a component's texts, since a JSON file holds no marker). gpui, dioxus and the terminal
+templates keep their design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -180,7 +181,8 @@ base) is in [Installing a gpui-ce component](../../registry/README.md#installing
 project set up with uv, which locks PySide6 6.12 in `uv.lock`) in
 [Installing a pyside component](../../registry/README.md#installing-a-pyside-component); for slint
 (Slint and slint-build at 1.19.1, a `build.rs`, the entry file), in [Installing a slint
-component](../../registry/README.md#installing-a-slint-component).
+component](../../registry/README.md#installing-a-slint-component); for zgx (its crates from git at the template's rev,
+a `Cargo.lock`, `ui/.luaurc` naming `ds`), in [Installing a zgx component](../../registry/README.md#installing-a-zgx-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -205,7 +207,8 @@ project's `Cargo.lock` (or `uv.lock`) names, in that clone. `add` then:
 3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
 4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`),
    leaving one the project already has as it is;
-5. merges the French texts into the translation file, without writing one twice;
+5. merges the texts into the translation files, without writing one twice (by English text, by TOML table when the
+   file keys its texts, a JSON file by key);
 6. inserts each registration line (`mod slider;`, `pub use slider::slider;`) once, after the line it follows in the
    template.
 
@@ -405,7 +408,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for gpui-ce and slint).
+for React, Vue and Svelte, Bodyshell's native format for gpui-ce, slint and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.

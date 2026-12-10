@@ -125,6 +125,8 @@ export interface ComponentItemDef {
   aliases?: string[];
   /** The packages a native component needs beyond the core, by ecosystem. */
   packages?: ComponentPackages;
+  /** native: the keys (dotted paths) of the JSON translation files that hold its texts. */
+  messageKeys?: string[];
 }
 
 /** A package as a project's manifest names it. */
@@ -211,7 +213,7 @@ export interface RegistryDef {
    */
   toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */
-  base?: { title?: string; description?: string; files: string[]; packages?: ComponentPackages; docs?: string };
+  base?: { title?: string; description?: string; files: string[]; packages?: ComponentPackages; messageKeys?: string[]; docs?: string };
 }
 
 /** A line of text, or one kept only when its `when` holds for the selected modules. */

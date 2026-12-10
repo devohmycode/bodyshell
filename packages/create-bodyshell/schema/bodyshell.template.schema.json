@@ -328,8 +328,15 @@
         "files": { "description": "Its files, the main one first (only for a component outside `dir`).", "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "requires": { "description": "Other components it needs.", "type": "array", "items": { "$ref": "#/$defs/moduleName" } },
         "aliases": { "description": "Other names that find it with add, show and list --components, such as the common name a base component goes by in every windowed template (docs/gui-components.md): \"checkbox\" for \"checkbox-control\".", "type": "array", "items": { "type": "string" } },
-        "packages": { "$ref": "#/$defs/componentPackages" }
+        "packages": { "$ref": "#/$defs/componentPackages" },
+        "messageKeys": { "$ref": "#/$defs/messageKeys" }
       }
+    },
+    "messageKeys": {
+      "description": "native: the keys of the JSON translation files (`components.messages`) that hold the component's texts, as dotted paths (\"ds.select\"), each with everything under it. A JSON file holds no marker, so these keys say what a component's block says in a TOML translation file.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" },
+      "minItems": 1
     },
     "componentPackages": {
       "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml, and the pip packages with those of its block in the dependencies of pyproject.toml; the native registry and `add` install them in a project.",
@@ -365,7 +372,7 @@
       "properties": {
         "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", "native"] },
         "toolkit": {
-          "description": "native: the toolkit's crate (pip: its distribution), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip). The template's Cargo.toml (pyproject.toml) must ask for the same.",
+          "description": "native: the toolkit's crate (pip: its distribution), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip). The template's Cargo.toml (pyproject.toml) must ask for the same, or, for a crate it takes from git, its Cargo.lock lock a version this accepts.",
           "type": "object",
           "required": ["crate", "version"],
           "additionalProperties": false,
@@ -385,6 +392,7 @@
             "description": { "type": "string" },
             "files": { "description": "Its files, relative to the template, as a project with the required modules has them.", "type": "array", "items": { "type": "string" }, "minItems": 1 },
             "packages": { "$ref": "#/$defs/componentPackages" },
+            "messageKeys": { "$ref": "#/$defs/messageKeys" },
             "docs": { "description": "What to do once it is installed.", "type": "string" }
           }
         },

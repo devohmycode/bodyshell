@@ -3,6 +3,7 @@
 
 local EmptyState = require("@ds/empty_state")
 local progress = require("@ds/progress")
+local ProgressRing = require("@ds/spinner")
 local Surface = require("@ds/surface")
 local Button = require("@ds/button")
 local kit = require("@pages/kit")
@@ -94,13 +95,13 @@ return {
 			kit.block(
 				ui.t("gallery.pages.feedback.ring.block"),
 				kit.row(
-					progress.ProgressRing { value = amount },
-					progress.ProgressRing { value = amount, size = 24 },
-					progress.ProgressRing { value = amount, size = 32, tone = "success" },
+					ProgressRing { value = amount },
+					ProgressRing { value = amount, size = 24 },
+					ProgressRing { value = amount, size = 32, tone = "success" },
 					-- @bodyshell-example spinner
-					progress.ProgressRing {},
-					progress.ProgressRing { size = 24, tone = "neutral" },
-					progress.ProgressRing { size = 32 }
+					ProgressRing {},
+					ProgressRing { size = 24, tone = "neutral" },
+					ProgressRing { size = 32 }
 					-- @bodyshell-example-end
 				)
 			)

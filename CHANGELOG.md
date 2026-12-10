@@ -56,6 +56,14 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   the five agent components (`conversation`, `composer`, `markdown`, `usage`, `provider-identity`) in `src/ai/`; and
   `agent-look`, which those five share. How to install them, from `cargo new` to the first build, is in
   [registry/README.md](registry/README.md#installing-a-gpui-ce-component).
+- **zgx's registry.** `registry/zgx/` holds the base item (Zeron's themes and tokens, the words' catalog, motion,
+  glass, and the pieces the components share) and zgx's 24 base components, in Luau, for any Rust app on zgx 0.1.
+  `ui/ds/components.luau` gathers the base and the components installed; the spinner and the confirm dialog got files
+  of their own. The tool reads a toolkit taken from git (its version in `Cargo.lock`) and texts kept by key in JSON
+  files, which hold no marker: `messageKeys` lists each component's keys, and `add` merges them by key
+  ([registry/README.md](registry/README.md#installing-a-zgx-component)). `scripts/test-native-registry.sh zgx` checks
+  the scripts with zgx's lint and builds a page of every component headless in English and in French; the CI job
+  `registry zgx` runs it.
 - **pyside's registry.** `registry/pyside/` holds the base item (`ui.py`, the theme and its palettes, the translation
   code and its catalogues, the `AppStyle` module's `qmldir`, the `ThemedWindow` that dresses the controls) and the 24
   base components for PySide6 6.12, the check box and the progress bar now in a file of their own. The toolkit is a

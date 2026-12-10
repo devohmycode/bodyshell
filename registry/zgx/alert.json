@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A message inside the page, a callout or a banner: info, success, warning, error and neutral tones with their icons, a title, a text and an optional action.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "tooltip"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tCallout = require(\"@self/banner\").Callout,"
+    },
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "Callout = require(\"@self/banner\").Callout,",
+      "line": "\tBanner = require(\"@self/banner\").Banner,"
+    }
+  ],
+  "docs": "Alert is in ui/ds/banner.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/alert.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": [
+      "button",
+      "tooltip"
+    ]
+  },
+  "files": [
+    {
+      "path": "ui/ds/banner.luau",
+      "content": "-- Notices in the page: a callout (saying something about what is around\n-- it: a setting that needs a restart, a branch behind its base; its title\n-- over its body, the actions under them) and a banner (one line: the title,\n-- its body after it, the actions at the far end; about the whole of a page\n-- or panel: offline, a sync failing). Each is a tone (info, success,\n-- warning, danger, or neutral) whose glyph and ink say how much it matters,\n-- a title and a line, an action or two, and a × to put it away.\n--\n-- The two are one notice in two layouts, and share one frame: a rounded\n-- card, as the page's other cards are, with the tone's wash inside and its\n-- edge round it. A banner that runs across a window or panel, edge to edge\n-- under its title bar, says `edge = true`: there its sides are the panel's\n-- own, so it squares its corners and keeps only a hairline under it. (A\n-- square strip with a hairline, set among rounded cards, looked pasted in.)\n--\n-- `Callout { tone = \"warning\", title = \"Behind main by 12 commits\", body = \"…\",\n--   action = { label = \"Update branch\", on_click = … } }`\n-- `Banner { tone = \"danger\", title = \"Tests failed\", body = \"2 of 318.\", action = { label = \"See what failed\" } }`\n-- `Banner { edge = true, tone = \"danger\", title = \"Can't reach GitHub\", action = { label = \"Retry\", on_click = … } }`\n\nlocal Button = require(\"@self/button\")\nlocal IconButton = require(\"@self/icon_button\").IconButton\nlocal Icon = require(\"@self/icon\")\nlocal FadeText = require(\"@self/fade_text\")\nlocal control = require(\"@self/control\")\nlocal locale = require(\"@self/locale\")\n\nlocal M = {}\n\n-- (Its words may be messages, `ui.t`, drawn as they are.)\nexport type Tone = \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\"\nexport type Action = { label: string | Message, on_click: (() -> ())?, primary: boolean? }\nexport type Props = {\n\ttone: Tone?,\n\ttitle: string | Message | () -> string,\n\tbody: (string | Message | () -> string)?,\n\ticon: Icon.Name?,\n\taction: Action?,\n\tactions: { Action }?,\n\ton_dismiss: (() -> ())?,\n\t-- A banner across a window or panel, edge to edge: square, a hairline\n\t-- under it. Off, it is a rounded card like everything round it.\n\tedge: boolean?,\n}\n\n-- Each tone's glyph.\nlocal GLYPH: { [Tone]: Icon.Name } = {\n\tneutral = \"info-circle\",\n\tinfo = \"info-circle\",\n\tsuccess = \"check-circle\",\n\twarning = \"danger-triangle\",\n\tdanger = \"danger-triangle\",\n}\n\nlocal function actions(props: Props, size: \"sm\" | \"md\"): { Node }\n\tlocal list = props.actions or (if props.action then { props.action } else {})\n\tlocal out: { Node } = {}\n\tfor i, a in list do\n\t\t-- The first, or one marked primary, is the way on; any other is\n\t\t-- quiet beside it.\n\t\tlocal lead = a.primary or (i == 1 and not list[2])\n\t\ttable.insert(out, Button {\n\t\t\ta.label,\n\t\t\tsize = \"sm\",\n\t\t\ttone = if lead then \"secondary\" else \"ghost\",\n\t\t\ton_click = a.on_click,\n\t\t})\n\tend\n\tif props.on_dismiss then\n\t\ttable.insert(out, IconButton { icon = \"close\", label = locale.t(\"common.dismiss\"), size = if size == \"sm\" then \"sm\" else \"md\", tone = \"quiet\", on_click = props.on_dismiss })\n\tend\n\treturn out\nend\n\nlocal function glyph(props: Props, size: number): Node\n\tlocal tone: Tone = props.tone or \"info\"\n\treturn ui.div {\n\t\tshrink = 0,\n\t\tcolor = if tone == \"neutral\" then \"$text.secondary\" else `$zeron.tone.{tone}.ink`,\n\t\tIcon { name = props.icon or GLYPH[tone], size = size },\n\t}\nend\n\n-- The notice's frame, laid onto its row: the tone's wash, and round it the\n-- tone's edge as a card's border, or, edge to edge, as a hairline under it.\nlocal function frame(row: { [any]: any }, tone: Tone, edge: boolean): Node\n\trow.role = if tone == \"danger\" or tone == \"warning\" then \"alert\" else \"status\"\n\trow.w_full = true\n\trow.bg = `$zeron.tone.{tone}.wash`\n\trow.border_color = `$zeron.tone.{tone}.edge`\n\tif edge then\n\t\trow.border_sides = { 0, 0, 1, 0 }\n\telse\n\t\trow.rounded = \"$radius.xl\"\n\t\trow.border = 1\n\tend\n\treturn ui.row(row)\nend\n\n-- A callout: the title on the glyph's line, the body under it, the actions\n-- at its end (under the text when there is a body, so a long line keeps its\n-- room).\nfunction M.Callout(props: Props): Node\n\tlocal tone: Tone = props.tone or \"info\"\n\tlocal acts = actions(props, \"md\")\n\tlocal has_body = props.body ~= nil\n\tlocal text = ui.column {\n\t\tgrow = 1,\n\t\tmin_w = 0,\n\t\tgap = \"$zeron.space.hair\",\n\t\tui.text {\n\t\t\tprops.title,\n\t\t\ttext_size = \"$font.size.md\",\n\t\t\tline_height = \"$font.line.md\",\n\t\t\tweight = \"$font.weight.medium\",\n\t\t\tcolor = \"$text.primary\",\n\t\t\twrap = true,\n\t\t},\n\t\tif props.body\n\t\t\tthen ui.text {\n\t\t\t\tprops.body,\n\t\t\t\ttext_size = \"$font.size.md\",\n\t\t\t\tline_height = \"$font.line.md\",\n\t\t\t\tcolor = \"$text.secondary\",\n\t\t\t\twrap = true,\n\t\t\t}\n\t\t\telse nil,\n\t}\n\tlocal dismiss = nil\n\tif props.on_dismiss then\n\t\tdismiss = table.remove(acts)\n\tend\n\treturn frame({\n\t\tgap = \"$space.3\",\n\t\t-- One line: everything on its centre; with a body, the glyph on the\n\t\t-- title's line.\n\t\titems = if has_body then \"start\" else \"center\",\n\t\tpl = \"$space.4\",\n\t\tpr = if dismiss then \"$space.2\" else \"$space.4\",\n\t\tpy = \"$space.3\",\n\t\t-- The glyph on the title's first line (18 high: centred on it).\n\t\tui.div { pt = if has_body then ui.raw(1, \"centres the 16 glyph on an 18 line\") else 0, glyph(props, 16) },\n\t\tui.column {\n\t\t\tgrow = 1,\n\t\t\tmin_w = 0,\n\t\t\tgap = \"$space.3\",\n\t\t\tif has_body\n\t\t\t\tthen text\n\t\t\t\telse ui.row { gap = \"$space.3\", items = \"center\", text, table.unpack(acts) },\n\t\t\tif has_body and #acts > 0 then ui.row { gap = \"$space.2\", items = \"center\", ml = ui.raw(-6, \"lines a button's label up with the text over it\"), table.unpack(acts) } else nil,\n\t\t},\n\t\tif dismiss\n\t\t\tthen ui.div {\n\t\t\t\t-- In the corner: as far from the top as from the end, concentric.\n\t\t\t\tmt = ui.raw(-4, \"as far from the top as from the end\"),\n\t\t\t\ttheme = { zeron = { icon_button = { radius = control.nest(\"$radius.xl\", 1, \"$space.2\") } } },\n\t\t\t\tdismiss,\n\t\t\t}\n\t\t\telse nil,\n\t}, tone, props.edge == true)\nend\n\n-- A banner: one line, the glyph, the title in the primary ink and the body\n-- after it (fading where the line runs out), the actions at the far end.\nfunction M.Banner(props: Props): Node\n\tlocal tone: Tone = props.tone or \"info\"\n\treturn frame({\n\t\tmin_h = 40,\n\t\tpx = \"$space.4\",\n\t\t-- Its buttons as far from the end as from its top and foot.\n\t\tpr = ui.raw(6, \"a 28 button's room in the 40 strip\"),\n\t\tpy = \"$space.1\",\n\t\tgap = \"$space.2\",\n\t\titems = \"center\",\n\t\tui.div { y = -0.5, glyph(props, 16) },\n\t\tui.row {\n\t\t\tgrow = 1,\n\t\t\tmin_w = 0,\n\t\t\tgap = \"$space.2\",\n\t\t\titems = \"center\",\n\t\t\tui.text { props.title, shrink = 0, text_size = \"$font.size.md\", weight = \"$font.weight.medium\", color = \"$text.primary\" },\n\t\t\tif props.body\n\t\t\t\tthen FadeText { props.body, grow = 1, text_size = \"$font.size.md\", color = \"$text.secondary\" }\n\t\t\t\telse nil,\n\t\t},\n\t\ttable.unpack(actions(props, \"sm\")),\n\t}, tone, props.edge == true)\nend\n\nreturn M\n",
+      "target": "ui/ds/banner.luau"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 -- Dialogs, sheets and tooltips.
 
 local dialog = require("@ds/dialog")
+local ConfirmDialog = require("@ds/confirm_dialog")
 local Button = require("@ds/button")
 local IconButton = require("@ds/icon_button").IconButton
 local Tooltip = require("@ds/tooltip")
@@ -72,7 +73,7 @@ return {
 			},
 			-- @bodyshell-example-end
 			-- @bodyshell-example confirm-dialog
-			dialog.Dialog {
+			ConfirmDialog {
 				open = discard,
 				title = ui.t("gallery.pages.overlays.discard.title", { n = 3 }),
 				-- File names are data, the same in every language.
@@ -86,7 +87,7 @@ return {
 			},
 			-- The branch's name is data: the word to type is the same in every
 			-- language.
-			dialog.Dialog {
+			ConfirmDialog {
 				open = delete,
 				title = ui.t("gallery.pages.overlays.delete.title", { branch = "feature/components" }),
 				body = ui.t("gallery.pages.overlays.delete.body"),

@@ -13,9 +13,10 @@
 -- made for Zeron's own screens (the composer, the transcript, the sidebar of
 -- sessions, onboarding, the code editor, git).
 
--- (First: the words' catalog, before any module makes a message.)
-local locale = require("@self/locale")
-local tokens = require("@self/tokens")
+-- The base and the components, which a project can also take one by one
+-- (ds/components; it loads the words' catalog first, before any module
+-- makes a message).
+local components = require("@self/components")
 local surface = require("@self/surface")
 local status = require("@self/status")
 
@@ -23,11 +24,7 @@ export type SurfaceKind = surface.Kind
 export type StatusKind = status.Kind
 
 -- The modules that export several pieces.
-local badge = require("@self/badge")
 local people = require("@self/people")
-local banner = require("@self/banner")
-local dialog = require("@self/dialog")
-local progress = require("@self/progress")
 local layout = require("@self/layout")
 local toolbar = require("@self/toolbar")
 local skeleton = require("@self/skeleton")
@@ -35,72 +32,73 @@ local skeleton = require("@self/skeleton")
 return {
 	-- Loads the themes and declares the app's tokens: an entry calls it
 	-- first, before it builds anything.
-	setup = tokens.setup,
+	setup = components.setup,
 	-- Dates and times in the locale's words (ds/locale).
-	Locale = locale,
-	Text = require("@self/text"),
-	Button = require("@self/button"),
-	Surface = surface,
-	Icon = require("@self/icon"),
-	Switch = require("@self/switch"),
+	Locale = components.Locale,
+	Text = components.Text,
+	Button = components.Button,
+	Surface = components.Surface,
+	Icon = components.Icon,
+	Switch = components.Switch,
 	Segmented = require("@self/segmented"),
 	Dropdown = require("@self/dropdown"),
 	-- What shows as the pointer rests on something: every node tooltip's
 	-- frame (`HoverCard.Card`, `HoverCard.Tip`).
-	HoverCard = require("@self/hover_card"),
-	RollText = require("@self/roll_text"),
+	HoverCard = components.HoverCard,
+	RollText = components.RollText,
 	SidebarIcon = require("@self/sidebar_icon"),
-	FadeText = require("@self/fade_text"),
+	FadeText = components.FadeText,
 	-- An email address that can be hidden, blurred.
 	PrivateText = require("@self/private_text"),
-	Tooltip = require("@self/tooltip"),
+	Tooltip = components.Tooltip,
 	Avatar = require("@self/avatar"),
 	Tile = require("@self/tile"),
 	TitleBar = require("@self/title_bar"),
 	-- Controls and pieces every surface shares.
-	IconButton = require("@self/icon_button").IconButton,
+	IconButton = components.IconButton,
 	ToggleButton = require("@self/toggle_button"),
-	Menu = require("@self/menu"),
+	Menu = components.Menu,
 	ContextMenu = require("@self/context_menu"),
-	Glass = require("@self/glass").Panel,
-	glass = require("@self/glass").style,
+	Glass = components.Glass,
+	glass = components.glass,
 	SectionTitle = require("@self/section_title"),
-	Hint = require("@self/hint"),
+	Hint = components.Hint,
 	-- Fields, choices, notices, overlays, and the pieces a settings page is
 	-- built from.
-	Kbd = require("@self/kbd"),
-	TextField = require("@self/text_field"),
-	TextArea = require("@self/text_area"),
+	Kbd = components.Kbd,
+	TextField = components.TextField,
+	TextArea = components.TextArea,
 	SearchField = require("@self/search_field"),
-	Checkbox = require("@self/checkbox"),
-	RadioGroup = require("@self/radio"),
-	Select = require("@self/select"),
-	Slider = require("@self/slider"),
+	Checkbox = components.Checkbox,
+	RadioGroup = components.RadioGroup,
+	Select = components.Select,
+	Slider = components.Slider,
 	NumberStepper = require("@self/stepper"),
-	Tabs = require("@self/tabs"),
+	Tabs = components.Tabs,
 	-- A list box, a table on zgx's data grid, a header that shows or hides
 	-- what is under it, and a line between groups.
-	List = require("@self/list"),
-	Table = require("@self/table"),
-	Collapsible = require("@self/collapsible"),
-	Separator = require("@self/separator"),
-	Badge = badge.Badge,
-	Tag = badge.Tag,
-	Count = badge.Count,
-	Dot = badge.Dot,
+	List = components.List,
+	Table = components.Table,
+	Collapsible = components.Collapsible,
+	Separator = components.Separator,
+	Badge = components.Badge,
+	Tag = components.Tag,
+	Count = components.Count,
+	Dot = components.Dot,
 	AvatarStack = people.AvatarStack,
 	Person = people.Person,
 	Timestamp = people.Timestamp,
-	Callout = banner.Callout,
-	Banner = banner.Banner,
-	toast = require("@self/toast"),
-	Dialog = dialog.Dialog,
-	Sheet = dialog.Sheet,
-	EmptyState = require("@self/empty_state"),
+	Callout = components.Callout,
+	Banner = components.Banner,
+	toast = components.toast,
+	Dialog = components.Dialog,
+	ConfirmDialog = components.ConfirmDialog,
+	Sheet = components.Sheet,
+	EmptyState = components.EmptyState,
 	Skeleton = skeleton.Bar,
 	SkeletonRow = skeleton.Row,
-	ProgressBar = progress.ProgressBar,
-	ProgressRing = progress.ProgressRing,
+	ProgressBar = components.ProgressBar,
+	ProgressRing = components.ProgressRing,
 	Divider = layout.Divider,
 	Link = layout.Link,
 	Breadcrumbs = layout.Breadcrumbs,
@@ -116,14 +114,14 @@ return {
 	-- its accents alone (`AppearancePicker.Accents`).
 	AppearancePicker = require("@self/appearance_picker"),
 	-- The accent, the text size and the fonts the app is drawn in.
-	look = require("@self/look"),
-	Status = status.Status,
-	StatusDot = status.StatusDot,
-	StatusIcon = status.StatusIcon,
-	StatusTag = status.StatusTag,
+	look = components.look,
+	Status = components.Status,
+	StatusDot = components.StatusDot,
+	StatusIcon = components.StatusIcon,
+	StatusTag = components.StatusTag,
 	island = require("@self/island"),
 	-- Frosted or opaque, for the whole app.
-	material = require("@self/material"),
+	material = components.material,
 	-- How things move, and Reduce motion.
-	motion = require("@self/motion"),
+	motion = components.motion,
 }

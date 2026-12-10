@@ -7,8 +7,10 @@
 #     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
+# zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
+# (scripts/native-registry/zgx).
 #
-#   scripts/test-native-registry.sh gpui-ce|pyside|slint [work-folder]
+#   scripts/test-native-registry.sh gpui-ce|pyside|slint|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -54,6 +56,48 @@ case "$stack" in
         echo 'fn main() {}'
       } > "$1/src/main.rs"
     }
+    ;;
+  zgx)
+    ecosystem=luau
+    template="$root/templates/zgx"
+    # A Rust host for an interface in Luau, as `cargo new` makes it and the base item's docs ask: zgx's crates at the
+    # template's rev with zgx's patches, its dependencies optimized, LUAU_CXXFLAGS (all copied from the template, which
+    # also keeps one compiled build for both projects), and the host loading ui/app.luau and its words.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      {
+        grep -E '^zgx(-desktop|-script)? = ' "$template/Cargo.toml"
+        echo
+        awk '/^\[/ { keep = ($0 ~ /^\[(patch\.crates-io|profile\.)/) } keep' "$template/Cargo.toml"
+      } >> "$1/Cargo.toml"
+      mkdir -p "$1/.cargo" "$1/ui"
+      cp "$template/.cargo/config.toml" "$1/.cargo/"
+      cat > "$1/src/main.rs" <<'RUST'
+use std::{path::Path, time::Duration};
+use zgx_desktop::{Application, WindowOptions};
+use zgx_script::ScriptHost;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
+    Application::new()
+        .window(WindowOptions { title: "native_app".into(), ..Default::default() })
+        .run(move |cx| {
+            let host = ScriptHost::new(&cx.ui.runtime, ui.join("app.luau")).i18n(ui.join("locales"), "en");
+            let _ = host.reload();
+            cx.tasks.spawn(host.watch(Duration::from_millis(250)));
+            cx.render(host.view());
+        })
+}
+RUST
+      printf '{\n\t"languageMode": "strict",\n\t"aliases": { "ds": "./ds" }\n}\n' > "$1/ui/.luaurc"
+      printf 'local ds = require("@ds/components")\nds.setup()\n\nreturn ui.column { p = "$space.4", ds.Text { "native_app" } }\n' > "$1/ui/app.luau"
+    }
+    # The versions the template locks, zgx's among them (Cargo.lock decides the toolkit's version for add).
+    lock() { cp "$template/Cargo.lock" "$1/" && (cd "$1" && cargo update --workspace); }
+    # A zgx app takes the components from ui/ds/components.luau, which the items fill in: nothing to declare.
+    declare_modules() { :; }
+    # The page of every component and its test (scripts/native-registry/zgx), which build_and_test copies in.
+    tests="$root/scripts/native-registry/zgx"
     ;;
   pyside)
     ecosystem=pip
@@ -235,6 +279,32 @@ case "$ecosystem" in
     # Where Python or Qt names a file: `File "src/app/theme.py", line 3`, `file:///…/Toast.qml:12:5: …`.
     fault='([^\s"'"'"'<>]+\.(?:py|qml))(?:", line |:)\d+'
     ;;
+  luau)
+    export RUSTFLAGS="${RUSTFLAGS:-} -D warnings"
+    # Where a log names a file at fault: a script's line (`ds\progress_common.luau:22:`).
+    fault='([^\s:"]+\.luau):\d+:'
+    # The host, then zgx's own command line (lint, test), in the project's build. The scripts have no build: zgx's
+    # lint must find no error in them (its warnings are advice), and the page of every component must build headless
+    # in English and in French with all its words found.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        cp "$tests/showcase.luau" ui/
+        mkdir -p ui/tests
+        cp "$tests/showcase.test.luau" ui/tests/
+        cargo build --all-targets 2>&1 | tee "$2"
+        cargo build -p zgx-script --bin zgx 2>&1 | tee -a "$2"
+        zgx="$CARGO_TARGET_DIR/debug/zgx"
+        [ -f "$zgx.exe" ] && zgx="$zgx.exe"
+        summary=$("$zgx" lint ui 2>&1 | tee -a "$2" | tail -n 1) || true
+        case "$summary" in
+          "0 errors,"*) ;;
+          *) echo "zgx lint: $summary" | tee -a "$2"; exit 1 ;;
+        esac
+        "$zgx" test ui 2>&1 | tee -a "$2"
+      )
+    }
+    ;;
 esac
 
 # The items that bring the files a build log points at, as "item (file)", one per line.
@@ -250,7 +320,8 @@ items_at_fault() { # <log>
     for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "registry.json")) {
       const item = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
       for (const file of item.files ?? []) {
-        if ([...files].some((p) => pattern(file.target).test(p))) console.log(`${item.name} (${file.target})`);
+        // A script names its file from the root of the scripts (ds/x.luau for ui/ds/x.luau).
+        if ([...files].some((p) => pattern(file.target).test(p) || file.target.endsWith("/" + p))) console.log(`${item.name} (${file.target})`);
       }
     }
   ' "$1" "$registry" "$fault"

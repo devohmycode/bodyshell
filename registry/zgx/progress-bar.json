@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "How far a task has gone, as a bar: its value shown, or an indeterminate sweep while the total is unknown.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "ui/locales/en.json",
+      "texts": {
+        "ds.progress.name": "Progress",
+        "ds.progress.value": "{name}, {percent}%",
+        "ds.progress.working": "{name}, working"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "ui/locales/fr.json",
+      "texts": {
+        "ds.progress.name": "Progression",
+        "ds.progress.value": "{name}, {percent} %",
+        "ds.progress.working": "{name}, en cours"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tProgressBar = require(\"@self/progress\").ProgressBar,"
+    }
+  ],
+  "docs": "Progress bar is in ui/ds/progress.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/progress-bar.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/progress.luau",
+      "content": "-- Progress: how far along something is, as a bar (a push uploading, an\n-- index building). Given a value from 0 to 1 it fills to it, easing as it\n-- moves; given none it says work of unknown size is going on: its stretch\n-- sweeps across. It draws on the switch's translucent groove, filled in a\n-- tone's ink (the accent's by default). The ring is ds/spinner.\n--\n-- `ProgressBar { value = fraction }`, `ProgressBar {}` (indeterminate).\n\nlocal motion = require(\"@self/motion\")\nlocal common = require(\"@self/progress_common\")\n\nlocal M = {}\n\nexport type Tone = common.Tone\nexport type Value = common.Value\nexport type ToneValue = common.ToneValue\n\nexport type BarProps = {\n\tvalue: Value,\n\ttone: ToneValue?,\n\t-- Its thickness: thin (a list row's, 3) or regular (4) or thick (6).\n\tsize: (\"thin\" | \"regular\" | \"thick\")?,\n\tlabel: Label?,\n\tw: number?,\n\tw_full: boolean?,\n\tgrow: number?,\n}\n\nlocal THICK = { thin = 3, regular = 4, thick = 6 }\n\nM.ProgressBar = ui.component(function(props: BarProps): Node\n\tlocal h = THICK[props.size or \"regular\"]\n\tlocal get = common.reader(props.value)\n\tlocal track = ui.ref()\n\tlocal indeterminate = props.value == nil\n\tlocal fill: Node\n\tif indeterminate then\n\t\t-- The stretch: two-fifths of the track, sweeping from beyond its\n\t\t-- start to beyond its end, eased so it lingers at neither.\n\t\tlocal sweep: any = nil\n\t\tfill = ui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = 0,\n\t\t\ttop = 0,\n\t\t\th = h,\n\t\t\tw = \"40%\",\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = if type(props.tone) == \"function\"\n\t\t\t\tthen function()\n\t\t\t\t\treturn common.ink(props.tone)\n\t\t\t\tend\n\t\t\t\telse common.ink(props.tone),\n\t\t\ton_resize = function(_size, el)\n\t\t\t\tlocal w = track.width or 0\n\t\t\t\tif sweep then\n\t\t\t\t\tsweep:cancel()\n\t\t\t\tend\n\t\t\t\t-- (Still, with motion reduced: it says it's busy without moving.)\n\t\t\t\tif motion.reduced_now() then\n\t\t\t\t\treturn\n\t\t\t\tend\n\t\t\t\tsweep = anime.animate(el, { x = { -w * 0.4, w }, duration = 1400, ease = \"inOut(2)\", loop = true })\n\t\t\tend,\n\t\t}\n\t\tui.on_cleanup(function()\n\t\t\tif sweep then\n\t\t\t\tsweep:cancel()\n\t\t\tend\n\t\tend)\n\telse\n\t\tfill = ui.div {\n\t\t\tabsolute = true,\n\t\t\tleft = 0,\n\t\t\ttop = 0,\n\t\t\th = h,\n\t\t\trounded = \"$radius.full\",\n\t\t\tbg = if type(props.tone) == \"function\"\n\t\t\t\tthen function()\n\t\t\t\t\treturn common.ink(props.tone)\n\t\t\t\tend\n\t\t\t\telse common.ink(props.tone),\n\t\t\tw = motion.tween(ui.computed(function(): number\n\t\t\t\treturn math.clamp(get() or 0, 0, 1) * (track.width or 0)\n\t\t\tend), { duration = 300, ease = \"out(3)\" }),\n\t\t}\n\tend\n\treturn ui.div {\n\t\tref = track,\n\t\trole = \"status\",\n\t\tlabel = function()\n\t\t\tlocal v = get()\n\t\t\treturn common.said(props.label, v)\n\t\tend,\n\t\trelative = true,\n\t\toverflow = \"hidden\",\n\t\th = h,\n\t\tw = if props.w_full or props.grow then nil else (props.w or 240),\n\t\tw_full = props.w_full,\n\t\tgrow = props.grow,\n\t\trounded = \"$radius.full\",\n\t\tbg = \"$zeron.switch.track\",\n\t\tfill,\n\t}\nend)\n\nreturn M\n",
+      "target": "ui/ds/progress.luau"
+    },
+    {
+      "path": "ui/ds/progress_common.luau",
+      "content": "-- What the progress bar (ds/progress) and the progress ring (ds/spinner)\n-- share: their tones, how they read a value, the ink they fill in, and\n-- what they say to assistive technology.\n\nlocal control = require(\"@self/control\")\nlocal locale = require(\"@self/locale\")\n\nlocal M = {}\n\nexport type Tone = \"accent\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"neutral\"\nexport type Value = (State<number?> | () -> number?)?\n\nfunction M.reader(v: Value): () -> number?\n\tif v == nil then\n\t\treturn function()\n\t\t\treturn nil\n\t\tend\n\telseif type(v) == \"function\" then\n\t\treturn v\n\tend\n\treturn function()\n\t\treturn (v :: State<number?>):get()\n\tend\nend\n\n-- A tone, or a function of one (a usage meter's, warning then danger as it\n-- fills): the bar follows a function as it changes; the ring reads it once.\nexport type ToneValue = Tone | () -> Tone\n\nfunction M.ink(tone: ToneValue?): string\n\tlocal t: Tone? = if type(tone) == \"function\" then (tone :: any)() else tone :: any\n\tif t == nil or t == \"accent\" then\n\t\treturn \"$zeron.switch.on\"\n\telseif t == \"neutral\" then\n\t\treturn \"$text.secondary\"\n\tend\n\treturn `$zeron.tone.{t}.ink`\nend\n\n-- What it says to assistive technology: its name (a message too) and how\n-- far along, or that it's working (\"Progress, 42%\"). Read in its label's\n-- function, so it follows the locale.\nfunction M.said(label: Label?, v: number?): string\n\tlocal name = control.text(label) or locale.s(\"ds.progress.name\")\n\tif v then\n\t\treturn locale.s(\"ds.progress.value\", { name = name, percent = math.floor(v * 100 + 0.5) })\n\tend\n\treturn locale.s(\"ds.progress.working\", { name = name })\nend\n\nreturn M\n",
+      "target": "ui/ds/progress_common.luau"
+    }
+  ]
+}

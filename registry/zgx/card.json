@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group on the theme's surface colour (raised, sunken or overlay) that holds a title, content and actions, and may be selected.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "zgx",
+    "version": "0.1.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/ds/components.luau",
+      "anchor": "motion = require(\"@self/motion\"),",
+      "line": "\tSurface = require(\"@self/surface\"),"
+    }
+  ],
+  "docs": "Card is in ui/ds/surface.luau. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/zgx/docs/card.md",
+  "meta": {
+    "template": "zgx",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/ds/surface.luau",
+      "content": "-- Surfaces: what content sits in when it doesn't sit straight on the glass.\n-- `Surface { kind = \"raised\", … }`. Depth is the theme's to say (lighter and\n-- lit in dark, whiter and lined in light): the kinds only name it through\n-- tokens. Selection (`selected = true`, or a state or function choosing it)\n-- is its own fill, ring, highlight and lift; hover is a wash.\n\nlocal recipe = ui.variants {\n\tbase = {\n\t\trounded = \"$radius.lg\",\n\t\tborder = 1,\n\t\tborder_color = \"#00000000\",\n\t},\n\tvariants = {\n\t\tkind = {\n\t\t\t-- Flat on the window's glass.\n\t\t\tplain = {},\n\t\t\traised = {\n\t\t\t\tbg = \"$surface.raised\",\n\t\t\t\tborder_color = \"$zeron.edge\",\n\t\t\t\tinset_shadow = \"$zeron.highlight\",\n\t\t\t\tshadow = \"$zeron.lift\",\n\t\t\t},\n\t\t\tsunken = {\n\t\t\t\tbg = \"$surface.sunken\",\n\t\t\t\tborder_color = \"$zeron.well.edge\",\n\t\t\t\tinset_shadow = \"$zeron.well.inset\",\n\t\t\t},\n\t\t\t-- Floating over other content: popovers, sheets.\n\t\t\toverlay = {\n\t\t\t\tbg = \"$surface.overlay\",\n\t\t\t\tborder_color = \"$border\",\n\t\t\t\tinset_shadow = \"$zeron.highlight\",\n\t\t\t\tshadow = \"$shadow.lg\",\n\t\t\t\tbackdrop_blur = 30,\n\t\t\t},\n\t\t},\n\t\tinteractive = {\n\t\t\t[true] = { cursor = \"pointer\", hover = { bg = \"$hover\" }, active = { bg = \"$pressed\" } },\n\t\t\t[false] = {},\n\t\t},\n\t\tselected = { [true] = {}, [false] = {} },\n\t\t-- Open while others are what's selected (flat, below).\n\t\tcurrent = { [true] = {}, [false] = {} },\n\t\t-- How a selection stands: raised (lit, lifted, ringed) for cards and\n\t\t-- options, flat (the wash alone) for rows in a sidebar or list.\n\t\tdepth = { raised = {}, flat = {} },\n\t},\n\t-- Selected wins over any kind and over hover and press (a wash under the\n\t-- selected fill would dim it in light).\n\tcompound = {\n\t\t{\n\t\t\tselected = true,\n\t\t\tdepth = \"raised\",\n\t\t\tbg = \"$zeron.selected.bg\",\n\t\t\tborder_color = \"$zeron.selected.ring\",\n\t\t\tinset_shadow = \"$zeron.selected.highlight\",\n\t\t\tshadow = \"$zeron.selected.lift\",\n\t\t\thover = { bg = \"$zeron.selected.bg\" },\n\t\t\tactive = { bg = \"$zeron.selected.bg\" },\n\t\t},\n\t\t{\n\t\t\tselected = true,\n\t\t\tdepth = \"flat\",\n\t\t\tbg = \"$zeron.selected.flat.bg\",\n\t\t\thover = { bg = \"$zeron.selected.flat.bg\" },\n\t\t\tactive = { bg = \"$zeron.selected.flat.bg\" },\n\t\t},\n\t\t-- Open, not selected: the hover wash, held.\n\t\t{ current = true, selected = false, depth = \"flat\", bg = \"$hover\" },\n\t},\n\tdefaults = { kind = \"plain\", interactive = false, selected = false, current = false, depth = \"raised\" },\n}\n\nexport type Kind = \"plain\" | \"raised\" | \"sunken\" | \"overlay\"\nexport type Depth = \"raised\" | \"flat\"\nexport type Props = Merge<ContainerProps, {\n\tkind: Kind?,\n\tdepth: Depth?,\n\tinteractive: boolean?,\n\tselected: (boolean | State<boolean> | () -> boolean)?,\n\tcurrent: (boolean | State<boolean> | () -> boolean)?,\n\t[number]: Child,\n}>\n\nreturn function(props: Props): Node\n\tlocal p = table.clone(props) :: any\n\tp.variants = recipe {\n\t\tkind = props.kind,\n\t\tdepth = props.depth,\n\t\tinteractive = props.interactive or props.on_click ~= nil,\n\t\tselected = props.selected :: any,\n\t\tcurrent = props.current :: any,\n\t}\n\tp.kind, p.depth, p.interactive, p.selected, p.current = nil, nil, nil, nil, nil\n\treturn ui.column(p)\nend\n",
+      "target": "ui/ds/surface.luau"
+    }
+  ]
+}
