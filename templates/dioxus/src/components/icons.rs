@@ -34,9 +34,11 @@ pub enum IconName {
     ArrowUpDown,
     Inbox,
     Ellipsis,
-    // @bodyshell:if glass
-    // (the glass components)
+    // (the glass components': each on one line, which the component adds alone)
+    // @bodyshell:if component:glass-accordion
     ChevronUp,
+    // @bodyshell:end
+    // @bodyshell:if component:glass-search
     Search,
     // @bodyshell:end
     // @bodyshell:if glass && gallery
@@ -209,14 +211,11 @@ pub fn Icon(name: IconName, #[props(default = 18)] size: u32, #[props(default = 
                     circle { cx: "19", cy: "12", r: "1" }
                     circle { cx: "5", cy: "12", r: "1" }
                 },
-                // @bodyshell:if glass
-                IconName::ChevronUp => rsx! {
-                    path { d: "m18 15-6-6-6 6" }
-                },
-                IconName::Search => rsx! {
-                    path { d: "m21 21-4.34-4.34" }
-                    circle { cx: "11", cy: "11", r: "8" }
-                },
+                // @bodyshell:if component:glass-accordion
+                IconName::ChevronUp => rsx! { path { d: "m18 15-6-6-6 6" } },
+                // @bodyshell:end
+                // @bodyshell:if component:glass-search
+                IconName::Search => rsx! { path { d: "m21 21-4.34-4.34" } circle { cx: "11", cy: "11", r: "8" } },
                 // @bodyshell:end
                 // @bodyshell:if glass && gallery
                 IconName::Plus => rsx! {

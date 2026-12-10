@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "An <input> under its label (a click on the label focuses it), with a placeholder, a hint under the field, what is wrong in the danger colour when invalid, and a disabled state; Enter can keep its text.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod text_field;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod text_field;",
+      "line": "pub use text_field::TextField;"
+    }
+  ],
+  "docs": "Text field is in src/components/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/text-field.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/text_field.rs",
+      "content": "//! A text field with its label and a note under it (a hint, or what is wrong in red).\n\nuse dioxus::prelude::*;\n\n#[component]\npub fn TextField(\n    #[props(into)] label: String,\n    value: String,\n    #[props(into, default)] placeholder: String,\n    /// A note under the field: a hint, or, when `invalid`, what is wrong.\n    #[props(into, default)]\n    hint: String,\n    #[props(default)] invalid: bool,\n    #[props(default)] disabled: bool,\n    /// Each change of the text.\n    oninput: EventHandler<String>,\n    /// Enter pressed in the field, with its text.\n    onenter: Option<EventHandler<String>>,\n) -> Element {\n    let text = value.clone();\n    rsx! {\n        label { class: if invalid { \"field field--invalid\" } else { \"field\" },\n            span { class: \"field__label\", \"{label}\" }\n            span { class: \"field__box\",\n                input {\n                    class: \"field__input\",\n                    r#type: \"text\",\n                    value: \"{value}\",\n                    placeholder: \"{placeholder}\",\n                    disabled,\n                    spellcheck: \"false\",\n                    aria_invalid: invalid,\n                    oninput: move |e| oninput.call(e.value()),\n                    onkeydown: move |e| {\n                        if e.key() == Key::Enter\n                            && let Some(onenter) = onenter\n                        {\n                            onenter.call(text.clone());\n                        }\n                    },\n                }\n            }\n            if !hint.is_empty() {\n                span { class: \"field__hint\", \"{hint}\" }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/text_field.rs"
+    }
+  ]
+}

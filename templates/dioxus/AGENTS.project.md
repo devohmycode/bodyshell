@@ -24,7 +24,8 @@ passes; `--json` gives its result to a program.
 - Colours: CSS custom properties in `src/styles/theme.css` (light on `:root`, dark on `:root.dark`), the Vue
   template's tokens. `docs/tokens.md` lists each with its role, its values and the pairs that must stay readable;
   `tokens.json` holds the same for tools.
-- Layout and look: `src/styles/shell.css` (title bar, pane, pages, cards, frosted veil), `src/styles/components.css`.
+- Layout and look: `src/styles/shell.css` (title bar, pane, pages, frosted veil); each component's style sheet beside
+  it in `src/components/`, and what they share in `src/styles/components.css`.
 - Every text, in English and French: written in English in the code through `tr("…")`, with its French in
   `locales/fr.toml`; `src/i18n.rs`. Two tests in `cargo test` keep both in step.
 - Window, title bar, navigation pane and the pages' list: `src/app.rs`. Pages: `src/pages/`.

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Choice (segments) and Swatches (colours): native radio buttons of one group in a radiogroup, one tab stop, the arrows move the choice.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod radio_group;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod radio_group;",
+      "line": "pub use radio_group::{Choice, Swatches};"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"radio_group.css\"),"
+    }
+  ],
+  "docs": "Radio group is in src/components/radio_group.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/radio-group.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/radio_group.css",
+      "content": "/* Choice (radio buttons in a tray) and Swatches (accent colours, radio buttons too). */\n\n.segmented {\n  display: inline-flex;\n  flex-wrap: wrap;\n  padding: 3px;\n  border-radius: 9px;\n  background: hsl(var(--bg-deep));\n  gap: 2px;\n}\n\n.segmented__item {\n  position: relative;\n  cursor: pointer;\n}\n\n.segmented__input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.segmented__label {\n  display: block;\n  padding: 6px 12px;\n  border-radius: 7px;\n  color: hsl(var(--muted));\n  font-size: 0.82rem;\n  transition: background 0.15s ease-out, color 0.15s ease-out;\n}\n\n.segmented__item:hover .segmented__label {\n  color: hsl(var(--fg));\n}\n\n.segmented__input:checked + .segmented__label {\n  background: hsl(var(--panel));\n  color: hsl(var(--fg));\n  box-shadow: 0 1px 2px hsl(220 20% 10% / 12%);\n}\n\n.segmented__input:focus-visible + .segmented__label {\n  outline: 2px solid hsl(var(--accent) / 70%);\n  outline-offset: 1px;\n}\n\n/* ------------------------------------------------------------------ accent swatches: radio buttons too */\n\n.swatches {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n\n.swatch {\n  position: relative;\n  cursor: pointer;\n}\n\n.swatch__input {\n  position: absolute;\n  opacity: 0;\n  pointer-events: none;\n}\n\n.swatch__colour {\n  display: grid;\n  width: 30px;\n  height: 30px;\n  border: 1px solid hsl(var(--fg) / 18%);\n  border-radius: 50%;\n  color: white;\n  place-items: center;\n}\n\n.swatch__colour--theme {\n  background: conic-gradient(hsl(200 16% 36%) 0 50%, hsl(198 14% 46%) 0 100%);\n}\n\n.swatch__colour .icon {\n  opacity: 0;\n}\n\n.swatch__input:checked + .swatch__colour {\n  box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--fg) / 70%);\n}\n\n.swatch__input:checked + .swatch__colour .icon {\n  opacity: 1;\n}\n\n.swatch__input:focus-visible + .swatch__colour {\n  outline: 2px solid hsl(var(--accent) / 70%);\n  outline-offset: 5px;\n}\n",
+      "target": "src/components/radio_group.css"
+    },
+    {
+      "path": "src/components/radio_group.rs",
+      "content": "//! One choice among a few: radio buttons drawn as a tray of segments, or as colour swatches. They are native radio\n//! buttons of one group: Tab reaches the chosen one, the arrow keys move the choice, a click picks one.\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName};\n\n/// Segments: each option is `(value, label)`, `selected` is the chosen value. `name` groups the radio buttons and\n/// must be unique in the window.\n#[component]\npub fn Choice(\n    #[props(into)] name: String,\n    #[props(into)] label: String,\n    options: Vec<(String, String)>,\n    #[props(into)] selected: String,\n    onchange: EventHandler<String>,\n) -> Element {\n    rsx! {\n        div { class: \"segmented\", role: \"radiogroup\", aria_label: \"{label}\",\n            for (value , text) in options {\n                label { key: \"{value}\", class: \"segmented__item\",\n                    input {\n                        class: \"segmented__input\",\n                        r#type: \"radio\",\n                        name: \"{name}\",\n                        value: \"{value}\",\n                        checked: value == selected,\n                        onchange: {\n                            let value = value.clone();\n                            move |_| onchange.call(value.clone())\n                        },\n                    }\n                    span { class: \"segmented__label\", \"{text}\" }\n                }\n            }\n        }\n    }\n}\n\n/// Colour swatches: each option is `(value, label, colour)`; an empty colour draws the theme's own accent.\n#[component]\npub fn Swatches(\n    #[props(into)] name: String,\n    #[props(into)] label: String,\n    options: Vec<(String, String, String)>,\n    #[props(into)] selected: String,\n    onchange: EventHandler<String>,\n) -> Element {\n    rsx! {\n        div { class: \"swatches\", role: \"radiogroup\", aria_label: \"{label}\",\n            for (value , text , colour) in options {\n                label { key: \"{value}\", class: \"swatch\", title: \"{text}\",\n                    input {\n                        class: \"swatch__input\",\n                        r#type: \"radio\",\n                        name: \"{name}\",\n                        value: \"{value}\",\n                        aria_label: \"{text}\",\n                        checked: value == selected,\n                        onchange: {\n                            let value = value.clone();\n                            move |_| onchange.call(value.clone())\n                        },\n                    }\n                    span {\n                        class: if colour.is_empty() { \"swatch__colour swatch__colour--theme\" } else { \"swatch__colour\" },\n                        style: if colour.is_empty() { String::new() } else { format!(\"background: {colour};\") },\n                        Icon { name: IconName::Check, size: 14 }\n                    }\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/radio_group.rs"
+    }
+  ]
+}

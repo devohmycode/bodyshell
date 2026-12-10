@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-switch",
+  "type": "registry:ui",
+  "title": "Glass switch",
+  "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "pub use stage::{GlassConfig, GlassStage};",
+      "line": "mod switch;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod switch;",
+      "line": "pub use switch::GlassSwitch;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/switch.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass switch is in src/components/glass/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-switch.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/js/switch.js",
+      "content": "// A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the\n// track, then frosts back over where it lands. Tap it, drag it or flick it; Space and Enter toggle it.\n// Sizes and optics are the liquid-glass kit's (controls/glass: physics.ts, Switch.tsx).\n\n/** The kit's design unit at this size: the switch is 60 units tall in the kit, 36 px here. */\nconst U = 36 / 60;\n\nclass SwitchPart {\n  stage;\n  element;\n  on = false;\n  color = \"hsl(var(--accent))\";\n  onToggle = () => {};\n  group;\n  pos = spring();\n  press = spring();\n  light = light();\n  lit = false;\n  key = false;\n  held = false;\n  pid = null;\n  startX = 0;\n  startPos = 0;\n  dragging = false;\n  dragPos = 0;\n  trail = [];\n  skip = false;\n  r = { x: 0, y: 0, w: 1, h: 1 };\n  g = { cx: 0, cy: 0, hx: 1, hy: 1 };\n  off;\n\n  constructor(stage, element, on) {\n    this.stage = stage;\n    this.element = element;\n    this.on = on;\n    this.pos.v = on ? 1 : 0;\n    this.group = stage.group();\n    const { on: listenTo, off } = listen(element);\n    this.off = off;\n    listenTo(\"pointerdown\", (e) => {\n      if (e.button !== 0 || this.pid !== null || element.disabled) return;\n      element.setPointerCapture(e.pointerId);\n      const p = stage.toBox(e);\n      this.pid = e.pointerId;\n      this.held = true;\n      this.dragging = false;\n      this.startX = p[0];\n      this.startPos = this.pos.v;\n      this.dragPos = this.pos.v;\n      this.trail = [[performance.now(), p[0]]];\n      this.lit = Math.abs(p[0] - this.g.cx) <= this.g.hx && Math.abs(p[1] - this.g.cy) <= this.g.hy;\n      if (this.lit) this.light.liAt = [p[0] - this.g.cx, p[1] - this.g.cy];\n      ask();\n    });\n    listenTo(\"pointermove\", (e) => {\n      if (this.pid !== e.pointerId) return;\n      const p = stage.toBox(e);\n      const dx = p[0] - this.startX;\n      const now = performance.now();\n      this.trail.push([now, p[0]]);\n      while (this.trail.length > 2 && now - (this.trail[0]?.[0] ?? now) > 80) this.trail.shift();\n      if (!this.dragging && Math.abs(dx) >= 3) this.dragging = true;\n      if (this.dragging) this.dragPos = clamp(this.startPos + dx / (47 * U));\n      ask();\n    });\n    const end = (e, cancelled) => {\n      if (this.pid !== e.pointerId) return;\n      this.pid = null;\n      this.held = false;\n      if (!cancelled) {\n        // A tap toggles; a flick goes its own way; otherwise the side the knob is on.\n        this.skip = true;\n        setTimeout(() => {\n          this.skip = false;\n        }, 0);\n        if (!this.dragging) this.set(!this.on);\n        else {\n          const a = this.trail[0];\n          const b = this.trail[this.trail.length - 1];\n          const span = a && b ? b[0] - a[0] : 0;\n          const v = a && b && span > 0 ? (b[1] - a[1]) / span : 0;\n          this.set(span <= 160 && Math.abs(v) >= 0.11 ? v > 0 : this.dragPos > 0.5);\n        }\n      }\n      this.dragging = false;\n      ask();\n    };\n    listenTo(\"pointerup\", (e) => end(e, false));\n    listenTo(\"pointercancel\", (e) => end(e, true));\n    listenTo(\"click\", () => {\n      if (!this.skip && !element.disabled) this.set(!this.on);\n    });\n    listenTo(\"keydown\", (e) => {\n      if ((e.key === \" \" || e.key === \"Enter\") && !e.repeat) {\n        this.key = true;\n        this.light.liAt = [0, 0];\n        ask();\n      }\n    });\n    listenTo(\"keyup\", (e) => {\n      if (e.key === \" \" || e.key === \"Enter\") {\n        this.key = false;\n        ask();\n      }\n    });\n    listenTo(\"blur\", () => {\n      this.key = false;\n      ask();\n    });\n  }\n\n  dispose() {\n    this.off();\n  }\n\n  set(on) {\n    this.on = on;\n    this.stage.repaint = true;\n    this.onToggle(on);\n    ask();\n  }\n\n  step(dt) {\n    let m = false;\n    const target = this.dragging ? this.dragPos : this.on ? 1 : 0;\n    const [omega, zeta] = this.dragging ? [40, 1] : [15, 0.7];\n    if (step(this.pos, target, omega, zeta, dt, 5e-4)) m = true;\n    // The knob clears into a lens while it is held or travels, and frosts back over when it lands.\n    const travelling = !this.dragging && Math.abs(this.pos.v - (this.on ? 1 : 0)) > 0.08;\n    if (step(this.press, this.held || travelling ? 1 : 0, 16, 0.6, dt, 5e-4)) m = true;\n    if (stepLight(this.light, (this.held && this.lit) || this.key, dt)) m = true;\n    if (m) this.stage.repaint = true;\n    return m;\n  }\n\n  place() {\n    this.r = this.stage.rectOf(this.element);\n    const p = clamp(this.press.v, -0.12, 1.15);\n    const g = this.g;\n    g.cx = this.r.x + (45 + 47 * this.pos.v) * U;\n    g.cy = this.r.y + this.r.h / 2;\n    g.hx = 40.5 * U * (1 + 0.55 * p);\n    g.hy = 25.5 * U * (1 + 0.55 * p);\n  }\n\n  paint(context) {\n    const r = this.r;\n    const pill = () => {\n      context.beginPath();\n      context.roundRect(r.x, r.y, r.w, r.h, r.h / 2);\n    };\n    context.fillStyle = this.stage.color(TRACK_COLOR).css;\n    pill();\n    context.fill();\n    context.save();\n    context.globalAlpha = clamp(this.pos.v);\n    context.fillStyle = this.stage.color(this.color).css;\n    pill();\n    context.fill();\n    context.restore();\n  }\n\n  shapes(list) {\n    const c = clamp(this.press.v);\n    const g = this.g;\n    list.push(\n      this.stage.prim(g, {\n        group: this.group,\n        r: Math.min(g.hx, g.hy) - 1,\n        bevel: lerp(21.42, 40.84, c) * U,\n        bend: lerp(3.95, 26, c) * lerp(0.06, 1, c) * U,\n        mag: 0,\n        disp: 0.12 * c,\n        frost: 0,\n        tint: this.stage.tint(1.34 * (1 - c)),\n        shadow: c * lerp(0.55, 1, c),\n        light: [\n          g.cx + this.light.liAt[0],\n          g.cy + this.light.liAt[1],\n          clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),\n          LIGHT.strength * Math.max(0, this.light.li.v),\n        ],\n      }),\n    );\n  }\n}\n\n// A switch (`[data-slot=glass-switch]`, a button with the switch role): options checked and color. A tap, a\n// drag or a flick goes back to Rust as \"true\" or \"false\".\ndefine(\"switch\", (stage, element, options, id) => {\n  const part = new SwitchPart(stage, element, options.checked === true);\n  part.onToggle = (next) => tell(id, next);\n  const apply = (o) => {\n    part.on = o.checked === true;\n    part.color = o.color ?? \"hsl(var(--accent))\";\n    stage.repaint = true;\n    stage.mark();\n  };\n  apply(options);\n  const remove = stage.add(part);\n  return {\n    set: apply,\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n});\n",
+      "target": "src/components/glass/js/switch.js"
+    },
+    {
+      "path": "src/components/glass/switch.rs",
+      "content": "//! A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then\n//! frosts back over where it lands. Tap it, drag it or flick it; Space and Enter toggle it. Sizes and optics are the\n//! liquid-glass kit's (controls/glass: physics.ts, Switch.tsx).\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{Options, use_part};\n\n#[component]\npub fn GlassSwitch(\n    /// The setting's name, shown beside the switch.\n    #[props(into)]\n    label: Option<String>,\n    /// A line under the label.\n    #[props(into)]\n    description: Option<String>,\n    checked: bool,\n    /// The track's colour when on: a theme colour by default (`hsl(var(--accent))`).\n    #[props(into)]\n    color: Option<String>,\n    #[props(default)] disabled: bool,\n    #[props(into, default)] class: String,\n    onchange: EventHandler<bool>,\n) -> Element {\n    let id = use_id(\"glass-switch\");\n    let color = color.unwrap_or_else(|| \"hsl(var(--accent))\".into());\n    let options = Options::new().flag(\"checked\", checked).text(\"color\", &color).build();\n    let mounted = use_part(\"switch\", &id, options);\n    rsx! {\n        div { class: \"glass-toggle {class}\", \"data-glass-skip\": \"\",\n            button {\n                id: \"{id}\",\n                r#type: \"button\",\n                role: \"switch\",\n                aria_checked: \"{checked}\",\n                class: \"glass-switch\",\n                \"data-slot\": \"glass-switch\",\n                style: \"--glass-color: {color}\",\n                disabled,\n                onmounted: mounted,\n            }\n            // (a tap, a drag or a flick is decided by the glass, which says \"true\" or \"false\" here)\n            input { id: \"{id}-value\", r#type: \"hidden\", oninput: move |e| onchange.call(e.value() == \"true\") }\n            if let Some(label) = label {\n                label { r#for: \"{id}\", class: \"glass-toggle__label\",\n                    \"{label}\"\n                    if let Some(description) = description {\n                        small { class: \"glass-toggle__description\", \"{description}\" }\n                    }\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/glass/switch.rs"
+    }
+  ]
+}

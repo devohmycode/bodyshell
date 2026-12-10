@@ -1,0 +1,56 @@
+/* Notifications: the host at the bottom right and its toasts. */
+
+.toasts {
+  position: fixed;
+  z-index: 95;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  width: min(360px, calc(100% - 32px));
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  backdrop-filter: blur(24px);
+  background: hsl(var(--panel) / 92%);
+  box-shadow: var(--shadow);
+  color: hsl(var(--fg));
+  gap: 10px;
+  pointer-events: auto;
+  animation: rise-in 0.2s ease-out;
+}
+
+.toast__icon {
+  color: hsl(var(--icon));
+}
+
+.toast--success .toast__icon {
+  color: hsl(var(--success));
+}
+
+.toast--warning .toast__icon {
+  color: hsl(var(--warning));
+}
+
+.toast--error .toast__icon {
+  color: hsl(var(--danger));
+}
+
+.toast__text {
+  flex: 1;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.toast__action {
+  height: 28px;
+  padding: 0 10px;
+  color: hsl(var(--accent));
+}

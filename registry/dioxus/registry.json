@@ -1,0 +1,612 @@
+{
+  "name": "bodyshell-dioxus",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "Dioxus base",
+      "description": "What every Dioxus component stands on: the theme's colours (src/styles/theme.css) and the rules the components share (src/styles/components.css), src/components/mod.rs that declares them and gathers their style sheets, the icons, the keys that move a choice among items, a page's header and section titles, and the translation code with its French catalogue. It reads no setting of the template."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A banner inside the page, distinct from the toasts, in info, success, warning and error looks, each with its icon: a title, a text and an optional action; errors and warnings are announced at once (role alert).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label or count in neutral, accent, success, warning and danger looks.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A <button> in four kinds (standard, accent for the main action, subtle, danger), disabled, with an icon and its text (Button) or an icon alone named for assistive technology (IconButton); Enter and Space press it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "SettingCard (an icon, a title, a description, actions on the right and content under them) and Panel (a free framed group), in the theme's surface colour.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A native checkbox drawn in the theme: on, off or mixed (a box that stands for others, some ticked); Space or a click on its label toggles it; disabled.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A header button that shows or hides the region under it: a click, Enter or Space opens or closes it, and aria-expanded tells whether it is open.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "The dialog asking before an action: the focus starts on the safe answer (Cancel), Escape cancels, and `danger` puts the destructive answer in the danger colour.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window over the app with a title, content and two actions: it takes the focus, keeps Tab inside, closes with Escape or a click on the veil, and gives the focus back to what opened it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Drop-down menu",
+      "description": "A menu opened from a button (ARIA menu button): actions, separators, ticked items, disabled items and their shortcuts (aria-keyshortcuts); the arrows go round it, Home, End and the first letters move too, Enter or Space chooses, Escape or Tab closes it and gives the focus back.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "glass-accordion",
+      "type": "registry:ui",
+      "title": "Glass accordion",
+      "description": "An accordion of liquid glass: glass pills that each grow into a card, width and height together, while the others make room.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-accordion-tiles",
+      "type": "registry:ui",
+      "title": "Glass accordion tiles",
+      "description": "An accordion of liquid glass tiles: a block of tiles that part to open one.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-action-button",
+      "type": "registry:ui",
+      "title": "Glass action button",
+      "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-badge",
+      "type": "registry:ui",
+      "title": "Glass badge",
+      "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-button",
+      "type": "registry:ui",
+      "title": "Glass button",
+      "description": "A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-button-group",
+      "type": "registry:ui",
+      "title": "Glass button group",
+      "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused; the arrows move between the items.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass card",
+      "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-checkbox",
+      "type": "registry:ui",
+      "title": "Glass checkbox",
+      "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-dialog",
+      "type": "registry:ui",
+      "title": "Glass dialog",
+      "description": "A dialog of liquid glass: a glass button opens a pane of frosted glass over the stage; it closes with Escape or a press outside.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Glass dropdown menu",
+      "description": "A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-input",
+      "type": "registry:ui",
+      "title": "Glass input",
+      "description": "A text field of liquid glass: as you type, its clear button pinches off its end as a droplet; clear it and the droplet melts back; what is wrong shows under it.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:ui",
+      "title": "Glass menu",
+      "description": "A menu of liquid glass: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes; an item can open a submenu.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-dropdown-menu",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-popover",
+      "type": "registry:ui",
+      "title": "Glass popover",
+      "description": "A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-search",
+      "type": "registry:ui",
+      "title": "Glass search",
+      "description": "A search field of liquid glass that finds in the layers it is given: its layers bud off as droplets and the results open under it.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-select",
+      "type": "registry:ui",
+      "title": "Glass select",
+      "description": "A select of liquid glass: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Glass slide to confirm",
+      "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-slider",
+      "type": "registry:ui",
+      "title": "Glass slider",
+      "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-stage",
+      "type": "registry:ui",
+      "title": "Glass stage",
+      "description": "A stage for liquid glass: its children are what the glass lies over, and the glass components inside it draw on one canvas over a picture of them in WebGL2, which the glass bends, magnifies and frosts; GlassConfig gives the stages inside it their lens, pull and label tempo; without WebGL2 every component falls back on CSS.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "glass-swap",
+      "type": "registry:ui",
+      "title": "Glass swap",
+      "description": "A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-sweep",
+      "type": "registry:ui",
+      "title": "Glass sweep",
+      "description": "A glass button that turns its stage behind a wave of colour (use_glass_sweep).",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass switch",
+      "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-tabs",
+      "type": "registry:ui",
+      "title": "Glass tabs",
+      "description": "A segmented control whose selection travels as a glass lens: a flat highlight under the chosen option at rest, it clears while it travels or is held and frosts back over where it lands.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-toast",
+      "type": "registry:ui",
+      "title": "Glass toast",
+      "description": "Toasts of liquid glass: news that arrives on the stage (use_glass_toasts), stacked, opened into a list and cleared.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A listbox to choose one item: the arrows, Home, End and the first letters move the choice, Enter or a double click opens the item; the chosen one is shown in the accent colour and announced through aria-activedescendant.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "A progressbar with its label and value (\"40 %\"), or a running stripe while the total is unknown; under reduced motion the stripe stands still.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Choice (segments) and Swatches (colours): native radio buttons of one group in a radiogroup, one tab stop, the arrows move the choice.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "A drop-down list (ARIA select-only combobox) under its label: Enter, Space, Alt+Down or the arrows open it; the arrows, Home, End, Page Up, Page Down and the first letters move in it; Enter or Space chooses; Escape closes it without changing the value; a click outside closes it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A line between groups, horizontal or vertical (role separator with its orientation).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A native range input with a step, its value shown beside it and given as aria-valuetext; the arrows, Page Up, Page Down, Home and End move it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning ring with its label, shown or only read aloud (role status); the caller removes it when the task ends; it turns slower where the system asks for less motion.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A native checkbox with the switch role, read as on or off: Space or a click on its label turns it at once; disabled.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows under a header that stays in sight while they scroll; a header button sorts its column (as text or as numbers) and again turns the order round; a click or the arrows, Home, End, Page Up and Page Down choose a row, Enter or a double click opens it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "The ARIA tabs pattern: the open tab is marked, the arrows, Home and End open the next tab and move the focus to it, one tab stop for the row, then the panel.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "An <input> under its label (a click on the label focuses it), with a placeholder, a hint under the field, what is wrong in the danger colour when invalid, and a disabled state; Enter can keep its text.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "A <textarea> under its label that grows with its text from `rows` to `max_rows` lines, then scrolls, with the same placeholder, hint, error and disabled state as the text field.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Notifications at the bottom right in info, success, warning and error looks, with an optional action (notify_with_action): each goes away after five seconds, stays while the pointer rests on it, never takes the focus and is announced (role status).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short text above a control, shown after a short delay on hover and on keyboard focus, hidden with Escape; the control is described by it (aria-describedby).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

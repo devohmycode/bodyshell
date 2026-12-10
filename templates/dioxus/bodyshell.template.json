@@ -55,6 +55,54 @@
     }
   },
   "components": {
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-dioxus",
+      "toolkit": {
+        "crate": "dioxus",
+        "version": "=0.7.10"
+      },
+      "base": {
+        "title": "Dioxus base",
+        "description": "What every Dioxus component stands on: the theme's colours (src/styles/theme.css) and the rules the components share (src/styles/components.css), src/components/mod.rs that declares them and gathers their style sheets, the icons, the keys that move a choice among items, a page's header and section titles, and the translation code with its French catalogue. It reads no setting of the template.",
+        "files": [
+          "src/components/mod.rs",
+          "src/components/icons.rs",
+          "src/components/keys.rs",
+          "src/components/layout.rs",
+          "src/styles/theme.css",
+          "src/styles/components.css",
+          "src/i18n.rs",
+          "locales/fr.toml"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "tokio",
+              "version": "1",
+              "features": [
+                "time"
+              ]
+            },
+            {
+              "name": "serde",
+              "version": "1",
+              "features": [
+                "derive"
+              ]
+            },
+            {
+              "name": "toml",
+              "version": "0.9"
+            }
+          ]
+        },
+        "docs": "Depend on the toolkit with the features the components use: dioxus = { version = \"=0.7.10\", default-features = false, features = [\"desktop\", \"macro\", \"html\", \"signals\", \"hooks\", \"launch\", \"document\"] }. Declare the base's modules in src/main.rs: mod components; and, as an app uses only part of it, #[allow(dead_code)] mod i18n;. Put the style sheets in the page's head: dioxus::desktop::Config::new().with_custom_head(format!(\"<style>{}{}</style>{}\", components::TOKENS, components::style(), components::scripts())). The dark theme applies while <html> has the dark class. i18n::follow(|| *LANGUAGE.read()) gives the interface its language from a signal of the app, before the window opens; without it, English. With the toast, mount ToastHost {} once, near the root."
+      }
+    },
+    "messages": [
+      "locales/*.toml"
+    ],
     "examples": [
       "src/pages/gallery.rs",
       "src/pages/glass.rs"
@@ -63,122 +111,126 @@
       "button": {
         "title": "Button",
         "description": "A <button> in four kinds (standard, accent for the main action, subtle, danger), disabled, with an icon and its text (Button) or an icon alone named for assistive technology (IconButton); Enter and Space press it.",
-        "files": ["src/components/button.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/button.rs", "src/components/button.css"]
       },
       "text-field": {
         "title": "Text field",
         "description": "An <input> under its label (a click on the label focuses it), with a placeholder, a hint under the field, what is wrong in the danger colour when invalid, and a disabled state; Enter can keep its text.",
-        "files": ["src/components/field.rs", "src/styles/components.css"]
+        "files": ["src/components/text_field.rs"]
       },
       "textarea": {
         "title": "Text area",
         "description": "A <textarea> under its label that grows with its text from `rows` to `max_rows` lines, then scrolls, with the same placeholder, hint, error and disabled state as the text field.",
-        "files": ["src/components/textarea.rs", "src/styles/components.css"]
+        "files": ["src/components/textarea.rs", "src/components/textarea.css"]
       },
       "checkbox": {
         "title": "Checkbox",
         "description": "A native checkbox drawn in the theme: on, off or mixed (a box that stands for others, some ticked); Space or a click on its label toggles it; disabled.",
-        "files": ["src/components/toggle.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/checkbox.rs", "src/components/checkbox.css"]
       },
       "switch": {
         "title": "Switch",
         "description": "A native checkbox with the switch role, read as on or off: Space or a click on its label turns it at once; disabled.",
-        "files": ["src/components/toggle.rs", "src/styles/components.css"]
+        "files": ["src/components/switch.rs", "src/components/switch.css"]
       },
       "radio-group": {
         "title": "Radio group",
         "description": "Choice (segments) and Swatches (colours): native radio buttons of one group in a radiogroup, one tab stop, the arrows move the choice.",
-        "files": ["src/components/choice.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/radio_group.rs", "src/components/radio_group.css"]
       },
       "select": {
         "title": "Select",
         "description": "A drop-down list (ARIA select-only combobox) under its label: Enter, Space, Alt+Down or the arrows open it; the arrows, Home, End, Page Up, Page Down and the first letters move in it; Enter or Space chooses; Escape closes it without changing the value; a click outside closes it.",
-        "files": ["src/components/select.rs", "src/components/keys.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/select.rs", "src/components/select.css"]
       },
       "slider": {
         "title": "Slider",
         "description": "A native range input with a step, its value shown beside it and given as aria-valuetext; the arrows, Page Up, Page Down, Home and End move it.",
-        "files": ["src/components/slider.rs", "src/styles/components.css"]
+        "files": ["src/components/slider.rs", "src/components/slider.css"]
       },
       "tabs": {
         "title": "Tabs",
         "description": "The ARIA tabs pattern: the open tab is marked, the arrows, Home and End open the next tab and move the focus to it, one tab stop for the row, then the panel.",
-        "files": ["src/components/tabs.rs", "src/styles/components.css"]
+        "files": ["src/components/tabs.rs", "src/components/tabs.css"]
       },
       "list": {
         "title": "List",
         "description": "A listbox to choose one item: the arrows, Home, End and the first letters move the choice, Enter or a double click opens the item; the chosen one is shown in the accent colour and announced through aria-activedescendant.",
-        "files": ["src/components/list.rs", "src/components/keys.rs", "src/styles/components.css"]
+        "files": ["src/components/list.rs", "src/components/list.css"]
       },
       "table": {
         "title": "Table",
         "description": "Rows under a header that stays in sight while they scroll; a header button sorts its column (as text or as numbers) and again turns the order round; a click or the arrows, Home, End, Page Up and Page Down choose a row, Enter or a double click opens it.",
-        "files": ["src/components/table.rs", "src/components/keys.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/table.rs", "src/components/table.css"]
       },
       "dialog": {
         "title": "Dialog",
         "description": "A modal window over the app with a title, content and two actions: it takes the focus, keeps Tab inside, closes with Escape or a click on the veil, and gives the focus back to what opened it.",
-        "files": ["src/components/dialog.rs", "src/styles/components.css"]
+        "files": ["src/components/dialog.rs", "src/components/dialog.css"],
+        "requires": ["button"]
       },
       "confirm-dialog": {
         "title": "Confirm dialog",
         "description": "The dialog asking before an action: the focus starts on the safe answer (Cancel), Escape cancels, and `danger` puts the destructive answer in the danger colour.",
-        "files": ["src/components/dialog.rs", "src/styles/components.css"]
+        "files": ["src/components/confirm_dialog.rs"],
+        "requires": ["dialog"]
       },
       "dropdown-menu": {
         "title": "Drop-down menu",
         "description": "A menu opened from a button (ARIA menu button): actions, separators, ticked items, disabled items and their shortcuts (aria-keyshortcuts); the arrows go round it, Home, End and the first letters move too, Enter or Space chooses, Escape or Tab closes it and gives the focus back.",
-        "files": ["src/components/menu.rs", "src/components/keys.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/dropdown_menu.rs", "src/components/dropdown_menu.css"],
+        "requires": ["button"]
       },
       "tooltip": {
         "title": "Tooltip",
         "description": "A short text above a control, shown after a short delay on hover and on keyboard focus, hidden with Escape; the control is described by it (aria-describedby).",
-        "files": ["src/components/tooltip.rs", "src/styles/components.css"]
+        "files": ["src/components/tooltip.rs", "src/components/tooltip.css"]
       },
       "progress-bar": {
         "title": "Progress bar",
         "description": "A progressbar with its label and value (\"40 %\"), or a running stripe while the total is unknown; under reduced motion the stripe stands still.",
-        "files": ["src/components/progress.rs", "src/styles/components.css"]
+        "files": ["src/components/progress_bar.rs", "src/components/progress_bar.css"]
       },
       "spinner": {
         "title": "Spinner",
         "description": "A turning ring with its label, shown or only read aloud (role status); the caller removes it when the task ends; it turns slower where the system asks for less motion.",
-        "files": ["src/components/spinner.rs", "src/styles/components.css"]
+        "files": ["src/components/spinner.rs", "src/components/spinner.css"]
       },
       "toast": {
         "title": "Toast",
         "description": "Notifications at the bottom right in info, success, warning and error looks, with an optional action (notify_with_action): each goes away after five seconds, stays while the pointer rests on it, never takes the focus and is announced (role status).",
-        "files": ["src/components/toast.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/toast.rs", "src/components/toast.css"],
+        "requires": ["button"]
       },
       "alert": {
         "title": "Alert",
         "description": "A banner inside the page, distinct from the toasts, in info, success, warning and error looks, each with its icon: a title, a text and an optional action; errors and warnings are announced at once (role alert).",
-        "files": ["src/components/alert.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/alert.rs", "src/components/alert.css"]
       },
       "badge": {
         "title": "Badge",
         "description": "A small label or count in neutral, accent, success, warning and danger looks.",
-        "files": ["src/components/badge.rs", "src/styles/components.css"]
+        "files": ["src/components/badge.rs", "src/components/badge.css"]
       },
       "empty-state": {
         "title": "Empty state",
         "description": "What a page shows when it has nothing yet: an icon, a title, a text and an optional action.",
-        "files": ["src/components/empty_state.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/empty_state.rs", "src/components/empty_state.css"]
       },
       "card": {
         "title": "Card",
         "description": "SettingCard (an icon, a title, a description, actions on the right and content under them) and Panel (a free framed group), in the theme's surface colour.",
-        "files": ["src/components/layout.rs", "src/styles/shell.css"]
+        "files": ["src/components/card.rs", "src/components/card.css"]
       },
       "separator": {
         "title": "Separator",
         "description": "A line between groups, horizontal or vertical (role separator with its orientation).",
-        "files": ["src/components/separator.rs", "src/styles/components.css"]
+        "files": ["src/components/separator.rs", "src/components/separator.css"]
       },
       "collapsible": {
         "title": "Collapsible",
         "description": "A header button that shows or hides the region under it: a click, Enter or Space opens or closes it, and aria-expanded tells whether it is open.",
-        "files": ["src/components/collapsible.rs", "src/components/icons.rs", "src/styles/components.css"]
+        "files": ["src/components/collapsible.rs", "src/components/collapsible.css"]
       },
       "glass-stage": {
         "title": "Glass stage",
@@ -188,133 +240,133 @@
       "glass-swap": {
         "title": "Glass swap",
         "description": "A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur.",
-        "files": ["src/components/glass/swap.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/swap.rs"],
         "requires": ["glass-stage"]
       },
       "glass-button": {
         "title": "Glass button",
         "description": "A button of liquid glass: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back; two glass buttons pulled together melt into one body.",
-        "files": ["src/components/glass/button.rs", "src/components/glass/js/button.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/button.rs", "src/components/glass/js/button.js"],
         "requires": ["glass-stage"]
       },
       "glass-action-button": {
         "title": "Glass action button",
         "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
-        "files": ["src/components/glass/action_button.rs", "src/components/glass/js/action.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/action_button.rs", "src/components/glass/js/action.js"],
         "requires": ["glass-stage", "glass-swap"]
       },
       "glass-button-group": {
         "title": "Glass button group",
         "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused; the arrows move between the items.",
-        "files": ["src/components/glass/button_group.rs", "src/components/glass/js/group.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/button_group.rs", "src/components/glass/js/group.js"],
         "requires": ["glass-stage"]
       },
       "glass-slide-to-confirm": {
         "title": "Glass slide to confirm",
         "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
-        "files": ["src/components/glass/slide_to_confirm.rs", "src/components/glass/js/slide.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/slide_to_confirm.rs", "src/components/glass/js/slide.js"],
         "requires": ["glass-stage", "glass-swap"]
       },
       "glass-tabs": {
         "title": "Glass tabs",
         "description": "A segmented control whose selection travels as a glass lens: a flat highlight under the chosen option at rest, it clears while it travels or is held and frosts back over where it lands.",
-        "files": ["src/components/glass/tabs.rs", "src/components/glass/js/tabs.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/tabs.rs", "src/components/glass/js/tabs.js"],
         "requires": ["glass-stage"]
       },
       "glass-switch": {
         "title": "Glass switch",
         "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands; Space, a drag or a click on its label turns it.",
-        "files": ["src/components/glass/switch.rs", "src/components/glass/js/switch.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/switch.rs", "src/components/glass/js/switch.js"],
         "requires": ["glass-stage"]
       },
       "glass-checkbox": {
         "title": "Glass checkbox",
         "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round.",
-        "files": ["src/components/glass/checkbox.rs", "src/components/glass/js/checkbox.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/checkbox.rs", "src/components/glass/js/checkbox.js"],
         "requires": ["glass-stage"]
       },
       "glass-slider": {
         "title": "Glass slider",
         "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
-        "files": ["src/components/glass/slider.rs", "src/components/glass/js/slider.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/slider.rs", "src/components/glass/js/slider.js"],
         "requires": ["glass-stage"]
       },
       "glass-card": {
         "title": "Glass card",
         "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
-        "files": ["src/components/glass/card.rs", "src/components/glass/js/card.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/card.rs", "src/components/glass/js/card.js"],
         "requires": ["glass-stage"]
       },
       "glass-badge": {
         "title": "Glass badge",
         "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
-        "files": ["src/components/glass/badge.rs", "src/components/glass/js/badge.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/badge.rs", "src/components/glass/js/badge.js"],
         "requires": ["glass-stage"]
       },
       "glass-input": {
         "title": "Glass input",
         "description": "A text field of liquid glass: as you type, its clear button pinches off its end as a droplet; clear it and the droplet melts back; what is wrong shows under it.",
-        "files": ["src/components/glass/input.rs", "src/components/glass/js/input.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/input.rs", "src/components/glass/js/input.js"],
         "requires": ["glass-stage"]
       },
       "glass-dialog": {
         "title": "Glass dialog",
         "description": "A dialog of liquid glass: a glass button opens a pane of frosted glass over the stage; it closes with Escape or a press outside.",
-        "files": ["src/components/glass/dialog.rs", "src/components/glass/js/dialog.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/dialog.rs", "src/components/glass/js/dialog.js"],
         "requires": ["glass-stage", "glass-swap"]
       },
       "glass-select": {
         "title": "Glass select",
         "description": "A select of liquid glass: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
-        "files": ["src/components/glass/select.rs", "src/components/glass/js/select.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/select.rs", "src/components/glass/js/select.js"],
         "requires": ["glass-stage"]
       },
       "glass-dropdown-menu": {
         "title": "Glass dropdown menu",
         "description": "A dropdown menu of liquid glass: the menu grows over its button from the button's own glass; its items (GlassMenuItem) are actions with icons, dangerous or disabled.",
-        "files": ["src/components/glass/dropdown_menu.rs", "src/components/glass/js/morph.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/dropdown_menu.rs", "src/components/glass/js/morph.js"],
         "requires": ["glass-stage", "glass-swap"]
       },
       "glass-popover": {
         "title": "Glass popover",
         "description": "A popover of liquid glass: its button lets go of its label and its glass grows up into the popover, then folds back.",
-        "files": ["src/components/glass/popover.rs", "src/components/glass/js/morph.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/popover.rs", "src/components/glass/js/morph.js"],
         "requires": ["glass-stage", "glass-swap"]
       },
       "glass-menu": {
         "title": "Glass menu",
         "description": "A menu of liquid glass: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes; an item can open a submenu.",
-        "files": ["src/components/glass/menu.rs", "src/components/glass/js/menu.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/menu.rs", "src/components/glass/js/menu.js"],
         "requires": ["glass-stage", "glass-dropdown-menu"]
       },
       "glass-search": {
         "title": "Glass search",
         "description": "A search field of liquid glass that finds in the layers it is given: its layers bud off as droplets and the results open under it.",
-        "files": ["src/components/glass/search.rs", "src/components/glass/js/search.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/search.rs", "src/components/glass/js/search.js"],
         "requires": ["glass-stage"]
       },
       "glass-accordion": {
         "title": "Glass accordion",
         "description": "An accordion of liquid glass: glass pills that each grow into a card, width and height together, while the others make room.",
-        "files": ["src/components/glass/accordion.rs", "src/components/glass/js/accordion.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/accordion.rs", "src/components/glass/js/accordion.js"],
         "requires": ["glass-stage"]
       },
       "glass-accordion-tiles": {
         "title": "Glass accordion tiles",
         "description": "An accordion of liquid glass tiles: a block of tiles that part to open one.",
-        "files": ["src/components/glass/tiles.rs", "src/components/glass/js/tiles.js", "src/components/icons.rs", "src/styles/glass.css"],
+        "files": ["src/components/glass/tiles.rs", "src/components/glass/js/tiles.js"],
         "requires": ["glass-stage"]
       },
       "glass-toast": {
         "title": "Glass toast",
         "description": "Toasts of liquid glass: news that arrives on the stage (use_glass_toasts), stacked, opened into a list and cleared.",
-        "files": ["src/components/glass/toast.rs", "src/components/glass/js/toast.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/toast.rs", "src/components/glass/js/toast.js"],
         "requires": ["glass-stage"]
       },
       "glass-sweep": {
         "title": "Glass sweep",
         "description": "A glass button that turns its stage behind a wave of colour (use_glass_sweep).",
-        "files": ["src/components/glass/sweep.rs", "src/components/glass/js/sweeper.js", "src/styles/glass.css"],
+        "files": ["src/components/glass/sweep.rs", "src/components/glass/js/sweeper.js"],
         "requires": ["glass-stage"]
       }
     }

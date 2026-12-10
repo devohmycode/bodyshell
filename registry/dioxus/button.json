@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A <button> in four kinds (standard, accent for the main action, subtle, danger), disabled, with an icon and its text (Button) or an icon alone named for assistive technology (IconButton); Enter and Space press it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod button;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod button;",
+      "line": "pub use button::{Button, ButtonKind, IconButton};"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"button.css\"),"
+    }
+  ],
+  "docs": "Button is in src/components/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/button.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/button.css",
+      "content": "/* Button and IconButton: the four kinds of button, and a button with an icon alone. */\n\n.btn {\n  display: inline-flex;\n  height: 34px;\n  flex: 0 0 auto;\n  align-items: center;\n  justify-content: center;\n  padding: 0 14px;\n  border: 1px solid transparent;\n  border-radius: var(--radius);\n  font-size: 0.88rem;\n  font-weight: 500;\n  gap: 8px;\n  transition: background 0.15s ease-out, border-color 0.15s ease-out;\n  white-space: nowrap;\n}\n\n.btn--standard {\n  border-color: hsl(var(--line));\n  background: hsl(var(--input) / 70%);\n  color: hsl(var(--fg));\n}\n\n.btn--standard:hover:not(:disabled) {\n  background: hsl(var(--panel) / 90%);\n}\n\n.btn--accent {\n  background: hsl(var(--accent));\n  color: hsl(var(--accent-fg));\n}\n\n.btn--accent:hover:not(:disabled) {\n  background: hsl(var(--accent) / 85%);\n}\n\n.btn--subtle {\n  background: transparent;\n  color: hsl(var(--fg));\n}\n\n.btn--subtle:hover:not(:disabled) {\n  background: hsl(var(--fg) / 8%);\n}\n\n.btn--danger {\n  border-color: hsl(var(--danger) / 35%);\n  background: hsl(var(--danger) / 14%);\n  color: hsl(var(--danger));\n}\n\n.btn--danger:hover:not(:disabled) {\n  background: hsl(var(--danger) / 22%);\n}\n\n.icon-button {\n  display: grid;\n  width: 32px;\n  height: 32px;\n  flex: 0 0 auto;\n  padding: 0;\n  border: 0;\n  border-radius: var(--radius-sm);\n  background: transparent;\n  color: hsl(var(--muted));\n  place-items: center;\n}\n\n.icon-button:hover {\n  background: hsl(var(--fg) / 8%);\n  color: hsl(var(--fg));\n}\n",
+      "target": "src/components/button.css"
+    },
+    {
+      "path": "src/components/button.rs",
+      "content": "//! Buttons: a labelled button in four kinds, and a button that shows only an icon (its label is read aloud and shown\n//! as a tooltip). Both are `<button>` elements: Tab reaches them, Enter and Space press them.\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName};\n\n/// What a button does, by its look.\n#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]\npub enum ButtonKind {\n    /// An ordinary action.\n    #[default]\n    Standard,\n    /// The main action of a page or a dialog.\n    Accent,\n    /// A quiet action, without a frame.\n    Subtle,\n    /// An action that cannot be undone.\n    Danger,\n}\n\nimpl ButtonKind {\n    fn class(self) -> &'static str {\n        match self {\n            ButtonKind::Standard => \"btn btn--standard\",\n            ButtonKind::Accent => \"btn btn--accent\",\n            ButtonKind::Subtle => \"btn btn--subtle\",\n            ButtonKind::Danger => \"btn btn--danger\",\n        }\n    }\n}\n\n#[component]\npub fn Button(\n    #[props(into)] label: String,\n    #[props(default)] kind: ButtonKind,\n    icon: Option<IconName>,\n    #[props(default)] disabled: bool,\n    onclick: EventHandler<MouseEvent>,\n) -> Element {\n    rsx! {\n        button {\n            r#type: \"button\",\n            class: kind.class(),\n            disabled,\n            onclick: move |e| onclick.call(e),\n            if let Some(icon) = icon {\n                Icon { name: icon, size: 16 }\n            }\n            span { \"{label}\" }\n        }\n    }\n}\n\n#[component]\npub fn IconButton(icon: IconName, #[props(into)] label: String, #[props(into, default)] class: String, onclick: EventHandler<MouseEvent>) -> Element {\n    rsx! {\n        button {\n            r#type: \"button\",\n            class: if class.is_empty() { \"icon-button\" } else { \"{class}\" },\n            aria_label: \"{label}\",\n            title: \"{label}\",\n            onclick: move |e| onclick.call(e),\n            Icon { name: icon, size: 16 }\n        }\n    }\n}\n",
+      "target": "src/components/button.rs"
+    }
+  ]
+}

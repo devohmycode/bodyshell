@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "A listbox to choose one item: the arrows, Home, End and the first letters move the choice, Enter or a double click opens the item; the chosen one is shown in the accent colour and announced through aria-activedescendant.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod list;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod list;",
+      "line": "pub use list::ListBox;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"list.css\"),"
+    }
+  ],
+  "docs": "List is in src/components/list.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/list.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/list.css",
+      "content": "/* ListBox. */\n\n.listbox {\n  display: flex;\n  max-width: 320px;\n  flex-direction: column;\n  margin: 0;\n  padding: 4px;\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius);\n  background: hsl(var(--input) / 70%);\n  gap: 2px;\n  list-style: none;\n}\n\n.listbox__item {\n  padding: 7px 10px;\n  border-radius: var(--radius-sm);\n  color: hsl(var(--fg));\n  font-size: 0.88rem;\n  cursor: pointer;\n  user-select: none;\n}\n\n.listbox__item:hover {\n  background: hsl(var(--fg) / 6%);\n}\n\n.listbox__item[aria-selected=\"true\"] {\n  background: hsl(var(--accent) / 18%);\n  box-shadow: inset 3px 0 0 hsl(var(--accent));\n}\n",
+      "target": "src/components/list.css"
+    },
+    {
+      "path": "src/components/list.rs",
+      "content": "//! A list to choose one item from (`listbox`). Tab reaches the list; the up and down arrows, Home and End and the\n//! first letters of an item move the choice; a click picks an item; Enter or a double click opens it. The chosen item\n//! is announced through `aria-activedescendant` and shown in the accent colour.\n\nuse std::time::Instant;\n\nuse dioxus::prelude::*;\n\nuse super::keys::{TypeAhead, find, typed};\n\n/// Where the keys of a list move the choice, or `None` for a key it does not use. Pure.\npub fn next_index(key: &Key, selected: usize, count: usize) -> Option<usize> {\n    if count == 0 {\n        return None;\n    }\n    match key {\n        Key::ArrowDown => Some((selected + 1).min(count - 1)),\n        Key::ArrowUp => Some(selected.saturating_sub(1)),\n        Key::Home => Some(0),\n        Key::End => Some(count - 1),\n        _ => None,\n    }\n}\n\n/// `id` names the list's items (`{id}-0`, `{id}-1`…) and must be unique in the window. `onopen` gets the item opened\n/// with Enter or a double click.\n#[component]\npub fn ListBox(\n    #[props(into)] id: String,\n    #[props(into)] label: String,\n    items: Vec<String>,\n    selected: usize,\n    onselect: EventHandler<usize>,\n    onopen: Option<EventHandler<usize>>,\n) -> Element {\n    let mut search = use_signal(TypeAhead::default);\n    let count = items.len();\n    let labels = items.clone();\n    rsx! {\n        ul {\n            class: \"listbox\",\n            role: \"listbox\",\n            tabindex: \"0\",\n            aria_label: \"{label}\",\n            aria_activedescendant: \"{id}-{selected}\",\n            onkeydown: move |e| {\n                let key = e.key();\n                if key == Key::Enter {\n                    if let Some(onopen) = onopen {\n                        e.prevent_default();\n                        onopen.call(selected);\n                    }\n                } else if let Some(next) = next_index(&key, selected, count) {\n                    e.prevent_default();\n                    onselect.call(next);\n                } else if let Some(c) = typed(&e) {\n                    e.prevent_default();\n                    let query = search.write().push(c, Instant::now());\n                    if let Some(found) = find(&labels, selected, &query, |_| false) {\n                        onselect.call(found);\n                    }\n                }\n            },\n            for (i , item) in items.into_iter().enumerate() {\n                li {\n                    key: \"{i}\",\n                    id: \"{id}-{i}\",\n                    class: \"listbox__item\",\n                    role: \"option\",\n                    aria_selected: i == selected,\n                    onclick: move |_| onselect.call(i),\n                    ondoubleclick: move |_| {\n                        if let Some(onopen) = onopen {\n                            onopen.call(i);\n                        }\n                    },\n                    \"{item}\"\n                }\n            }\n        }\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn the_arrows_move_the_choice_within_the_list() {\n        assert_eq!(next_index(&Key::ArrowDown, 0, 3), Some(1));\n        assert_eq!(next_index(&Key::ArrowDown, 2, 3), Some(2));\n        assert_eq!(next_index(&Key::ArrowUp, 0, 3), Some(0));\n        assert_eq!(next_index(&Key::End, 0, 3), Some(2));\n        assert_eq!(next_index(&Key::Home, 2, 3), Some(0));\n        assert_eq!(next_index(&Key::Enter, 1, 3), None);\n        assert_eq!(next_index(&Key::ArrowDown, 0, 0), None);\n    }\n}\n",
+      "target": "src/components/list.rs"
+    }
+  ]
+}

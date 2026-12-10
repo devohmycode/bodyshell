@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "A native checkbox with the switch role, read as on or off: Space or a click on its label turns it at once; disabled.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod switch;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod switch;",
+      "line": "pub use switch::Switch;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"switch.css\"),"
+    }
+  ],
+  "docs": "Switch is in src/components/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/switch.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/switch.css",
+      "content": "/* Switch: a native checkbox with the switch role, hidden, drawn beside as a track and its thumb. */\n\n.switch {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n\n.switch__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n}\n\n.switch__input:focus-visible + .switch__track {\n  outline: 2px solid hsl(var(--accent) / 70%);\n  outline-offset: 2px;\n}\n\n.switch__input:disabled + .switch__track {\n  opacity: 0.45;\n}\n\n.switch--disabled {\n  cursor: default;\n}\n\n.switch__label {\n  color: hsl(var(--fg));\n  font-size: 0.9rem;\n}\n\n.switch__track {\n  width: 38px;\n  height: 22px;\n  flex: 0 0 auto;\n  padding: 2px;\n  border-radius: 999px;\n  background: hsl(var(--line));\n  transition: background 0.15s ease;\n}\n\n.switch__thumb {\n  display: block;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: white;\n  box-shadow: 0 1px 2px hsl(0 0% 0% / 35%);\n  transition: transform 0.15s ease;\n}\n\n.switch__input:checked + .switch__track {\n  background: hsl(var(--accent));\n}\n\n.switch__input:checked + .switch__track .switch__thumb {\n  transform: translateX(16px);\n}\n",
+      "target": "src/components/switch.css"
+    },
+    {
+      "path": "src/components/switch.rs",
+      "content": "//! A switch: a native checkbox, hidden, with its look drawn beside it as a track and its thumb. It carries the\n//! `switch` role, so it is read as on or off; Tab reaches it, Space turns it, and a click on its label too.\n\nuse dioxus::prelude::*;\n\n#[component]\npub fn Switch(#[props(into)] label: String, checked: bool, #[props(default)] disabled: bool, onchange: EventHandler<bool>) -> Element {\n    rsx! {\n        label { class: if disabled { \"switch switch--disabled\" } else { \"switch\" },\n            input {\n                class: \"switch__input\",\n                r#type: \"checkbox\",\n                role: \"switch\",\n                checked,\n                disabled,\n                onchange: move |e| onchange.call(e.checked()),\n            }\n            span { class: \"switch__track\", span { class: \"switch__thumb\" } }\n            span { class: \"switch__label\", \"{label}\" }\n        }\n    }\n}\n",
+      "target": "src/components/switch.rs"
+    }
+  ]
+}

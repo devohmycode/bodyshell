@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "A <textarea> under its label that grows with its text from `rows` to `max_rows` lines, then scrolls, with the same placeholder, hint, error and disabled state as the text field.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod textarea;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod textarea;",
+      "line": "pub use textarea::TextArea;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"textarea.css\"),"
+    }
+  ],
+  "docs": "Text area is in src/components/textarea.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/textarea.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/textarea.css",
+      "content": "/* TextArea: grows with its text, then scrolls (its frame is the field's, src/styles/components.css). */\n\n.textarea {\n  display: block;\n  width: 100%;\n  height: auto;\n  min-height: calc(var(--rows, 3) * 1.5em + 16px);\n  max-height: calc(var(--max-rows, 8) * 1.5em + 16px);\n  padding: 7px 10px;\n  color: hsl(var(--fg));\n  font-size: 0.88rem;\n  line-height: 1.5;\n  resize: vertical;\n  field-sizing: content;\n}\n\n.textarea:focus-visible {\n  border-color: hsl(var(--accent));\n  outline: 2px solid hsl(var(--accent) / 35%);\n  outline-offset: 1px;\n}\n\n.field--invalid .textarea {\n  border-color: hsl(var(--danger));\n}\n\n.textarea::placeholder {\n  color: hsl(var(--muted) / 75%);\n}\n\n.textarea:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n",
+      "target": "src/components/textarea.css"
+    },
+    {
+      "path": "src/components/textarea.rs",
+      "content": "//! A text on several lines, with its label and a note under it (a hint, or what is wrong in red), as the text field.\n//! It grows with its text from `rows` lines up to `max_rows`, then scrolls. A click on the label focuses it.\n\nuse dioxus::prelude::*;\n\nuse super::use_id;\n\n#[component]\npub fn TextArea(\n    #[props(into)] label: String,\n    value: String,\n    #[props(into, default)] placeholder: String,\n    /// A note under the field: a hint, or, when `invalid`, what is wrong.\n    #[props(into, default)]\n    hint: String,\n    #[props(default)] invalid: bool,\n    #[props(default)] disabled: bool,\n    /// The lines shown when it is empty.\n    #[props(default = 3)]\n    rows: usize,\n    /// The lines it grows to before it scrolls.\n    #[props(default = 8)]\n    max_rows: usize,\n    /// Each change of the text.\n    oninput: EventHandler<String>,\n) -> Element {\n    let id = use_id(\"textarea\");\n    let max_rows = max_rows.max(rows);\n    // (the web views that size a field to its text do it in CSS; the others count its lines)\n    let lines = value.lines().count().max(1) + usize::from(value.ends_with('\\n'));\n    let shown = lines.clamp(rows, max_rows);\n    rsx! {\n        div { class: if invalid { \"field field--invalid\" } else { \"field\" },\n            label { class: \"field__label\", r#for: \"{id}\", \"{label}\" }\n            textarea {\n                id: \"{id}\",\n                class: \"field__box textarea\",\n                style: \"--rows: {rows}; --max-rows: {max_rows};\",\n                rows: \"{shown}\",\n                value: \"{value}\",\n                placeholder: \"{placeholder}\",\n                disabled,\n                aria_invalid: invalid,\n                aria_describedby: if hint.is_empty() { None } else { Some(format!(\"{id}-hint\")) },\n                oninput: move |e| oninput.call(e.value()),\n            }\n            if !hint.is_empty() {\n                span { id: \"{id}-hint\", class: \"field__hint\", \"{hint}\" }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/textarea.rs"
+    }
+  ]
+}

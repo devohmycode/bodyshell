@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progressbar with its label and value (\"40 %\"), or a running stripe while the total is unknown; under reduced motion the stripe stands still.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "{value}%": "{value} %"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod progress_bar;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod progress_bar;",
+      "line": "pub use progress_bar::ProgressBar;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"progress_bar.css\"),"
+    }
+  ],
+  "docs": "Progress bar is in src/components/progress_bar.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/progress-bar.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/progress_bar.css",
+      "content": "/* ProgressBar. */\n\n.progress {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.progress__head {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  font-size: 0.86rem;\n}\n\n.progress__label {\n  color: hsl(var(--fg));\n  font-weight: 500;\n}\n\n.progress__value {\n  color: hsl(var(--muted));\n  font-variant-numeric: tabular-nums;\n}\n\n.progress__track {\n  position: relative;\n  height: 6px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: hsl(var(--fg) / 12%);\n}\n\n.progress__fill {\n  height: 100%;\n  border-radius: inherit;\n  background: hsl(var(--accent));\n  transition: width 0.2s ease-out;\n}\n\n.progress__fill--indeterminate {\n  position: absolute;\n  width: 35%;\n  animation: progress-run 1.4s ease-in-out infinite;\n}\n\n@keyframes progress-run {\n  from {\n    left: -35%;\n  }\n\n  to {\n    left: 100%;\n  }\n}\n\n/* (less motion asked: the running stripe still moves, slowly, so a wait still shows) */\n@media (prefers-reduced-motion: reduce) {\n  .progress__fill--indeterminate {\n    left: 0;\n    width: 100%;\n    opacity: 0.55;\n  }\n}\n",
+      "target": "src/components/progress_bar.css"
+    },
+    {
+      "path": "src/components/progress_bar.rs",
+      "content": "//! How far a task has gone: a bar filled to its value, with the value beside its label; with no value (the total is\n//! unknown) a stripe runs along it instead. It carries the `progressbar` role, with its value for assistive technology.\n\nuse dioxus::prelude::*;\n\nuse super::use_id;\nuse crate::i18n::tr_with;\n\n/// `value` goes from 0 to 100; `None` while the total is unknown.\n#[component]\npub fn ProgressBar(#[props(into)] label: String, value: Option<u32>) -> Element {\n    let id = use_id(\"progress\");\n    let value = value.map(|v| v.min(100));\n    let text = value.map(|v| tr_with(\"{value}%\", &[(\"value\", &v)]));\n    rsx! {\n        div { class: \"progress\",\n            div { class: \"progress__head\",\n                span { id: \"{id}-label\", class: \"progress__label\", \"{label}\" }\n                if let Some(text) = &text {\n                    span { class: \"progress__value\", \"{text}\" }\n                }\n            }\n            div {\n                class: \"progress__track\",\n                role: \"progressbar\",\n                aria_labelledby: \"{id}-label\",\n                aria_valuemin: \"0\",\n                aria_valuemax: \"100\",\n                aria_valuenow: value.map(|v| v.to_string()),\n                aria_valuetext: text.clone(),\n                aria_busy: value.is_none(),\n                match value {\n                    Some(v) => rsx! {\n                        div { class: \"progress__fill\", style: \"width: {v}%;\" }\n                    },\n                    None => rsx! {\n                        div { class: \"progress__fill progress__fill--indeterminate\" }\n                    },\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/progress_bar.rs"
+    }
+  ]
+}
