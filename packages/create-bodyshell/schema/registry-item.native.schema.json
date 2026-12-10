@@ -33,7 +33,7 @@
     },
     "packages": { "$ref": "bodyshell.template.schema.json#/$defs/componentPackages" },
     "messages": {
-      "description": "Its interface texts, merged into the project's translation files without duplicates: in a TOML file, its texts in another language, keyed by their English text; in a JSON file, its texts in that file's language (English too), keyed by their dotted path.",
+      "description": "Its interface texts, merged into the project's translation files without duplicates, in the file's own format: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), its texts in another language keyed by their English text; a JSON file, its texts in that file's language (English too) keyed by their dotted path.",
       "type": "array",
       "items": {
         "type": "object",
@@ -41,8 +41,8 @@
         "additionalProperties": false,
         "properties": {
           "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
-          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\" or \"ui/locales/fr.json\".", "type": "string", "minLength": 1 },
-          "texts": { "description": "TOML: English text to translated text. JSON: dotted path (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } }
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 },
+          "texts": { "description": "TOML and gettext: English text to translated text. JSON: dotted path (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } }
         }
       }
     },
@@ -84,7 +84,7 @@
         "properties": {
           "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
           "content": { "type": "string" },
-          "target": { "description": "Where it lands, relative to the project.", "type": "string", "minLength": 1 }
+          "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name in Cargo.toml.", "type": "string", "minLength": 1 }
         }
       }
     }

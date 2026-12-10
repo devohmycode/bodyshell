@@ -43,24 +43,6 @@ msgstr "Bleu"
 msgid "Built with Slint"
 msgstr "Réalisé avec Slint"
 
-msgid "Dismiss"
-msgstr "Fermer"
-
-msgid "Error"
-msgstr "Erreur"
-
-msgid "Information"
-msgstr "Information"
-
-msgid "Mixed"
-msgstr "Mixte"
-
-msgid "Success"
-msgstr "Réussite"
-
-msgid "Warning"
-msgstr "Avertissement"
-
 msgid "cargo run starts it; cargo test checks the settings, the translations and the components."
 msgstr "cargo run la lance ; cargo test vérifie les réglages, les traductions et les composants."
 
@@ -211,9 +193,33 @@ msgstr "Écrivez une couleur au format #RRGGBB, par exemple #8764B8."
 msgid "Yellow"
 msgstr "Jaune"
 
+# @bodyshell:if component:alert
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Success"
+msgstr "Réussite"
+
+msgid "Warning"
+msgstr "Avertissement"
+
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
+# @bodyshell:end
+# @bodyshell:if component:checkbox
+msgid "Mixed"
+msgstr "Mixte"
+
+# @bodyshell:end
+# @bodyshell:if component:toast
+msgid "Dismiss"
+msgstr "Fermer"
+
+# @bodyshell:end
 # @bodyshell:if gallery
 msgid "A click on a header sorts by its column; the arrows move the selected row."
 msgstr "Un clic sur un en-tête trie selon sa colonne ; les flèches déplacent la ligne sélectionnée."

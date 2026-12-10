@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "TextField: one line of text under its label, with a placeholder, a hint or an error message under the field and a disabled state; a click on the label puts the focus in it (`label-shown: false` keeps the label for screen readers only); Enter calls `accepted`.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { TextField } from \"components/text-field.slint\";"
+    }
+  ],
+  "docs": "Text field is in ui/components/text-field.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/text-field.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/text-field.slint",
+      "content": "import { Theme } from \"../theme.slint\";\n\n// A one-line text field, with its label above it and a hint or an error message under it. A click on the label puts\n// the focus in the field. Where the place already names the field (a setting card), `label-shown: false` keeps the\n// label for screen readers only. An error turns the field's frame red and takes the hint's place. Enter calls\n// `accepted`; every change calls `edited`.\nexport component TextField {\n    in property <string> label;\n    in property <bool> label-shown: true;\n    in property <string> placeholder;\n    in property <string> hint;\n    in property <string> error;\n    in-out property <string> text;\n    in property <bool> enabled: true;\n    out property <bool> has-focus: input.has-focus;\n    callback edited(string);\n    callback accepted(string);\n\n    property <bool> has-error: root.error != \"\";\n\n    min-width: 160px;\n    horizontal-stretch: 1;\n    vertical-stretch: 0;\n    accessible-role: text-input;\n    accessible-label: root.label;\n    accessible-value: root.text;\n    accessible-placeholder-text: root.placeholder;\n    accessible-description: root.has-error ? root.error : root.hint;\n    accessible-enabled: root.enabled;\n    accessible-action-set-value(value) => {\n        root.text = value;\n        root.edited(value);\n    }\n    forward-focus: input;\n\n    VerticalLayout {\n        spacing: 4px;\n        if root.label-shown && root.label != \"\": Rectangle {\n            height: caption.preferred-height;\n            caption := Text {\n                x: 0;\n                width: parent.width;\n                text: root.label;\n                color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n                wrap: word-wrap;\n                accessible-role: none;\n            }\n            TouchArea {\n                enabled: root.enabled;\n                clicked => {\n                    input.focus();\n                }\n            }\n        }\n        box := Rectangle {\n            height: Theme.control-height;\n            border-radius: Theme.radius-sm;\n            border-width: 1px;\n            border-color: root.has-error ? Theme.c.danger : Theme.c.border;\n            background: !root.enabled ? transparent : input.has-focus ? Theme.c.card-bg : ta.has-hover ? Theme.c.control-hover : Theme.c.control-bg;\n            clip: true;\n            ta := TouchArea {\n                enabled: root.enabled;\n                mouse-cursor: MouseCursor.text;\n                clicked => {\n                    input.focus();\n                }\n            }\n            Text {\n                x: 11px;\n                width: parent.width - 22px;\n                height: parent.height;\n                text: root.placeholder;\n                visible: root.text == \"\";\n                color: Theme.c.text-tertiary;\n                vertical-alignment: center;\n                overflow: elide;\n                accessible-role: none;\n            }\n            HorizontalLayout {\n                padding-left: 11px;\n                padding-right: 11px;\n                input := TextInput {\n                    text <=> root.text;\n                    enabled: root.enabled;\n                    single-line: true;\n                    color: root.enabled ? Theme.c.text : Theme.c.text-tertiary;\n                    font-size: Theme.body;\n                    vertical-alignment: center;\n                    selection-background-color: Theme.accent;\n                    selection-foreground-color: Theme.c.accent-text;\n                    // the field speaks for it\n                    accessible-role: none;\n                    edited => {\n                        root.edited(self.text);\n                    }\n                    accepted => {\n                        root.accepted(self.text);\n                    }\n                }\n            }\n            // the line under the text: thicker and in the accent while the field has the focus, red on an error\n            Rectangle {\n                y: parent.height - self.height;\n                height: input.has-focus ? 2px : 1px;\n                background: root.has-error ? Theme.c.danger : input.has-focus ? Theme.accent : Theme.c.control-strong;\n            }\n        }\n        if root.has-error: Text {\n            text: root.error;\n            color: Theme.c.danger;\n            font-size: Theme.caption;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n        if !root.has-error && root.hint != \"\": Text {\n            text: root.hint;\n            color: Theme.c.text-secondary;\n            font-size: Theme.caption;\n            wrap: word-wrap;\n            accessible-role: none;\n        }\n    }\n}\n",
+      "target": "ui/components/text-field.slint"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 //! The interface's languages: English, the default, and French.
 //!
 //! Every text the interface shows is written in English in the `.slint` files and marked with Slint's `@tr("…")`
-//! (`@tr("Hello, {}!", name)` when it holds values). `locales/fr/LC_MESSAGES/bodyshell.po` gives the French of each
-//! text, keyed by the English one; `build.rs` compiles it into the executable (Slint's bundled translations), so
-//! nothing is read from disk at run time. A text missing from the catalogue shows in English, and the tests list it.
+//! (`@tr("Hello, {}!", name)` when it holds values). `locales/fr/LC_MESSAGES/<package>.po`, named after the package
+//! in Cargo.toml, gives the French of each text, keyed by the English one; `build.rs` compiles it into the executable
+//! (Slint's bundled translations), so nothing is read from disk at run time. A text missing from the catalogue shows in English, and the tests list it.
 //!
 //! The language is a setting (Appearance > Language). To add one: a variant in [`Lang`] with its folder name in
 //! [`Lang::code`], its name in the Appearance page (`ui/pages/appearance.slint`), and its catalogue in

@@ -110,10 +110,3 @@ export component Dialog inherits Rectangle {
         }
     }
 }
-
-// A dialog that asks before an action that cannot be undone: the action is in the danger colour, the focus starts
-// on the safe answer (the second button), and Escape answers it too.
-export component ConfirmDialog inherits Dialog {
-    primary-kind: ButtonKind.danger;
-    focus-secondary: true;
-}

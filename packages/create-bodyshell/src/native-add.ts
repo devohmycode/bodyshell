@@ -16,9 +16,9 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, resolve } from 'node:path';
-import { addCrates, lockedVersions } from './cargo.js';
+import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
-import { accepts, BASE_ITEM, escapeToml, tomlTexts, type NativeItem } from './native.js';
+import { accepts, BASE_ITEM, escapePo, escapeToml, SLUG, textsFormat, textsOf, type NativeItem } from './native.js';
 import { localStacks } from './source.js';
 
 export interface NativeAddResult {
@@ -222,6 +222,16 @@ function holds(there: string, content: string): boolean {
   return i === want.length;
 }
 
+/** A translation file with texts added in its own format; a gettext catalogue gets its header when it is new. */
+function addTexts(text: string, target: string, language: string, texts: [string, string][]): string {
+  if (textsFormat(target) !== 'po') return append(text, texts.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`));
+  const head = text.trim() ? [] : ['msgid ""', 'msgstr ""', '"Content-Type: text/plain; charset=UTF-8\\n"', `"Language: ${escapePo(language)}\\n"`];
+  const lines = texts.flatMap(([en, tr]) => ['', `msgid "${escapePo(en)}"`, `msgstr "${escapePo(tr)}"`]);
+  // One blank line between entries, whatever the file ended with.
+  if (!head.length && /\n\s*\n$/.test(text)) lines.shift();
+  return append(text.trim() ? text : '', [...head, ...lines]);
+}
+
 /** Lines appended at the end of a text, which ends with a line break. */
 function append(text: string, lines: string[]): string {
   const eol = text ? eolOf(text) : '\n';
@@ -293,12 +303,19 @@ export async function addNativeItems(o: {
   const crates: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
+  // `{slug}` in a target: the package's name, as Cargo.toml declares it (a gettext catalogue is named after it).
+  const place = (target: string, from: string) => {
+    if (!target.includes(SLUG)) return safeTarget(target, from);
+    const name = packageName(files.get('Cargo.toml') ?? '');
+    if (!name) throw new BodyshellError('E_TOOLKIT_MISSING', `${from}: "${target}" is named after the package, and no Cargo.toml here declares one`);
+    return safeTarget(target.split(SLUG).join(name), from);
+  };
 
   for (const { item, from } of order) {
     const before = files.changed.size;
     const changes = { files: 0, crates: 0, texts: 0, lines: 0 };
     for (const f of item.files) {
-      const target = safeTarget(f.target, from);
+      const target = place(f.target, from);
       const there = files.get(target);
       if (there === null) {
         files.set(target, f.content);
@@ -317,7 +334,7 @@ export async function addNativeItems(o: {
       }
     }
     for (const m of item.messages ?? []) {
-      const target = safeTarget(m.target, from);
+      const target = place(m.target, from);
       if (target.endsWith('.json')) {
         const there = files.get(target);
         const merged = mergeJson(there ?? '', m.texts, target);
@@ -329,17 +346,17 @@ export async function addNativeItems(o: {
         continue;
       }
       const text = files.get(target) ?? '';
-      const have = tomlTexts(text);
+      const have = textsOf(target, text);
       const missing = Object.entries(m.texts).filter(([en]) => !have.has(en));
-      if (files.get(target) === null) files.set(target, '');
+      if (files.get(target) === null) files.set(target, textsFormat(target) === 'po' ? addTexts('', target, m.language, []) : '');
       if (missing.length) {
-        files.set(target, append(text, missing.map(([en, tr]) => `"${escapeToml(en)}" = "${escapeToml(tr)}"`)));
+        files.set(target, addTexts(files.get(target) ?? '', target, m.language, missing));
         texts += missing.length;
         changes.texts += missing.length;
       }
     }
     for (const r of item.register ?? []) {
-      const target = safeTarget(r.file, from);
+      const target = place(r.file, from);
       const next = insertLine(files.get(target) ?? '', r.anchor, r.line);
       if (next !== null) {
         files.set(target, next);

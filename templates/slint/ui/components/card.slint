@@ -1,0 +1,85 @@
+// Setting cards and free panels, laid on a page.
+
+import { Theme } from "../theme.slint";
+
+// A setting card, as in Windows' Settings: an optional icon, a title and a description on the left, the controls
+// given as children on the right.
+export component Card inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <image> icon;
+    background: ta.has-hover ? Theme.c.tile-hover : Theme.c.tile-bg;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.c.border;
+    min-height: Math.max(68px, layout.min-height);
+    ta := TouchArea {}
+    layout := HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 16px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 20px;
+                height: 20px;
+                colorize: Theme.c.text;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                color: Theme.c.text;
+                wrap: word-wrap;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.c.text-secondary;
+                font-size: Theme.caption;
+                wrap: word-wrap;
+            }
+        }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            horizontal-stretch: 0;
+            @children
+        }
+    }
+}
+
+// A card whose content, given as children, sits under its title and description.
+export component Panel inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    background: Theme.c.tile-bg;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: Theme.c.border;
+    min-height: layout.min-height;
+    layout := VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        if root.title != "" || root.description != "": VerticalLayout {
+            spacing: 2px;
+            if root.title != "": Text {
+                text: root.title;
+                color: Theme.c.text;
+                wrap: word-wrap;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                color: Theme.c.text-secondary;
+                font-size: Theme.caption;
+                wrap: word-wrap;
+            }
+        }
+        @children
+    }
+}

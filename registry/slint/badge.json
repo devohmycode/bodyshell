@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Badge: a small label or count, neutral, accent, success, warning or danger.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "slint",
+    "version": "=1.19.1"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "ui/components.slint",
+      "anchor": "// The components, one file each.",
+      "line": "export { Badge, BadgeKind } from \"components/badge.slint\";"
+    }
+  ],
+  "docs": "Badge is in ui/components/badge.slint. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/slint/docs/badge.md",
+  "meta": {
+    "template": "slint",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "ui/components/badge.slint",
+      "content": "import { Theme } from \"../theme.slint\";\n\nexport enum BadgeKind {\n    // A plain label: a status, a category.\n    neutral,\n    // Something new or to look at: a count of unread items.\n    accent,\n    success,\n    warning,\n    danger,\n}\n\n// A small label or count, such as \"New\" or \"3\".\nexport component Badge {\n    in property <string> text;\n    in property <BadgeKind> kind: BadgeKind.neutral;\n\n    property <color> fill: root.kind == BadgeKind.accent ? Theme.accent\n        : root.kind == BadgeKind.success ? Theme.c.success\n        : root.kind == BadgeKind.warning ? Theme.c.warning\n        : root.kind == BadgeKind.danger ? Theme.c.danger\n        : Theme.c.pressed;\n\n    height: 20px;\n    min-width: Math.max(20px, label.preferred-width + 14px);\n    preferred-width: self.min-width;\n    horizontal-stretch: 0;\n    vertical-stretch: 0;\n    accessible-role: AccessibleRole.text;\n    accessible-label: root.text;\n\n    Rectangle {\n        border-radius: self.height / 2;\n        background: root.fill;\n        border-width: root.kind == BadgeKind.neutral ? 1px : 0px;\n        border-color: Theme.c.border;\n    }\n    label := Text {\n        text: root.text;\n        color: root.kind == BadgeKind.neutral ? Theme.c.text : Theme.c.accent-text;\n        font-size: Theme.caption;\n        font-weight: 600;\n        horizontal-alignment: center;\n        vertical-alignment: center;\n        accessible-role: none;\n    }\n}\n",
+      "target": "ui/components/badge.slint"
+    }
+  ]
+}

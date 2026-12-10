@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui-ce and zgx templates, one by one, for projects that were not made by
+The components of the React, Vue, Svelte, gpui-ce, slint and zgx templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -9,6 +9,7 @@ The components of the React, Vue, Svelte, gpui-ce and zgx templates, one by one,
 | [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
+| [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
@@ -19,9 +20,9 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui-ce's and zgx's items install with create-bodyshell
-(see [Installing a gpui-ce component](#installing-a-gpui-ce-component) and [Installing a zgx
-component](#installing-a-zgx-component)).
+This section is about the React, Vue and Svelte registries; gpui-ce's, slint's and zgx's items install with
+create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component), [Installing a slint
+component](#installing-a-slint-component) and [Installing a zgx component](#installing-a-zgx-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -178,7 +179,9 @@ The fields shadcn has keep its names and meaning:
 
 - `name`, `title` and `description`;
 - `type`: `registry:ui` for a component, `registry:style` for the base item;
-- `files`, each with its `path` in the template, its `content` and its `target` in the project;
+- `files`, each with its `path` in the template, its `content` and its `target` in the project (`{slug}` in a target
+  stands for the package's name in `Cargo.toml`, as a file named after it needs: Slint reads
+  `locales/fr/LC_MESSAGES/<package>.po`);
 - `registryDependencies`, the items to install first, by name;
 - `docs`, what to do once it is installed.
 
@@ -190,10 +193,11 @@ Four fields are Bodyshell's own:
   lock a version the item accepts.
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), by ecosystem, as the template's
   manifest declares them.
-- **`messages`**: the item's texts, as the template's translation files hold them: in a TOML file (gpui-ce's
-  `locales/fr.toml`), its texts in another language keyed by their English text; in a JSON file (zgx's
-  `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their dotted path
-  (`"ds.select.placeholder"`). They are merged into the project's file, and a text already there is not written twice.
+- **`messages`**: the item's texts, as the template's translation files hold them, and merged into the project's file
+  in its own format: in a TOML file (gpui-ce's `locales/fr.toml`) or a gettext catalogue (slint's `.po`), its texts in
+  another language keyed by their English text; in a JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts
+  in that file's language, English too, keyed by their dotted path (`"ds.select.placeholder"`). A text already there
+  is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line already in the file is not inserted again.
@@ -328,6 +332,50 @@ Adding an item again changes nothing, and a later item reuses the base and the c
 texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
+### Installing a slint component
+
+[`slint/`](slint/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md), one `.slint` file each in `ui/components/`. Each has a page in
+[`slint/docs/`](slint/docs/), which `npx create-bodyshell show <name> --stack slint` prints. Every profile of the
+template already has them all: in a project it made, `add` reports them as present.
+
+The items install into a Rust project that depends on Slint 1.19.1 exactly (`slint = "=1.19.1"`, locked in
+`Cargo.lock`), with `slint-build` at the same version under `[build-dependencies]`:
+
+1. **Add the components**, at the root of the project, the base item first on its own:
+
+   ```bash
+   npx create-bodyshell add slider confirm-dialog --stack slint                          # from the registry on GitHub
+   npx create-bodyshell add slider confirm-dialog --registry ../bodyshell/registry/slint  # from a clone
+   ```
+
+   The base brings `ui/theme.slint`, `ui/components.slint` (which exports every component, one line each),
+   `ui/components/focus-ring.slint` and `ui/components/layout.slint`, `src/theme.rs` and `src/i18n.rs`, and the crates
+   `serde` and `log`. Its French catalogue is `locales/fr/LC_MESSAGES/<package>.po`, named after the package as Slint
+   looks it up; each component's texts are merged into it.
+
+2. **Compile the interface** in `build.rs`, in the Fluent style with the translations bundled:
+
+   ```rust
+   fn main() {
+       let config = slint_build::CompilerConfiguration::new()
+           .with_style("fluent".into())
+           .with_bundled_translations("locales")
+           .with_default_translation_context(slint_build::DefaultTranslationContext::None);
+       slint_build::compile_with_config("ui/app.slint", config).expect("the .slint files compile");
+   }
+   ```
+
+3. **Write the entry file**, `ui/app.slint`: it imports the components from `components.slint` and exports `Theme` and
+   `Colors`, which `src/theme.rs` fills (`import { Theme, Colors } from "theme.slint";` then `export { Theme, Colors }`).
+
+4. **Declare the modules** in `src/main.rs` after `slint::include_modules!();`: `#[allow(dead_code)] mod i18n;` and
+   `#[allow(dead_code)] mod theme;`. Once the window is made, give `Theme` its palettes
+   (`ui.global::<Theme>().set_light(theme::Palette::light().for_window(false).to_slint())`, the same for `set_dark`, and
+   `set_is_dark`); `i18n::select(i18n::Lang::Fr)` shows the French texts.
+
+5. **Build:** `cargo build`, with no warning; `cargo test` checks that every text has its French.
+
 ### Installing a zgx component
 
 [`zgx/`](zgx/registry.json) holds the base item and the 24 base components of
@@ -376,7 +424,7 @@ then `zgx lint ui` and `zgx test ui`.
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
-the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, zgx):
+the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, slint, zgx):
 
 ```bash
 cd packages/create-bodyshell
@@ -390,7 +438,7 @@ and commit the result with the change. CI fails when the registries no longer ma
 type-check and build (`scripts/test-registry.sh react|vue|svelte`). For Svelte, the script serves the folder over
 HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
-A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh gpui-ce|zgx`), into two
+A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` and set up as the base
 item says. Every item is added one by one (the base item first in the second project). Both projects must build
 without a warning and pass their tests, and adding every item again must change nothing. When an item breaks, the

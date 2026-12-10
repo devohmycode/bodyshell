@@ -10,7 +10,7 @@
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
 # (scripts/native-registry/zgx).
 #
-#   scripts/test-native-registry.sh gpui-ce|zgx [work-folder]
+#   scripts/test-native-registry.sh gpui-ce|slint|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. Both projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -103,6 +103,56 @@ RUST
     # Where a log names a file at fault: a script's line (`ds\progress_common.luau:22:`).
     faults='([^\s:"]+\.luau):\d+:'
     ;;
+  slint)
+    ecosystem=cargo
+    # A Rust binary as `cargo new` makes it, with Slint and slint-build at the toolkit's version, and the build script
+    # the base item's docs give.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      printf '%s = "%s"\n\n[build-dependencies]\nslint-build = "%s"\n' "$2" "$3" "$3" >> "$1/Cargo.toml"
+      cat > "$1/build.rs" <<'EOF'
+fn main() {
+    let config = slint_build::CompilerConfiguration::new()
+        .with_style("fluent".into())
+        .with_bundled_translations("locales")
+        .with_default_translation_context(slint_build::DefaultTranslationContext::None);
+    slint_build::compile_with_config("ui/app.slint", config).expect("the .slint files compile");
+}
+EOF
+    }
+    # The entry file and src/main.rs, as the base's docs say. Slint checks every file ui/components.slint exports, so
+    # one import brings them all; main gives the window its palettes and the French texts.
+    declare_modules() { # <folder>
+      cat > "$1/ui/app.slint" <<'EOF'
+import { Theme, Colors } from "theme.slint";
+import { FocusRing } from "components.slint";
+
+export { Theme, Colors }
+
+export component AppWindow inherits Window {
+    background: Theme.c.window-bg;
+    FocusRing { }
+}
+EOF
+      cat > "$1/src/main.rs" <<'EOF'
+slint::include_modules!();
+
+#[allow(dead_code)]
+mod i18n;
+#[allow(dead_code)]
+mod theme;
+
+fn main() -> Result<(), slint::PlatformError> {
+    let ui = AppWindow::new()?;
+    let palette = ui.global::<Theme>();
+    palette.set_light(theme::Palette::light().for_window(false).to_slint());
+    palette.set_dark(theme::Palette::dark().for_window(false).to_slint());
+    i18n::select(i18n::Lang::Fr);
+    ui.run()
+}
+EOF
+    }
+    ;;
   *) echo "no native setup for $stack in $(basename "$0"): add its case" >&2; exit 2 ;;
 esac
 
@@ -118,7 +168,9 @@ case "$ecosystem" in
         cd "$1"
         cargo build --all-targets 2>&1 | tee "$2"
         cargo test 2>&1 | tee -a "$2"
-      )
+      ) || return 1
+      # The warnings RUSTFLAGS does not deny fail too: a build script's, such as Slint's compiler.
+      ! grep -E '^warning' "$2"
     }
     ;;
   luau)

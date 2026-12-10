@@ -136,6 +136,9 @@
     "cargo test"
   ],
   "components": {
+    "messages": [
+      "locales/**/*.po"
+    ],
     "examples": [
       "ui/pages/gallery.slint"
     ],
@@ -144,8 +147,7 @@
         "title": "Button",
         "description": "Button: standard (secondary), accent (primary), subtle (quiet) and danger looks, a disabled state, an icon with its text or an icon alone named by `label`, an optional tooltip and an icon after the text; Enter and Space press it.",
         "files": [
-          "ui/components/button.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/button.slint"
         ],
         "requires": [
           "tooltip"
@@ -169,24 +171,22 @@
         "title": "Checkbox",
         "description": "CheckBox: on, off or mixed (`mixed`, for a box over others when only some are ticked), with a disabled state; a click on the box or its text, or Space, toggles it, and a mixed box becomes ticked.",
         "files": [
-          "ui/components/toggles.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/checkbox.slint",
+          "ui/icons/check.svg"
         ]
       },
       "switch": {
         "title": "Switch",
         "description": "Switch: on or off, applied at once, read as a switch with its state; a click on it or its text, or Space, toggles it.",
         "files": [
-          "ui/components/toggles.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/switch.slint"
         ]
       },
       "radio-group": {
         "title": "Radio group",
         "description": "RadioGroup: one choice among a few, all in sight; Tab reaches the group once and the arrows move the choice.",
         "files": [
-          "ui/components/toggles.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/radio-group.slint"
         ]
       },
       "select": {
@@ -194,7 +194,6 @@
         "description": "Select: one choice from a list in a popup. A click, Enter, Space, Alt+Down or the arrows open it; there the arrows, Page Up, Page Down, Home, End and the first letters of a choice move the highlight, Enter or a click choose it, and Escape closes the list without changing the value.",
         "files": [
           "ui/components/select.slint",
-          "ui/components/focus-ring.slint",
           "ui/icons/chevron-down.svg"
         ]
       },
@@ -202,31 +201,28 @@
         "title": "Slider",
         "description": "Slider: a value between two bounds, with a step; the arrows, Page Up, Page Down, Home and End move it, and the gallery shows its value beside it.",
         "files": [
-          "ui/components/slider.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/slider.slint"
         ]
       },
       "tabs": {
         "title": "Tabs",
         "description": "Tabs: a row of tabs over the panel of the selected one, given as children; the selected tab is marked in the accent, Tab reaches the row once, on the selected tab, the left and right arrows, Home and End move between the tabs and Enter or Space opens one; a click opens a tab and gives the row the focus. Slint's TabWidget does neither of the last two.",
         "files": [
-          "ui/components/tabs.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/tabs.slint"
         ]
       },
       "list": {
         "title": "List",
         "description": "ListBox: a list of texts, one row selected or several (`multiple`), marked in the accent; the arrows, Page Up, Page Down, Home, End and the first letters of an item move the selection, Ctrl and Shift with a click or the keys select several rows, Ctrl+A all of them, and Enter or a double click opens the row.",
         "files": [
-          "ui/components/list-box.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/list-box.slint"
         ]
       },
       "table": {
         "title": "Table",
-        "description": "Slint's StandardTableView in its Fluent style, exported by ui/components.slint: the header stays while the rows scroll, a click on a header sorts by its column (the page sorts the rows: the gallery asks Rust, which sorts numbers as numbers), and the mouse and the arrows select a row.",
+        "description": "Slint's StandardTableView in its Fluent style, exported by ui/components/table.slint: the header stays while the rows scroll, a click on a header sorts by its column (the page sorts the rows: the gallery asks Rust, which sorts numbers as numbers), and the mouse and the arrows select a row.",
         "files": [
-          "ui/components.slint"
+          "ui/components/table.slint"
         ]
       },
       "dialog": {
@@ -243,9 +239,10 @@
         "title": "Confirm dialog",
         "description": "ConfirmDialog: a dialog before an action that cannot be undone, with the action in the danger colour and the focus on the safe answer; Escape answers it too.",
         "files": [
-          "ui/components/dialog.slint"
+          "ui/components/confirm-dialog.slint"
         ],
         "requires": [
+          "dialog",
           "button"
         ]
       },
@@ -272,8 +269,7 @@
         "title": "Progress bar",
         "description": "ProgressBar: how far a task has gone, from 0 to 1, with its value for screen readers, or a bar that runs across it while the total is unknown (`indeterminate`), still where the system asks for less motion.",
         "files": [
-          "ui/components/slider.slint",
-          "ui/components/focus-ring.slint"
+          "ui/components/progress-bar.slint"
         ]
       },
       "spinner": {
@@ -330,7 +326,7 @@
         "title": "Card",
         "description": "Card: a setting card in the theme's tile colour, with an icon, a title and a description on the left and its controls on the right; Panel holds its content under its title.",
         "files": [
-          "ui/components/layout.slint"
+          "ui/components/card.slint"
         ]
       },
       "separator": {
@@ -345,9 +341,45 @@
         "description": "Collapsible: a header that shows or hides its content, as Windows' expander; a click, Enter or Space opens and closes it, and screen readers hear whether it is open.",
         "files": [
           "ui/components/collapsible.slint",
-          "ui/components/focus-ring.slint",
           "ui/icons/chevron-down.svg"
         ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-slint",
+      "toolkit": {
+        "crate": "slint",
+        "version": "=1.19.1"
+      },
+      "base": {
+        "title": "Slint base",
+        "description": "What every Slint component stands on: the Fluent palette in light and dark (ui/theme.slint, filled from src/theme.rs), the focus ring, the page frame and its section titles, ui/components.slint that exports them all, and the translation code with its French catalogue. It reads no setting of the template.",
+        "files": [
+          "ui/theme.slint",
+          "ui/components.slint",
+          "ui/components/focus-ring.slint",
+          "ui/components/layout.slint",
+          "src/theme.rs",
+          "src/i18n.rs",
+          "locales/fr/LC_MESSAGES/bodyshell.po"
+        ],
+        "packages": {
+          "cargo": [
+            {
+              "name": "serde",
+              "version": "1",
+              "features": [
+                "derive"
+              ]
+            },
+            {
+              "name": "log",
+              "version": "0.4"
+            }
+          ]
+        },
+        "docs": "Compile the interface with slint-build at the toolkit's version: slint-build = \"=1.19.1\" under [build-dependencies], and in build.rs slint_build::compile_with_config(\"ui/app.slint\", slint_build::CompilerConfiguration::new().with_style(\"fluent\".into()).with_bundled_translations(\"locales\").with_default_translation_context(slint_build::DefaultTranslationContext::None)). The entry file imports the components from ui/components.slint and exports the palette that src/theme.rs fills: import { Theme, Colors } from \"theme.slint\"; export { Theme, Colors } (ui/app.slint here; any file at the root of ui/). Call slint::include_modules!() at the root of the crate and declare the base's modules in src/main.rs, which an app uses only in part: #[allow(dead_code)] mod i18n; #[allow(dead_code)] mod theme;. Once the window is made, give Theme its palettes: ui.global::<Theme>().set_light(theme::Palette::light().for_window(false).to_slint()), the same for set_dark, and set_is_dark. i18n::select(i18n::Lang::Fr) shows the French texts, bundled from locales/fr/LC_MESSAGES/<package name>.po."
       }
     }
   },
