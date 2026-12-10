@@ -1,0 +1,76 @@
+/* SettingCard and Panel: cards in the theme's surface colour. */
+
+/* (no overflow: hidden, so a select's list, a menu or a tooltip can reach past the card) */
+.card {
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--panel) / var(--panel-alpha));
+}
+
+.card__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  gap: 16px;
+}
+
+.card__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.card__heading svg {
+  flex: 0 0 auto;
+  color: hsl(var(--icon));
+}
+
+.card__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.card__description {
+  margin: 3px 0 0;
+  color: hsl(var(--muted));
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.card__nested {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  border-top: 1px solid hsl(var(--line));
+  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
+  background: hsl(var(--nested));
+  gap: 14px;
+}
+
+.card__nested > .field {
+  max-width: 360px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .card__main {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

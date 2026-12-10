@@ -68,7 +68,7 @@ Environment variables that help while developing:
 | Appearance page (settings applied live) | `src/pages/appearance.rs` |
 | About page | `src/pages/about.rs` |
 | Light, dark and black palette, radii and heights | `src/theme.rs` |
-| Base controls | `src/controls.rs` |
+| Base controls, the 24 base components | `src/controls.rs`, `src/controls/` |
 | Settings and their file (`settings.toml`) | `src/settings.rs` |
 | English and French | `src/i18n.rs`, `locales/fr.toml` |
 | Theme folders (`theme.toml`) | `src/themes.rs`, `docs/themes.md`, `docs/themes/Nord` |
@@ -176,10 +176,25 @@ uses. To add a language, see the head of `src/i18n.rs`.
 
 ## Components
 
-Each control of `src/controls.rs` is a function that takes the palette and returns an element; the state stays with
-the caller (or in `Ui`, for what only the interface needs: open menus and cards, the toasts on screen). The app has the
-24 base components every windowed template of create-bodyshell has, under the same names, and declares them in
-`bodyshell.template.json` (`npx create-bodyshell list --stack gpui --components`).
+Each control is a function that takes the palette and returns an element; the state stays with the caller (or in
+`Ui`, for what only the interface needs: open menus and cards, the focus of the tooltips and of the dialog). The app has
+the 24 base components every windowed template of create-bodyshell has, under the same names, and declares them in
+`bodyshell.template.json` (`npx create-bodyshell list --stack gpui --components`). Each component has a file of its own
+in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and a few files hold what several of them share:
+`common.rs` (the focus ring, the place of a setting's control), `keys.rs` (the keys that move a choice among items),
+`tone.rs` (the tones of a badge, the kinds of a message), `heading.rs` (the page's titles) and `popup.rs` (the list the
+drop-down list and the drop-down menu open). `src/controls.rs` declares them and re-exports what they offer, so a page
+calls `controls::button` or `controls::dialog`, and keeps the `Ui` state they share. The manifest lists, for each
+component, its file first, then the shared files it uses and the components it needs.
+
+Every component stands on a small base that works alone, in a project that has none of this template's settings,
+pages or platform code: `src/theme.rs` (the palette, the radii, `dress_components`), `src/accent.rs`, `src/i18n.rs`
+with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers of
+`src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`). It needs `gpui-kit`,
+`serde`, `toml` and `log`. A window wears the palette `theme::set_source` gives, which `settings::init` calls with the
+theme chosen, the material and the theme folder; without it, light or dark as the system is. In the same way
+`accent::set_system` tells the accent where to read the system's own colour (`platform::accent_palette` reads
+Windows'); without it, Fluent's blue.
 <!-- @bodyshell:if gallery -->
 The **Components** page shows them all, in their states; each one's block there is its example.
 <!-- @bodyshell:end -->
@@ -201,7 +216,7 @@ separator. The others are drawn here.
 | `tabs` | `tabs` | one Tab stop, the arrows, Home and End move between the tabs |
 | `list` | `list` with `ListSelection` | arrows, Home, End, first letters; Ctrl and Shift add; Enter or a double click opens |
 | `table` | `table` | header in sight, sorting by a column, row selection (gpui-component's `DataTable`) |
-| `dialog`, `confirm-dialog` | `dialog` | over a scrim; takes the focus on its first button, Tab and Shift+Tab stay inside (gpui-base's focus trap); Escape or a press outside closes it, and the focus goes back to what opened it |
+| `dialog`, `confirm-dialog` | `dialog`, `confirm_dialog` | over a scrim; takes the focus on its first button, Tab and Shift+Tab stay inside (gpui-base's focus trap); Escape or a press outside closes it, and the focus goes back to what opened it |
 | `dropdown-menu` | `menu_button` with `Choice` | icons, ticks, keys, separators, disabled items; arrows and Enter |
 | `tooltip` | `with_tooltip`, as in `icon_button` (`tooltip_on_hover` for a control the keys do not reach) | after a short delay, on hover and when the keys bring the focus; Escape hides it (gpui-component's `Tooltip`) |
 | `progress-bar` | `progress`, `progress_indeterminate` | a value, or a stretch that runs when the total is unknown |
@@ -221,9 +236,19 @@ and their arrows move inside them. The controls one acts on carry their role and
 tooltips learn there where the focus is, and the dialog takes the focus and gives it back.
 
 The tests cover what the controls compute (the keys of a slider, a list, a menu, a mixed check box), and drive the
-dialog and the tooltip with the keys in GPUI's headless window (`controls::driven`, with gpui-kit's `test-support`,
-which only the tests take). The rest is to check by hand in the gallery after a change: each component with the mouse
+dialog and the tooltip with the keys in GPUI's headless window (the `driven` tests of `src/controls/dialog.rs` and
+`src/controls/tooltip.rs`, with gpui-kit's `test-support`, which only the tests take). The rest is to check by hand in the gallery after a change: each component with the mouse
 and the keyboard, in the light and dark themes and in both languages.
+
+Each component also installs alone into another `gpui-kit` 0.12 project, one this tool did not make. At its root,
+`npx create-bodyshell add <component> --stack gpui` brings the base first (the files above, and the crates `serde`,
+`toml` and `log`), then the component's files, the components it needs, its lines in `src/controls.rs` and its French
+texts in `locales/fr.toml`; installing again changes nothing. The project declares `mod controls;` and the base's
+other modules, takes the toolkit's test support for the tests (`[dev-dependencies]`), and calls
+`controls::begin_frame` and `controls::end_frame` around its draw. Each component has a page in the Bodyshell
+repository, under `registry/gpui/docs/`, and the registry's README gives the install step by step, from `cargo new` to
+the first build: [Installing a gpui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-component).
 
 ## Adding a page
 

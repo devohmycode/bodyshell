@@ -74,8 +74,8 @@ and its styles.
 | Appearance page (settings applied live) | `src/pages/appearance.rs` |
 | About page | `src/pages/about.rs` |
 | Colours of the light and dark themes (the Vue template's tokens) | `src/styles/theme.css` |
-| Title bar, navigation pane, pages, cards, frosted veil | `src/styles/shell.css` |
-| Look of the base components | `src/styles/components.css` |
+| Title bar, navigation pane, pages, frosted veil | `src/styles/shell.css` |
+| Look of the base components: each one's beside it, and what they share | `src/components/*.css`, `src/styles/components.css` |
 | Style sheets read into the binary, light or dark class, accent colour | `src/theme.rs` |
 | Base components and icons | `src/components/` |
 | Settings and their file (`settings.toml`) | `src/settings.rs` |
@@ -199,7 +199,10 @@ English texts ("Archive" and "Archives").
 
 Each component of `src/components/` is written in `rsx!` and takes its value and a callback; the state stays with the
 caller. Each one is a native element (`button`, `input`) or carries its ARIA role and its keys, so it works with the
-keyboard as with the mouse. Their look is in `src/styles/components.css`, on the theme's tokens.
+keyboard as with the mouse. Each one has a file of its own and its style sheet beside it (`button.rs` and
+`button.css`), on the theme's tokens; `src/styles/components.css` holds what they share. `src/components/mod.rs`
+declares them and gathers their style sheets, each component's lines in a block of its own, so that one can be added
+alone (`npx create-bodyshell add <name>`) or taken into another Dioxus project ([the registry](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component)).
 
 They are the 24 base components every windowed Bodyshell template offers under the same names (the first column);
 `npx create-bodyshell list --components` lists them and `show <name>` describes one.

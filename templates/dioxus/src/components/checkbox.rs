@@ -1,6 +1,6 @@
-//! A checkbox and a switch. Each is a native checkbox, hidden, with its look drawn beside it: Tab reaches it, Space
-//! turns it, and a click on its label too. A checkbox can also be mixed (a box that stands for others, some ticked):
-//! it is read as such, and a click ticks it. The switch carries the `switch` role, so it is read as on or off.
+//! A checkbox: a native checkbox, hidden, with its look drawn beside it. Tab reaches it, Space turns it, and a click
+//! on its label too. It can also be mixed (a box that stands for others, some ticked): it is read as such, and a click
+//! ticks it.
 
 use dioxus::prelude::*;
 
@@ -36,24 +36,6 @@ pub fn Checkbox(
                 Icon { name: if mixed { IconName::Minus } else { IconName::Check }, size: 14 }
             }
             span { class: "checkbox__label", "{label}" }
-        }
-    }
-}
-
-#[component]
-pub fn Switch(#[props(into)] label: String, checked: bool, #[props(default)] disabled: bool, onchange: EventHandler<bool>) -> Element {
-    rsx! {
-        label { class: if disabled { "switch switch--disabled" } else { "switch" },
-            input {
-                class: "switch__input",
-                r#type: "checkbox",
-                role: "switch",
-                checked,
-                disabled,
-                onchange: move |e| onchange.call(e.checked()),
-            }
-            span { class: "switch__track", span { class: "switch__thumb" } }
-            span { class: "switch__label", "{label}" }
         }
     }
 }

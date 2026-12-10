@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "SettingCard (an icon, a title, a description, actions on the right and content under them) and Panel (a free framed group), in the theme's surface colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod card;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod card;",
+      "line": "pub use card::{Panel, SettingCard};",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"card.css\"),"
+    }
+  ],
+  "docs": "Card is in src/components/card.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/card.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/card.css",
+      "content": "/* SettingCard and Panel: cards in the theme's surface colour. */\n\n/* (no overflow: hidden, so a select's list, a menu or a tooltip can reach past the card) */\n.card {\n  border: 1px solid hsl(var(--line));\n  border-radius: var(--radius);\n  background: hsl(var(--panel) / var(--panel-alpha));\n}\n\n.card__main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 14px 16px;\n  gap: 16px;\n}\n\n.card__heading {\n  display: flex;\n  min-width: 0;\n  align-items: center;\n  gap: 14px;\n}\n\n.card__heading svg {\n  flex: 0 0 auto;\n  color: hsl(var(--icon));\n}\n\n.card__title {\n  margin: 0;\n  font-size: 0.95rem;\n  font-weight: 600;\n}\n\n.card__description {\n  margin: 3px 0 0;\n  color: hsl(var(--muted));\n  font-size: 0.84rem;\n  line-height: 1.4;\n}\n\n.card__actions {\n  display: flex;\n  flex: 0 0 auto;\n  align-items: center;\n  gap: 10px;\n}\n\n.card__nested {\n  display: flex;\n  flex-direction: column;\n  padding: 14px 16px 16px;\n  border-top: 1px solid hsl(var(--line));\n  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);\n  background: hsl(var(--nested));\n  gap: 14px;\n}\n\n.card__nested > .field {\n  max-width: 360px;\n}\n\n.panel {\n  display: flex;\n  flex-direction: column;\n  padding: 18px;\n  gap: 12px;\n}\n\n@media (max-width: 760px) {\n  .card__main {\n    align-items: stretch;\n    flex-direction: column;\n  }\n}\n",
+      "target": "src/components/card.css"
+    },
+    {
+      "path": "src/components/card.rs",
+      "content": "//! Cards: a setting card (icon, title, description and the control on the right, with an optional part under it) and\n//! a free card, in the theme's surface colour.\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName};\n\n/// A card: `children` go on the right (the control), `below` under it (more controls, on the nested background).\n#[component]\npub fn SettingCard(icon: IconName, #[props(into)] title: String, #[props(into, default)] description: String, below: Option<Element>, children: Element) -> Element {\n    rsx! {\n        section { class: \"card\",\n            div { class: \"card__main\",\n                div { class: \"card__heading\",\n                    Icon { name: icon, size: 20 }\n                    div {\n                        h3 { class: \"card__title\", \"{title}\" }\n                        if !description.is_empty() {\n                            p { class: \"card__description\", \"{description}\" }\n                        }\n                    }\n                }\n                div { class: \"card__actions\", {children} }\n            }\n            if let Some(below) = below {\n                div { class: \"card__nested\", {below} }\n            }\n        }\n    }\n}\n\n#[component]\npub fn Panel(#[props(into, default)] class: String, children: Element) -> Element {\n    rsx! {\n        section { class: \"card panel {class}\", {children} }\n    }\n}\n",
+      "target": "src/components/card.rs"
+    }
+  ]
+}

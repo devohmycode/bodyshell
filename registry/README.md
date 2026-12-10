@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui-ce, pyside, slint and zgx templates, one by one, for projects that
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx and dioxus templates, one by one, for projects that
 were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -8,10 +8,12 @@ were not made by `create-bodyshell`:
 | [`react/`](react/registry.json) | 120 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
 | [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
+| [`gpui/`](gpui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui-kit` 0.12 ([how](#installing-a-gpui-component)) |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
 | [`pyside/`](pyside/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Python project, set up with uv, that depends on PySide6 6.12 ([how](#installing-a-pyside-component)) |
 | [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
+| [`dioxus/`](dioxus/registry.json) | 47, and the base item | `npx create-bodyshell add` | a Rust project that depends on Dioxus 0.7.10 ([how](#installing-a-dioxus-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -21,11 +23,13 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui-ce's, pyside's, slint's and zgx's items install with
-create-bodyshell (see [Installing a gpui-ce component](#installing-a-gpui-ce-component),
+This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's and dioxus's items
+install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+[Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
-[Installing a slint component](#installing-a-slint-component) and
-[Installing a zgx component](#installing-a-zgx-component)).
+[Installing a slint component](#installing-a-slint-component),
+[Installing a zgx component](#installing-a-zgx-component) and
+[Installing a dioxus component](#installing-a-dioxus-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -343,6 +347,67 @@ Adding an item again changes nothing, and a later item reuses the base and the c
 texts. The rest of the options are in [Native components in a project made
 otherwise](../packages/create-bodyshell/README.md#native-components-in-a-project-made-otherwise).
 
+### Installing a gpui component
+
+[`gpui/`](gpui/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md), one file each in `src/controls/`.
+`npx create-bodyshell list --stack gpui --components` lists them; each has a page in [`gpui/docs/`](gpui/docs/), which
+`npx create-bodyshell show <name> --stack gpui` prints, with what it brings and an example from the gallery.
+
+In a project made by create-bodyshell, every profile already has the base and the 24 components, which belong to the
+template's core: `add` reports them as present. The items install into any other Rust project that depends on
+`gpui-kit` 0.12 (GPUI and gpui-component in one crate), edition 2024 and Rust 1.100 or newer like the template. From a
+new one:
+
+1. **Depend on the toolkit and lock it.** `add` reads its version in `Cargo.lock` and stops when the project does not
+   lock it (`E_TOOLKIT_MISSING`) or locks a version other than 0.12.x (`E_TOOLKIT_VERSION`). The dialog and the tooltip
+   carry tests that drive them in GPUI's headless window: they need the toolkit's test support, for the tests only.
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add gpui-kit@0.12.0
+   cargo add gpui-kit@0.12.0 --dev --features test-support
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add slider dialog --stack gpui                       # from the registry on GitHub
+   npx create-bodyshell add slider dialog --registry ../bodyshell/registry/gpui  # from a clone
+   ```
+
+   The base brings `src/theme.rs`, `src/accent.rs`, `src/i18n.rs`, `src/controls.rs` with the controls' shared files,
+   an empty `locales/fr.toml`, and the crates `serde`, `toml` and `log`. The components go into `src/controls/`, and
+   their French texts into `locales/fr.toml`.
+
+3. **Declare the modules** in `src/main.rs` (`pub mod` in a library): `controls`, and the base's `accent`, `i18n` and
+   `theme`, which an app uses only in part:
+
+   ```rust
+   mod controls;
+   #[allow(dead_code)]
+   mod accent;
+   #[allow(dead_code)]
+   mod i18n;
+   #[allow(dead_code)]
+   mod theme;
+   ```
+
+4. **Build:** `cargo build`, with no warning.
+
+5. **Wire the base into the app.** Start it with `gpui_kit::application().with_assets(gpui_kit::assets::AllAssets)`,
+   whose icons the controls draw, and call `gpui_kit::init(cx)`. In the window's render, take the palette with
+   `theme::Palette::for_window(window, cx)`, call `theme::dress_components(&p, cx)` so that gpui-component's own
+   controls wear it, then `controls::begin_frame(window, cx)` before the controls and `controls::end_frame(window, cx)`
+   after them; draw `controls::toast_layer` last when the project has toasts. `theme::set_source` gives the app's own
+   palette; without it, light or dark as the system is. `accent::set_system` tells where to read the system's accent;
+   without it, Fluent's blue. The base item's `docs` say the same, and each component's page shows it at work.
+
+Adding an item again changes nothing. `--dry-run` says what would come and writes nothing; `--json` answers with the
+files, the crates and the number of texts.
+
 ### Installing a pyside component
 
 [`pyside/`](pyside/registry.json) holds the base item and the 24 base components of
@@ -471,11 +536,68 @@ The same items install into a Rust app on zgx whose interface is Luau under `ui/
 Adding an item again changes nothing. zgx's own command line checks the scripts: `cargo build -p zgx-script --bin zgx`,
 then `zgx lint ui` and `zgx test ui`.
 
+### Installing a dioxus component
+
+[`dioxus/`](dioxus/registry.json) holds the base item, the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md) and the 23 liquid glass components, for Dioxus 0.7.10 and its
+desktop renderer. A base component is an `rsx!` file and its style sheet in `src/components/` (`button.rs` and
+`button.css`); a glass component is a file in `src/components/glass/` and its part of the glass's engine in
+`src/components/glass/js/`, on the stage that `glass-stage` brings. Each has a page in [`dioxus/docs/`](dioxus/docs/),
+which `npx create-bodyshell show <name> --stack dioxus` prints, with an example from the gallery.
+
+In a project made by create-bodyshell, every profile already has the 24 base components, which belong to the
+template's core; `npx create-bodyshell add glass-switch` brings a glass component, with the stage.
+
+The same items install into a Rust project that depends on Dioxus 0.7.10 exactly, with the features the components
+use. From a new one:
+
+1. **Depend on the toolkit and lock it.** `add` reads Dioxus's version in `Cargo.lock`:
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add dioxus@=0.7.10 --no-default-features --features desktop,macro,html,signals,hooks,launch,document
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add select toast --stack dioxus                          # from the registry on GitHub
+   npx create-bodyshell add select toast --registry ../bodyshell/registry/dioxus  # from a clone
+   ```
+
+   The base brings `src/components/mod.rs` (which declares the components and gathers their style sheets),
+   `icons.rs`, `keys.rs` and `layout.rs` beside it, `src/styles/theme.css` (the colours, light on `:root` and dark on
+   `:root.dark`) and `src/styles/components.css` (what the components share), `src/i18n.rs` with an empty
+   `locales/fr.toml`, and the crates `tokio`, `serde` and `toml`. Each component brings its files, its lines in
+   `src/components/mod.rs` and its French texts in `locales/fr.toml`.
+
+3. **Declare the modules** in `src/main.rs`: `mod components;` and, as an app uses only part of it,
+   `#[allow(dead_code)] mod i18n;`.
+
+4. **Put the style sheets in the page's head**, and the scripts the glass components need:
+
+   ```rust
+   let head = format!("<style>{}{}</style>{}", components::TOKENS, components::style(), components::scripts());
+   dioxus::LaunchBuilder::desktop()
+       .with_cfg(dioxus::desktop::Config::new().with_custom_head(head))
+       .launch(App);
+   ```
+
+   The dark colours apply while `<html>` has the `dark` class. `i18n::follow(|| *LANGUAGE.read())`, before the window
+   opens, gives the interface its language from a signal of the app; without it, English. With the toast, mount
+   `ToastHost {}` once, near the root.
+
+5. **Build:** `cargo build`, with no warning; `cargo test` checks that every text has its French.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
-the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui-ce, pyside, slint,
-zgx):
+the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
+slint, zgx, dioxus):
 
 ```bash
 cd packages/create-bodyshell

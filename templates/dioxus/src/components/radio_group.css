@@ -1,0 +1,95 @@
+/* Choice (radio buttons in a tray) and Swatches (accent colours, radio buttons too). */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 9px;
+  background: hsl(var(--bg-deep));
+  gap: 2px;
+}
+
+.segmented__item {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented__label {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 7px;
+  color: hsl(var(--muted));
+  font-size: 0.82rem;
+  transition: background 0.15s ease-out, color 0.15s ease-out;
+}
+
+.segmented__item:hover .segmented__label {
+  color: hsl(var(--fg));
+}
+
+.segmented__input:checked + .segmented__label {
+  background: hsl(var(--panel));
+  color: hsl(var(--fg));
+  box-shadow: 0 1px 2px hsl(220 20% 10% / 12%);
+}
+
+.segmented__input:focus-visible + .segmented__label {
+  outline: 2px solid hsl(var(--accent) / 70%);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ accent swatches: radio buttons too */
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  position: relative;
+  cursor: pointer;
+}
+
+.swatch__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.swatch__colour {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border: 1px solid hsl(var(--fg) / 18%);
+  border-radius: 50%;
+  color: white;
+  place-items: center;
+}
+
+.swatch__colour--theme {
+  background: conic-gradient(hsl(200 16% 36%) 0 50%, hsl(198 14% 46%) 0 100%);
+}
+
+.swatch__colour .icon {
+  opacity: 0;
+}
+
+.swatch__input:checked + .swatch__colour {
+  box-shadow: 0 0 0 2px hsl(var(--bg)), 0 0 0 4px hsl(var(--fg) / 70%);
+}
+
+.swatch__input:checked + .swatch__colour .icon {
+  opacity: 1;
+}
+
+.swatch__input:focus-visible + .swatch__colour {
+  outline: 2px solid hsl(var(--accent) / 70%);
+  outline-offset: 5px;
+}

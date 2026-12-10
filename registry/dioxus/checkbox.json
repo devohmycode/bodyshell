@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A native checkbox drawn in the theme: on, off or mixed (a box that stands for others, some ticked); Space or a click on its label toggles it; disabled.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod checkbox;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod checkbox;",
+      "line": "pub use checkbox::Checkbox;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"checkbox.css\"),"
+    }
+  ],
+  "docs": "Checkbox is in src/components/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/checkbox.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/checkbox.css",
+      "content": "/* Checkbox: a native checkbox, hidden, drawn beside. */\n\n.checkbox {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  cursor: pointer;\n}\n\n.checkbox__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  opacity: 0;\n}\n\n.checkbox__box {\n  display: grid;\n  width: 18px;\n  height: 18px;\n  flex: 0 0 auto;\n  border: 1px solid hsl(var(--muted) / 60%);\n  border-radius: 5px;\n  background: hsl(var(--input) / 70%);\n  color: transparent;\n  place-items: center;\n  transition: background 0.15s ease-out, border-color 0.15s ease-out;\n}\n\n.checkbox__input:checked + .checkbox__box,\n.checkbox__input:indeterminate + .checkbox__box {\n  border-color: hsl(var(--accent));\n  background: hsl(var(--accent));\n  color: hsl(var(--accent-fg));\n}\n\n.checkbox__input:focus-visible + .checkbox__box {\n  outline: 2px solid hsl(var(--accent) / 70%);\n  outline-offset: 2px;\n}\n\n.checkbox__input:disabled + .checkbox__box {\n  opacity: 0.45;\n}\n\n.checkbox--disabled {\n  cursor: default;\n}\n\n.checkbox__label {\n  color: hsl(var(--fg));\n  font-size: 0.9rem;\n}\n",
+      "target": "src/components/checkbox.css"
+    },
+    {
+      "path": "src/components/checkbox.rs",
+      "content": "//! A checkbox: a native checkbox, hidden, with its look drawn beside it. Tab reaches it, Space turns it, and a click\n//! on its label too. It can also be mixed (a box that stands for others, some ticked): it is read as such, and a click\n//! ticks it.\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName, use_id};\n\n#[component]\npub fn Checkbox(\n    #[props(into)] label: String,\n    checked: bool,\n    /// Neither on nor off: some of the boxes it stands for are ticked.\n    #[props(default)]\n    mixed: bool,\n    #[props(default)] disabled: bool,\n    onchange: EventHandler<bool>,\n) -> Element {\n    let id = use_id(\"checkbox\");\n    // (mixed is a property of the box, not an attribute: it is set on the element itself)\n    let box_id = id.clone();\n    use_effect(use_reactive!(|mixed| {\n        document::eval(&format!(\"const box = document.getElementById('{box_id}'); if (box) box.indeterminate = {mixed};\"));\n    }));\n    rsx! {\n        label { class: if disabled { \"checkbox checkbox--disabled\" } else { \"checkbox\" },\n            input {\n                id: \"{id}\",\n                class: \"checkbox__input\",\n                r#type: \"checkbox\",\n                checked,\n                disabled,\n                onchange: move |e| onchange.call(e.checked()),\n            }\n            span { class: \"checkbox__box\",\n                Icon { name: if mixed { IconName::Minus } else { IconName::Check }, size: 14 }\n            }\n            span { class: \"checkbox__label\", \"{label}\" }\n        }\n    }\n}\n",
+      "target": "src/components/checkbox.rs"
+    }
+  ]
+}

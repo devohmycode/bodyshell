@@ -1,0 +1,59 @@
+/* Tabs. */
+
+.tabs {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabs__list {
+  display: flex;
+  overflow-x: auto;
+  /* (the open tab's line, 1px below the row, must not bring a vertical scroll bar) */
+  overflow-y: hidden;
+  border-bottom: 1px solid hsl(var(--line));
+  gap: 4px;
+}
+
+.tabs__tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: hsl(var(--muted));
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tabs__tab:hover,
+.tabs__tab[aria-selected="true"] {
+  color: hsl(var(--fg));
+}
+
+.tabs__tab[aria-selected="true"]::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: hsl(var(--accent));
+  content: "";
+}
+
+.tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tabs__panel {
+  border-radius: var(--radius-sm);
+  color: hsl(var(--fg));
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

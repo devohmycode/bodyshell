@@ -26,7 +26,9 @@ translations) then checks that every text stays readable on what it stands on. A
 - Every text, in English and French: written in English in the code through `tr("…")`, with its French in
   `locales/fr.toml`; `src/i18n.rs`. Two tests in `cargo test` keep both in step.
 - Window, title bar, navigation pane and the pages' list: `src/app.rs`. Pages: `src/pages/`.
-- Controls: `src/controls.rs`.
+- Controls: `src/controls/`, one file per base component, declared in `src/controls.rs`. They stand on a base that
+  reads no setting: `theme.rs`, `accent.rs`, `i18n.rs`, the `Ui` state of `controls.rs` and the helpers `common.rs`,
+  `keys.rs`, `tone.rs` and `heading.rs` (the settings reach the look through `theme::set_source`).
 - Settings and their file `settings.toml`: `src/settings.rs`; the Appearance page: `src/pages/appearance.rs`.
 - What depends on the system (materials, animations, dark frame): `src/platform.rs`. Accent: `src/accent.rs`.
 <!-- @bodyshell:if gallery -->
@@ -41,8 +43,9 @@ translations) then checks that every text stays readable on what it stands on. A
 2. Colours come from the `Palette` fields (`p.text`, `p.card_bg`, `p.accent`…), never a written colour. A new text on
    a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
-4. Keep the template's shape: one page per file in `src/pages/`, controls as functions of `src/controls.rs` that take
-   the palette, the state kept by the caller.
+4. Keep the template's shape: one page per file in `src/pages/`, one control per file in `src/controls/`, declared
+   and re-exported in `src/controls.rs` (what several controls share has a file of its own there too); controls are
+   functions that take the palette, the state kept by the caller.
 5. Run `npx create-bodyshell verify` before saying a change is done.
 
 ## Recipes

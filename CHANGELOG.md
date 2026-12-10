@@ -71,6 +71,13 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   pip distribution locked in `uv.lock`; the items land in the project's own package (`src/{snake}/`), and their texts
   go into the TOML tables of both catalogues. How to install them, from `uv init`, is in
   [registry/README.md](registry/README.md#installing-a-pyside-component).
+- **gpui's registry.** `registry/gpui/` holds the base item (the Fluent palette and the dress it lends
+  gpui-component's controls, the accent, the translation code, the controls' shared state) and the 24 base components
+  for `gpui-kit` 0.12, one file each in `src/controls/` (the confirm dialog now a function of its own). The palette and
+  the accent read the template's settings and Windows' colour through `theme::set_source` and `accent::set_system`, so
+  the base works without them. How to install them, from `cargo new`, is in
+  [registry/README.md](registry/README.md#installing-a-gpui-component); `scripts/test-native-registry.sh gpui` and the
+  CI job `registry gpui` check them.
 - **Python packages.** `packages.pip` declares the Python packages a component's block adds to the dependencies of
   `pyproject.toml`; `check` compares them (item E5) and `add` installs them.
 - **Tested.** `scripts/test-native-registry.sh gpui-ce|pyside` adds every item to a project made by create-bodyshell
@@ -133,6 +140,12 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
 - **Slint's native registry.** Each of slint's 24 base components has its own `.slint` file and installs alone, with
   `create-bodyshell add`, into any Slint 1.19.1 project (`registry/slint/`), its French texts merged into the
   project's gettext catalogue. CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Dioxus's native registry.** Each of dioxus's 24 base components has its own `rsx!` file and style sheet in
+  `src/components/` (the checkbox and the switch, the card and the confirm dialog got files of their own), and so do
+  its 23 liquid glass components, each with its part of the glass's engine. They install alone, with
+  `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
+  colours, the rules the components share, the icons and the translation code, which now takes its language from
+  the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

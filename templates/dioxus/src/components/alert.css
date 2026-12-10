@@ -1,0 +1,62 @@
+/* Alert: a banner inside the page. */
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid hsl(var(--alert) / 35%);
+  border-radius: var(--radius);
+  background: hsl(var(--alert) / 10%);
+  color: hsl(var(--fg));
+  gap: 12px;
+}
+
+.alert--info {
+  --alert: var(--accent);
+}
+
+.alert--success {
+  --alert: var(--success);
+}
+
+.alert--warning {
+  --alert: var(--warning);
+}
+
+.alert--error {
+  --alert: var(--danger);
+}
+
+.alert__icon {
+  margin-top: 1px;
+  color: hsl(var(--alert));
+}
+
+.alert__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.alert__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.alert__text {
+  margin: 3px 0 0;
+  color: hsl(var(--fg) / 85%);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.alert__action {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: center;
+  gap: 8px;
+}
+
+.alert__action:empty {
+  display: none;
+}

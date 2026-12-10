@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "The ARIA tabs pattern: the open tab is marked, the arrows, Home and End open the next tab and move the focus to it, one tab stop for the row, then the panel.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod tabs;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod tabs;",
+      "line": "pub use tabs::Tabs;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"tabs.css\"),"
+    }
+  ],
+  "docs": "Tabs is in src/components/tabs.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/tabs.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tabs.css",
+      "content": "/* Tabs. */\n\n.tabs {\n  display: flex;\n  min-width: 0;\n  flex-direction: column;\n  gap: 12px;\n}\n\n.tabs__list {\n  display: flex;\n  overflow-x: auto;\n  /* (the open tab's line, 1px below the row, must not bring a vertical scroll bar) */\n  overflow-y: hidden;\n  border-bottom: 1px solid hsl(var(--line));\n  gap: 4px;\n}\n\n.tabs__tab {\n  position: relative;\n  display: inline-flex;\n  flex: 0 0 auto;\n  align-items: center;\n  padding: 8px 12px;\n  border: 0;\n  border-radius: var(--radius-sm) var(--radius-sm) 0 0;\n  background: transparent;\n  color: hsl(var(--muted));\n  font-size: 0.88rem;\n  font-weight: 500;\n  white-space: nowrap;\n}\n\n.tabs__tab:hover,\n.tabs__tab[aria-selected=\"true\"] {\n  color: hsl(var(--fg));\n}\n\n.tabs__tab[aria-selected=\"true\"]::after {\n  position: absolute;\n  right: 8px;\n  bottom: -1px;\n  left: 8px;\n  height: 2px;\n  border-radius: 2px 2px 0 0;\n  background: hsl(var(--accent));\n  content: \"\";\n}\n\n.tabs__tab:focus-visible {\n  outline-offset: -2px;\n}\n\n.tabs__panel {\n  border-radius: var(--radius-sm);\n  color: hsl(var(--fg));\n  font-size: 0.88rem;\n  line-height: 1.5;\n}\n",
+      "target": "src/components/tabs.css"
+    },
+    {
+      "path": "src/components/tabs.rs",
+      "content": "//! Tabs, as the ARIA tabs pattern: Tab reaches the open tab, the left and right arrows (and Home, End) open the next\n//! one and move the focus to it, Tab again goes into the panel. The caller gives the panel of the open tab.\n\nuse std::rc::Rc;\n\nuse dioxus::prelude::*;\n\n/// The tab the keys of a tab list open, or `None` for a key it does not use. Pure.\npub fn next_tab(key: &Key, selected: usize, count: usize) -> Option<usize> {\n    if count == 0 {\n        return None;\n    }\n    match key {\n        Key::ArrowRight => Some((selected + 1) % count),\n        Key::ArrowLeft => Some((selected + count - 1) % count),\n        Key::Home => Some(0),\n        Key::End => Some(count - 1),\n        _ => None,\n    }\n}\n\n/// `id` names the tabs and the panel and must be unique in the window.\n#[component]\npub fn Tabs(#[props(into)] id: String, #[props(into)] label: String, tabs: Vec<String>, selected: usize, onselect: EventHandler<usize>, children: Element) -> Element {\n    let mut handles = use_signal(Vec::<Option<Rc<MountedData>>>::new);\n    let count = tabs.len();\n    let open = move |i: usize| {\n        onselect.call(i);\n        if let Some(Some(tab)) = handles.peek().get(i).cloned() {\n            spawn(async move {\n                let _ = tab.set_focus(true).await;\n            });\n        }\n    };\n    rsx! {\n        div { class: \"tabs\",\n            div { class: \"tabs__list\", role: \"tablist\", aria_label: \"{label}\",\n                for (i , text) in tabs.into_iter().enumerate() {\n                    button {\n                        key: \"{i}\",\n                        r#type: \"button\",\n                        class: \"tabs__tab\",\n                        role: \"tab\",\n                        id: \"{id}-tab-{i}\",\n                        aria_selected: i == selected,\n                        aria_controls: \"{id}-panel\",\n                        tabindex: if i == selected { \"0\" } else { \"-1\" },\n                        onmounted: move |e| {\n                            let mut list = handles.write();\n                            if list.len() <= i {\n                                list.resize(i + 1, None);\n                            }\n                            list[i] = Some(e.data());\n                        },\n                        onclick: move |_| open(i),\n                        onkeydown: move |e| {\n                            if let Some(next) = next_tab(&e.key(), selected, count) {\n                                e.prevent_default();\n                                open(next);\n                            }\n                        },\n                        \"{text}\"\n                    }\n                }\n            }\n            div {\n                class: \"tabs__panel\",\n                role: \"tabpanel\",\n                id: \"{id}-panel\",\n                tabindex: \"0\",\n                aria_labelledby: \"{id}-tab-{selected}\",\n                {children}\n            }\n        }\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn the_arrows_go_round_the_tabs() {\n        assert_eq!(next_tab(&Key::ArrowRight, 0, 3), Some(1));\n        assert_eq!(next_tab(&Key::ArrowRight, 2, 3), Some(0));\n        assert_eq!(next_tab(&Key::ArrowLeft, 0, 3), Some(2));\n        assert_eq!(next_tab(&Key::Home, 2, 3), Some(0));\n        assert_eq!(next_tab(&Key::End, 0, 3), Some(2));\n        assert_eq!(next_tab(&Key::ArrowDown, 0, 3), None);\n    }\n}\n",
+      "target": "src/components/tabs.rs"
+    }
+  ]
+}

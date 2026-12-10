@@ -14,58 +14,99 @@ use std::fmt::Display;
 
 use dioxus::prelude::*;
 
+// @bodyshell:if component:glass-accordion
 mod accordion;
-mod action_button;
-mod badge;
-mod button;
-mod button_group;
-mod card;
-mod checkbox;
-mod dialog;
-mod dropdown_menu;
-mod input;
-mod menu;
-mod popover;
-mod search;
-mod select;
-mod slide_to_confirm;
-mod slider;
-mod stage;
-mod swap;
-mod sweep;
-mod switch;
-mod tabs;
-mod tiles;
-mod toast;
-
 pub use accordion::{GlassAccordion, GlassAccordionItem};
+// @bodyshell:end
+// @bodyshell:if component:glass-action-button
+mod action_button;
 pub use action_button::GlassActionButton;
+// @bodyshell:end
+// @bodyshell:if component:glass-badge
+mod badge;
 pub use badge::GlassBadge;
+// @bodyshell:end
+// @bodyshell:if component:glass-button
+mod button;
 pub use button::GlassButton;
+// @bodyshell:end
+// @bodyshell:if component:glass-button-group
+mod button_group;
 pub use button_group::{GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem, GlassMaterial};
+// @bodyshell:end
+// @bodyshell:if component:glass-card
+mod card;
 pub use card::GlassCard;
+// @bodyshell:end
+// @bodyshell:if component:glass-checkbox
+mod checkbox;
 pub use checkbox::GlassCheckbox;
+// @bodyshell:end
+// @bodyshell:if component:glass-dialog
+mod dialog;
 pub use dialog::GlassDialog;
+// @bodyshell:end
+// @bodyshell:if component:glass-dropdown-menu
+mod dropdown_menu;
 pub use dropdown_menu::{GlassDropdownMenu, GlassMenuItem};
+// @bodyshell:end
+// @bodyshell:if component:glass-input
+mod input;
 pub use input::GlassInput;
+// @bodyshell:end
+// @bodyshell:if component:glass-menu
+mod menu;
 pub use menu::GlassMenu;
+// @bodyshell:end
+// @bodyshell:if component:glass-popover
+mod popover;
 pub use popover::GlassPopover;
+// @bodyshell:end
+// @bodyshell:if component:glass-search
+mod search;
 pub use search::{GlassSearch, GlassSearchItem, GlassSearchLayer};
+// @bodyshell:end
+// @bodyshell:if component:glass-select
+mod select;
 pub use select::{GlassSelect, GlassSelectOption};
+// @bodyshell:end
+// @bodyshell:if component:glass-slide-to-confirm
+mod slide_to_confirm;
 pub use slide_to_confirm::GlassSlideToConfirm;
+// @bodyshell:end
+// @bodyshell:if component:glass-slider
+mod slider;
 pub use slider::GlassSlider;
+// @bodyshell:end
+mod stage;
 pub use stage::{GlassConfig, GlassStage};
+// @bodyshell:if component:glass-swap
+mod swap;
 pub use swap::GlassSwap;
+// @bodyshell:end
+// @bodyshell:if component:glass-sweep
+mod sweep;
 // (the handles' types: for a component that takes one in its props; the Glass page only makes them)
-#[allow(unused_imports)]
-pub use sweep::GlassSweepHandle;
+#[allow(unused_imports)] pub use sweep::GlassSweepHandle;
 pub use sweep::{GlassSweep, GlassSweepFrom, use_glass_sweep};
+// @bodyshell:end
+// @bodyshell:if component:glass-switch
+mod switch;
 pub use switch::GlassSwitch;
+// @bodyshell:end
+// @bodyshell:if component:glass-tabs
+mod tabs;
 pub use tabs::{GlassTabs, GlassTabsOption};
+// @bodyshell:end
+// @bodyshell:if component:glass-accordion-tiles
+mod tiles;
 pub use tiles::{GlassAccordionTile, GlassAccordionTiles};
-#[allow(unused_imports)]
-pub use toast::GlassToasts;
+// @bodyshell:end
+// @bodyshell:if component:glass-toast
+mod toast;
+#[allow(unused_imports)] pub use toast::GlassToasts;
 pub use toast::{GlassToast, GlassToaster, use_glass_toasts};
+// @bodyshell:end
 
 /// The glass's script for the page's head: the engine, then each kind of part in a block of its own, inside one
 /// function that defines `window.Glass` once.
@@ -79,54 +120,74 @@ pub const HEAD: &str = concat!(
     include_str!("js/sweep.js"),
     include_str!("js/stage.js"),
     include_str!("js/api.js"),
-    "{\n",
-    include_str!("js/button.js"),
-    "}\n{\n",
-    include_str!("js/action.js"),
-    "}\n{\n",
-    include_str!("js/group.js"),
-    "}\n{\n",
-    include_str!("js/slide.js"),
-    "}\n{\n",
-    include_str!("js/tabs.js"),
-    "}\n{\n",
-    include_str!("js/switch.js"),
-    "}\n{\n",
-    include_str!("js/checkbox.js"),
-    "}\n{\n",
-    include_str!("js/slider.js"),
-    "}\n{\n",
-    include_str!("js/card.js"),
-    "}\n{\n",
-    include_str!("js/badge.js"),
-    "}\n{\n",
-    include_str!("js/input.js"),
-    "}\n{\n",
-    include_str!("js/dialog.js"),
-    "}\n{\n",
-    include_str!("js/select.js"),
-    "}\n{\n",
-    include_str!("js/morph.js"),
-    "}\n{\n",
-    include_str!("js/menu.js"),
-    "}\n{\n",
-    include_str!("js/search.js"),
-    "}\n{\n",
-    include_str!("js/accordion.js"),
-    "}\n{\n",
-    include_str!("js/tiles.js"),
-    "}\n{\n",
-    include_str!("js/toast.js"),
-    "}\n{\n",
-    include_str!("js/sweeper.js"),
-    "}\n",
+    // @bodyshell:if component:glass-button
+    "{\n", include_str!("js/button.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-action-button
+    "{\n", include_str!("js/action.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-button-group
+    "{\n", include_str!("js/group.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-slide-to-confirm
+    "{\n", include_str!("js/slide.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-tabs
+    "{\n", include_str!("js/tabs.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-switch
+    "{\n", include_str!("js/switch.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-checkbox
+    "{\n", include_str!("js/checkbox.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-slider
+    "{\n", include_str!("js/slider.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-card
+    "{\n", include_str!("js/card.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-badge
+    "{\n", include_str!("js/badge.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-input
+    "{\n", include_str!("js/input.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-dialog
+    "{\n", include_str!("js/dialog.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-select
+    "{\n", include_str!("js/select.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-dropdown-menu || component:glass-popover
+    "{\n", include_str!("js/morph.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-menu
+    "{\n", include_str!("js/menu.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-search
+    "{\n", include_str!("js/search.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-accordion
+    "{\n", include_str!("js/accordion.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-accordion-tiles
+    "{\n", include_str!("js/tiles.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-toast
+    "{\n", include_str!("js/toast.js"), "}\n",
+    // @bodyshell:end
+    // @bodyshell:if component:glass-sweep
+    "{\n", include_str!("js/sweeper.js"), "}\n",
+    // @bodyshell:end
     // @bodyshell:if gallery
-    "{\n",
-    include_str!("../../pages/glass_pair.js"),
-    "}\n",
+    "{\n", include_str!("../../pages/glass_pair.js"), "}\n",
     // @bodyshell:end
     "window.Glass = Glass;\n})();</script>",
 );
+
+/// The glass's style sheet, the CSS fallback included: the page's head puts it after the components' sheets.
+pub const STYLE: &str = include_str!("../../styles/glass.css");
 
 /// The look of a stage's glass where a component does not say otherwise (`LENS_PRESETS` in `js/lens.js`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

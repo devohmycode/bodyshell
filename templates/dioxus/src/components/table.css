@@ -1,0 +1,100 @@
+/* Table: the header stays while the rows scroll. */
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--panel));
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: hsl(var(--fg));
+  font-size: 0.88rem;
+}
+
+.table:focus-visible {
+  outline-offset: -2px;
+}
+
+.table__head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 0;
+  border-bottom: 1px solid hsl(var(--line));
+  background: hsl(var(--nested));
+  color: hsl(var(--muted));
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.table__head--numeric {
+  text-align: right;
+}
+
+.table__sort,
+.table__label {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  gap: 6px;
+}
+
+.table__head--numeric .table__sort {
+  flex-direction: row-reverse;
+}
+
+.table__sort:hover {
+  color: hsl(var(--fg));
+}
+
+.table__sort:focus-visible {
+  outline-offset: -2px;
+}
+
+.table__head:not([aria-sort="ascending"], [aria-sort="descending"]) .table__sort .icon {
+  opacity: 0.45;
+}
+
+.table__row {
+  cursor: default;
+  /* (a row moved into sight by the keys stops below the header) */
+  scroll-margin-top: 40px;
+  user-select: none;
+}
+
+.table__row:hover {
+  background: hsl(var(--fg) / 5%);
+}
+
+.table__row[aria-selected="true"] {
+  background: hsl(var(--accent) / 18%);
+}
+
+.table__row[aria-selected="true"] .table__cell:first-child {
+  box-shadow: inset 3px 0 0 hsl(var(--accent));
+}
+
+.table__cell {
+  padding: 8px 12px;
+  border-bottom: 1px solid hsl(var(--line) / 60%);
+}
+
+.table__row:last-child .table__cell {
+  border-bottom: 0;
+}
+
+.table__cell--numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

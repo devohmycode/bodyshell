@@ -10,13 +10,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use dioxus::core::Task;
 use dioxus::prelude::*;
 
-use crate::components::{
-    Button, Choice, GlassAccordion, GlassAccordionItem, GlassAccordionTile, GlassAccordionTiles, GlassActionButton, GlassBadge, GlassButton,
-    GlassButtonGroup, GlassButtonGroupBody, GlassButtonGroupItem, GlassCard, GlassCheckbox, GlassConfig, GlassDialog, GlassDone, GlassDropdownMenu,
-    GlassInput, GlassMaterial, GlassMenu, GlassMenuItem, GlassPopover, GlassSearch, GlassSearchItem, GlassSearchLayer, GlassSelect, GlassSelectOption,
+use crate::components::glass::{
+    GlassAccordion, GlassAccordionItem, GlassAccordionTile, GlassAccordionTiles, GlassActionButton, GlassBadge, GlassButton, GlassButtonGroup,
+    GlassButtonGroupBody, GlassButtonGroupItem, GlassCard, GlassCheckbox, GlassConfig, GlassDialog, GlassDone, GlassDropdownMenu, GlassInput,
+    GlassMaterial, GlassMenu, GlassMenuItem, GlassPopover, GlassSearch, GlassSearchItem, GlassSearchLayer, GlassSelect, GlassSelectOption,
     GlassSlideToConfirm, GlassSlider, GlassStage, GlassSwap, GlassSweep, GlassSweepFrom, GlassSwitch, GlassTabs, GlassTabsOption, GlassToast,
-    GlassToaster, Icon, IconName, LensPreset, LensSettings, PageHeader, Section, SettingCard, Slider, SwapTempo, use_glass_sweep, use_glass_toasts,
+    GlassToaster, LensPreset, LensSettings, SwapTempo, use_glass_sweep, use_glass_toasts,
 };
+use crate::components::{Button, Choice, Icon, IconName, PageHeader, Section, SettingCard, Slider};
 use crate::i18n::{Lang, lang, tr, tr_key, tr_with};
 
 /// A simulated action: it takes a moment, then succeeds.

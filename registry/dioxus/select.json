@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "A drop-down list (ARIA select-only combobox) under its label: Enter, Space, Alt+Down or the arrows open it; the arrows, Home, End, Page Up, Page Down and the first letters move in it; Enter or Space chooses; Escape closes it without changing the value; a click outside closes it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "pub use layout::{PageHeader, Section};",
+      "line": "mod select;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod select;",
+      "line": "pub use select::Select;",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"select.css\"),"
+    }
+  ],
+  "docs": "Select is in src/components/select.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/select.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/select.css",
+      "content": "/* Select: its box (a field's frame) and its list (a pop-up of src/styles/components.css). */\n\n.select {\n  position: relative;\n  min-width: 180px;\n}\n\n.select__box {\n  width: 100%;\n  justify-content: space-between;\n  color: hsl(var(--fg));\n  font-size: 0.88rem;\n  text-align: left;\n}\n\n.select__box[aria-expanded=\"true\"] {\n  border-color: hsl(var(--accent));\n}\n\n.select__box .icon {\n  color: hsl(var(--icon));\n}\n\n.select__value {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n",
+      "target": "src/components/select.css"
+    },
+    {
+      "path": "src/components/select.rs",
+      "content": "//! A drop-down list to choose one value from, as the ARIA select-only combobox. Tab reaches the box; Enter, Space,\n//! Alt+Down and the arrows open the list; in it the arrows, Home, End, Page Up, Page Down and the first letters of an\n//! item move the highlight, Enter or Space chooses, and Escape closes it without changing the value. A click outside\n//! closes it too. The box keeps the focus: the highlighted item is announced through `aria-activedescendant`.\n\nuse std::time::Instant;\n\nuse dioxus::prelude::*;\n\nuse super::keys::{TypeAhead, find, step, typed};\nuse super::{Icon, IconName, use_id};\n\n/// `options` are `(value, label)`; `selected` is the chosen value.\n#[component]\npub fn Select(\n    #[props(into)] label: String,\n    options: Vec<(String, String)>,\n    #[props(into)] selected: String,\n    /// A note under the box.\n    #[props(into, default)]\n    hint: String,\n    #[props(default)] disabled: bool,\n    onchange: EventHandler<String>,\n) -> Element {\n    let id = use_id(\"select\");\n    let mut open = use_signal(|| false);\n    let mut active = use_signal(|| 0usize);\n    let mut search = use_signal(TypeAhead::default);\n    let values: Vec<String> = options.iter().map(|(v, _)| v.clone()).collect();\n    let labels: Vec<String> = options.iter().map(|(_, l)| l.clone()).collect();\n    let count = options.len();\n    let chosen = values.iter().position(|v| *v == selected);\n    let shown = chosen.map(|i| labels[i].clone()).unwrap_or_default();\n\n    // the highlighted item stays in sight as it moves\n    let list_id = id.clone();\n    use_effect(move || {\n        if open() {\n            document::eval(&format!(\"document.getElementById('{list_id}-option-{}')?.scrollIntoView({{ block: 'nearest' }});\", active()));\n        }\n    });\n\n    let choose = {\n        let values = values.clone();\n        move |i: usize| {\n            open.set(false);\n            if let Some(value) = values.get(i)\n                && Some(i) != chosen\n            {\n                onchange.call(value.clone());\n            }\n        }\n    };\n    let mut choose_key = choose.clone();\n    let labels_key = labels.clone();\n    let onkeydown = move |e: KeyboardEvent| {\n        let key = e.key();\n        let alt = e.modifiers().alt();\n        if !open() {\n            let start = match key {\n                Key::Enter | Key::ArrowDown | Key::ArrowUp => Some(chosen.unwrap_or(0)),\n                Key::Character(ref c) if c == \" \" => Some(chosen.unwrap_or(0)),\n                Key::Home => Some(0),\n                Key::End => Some(count.saturating_sub(1)),\n                _ => typed(&e).and_then(|c| {\n                    let query = search.write().push(c, Instant::now());\n                    find(&labels_key, chosen.unwrap_or(0), &query, |_| false)\n                }),\n            };\n            if let Some(start) = start\n                && count > 0\n            {\n                e.prevent_default();\n                active.set(start);\n                open.set(true);\n            }\n            return;\n        }\n        match key {\n            Key::Escape => {\n                e.prevent_default();\n                e.stop_propagation();\n                open.set(false);\n            }\n            Key::ArrowUp if alt => {\n                e.prevent_default();\n                choose_key(active());\n            }\n            Key::Enter => {\n                e.prevent_default();\n                choose_key(active());\n            }\n            Key::Character(ref c) if c == \" \" => {\n                e.prevent_default();\n                choose_key(active());\n            }\n            // (Tab chooses the highlighted item and goes on)\n            Key::Tab => choose_key(active()),\n            ref other => {\n                if let Some(next) = step(other, active(), count, false) {\n                    e.prevent_default();\n                    active.set(next);\n                } else if let Some(c) = typed(&e) {\n                    e.prevent_default();\n                    let query = search.write().push(c, Instant::now());\n                    if let Some(found) = find(&labels_key, active(), &query, |_| false) {\n                        active.set(found);\n                    }\n                }\n            }\n        }\n    };\n\n    let is_open = open();\n    rsx! {\n        div { class: \"field\",\n            label { class: \"field__label\", id: \"{id}-label\", r#for: \"{id}\", \"{label}\" }\n            div { class: \"select\",\n                button {\n                    id: \"{id}\",\n                    r#type: \"button\",\n                    class: \"field__box select__box\",\n                    role: \"combobox\",\n                    disabled,\n                    aria_haspopup: \"listbox\",\n                    aria_expanded: is_open,\n                    aria_controls: \"{id}-list\",\n                    aria_activedescendant: if is_open { Some(format!(\"{id}-option-{}\", active())) } else { None },\n                    aria_describedby: if hint.is_empty() { None } else { Some(format!(\"{id}-hint\")) },\n                    onclick: move |_| {\n                        if !open() {\n                            active.set(chosen.unwrap_or(0));\n                        }\n                        open.toggle();\n                    },\n                    onkeydown,\n                    span { class: \"select__value\", \"{shown}\" }\n                    Icon { name: IconName::ChevronDown, size: 16 }\n                }\n                if is_open {\n                    div { class: \"popup-scrim\", onclick: move |_| open.set(false) }\n                    ul {\n                        id: \"{id}-list\",\n                        class: \"popup select__list\",\n                        role: \"listbox\",\n                        aria_labelledby: \"{id}-label\",\n                        // (a click on an item leaves the focus on the box)\n                        onmousedown: move |e| e.prevent_default(),\n                        for (i , text) in labels.iter().enumerate() {\n                            li {\n                                key: \"{i}\",\n                                id: \"{id}-option-{i}\",\n                                class: if i == active() { \"popup__item popup__item--active\" } else { \"popup__item\" },\n                                role: \"option\",\n                                aria_selected: Some(i) == chosen,\n                                onmouseenter: move |_| active.set(i),\n                                onclick: {\n                                    let mut choose = choose.clone();\n                                    move |_| choose(i)\n                                },\n                                span { class: \"popup__mark\",\n                                    if Some(i) == chosen {\n                                        Icon { name: IconName::Check, size: 14 }\n                                    }\n                                }\n                                span { class: \"popup__label\", \"{text}\" }\n                            }\n                        }\n                    }\n                }\n            }\n            if !hint.is_empty() {\n                span { id: \"{id}-hint\", class: \"field__hint\", \"{hint}\" }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/select.rs"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+/* DropdownMenu: a button and its list (a pop-up of src/styles/components.css). */
+
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu__list {
+  min-width: 220px;
+}

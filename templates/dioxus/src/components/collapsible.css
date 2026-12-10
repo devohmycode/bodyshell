@@ -1,0 +1,46 @@
+/* Collapsible. */
+
+.collapsible {
+  border: 1px solid hsl(var(--line));
+  border-radius: var(--radius);
+  background: hsl(var(--panel));
+}
+
+.collapsible__header {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--fg));
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 8px;
+  text-align: left;
+}
+
+.collapsible__header:hover {
+  background: hsl(var(--fg) / 5%);
+}
+
+.collapsible__chevron {
+  color: hsl(var(--icon));
+  transition: transform 0.15s ease-out;
+}
+
+.collapsible--open .collapsible__chevron {
+  transform: rotate(90deg);
+}
+
+.collapsible__panel {
+  padding: 2px 14px 14px 36px;
+  color: hsl(var(--muted));
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.collapsible__panel[hidden] {
+  display: none;
+}

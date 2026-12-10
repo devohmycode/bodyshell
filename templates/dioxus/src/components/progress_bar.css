@@ -1,0 +1,65 @@
+/* ProgressBar. */
+
+.progress {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.progress__label {
+  color: hsl(var(--fg));
+  font-weight: 500;
+}
+
+.progress__value {
+  color: hsl(var(--muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.progress__track {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--fg) / 12%);
+}
+
+.progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--accent));
+  transition: width 0.2s ease-out;
+}
+
+.progress__fill--indeterminate {
+  position: absolute;
+  width: 35%;
+  animation: progress-run 1.4s ease-in-out infinite;
+}
+
+@keyframes progress-run {
+  from {
+    left: -35%;
+  }
+
+  to {
+    left: 100%;
+  }
+}
+
+/* (less motion asked: the running stripe still moves, slowly, so a wait still shows) */
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill--indeterminate {
+    left: 0;
+    width: 100%;
+    opacity: 0.55;
+  }
+}

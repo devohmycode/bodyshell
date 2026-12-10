@@ -218,98 +218,6 @@
   gap: 12px;
 }
 
-.page-header {
-  margin-bottom: 8px;
-}
-
-.page-header__title {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.page-header__subtitle {
-  margin: 6px 0 0;
-  color: hsl(var(--muted));
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.section {
-  margin: 14px 0 2px;
-  color: hsl(var(--fg));
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-/* (no overflow: hidden, so a select's list, a menu or a tooltip can reach past the card) */
-.card {
-  border: 1px solid hsl(var(--line));
-  border-radius: var(--radius);
-  background: hsl(var(--panel) / var(--panel-alpha));
-}
-
-.card__main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  gap: 16px;
-}
-
-.card__heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 14px;
-}
-
-.card__heading svg {
-  flex: 0 0 auto;
-  color: hsl(var(--icon));
-}
-
-.card__title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.card__description {
-  margin: 3px 0 0;
-  color: hsl(var(--muted));
-  font-size: 0.84rem;
-  line-height: 1.4;
-}
-
-.card__actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.card__nested {
-  display: flex;
-  flex-direction: column;
-  padding: 14px 16px 16px;
-  border-top: 1px solid hsl(var(--line));
-  border-radius: 0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);
-  background: hsl(var(--nested));
-  gap: 14px;
-}
-
-.card__nested > .field {
-  max-width: 360px;
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  padding: 18px;
-  gap: 12px;
-}
 
 .muted {
   margin: 0;
@@ -326,7 +234,8 @@
 
 /* Home */
 
-.hero {
+/* (a Panel, whose .panel comes later from the card's sheet: both classes, so the row wins) */
+.panel.hero {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -478,10 +387,5 @@
 @media (max-width: 760px) {
   .page {
     padding: 20px 18px 32px;
-  }
-
-  .card__main {
-    align-items: stretch;
-    flex-direction: column;
   }
 }

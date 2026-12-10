@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A banner inside the page, distinct from the toasts, in info, success, warning and error looks, each with its icon: a title, a text and an optional action; errors and warnings are announced at once (role alert).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod alert;"
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "mod alert;",
+      "line": "pub use alert::{Alert, AlertKind};",
+      "continues": true
+    },
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "include_str!(\"../styles/components.css\"),",
+      "line": "    include_str!(\"alert.css\"),"
+    }
+  ],
+  "docs": "Alert is in src/components/alert.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/alert.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/alert.css",
+      "content": "/* Alert: a banner inside the page. */\n\n.alert {\n  display: flex;\n  align-items: flex-start;\n  padding: 12px 14px;\n  border: 1px solid hsl(var(--alert) / 35%);\n  border-radius: var(--radius);\n  background: hsl(var(--alert) / 10%);\n  color: hsl(var(--fg));\n  gap: 12px;\n}\n\n.alert--info {\n  --alert: var(--accent);\n}\n\n.alert--success {\n  --alert: var(--success);\n}\n\n.alert--warning {\n  --alert: var(--warning);\n}\n\n.alert--error {\n  --alert: var(--danger);\n}\n\n.alert__icon {\n  margin-top: 1px;\n  color: hsl(var(--alert));\n}\n\n.alert__body {\n  min-width: 0;\n  flex: 1;\n}\n\n.alert__title {\n  margin: 0;\n  font-size: 0.9rem;\n  font-weight: 600;\n}\n\n.alert__text {\n  margin: 3px 0 0;\n  color: hsl(var(--fg) / 85%);\n  font-size: 0.86rem;\n  line-height: 1.45;\n}\n\n.alert__action {\n  display: flex;\n  flex: 0 0 auto;\n  align-self: center;\n  gap: 8px;\n}\n\n.alert__action:empty {\n  display: none;\n}\n",
+      "target": "src/components/alert.css"
+    },
+    {
+      "path": "src/components/alert.rs",
+      "content": "//! A message inside the page, where it is about: a banner with its icon, a title, a text and an optional action (given\n//! as `children`). It stays until the page drops it, unlike a notification. An error or a warning is announced at once\n//! (`role=\"alert\"`), information and success politely (`role=\"status\"`).\n\nuse dioxus::prelude::*;\n\nuse super::{Icon, IconName};\n\n/// What an alert tells, by its icon and colour.\n#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]\npub enum AlertKind {\n    #[default]\n    Info,\n    Success,\n    Warning,\n    Error,\n}\n\nimpl AlertKind {\n    fn class(self) -> &'static str {\n        match self {\n            AlertKind::Info => \"alert alert--info\",\n            AlertKind::Success => \"alert alert--success\",\n            AlertKind::Warning => \"alert alert--warning\",\n            AlertKind::Error => \"alert alert--error\",\n        }\n    }\n\n    fn icon(self) -> IconName {\n        match self {\n            AlertKind::Info => IconName::Info,\n            AlertKind::Success => IconName::CircleCheck,\n            AlertKind::Warning => IconName::TriangleAlert,\n            AlertKind::Error => IconName::CircleX,\n        }\n    }\n\n    fn role(self) -> &'static str {\n        match self {\n            AlertKind::Info | AlertKind::Success => \"status\",\n            AlertKind::Warning | AlertKind::Error => \"alert\",\n        }\n    }\n}\n\n#[component]\npub fn Alert(#[props(default)] kind: AlertKind, #[props(into)] title: String, #[props(into, default)] text: String, children: Element) -> Element {\n    rsx! {\n        div { class: kind.class(), role: kind.role(),\n            span { class: \"alert__icon\", Icon { name: kind.icon(), size: 20 } }\n            div { class: \"alert__body\",\n                p { class: \"alert__title\", \"{title}\" }\n                if !text.is_empty() {\n                    p { class: \"alert__text\", \"{text}\" }\n                }\n            }\n            div { class: \"alert__action\", {children} }\n        }\n    }\n}\n",
+      "target": "src/components/alert.rs"
+    }
+  ]
+}

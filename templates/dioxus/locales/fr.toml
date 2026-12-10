@@ -23,7 +23,6 @@
 "Custom colour" = "Couleur personnalisée"
 "Dark" = "Sombre"
 "Dioxus {version} and its desktop renderer: the interface is HTML and CSS in the system's web view, written in rsx!." = "Dioxus {version} et son rendu de bureau : l'interface est en HTML et CSS dans la vue web du système, écrite en rsx!."
-"Dismiss" = "Masquer"
 "English or French, for every text of the application" = "Anglais ou français, pour tous les textes de l'application"
 "Every change applies at once and is kept for the next launch." = "Chaque changement s'applique aussitôt et est conservé pour le prochain lancement."
 "Fold the pane" = "Réduire le volet"
@@ -32,7 +31,7 @@
 "Graphite" = "Graphite"
 "Green" = "Vert"
 "Home" = "Accueil"
-"In src/components/, each component is written in rsx! and styled by src/styles/components.css." = "Dans src/components/, chaque composant est écrit en rsx! et mis en forme par src/styles/components.css."
+"In src/components/, each component is written in rsx!, with its style sheet beside it." = "Dans src/components/, chaque composant est écrit en rsx!, avec sa feuille de style à côté."
 "Its name, its identifier and its settings folder are in src/main.rs and src/settings.rs." = "Son nom, son identifiant et son dossier de réglages sont dans src/main.rs et src/settings.rs."
 "Language" = "Langue"
 "Language of the interface" = "Langue de l'interface"
@@ -71,8 +70,13 @@
 "Version, stack and licences" = "Version, technologies et licences"
 "Welcome to {name}" = "Bienvenue dans {name}"
 "What the template holds" = "Ce que contient le template"
-"{value}%" = "{value} %"
 
+# @bodyshell:if component:progress-bar
+"{value}%" = "{value} %"
+# @bodyshell:end
+# @bodyshell:if component:toast
+"Dismiss" = "Masquer"
+# @bodyshell:end
 # @bodyshell:if gallery
 # The gallery's texts (module gallery).
 "A click, Enter or Space opens or closes it" = "Un clic, Entrée ou Espace l'ouvre ou la ferme"

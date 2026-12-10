@@ -10,7 +10,7 @@
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
 # (scripts/native-registry/zgx).
 #
-#   scripts/test-native-registry.sh gpui-ce|pyside|slint|zgx [work-folder]
+#   scripts/test-native-registry.sh dioxus|gpui|gpui-ce|pyside|slint|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -52,6 +52,30 @@ case "$stack" in
         echo '#[allow(dead_code)]'
         echo 'mod theme;'
         if [ -f "$1/src/ai/mod.rs" ]; then echo 'mod ai;'; fi
+        echo
+        echo 'fn main() {}'
+      } > "$1/src/main.rs"
+    }
+    ;;
+  gpui)
+    ecosystem=cargo
+    # A Rust binary as `cargo new` makes it, with the toolkit, and its test support for the tests the dialog and the
+    # tooltip carry, as the base item's docs ask.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      printf '%s = "%s"\n\n[dev-dependencies]\n%s = { version = "%s", features = ["test-support"] }\n' "$2" "$3" "$2" "$3" >> "$1/Cargo.toml"
+    }
+    # The base's modules, declared in src/main.rs as its docs say. Nothing calls them, so those the base's docs mark
+    # are allowed dead code.
+    declare_modules() { # <folder>
+      {
+        echo 'mod controls;'
+        echo '#[allow(dead_code)]'
+        echo 'mod accent;'
+        echo '#[allow(dead_code)]'
+        echo 'mod i18n;'
+        echo '#[allow(dead_code)]'
+        echo 'mod theme;'
         echo
         echo 'fn main() {}'
       } > "$1/src/main.rs"
@@ -162,6 +186,28 @@ fn main() -> Result<(), slint::PlatformError> {
     palette.set_dark(theme::Palette::dark().for_window(false).to_slint());
     i18n::select(i18n::Lang::Fr);
     ui.run()
+}
+EOF
+    }
+    ;;
+  dioxus)
+    ecosystem=cargo
+    # A Rust binary as `cargo new` makes it, with Dioxus and the features the base item's docs give.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      printf '%s = { version = "%s", default-features = false, features = ["desktop", "macro", "html", "signals", "hooks", "launch", "document"] }\n' "$2" "$3" >> "$1/Cargo.toml"
+    }
+    # The base's modules, declared in src/main.rs as its docs say, and the page's head built from the items' style
+    # sheets and scripts (no window opens).
+    declare_modules() { # <folder>
+      cat > "$1/src/main.rs" <<'EOF'
+mod components;
+#[allow(dead_code)]
+mod i18n;
+
+fn main() {
+    let head = format!("<style>{}{}</style>{}", components::TOKENS, components::style(), components::scripts());
+    println!("{} bytes of head", head.len());
 }
 EOF
     }

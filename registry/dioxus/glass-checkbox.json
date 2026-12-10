@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-checkbox",
+  "type": "registry:ui",
+  "title": "Glass checkbox",
+  "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in; Space toggles it, square or round.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "use dioxus::prelude::*;",
+      "line": "mod checkbox;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod checkbox;",
+      "line": "pub use checkbox::GlassCheckbox;",
+      "continues": true
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "include_str!(\"js/api.js\"),",
+      "line": "    \"{\\n\", include_str!(\"js/checkbox.js\"), \"}\\n\","
+    }
+  ],
+  "docs": "Glass checkbox is in src/components/glass/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-checkbox.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/checkbox.rs",
+      "content": "//! A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check\n//! draws itself in from its short arm to its tip. Space toggles it, square or round. Sizes and optics are the\n//! liquid-glass kit's (controls/glass: physics.ts, Checkbox.tsx).\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{Options, use_part};\n\n#[component]\npub fn GlassCheckbox(\n    /// What it is for, shown beside it.\n    #[props(into)]\n    label: Option<String>,\n    checked: bool,\n    /// The box's colour when checked: a theme colour by default (`hsl(var(--accent))`).\n    #[props(into)]\n    color: Option<String>,\n    /// A round box instead of a square one.\n    #[props(default)]\n    circle: bool,\n    #[props(default)] disabled: bool,\n    #[props(into, default)] class: String,\n    onchange: EventHandler<bool>,\n) -> Element {\n    let id = use_id(\"glass-checkbox\");\n    let color = color.unwrap_or_else(|| \"hsl(var(--accent))\".into());\n    let options = Options::new().flag(\"checked\", checked).flag(\"circle\", circle).text(\"color\", &color).build();\n    let mounted = use_part(\"checkbox\", &id, options);\n    rsx! {\n        div { class: \"glass-toggle {class}\", \"data-glass-skip\": \"\",\n            button {\n                id: \"{id}\",\n                r#type: \"button\",\n                role: \"checkbox\",\n                aria_checked: \"{checked}\",\n                class: if circle { \"glass-checkbox glass-checkbox--circle\" } else { \"glass-checkbox\" },\n                \"data-slot\": \"glass-checkbox\",\n                style: \"--glass-color: {color}\",\n                disabled,\n                onmounted: mounted,\n            }\n            // (the glass decides each toggle and says \"true\" or \"false\" here)\n            input { id: \"{id}-value\", r#type: \"hidden\", oninput: move |e| onchange.call(e.value() == \"true\") }\n            if let Some(label) = label {\n                label { r#for: \"{id}\", class: \"glass-toggle__label\", \"{label}\" }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/glass/checkbox.rs"
+    },
+    {
+      "path": "src/components/glass/js/checkbox.js",
+      "content": "// A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed,\n// and the check draws itself in from its short arm to its tip. Space toggles it, square or round.\n// Sizes and optics are the liquid-glass kit's (controls/glass: physics.ts, Checkbox.tsx).\n\nclass CheckboxPart {\n  stage;\n  element;\n  on = false;\n  circle = false;\n  color = \"hsl(var(--accent))\";\n  onToggle = () => {};\n  group;\n  fill = spring();\n  press = spring();\n  light = light();\n  lit = false;\n  key = false;\n  held = false;\n  r = { x: 0, y: 0, w: 1, h: 1 };\n  g = { cx: 0, cy: 0, hx: 1, hy: 1 };\n  off;\n\n  constructor(stage, element, on) {\n    this.stage = stage;\n    this.element = element;\n    this.on = on;\n    this.fill.v = on ? 1 : 0;\n    this.group = stage.group();\n    const { on: listenTo, off } = listen(element);\n    this.off = off;\n    listenTo(\"pointerdown\", (e) => {\n      if (e.button !== 0 || element.disabled) return;\n      const p = stage.toBox(e);\n      this.held = true;\n      this.lit = Math.abs(p[0] - this.g.cx) <= this.g.hx && Math.abs(p[1] - this.g.cy) <= this.g.hy;\n      if (this.lit) this.light.liAt = [p[0] - this.g.cx, p[1] - this.g.cy];\n      ask();\n    });\n    for (const type of [\"pointerup\", \"pointerleave\", \"pointercancel\"]) {\n      listenTo(type, () => {\n        this.held = false;\n        ask();\n      });\n    }\n    listenTo(\"click\", () => {\n      if (element.disabled) return;\n      this.on = !this.on;\n      this.stage.repaint = true;\n      this.onToggle(this.on);\n      ask();\n    });\n    // A checkbox toggles with Space only; the key lights the cap at its centre.\n    listenTo(\"keydown\", (e) => {\n      if (e.key === \"Enter\") {\n        e.preventDefault();\n        return;\n      }\n      if (e.key === \" \" && !e.repeat) {\n        this.key = true;\n        this.light.liAt = [0, 0];\n        ask();\n      }\n    });\n    listenTo(\"keyup\", (e) => {\n      if (e.key === \" \") {\n        this.key = false;\n        ask();\n      }\n    });\n    listenTo(\"blur\", () => {\n      this.key = false;\n      ask();\n    });\n  }\n\n  dispose() {\n    this.off();\n  }\n\n  step(dt) {\n    let m = false;\n    if (step(this.fill, this.on ? 1 : 0, 18, 1, dt, 5e-4)) m = true;\n    if (step(this.press, this.held ? 1 : 0, 16, 0.6, dt, 5e-4)) m = true;\n    if (stepLight(this.light, (this.held && this.lit) || this.key, dt)) m = true;\n    if (m) this.stage.repaint = true;\n    return m;\n  }\n\n  place() {\n    this.r = this.stage.rectOf(this.element);\n    const p = clamp(this.press.v, -0.12, 1.15);\n    const half = 0.6 * this.r.w * (1 + 0.18 * p);\n    const g = this.g;\n    g.cx = this.r.x + this.r.w / 2;\n    g.cy = this.r.y + this.r.h / 2;\n    g.hx = g.hy = half;\n  }\n\n  /** Under the cap: the well, the accent box and the check, which draws itself from its short arm to its tip. */\n  paint(context) {\n    const r = this.r;\n    const B = r.w;\n    const radius = this.circle ? B / 2 : 0.3 * B;\n    const q = clamp(this.fill.v);\n    const boxPath = () => {\n      context.beginPath();\n      context.roundRect(r.x, r.y, B, B, radius);\n    };\n    context.save();\n    context.globalAlpha = 0.055;\n    context.fillStyle = this.stage.color(\"hsl(var(--fg))\").css;\n    boxPath();\n    context.fill();\n    context.restore();\n    if (q <= 0) return;\n    context.save();\n    context.globalAlpha = q;\n    context.fillStyle = this.stage.color(this.color).css;\n    boxPath();\n    context.fill();\n    if (q > 0.02) {\n      const cx = r.x + B / 2;\n      const cy = r.y + B / 2;\n      const p0 = [cx - 0.27 * B, cy + 0.02 * B];\n      const p1 = [cx - 0.08 * B, cy + 0.2 * B];\n      const p2 = [cx + 0.29 * B, cy - 0.2 * B];\n      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);\n      context.strokeStyle = this.stage.color(\"hsl(var(--accent-fg))\").css;\n      context.lineWidth = 0.13 * B;\n      context.lineCap = \"round\";\n      context.lineJoin = \"round\";\n      context.setLineDash([L, L]);\n      context.lineDashOffset = L * (1 - q);\n      context.beginPath();\n      context.moveTo(p0[0], p0[1]);\n      context.lineTo(p1[0], p1[1]);\n      context.lineTo(p2[0], p2[1]);\n      context.stroke();\n    }\n    context.restore();\n  }\n\n  shapes(list) {\n    const c = clamp(this.press.v);\n    const g = this.g;\n    const u = this.r.w / 100;\n    list.push(\n      this.stage.prim(g, {\n        group: this.group,\n        r: this.circle ? g.hx : 0.6 * g.hx,\n        bevel: lerp(50.4, 73.16, c) * u,\n        bend: lerp(24, 43.66, c) * u,\n        mag: 0,\n        disp: 0.12,\n        frost: 0,\n        tint: this.stage.tint(0),\n        shadow: lerp(0.55, 1, c),\n        light: [\n          g.cx + this.light.liAt[0],\n          g.cy + this.light.liAt[1],\n          clamp(LIGHT.size * 2 * Math.max(g.hx, g.hy), LIGHT.sizeMin, LIGHT.sizeMax),\n          LIGHT.strength * Math.max(0, this.light.li.v),\n        ],\n      }),\n    );\n  }\n}\n\n// A checkbox (`[data-slot=glass-checkbox]`, a button with the checkbox role): options checked, circle and color.\n// A toggle goes back to Rust as \"true\" or \"false\".\ndefine(\"checkbox\", (stage, element, options, id) => {\n  const part = new CheckboxPart(stage, element, options.checked === true);\n  part.onToggle = (next) => tell(id, next);\n  const apply = (o) => {\n    part.on = o.checked === true;\n    part.circle = o.circle === true;\n    part.color = o.color ?? \"hsl(var(--accent))\";\n    stage.repaint = true;\n    stage.mark();\n  };\n  apply(options);\n  const remove = stage.add(part);\n  return {\n    set: apply,\n    dispose() {\n      remove();\n      part.dispose();\n    },\n  };\n});\n",
+      "target": "src/components/glass/js/checkbox.js"
+    }
+  ]
+}

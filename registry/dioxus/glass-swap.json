@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-swap",
+  "type": "registry:ui",
+  "title": "Glass swap",
+  "description": "A label that changes letter by letter: text comes in letter by letter, an icon rises in as one piece, each out of a blur.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "dioxus",
+    "version": "=0.7.10"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "register": [
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "pub use stage::{GlassConfig, GlassStage};",
+      "line": "mod swap;"
+    },
+    {
+      "file": "src/components/glass/mod.rs",
+      "anchor": "mod swap;",
+      "line": "pub use swap::GlassSwap;",
+      "continues": true
+    }
+  ],
+  "docs": "Glass swap is in src/components/glass/swap.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/dioxus/docs/glass-swap.md",
+  "meta": {
+    "template": "dioxus",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/glass/swap.rs",
+      "content": "//! A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as\n//! one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. Nothing plays for what is\n//! there from the start; under reduced motion the new label fades in.\n\nuse std::cell::RefCell;\nuse std::rc::Rc;\n\nuse dioxus::prelude::*;\n\nuse super::super::use_id;\nuse super::{SwapTempo, js_string, use_glass_settings};\n\n#[component]\npub fn GlassSwap(\n    /// The label as text: it comes in letter by letter (or as one piece with `whole`).\n    #[props(into)]\n    text: Option<String>,\n    /// What tells one label from the next when it is not text (an icon's name).\n    #[props(into)]\n    swap_key: Option<String>,\n    /// The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms.\n    tempo: Option<SwapTempo>,\n    /// Text rises in as one piece too, as an icon does.\n    #[props(default)]\n    whole: bool,\n    #[props(into, default)] class: String,\n    /// The label when it is not text (an icon).\n    children: Element,\n) -> Element {\n    let base = use_id(\"glass-swap\");\n    let tempo = tempo.or(use_glass_settings().tempo).unwrap_or_default().key();\n    let key = swap_key.or_else(|| text.clone()).unwrap_or_default();\n    // Each key makes an element of its own, which plays its entrance once it is on the page.\n    let shown = use_hook(|| Rc::new(RefCell::new((key.clone(), 0u64))));\n    let version = {\n        let mut shown = shown.borrow_mut();\n        if shown.0 != key {\n            *shown = (key.clone(), shown.1 + 1);\n        }\n        shown.1\n    };\n    let id = format!(\"{base}-{version}\");\n    let play = version > 0;\n    let letters: Option<Vec<char>> = if whole { None } else { text.as_ref().map(|t| t.chars().collect()) };\n    rsx! {\n        for current in [id] {\n            span {\n                key: \"{current}\",\n                id: \"{current}\",\n                class: \"glass-swap {class}\",\n                \"data-slot\": \"glass-swap\",\n                onmounted: {\n                    let current = current.clone();\n                    move |_| {\n                        document::eval(&format!(\"window.Glass && Glass.swap({}, \\\"{tempo}\\\", {play});\", js_string(&current)));\n                    }\n                },\n                if let Some(letters) = &letters {\n                    span { \"aria-hidden\": \"true\",\n                        for (index , letter) in letters.iter().enumerate() {\n                            span { key: \"{index}\", class: \"glass-swap__letter\", \"data-glass-letter\": \"\", \"{letter}\" }\n                        }\n                    }\n                    span { class: \"visually-hidden\", {text.clone().unwrap_or_default()} }\n                } else if let Some(text) = &text {\n                    \"{text}\"\n                } else {\n                    {children.clone()}\n                }\n            }\n        }\n    }\n}\n",
+      "target": "src/components/glass/swap.rs"
+    }
+  ]
+}

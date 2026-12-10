@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A window over the app with a title, a text and its actions, over a scrim that takes every press. It takes the focus on its first button, Tab and Shift+Tab go round its buttons without leaving it (gpui-base's focus trap), Escape or a press outside closes it, and the focus goes back to what opened it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui-kit",
+    "version": "0.12.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use common::focus_ring;",
+      "line": "mod dialog;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod dialog;",
+      "line": "pub use dialog::dialog;",
+      "continues": true
+    }
+  ],
+  "docs": "Dialog is in src/controls/dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui/docs/dialog.md",
+  "meta": {
+    "template": "gpui",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/dialog.rs",
+      "content": "//! The dialog: a window over the app with a title, a text and its actions, which keeps the focus while it is open.\n\nuse gpui_kit::base::FocusTrapElement as _;\nuse gpui_kit::component::{h_flex, v_flex};\nuse gpui_kit::*;\n\nuse super::{DialogFocus, ui};\nuse crate::theme::{self, Palette};\n\n/// A modal dialog over the whole window: a scrim that takes every press, and a card with a title, a text and its\n/// buttons (`actions`, the main one last). Draw it last in the window's root, one at a time, between `begin_frame` and\n/// `end_frame`: it takes the focus on its first button, Tab and Shift+Tab go round its buttons without leaving it,\n/// and once it closes the focus goes back to what had it (gpui-base's focus trap, run by the window's `Root`).\npub fn dialog(p: &Palette, title: &str, text: &str, actions: Vec<AnyElement>, dismiss: impl Fn(&mut Window, &mut App) + 'static, cx: &mut App) -> AnyElement {\n    ui(cx).dialog_drawn = true;\n    let trap = match ui(cx).dialog.as_ref() {\n        Some(dialog) => dialog.trap.clone(),\n        None => {\n            let trap = cx.focus_handle();\n            ui(cx).dialog = Some(DialogFocus { trap: trap.clone(), back: None, entered: false });\n            trap\n        }\n    };\n    let card = v_flex()\n        .id(\"dialog-card\")\n        .role(Role::Dialog)\n        .aria_label(title.to_string())\n        .occlude()\n        .w(px(420.))\n        .max_w_full()\n        .rounded(theme::RADIUS)\n        .bg(p.popup_fill())\n        .border_1()\n        .border_color(p.border)\n        .shadow_lg()\n        .text_color(p.text)\n        .child(\n            v_flex()\n                .p_6()\n                .gap_3()\n                .child(div().text_xl().font_weight(FontWeight::SEMIBOLD).child(title.to_string()))\n                .child(div().text_sm().text_color(p.text_secondary).child(text.to_string())),\n        )\n        .child(div().h(px(1.)).bg(p.divider))\n        .child(h_flex().p_4().gap_2().justify_end().children(actions))\n        .on_mouse_down_out(move |_, window, cx| dismiss(window, cx))\n        .focus_trap(\"dialog-trap\", &trap);\n    deferred(div().id(\"dialog-scrim\").occlude().absolute().top_0().left_0().size_full().flex().items_center().justify_center().p_6().bg(theme::hexa(0x000000, 0.45)).child(card))\n        .with_priority(2)\n        .into_any_element()\n}\n\n/// The dialog driven with the keys in GPUI's headless window (gpui-kit's `test-support`).\n#[cfg(test)]\nmod driven {\n    // (named, not globbed: with `test-support`, GPUI's glob brings a `test` macro of its own)\n    use gpui_kit::test::TestWindowExt as _;\n    use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, Entity, FocusHandle, InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Render, Styled as _, TestAppContext, Window, WindowOptions, div};\n\n    use super::dialog;\n    use crate::controls::{begin_frame, button, end_frame, ui};\n    use crate::theme::Palette;\n\n    /// A row of buttons, the middle one opening a dialog of two; each part wears a focus of its own, not a stop of the\n    /// Tab key, to tell where the focus is.\n    struct Probe {\n        open: bool,\n        opener: FocusHandle,\n        cancel: FocusHandle,\n        ok: FocusHandle,\n    }\n\n    fn set_open(open: bool, cx: &Context<Probe>) -> impl Fn(&mut Window, &mut App) + 'static {\n        let probe = cx.entity().downgrade();\n        move |_, cx| {\n            let _ = probe.update(cx, |probe, cx| {\n                probe.open = open;\n                cx.notify();\n            });\n        }\n    }\n\n    impl Render for Probe {\n        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {\n            begin_frame(window, cx);\n            let p = Palette::light();\n            let row = div()\n                .flex()\n                .gap_2()\n                .child(button(\"before\", &p, \"Before\", |_, _| {}))\n                .child(div().track_focus(&self.opener).child(button(\"opener\", &p, \"Open\", set_open(true, cx))))\n                .child(button(\"after\", &p, \"After\", |_, _| {}));\n            let actions = vec![\n                div().track_focus(&self.cancel).child(button(\"cancel\", &p, \"Cancel\", set_open(false, cx))).into_any_element(),\n                div().track_focus(&self.ok).child(button(\"ok\", &p, \"OK\", set_open(false, cx))).into_any_element(),\n            ];\n            let shown = self.open.then(|| dialog(&p, \"Title\", \"Text\", actions, set_open(false, cx), cx));\n            end_frame(window, cx);\n            div()\n                .size_full()\n                .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {\n                    if event.keystroke.key == \"escape\" {\n                        this.open = false;\n                        cx.notify();\n                    }\n                }))\n                .child(row)\n                .children(shown)\n        }\n    }\n\n    fn open(cx: &mut TestAppContext) -> (AnyWindowHandle, Entity<Probe>) {\n        cx.update(|cx| {\n            gpui_kit::init(cx);\n            gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|cx| Probe { open: false, opener: cx.focus_handle(), cancel: cx.focus_handle(), ok: cx.focus_handle() }))\n                .expect(\"the window opens\")\n        })\n    }\n\n    fn press(cx: &mut TestAppContext, window: AnyWindowHandle, key: &str) {\n        cx.update_window(window, |_, window, cx| window.press(key, cx)).unwrap();\n        // (what the press deferred, then the draw that shows it)\n        cx.update_window(window, |_, window, cx| window.render_frame(cx)).unwrap();\n    }\n\n    /// Whether the focus is inside the part `of` names.\n    fn focus_in(cx: &mut TestAppContext, window: AnyWindowHandle, probe: &Entity<Probe>, of: fn(&Probe) -> &FocusHandle) -> bool {\n        cx.update_window(window, |_, window, cx| of(probe.read(cx)).contains_focused(window, cx)).unwrap()\n    }\n\n    fn in_dialog(cx: &mut TestAppContext, window: AnyWindowHandle) -> bool {\n        cx.update_window(window, |_, window, cx| {\n            let trap = ui(cx).dialog.as_ref().map(|d| d.trap.clone());\n            trap.is_some_and(|trap| trap.contains_focused(window, cx))\n        })\n        .unwrap()\n    }\n\n    #[gpui_kit::test]\n    fn a_dialog_keeps_the_focus_and_gives_it_back(cx: &mut TestAppContext) {\n        let (window, probe) = open(cx);\n        for _ in 0..6 {\n            if focus_in(cx, window, &probe, |p| &p.opener) {\n                break;\n            }\n            press(cx, window, \"tab\");\n        }\n        assert!(focus_in(cx, window, &probe, |p| &p.opener), \"Tab reaches the opener\");\n\n        press(cx, window, \"enter\");\n        assert!(probe.read_with(cx, |p, _| p.open), \"Enter opens the dialog\");\n        assert!(focus_in(cx, window, &probe, |p| &p.cancel), \"the focus goes to the dialog's first button\");\n        press(cx, window, \"tab\");\n        assert!(focus_in(cx, window, &probe, |p| &p.ok));\n        for key in [\"tab\", \"tab\", \"tab\", \"shift-tab\", \"shift-tab\", \"shift-tab\"] {\n            press(cx, window, key);\n            assert!(in_dialog(cx, window), \"{key} stays in the dialog\");\n        }\n        assert!(focus_in(cx, window, &probe, |p| &p.ok));\n        press(cx, window, \"tab\");\n        assert!(focus_in(cx, window, &probe, |p| &p.cancel), \"Tab goes round, from the last button to the first\");\n\n        press(cx, window, \"escape\");\n        assert!(!probe.read_with(cx, |p, _| p.open), \"Escape closes the dialog\");\n        assert!(focus_in(cx, window, &probe, |p| &p.opener), \"the focus goes back to what opened the dialog\");\n\n        press(cx, window, \"enter\");\n        press(cx, window, \"tab\");\n        press(cx, window, \"enter\");\n        assert!(!probe.read_with(cx, |p, _| p.open), \"a button closes the dialog\");\n        assert!(focus_in(cx, window, &probe, |p| &p.opener), \"and the focus goes back again\");\n    }\n}\n",
+      "target": "src/controls/dialog.rs"
+    }
+  ]
+}
