@@ -9,6 +9,7 @@ import 'package:bodyshell/settings/app_settings.dart';
 import 'package:bodyshell/settings/settings_store.dart';
 import 'package:bodyshell/shell/app_shell.dart';
 import 'package:bodyshell/shell/destinations.dart';
+import 'package:bodyshell/theme/accents.dart';
 import 'package:bodyshell/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

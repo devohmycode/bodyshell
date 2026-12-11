@@ -75,7 +75,7 @@
       "id": "shadcn",
       "aliases": ["shadcn-vue", "shadcn-svelte", "registry"],
       "label": "its components install in a shadcn, shadcn-vue or shadcn-svelte project too",
-      "match": { "registry": true }
+      "match": { "anyOf": [{ "registry": "shadcn" }, { "registry": "shadcn-vue" }, { "registry": "shadcn-svelte" }] }
     },
     {
       "id": "components",

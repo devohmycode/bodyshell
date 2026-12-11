@@ -1,10 +1,11 @@
 // Installs native registry items (schema/registry-item.native.schema.json) into a project of their toolkit that
-// create-bodyshell did not make: a Rust project (Cargo.toml, Cargo.lock) or a Python one (pyproject.toml, uv.lock). An item comes by name (from a registry folder or address), by file or by URL; the
+// create-bodyshell did not make: a Rust project (Cargo.toml, Cargo.lock), a Python one (pyproject.toml, uv.lock), a .NET
+// one (its .csproj) or a Dart package (pubspec.yaml). An item comes by name (from a registry folder or address), by file or by URL; the
 // items it needs come first, the base item included. Each step leaves what is there alone, so that installing twice
 // changes nothing:
 //
-//   1. the toolkit's version locked in Cargo.lock (uv.lock), or asked for by the .csproj (Directory.Packages.props),
-//      must be one the items accept;
+//   1. the toolkit's version locked in Cargo.lock (uv.lock), or asked for by the .csproj (Directory.Packages.props) or
+//      by pubspec.yaml's environment, must be one the items accept;
 //   2. the items they need are installed first, the base item included;
 //   3. files are copied (one already there with other content stops everything, before anything is written; one
 //      that holds the item's lines with registration lines among them is the item's);
@@ -17,7 +18,7 @@
 //      though some of its lines are elsewhere in the file.
 //
 // A path with a name placeholder (`src/{snake}/theme.py`) lands in the project's own package, named by its
-// pyproject.toml. Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
+// pyproject.toml; in a Dart file, `{snake}` is the package's name in pubspec.yaml (`package:{snake}/…`). Everything is worked out in memory first, so a failure writes nothing, and --dry-run writes nothing
 // either.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,8 +27,9 @@ import { addCrates, lockedVersions, packageName } from './cargo.js';
 import { BodyshellError } from './errors.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, PASCAL, escapePo, escapeToml, escapeXml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
+import { accepts, BASE_ITEM, PASCAL, SNAKE, escapePo, escapeToml, escapeXml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
 import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
+import { environmentConstraint, environmentKey, lowestVersion, pubspecName } from './pubspec.js';
 import { addRequirements, normalizeName } from './pyproject.js';
 import { localStacks } from './source.js';
 
@@ -178,10 +180,18 @@ export function packagesPropsFor(projectDir: string): string | null {
 }
 
 /**
- * The versions of the toolkit a project locks (Cargo.lock, uv.lock) or asks for (NuGet: its .csproj, or the
- * Directory.Packages.props above it), and the file that says so; null when that file is not there.
+ * The versions of the toolkit a project locks (Cargo.lock, uv.lock) or asks for (pub: pubspec.yaml; NuGet: its
+ * .csproj, or the Directory.Packages.props above it), and the file that says so; null when that file is not there.
  */
 export function toolkitVersions(projectDir: string, toolkit: Pick<NativeToolkit, 'crate' | 'ecosystem'>): { file: string; versions: string[] } | null {
+  if (toolkit.ecosystem === 'pub') {
+    // The SDK pubspec.yaml's environment asks for, by the lowest version its constraint takes.
+    const path = join(projectDir, 'pubspec.yaml');
+    if (!existsSync(path)) return null;
+    const asked = environmentConstraint(readFileSync(path, 'utf8'), environmentKey(toolkit.crate));
+    const lowest = asked && lowestVersion(asked);
+    return { file: 'pubspec.yaml', versions: lowest ? [lowest] : [] };
+  }
   if (toolkit.ecosystem === 'nuget') {
     const csproj = csprojIn(projectDir);
     if (!csproj) return null;
@@ -201,13 +211,17 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
   for (const { toolkit } of items) {
     const pip = toolkit.ecosystem === 'pip';
     const nuget = toolkit.ecosystem === 'nuget';
+    const pub = toolkit.ecosystem === 'pub';
+    const asks = nuget || pub;
     const there = toolkitVersions(projectDir, toolkit);
     if (there === null) {
-      const file = nuget ? 'one .csproj' : lockOf(toolkit).file;
-      throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project ${nuget ? 'asks for' : 'locks'} decides`, {
+      const file = nuget ? 'one .csproj' : pub ? 'pubspec.yaml' : lockOf(toolkit).file;
+      throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project ${asks ? 'asks for' : 'locks'} decides`, {
         hint: nuget
           ? 'Run "add" in the folder of the project file (.csproj).'
-          : pip
+          : pub
+            ? 'Run "add" at the root of the Dart package, where its pubspec.yaml is.'
+            : pip
             ? 'Run "uv lock" at the root of the project, then add again.'
             : 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
         details: { crate: toolkit.crate, accepts: toolkit.version },
@@ -216,17 +230,22 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
     const locked = there.versions;
     if (!locked.length) {
       const command = nuget ? `dotnet add package ${toolkit.crate}` : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
+      const key = environmentKey(toolkit.crate);
       throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
-        hint: `Add it first ("${command}"), or choose the items of the project's own toolkit.`,
+        hint: pub
+          ? `Give pubspec.yaml's environment the version of ${toolkit.crate} the project is written for ("${key}: ${toolkit.version}"), or choose the items of the project's own toolkit.`
+          : `Add it first ("${command}"), or choose the items of the project's own toolkit.`,
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
     const good = locked.find((v) => accepts(toolkit.version, v));
     if (!good) {
-      throw new BodyshellError('E_TOOLKIT_VERSION', `The project ${nuget ? 'asks for' : 'locks'} ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
+      throw new BodyshellError('E_TOOLKIT_VERSION', `The project ${asks ? 'asks for' : 'locks'} ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
         hint: nuget
           ? `Move the project to a version of ${toolkit.crate} in ${toolkit.version} (its PackageReference or PackageVersion), or take the items of a release written for its version.`
-          : pip
+          : pub
+            ? `Move the project to ${toolkit.crate} ${toolkit.version} (pubspec.yaml's environment, "${environmentKey(toolkit.crate)}"), or take the items of a release written for its version.`
+            : pip
             ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
             : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
         details: { crate: toolkit.crate, locked, accepts: toolkit.version },
@@ -268,9 +287,13 @@ class Files {
 
 /**
  * The project's names, for the placeholders of item paths: its package as pyproject.toml names it
- * (`[tool.uv.build-backend] module-name`, else `[project] name`). Null when nothing names it.
+ * (`[tool.uv.build-backend] module-name`, else `[project] name`), or as pubspec.yaml does (`name`). Null when nothing
+ * names it.
  */
 function projectNames(projectDir: string): AppNames | null {
+  const pubspec = join(projectDir, 'pubspec.yaml');
+  const dart = existsSync(pubspec) ? pubspecName(readFileSync(pubspec, 'utf8')) : null;
+  if (dart) return { ...deriveNames(dart), snake: dart };
   const path = join(projectDir, 'pyproject.toml');
   if (!existsSync(path)) return null;
   const text = readFileSync(path, 'utf8');
@@ -455,8 +478,8 @@ export async function addNativeItems(o: {
   const namesOf = () => {
     appNames ??= projectNames(o.projectDir);
     if (!appNames) {
-      throw new BodyshellError('E_USAGE', 'The items go into the project\'s package, and no pyproject.toml here names it ([project] name)', {
-        hint: 'Run "add" at the root of the Python project, where its pyproject.toml is.',
+      throw new BodyshellError('E_USAGE', 'The items go into the project\'s package, and no pyproject.toml ([project] name) or pubspec.yaml (name) here names it', {
+        hint: 'Run "add" at the root of the Python project or the Dart package, where its pyproject.toml or pubspec.yaml is.',
       });
     }
     return appNames;
@@ -480,9 +503,10 @@ export async function addNativeItems(o: {
   };
 
   // `{pascal}` in a NuGet item's files: the project's root namespace, as its .csproj names it (RootNamespace, else the
-  // file's name).
+  // file's name). `{snake}` in a pub item's files: the package's name, as pubspec.yaml gives it.
   let namespace: string | undefined;
   const fill = (text: string, item: NativeItem) => {
+    if (item.toolkit.ecosystem === 'pub') return text.includes(SNAKE) ? text.split(SNAKE).join(namesOf().snake) : text;
     if (item.toolkit.ecosystem !== 'nuget' || !text.includes(PASCAL)) return text;
     if (namespace === undefined) {
       const csproj = csprojIn(o.projectDir);

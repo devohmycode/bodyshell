@@ -26,9 +26,9 @@ Dart 3.11.4).
   (`lib/widgets/app_page.dart`).
 - Every text, in English and French: `lib/l10n/app_en.arb` (the reference) and `lib/l10n/app_fr.arb`.
   `lib/l10n/app_localizations*.dart` is generated: never edit it.
-- Theme: `lib/theme/app_theme.dart` (`buildTheme`, `AppColors`, `StatusColors`, `accentSwatches`). `docs/tokens.md`
-  lists each colour of the default accent with its role and the pairs that must stay readable; `tokens.json` holds
-  the same for tools.
+- Theme: `lib/theme/app_theme.dart` (`buildTheme`, `AppColors`, `StatusColors`); the accents of the Appearance page:
+  `lib/theme/accents.dart` (`accentSwatches`). `docs/tokens.md` lists each colour of the default accent with its role
+  and the pairs that must stay readable; `tokens.json` holds the same for tools.
 - Settings: `lib/settings/` (`settings.json` in the app's folder, or in `BODYSHELL_CONFIG_DIR`; `localStorage` on the
   web).
 - Tests: `test/`. `test/support.dart` opens the app in a test and presses a key on a control.

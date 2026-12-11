@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "Material's ListTile under KeyboardSelection: one tab stop, the arrows, Home, End and the first letters select, Enter or a double click opens, the selection in the theme's colours.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base",
+    "keyboard-selection"
+  ],
+  "docs": "List is in lib/widgets/keyboard_selection.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/list.md",
+  "meta": {
+    "template": "flutter",
+    "module": "gallery",
+    "components": [
+      "keyboard-selection"
+    ]
+  },
+  "files": []
+}

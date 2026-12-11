@@ -372,14 +372,14 @@
       "properties": {
         "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", "native"] },
         "toolkit": {
-          "description": "native: the toolkit's crate (pip: its distribution; nuget: its package), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip, \"[2.7.0,3.0.0)\" for NuGet). The template's Cargo.toml (pyproject.toml) must ask for the same (its .csproj, a version this accepts), or, for a crate it takes from git, its Cargo.lock lock a version this accepts.",
+          "description": "native: the toolkit's crate (pip: its distribution; nuget: its package; pub: its SDK), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip, \"[2.7.0,3.0.0)\" for NuGet, \"^3.11.4\" for pub). The template's Cargo.toml (pyproject.toml) must ask for the same (its .csproj or pubspec.yaml, a version this accepts), or, for a crate it takes from git, its Cargo.lock lock a version this accepts.",
           "type": "object",
           "required": ["crate", "version"],
           "additionalProperties": false,
           "properties": {
             "crate": { "type": "string", "minLength": 1 },
             "version": { "type": "string", "minLength": 1 },
-            "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), or nuget (the .csproj, and Directory.Packages.props under central package management).", "enum": ["cargo", "pip", "nuget"] }
+            "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), or pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`).", "enum": ["cargo", "pip", "nuget", "pub"] }
           }
         },
         "base": {

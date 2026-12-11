@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/languages.dart';
 import '../settings/app_settings.dart';
 import '../settings/settings_controller.dart';
-import '../theme/app_theme.dart';
+import '../theme/accents.dart';
 import '../widgets/app_page.dart';
 
 /// The Appearance page: the theme, the accent colour and the language. Each choice applies at once and is saved.
