@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "Material's LinearProgressIndicator with its value in words, or without a value while the total is unknown.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Progress bar comes with the base item: it is in lib/theme/app_theme.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/progress-bar.md",
+  "meta": {
+    "template": "flutter",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

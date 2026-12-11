@@ -67,7 +67,8 @@ still fetched.
 | Window content: navigation pane, the page on screen | `lib/shell/app_shell.dart` |
 | The list of pages | `lib/shell/destinations.dart` |
 | Pages: Home, Appearance, About | `lib/pages/` |
-| Theme, status colours, accent swatches | `lib/theme/app_theme.dart` |
+| Theme, status colours | `lib/theme/app_theme.dart` |
+| The accents of the Appearance page | `lib/theme/accents.dart` |
 | Settings and where they are saved | `lib/settings/` |
 | Texts and languages | `lib/l10n/` (`app_en.arb`, `app_fr.arb`, `languages.dart`), `l10n.yaml` |
 | Shared layout: a page, a section | `lib/widgets/app_page.dart` |
@@ -94,6 +95,10 @@ template writes it in `lib/widgets/`, each with its test:
 | tooltip | `FocusTooltip`, `focus_tooltip.dart`: a `Tooltip` that also shows on keyboard focus, and hides with Escape |
 | table | `ScrollingTable`, `scrolling_table.dart`: two `DataTable`s, so that the header stays while the rows scroll |
 | list, tabs, table | `KeyboardSelection`, `keyboard_selection.dart`: one tab stop, the arrows (which keep the focus inside), Home, End and the first letters |
+
+The same components install one by one into any Flutter app on Dart 3.11 or newer, with
+`npx create-bodyshell add <component> --stack flutter` at the root of its package; see
+[Installing a flutter component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-flutter-component).
 
 `test/components_page_test.dart` drives each component of the page with the mouse and the keyboard. What the page
 does not do:

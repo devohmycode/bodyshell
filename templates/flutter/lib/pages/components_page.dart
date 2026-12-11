@@ -647,7 +647,7 @@ class _ComponentsPageState extends State<ComponentsPage> with TickerProviderStat
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // @bodyshell-example list
+          // @bodyshell-example list keyboard-selection
           // One tab stop for the list: the arrows, Home, End and the first letters select, Enter opens
           // (keyboard_selection.dart). A click selects, a double click opens.
           KeyboardSelection(

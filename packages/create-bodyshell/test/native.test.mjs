@@ -863,3 +863,43 @@ test('a native registry reads .resw texts by name, and add merges them into the 
   assert.throws(() => run(['registry', '--source', src]), (e) => /chip: src\/NetKit\/Strings\/fr-FR\/Resources\.resw: "chip\.icon" is not a text/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });
+
+test("a native registry of a Dart SDK: the version pubspec.yaml's environment asks for, the package named {snake}; add fills it", () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/dartkit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'dartkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'badge', 'chip-row']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  assert.deepEqual(item('base').toolkit, { crate: 'dart', version: '^3.11.4', ecosystem: 'pub' });
+  assert.deepEqual(item('base').files.map((f) => f.target), ['lib/theme/app_theme.dart']);
+  // The test imports the package by its name, left as {snake}; a widget is the toolkit's own in the base's theme.
+  const chips = item('chip-row');
+  assert.deepEqual(chips.files.map((f) => f.target), ['lib/widgets/chip_row.dart', 'test/chip_row_test.dart']);
+  assert.match(chips.files[1].content, /^import 'package:\{snake\}\/widgets\/chip_row\.dart';$/m);
+  assert.deepEqual(item('badge').files, []);
+
+  // Installed into a package as `flutter create` makes one: the SDK by the lowest version its constraint takes.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  writeFileSync(join(project, 'pubspec.yaml'), "name: other_app\ndescription: \"A new Flutter project.\"\n\nenvironment:\n  sdk: '>=3.12.0 <4.0.0'\n\ndependencies:\n  flutter:\n    sdk: flutter\n");
+  const first = JSON.parse(run(['add', 'chip-row', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native.toolkit, { crate: 'dart', version: '3.12.0' });
+  assert.deepEqual(first.files, ['lib/theme/app_theme.dart', 'lib/widgets/chip_row.dart', 'test/chip_row_test.dart']);
+  assert.match(read(project, 'test', 'chip_row_test.dart'), /^import 'package:other_app\/widgets\/chip_row\.dart';$/m);
+  const second = JSON.parse(run(['add', 'chip-row', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['chip-row', 'badge'], []]);
+
+  // A Dart SDK the items are not written for, or none, stops the install.
+  writeFileSync(join(project, 'pubspec.yaml'), 'name: other_app\nenvironment:\n  sdk: ^2.19.0\n');
+  assert.throws(() => run(['add', 'chip-row', '--registry', registry, '--json'], project), (e) => /E_TOOLKIT_VERSION/.test(e.stdout));
+  writeFileSync(join(project, 'pubspec.yaml'), 'name: other_app\n');
+  assert.throws(() => run(['add', 'chip-row', '--registry', registry, '--json'], project), (e) => /E_TOOLKIT_MISSING/.test(e.stdout));
+
+  // An item's file may name the app only by its package's name: its display name cannot be filled.
+  const test = join(src, 'templates/dartkit/test/chip_row_test.dart');
+  writeFileSync(test, `${read(test)}// Dart Kit\n`);
+  assert.throws(() => run(['registry', '--source', src]), (e) => /chip_row_test\.dart holds "Dart Kit", which a project names \{name\}: an item's file may name the app only by its package's name \(\{snake\}\)/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});

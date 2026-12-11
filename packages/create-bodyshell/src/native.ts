@@ -1,5 +1,5 @@
 // The native registry: the components of a native template (Rust and its toolkit crate, Python and its toolkit's
-// distribution) in Bodyshell's own item
+// distribution, .NET and its toolkit's NuGet package, Dart and its SDK) in Bodyshell's own item
 // format (schema/registry-item.native.schema.json), for `create-bodyshell add` to install in any project of the
 // same toolkit.
 //
@@ -30,6 +30,7 @@ import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
 import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine, requestedVersion } from './nuget.js';
+import { environmentConstraint, environmentKey, lowestVersion } from './pubspec.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
 
 const HOMEPAGE = 'https://github.com/devohmycode/bodyshell';
@@ -322,6 +323,9 @@ export const SLUG = '{slug}';
 /** In the files of a NuGet item, `{pascal}` stands for the project's root namespace, which its C# and XAML name. */
 export const PASCAL = '{pascal}';
 
+/** In the files of a pub item, `{snake}` stands for the package's name, which a Dart file imports it by (`package:{snake}/…`). */
+export const SNAKE = '{snake}';
+
 // ------------------------------------------------------------------------------------------- versions
 
 function parseVersion(v: string): [number, number, number] | null {
@@ -472,13 +476,16 @@ class NativeRegistryBuilder {
 
   /**
    * What an item carries of a file of the template (its content, a registration line). NuGet: the project's root
-   * namespace as `{pascal}`, which the installer fills; any other name of the app (its display name, its slug) cannot
-   * be filled in a project not made by create-bodyshell, so an item's file must not hold it.
+   * namespace as `{pascal}`; pub: the package's name as `{snake}`; the installer fills them. Any other name of the app
+   * (its display name, its slug) cannot be filled in a project not made by create-bodyshell, so an item's file must not
+   * hold it.
    */
   private carried(file: string, text: string): string {
-    if (this.projectRoot === null) return text;
+    const pub = this.def.toolkit.ecosystem === 'pub';
+    if (this.projectRoot === null && !pub) return text;
+    const [allowed, what] = pub ? [SNAKE, "its package's name"] : [PASCAL, 'its root namespace'];
     return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
-      if (replacement !== PASCAL) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may name the app only by its root namespace (${PASCAL})`);
+      if (replacement !== allowed && replacement !== find) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may name the app only by ${what} (${allowed})`);
     });
   }
 
@@ -539,9 +546,20 @@ class NativeRegistryBuilder {
     this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
   }
 
-  /** The template's Cargo.toml (pyproject.toml, .csproj) asks for the toolkit the registry names. */
+  /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'pub') {
+      // The toolkit is an SDK that pubspec.yaml's environment asks for (`sdk: ^3.11.4` for dart): its lowest version
+      // must be one the items accept.
+      if (!this.files.includes('pubspec.yaml')) this.fail('no pubspec.yaml at the root of the template');
+      const key = environmentKey(crate);
+      const asked = environmentConstraint(this.read('pubspec.yaml'), key);
+      const lowest = asked && lowestVersion(asked);
+      if (!lowest) this.fail(`pubspec.yaml's environment gives ${key} no lowest version, and components.registry.toolkit names ${crate}`);
+      if (!accepts(version, lowest)) this.fail(`pubspec.yaml asks for ${key} ${asked}, which components.registry.toolkit (${version}) does not accept`);
+      return;
+    }
     if (ecosystem === 'nuget') {
       const { file, version: asked } = this.nugetProject();
       if (!asked) this.fail(`${file} references ${crate}, and no Version nor Directory.Packages.props says which version`);

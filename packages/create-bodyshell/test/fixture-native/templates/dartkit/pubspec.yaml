@@ -1,0 +1,16 @@
+name: dart_kit
+description: "Dart Kit, a tiny template for the tool's tests."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.11.4
+  flutter: '>=3.41.6'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

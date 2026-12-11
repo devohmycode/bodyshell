@@ -45,7 +45,8 @@ Usage
   npx create-bodyshell mcp [--source <path>]   the same tools as an MCP server over stdio, for assistants
                                              without a terminal (create and add write only in its roots)
   npx create-bodyshell add <name...>           add modules or components to a project made by create-bodyshell
-  npx create-bodyshell add <name|file|url...>  in a native project made otherwise (Cargo.lock, uv.lock, a .csproj),
+  npx create-bodyshell add <name|file|url...>  in a native project made otherwise (Cargo.lock, uv.lock, a .csproj,
+                                             pubspec.yaml),
                                              install native registry items, the base item first
   npx create-bodyshell verify                  run the checks of a project made by create-bodyshell (types, build, texts)
   npx create-bodyshell show <component> [--stack <stack>]
@@ -413,7 +414,7 @@ async function main(): Promise<void> {
     const dryRun = o['dry-run'] === true;
     const projectDir = process.cwd();
     // A project not made by create-bodyshell takes native registry items: by file, by address, or by name from a registry.
-    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || existsSync(join(projectDir, 'Cargo.toml')) || existsSync(join(projectDir, 'pyproject.toml')) || csprojIn(projectDir) !== null)) {
+    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || existsSync(join(projectDir, 'Cargo.toml')) || existsSync(join(projectDir, 'pyproject.toml')) || existsSync(join(projectDir, 'pubspec.yaml')) || csprojIn(projectDir) !== null)) {
       const registry = nativeRegistryOf({ projectDir, registry: o.registry, stack: o.stack, source, repo, ref: o.ref, version: o.version });
       const done = await addNativeItems({ projectDir, refs: names, registry, log, dryRun });
       if (json) {

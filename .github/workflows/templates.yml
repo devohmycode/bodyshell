@@ -123,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\ndioxus\ngpui\ngpui-ce\npyside\nslint\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\ndioxus\nflutter\ngpui\ngpui-ce\npyside\nslint\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -419,6 +419,29 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh avalonia out/native
+
+  # Every item of flutter's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # a project made by `flutter create`: `flutter analyze` finds no issue in either, their tests pass (those the items
+  # bring among them), and adding the items again changes nothing. On Windows, as the flutter template's jobs.
+  registry-flutter:
+    name: registry flutter (Windows)
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'flutter')
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The Flutter the template was built with, as its jobs take it.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.6
+          channel: stable
+          cache: true
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh flutter out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1364,6 +1387,7 @@ jobs:
       - registry-vue
       - registry-svelte
       - registry-dioxus
+      - registry-flutter
       - registry-gpui-ce
       - registry-gpui
       - registry-pyside

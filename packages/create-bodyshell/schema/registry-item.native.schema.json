@@ -17,14 +17,14 @@
     "description": { "type": "string", "minLength": 1 },
     "categories": { "description": "The template module the component comes from.", "type": "array", "items": { "type": "string" } },
     "toolkit": {
-      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props), and refuses one that `version` does not accept.",
+      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props; pub: pubspec.yaml's environment), and refuses one that `version` does not accept.",
       "type": "object",
       "required": ["crate", "version"],
       "additionalProperties": false,
       "properties": {
-        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution.", "type": "string", "minLength": 1 },
-        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range).", "type": "string", "minLength": 1 },
-        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), or nuget (the .csproj, and Directory.Packages.props under central package management).", "enum": ["cargo", "pip", "nuget"] }
+        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution; for pub, the SDK (`dart`, `flutter`).", "type": "string", "minLength": 1 },
+        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range), \"^3.11.4\" (pub).", "type": "string", "minLength": 1 },
+        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), or pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`).", "enum": ["cargo", "pip", "nuget", "pub"] }
       }
     },
     "registryDependencies": {
@@ -90,7 +90,7 @@
         "additionalProperties": false,
         "properties": {
           "path": { "description": "The file in the template.", "type": "string", "minLength": 1 },
-          "content": { "type": "string" },
+          "content": { "description": "The file itself. In a NuGet item, {pascal} stands for the project's root namespace; in a pub item, {snake} for the package's name (`package:{snake}/…`).", "type": "string" },
           "target": { "description": "Where it lands, relative to the project; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package as pyproject.toml names it.", "type": "string", "minLength": 1 }
         }
       }

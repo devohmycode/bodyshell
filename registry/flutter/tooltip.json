@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "FocusTooltip, Material's Tooltip made to show on keyboard focus as on hover, after a short delay, and to hide with Escape.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tooltip is in lib/widgets/focus_tooltip.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/tooltip.md",
+  "meta": {
+    "template": "flutter",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "lib/widgets/focus_tooltip.dart",
+      "content": "// A short text about a control: Material's `Tooltip`, which shows on hover, made to show on keyboard focus too,\n// after the same short delay, and to hide with Escape.\n\nimport 'dart:async';\n\nimport 'package:flutter/material.dart';\nimport 'package:flutter/services.dart';\n\n/// A [Tooltip] for [child] that also shows while the keyboard is on it, after [delay], and hides with Escape.\n///\n/// For a button that is only an icon, the `tooltip` of `IconButton` gives it its accessible name; this widget is\n/// for the other controls.\nclass FocusTooltip extends StatefulWidget {\n  const FocusTooltip({\n    super.key,\n    required this.message,\n    required this.child,\n    this.delay = const Duration(milliseconds: 500),\n  });\n\n  final String message;\n  final Widget child;\n  final Duration delay;\n\n  @override\n  State<FocusTooltip> createState() => _FocusTooltipState();\n}\n\nclass _FocusTooltipState extends State<FocusTooltip> {\n  final GlobalKey<TooltipState> _tooltip = GlobalKey<TooltipState>();\n  Timer? _timer;\n\n  @override\n  void dispose() {\n    _timer?.cancel();\n    super.dispose();\n  }\n\n  void _onFocusChange(bool focused) {\n    _timer?.cancel();\n    // The keyboard brings the focus; a click does too, but the pointer already shows the tooltip.\n    if (focused && FocusManager.instance.highlightMode == FocusHighlightMode.traditional) {\n      _timer = Timer(widget.delay, () => _tooltip.currentState?.ensureTooltipVisible());\n    } else if (!focused) {\n      Tooltip.dismissAllToolTips();\n    }\n  }\n\n  KeyEventResult _onKey(FocusNode node, KeyEvent event) {\n    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.escape) {\n      _timer?.cancel();\n      if (Tooltip.dismissAllToolTips()) return KeyEventResult.handled;\n    }\n    return KeyEventResult.ignored;\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Focus(\n      // Not a stop of its own: it hears the focus of the control inside.\n      canRequestFocus: false,\n      skipTraversal: true,\n      onFocusChange: _onFocusChange,\n      onKeyEvent: _onKey,\n      child: Tooltip(key: _tooltip, message: widget.message, waitDuration: widget.delay, child: widget.child),\n    );\n  }\n}\n",
+      "target": "lib/widgets/focus_tooltip.dart"
+    },
+    {
+      "path": "test/focus_tooltip_test.dart",
+      "content": "// FocusTooltip: a tooltip that shows on hover and on keyboard focus, after a short delay, and hides with Escape.\n\nimport 'package:{snake}/widgets/focus_tooltip.dart';\nimport 'package:flutter/gestures.dart';\nimport 'package:flutter/material.dart';\nimport 'package:flutter/services.dart';\nimport 'package:flutter_test/flutter_test.dart';\n\nFuture<void> _open(WidgetTester tester) {\n  return tester.pumpWidget(\n    MaterialApp(\n      home: Scaffold(\n        body: Column(\n          children: [\n            TextButton(onPressed: () {}, child: const Text('before')),\n            FocusTooltip(\n              message: 'What it does',\n              child: TextButton(onPressed: () {}, child: const Text('Help')),\n            ),\n            TextButton(onPressed: () {}, child: const Text('after')),\n          ],\n        ),\n      ),\n    ),\n  );\n}\n\n/// Tabs from the button before onto the one with the tooltip.\nFuture<void> _tabIn(WidgetTester tester) async {\n  Focus.of(tester.element(find.text('before'))).requestFocus();\n  await tester.pump();\n  await tester.sendKeyEvent(LogicalKeyboardKey.tab);\n  await tester.pump();\n}\n\nfinal Finder _tip = find.text('What it does');\n\nvoid main() {\n  testWidgets('shows on keyboard focus after a short delay, and Escape hides it', (tester) async {\n    await _open(tester);\n    await _tabIn(tester);\n    expect(Focus.of(tester.element(find.text('Help'))).hasPrimaryFocus, isTrue);\n\n    await tester.pump(const Duration(milliseconds: 300));\n    expect(_tip, findsNothing);\n    await tester.pump(const Duration(milliseconds: 300));\n    await tester.pumpAndSettle();\n    expect(_tip, findsOneWidget);\n\n    await tester.sendKeyEvent(LogicalKeyboardKey.escape);\n    await tester.pumpAndSettle();\n    expect(_tip, findsNothing);\n    expect(Focus.of(tester.element(find.text('Help'))).hasPrimaryFocus, isTrue);\n  });\n\n  testWidgets('hides when the focus leaves', (tester) async {\n    await _open(tester);\n    await _tabIn(tester);\n    await tester.pump(const Duration(milliseconds: 600));\n    await tester.pumpAndSettle();\n    expect(_tip, findsOneWidget);\n\n    await tester.sendKeyEvent(LogicalKeyboardKey.tab);\n    await tester.pumpAndSettle();\n    expect(_tip, findsNothing);\n  });\n\n  testWidgets('shows on hover after the same delay', (tester) async {\n    await _open(tester);\n    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);\n    await mouse.addPointer(location: Offset.zero);\n    addTearDown(mouse.removePointer);\n\n    await mouse.moveTo(tester.getCenter(find.text('Help')));\n    await tester.pump(const Duration(milliseconds: 300));\n    expect(_tip, findsNothing);\n    await tester.pump(const Duration(milliseconds: 300));\n    await tester.pumpAndSettle();\n    expect(_tip, findsOneWidget);\n\n    await mouse.moveTo(Offset.zero);\n    await tester.pump(const Duration(seconds: 1));\n    await tester.pumpAndSettle();\n    expect(_tip, findsNothing);\n  });\n}\n",
+      "target": "test/focus_tooltip_test.dart"
+    }
+  ]
+}

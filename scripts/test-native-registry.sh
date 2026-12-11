@@ -3,17 +3,18 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, a WinUI 3 or an Avalonia project written by hand,
-#     set up as the registry's base item says), to which the base item, then every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3 or an Avalonia
+#     project written by hand, set up as the registry's base item says), to which the base item, then every item, is
+#     added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
 # (scripts/native-registry/zgx). winui's are C# and XAML: there the test is a page of every component, shown once in
-# the app's window (scripts/native-registry/winui). avalonia's are C# and AXAML too: there the hand-written project
-# gets a window of every component and tests that drive it on Avalonia's headless platform
-# (scripts/native-registry/avalonia).
+# the app's window (scripts/native-registry/winui). flutter's are Dart: `flutter analyze` must find no issue, and the
+# tests the items bring must pass. avalonia's are C# and AXAML too: there the hand-written project gets a window of
+# every component and tests that drive it on Avalonia's headless platform (scripts/native-registry/avalonia).
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|flutter|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -268,6 +269,51 @@ smoke.log
       sed -e "s/@AVALONIA@/$avalonia/" -e "s/@XUNIT@/$xunit/" "$project/wired/Tests/NativeApp.Tests.csproj" > "$1/$dotnet_tests"
     }
     ;;
+  flutter)
+    ecosystem=pub
+    # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
+    fresh_project() { # <folder> <toolkit SDK> <toolkit version>
+      flutter create --no-pub --platforms web --project-name native_app "$1"
+    }
+    # The app given the base's theme, as its docs say, and a test of it in place of the counter's.
+    declare_modules() { # <folder>
+      cat > "$1/lib/main.dart" <<'EOF'
+import 'package:flutter/material.dart';
+
+import 'theme/app_theme.dart';
+
+void main() => runApp(const NativeApp());
+
+class NativeApp extends StatelessWidget {
+  const NativeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: buildTheme(seed: AppColors.seed, brightness: Brightness.light),
+      darkTheme: buildTheme(seed: AppColors.seed, brightness: Brightness.dark),
+      home: const Scaffold(body: Center(child: Text('native_app'))),
+    );
+  }
+}
+EOF
+      cat > "$1/test/widget_test.dart" <<'EOF'
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:native_app/main.dart';
+import 'package:native_app/theme/app_theme.dart';
+
+void main() {
+  testWidgets("the app wears the base's theme", (tester) async {
+    await tester.pumpWidget(const NativeApp());
+    final theme = Theme.of(tester.element(find.text('native_app')));
+    expect(theme.colorScheme, AppColors.light);
+    expect(theme.extension<StatusColors>(), StatusColors.light);
+  });
+}
+EOF
+    }
+    ;;
   *) echo "no native setup for $stack in $(basename "$0"): add its case" >&2; exit 2 ;;
 esac
 
@@ -408,6 +454,21 @@ case "$ecosystem" in
         "$zgx" test ui 2>&1 | tee -a "$2"
       )
     }
+    ;;
+  pub)
+    # pubspec.yaml asks for the toolkit's version: nothing to lock before adding.
+    lock() { :; }
+    # The packages, then the analyzer (any issue fails, an info included) and the tests.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        flutter pub get 2>&1 | tee "$2"
+        flutter analyze 2>&1 | tee -a "$2"
+        flutter test 2>&1 | tee -a "$2"
+      )
+    }
+    # Where the analyzer or a test names a file: `lib\widgets\toast.dart:12:5`, `test/toast_test.dart:40:7`.
+    fault='([^\s:"'"'"']+\.dart):\d+'
     ;;
   nuget)
     # NuGet asks the project file for the toolkit's version: nothing to lock.

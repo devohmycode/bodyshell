@@ -103,6 +103,14 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   (`gallery.fr.json`), and a NuGet version that names an MSBuild property (`$(AvaloniaVersion)`).
   `scripts/test-native-registry.sh avalonia` also tests a window of every component in an Avalonia app written by
   hand; the CI job `registry avalonia` runs it ([registry/README.md](registry/README.md#installing-an-avalonia-component)).
+- **flutter's registry.** `registry/flutter/` holds the base item (the Material 3 theme in `lib/theme/app_theme.dart`)
+  and 25 components for any Flutter app on Dart 3.11: the confirm dialog, the toast, the alert, the empty state, the
+  tooltip, the table and the keyboard selection that the tabs and the list share, each a widget with its test, and the
+  16 others as Material's own widgets in the base's theme, which bring no file. The tool reads a toolkit that is an
+  SDK `pubspec.yaml`'s `environment` asks for (ecosystem `pub`), and fills `{snake}`, the package a Dart file imports
+  itself by, from `pubspec.yaml`'s `name`. `scripts/test-native-registry.sh flutter` adds every item to a project made
+  by `flutter create` too; the CI job `registry flutter` runs it on Windows
+  ([registry/README.md](registry/README.md#installing-a-flutter-component)).
 - **Fixed in `add` along the way:**
   - a translation file with component markers took every text of the component's modules: a `minimal` gpui-ce
     project got the agents pages' French texts, and failed its translation test. It now gets the component's texts
