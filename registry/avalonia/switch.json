@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Avalonia's ToggleSwitch for a setting applied at once: its header is its content, so a click on it toggles too and names it, On and Off are in words (translated); Space toggles it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Assets/i18n/en.json",
+      "texts": {
+        "common.on": "On",
+        "common.off": "Off"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Assets/i18n/fr.json",
+      "texts": {
+        "common.on": "Activé",
+        "common.off": "Désactivé"
+      },
+      "flat": true
+    }
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Switch.axaml\" />"
+    }
+  ],
+  "docs": "Switch is in Styles/Switch.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/switch.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Switch.axaml",
+      "content": "<!-- Switch: Avalonia's ToggleSwitch, On and Off in words (common.on, common.off), with Material You's track and\n     knob. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ToggleSwitch's own On / Off labels are English only. -->\n  <Style Selector=\"ToggleSwitch\">\n    <Setter Property=\"OnContent\" Value=\"{DynamicResource common.on}\" />\n    <Setter Property=\"OffContent\" Value=\"{DynamicResource common.off}\" />\n  </Style>\n\n  <!-- ToggleSwitch: M3 track, knob and hover color. No hover scale on the control itself: its label is part of it, so the text would grow with the switch. -->\n  <Style Selector=\"Window.material-you ToggleSwitch\">\n    <Setter Property=\"Transitions\">\n      <Transitions>\n        <TransformOperationsTransition Property=\"RenderTransform\" Duration=\"0:0:0.18\" Easing=\"BackEaseOut\" />\n      </Transitions>\n    </Setter>\n  </Style>\n  <!-- The track keeps Avalonia's own corners (a full pill, like the outline behind it). It used to take SoftRadiusPill, so\n       with a low Softness the \"on\" fill turned square inside a round outline. -->\n  <Style Selector=\"Window.material-you ToggleSwitch /template/ Border#SwitchKnobBounds\">\n    <Setter Property=\"Transitions\">\n      <Transitions>\n        <BrushTransition Property=\"Background\" Duration=\"0:0:0.18\" />\n        <BrushTransition Property=\"BorderBrush\" Duration=\"0:0:0.18\" />\n      </Transitions>\n    </Setter>\n  </Style>\n  <Style Selector=\"Window.material-you ToggleSwitch:pointerover /template/ Border#SwitchKnobBounds\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource AccentBrush}\" />\n  </Style>\n  <Style Selector=\"Window.material-you ToggleSwitch:checked /template/ Border#SwitchKnobBounds\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource AccentBrush}\" />\n  </Style>\n  <!-- On + hover: the same accent as the Save button's hover (the accent, a little darker), not AccentStrong, which is\n       the dark navy / pale lavender \"on container\" colour of the palette. -->\n  <Style Selector=\"Window.material-you ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentButtonBackgroundPointerOver}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource AccentButtonBackgroundPointerOver}\" />\n  </Style>\n  <Style Selector=\"Window.material-you ToggleSwitch:checked /template/ Ellipse#SwitchKnob\">\n    <Setter Property=\"Fill\" Value=\"{DynamicResource OnAccentBrush}\" />\n  </Style>\n\n  <Style Selector=\"Window.reduced-motion ToggleSwitch, Window.reduced-motion ToggleSwitch /template/ Border#SwitchKnobBounds, Window.reduced-motion ToggleSwitch /template/ Ellipse#SwitchKnob\">\n    <Setter Property=\"Transitions\" Value=\"{x:Null}\" />\n  </Style>\n  <Style Selector=\"Window.reduced-motion ToggleSwitch:pointerover\">\n    <Setter Property=\"RenderTransform\" Value=\"none\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Switch.axaml"
+    }
+  ]
+}

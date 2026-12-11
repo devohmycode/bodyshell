@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A message inside the page: info, success, warning or error, each with its icon and tint, holding a title, a text and optional action buttons.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Alert is in Controls/Alert.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/alert.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/Alert.axaml",
+      "content": "<!-- Alert: a message inside the page, info, success, warning or error (Kind), each with its icon and tint, holding a\n     title, a text and optional actions (Actions, buttons on the right). Avalonia has no inline message of its own. -->\n<UserControl xmlns=\"https://github.com/avaloniaui\"\n             xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n             xmlns:c=\"using:{pascal}.Controls\"\n             x:Class=\"{pascal}.Controls.Alert\"\n             x:Name=\"Root\">\n  <UserControl.Styles>\n    <Style Selector=\"c|Alert Border#Frame\">\n      <Setter Property=\"Background\" Value=\"{DynamicResource AccentFaintBrush}\" />\n    </Style>\n    <Style Selector=\"c|Alert PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource AccentBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Info}\" />\n    </Style>\n    <Style Selector=\"c|Alert:success Border#Frame\">\n      <Setter Property=\"Background\" Value=\"{DynamicResource SuccessFaintBrush}\" />\n    </Style>\n    <Style Selector=\"c|Alert:success PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource SuccessBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Success}\" />\n    </Style>\n    <Style Selector=\"c|Alert:warning Border#Frame\">\n      <Setter Property=\"Background\" Value=\"{DynamicResource WarningFaintBrush}\" />\n    </Style>\n    <Style Selector=\"c|Alert:warning PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource WarningBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Warning}\" />\n    </Style>\n    <Style Selector=\"c|Alert:error Border#Frame\">\n      <Setter Property=\"Background\" Value=\"{DynamicResource DangerFaintBrush}\" />\n    </Style>\n    <Style Selector=\"c|Alert:error PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource DangerBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Error}\" />\n    </Style>\n  </UserControl.Styles>\n\n  <Border x:Name=\"Frame\" CornerRadius=\"{DynamicResource SoftRadiusSmall}\" Padding=\"14,12\"\n          BorderBrush=\"{DynamicResource SubtleBorderBrush}\" BorderThickness=\"1\">\n    <Grid ColumnDefinitions=\"Auto,*,Auto\">\n      <PathIcon x:Name=\"KindIcon\" Width=\"18\" Height=\"18\" Margin=\"0,1,12,0\" VerticalAlignment=\"Top\" />\n      <StackPanel Grid.Column=\"1\" Spacing=\"2\" VerticalAlignment=\"Center\">\n        <TextBlock FontWeight=\"SemiBold\" TextWrapping=\"Wrap\" Text=\"{Binding #Root.Title}\"\n                   IsVisible=\"{Binding #Root.Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}\" />\n        <TextBlock TextWrapping=\"Wrap\" Text=\"{Binding #Root.Text}\"\n                   IsVisible=\"{Binding #Root.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}\" />\n      </StackPanel>\n      <ContentPresenter Grid.Column=\"2\" Margin=\"12,0,0,0\" VerticalAlignment=\"Center\" Content=\"{Binding #Root.Actions}\" />\n    </Grid>\n  </Border>\n</UserControl>\n",
+      "target": "Controls/Alert.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/Alert.axaml.cs",
+      "content": "// Alert: a message inside the page (Alert.axaml). Kind picks the look and the icon; Title, Text and Actions fill it.\n// Assistive technology reads the title as its name and the text as its help text.\n\nusing Avalonia;\nusing Avalonia.Automation;\nusing Avalonia.Controls;\n\nnamespace {pascal}.Controls;\n\n/// <summary>The four kinds of message an alert or a toast can be.</summary>\npublic enum AlertKind\n{\n    Info,\n    Success,\n    Warning,\n    Error,\n}\n\npublic partial class Alert : UserControl\n{\n    public static readonly StyledProperty<AlertKind> KindProperty =\n        AvaloniaProperty.Register<Alert, AlertKind>(nameof(Kind));\n\n    public static readonly StyledProperty<string?> TitleProperty =\n        AvaloniaProperty.Register<Alert, string?>(nameof(Title));\n\n    public static readonly StyledProperty<string?> TextProperty =\n        AvaloniaProperty.Register<Alert, string?>(nameof(Text));\n\n    public static readonly StyledProperty<object?> ActionsProperty =\n        AvaloniaProperty.Register<Alert, object?>(nameof(Actions));\n\n    public AlertKind Kind\n    {\n        get => GetValue(KindProperty);\n        set => SetValue(KindProperty, value);\n    }\n\n    public string? Title\n    {\n        get => GetValue(TitleProperty);\n        set => SetValue(TitleProperty, value);\n    }\n\n    public string? Text\n    {\n        get => GetValue(TextProperty);\n        set => SetValue(TextProperty, value);\n    }\n\n    /// <summary>Optional buttons, shown at the end of the message.</summary>\n    public object? Actions\n    {\n        get => GetValue(ActionsProperty);\n        set => SetValue(ActionsProperty, value);\n    }\n\n    public Alert()\n    {\n        InitializeComponent();\n        UpdateKind();\n    }\n\n    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)\n    {\n        base.OnPropertyChanged(change);\n        if (change.Property == KindProperty)\n            UpdateKind();\n        else if (change.Property == TitleProperty)\n            AutomationProperties.SetName(this, Title);\n        else if (change.Property == TextProperty)\n            AutomationProperties.SetHelpText(this, Text);\n    }\n\n    private void UpdateKind()\n    {\n        PseudoClasses.Set(\":success\", Kind == AlertKind.Success);\n        PseudoClasses.Set(\":warning\", Kind == AlertKind.Warning);\n        PseudoClasses.Set(\":error\", Kind == AlertKind.Error);\n    }\n}\n",
+      "target": "Controls/Alert.axaml.cs"
+    }
+  ]
+}

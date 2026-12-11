@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "Avalonia's Separator as a hairline in the quiet border colour, across by default and down with class vertical.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Separator.axaml\" />"
+    }
+  ],
+  "docs": "Separator is in Styles/Separator.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/separator.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Separator.axaml",
+      "content": "<!-- Separator: Avalonia's Separator as a hairline. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ───────── Separator: a hairline in the quiet border colour, across by default, down with class \"vertical\" ───────── -->\n  <Style Selector=\"Separator\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n  </Style>\n  <Style Selector=\"Separator.vertical\">\n    <Setter Property=\"Width\" Value=\"1\" />\n    <Setter Property=\"Height\" Value=\"NaN\" />\n    <Setter Property=\"Margin\" Value=\"8,0\" />\n    <Setter Property=\"HorizontalAlignment\" Value=\"Center\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Stretch\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Separator.axaml"
+    }
+  ]
+}

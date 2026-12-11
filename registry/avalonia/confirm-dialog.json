@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A modal dialog that asks before a destructive action: the focus starts on Cancel, the confirm button is in the danger colour, Escape cancels.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Assets/i18n/en.json",
+      "texts": {
+        "common.cancel": "Cancel",
+        "common.delete": "Delete"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Assets/i18n/fr.json",
+      "texts": {
+        "common.cancel": "Annuler",
+        "common.delete": "Supprimer"
+      },
+      "flat": true
+    },
+    {
+      "language": "en",
+      "target": "Assets/i18n/gallery.en.json",
+      "texts": {
+        "components.dialog.title": "Delete the project?",
+        "components.dialog.text": "This cannot be undone. The dialog shows over the page and closes with Escape."
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Assets/i18n/gallery.fr.json",
+      "texts": {
+        "components.dialog.title": "Supprimer le projet ?",
+        "components.dialog.text": "Cette action ne peut pas être annulée. Le dialogue s'affiche par-dessus la page et se ferme avec Échap."
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Confirm dialog is in Views/ConfirmDialog.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/confirm-dialog.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Views/ConfirmDialog.axaml",
+      "content": "<!-- Confirm dialog: a modal dialog that asks before a destructive action. ShowDialog<bool>(owner) gives true for the\n     confirm button, drawn in the danger colour. The focus starts on Cancel, the safe answer, and Escape cancels. -->\n<Window xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n        x:Class=\"{pascal}.Views.ConfirmDialog\"\n        Title=\"{DynamicResource components.dialog.title}\"\n        Width=\"420\" SizeToContent=\"Height\" CanResize=\"False\" ShowInTaskbar=\"False\"\n        WindowStartupLocation=\"CenterOwner\">\n  <StackPanel Margin=\"24,22,24,20\" Spacing=\"10\">\n    <TextBlock Classes=\"h2\" Text=\"{DynamicResource components.dialog.title}\" />\n    <TextBlock Classes=\"muted\" TextWrapping=\"Wrap\" Text=\"{DynamicResource components.dialog.text}\" />\n    <StackPanel Orientation=\"Horizontal\" Spacing=\"8\" HorizontalAlignment=\"Right\" Margin=\"0,12,0,0\">\n      <Button x:Name=\"CancelButton\" IsCancel=\"True\" Content=\"{DynamicResource common.cancel}\" Click=\"OnCancel\" />\n      <Button x:Name=\"ConfirmButton\" Classes=\"danger\" Content=\"{DynamicResource common.delete}\" Click=\"OnConfirm\" />\n    </StackPanel>\n  </StackPanel>\n</Window>\n",
+      "target": "Views/ConfirmDialog.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Views/ConfirmDialog.axaml.cs",
+      "content": "using Avalonia;\nusing Avalonia.Controls;\nusing Avalonia.Input;\nusing Avalonia.Interactivity;\nusing {pascal}.Services;\n\nnamespace {pascal}.Views;\n\npublic partial class ConfirmDialog : Window\n{\n    public ConfirmDialog()\n    {\n        InitializeComponent();\n        Motion.Track(this);\n        UiZoom.Track(this);\n        Opened += (_, _) => CancelButton.Focus(NavigationMethod.Tab);\n    }\n\n    /// <summary>\n    /// Shown over a window, the dialog takes its icon and its look (the material-you class, which ThemeService sets on\n    /// the app's windows), so that it needs nothing of the app's own services.\n    /// </summary>\n    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)\n    {\n        base.OnPropertyChanged(change);\n        if (change.Property == OwnerProperty && Owner is Window owner)\n        {\n            Icon ??= owner.Icon;\n            Classes.Set(\"material-you\", owner.Classes.Contains(\"material-you\"));\n        }\n    }\n\n    private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);\n\n    private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);\n}\n",
+      "target": "Views/ConfirmDialog.axaml.cs"
+    }
+  ]
+}
