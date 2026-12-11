@@ -213,7 +213,8 @@ Four fields are Bodyshell's own:
   another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
   `locales/en.toml` and `fr.toml` hold them (`control.on` is `on` under `[control]`), each going into its table; in a
   JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their
-  dotted path (`"ds.select.placeholder"`); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
+  dotted path (`"ds.select.placeholder"`), each at the top under its whole key with `"flat": true` (avalonia's
+  `Assets/i18n/en.json`, and `gallery.en.json` for a module's own texts: the language is the last part of the name); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
   the language of the file's folder, English too, keyed by their name. A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the

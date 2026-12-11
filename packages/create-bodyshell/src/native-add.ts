@@ -354,10 +354,11 @@ function append(text: string, lines: string[]): string {
 }
 
 /**
- * Texts merged into a JSON translation file by their dotted paths, those it has left alone; null when it has them all.
+ * Texts merged into a JSON translation file by their dotted paths (`flat`: each under its whole key, at the top), those
+ * it has left alone; null when it has them all.
  * The file keeps its indentation and line endings.
  */
-function mergeJson(text: string, texts: Record<string, string>, target: string): { text: string; added: number } | null {
+function mergeJson(text: string, texts: Record<string, string>, target: string, flat = false): { text: string; added: number } | null {
   let data: Record<string, unknown>;
   try {
     data = text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
@@ -366,6 +367,13 @@ function mergeJson(text: string, texts: Record<string, string>, target: string):
   }
   let added = 0;
   for (const [key, value] of Object.entries(texts)) {
+    if (flat) {
+      if (data[key] === undefined) {
+        data[key] = value;
+        added++;
+      }
+      continue;
+    }
     const parts = key.split('.');
     let node: Record<string, unknown> = data;
     for (const part of parts.slice(0, -1)) {
@@ -544,7 +552,7 @@ export async function addNativeItems(o: {
       const target = place(m.target, from);
       if (target.endsWith('.json')) {
         const there = files.get(target);
-        const merged = mergeJson(there ?? '', m.texts, target);
+        const merged = mergeJson(there ?? '', m.texts, target, m.flat);
         if (merged) {
           files.set(target, merged.text);
           texts += merged.added;

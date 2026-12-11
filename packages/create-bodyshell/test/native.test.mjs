@@ -232,6 +232,58 @@ test('a toolkit taken from git and texts kept by key in JSON files: the registry
   rmSync(src, { recursive: true, force: true });
 });
 
+test('flat JSON texts, a language over several files: the registry reads them by whole key, add keeps them flat', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  const src = copyFixture();
+  const kit = join(src, 'templates/kit');
+  // Avalonia's shape: each text under its whole key, and a module's texts in a file of their own per language.
+  const write = (name, data) => writeFileSync(join(kit, 'locales', name), JSON.stringify(data, null, 2) + '\n');
+  write('en.json', { 'kit.title': 'Kit', 'common.on': 'On', 'common.off': 'Off' });
+  write('fr.json', { 'kit.title': 'Kit', 'common.on': 'Activé', 'common.off': 'Désactivé' });
+  write('gallery.en.json', { 'stepper.step': 'Step' });
+  write('gallery.fr.json', { 'stepper.step': 'Pas' });
+  const manifestPath = join(kit, 'bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.messages.push('locales/*.json');
+  manifest.components.items.button.messageKeys = ['common.on'];
+  manifest.components.items.slider.messageKeys = ['common'];
+  manifest.components.items.stepper.messageKeys = ['stepper.step', 'common.on'];
+  manifest.components.registry.base.messageKeys = ['kit.title'];
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  run(['registry', '--source', src]);
+  const item = (name) => JSON.parse(read(src, 'registry', 'kit', `${name}.json`));
+  for (const name of ['base', 'button', 'slider', 'stepper']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  const json = (name) => item(name).messages.filter((m) => m.target.endsWith('.json'));
+  assert.deepEqual(json('base'), [
+    { language: 'en', target: 'locales/en.json', texts: { 'kit.title': 'Kit' }, flat: true },
+    { language: 'fr', target: 'locales/fr.json', texts: { 'kit.title': 'Kit' }, flat: true },
+  ]);
+  // A key that starts several texts takes them all.
+  assert.deepEqual(json('slider')[1].texts, { 'common.on': 'Activé', 'common.off': 'Désactivé' });
+  // The language of gallery.fr.json is fr; the files that hold none of the keys are left out.
+  assert.deepEqual(json('stepper'), [
+    { language: 'en', target: 'locales/gallery.en.json', texts: { 'stepper.step': 'Step' }, flat: true },
+    { language: 'fr', target: 'locales/gallery.fr.json', texts: { 'stepper.step': 'Pas' }, flat: true },
+  ]);
+
+  // Into a project's flat file, and a file the project lacks, made flat.
+  const project = join(src, 'other');
+  mkdirSync(join(project, 'locales'), { recursive: true });
+  writeFileSync(join(project, 'Cargo.toml'), '[package]\nname = "other"\nversion = "0.1.0"\n\n[dependencies]\ngpui = { package = "gpui_ce_kit", version = "0.3" }\n');
+  writeFileSync(join(project, 'Cargo.lock'), 'version = 4\n\n[[package]]\nname = "gpui_ce_kit"\nversion = "0.3.0"\n');
+  writeFileSync(join(project, 'locales/en.json'), '{\n  "mine.text": "Mine",\n  "common.on": "Lit"\n}\n');
+  run(['add', 'stepper', '--registry', join(src, 'registry', 'kit')], project);
+  assert.equal(read(project, 'locales/en.json'), '{\n  "mine.text": "Mine",\n  "common.on": "Lit",\n  "kit.title": "Kit"\n}\n');
+  assert.deepEqual(JSON.parse(read(project, 'locales/gallery.fr.json')), { 'stepper.step': 'Pas' });
+  const again = JSON.parse(run(['add', 'stepper', '--registry', join(src, 'registry', 'kit'), '--json'], project));
+  assert.deepEqual([again.present, again.files], [['stepper'], []]);
+
+  // A key that no file of a language holds is refused.
+  write('gallery.fr.json', {});
+  assert.throws(() => run(['registry', '--source', src]), (e) => /no JSON translation file in "fr" has the key "stepper\.step"/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
 test('a native registry tells apart components that belong to the core, and leaves out texts the base does not show', () => {
   const src = copyFixture();
   const manifestPath = join(src, 'templates/kit/bodyshell.template.json');
