@@ -429,7 +429,7 @@ case "$ecosystem" in
           fi
           exit 0
         fi
-        dotnet build -warnaserror 2>&1 | tee "$2"
+        dotnet build -warnaserror 2>&1 | tee "$2" || exit 1
         [ -f MainPage.xaml.cs ] || exit 0
         exe=$(find bin -name 'NativeApp.exe' | head -n 1)
         rm -f smoke.log
