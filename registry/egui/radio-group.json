@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End; widgets::swatch, a colour picked as a radio button.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod radio;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod radio;",
+      "line": "pub use radio::{radio, swatch};",
+      "continues": true
+    }
+  ],
+  "docs": "Radio group is in src/widgets/radio.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/radio-group.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/radio.rs",
+      "content": "//! A radio button, one choice of a group, and a colour to pick as a radio button.\n\nuse eframe::egui::{\n    Color32, Rect, Response, Role, Sense, Stroke, TextStyle, TextWrapMode, Ui, WidgetInfo, WidgetText, pos2, vec2,\n};\n\nuse crate::theme::Look;\n\n/// A radio button: one choice of a group, drawn as egui draws its own. `sense` comes from the group\n/// ([`Choices::sense`]), which keeps one stop of Tab for all its choices.\npub fn radio(ui: &mut Ui, sense: Sense, checked: bool, text: &str) -> Response {\n    let spacing = ui.spacing();\n    let (icon_width, gap) = (spacing.icon_width, spacing.icon_spacing);\n    let height = spacing.interact_size.y.max(icon_width);\n    let galley = WidgetText::from(text).into_galley(ui, Some(TextWrapMode::Extend), f32::INFINITY, TextStyle::Body);\n    let size = vec2(icon_width + gap + galley.size().x, height.max(galley.size().y));\n    let (rect, response) = ui.allocate_exact_size(size, sense);\n    response.widget_info(|| WidgetInfo::selected(Role::RadioButton, ui.is_enabled(), checked, text));\n    if ui.is_rect_visible(rect) {\n        let visuals = ui.style().interact(&response);\n        let icon = Rect::from_min_size(rect.min, vec2(icon_width, rect.height()));\n        let (dot, ring) = ui.spacing().icon_rectangles(icon);\n        let painter = ui.painter();\n        painter.circle(ring.center(), ring.width() / 2.0 + visuals.expansion, visuals.bg_fill, visuals.bg_stroke);\n        if checked {\n            painter.circle_filled(dot.center(), dot.width() / 3.0, visuals.fg_stroke.color);\n        }\n        let text_at = pos2(icon.right() + gap, rect.center().y - galley.size().y / 2.0);\n        painter.galley(text_at, galley, visuals.text_color());\n    }\n    response\n}\n\n/// A colour to pick among others, as a radio button: a disc of the colour, ringed when it is the chosen one. `sense`\n/// comes from the group ([`Choices::sense`]).\npub fn swatch(ui: &mut Ui, look: &Look, sense: Sense, colour: Color32, name: &str, chosen: bool) -> Response {\n    let (rect, response) = ui.allocate_exact_size(vec2(30.0, 30.0), sense);\n    response.widget_info(|| WidgetInfo::selected(Role::RadioButton, ui.is_enabled(), chosen, name));\n    if ui.is_rect_visible(rect) {\n        let painter = ui.painter();\n        painter.circle_filled(rect.center(), 10.0, colour);\n        if response.has_focus() {\n            painter.circle_stroke(rect.center(), 13.5, Stroke::new(1.5, look.accent.text));\n        } else if chosen {\n            painter.circle_stroke(rect.center(), 13.5, Stroke::new(1.5, look.p.text));\n        } else if response.hovered() {\n            painter.circle_stroke(rect.center(), 13.5, Stroke::new(1.0, look.p.text_muted));\n        }\n    }\n    response.on_hover_text(name)\n}\n",
+      "target": "src/widgets/radio.rs"
+    }
+  ]
+}

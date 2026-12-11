@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short text about a control: egui's tooltip through widgets::tooltip, which shows it on hover and on keyboard focus after a short delay, hides it with Escape, and gives it to assistive technology as the control's description.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use tone::{Tone, away};",
+      "line": "mod tooltip;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod tooltip;",
+      "line": "pub use tooltip::tooltip;",
+      "continues": true
+    }
+  ],
+  "docs": "Tooltip is in src/widgets/tooltip.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/tooltip.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/tooltip.rs",
+      "content": "//! A short text about a control, which the keyboard shows too.\n\nuse eframe::egui::{Key, Response};\n\n/// A short text about a control: egui's tooltip, shown when the pointer rests on the control, and shown too when the\n/// keyboard brings the focus to it, after the same delay. Escape hides it until the pointer and the focus leave.\n/// Assistive technology reads it as the control's description.\npub fn tooltip(response: Response, text: &str) -> Response {\n    let ctx = response.ctx.clone();\n    ctx.accesskit_node_builder(response.id, |node| node.set_description(text));\n    let hidden = response.id.with(\"tooltip hidden\");\n    let since = response.id.with(\"focused since\");\n    let focused = response.has_focus();\n    if !focused && !response.hovered() {\n        ctx.data_mut(|d| {\n            d.remove::<bool>(hidden);\n            d.remove::<f64>(since);\n        });\n        return response;\n    }\n    if ctx.input(|i| i.key_pressed(Key::Escape)) {\n        ctx.data_mut(|d| d.insert_temp(hidden, true));\n    }\n    if ctx.data(|d| d.get_temp::<bool>(hidden)).unwrap_or(false) {\n        return response;\n    }\n    if response.hovered() {\n        return response.on_hover_text(text);\n    }\n    let now = ctx.input(|i| i.time);\n    let delay = f64::from(ctx.global_style().interaction.tooltip_delay);\n    let waited = now - ctx.data_mut(|d| *d.get_temp_mut_or_insert_with(since, || now));\n    if waited >= delay {\n        response.show_tooltip_text(text);\n    } else {\n        ctx.request_repaint_after_secs((delay - waited) as f32);\n    }\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::{Key, Role, pos2};\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    #[test]\n    fn the_tooltip_shows_for_the_pointer_and_for_the_keyboard_and_escape_hides_it() {\n        let mut harness = Harness::builder().with_step_dt(0.05).build_ui(|ui| {\n            _ = ui.button(\"Before\");\n            _ = tooltip(ui.button(\"Share\"), \"Send a link\");\n        });\n        let wait = |harness: &mut Harness<'_>| {\n            for _ in 0..20 {\n                harness.step();\n            }\n        };\n        let shown = |harness: &Harness<'_>| harness.query_by_role_and_label(Role::Label, \"Send a link\").is_some();\n        let share = harness.get_by_role_and_label(Role::Button, \"Share\").accesskit_node().description();\n        assert_eq!(share.as_deref(), Some(\"Send a link\"), \"assistive technology reads it as a description\");\n        assert!(!shown(&harness));\n\n        // the pointer rests on the button; Escape hides the tooltip\n        harness.get_by_role_and_label(Role::Button, \"Share\").hover();\n        wait(&mut harness);\n        assert!(shown(&harness), \"the pointer shows it\");\n        harness.key_press(Key::Escape);\n        wait(&mut harness);\n        assert!(!shown(&harness), \"Escape hides it\");\n\n        // the keyboard brings the focus to the button\n        harness.hover_at(pos2(300.0, 300.0));\n        harness.get_by_role_and_label(Role::Button, \"Before\").focus();\n        harness.step();\n        harness.key_press(Key::Tab);\n        harness.step();\n        assert!(harness.get_by_role_and_label(Role::Button, \"Share\").is_focused());\n        assert!(!shown(&harness), \"not at once\");\n        wait(&mut harness);\n        assert!(shown(&harness), \"the keyboard shows it, after the same delay\");\n        harness.key_press(Key::Escape);\n        wait(&mut harness);\n        assert!(!shown(&harness));\n    }\n}\n",
+      "target": "src/widgets/tooltip.rs"
+    }
+  ]
+}

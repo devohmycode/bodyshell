@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field. It brings no file of its own: the text field's.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base",
+    "text-field"
+  ],
+  "docs": "Text area is in src/widgets/field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/textarea.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": [
+      "text-field"
+    ]
+  },
+  "files": []
+}

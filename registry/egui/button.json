@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets/button.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base",
+    "tooltip"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "#![allow(dead_code, unused_imports)]",
+      "line": "mod button;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod button;",
+      "line": "pub use button::{accent_button, danger_button, icon_button, icon_text_button, quiet_button};",
+      "continues": true
+    }
+  ],
+  "docs": "Button is in src/widgets/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/button.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": [
+      "tooltip"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/widgets/button.rs",
+      "content": "//! The looks of a button besides egui's own (secondary): accent, danger and quiet, an icon with its text, and an icon\n//! alone with its accessible name and its tooltip.\n\nuse eframe::egui::{self, Color32, IdSalt, Response, RichText, Role, Sense, Stroke, StrokeKind, Ui, WidgetInfo, vec2};\n\nuse super::tooltip;\nuse crate::icons::{self, Icon};\nuse crate::theme::{self, CONTROL_H, Look, RADIUS_SM};\n\n/// The main button of a card or a dialog: filled with the accent.\npub fn accent_button(ui: &mut Ui, look: &Look, text: &str) -> Response {\n    filled_button(ui, look, text, look.accent.fill, look.accent.on_fill)\n}\n\n/// A button for what cannot be undone: filled with the danger colour.\npub fn danger_button(ui: &mut Ui, look: &Look, text: &str) -> Response {\n    filled_button(ui, look, text, look.p.danger, theme::readable_on(look.p.danger))\n}\n\nfn filled_button(ui: &mut Ui, look: &Look, text: &str, fill: Color32, on_fill: Color32) -> Response {\n    // the button's state at the last frame: under the pointer or pressed, the fill moves towards its text\n    let state = ui.ctx().read_response(ui.next_auto_id());\n    let fill = match state {\n        Some(r) if r.is_pointer_button_down_on() => theme::mix(fill, on_fill, 0.22),\n        Some(r) if r.hovered() => theme::mix(fill, on_fill, 0.12),\n        _ => fill,\n    };\n    let response = ui.add(egui::Button::new(RichText::new(text).color(on_fill)).fill(fill));\n    if response.has_focus() {\n        // the focus ring stands off the button, in the text's colour: the accent's own would not show on the fill\n        let ring = Stroke::new(1.5, look.p.text);\n        ui.painter().rect_stroke(response.rect.expand(2.5), RADIUS_SM + 2, ring, StrokeKind::Inside);\n    }\n    response\n}\n\n/// A quiet button: no frame until the pointer or the keyboard reaches it, its text in the accent. For the actions\n/// beside the main one.\npub fn quiet_button(ui: &mut Ui, look: &Look, text: &str) -> Response {\n    ui.add(egui::Button::new(RichText::new(text).color(look.accent.text)).frame_when_inactive(false))\n}\n\n/// A button with an icon before its text.\npub fn icon_text_button(ui: &mut Ui, look: &Look, icon: Icon, text: &str) -> Response {\n    let salt = IdSalt::new((\"icon\", text));\n    let button = egui::Button::new((egui::Atom::custom(salt, vec2(16.0, 16.0)), text)).atom_ui(ui);\n    if let Some(rect) = button.rect(salt) {\n        let colour = if ui.is_enabled() { look.p.text } else { look.p.text_muted };\n        icons::paint(ui.painter(), rect, icon, colour);\n    }\n    button.response\n}\n\n/// A button that is only an icon. `name` is what assistive technology reads, and what its tooltip shows.\npub fn icon_button(ui: &mut Ui, look: &Look, icon: Icon, name: &str) -> Response {\n    let (rect, response) = ui.allocate_exact_size(vec2(CONTROL_H, CONTROL_H), Sense::click());\n    response.widget_info(|| WidgetInfo::labeled(Role::Button, ui.is_enabled(), name));\n    if ui.is_rect_visible(rect) {\n        let p = &look.p;\n        let (fill, outline) = if response.is_pointer_button_down_on() {\n            (p.control_pressed, p.control_border)\n        } else if response.hovered() {\n            (p.control_hover, p.text_muted)\n        } else {\n            (p.control, p.control_border)\n        };\n        let painter = ui.painter();\n        painter.rect(rect, RADIUS_SM, fill, Stroke::new(1.0, outline), StrokeKind::Inside);\n        if response.has_focus() {\n            painter.rect_stroke(rect, RADIUS_SM, Stroke::new(1.5, look.accent.text), StrokeKind::Inside);\n        }\n        icons::paint(painter, rect, icon, if ui.is_enabled() { p.text } else { p.text_muted });\n    }\n    tooltip(response, name)\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::Key;\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn the_looks_of_a_button_answer_the_mouse_and_the_keyboard() {\n        let mut harness = Harness::new_ui_state(\n            |ui, pressed: &mut Vec<&'static str>| {\n                let look = look();\n                if quiet_button(ui, &look, \"Later\").clicked() {\n                    pressed.push(\"Later\");\n                }\n                if icon_text_button(ui, &look, Icon::Home, \"New item\").clicked() {\n                    pressed.push(\"New item\");\n                }\n                if icon_button(ui, &look, Icon::About, \"Search\").clicked() {\n                    pressed.push(\"Search\");\n                }\n                ui.add_enabled_ui(false, |ui| {\n                    if icon_button(ui, &look, Icon::About, \"Find\").clicked() {\n                        pressed.push(\"Find\");\n                    }\n                });\n            },\n            Vec::new(),\n        );\n        harness.get_by_role_and_label(Role::Button, \"Later\").click();\n        harness.run();\n        harness.get_by_role_and_label(Role::Button, \"New item\").focus();\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        // an icon alone is named for assistive technology, and pressed with Space\n        harness.get_by_role_and_label(Role::Button, \"Search\").focus();\n        harness.run();\n        harness.key_press(Key::Space);\n        harness.run();\n        harness.get_by_role_and_label(Role::Button, \"Find\").click();\n        harness.run();\n        assert_eq!(*harness.state(), [\"Later\", \"New item\", \"Search\"], \"a disabled button does nothing\");\n    }\n}\n",
+      "target": "src/widgets/button.rs"
+    }
+  ]
+}

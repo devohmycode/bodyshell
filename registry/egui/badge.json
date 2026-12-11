@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label or count: widgets::badge, with neutral, accent, success, warning and danger tones, readable on its own tint.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "#![allow(dead_code, unused_imports)]",
+      "line": "mod badge;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod badge;",
+      "line": "pub use badge::{BadgeTone, badge};",
+      "continues": true
+    }
+  ],
+  "docs": "Badge is in src/widgets/badge.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/badge.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/badge.rs",
+      "content": "//! A small label or a count, on a pill of its tone.\n\nuse eframe::egui::{Response, Role, Sense, TextStyle, TextWrapMode, Ui, WidgetInfo, WidgetText, vec2};\n\nuse super::away;\nuse crate::theme::{self, Look};\n\n/// What a badge tells, by its colour.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum BadgeTone {\n    Neutral,\n    Accent,\n    Success,\n    Warning,\n    Danger,\n}\n\n/// A small label or a count, on a pill of its tone.\npub fn badge(ui: &mut Ui, look: &Look, tone: BadgeTone, text: &str) -> Response {\n    let (fill, ink) = match tone {\n        BadgeTone::Neutral => (look.p.control, look.p.text),\n        BadgeTone::Accent => (look.accent.soft, look.accent.text),\n        _ => {\n            let colour = match tone {\n                BadgeTone::Success => look.p.success,\n                BadgeTone::Warning => look.p.warning,\n                _ => look.p.danger,\n            };\n            let fill = theme::mix(look.p.surface, colour, 0.16);\n            (fill, theme::toward(colour, away(look), fill, 4.5))\n        }\n    };\n    let galley = WidgetText::from(text).into_galley(ui, Some(TextWrapMode::Extend), f32::INFINITY, TextStyle::Small);\n    let size = galley.size() + vec2(14.0, 4.0);\n    let (rect, response) = ui.allocate_exact_size(size, Sense::hover());\n    response.widget_info(|| WidgetInfo::labeled(Role::Label, true, text));\n    if ui.is_rect_visible(rect) {\n        ui.painter().rect_filled(rect, (size.y / 2.0) as u8, fill);\n        ui.painter().galley(rect.center() - galley.size() / 2.0, galley, ink);\n    }\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn badges_hold_what_they_say() {\n        let harness = Harness::new_ui(|ui| {\n            let look = look();\n            for (tone, text) in [(BadgeTone::Neutral, \"Archived\"), (BadgeTone::Accent, \"New\"), (BadgeTone::Danger, \"3\")]\n            {\n                _ = badge(ui, &look, tone, text);\n            }\n        });\n        for text in [\"Archived\", \"New\", \"3\"] {\n            assert!(harness.query_by_role_and_label(Role::Label, text).is_some(), \"{text}\");\n        }\n    }\n}\n",
+      "target": "src/widgets/badge.rs"
+    }
+  ]
+}

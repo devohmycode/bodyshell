@@ -16,9 +16,11 @@ path = "src/main.rs"
 # release. Upgrade eframe and egui_kittest together. The default features bring the wgpu renderer, AccessKit, the
 # clipboard, links, egui's own fonts, the system's fonts for the characters those lack, X11 and Wayland.
 eframe = "=0.38.0"
+# @bodyshell:if component:table
 # egui's companion crate, from the same project and pinned to the same version: its TableBuilder draws the table
-# (src/widgets.rs). No default feature: the table needs none.
+# (src/widgets/table.rs). No default feature: the table needs none.
 egui_extras = { version = "=0.38.0", default-features = false }
+# @bodyshell:end
 # The `settings.toml` file and the French catalogue.
 toml = "1.2"
 # The user's configuration folder.

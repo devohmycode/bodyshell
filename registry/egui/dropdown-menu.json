@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "Dropdown menu",
+  "description": "A menu opened from a button: egui's menu_button through widgets::dropdown_menu, with items and their shortcuts, separators, a checked item and a disabled one; the arrows move, Enter chooses, Escape closes it and gives the focus back to the button.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use choices::{Arrows, Choices, type_to_find};",
+      "line": "mod dropdown_menu;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod dropdown_menu;",
+      "line": "pub use dropdown_menu::dropdown_menu;",
+      "continues": true
+    }
+  ],
+  "docs": "Dropdown menu is in src/widgets/dropdown_menu.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/dropdown-menu.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/dropdown_menu.rs",
+      "content": "//! A menu opened from a button.\n\nuse eframe::egui::{self, Key, Ui};\n\n/// A menu opened from a button: egui's `menu_button`, which opens with a click, Enter or Space and goes through its\n/// items with the arrows. Enter on an item chooses it and closes the menu, as a click does; and when the menu closes\n/// from the keyboard (Escape, or Enter), the focus goes back to its button. Its items are egui's: buttons (with\n/// `shortcut_text` for their keys), check boxes, separators, disabled ones. Returns what `add_contents` returned,\n/// while the menu is open.\npub fn dropdown_menu<R>(\n    ui: &mut Ui,\n    text: &str,\n    add_contents: impl FnOnce(&mut Ui) -> R,\n) -> egui::InnerResponse<Option<R>> {\n    let button = ui.next_auto_id();\n    let menu = ui.menu_button(text, |ui| {\n        let inner = add_contents(ui);\n        // (egui closes a menu on a click only)\n        let on_an_item = ui.memory(|m| m.focused()).is_some_and(|focused| focused != button);\n        if on_an_item && ui.input(|i| i.key_pressed(Key::Enter)) {\n            ui.close();\n        }\n        inner\n    });\n    // (while it is open: whether the pointer clicked at the last frame, which says how it closed)\n    let id = menu.response.id.with(\"menu open\");\n    if menu.inner.is_some() {\n        let clicked = ui.input(|i| i.pointer.any_click());\n        ui.data_mut(|d| d.insert_temp(id, clicked));\n    } else if ui.data_mut(|d| d.remove_temp::<bool>(id)) == Some(false) {\n        menu.response.request_focus();\n    }\n    menu\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::{Key, Role};\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    #[test]\n    fn the_menu_opens_chooses_and_gives_the_focus_back() {\n        // (whether \"Pinned\" is ticked, how many times \"Duplicate\" was chosen)\n        let mut harness = Harness::new_ui_state(\n            |ui, (pinned, chosen): &mut (bool, u32)| {\n                dropdown_menu(ui, \"Actions\", |ui| {\n                    if ui.add(egui::Button::new(\"Duplicate\").shortcut_text(\"Ctrl+D\")).clicked() {\n                        *chosen += 1;\n                    }\n                    ui.separator();\n                    ui.checkbox(pinned, \"Pinned\");\n                    ui.add_enabled(false, egui::Button::new(\"Move\"));\n                });\n            },\n            (false, 0),\n        );\n        let open =\n            |harness: &Harness<'_, (bool, u32)>| harness.query_by_role_and_label(Role::CheckBox, \"Pinned\").is_some();\n        let back =\n            |harness: &Harness<'_, (bool, u32)>| harness.get_by_role_and_label(Role::Button, \"Actions\").is_focused();\n        assert!(!open(&harness));\n\n        // opened by a click, closed by Escape: the focus comes back to the button\n        harness.get_by_role_and_label(Role::Button, \"Actions\").click();\n        harness.run();\n        assert!(open(&harness));\n        harness.key_press(Key::Escape);\n        harness.run();\n        assert!(!open(&harness));\n        assert!(back(&harness), \"Escape gives the focus back\");\n\n        // opened by Enter; the arrows reach an item, Enter chooses it, and the focus comes back\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert!(open(&harness));\n        harness.key_press(Key::ArrowDown);\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert_eq!(*harness.state(), (false, 1));\n        assert!(!open(&harness));\n        assert!(back(&harness), \"a choice made with the keyboard gives the focus back\");\n\n        // the checked item, by a click\n        harness.get_by_role_and_label(Role::Button, \"Actions\").click();\n        harness.run();\n        harness.get_by_role_and_label(Role::CheckBox, \"Pinned\").click();\n        harness.run();\n        assert!(harness.state().0);\n    }\n}\n",
+      "target": "src/widgets/dropdown_menu.rs"
+    }
+  ]
+}

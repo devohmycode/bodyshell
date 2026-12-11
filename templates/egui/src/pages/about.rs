@@ -2,7 +2,7 @@
 
 use eframe::egui::{self, RichText};
 
-use crate::app::Shell;
+use crate::app::{self, Shell};
 use crate::i18n::{tr, tr_with};
 use crate::theme::{Look, TEXT_SUBTITLE};
 use crate::widgets;
@@ -17,7 +17,7 @@ pub fn show(ui: &mut egui::Ui, look: &Look, shell: &mut Shell) {
 
     widgets::card(ui, look, |ui| {
         ui.horizontal(|ui| {
-            widgets::mark(ui, look, 40.0);
+            app::mark(ui, look, 40.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
                 ui.label(RichText::new(crate::APP_NAME).size(TEXT_SUBTITLE));

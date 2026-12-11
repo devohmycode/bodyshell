@@ -9,8 +9,6 @@
 use eframe::egui::style::{HandleShape, Selection, WidgetVisuals, Widgets};
 use eframe::egui::{self, Color32, CornerRadius, FontFamily, FontId, Margin, Stroke, TextStyle, vec2};
 
-use crate::settings::ThemePref;
-
 /// Height of the title bar.
 pub const TITLEBAR_H: f32 = 40.0;
 /// Width of the navigation pane, unfolded and folded to its icons.
@@ -250,7 +248,7 @@ impl Look {
 }
 
 /// Gives egui the look of both modes, then the chosen one.
-pub fn apply(ctx: &egui::Context, pref: ThemePref, accent: Option<Color32>) {
+pub fn apply(ctx: &egui::Context, pref: egui::ThemePreference, accent: Option<Color32>) {
     for (theme, dark) in [(egui::Theme::Light, false), (egui::Theme::Dark, true)] {
         let look = Look::new(dark, accent);
         ctx.style_mut_of(theme, |style| look.restyle(style));
@@ -258,16 +256,11 @@ pub fn apply(ctx: &egui::Context, pref: ThemePref, accent: Option<Color32>) {
     choose(ctx, pref);
 }
 
-/// Keeps egui on the chosen mode; "System" follows the system's while the app runs. Cheap, so the shell calls it at
-/// every frame: the settings decide, whatever else touched egui's own preference.
-pub fn choose(ctx: &egui::Context, pref: ThemePref) {
-    let wanted = match pref {
-        ThemePref::System => egui::ThemePreference::System,
-        ThemePref::Light => egui::ThemePreference::Light,
-        ThemePref::Dark => egui::ThemePreference::Dark,
-    };
-    if ctx.options(|o| o.theme_preference) != wanted {
-        ctx.set_theme(wanted);
+/// Keeps egui on the chosen mode; `System` follows the system's while the app runs. Cheap, so the app calls it at
+/// every frame: its own preference (the settings, in this template) decides, whatever else touched egui's.
+pub fn choose(ctx: &egui::Context, pref: egui::ThemePreference) {
+    if ctx.options(|o| o.theme_preference) != pref {
+        ctx.set_theme(pref);
     }
 }
 
@@ -398,7 +391,7 @@ mod tests {
     #[test]
     fn egui_wears_the_palette_in_each_mode() {
         let ctx = egui::Context::default();
-        apply(&ctx, ThemePref::Light, None);
+        apply(&ctx, egui::ThemePreference::Light, None);
         assert_eq!(ctx.theme(), egui::Theme::Light);
         let light = ctx.style_of(egui::Theme::Light);
         assert_eq!(light.visuals.panel_fill, Palette::light().background);
@@ -406,7 +399,7 @@ mod tests {
         assert_eq!(ctx.style_of(egui::Theme::Dark).visuals.window_fill, Palette::dark().surface);
 
         // a chosen accent reaches the selection and the links of both modes
-        apply(&ctx, ThemePref::Dark, parse_hex("#8764B8"));
+        apply(&ctx, egui::ThemePreference::Dark, parse_hex("#8764B8"));
         assert_eq!(ctx.theme(), egui::Theme::Dark);
         let look = Look::current(&ctx, parse_hex("#8764B8"));
         assert!(look.dark);
@@ -414,7 +407,7 @@ mod tests {
         assert_eq!(ctx.global_style().visuals.hyperlink_color, look.accent.text);
 
         // "System" leaves the choice to the system (dark when it does not say)
-        choose(&ctx, ThemePref::System);
+        choose(&ctx, egui::ThemePreference::System);
         assert_eq!(ctx.options(|o| o.theme_preference), egui::ThemePreference::System);
     }
 }

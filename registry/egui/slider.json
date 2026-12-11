@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A value within a range: widgets::slider, egui's Slider with a step, moved with the mouse, the arrow keys, Page Up and Page Down, Home and End; the gallery shows its value under it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod slider;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod slider;",
+      "line": "pub use slider::slider;",
+      "continues": true
+    }
+  ],
+  "docs": "Slider is in src/widgets/slider.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/slider.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/slider.rs",
+      "content": "//! egui's slider, with the keys it lacks.\n\nuse std::ops::RangeInclusive;\n\nuse eframe::egui::emath::Numeric;\nuse eframe::egui::{self, Id, Key, Response, Ui};\n\n/// egui's slider for a value within `range`, moved a `step` at a time and named `label`, with the keys egui's\n/// lacks: besides the arrows, Page Up and Page Down move it a tenth of its range, Home and End to its ends. egui\n/// does not show the value here: show it where it fits (the gallery writes it under the slider).\npub fn slider<N: Numeric>(ui: &mut Ui, value: &mut N, range: RangeInclusive<N>, step: f64, label: &str) -> Response {\n    let (start, end) = (range.start().to_f64(), range.end().to_f64());\n    // the slider of the last frame: while it has the focus, the keys move the value before it is drawn\n    let key = ui.next_auto_id().with(\"slider\");\n    let mut moved = false;\n    if let Some(id) = ui.data(|d| d.get_temp::<Id>(key))\n        && ui.memory(|m| m.has_focus(id))\n    {\n        let page = ((end - start).abs() / 10.0 / step).round().max(1.0) * step;\n        let now = value.to_f64();\n        let to = ui.input(|i| {\n            if i.modifiers.any() {\n                None\n            } else if i.key_pressed(Key::PageUp) {\n                Some(now + page)\n            } else if i.key_pressed(Key::PageDown) {\n                Some(now - page)\n            } else if i.key_pressed(Key::Home) {\n                Some(start)\n            } else if i.key_pressed(Key::End) {\n                Some(end)\n            } else {\n                None\n            }\n        });\n        if let Some(to) = to.map(|to| to.clamp(start.min(end), start.max(end)))\n            && to != now\n        {\n            *value = N::from_f64(to);\n            moved = true;\n        }\n    }\n    let mut response = ui.add(egui::Slider::new(value, range).step_by(step).show_value(false).text(label));\n    ui.data_mut(|d| d.insert_temp(key, response.id));\n    if moved {\n        response.mark_changed();\n    }\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::{Key, Role};\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    #[test]\n    fn the_slider_answers_page_up_page_down_home_and_end() {\n        let mut harness = Harness::new_ui_state(|ui, volume| _ = slider(ui, volume, 0.0..=100.0, 1.0, \"Volume\"), 40.0);\n        harness.get_by_role_and_label(Role::Slider, \"Volume\").focus();\n        harness.run();\n        let mut press = |key: Key| {\n            harness.key_press(key);\n            harness.run();\n            *harness.state()\n        };\n        assert_eq!(press(Key::ArrowRight), 41.0);\n        assert_eq!(press(Key::PageUp), 51.0, \"a tenth of the range\");\n        assert_eq!(press(Key::PageDown), 41.0);\n        assert_eq!(press(Key::End), 100.0);\n        assert_eq!(press(Key::PageUp), 100.0, \"never past the end\");\n        assert_eq!(press(Key::Home), 0.0);\n        assert_eq!(press(Key::PageDown), 0.0, \"nor before the start\");\n        assert_eq!(press(Key::ArrowLeft), 0.0);\n        let value = harness.get_by_role_and_label(Role::Slider, \"Volume\").accesskit_node().numeric_value();\n        assert_eq!(value, Some(0.0), \"assistive technology reads the new value\");\n    }\n}\n",
+      "target": "src/widgets/slider.rs"
+    }
+  ]
+}

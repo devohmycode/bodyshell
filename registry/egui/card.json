@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions; widgets::setting and setting_wide lay a setting out on a card.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "#![allow(dead_code, unused_imports)]",
+      "line": "mod card;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod card;",
+      "line": "pub use card::{caption, card, setting, setting_wide};",
+      "continues": true
+    }
+  ],
+  "docs": "Card is in src/widgets/card.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/card.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/card.rs",
+      "content": "//! A card, a framed surface as wide as the page's column, the title it names itself with, and the settings laid out\n//! on cards.\n\nuse eframe::egui::{self, Align, Layout, Margin, RichText, Stroke, Ui, vec2};\n\nuse crate::theme::{Look, RADIUS};\n\n/// A card: a framed surface as wide as the page's column.\npub fn card<R>(ui: &mut Ui, look: &Look, add_contents: impl FnOnce(&mut Ui) -> R) -> R {\n    let frame = egui::Frame::new()\n        .fill(look.p.surface)\n        .stroke(Stroke::new(1.0, look.p.border))\n        .corner_radius(RADIUS)\n        .inner_margin(Margin::same(16));\n    frame\n        .show(ui, |ui| {\n            ui.set_width(ui.available_width());\n            add_contents(ui)\n        })\n        .inner\n}\n\n/// A title over a line of secondary text, as a card or a setting names itself.\npub fn caption(ui: &mut Ui, look: &Look, title: &str, description: &str) {\n    ui.spacing_mut().item_spacing.y = 2.0;\n    ui.label(title);\n    ui.label(RichText::new(description).small().color(look.p.text_muted));\n}\n\n/// A setting: its name and what it does on the left, its one control on the right.\npub fn setting(ui: &mut Ui, look: &Look, title: &str, description: &str, control: impl FnOnce(&mut Ui)) {\n    card(ui, look, |ui| {\n        let row = vec2(ui.available_width(), 40.0);\n        ui.allocate_ui_with_layout(row, Layout::right_to_left(Align::Center), |ui| {\n            control(ui);\n            // (what is left of the row, so that a long text wraps before the control)\n            ui.with_layout(Layout::top_down(Align::Min), |ui| caption(ui, look, title, description));\n        });\n    });\n}\n\n/// A setting whose control is a row of choices: its name and what it does, then the choices under them.\npub fn setting_wide(ui: &mut Ui, look: &Look, title: &str, description: &str, choices: impl FnOnce(&mut Ui)) {\n    card(ui, look, |ui| {\n        ui.scope(|ui| caption(ui, look, title, description));\n        ui.add_space(2.0);\n        ui.horizontal_wrapped(choices);\n    });\n}\n",
+      "target": "src/widgets/card.rs"
+    }
+  ]
+}
