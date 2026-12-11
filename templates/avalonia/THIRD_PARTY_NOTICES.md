@@ -9,7 +9,8 @@ one stays under its own licence.
 |---|---|---|
 | Filee (theme and appearance services) | MIT, Copyright (c) 2026 Myeonggu Kim (KnifeLemon) and Filee contributors | https://github.com/KnifeLemon/Filee |
 
-Files taken from Filee, renamed and trimmed: `Styles/Soft.axaml`, `Styles/Icons.axaml`, `Services/SoftPalette.cs`,
+Files taken from Filee, renamed and trimmed: `Styles/Soft.axaml` and the controls' looks split from it (the other
+files of `Styles/` but `FileIcons.axaml`), `Styles/Icons.axaml`, `Services/SoftPalette.cs`,
 `Services/MaterialYouPalette.cs`, `Services/ThemeService.cs`, `Services/Motion.cs`, `Services/UiZoom.cs`,
 `Services/AppFontCollection.cs`, `Services/SystemUiFontCollection.cs`, `Controls/SmoothScroll.cs`,
 `Settings/CustomTheme.cs`, `ViewLocator.cs`, the layout of `Views/MainWindow.axaml` and of

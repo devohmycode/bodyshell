@@ -1,5 +1,5 @@
 <!-- Toast: a notification that goes away by itself, shown by Avalonia's WindowNotificationManager in the window's
-     corner (Toast.Show). Its card is styled in Soft.axaml (NotificationCard); this is what the card holds: the kind's
+     corner (Toast.Show). Its card is styled in Styles/Toast.axaml (NotificationCard); this is what the card holds: the kind's
      icon, a title, a text and an optional action. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

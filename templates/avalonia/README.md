@@ -55,7 +55,8 @@ npx create-bodyshell add files
 | Home page | `Views/Pages/HomePage.axaml` |
 | Appearance page (live settings) | `Views/Pages/AppearancePage.axaml`, `ViewModels/Pages/AppearancePageViewModel.cs` |
 | About page (version, licences) | `Views/Pages/AboutPage.axaml` |
-| Soft theme (light and dark colours, control styles) | `Styles/Soft.axaml` |
+| Soft theme (light and dark colours, what every control shares) | `Styles/Soft.axaml` |
+| Each control's own look (button, card, select…), one file each, included by `App.axaml` after the theme | `Styles/*.axaml` |
 | Accent, corner radius and font resources | `Services/SoftPalette.cs` |
 | Material You palette (Material 3) | `Services/MaterialYouPalette.cs` |
 | Applying the theme while the app runs | `Services/ThemeService.cs` |
@@ -65,7 +66,6 @@ npx create-bodyshell add files
 | Translations (English, French) | `Assets/i18n/`, `Services/Localizer.cs` |
 | Icons (24 × 24 geometries) | `Styles/Icons.axaml` |
 | Embedded Noto Sans font | `Assets/Fonts`, `Services/AppFontCollection.cs` |
-| Keys of a `TableView`: the headers, then the rows as one tab stop | `Controls/TableKeyboard.cs`, `Styles/Controls.axaml` |
 | Tests, and what they do with the interface | `tests/Bodyshell.Tests/` (`TestApp.cs`, `Ui.cs`) |
 
 <!-- @bodyshell:if files -->
@@ -219,7 +219,8 @@ in five groups:
 A last card shows a few more controls: search field, number field, toggle button, chip and status tags. The list
 also has a context menu.
 
-Most are Avalonia's own controls, dressed by `Styles/Soft.axaml` for both themes: `Button`, `TextBox` under a
+Most are Avalonia's own controls, dressed for both themes by `Styles/Soft.axaml` and a file of their own in `Styles/`
+(`Button.axaml`, `Select.axaml`, `Card.axaml`…): `Button`, `TextBox` under a
 `Label` (errors come from the view model through `INotifyDataErrorInfo`), `CheckBox`, `ToggleSwitch`, `RadioButton`,
 `ComboBox`, `Slider`, `TabControl`, `ListBox`, `TableView` (Avalonia's read-only table, since 12.1), `MenuFlyout`,
 `ToolTip`, `ProgressBar`, `Separator`, `Expander`, and `WindowNotificationManager` for the toasts. Cards and badges
@@ -233,13 +234,15 @@ The template writes the rest itself, where Avalonia has nothing:
   (a tooltip on keyboard focus, hidden by Escape) and `Controls/TableSort.cs` (sorting a `TableView` from its
   headers).
 
-`Controls/TableKeyboard.cs`, part of the shell and turned on for every `TableView` by `Styles/Controls.axaml`, gives
+`Controls/TableKeyboard.cs`, turned on for every `TableView` by `Styles/Table.axaml`, gives
 the table its keys: Avalonia makes the whole table one tab stop that lands on its first header, so Tab never reached
 the rows. Tab now goes through the headers, then to the rows as one stop that comes back to the selected row. A row
 reads its item's `ToString()` to assistive technology.
 
 `npx create-bodyshell show <name>` prints a component's example from this page; `npx create-bodyshell add <name>`
-brings one into a project that lacks it.
+brings one into a project that lacks it, with the texts it shows and not the rest of the page. Any other Avalonia
+project takes them too, from the registry: [Installing an avalonia
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-avalonia-component).
 
 `tests/Bodyshell.Tests/GalleryKeyboardTests.cs` walks the page with the keys on Avalonia's headless platform, one
 test per component: every tab stop has an accessible name, and the radio group, the tab row, the list and the table's

@@ -1,4 +1,5 @@
-<!-- Styles for the app's own controls, kept out of Soft.axaml (the theme itself). -->
+<!-- Styles for the app's own controls and its shell, kept out of Soft.axaml (the theme itself) and included after
+     the controls' looks (Styles/*.axaml). -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="using:Bodyshell.Controls">
@@ -10,10 +11,13 @@
     <Setter Property="c:SmoothScroll.IsEnabled" Value="True" />
   </Style>
 
-  <!-- Every TableView: each header control is a tab stop, then the rows are one, landing on the selected row
-       (TableKeyboard.cs). Avalonia makes the whole table one stop on its first header. -->
-  <Style Selector="TableView">
-    <Setter Property="c:TableKeyboard.IsEnabled" Value="True" />
+  <!-- The menu's toggle at the foot of the navigation (MainWindow, classes "icon navtoggle"): after Button.axaml,
+       whose icon look gives it no frame, so that its own padding and alignment win. -->
+  <Style Selector="Button.navtoggle">
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
   </Style>
 
   <!-- A NumericUpDown's focus goes to the text box inside it, which has no name of its own: it takes the control's. -->

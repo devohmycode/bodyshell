@@ -1,0 +1,64 @@
+<!-- Table: Avalonia's TableView, read-only (Avalonia 12.1), in the theme's colours, with its keys (TableKeyboard.cs)
+     and the sort buttons of its headers (TableSort.cs). -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Bodyshell.Controls">
+
+  <!-- Every TableView: each header control is a tab stop, then the rows are one, landing on the selected row
+       (TableKeyboard.cs). Avalonia makes the whole table one stop on its first header. -->
+  <Style Selector="TableView">
+    <Setter Property="c:TableKeyboard.IsEnabled" Value="True" />
+  </Style>
+
+  <!-- ───────── Table (TableView, Avalonia 12.1): a quiet frame with soft corners, the header row on the alternate surface,
+       rows tinted like the lists. A header holds a Button with class "sort" (TableSort.cs) and a chevron (PathIcon.sort)
+       for the sorted column. ───────── -->
+  <Style Selector="TableView">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="TableView /template/ ScrollViewer#PART_ScrollViewer /template/ DockPanel#ContentPanel > Border">
+    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+  <Style Selector="TableViewRow">
+    <Setter Property="Padding" Value="6,7" />
+  </Style>
+  <Style Selector="TableViewRow:pointerover /template/ Border#Border">
+    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
+  </Style>
+  <Style Selector="TableViewRow:selected /template/ Border#Border, TableViewRow:selected:pointerover /template/ Border#Border">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <Style Selector="TableViewRow:selected">
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.sort">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0,4" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.sort:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.sort:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+  </Style>
+  <Style Selector="PathIcon.sort">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+  </Style>
+
+  <!-- With Material You, a sort header takes the pill and the weight of every button. -->
+  <Style Selector="Window.material-you Button.sort">
+    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+</Styles>
