@@ -3,15 +3,17 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, a WinUI 3 project written by hand, set up as the
-#     registry's base item says), to which the base item, then every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, a WinUI 3 or an Avalonia project written by hand,
+#     set up as the registry's base item says), to which the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
 # (scripts/native-registry/zgx). winui's are C# and XAML: there the test is a page of every component, shown once in
-# the app's window (scripts/native-registry/winui).
+# the app's window (scripts/native-registry/winui). avalonia's are C# and AXAML too: there the hand-written project
+# gets a window of every component and tests that drive it on Avalonia's headless platform
+# (scripts/native-registry/avalonia).
 #
-#   scripts/test-native-registry.sh dioxus|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -237,6 +239,35 @@ smoke.log
       cp "$project/wired/App.xaml.cs" "$project/wired/MainPage.xaml" "$project/wired/MainPage.xaml.cs" "$1/"
     }
     ;;
+  avalonia)
+    ecosystem=nuget
+    project="$root/scripts/native-registry/avalonia"
+    props="$root/templates/avalonia/Directory.Packages.props"
+    # The tests of the hand-written project, a project of their own beside the app's.
+    dotnet_tests=Tests/NativeApp.Tests.csproj
+    # An Avalonia app written by hand, as small as `dotnet new avalonia.app` makes one, on the template's version of
+    # Avalonia, its App.axaml already holding the base's theme as its docs say: each component's look goes in after it.
+    fresh_project() { # <folder> <toolkit package> <toolkit versions>
+      local avalonia
+      avalonia=$(sed -n 's/.*<AvaloniaVersion>\([^<]*\)<.*/\1/p' "$props")
+      mkdir -p "$1"
+      cp "$project/project/App.axaml" "$project/project/App.axaml.cs" "$project/project/MainWindow.axaml" \
+        "$project/project/MainWindow.axaml.cs" "$project/project/Program.cs" "$project/project/global.json" "$1/"
+      sed "s/@AVALONIA@/$avalonia/" "$project/project/NativeApp.csproj" > "$1/NativeApp.csproj"
+      printf 'bin/\nobj/\n' > "$1/.gitignore"
+    }
+    # The texts attached at start and every window tracked, as the base item's docs say, a window of every component,
+    # and its tests, on the template's versions of Avalonia.Headless and xunit.v3.
+    declare_modules() { # <folder>
+      local avalonia xunit
+      avalonia=$(sed -n 's/.*<AvaloniaVersion>\([^<]*\)<.*/\1/p' "$props")
+      xunit=$(sed -n 's/.*Include="xunit.v3" Version="\([^"]*\)".*/\1/p' "$props")
+      cp "$project/wired/App.axaml.cs" "$project/wired/MainWindow.axaml" "$project/wired/MainWindow.axaml.cs" "$1/"
+      mkdir -p "$1/Tests"
+      cp "$project/wired/Tests/ComponentsTests.cs" "$1/Tests/"
+      sed -e "s/@AVALONIA@/$avalonia/" -e "s/@XUNIT@/$xunit/" "$project/wired/Tests/NativeApp.Tests.csproj" > "$1/$dotnet_tests"
+    }
+    ;;
   *) echo "no native setup for $stack in $(basename "$0"): add its case" >&2; exit 2 ;;
 esac
 
@@ -381,11 +412,23 @@ case "$ecosystem" in
   nuget)
     # NuGet asks the project file for the toolkit's version: nothing to lock.
     lock() { :; }
-    # Warnings as errors, then the app shown once, if the project has a page that says how it went
-    # (NATIVE_APP_SMOKE): it ends with 0 when every component loaded.
+    # Warnings as errors, then the tests where the stack has them (avalonia: the solution of a project made by
+    # create-bodyshell, else the hand-written project's tests), or the app shown once, if the project has a page that
+    # says how it went (NATIVE_APP_SMOKE): it ends with 0 when every component loaded.
     build_and_test() { # <folder> <log>
       (
         cd "$1"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        if [ -n "${dotnet_tests:-}" ]; then
+          if ls ./*.slnx > /dev/null 2>&1; then
+            dotnet build -warnaserror 2>&1 | tee "$2" || exit 1
+            dotnet test --no-build 2>&1 | tee -a "$2" || exit 1
+          else
+            dotnet build -warnaserror "$dotnet_tests" 2>&1 | tee "$2" || exit 1
+            dotnet test --no-build --project "$dotnet_tests" 2>&1 | tee -a "$2" || exit 1
+          fi
+          exit 0
+        fi
         dotnet build -warnaserror 2>&1 | tee "$2"
         [ -f MainPage.xaml.cs ] || exit 0
         exe=$(find bin -name 'NativeApp.exe' | head -n 1)
@@ -396,8 +439,8 @@ case "$ecosystem" in
         [ "$code" -eq 0 ] || { echo "the app shown once ended with $code" | tee -a "$2"; exit 1; }
       )
     }
-    # Where the compiler names a file: `D:\app\Controls\DataTable.xaml.cs(12,5): error CS…`, or a XAML error's.
-    fault='([^\s(:]+\.(?:cs|xaml))\(\d+'
+    # Where the compiler names a file: `D:\app\Controls\DataTable.xaml.cs(12,5): error CS…`, or a XAML (AXAML) error's.
+    fault='([^\s(:]+\.(?:cs|a?xaml))\(\d+'
     ;;
 esac
 
