@@ -536,6 +536,33 @@ test('in a project made by create-bodyshell, an item of its template is added by
   rmSync(src, { recursive: true, force: true });
 });
 
+test("in a project made by create-bodyshell, a component brings its texts of a module's JSON file, not the module's", () => {
+  const src = copyFixture();
+  const kit = join(src, 'templates/kit');
+  // Avalonia's shape: the core's texts, and the controls' in a file of their own, which holds a component's too.
+  const write = (name, data) => writeFileSync(join(kit, 'locales', name), JSON.stringify(data, null, 2) + '\n');
+  write('en.json', { 'kit.title': 'Kit' });
+  write('fr.json', { 'kit.title': 'Kit' });
+  write('controls.en.json', { 'stepper.step': 'Step', 'controls.title': 'Every control' });
+  write('controls.fr.json', { 'stepper.step': 'Pas', 'controls.title': 'Chaque contrôle' });
+  const manifestPath = join(kit, 'bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.messages.push('locales/*.json');
+  manifest.modules.controls.files.push('locales/controls.*.json');
+  manifest.components.items.stepper.messageKeys = ['stepper.step'];
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const dir = tmp();
+  run(['app', '-s', 'kit', '-p', 'minimal', '--source', src, '--no-git', '-y'], dir);
+  const target = join(dir, 'app');
+  assert.ok(!existsSync(join(target, 'locales/controls.en.json')));
+  run(['add', 'stepper', '--source', src], target);
+  assert.deepEqual(JSON.parse(read(target, 'locales/controls.en.json')), { 'stepper.step': 'Step' });
+  assert.deepEqual(JSON.parse(read(target, 'locales/controls.fr.json')), { 'stepper.step': 'Pas' });
+  assert.deepEqual(JSON.parse(read(target, 'locales/en.json')), { 'kit.title': 'Kit' });
+  rmSync(dir, { recursive: true, force: true });
+  rmSync(src, { recursive: true, force: true });
+});
+
 test('pyproject.toml: requirements read, compared and added to the dependencies of [project]', async () => {
   const { addRequirements, componentRequirements, parseRequirement, sameRequirement } = await import('../dist/pyproject.js');
   assert.deepEqual(parseRequirement('Rich[jupyter, ansi] >= 13.0, <14'), { name: 'Rich', version: '>=13.0,<14', features: ['jupyter', 'ansi'] });

@@ -358,7 +358,7 @@ function append(text: string, lines: string[]): string {
  * it has left alone; null when it has them all.
  * The file keeps its indentation and line endings.
  */
-function mergeJson(text: string, texts: Record<string, string>, target: string, flat = false): { text: string; added: number } | null {
+export function mergeJson(text: string, texts: Record<string, string>, target: string, flat = false): { text: string; added: number } | null {
   let data: Record<string, unknown>;
   try {
     data = text.trim() ? (JSON.parse(text) as Record<string, unknown>) : {};
