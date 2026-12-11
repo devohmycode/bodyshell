@@ -679,6 +679,11 @@ test('NuGet: packages read from a project file and Directory.Packages.props, com
   assert.equal(requestedVersion(csproj, props, 'microsoft.windowsappsdk'), '2.7.0');
   assert.equal(requestedVersion('<Project>\n  <PackageReference Include="A" VersionOverride="1.2.3" />\n</Project>\n', null, 'A'), '1.2.3');
   assert.equal(requestedVersion(csproj, null, 'Nothing'), undefined);
+  // A version that names an MSBuild property (Avalonia's templates write $(AvaloniaVersion)), set in either file.
+  const viaProperty = '<Project>\n  <PropertyGroup>\n    <AvaloniaVersion>12.1.4</AvaloniaVersion>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />\n  </ItemGroup>\n</Project>\n';
+  assert.equal(requestedVersion(viaProperty, null, 'Avalonia'), '12.1.4');
+  assert.equal(requestedVersion('<Project>\n  <PackageReference Include="Avalonia" />\n</Project>\n', props.replace('Version="2.7.0"', 'Version="$(AvaloniaVersion)"').replace('Microsoft.WindowsAppSDK', 'Avalonia').replace('</PropertyGroup>', '  <AvaloniaVersion>12.1.4</AvaloniaVersion>\n  </PropertyGroup>'), 'Avalonia'), '12.1.4');
+  assert.equal(requestedVersion(viaProperty.replace(/ *<AvaloniaVersion>.*\n/, ''), null, 'Avalonia'), '$(AvaloniaVersion)');
 
   // Central package management: the reference in the project file, its version in Directory.Packages.props.
   const chart = { name: 'LiveChartsCore', version: '2.0.1' };

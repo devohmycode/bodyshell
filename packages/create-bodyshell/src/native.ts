@@ -29,7 +29,7 @@ import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
-import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine } from './nuget.js';
+import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine, requestedVersion } from './nuget.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
 
 const HOMEPAGE = 'https://github.com/devohmycode/bodyshell';
@@ -529,14 +529,12 @@ class NativeRegistryBuilder {
   private nugetProject(): { file: string; version: string | undefined } {
     const { crate } = this.def.toolkit;
     for (const file of this.files.filter((f) => f.endsWith('.csproj'))) {
-      const ref = nugetItems(this.read(file), 'PackageReference').get(nugetKey(crate));
-      if (!ref) continue;
-      if (ref.version) return { file, version: ref.version };
+      if (!nugetItems(this.read(file), 'PackageReference').has(nugetKey(crate))) continue;
       const props = this.files
         .filter((f) => posix.basename(f) === PACKAGES_PROPS && file.startsWith(posix.dirname(f) === '.' ? '' : `${posix.dirname(f)}/`))
         .sort((a, b) => b.length - a.length)[0];
       const text = props ? this.read(props) : null;
-      return { file, version: centrallyManaged(text) ? nugetItems(text!, 'PackageVersion').get(nugetKey(crate))?.version : undefined };
+      return { file, version: requestedVersion(this.read(file), centrallyManaged(text) ? text : null, crate) ?? undefined };
     }
     this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
   }
