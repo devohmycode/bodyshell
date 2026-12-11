@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed. egui's own widget in the base's theme: it brings no file.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Collapsible comes with the base item: it is in src/theme.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/collapsible.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

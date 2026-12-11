@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "How far a task has gone: egui's ProgressBar for a known total, and widgets::busy_bar for a task whose end is unknown (still where the system asks for less motion).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod progress_bar;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod progress_bar;",
+      "line": "pub use progress_bar::busy_bar;",
+      "continues": true
+    }
+  ],
+  "docs": "Progress bar is in src/widgets/progress_bar.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/progress-bar.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/progress_bar.rs",
+      "content": "//! A progress bar for a task whose end is unknown; egui's `ProgressBar` shows one whose end is known.\n\nuse eframe::egui::{self, Rect, Response, Role, Sense, Ui, WidgetInfo, vec2};\n\nuse super::reduced_motion;\nuse crate::theme::Look;\n\n/// A progress bar for a task whose end is unknown: a stretch of the accent goes along the track, again and again,\n/// and stands still in the middle where the system asks for less motion. Assistive technology reads it with no\n/// value. egui's `ProgressBar` shows a task whose end is known.\npub fn busy_bar(ui: &mut Ui, look: &Look, label: &str, width: f32) -> Response {\n    busy_bar_moving(ui, look, label, width, !reduced_motion())\n}\n\nfn busy_bar_moving(ui: &mut Ui, look: &Look, label: &str, width: f32, moving: bool) -> Response {\n    let (rect, response) = ui.allocate_exact_size(vec2(width, 6.0), Sense::hover());\n    response.widget_info(|| WidgetInfo::labeled(Role::ProgressIndicator, true, label));\n    if ui.is_rect_visible(rect) {\n        let stretch = rect.width() * 0.3;\n        let left = if moving {\n            ui.ctx().request_repaint();\n            let along = (ui.input(|i| i.time) / 1.6).fract() as f32;\n            egui::lerp((rect.left() - stretch)..=rect.right(), along)\n        } else {\n            rect.center().x - stretch / 2.0\n        };\n        let bar = Rect::from_x_y_ranges(left.max(rect.left())..=(left + stretch).min(rect.right()), rect.y_range());\n        ui.painter().rect_filled(rect, 3, look.p.track);\n        ui.painter().rect_filled(bar, 3, look.accent.fill);\n    }\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn the_busy_bar_is_named_and_stands_still_when_asked() {\n        let mut still = Harness::new_ui(|ui| {\n            _ = busy_bar_moving(ui, &look(), \"Copying\", 160.0, false);\n        });\n        // (a still one asks for no other frame: run would fail on one that keeps asking)\n        still.run();\n        let bar = still.get_by_role_and_label(Role::ProgressIndicator, \"Copying\");\n        assert_eq!(bar.accesskit_node().data().numeric_value(), None, \"the end is unknown\");\n\n        let mut moving = Harness::new_ui(|ui| {\n            _ = busy_bar_moving(ui, &look(), \"Copying\", 160.0, true);\n        });\n        moving.step();\n        assert!(moving.ctx.has_requested_repaint(), \"a moving bar draws itself again\");\n    }\n}\n",
+      "target": "src/widgets/progress_bar.rs"
+    }
+  ]
+}

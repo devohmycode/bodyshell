@@ -58,7 +58,6 @@
 "Restore" = "Rétablir"
 "Restore the default appearance?" = "Rétablir l'apparence par défaut ?"
 "The theme and the accent colour go back to their defaults. The language and the fold of the navigation pane stay as they are." = "Le thème et la couleur d'accentuation reprennent leur valeur par défaut. La langue et le repli du volet de navigation restent tels quels."
-"Cancel" = "Annuler"
 
 # About (src/pages/about.rs)
 "The application, what it is made of and where it keeps its files." = "L'application, ce dont elle est faite et où elle range ses fichiers."
@@ -75,6 +74,11 @@
 "Copy the path" = "Copier le chemin"
 "Licences" = "Licences"
 "The text of the licences is in LICENSE and THIRD_PARTY_NOTICES.md, at the root of the project." = "Le texte des licences est dans LICENSE et THIRD_PARTY_NOTICES.md, à la racine du projet."
+
+# @bodyshell:if component:confirm-dialog
+# The confirm dialog (src/widgets/confirm_dialog.rs)
+"Cancel" = "Annuler"
+# @bodyshell:end
 
 # @bodyshell:if gallery
 # Components, the gallery (src/pages/gallery.rs)

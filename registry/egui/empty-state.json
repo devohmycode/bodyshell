@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page shows when it has nothing yet: widgets::empty_state, with an icon, a title, a text and an optional action.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use choices::{Arrows, Choices, type_to_find};",
+      "line": "mod empty_state;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod empty_state;",
+      "line": "pub use empty_state::empty_state;",
+      "continues": true
+    }
+  ],
+  "docs": "Empty state is in src/widgets/empty_state.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/empty-state.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/widgets/empty_state.rs",
+      "content": "//! What a page shows when it has nothing yet.\n\nuse eframe::egui::{Response, RichText, Sense, Ui, vec2};\n\nuse super::accent_button;\nuse super::heading::heading;\nuse crate::icons::{self, Icon};\nuse crate::theme::{Look, TEXT_SUBTITLE};\n\n/// What a page shows when it has nothing yet: an icon, a title, a text and an optional action, in the middle.\n/// Returns the action's response when there is one.\npub fn empty_state(\n    ui: &mut Ui,\n    look: &Look,\n    icon: Icon,\n    title: &str,\n    text: &str,\n    action: Option<&str>,\n) -> Option<Response> {\n    ui.vertical_centered(|ui| {\n        ui.add_space(8.0);\n        let (disc, _) = ui.allocate_exact_size(vec2(48.0, 48.0), Sense::hover());\n        ui.painter().circle_filled(disc.center(), 24.0, look.accent.soft);\n        icons::paint(ui.painter(), disc, icon, look.accent.text);\n        heading(ui, 3, title, RichText::new(title).size(TEXT_SUBTITLE));\n        ui.label(RichText::new(text).color(look.p.text_muted));\n        let response = action.map(|action| accent_button(ui, look, action));\n        ui.add_space(8.0);\n        response\n    })\n    .inner\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::{Key, Role};\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn the_empty_state_holds_what_it_says() {\n        // (how many times its action was pressed)\n        let mut harness = Harness::new_ui_state(\n            |ui, written: &mut u32| {\n                let action =\n                    empty_state(ui, &look(), Icon::Home, \"No messages yet\", \"They will show here.\", Some(\"Write\"));\n                if action.is_some_and(|b| b.clicked()) {\n                    *written += 1;\n                }\n            },\n            0,\n        );\n        let title = harness.get_by_role_and_label(Role::Heading, \"No messages yet\");\n        assert_eq!(title.accesskit_node().data().level(), Some(3));\n        harness.get_by_role_and_label(Role::Button, \"Write\").focus();\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert_eq!(*harness.state(), 1);\n    }\n}\n",
+      "target": "src/widgets/empty_state.rs"
+    }
+  ]
+}

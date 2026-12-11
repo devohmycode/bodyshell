@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action; widgets::note, a short line in a tone.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "#![allow(dead_code, unused_imports)]",
+      "line": "mod alert;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod alert;",
+      "line": "pub use alert::{alert, note};",
+      "continues": true
+    }
+  ],
+  "docs": "Alert is in src/widgets/alert.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/alert.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/alert.rs",
+      "content": "//! A message inside the page, in a tone, and the short note that tells how something went.\n\nuse eframe::egui::{self, Margin, Response, RichText, Role, Sense, Stroke, Ui, UiBuilder, vec2};\n\nuse super::{Tone, away};\nuse crate::icons;\nuse crate::theme::{self, Look, RADIUS_SM};\n\n/// A short line that tells how something went, with a dot in the colour of its tone.\npub fn note(ui: &mut Ui, look: &Look, tone: Tone, text: &str) {\n    let colour = tone.colour(look);\n    ui.horizontal(|ui| {\n        let (dot, _) = ui.allocate_exact_size(vec2(8.0, 8.0), Sense::hover());\n        ui.painter().circle_filled(dot.center(), 4.0, colour);\n        ui.label(RichText::new(text).color(colour));\n    });\n}\n\n/// A message inside the page, in a tone: its icon and its colour, a title, a text and an optional action. Returns\n/// the action's response when there is one.\npub fn alert(ui: &mut Ui, look: &Look, tone: Tone, title: &str, text: &str, action: Option<&str>) -> Option<Response> {\n    let colour = tone.colour(look);\n    let fill = theme::mix(look.p.surface, colour, 0.08);\n    let frame = egui::Frame::new()\n        .fill(fill)\n        .stroke(Stroke::new(1.0, theme::mix(look.p.border, colour, 0.6)))\n        .corner_radius(RADIUS_SM)\n        .inner_margin(Margin::same(12));\n    let builder = UiBuilder::new().accessibility_role(Role::Note).accessibility_label(title);\n    ui.scope_builder(builder, |ui| {\n        frame\n            .show(ui, |ui| {\n                ui.set_width(ui.available_width());\n                ui.horizontal_top(|ui| {\n                    let (icon, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());\n                    icons::paint(ui.painter(), icon, tone.icon(), theme::toward(colour, away(look), fill, 3.0));\n                    ui.vertical(|ui| {\n                        ui.spacing_mut().item_spacing.y = 2.0;\n                        ui.label(RichText::new(title).strong());\n                        ui.label(text);\n                        action.map(|action| {\n                            ui.add_space(6.0);\n                            ui.button(action)\n                        })\n                    })\n                    .inner\n                })\n                .inner\n            })\n            .inner\n    })\n    .inner\n}\n\n#[cfg(test)]\nmod tests {\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn alerts_hold_what_they_say() {\n        // (how many times the alert's action was pressed)\n        let mut harness = Harness::new_ui_state(\n            |ui, retried: &mut u32| {\n                let look = look();\n                for tone in [Tone::Information, Tone::Success, Tone::Warning] {\n                    _ = alert(ui, &look, tone, &format!(\"{tone:?}\"), \"Some text.\", None);\n                }\n                if alert(ui, &look, Tone::Danger, \"Not sent\", \"No answer.\", Some(\"Send again\"))\n                    .is_some_and(|b| b.clicked())\n                {\n                    *retried += 1;\n                }\n            },\n            0,\n        );\n        for title in [\"Information\", \"Success\", \"Warning\", \"Not sent\"] {\n            assert!(harness.query_by_role_and_label(Role::Note, title).is_some(), \"{title}\");\n        }\n        harness.get_by_role_and_label(Role::Button, \"Send again\").click();\n        harness.run();\n        assert_eq!(*harness.state(), 1);\n    }\n}\n",
+      "target": "src/widgets/alert.rs"
+    }
+  ]
+}

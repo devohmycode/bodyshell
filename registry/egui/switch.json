@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "An on or off applied at once: widgets::switch, read by assistive technology as a switch that is on or off; a click on it or its label, Space or Enter flips it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod switch;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod switch;",
+      "line": "pub use switch::switch;",
+      "continues": true
+    }
+  ],
+  "docs": "Switch is in src/widgets/switch.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/switch.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/switch.rs",
+      "content": "//! A switch: a setting with two states.\n\nuse eframe::egui::{\n    self, Rect, Response, Role, Sense, Stroke, StrokeKind, TextStyle, TextWrapMode, Ui, WidgetInfo, WidgetText, pos2,\n    vec2,\n};\n\nuse crate::theme::{self, CONTROL_H, Look};\n\n/// A switch: a setting with two states. Space or Enter flips it, as a click does.\npub fn switch(ui: &mut Ui, look: &Look, on: &mut bool, label: &str) -> Response {\n    let text = WidgetText::from(label).into_galley(ui, Some(TextWrapMode::Extend), f32::INFINITY, TextStyle::Body);\n    let track = vec2(40.0, 20.0);\n    let size = vec2(track.x + 8.0 + text.size().x, CONTROL_H.max(text.size().y));\n    let (rect, mut response) = ui.allocate_exact_size(size, Sense::click());\n    if response.clicked() {\n        *on = !*on;\n        response.mark_changed();\n    }\n    response.widget_info(|| WidgetInfo::selected(Role::Switch, ui.is_enabled(), *on, label));\n    if ui.is_rect_visible(rect) {\n        let how_on = ui.ctx().animate_bool_responsive(response.id, *on);\n        let track = Rect::from_min_size(pos2(rect.left(), rect.center().y - track.y / 2.0), track);\n        let painter = ui.painter();\n        let fill = theme::mix(look.p.track, look.accent.fill, how_on);\n        let outline = theme::mix(look.p.control_border, look.accent.fill, how_on);\n        painter.rect(track, 10, fill, Stroke::new(1.0, outline), StrokeKind::Inside);\n        let knob = pos2(egui::lerp((track.left() + 10.0)..=(track.right() - 10.0), how_on), track.center().y);\n        let radius = if response.hovered() { 7.0 } else { 6.0 };\n        painter.circle_filled(knob, radius, theme::mix(look.p.text_muted, look.accent.on_fill, how_on));\n        if response.has_focus() {\n            painter.rect_stroke(track.expand(3.0), 13, Stroke::new(1.5, look.accent.text), StrokeKind::Inside);\n        }\n        painter.galley(pos2(track.right() + 8.0, rect.center().y - text.size().y / 2.0), text, look.p.text);\n    }\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::Key;\n    use eframe::egui::accesskit::Toggled;\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    /// Whether the widget with this role and name is on, selected or open.\n    fn is_on(harness: &Harness<'_, impl Sized>, role: Role, name: &str) -> bool {\n        harness.get_by_role_and_label(role, name).accesskit_node().toggled() == Some(Toggled::True)\n    }\n\n    #[test]\n    fn the_switch_flips_with_a_click_and_with_the_keyboard() {\n        let mut harness = Harness::new_ui_state(|ui, on| _ = switch(ui, &look(), on, \"Notifications\"), false);\n        assert!(!is_on(&harness, Role::Switch, \"Notifications\"));\n        harness.get_by_role_and_label(Role::Switch, \"Notifications\").click();\n        harness.run();\n        assert!(*harness.state());\n        assert!(is_on(&harness, Role::Switch, \"Notifications\"));\n\n        harness.get_by_role_and_label(Role::Switch, \"Notifications\").focus();\n        harness.run();\n        harness.key_press(Key::Space);\n        harness.run();\n        assert!(!*harness.state(), \"Space flips the switch that has the focus\");\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert!(*harness.state(), \"Enter flips the switch that has the focus\");\n    }\n}\n",
+      "target": "src/widgets/switch.rs"
+    }
+  ]
+}

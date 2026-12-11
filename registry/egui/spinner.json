@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Something is going on: egui's Spinner through widgets::spinner, which gives it a label for assistive technology and draws it still where the system asks for less motion; shown only while the task runs.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod spinner;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod spinner;",
+      "line": "pub use spinner::spinner;",
+      "continues": true
+    }
+  ],
+  "docs": "Spinner is in src/widgets/spinner.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/spinner.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/spinner.rs",
+      "content": "//! A spinner: something is going on, for how long nobody knows.\n\nuse eframe::egui::{self, Response, Role, Sense, Ui, WidgetInfo, vec2};\n\nuse super::reduced_motion;\nuse crate::theme::Look;\n\n/// A spinner: something is going on, for how long nobody knows. `label` is what assistive technology reads. Show it\n/// only while the task runs, so that it stops with it; where the system asks for less motion, it stands still.\npub fn spinner(ui: &mut Ui, look: &Look, label: &str) -> Response {\n    spinner_moving(ui, look, label, !reduced_motion())\n}\n\nfn spinner_moving(ui: &mut Ui, look: &Look, label: &str, moving: bool) -> Response {\n    let response = if moving {\n        ui.add(egui::Spinner::new().size(20.0).color(look.accent.text))\n    } else {\n        // three dots, drawn once\n        let (rect, response) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::hover());\n        for dx in [-6.0, 0.0, 6.0] {\n            ui.painter().circle_filled(rect.center() + vec2(dx, 0.0), 2.0, look.accent.text);\n        }\n        response.widget_info(|| WidgetInfo::new(Role::ProgressIndicator));\n        response\n    };\n    ui.ctx().accesskit_node_builder(response.id, |node| node.set_label(label));\n    response\n}\n\n#[cfg(test)]\nmod tests {\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn the_spinner_is_named_and_stands_still_when_asked() {\n        let mut still = Harness::new_ui(|ui| {\n            _ = spinner_moving(ui, &look(), \"Working\", false);\n        });\n        // (a still one asks for no other frame: run would fail on one that keeps asking)\n        still.run();\n        assert!(still.query_by_role_and_label(Role::ProgressIndicator, \"Working\").is_some());\n\n        let mut moving = Harness::new_ui(|ui| {\n            _ = spinner_moving(ui, &look(), \"Working\", true);\n        });\n        moving.step();\n        assert!(moving.ctx.has_requested_repaint(), \"a moving spinner draws itself again\");\n        assert!(moving.query_by_role_and_label(Role::ProgressIndicator, \"Working\").is_some());\n    }\n}\n",
+      "target": "src/widgets/spinner.rs"
+    }
+  ]
+}

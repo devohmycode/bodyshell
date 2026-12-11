@@ -182,102 +182,167 @@
     ]
   },
   "components": {
+    "messages": ["locales/*.toml"],
     "examples": ["src/pages/gallery.rs"],
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-egui",
+      "toolkit": {
+        "crate": "eframe",
+        "version": "=0.38.0"
+      },
+      "base": {
+        "title": "egui base",
+        "description": "What every egui component stands on: the palette in light and dark, the accent and its shades, the egui style built from them, the icons, the translation code, and the widgets' shared pieces (a page's titles, the tones, a group of choices the arrows move through, type-to-find, whether the system asks for less motion). It reads no setting of the template.",
+        "files": [
+          "src/theme.rs",
+          "src/i18n.rs",
+          "src/icons.rs",
+          "locales/fr.toml",
+          "src/widgets.rs",
+          "src/widgets/heading.rs",
+          "src/widgets/tone.rs",
+          "src/widgets/choices.rs",
+          "src/widgets/motion.rs"
+        ],
+        "packages": {
+          "cargo": [
+            { "name": "toml", "version": "1.2" },
+            { "name": "log", "version": "0.4" }
+          ]
+        },
+        "docs": "Depend on the toolkit as eframe = \"=0.38.0\" (eframe brings egui), and, for the tests the components carry, on egui's harness under [dev-dependencies]: egui_kittest = { version = \"=0.38.0\", features = [\"eframe\"] }. Declare the base's modules in src/main.rs: mod widgets; and, as an app uses only part of them, #[allow(dead_code)] mod i18n; #[allow(dead_code)] mod icons; #[allow(dead_code)] mod theme; (or pub mod in a library). Once the context is made, call theme::apply(ctx, egui::ThemePreference::System, None) so that egui's own widgets wear the palette in both modes (a colour for the accent instead of None, Light or Dark to choose the mode), and draw each frame with theme::Look::current(ctx, accent), which every component takes. i18n::set(i18n::Lang::Fr) shows the French texts, which locales/fr.toml holds; cargo test checks that every text has its French."
+      }
+    },
     "items": {
       "button": {
-        "description": "A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it.",
-        "files": ["src/widgets.rs", "src/theme.rs", "src/icons.rs"]
+        "title": "Button",
+        "description": "A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets/button.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it.",
+        "files": ["src/widgets/button.rs"],
+        "requires": ["tooltip"]
       },
       "text-field": {
+        "title": "Text field",
         "description": "One line of text: egui's TextEdit::singleline inside widgets::field, which puts the label over it (a click on the label focuses the field), a placeholder, a hint or an error message under it (read as its description, the error marking it invalid), and a disabled state.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/field.rs"]
       },
       "textarea": {
-        "description": "Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "title": "Text area",
+        "description": "Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field. It brings no file of its own: the text field's.",
+        "files": ["src/widgets/field.rs"],
+        "requires": ["text-field"]
       },
       "checkbox": {
-        "description": "A yes or no applied later: egui's Checkbox, on, off and mixed (indeterminate, for a box over others); its label toggles it too, and Space.",
+        "title": "Check box",
+        "description": "A yes or no applied later: egui's Checkbox, on, off and mixed (indeterminate, for a box over others); its label toggles it too, and Space. egui's own widget in the base's theme: it brings no file.",
         "files": ["src/theme.rs"]
       },
       "switch": {
+        "title": "Switch",
         "description": "An on or off applied at once: widgets::switch, read by assistive technology as a switch that is on or off; a click on it or its label, Space or Enter flips it.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/switch.rs"]
       },
       "radio-group": {
-        "description": "One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "title": "Radio group",
+        "description": "One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End; widgets::swatch, a colour picked as a radio button.",
+        "files": ["src/widgets/radio.rs"]
       },
       "select": {
+        "title": "Select",
         "description": "One choice from a drop-down list: widgets::select, egui's ComboBox, which opens with a click, Enter, Space or Alt+Down, moves with the arrows and by the first letters typed, and closes with Escape without changing the value.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/select.rs"]
       },
       "slider": {
+        "title": "Slider",
         "description": "A value within a range: widgets::slider, egui's Slider with a step, moved with the mouse, the arrow keys, Page Up and Page Down, Home and End; the gallery shows its value under it.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/slider.rs"]
       },
       "tabs": {
+        "title": "Tabs",
         "description": "Switches between panels of one page: widgets::tabs, a tab list that is one stop of Tab, whose selected tab is marked and followed by the arrow keys, Home and End.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/tabs.rs"]
       },
       "list": {
+        "title": "List",
         "description": "A list of rows, one selected in the accent: widgets::list, a list box that scrolls, one stop of Tab, whose selection follows the arrow keys, Home, End and the first letters typed, and whose row opens with Enter or a double click.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/list.rs"]
       },
       "table": {
+        "title": "Table",
         "description": "Rows and columns under a header that stays in sight while the rows scroll: widgets::table on egui_extras' TableBuilder. A column's name sorts the rows by it, then the other way; a row is selected with a click, and with the arrows, Home and End once the rows have the focus.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/table.rs"],
+        "packages": {
+          "cargo": [
+            { "name": "egui_extras", "version": "=0.38.0", "defaultFeatures": false }
+          ]
+        }
       },
       "dialog": {
+        "title": "Dialog",
         "description": "A window over the app with a title, content and actions: widgets::dialog on egui's Modal. Tab stays inside while it is open, Escape and a click beside it close it, and the focus goes back to what opened it.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/dialog.rs"]
       },
       "confirm-dialog": {
+        "title": "Confirm dialog",
         "description": "A dialog that asks before an action: widgets::confirm. The focus starts on Cancel, the action is in the danger colour, and Escape cancels.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/confirm_dialog.rs"],
+        "requires": ["dialog", "button"]
       },
       "dropdown-menu": {
+        "title": "Dropdown menu",
         "description": "A menu opened from a button: egui's menu_button through widgets::dropdown_menu, with items and their shortcuts, separators, a checked item and a disabled one; the arrows move, Enter chooses, Escape closes it and gives the focus back to the button.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/dropdown_menu.rs"]
       },
       "tooltip": {
+        "title": "Tooltip",
         "description": "A short text about a control: egui's tooltip through widgets::tooltip, which shows it on hover and on keyboard focus after a short delay, hides it with Escape, and gives it to assistive technology as the control's description.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/tooltip.rs"]
       },
       "progress-bar": {
+        "title": "Progress bar",
         "description": "How far a task has gone: egui's ProgressBar for a known total, and widgets::busy_bar for a task whose end is unknown (still where the system asks for less motion).",
-        "files": ["src/theme.rs", "src/widgets.rs"]
+        "files": ["src/widgets/progress_bar.rs"]
       },
       "spinner": {
+        "title": "Spinner",
         "description": "Something is going on: egui's Spinner through widgets::spinner, which gives it a label for assistive technology and draws it still where the system asks for less motion; shown only while the task runs.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/spinner.rs"]
       },
       "toast": {
+        "title": "Toast",
         "description": "A notification that goes away by itself: widgets::Toasts, at the bottom right of the window, in four tones with an optional action. It stays while hovered, never takes the focus, and is announced to assistive technology.",
-        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+        "files": ["src/widgets/toast.rs"],
+        "requires": ["button"]
       },
       "alert": {
-        "description": "A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action.",
-        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+        "title": "Alert",
+        "description": "A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action; widgets::note, a short line in a tone.",
+        "files": ["src/widgets/alert.rs"]
       },
       "badge": {
+        "title": "Badge",
         "description": "A small label or count: widgets::badge, with neutral, accent, success, warning and danger tones, readable on its own tint.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "files": ["src/widgets/badge.rs"]
       },
       "empty-state": {
+        "title": "Empty state",
         "description": "What a page shows when it has nothing yet: widgets::empty_state, with an icon, a title, a text and an optional action.",
-        "files": ["src/widgets.rs", "src/icons.rs", "src/theme.rs"]
+        "files": ["src/widgets/empty_state.rs"],
+        "requires": ["button"]
       },
       "card": {
-        "description": "A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions.",
-        "files": ["src/widgets.rs", "src/theme.rs"]
+        "title": "Card",
+        "description": "A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions; widgets::setting and setting_wide lay a setting out on a card.",
+        "files": ["src/widgets/card.rs"]
       },
       "separator": {
-        "description": "A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour.",
+        "title": "Separator",
+        "description": "A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour. egui's own widget in the base's theme: it brings no file.",
         "files": ["src/theme.rs"]
       },
       "collapsible": {
-        "description": "A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed.",
+        "title": "Collapsible",
+        "description": "A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed. egui's own widget in the base's theme: it brings no file.",
         "files": ["src/theme.rs"]
       }
     }

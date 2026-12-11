@@ -9,7 +9,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use eframe::egui::Color32;
+use eframe::egui::{self, Color32};
 
 use crate::i18n::{Lang, tr};
 use crate::theme;
@@ -39,6 +39,15 @@ impl ThemePref {
             ThemePref::System => "system",
             ThemePref::Light => "light",
             ThemePref::Dark => "dark",
+        }
+    }
+
+    /// The preference egui follows (`src/theme.rs`).
+    pub fn preference(self) -> egui::ThemePreference {
+        match self {
+            ThemePref::System => egui::ThemePreference::System,
+            ThemePref::Light => egui::ThemePreference::Light,
+            ThemePref::Dark => egui::ThemePreference::Dark,
         }
     }
 

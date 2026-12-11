@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, flutter and avalonia
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter and avalonia
 templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -15,6 +15,7 @@ templates, one by one, for projects that were not made by `create-bodyshell`:
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 | [`dioxus/`](dioxus/registry.json) | 47, and the base item | `npx create-bodyshell add` | a Rust project that depends on Dioxus 0.7.10 ([how](#installing-a-dioxus-component)) |
 | [`winui/`](winui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a WinUI 3 project in C# on the Windows App SDK 2.7 ([how](#installing-a-winui-component)) |
+| [`egui/`](egui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on eframe 0.38.0 ([how](#installing-an-egui-component)) |
 | [`flutter/`](flutter/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Flutter app on Dart 3.11 or newer ([how](#installing-a-flutter-component)) |
 | [`avalonia/`](avalonia/registry.json) | 24, and the base item | `npx create-bodyshell add` | an Avalonia project in C# on Avalonia 12.1 ([how](#installing-an-avalonia-component)) |
 
@@ -27,13 +28,14 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, flutter's and avalonia's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's and avalonia's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
 [Installing a zgx component](#installing-a-zgx-component),
 [Installing a dioxus component](#installing-a-dioxus-component),
-[Installing a winui component](#installing-a-winui-component) and
+[Installing a winui component](#installing-a-winui-component),
+[Installing an egui component](#installing-an-egui-component),
 [Installing a flutter component](#installing-a-flutter-component) and
 [Installing an avalonia component](#installing-an-avalonia-component)).
 
@@ -668,6 +670,69 @@ The items install into any other WinUI 3 project in C#, with `Nullable` and `Imp
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing an egui component
+
+[`egui/`](egui/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md). A component the template draws itself, or one of egui's widgets
+it gives keys egui lacks (the drop-down list, the slider), is a file in `src/widgets/`; `checkbox`, `separator` and
+`collapsible` are egui's own widgets in the base item's theme, so their items bring the base alone, and `textarea` is
+egui's multi-line `TextEdit` in the text field's `field`, so it brings `text-field`.
+`npx create-bodyshell list --stack egui --components` lists them; each has a page in [`egui/docs/`](egui/docs/), which
+`npx create-bodyshell show <name> --stack egui` prints, with what it brings and an example from the gallery.
+
+In a project made by create-bodyshell, every profile already has the base and the 24 components, which belong to the
+template's core: `add` reports them as present. The items install into any other Rust project that depends on eframe
+0.38.0 exactly (egui comes with it), edition 2024 and Rust 1.95 or newer like the template. From a new one:
+
+1. **Depend on the toolkit and lock it.** `add` reads eframe's version in `Cargo.lock` and stops when the project does
+   not lock it (`E_TOOLKIT_MISSING`) or locks another version (`E_TOOLKIT_VERSION`). The components carry tests that
+   drive them without a window: they need egui's harness, for the tests only.
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add eframe@=0.38.0
+   cargo add egui_kittest@=0.38.0 --dev --features eframe
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add select table --stack egui                         # from the registry on GitHub
+   npx create-bodyshell add select table --registry ../bodyshell/registry/egui  # from a clone
+   ```
+
+   The base brings `src/theme.rs` (the palette in light and dark, the accent's shades, egui's style), `src/icons.rs`,
+   `src/i18n.rs` with an empty `locales/fr.toml`, `src/widgets.rs` with the widgets' shared pieces beside it in
+   `src/widgets/` (a page's titles, the tones, a group of choices the arrows move through, whether the system asks for
+   less motion), and the crates `toml` and `log`. Each component brings its file in `src/widgets/`, its lines in
+   `src/widgets.rs` and its French texts in `locales/fr.toml`; the table brings the crate `egui_extras`.
+
+3. **Declare the modules** in `src/main.rs` (`pub mod` in a library): `widgets`, and the base's `i18n`, `icons` and
+   `theme`, which an app uses only in part:
+
+   ```rust
+   mod widgets;
+   #[allow(dead_code)]
+   mod i18n;
+   #[allow(dead_code)]
+   mod icons;
+   #[allow(dead_code)]
+   mod theme;
+   ```
+
+4. **Build:** `cargo build`, with no warning; `cargo test` drives the components and checks that every text has its
+   French.
+
+5. **Wire the base into the app.** Once eframe has made the context, call
+   `theme::apply(ctx, egui::ThemePreference::System, None)` so that egui's own widgets wear the palette in both modes
+   (a colour for the accent instead of `None`, `Light` or `Dark` to choose the mode), and draw each frame with
+   `theme::Look::current(ctx, accent)`, which every component takes. `i18n::set(i18n::Lang::Fr)` shows the French
+   texts. The base item's `docs` say the same, and each component's page shows it at work.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ### Installing a flutter component
 
 [`flutter/`](flutter/registry.json) holds the base item and 25 components: the 24 base components of
@@ -788,7 +853,7 @@ Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, flutter, avalonia):
+slint, zgx, dioxus, winui, egui, flutter, avalonia):
 
 ```bash
 cd packages/create-bodyshell

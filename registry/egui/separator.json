@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour. egui's own widget in the base's theme: it brings no file.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Separator comes with the base item: it is in src/theme.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/separator.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

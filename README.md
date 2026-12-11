@@ -96,7 +96,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
 | `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes, and in any native project | stable |
 | `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any native project | stable |
-| `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
+| `egui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any native project | stable |
@@ -141,6 +141,7 @@ other native templates publish theirs the same way, each for any project of its 
 [zgx](registry/README.md#installing-a-zgx-component) (an app on zgx, its interface in Luau),
 [dioxus](registry/README.md#installing-a-dioxus-component) (Dioxus 0.7.10),
 [winui](registry/README.md#installing-a-winui-component) (WinUI 3 on the Windows App SDK 2.7),
+[egui](registry/README.md#installing-an-egui-component) (eframe 0.38.0),
 [flutter](registry/README.md#installing-a-flutter-component) (Flutter on Dart 3.11) and
 [avalonia](registry/README.md#installing-an-avalonia-component) (Avalonia 12.1).
 
@@ -158,7 +159,7 @@ npx create-bodyshell new component status-note --title "Status note" --title-fr 
 | --- | --- |
 | `packages/create-bodyshell` | the command line tool ([README](packages/create-bodyshell/README.md)) |
 | `templates/<stack>` | one template per stack, with its `bodyshell.template.json` manifest |
-| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and those of the native templates (avalonia, dioxus, flutter, gpui, gpui-ce, pyside, slint, winui, zgx) in Bodyshell's own format, generated from the templates ([README](registry/README.md)) |
+| `registry/` | the React, Vue and Svelte components as shadcn, shadcn-vue and shadcn-svelte registries, and those of the native templates (avalonia, dioxus, egui, flutter, gpui, gpui-ce, pyside, slint, winui, zgx) in Bodyshell's own format, generated from the templates ([README](registry/README.md)) |
 | `skills/bodyshell` | the skill that guides a coding agent from choosing a stack to extending the app ([SKILL.md](skills/bodyshell/SKILL.md)); `create-bodyshell docs` writes its tables of stacks, profiles, components and errors |
 | `scripts/` | `mark-gpui-ce-french.py`, which marks gpui-ce's French texts by module, `test-registry.sh`, which installs a registry into a new project, `test-native-registry.sh`, which adds every item of a native registry to a project made by create-bodyshell and to one made by `cargo new`, `uv init`, `flutter create` or by hand (with, in `native-registry/`, a page of every component for zgx and winui, and a window of every component and its tests for avalonia), and `test-media-contracts.mjs`, which tests the media and generation contracts ([docs/media.md](docs/media.md)) on their React and Vue copies, `check-component-tests.mjs`, which checks that the Vue, React, Solid and Angular templates share one list of checks for their base components ([docs/gui-components.md](docs/gui-components.md)), and `agent-scenarios.mjs`, which replays eight requests by an agent with no interface (`claude -p` with the `bodyshell` skill), each judged by `verify` or the project's files, for a release. The Vue, Svelte, Solid, Avalonia, WinUI and zgx templates carry their own translation check (`scripts/check-messages.mjs`), which their projects run with `npx create-bodyshell verify` |
 

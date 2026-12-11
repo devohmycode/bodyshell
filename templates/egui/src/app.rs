@@ -16,9 +16,9 @@ use eframe::egui::{
 
 use crate::i18n::{self, tr};
 use crate::icons::{self, Icon};
+use crate::pages;
 use crate::settings::{self, Settings};
 use crate::theme::{self, Look, NAV_FOLDED_W, NAV_W, PAGE_W, RADIUS, RADIUS_SM, ROW_H, TEXT_BODY, TITLEBAR_H};
-use crate::{pages, widgets};
 
 /// The keys that fold and unfold the navigation pane: Ctrl+B (Cmd+B on macOS).
 const FOLD: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::B);
@@ -107,7 +107,7 @@ impl Shell {
     /// Shows the settings: the language of the texts, and the look in egui's style.
     fn apply(&self, ctx: &egui::Context) {
         i18n::set(self.settings.language);
-        theme::apply(ctx, self.settings.theme, self.settings.accent());
+        theme::apply(ctx, self.settings.theme.preference(), self.settings.accent());
     }
 
     /// Changes the settings with `f`. When they did change, they are applied at once and written to `settings.toml`.
@@ -159,7 +159,7 @@ impl Shell {
                 if bar_button(ui, look, Icon::Menu, fold, NAV_FOLDED_W, false).on_hover_text(hint).clicked() {
                     self.change(ui.ctx(), |s| s.sidebar_collapsed = !folded);
                 }
-                widgets::mark(ui, look, 18.0);
+                mark(ui, look, 18.0);
                 ui.add_space(10.0);
                 // (not selectable: a drag on the name moves the window, as anywhere on the bar)
                 ui.add(egui::Label::new(crate::APP_NAME).selectable(false));
@@ -260,7 +260,7 @@ impl eframe::App for Shell {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
-        theme::choose(ui.ctx(), self.settings.theme);
+        theme::choose(ui.ctx(), self.settings.theme.preference());
         let look = Look::current(ui.ctx(), self.settings.accent());
         ui.painter().rect_filled(ui.max_rect(), 0, look.p.background);
         if ui.input_mut(|i| i.consume_shortcut(&FOLD)) {
@@ -270,6 +270,17 @@ impl eframe::App for Shell {
         self.navigation(ui, &look);
         self.content(ui, &look);
         resize_edges(ui);
+    }
+}
+
+/// The app's mark: its initial on a square of the accent.
+pub fn mark(ui: &mut egui::Ui, look: &Look, size: f32) {
+    let (rect, _) = ui.allocate_exact_size(vec2(size, size), Sense::hover());
+    if ui.is_rect_visible(rect) {
+        let initial: String = crate::APP_NAME.chars().take(1).flat_map(char::to_uppercase).collect();
+        ui.painter().rect_filled(rect, (size / 4.0) as u8, look.accent.fill);
+        let font = FontId::proportional(size * 0.62);
+        ui.painter().text(rect.center(), Align2::CENTER_CENTER, initial, font, look.accent.on_fill);
     }
 }
 
@@ -495,7 +506,7 @@ mod tests {
         ];
         // (macOS keeps the system's own window buttons, which are not the app's to focus)
         let systems = |name: &str| cfg!(target_os = "macos") && ["Minimize", "Maximize", "Close"].contains(&name);
-        for (role, name) in order.into_iter().filter(|(_, name)| !systems(*name)) {
+        for (role, name) in order.into_iter().filter(|(_, name)| !systems(name)) {
             press(&mut harness, Key::Tab);
             assert!(harness.get_by_role_and_label(role, name).is_focused(), "Tab did not reach {name}");
         }

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Switches between panels of one page: widgets::tabs, a tab list that is one stop of Tab, whose selected tab is marked and followed by the arrow keys, Home and End.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod tabs;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod tabs;",
+      "line": "pub use tabs::tabs;",
+      "continues": true
+    }
+  ],
+  "docs": "Tabs is in src/widgets/tabs.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/tabs.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/tabs.rs",
+      "content": "//! Tabs: a row of names, one of them open.\n\nuse eframe::egui::{self, Role, Stroke, Ui};\n\nuse super::{Arrows, Choices};\nuse crate::theme::Look;\n\n/// Tabs: a row of names, one of them open. Tab stops at the open one; the left and right arrows, Home and End open\n/// another. Returns whether another one was just opened.\npub fn tabs(ui: &mut Ui, look: &Look, names: &[&str], open: &mut usize) -> bool {\n    let before = *open;\n    let row = ui.horizontal(|ui| {\n        ui.ctx().accesskit_node_builder(ui.unique_id(), |node| node.set_role(Role::TabList));\n        ui.spacing_mut().item_spacing.x = 4.0;\n        let mut group = Choices::new(ui, Arrows::LeftRight, names.len(), Some(*open));\n        for (i, name) in names.iter().enumerate() {\n            let response = ui.add(egui::Button::selectable(*open == i, *name).sense(group.sense(i)));\n            ui.ctx().accesskit_node_builder(response.id, |node| node.set_role(Role::Tab));\n            if group.picked(i, &response) {\n                *open = i;\n            }\n        }\n    });\n    // the line the tabs stand on\n    let line = row.response.rect.bottom() + 3.0;\n    ui.painter().hline(ui.max_rect().x_range(), line, Stroke::new(1.0, look.p.border));\n    ui.add_space(4.0);\n    *open != before\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::Key;\n    use eframe::egui::accesskit::Toggled;\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    /// Whether the widget with this role and name is on, selected or open.\n    fn is_on(harness: &Harness<'_, impl Sized>, role: Role, name: &str) -> bool {\n        harness.get_by_role_and_label(role, name).accesskit_node().toggled() == Some(Toggled::True)\n    }\n\n    #[test]\n    fn tabs_open_with_a_click_with_the_arrows_and_with_home_and_end() {\n        let names = [\"Overview\", \"Activity\", \"Notes\"];\n        let mut harness = Harness::new_ui_state(|ui, open| _ = tabs(ui, &look(), &names, open), 0usize);\n        assert!(is_on(&harness, Role::Tab, \"Overview\"));\n        harness.get_by_role_and_label(Role::Tab, \"Notes\").click();\n        harness.run();\n        assert_eq!(*harness.state(), 2);\n        assert!(harness.get_by_role_and_label(Role::Tab, \"Notes\").is_focused(), \"a click brings the focus\");\n\n        // the choice follows the arrows, and goes round at the ends; Home and End open the first and the last\n        let mut press = |key: Key| {\n            harness.key_press(key);\n            harness.run();\n            *harness.state()\n        };\n        assert_eq!(press(Key::ArrowLeft), 1);\n        assert_eq!(press(Key::Home), 0);\n        assert_eq!(press(Key::ArrowLeft), 2);\n        assert_eq!(press(Key::ArrowRight), 0);\n        assert_eq!(press(Key::End), 2);\n        assert!(is_on(&harness, Role::Tab, \"Notes\"));\n        assert!(harness.get_by_role_and_label(Role::Tab, \"Notes\").is_focused());\n    }\n}\n",
+      "target": "src/widgets/tabs.rs"
+    }
+  ]
+}

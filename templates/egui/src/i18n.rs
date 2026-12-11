@@ -1,7 +1,7 @@
 //! The interface's languages: English, the default, and French.
 //!
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
-//! holds values (`"Welcome to {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
+//! holds values (`"Good morning, {name}"`, each `{name}` given beside it). A text kept in a `const` is marked with
 //! [`tr_key`] where it is written and translated with [`tr`] where it is shown. `locales/fr.toml` gives the French of
 //! each text, keyed by the English one; a text missing from it shows in English, and the tests list it.
 //!
@@ -212,16 +212,23 @@ mod tests {
 
     #[test]
     fn a_text_follows_the_language_and_takes_its_values() {
-        assert_eq!(tr("Home"), "Home");
+        // (any text of the catalogue: the French of the components a project holds)
+        let fr = parse(Lang::Fr.catalogue().unwrap());
+        let sample = fr.iter().next().map(|(en, translation)| (*en, *translation));
+        if let Some((en, _)) = sample {
+            assert_eq!(tr(en), en);
+        }
         set(Lang::Fr);
         assert_eq!(lang(), Lang::Fr);
-        assert_eq!(tr("Home"), "Accueil");
-        assert_eq!(tr_with("Welcome to {name}", &[("name", &"Notes")]), "Bienvenue dans Notes");
+        if let Some((en, translation)) = sample {
+            assert_eq!(tr(en), translation);
+        }
         set(Lang::En);
-        assert_eq!(tr_with("Welcome to {name}", &[("name", &"Notes")]), "Welcome to Notes");
+        assert_eq!(fill("Good morning, {name}", &[("name", &"Notes")]), "Good morning, Notes");
         assert_eq!(fill("{n} of {total}", &[("n", &3), ("total", &12)]), "3 of 12");
         // a text the catalogue does not have stays in English
         set(Lang::Fr);
         assert_eq!(tr("not a text of the interface"), "not a text of the interface");
+        assert_eq!(tr_with("not a text, {n}", &[("n", &3)]), "not a text, 3");
     }
 }

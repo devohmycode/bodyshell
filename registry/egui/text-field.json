@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "One line of text: egui's TextEdit::singleline inside widgets::field, which puts the label over it (a click on the label focuses the field), a placeholder, a hint or an error message under it (read as its description, the error marking it invalid), and a disabled state.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use choices::{Arrows, Choices, type_to_find};",
+      "line": "mod field;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod field;",
+      "line": "pub use field::field;",
+      "continues": true
+    }
+  ],
+  "docs": "Text field is in src/widgets/field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/text-field.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/field.rs",
+      "content": "//! A field under its label, with a hint or an error under it: the text field and the text area.\n\nuse eframe::egui::accesskit::Invalid;\nuse eframe::egui::{self, Response, RichText, Sense, Stroke, Ui};\n\nuse crate::theme::Look;\n\n/// A field under its label, with a hint under it, or an error in the hint's place. `add_editor` adds the editor\n/// itself (`TextEdit::singleline` for one line, `TextEdit::multiline` for several) and returns its response.\n///\n/// A click on the label puts the focus in the field. Assistive technology reads the label as the field's name, and\n/// the hint or the error as its description; an error also marks the field as invalid, and outlines it in the\n/// danger colour.\npub fn field(\n    ui: &mut Ui,\n    look: &Look,\n    label: &str,\n    hint: Option<&str>,\n    error: Option<&str>,\n    add_editor: impl FnOnce(&mut Ui) -> Response,\n) -> Response {\n    ui.scope(|ui| {\n        ui.spacing_mut().item_spacing.y = 4.0;\n        // (a label the mouse clicks, but that Tab passes by)\n        let name = ui.add(egui::Label::new(label).sense(Sense::CLICK));\n        if error.is_some() {\n            let widgets = &mut ui.visuals_mut().widgets;\n            widgets.inactive.bg_stroke = Stroke::new(1.0, look.p.danger);\n            widgets.hovered.bg_stroke = Stroke::new(1.0, look.p.danger);\n        }\n        let editor = add_editor(ui).labelled_by(name.id);\n        if name.clicked() {\n            editor.request_focus();\n        }\n        let under = match (error, hint) {\n            (Some(error), _) => Some((error, look.p.danger)),\n            (None, Some(hint)) => Some((hint, look.p.text_muted)),\n            (None, None) => None,\n        };\n        if let Some((text, colour)) = under {\n            ui.label(RichText::new(text).small().color(colour));\n            ui.ctx().accesskit_node_builder(editor.id, |node| {\n                node.set_description(text);\n                if error.is_some() {\n                    node.set_invalid(Invalid::True);\n                }\n            });\n        }\n        editor\n    })\n    .inner\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::Role;\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    /// The description and the invalid state assistive technology reads on a node.\n    fn described(harness: &Harness<'_, impl Sized>, role: Role, name: &str) -> (Option<String>, Option<Invalid>) {\n        let node = harness.get_by_role_and_label(role, name);\n        let node = node.accesskit_node();\n        (node.description(), node.data().invalid())\n    }\n\n    #[test]\n    fn a_field_is_named_by_its_label_and_described_by_its_hint_or_its_error() {\n        // (the text, whether it is wrong)\n        let mut harness = Harness::new_ui_state(\n            |ui, (text, wrong): &mut (String, bool)| {\n                let error = wrong.then_some(\"A first name has no digits.\");\n                _ = field(ui, &look(), \"First name\", Some(\"As it will show.\"), error, |ui| {\n                    ui.text_edit_singleline(text)\n                });\n            },\n            (String::new(), false),\n        );\n        assert_eq!(described(&harness, Role::TextInput, \"First name\"), (Some(\"As it will show.\".into()), None));\n        // a click on the label puts the focus in the field\n        harness.get_by_role_and_label(Role::Label, \"First name\").click();\n        harness.run();\n        assert!(harness.get_by_role_and_label(Role::TextInput, \"First name\").is_focused());\n        // an error takes the hint's place, and marks the field\n        harness.state_mut().1 = true;\n        harness.run();\n        let error = (Some(\"A first name has no digits.\".into()), Some(Invalid::True));\n        assert_eq!(described(&harness, Role::TextInput, \"First name\"), error);\n        assert!(harness.query_by_label(\"As it will show.\").is_none());\n    }\n}\n",
+      "target": "src/widgets/field.rs"
+    }
+  ]
+}

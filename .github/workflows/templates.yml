@@ -2,9 +2,9 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, dioxus, gpui, gpui-ce, pyside,
-# slint, winui, zgx) by create-bodyshell into a project it made and into one made by `cargo new`, `uv init` or by hand
-# (`scripts/test-native-registry.sh`).
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, dioxus, egui, flutter,
+# gpui, gpui-ce, pyside, slint, winui, zgx) by create-bodyshell into a project it made and into one made by
+# `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -123,7 +123,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\ndioxus\nflutter\ngpui\ngpui-ce\npyside\nslint\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nslint\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -264,6 +264,35 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh gpui out/native
+
+  # Every item of egui's native registry, as for gpui's, on the systems that build egui.
+  registry-egui:
+    name: registry egui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'egui')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
+    env:
+      # RUSTFLAGS replaces the template's `.cargo/config.toml` flags, so on Windows it repeats `+crt-static` from there.
+      # The script adds `-D warnings`.
+      RUSTFLAGS: ${{ matrix.os == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # eframe 0.38 needs Rust 1.95.
+      - run: rustup update stable --no-self-update
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: out/native/made -> target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh egui out/native
 
   # Every item of pyside's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
   # one made by `uv init`: every QML file of the items loads without a warning, the tests pass, and adding the items
@@ -433,6 +462,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # flutter-action unpacks the SDK with unzip when its cache is gone, and the Windows image has none.
+      - name: Install unzip
+        run: choco install unzip --no-progress -y
       # The Flutter the template was built with, as its jobs take it.
       - uses: subosito/flutter-action@v2
         with:
@@ -1215,6 +1247,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # flutter-action unpacks the SDK with unzip when its cache is gone, and the Windows image has none.
+      - name: Install unzip
+        run: choco install unzip --no-progress -y
       # The Flutter the template was built with; its pubspec.yaml asks for 3.41 or newer.
       - uses: subosito/flutter-action@v2
         with:
@@ -1390,6 +1425,7 @@ jobs:
       - registry-flutter
       - registry-gpui-ce
       - registry-gpui
+      - registry-egui
       - registry-pyside
       - registry-slint
       - registry-winui

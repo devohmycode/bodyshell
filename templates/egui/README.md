@@ -76,7 +76,7 @@ Environment variables that help while developing:
 | Appearance page (settings applied live) | `src/pages/appearance.rs` |
 | About page | `src/pages/about.rs` |
 | Light and dark palette, the accent's shades, sizes, egui's style | `src/theme.rs` |
-| The template's own widgets | `src/widgets.rs` |
+| The template's own widgets, one file each, declared in `src/widgets.rs` | `src/widgets/` |
 | The icons of the shell, drawn with lines | `src/icons.rs` |
 | Settings and their file (`settings.toml`) | `src/settings.rs` |
 | English and French | `src/i18n.rs`, `locales/fr.toml` |
@@ -199,9 +199,9 @@ see the head of `src/i18n.rs`.
 The template offers the 24 base components every windowed bodyshell template has, under the same names
 (`npx create-bodyshell list --components` lists them). egui's own widgets are used where egui has them, as they are
 (`ui.button`, `TextEdit`, `ui.checkbox`, `ProgressBar`, `menu_button`, the tooltip, `Spinner`, `ui.separator`,
-`CollapsingHeader`, and `TableBuilder` from `egui_extras`): they take the palette from egui's style. `src/widgets.rs`
-adds what egui lacks, each one a function that takes the `Ui`, the look and its value; the state stays with the
-caller. It wraps egui's `ComboBox` and `Slider` to give them the keys they lack, and draws its own radio buttons,
+`CollapsingHeader`, and `TableBuilder` from `egui_extras`): they take the palette from egui's style. `src/widgets/`
+adds what egui lacks, a file per component, each one a function that takes the `Ui`, the look and its value; the
+state stays with the caller. `src/widgets.rs` declares them and re-exports them (`widgets::switch`, `widgets::card`…). It wraps egui's `ComboBox` and `Slider` to give them the keys they lack, and draws its own radio buttons,
 which a group can keep out of Tab's way. Every one works with the keyboard as with the mouse and tells assistive technology
 its role and its name, which the tests find it by.
 <!-- @bodyshell:if gallery -->
@@ -226,12 +226,12 @@ The **Components** page shows all 24, and the tests drive each one with both.
 | Menu opened from a button, which gives the focus back when it closes | `dropdown_menu` | Enter, Space, arrows, Escape |
 | Tooltip shown for the pointer and for the keyboard's focus | `tooltip` | Escape hides it |
 | Spinner, and a progress bar whose end is unknown | `spinner`, `busy_bar` | |
-| Toasts at the bottom right, gone after a few seconds (`Toasts`, `TOAST_SECONDS`) | `Toasts::push`, `Toasts::show` | never take the focus |
+| Toasts at the bottom right, gone after a few seconds (`Toasts`, `toast.rs`'s `TOAST_SECONDS`) | `Toasts::push`, `Toasts::show` | never take the focus |
 | Alert in a tone, with its icon, a title, a text and an optional action | `alert` with `Tone` | |
 | Badge: neutral, accent, success, warning, danger | `badge` with `BadgeTone` | |
 | What a page shows when it has nothing yet | `empty_state` | |
 | Note in a tone: information, success, warning, danger | `note` with `Tone` | |
-| The app's mark | `mark` | |
+| The app's mark (`src/app.rs`) | `app::mark` | |
 | Dialog with a title, content and buttons | `dialog`, `dialog_buttons` | Escape; Tab stays inside |
 | Dialog that asks before an action, the action in the danger colour | `confirm` | Escape; the focus starts on Cancel |
 
@@ -246,6 +246,13 @@ no harm.
 On Windows, the spinner and the progress bar whose end is unknown stand still when "Animation effects" is turned
 off in the system's settings (`widgets::reduced_motion`, read once at start). egui does not say what the other
 systems ask, and there they always move.
+
+Each component can also be installed alone, into a project made by create-bodyshell or into any other Rust project
+on eframe 0.38: `npx create-bodyshell add <component>`, with the registry's base item (theme, icons, translations,
+the widgets' shared pieces) first in a project made otherwise. The registry's page,
+[Installing an egui component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-egui-component),
+says how. egui's check box, separator and collapsing header are egui's own widgets in the base's theme: their items
+bring no file.
 
 ## Adding a page
 

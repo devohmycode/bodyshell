@@ -28,7 +28,8 @@ focused, or given keys). The harness fails on a control without a name and on a 
 - Colours: the `Palette` structure of `src/theme.rs`, in light and in dark, the shades of the accent (`Accent`), the
   sizes, and the style given to egui's own widgets (`restyle`). `docs/tokens.md` lists each colour with its role and
   the pairs that must stay readable; `tokens.json` holds the same for tools.
-- The template's own widgets (page pieces, filled buttons, switch, tabs, list, note, dialog): `src/widgets.rs`.
+- The template's own widgets (page pieces, filled buttons, switch, tabs, list, note, dialog), one file per component
+  in `src/widgets/`, declared and re-exported by `src/widgets.rs`. The app's mark: `mark` in `src/app.rs`.
   Icons, drawn with lines: `src/icons.rs`.
 - Every text, in English and French: written in English in the code through `tr("…")`, with its French in
   `locales/fr.toml`; `src/i18n.rs`. Two tests in `cargo test` keep both in step.
@@ -52,8 +53,9 @@ focused, or given keys). The harness fails on a control without a name and on a 
    widget's passing state may live in egui's memory, as the dialog's does). Never call `request_repaint` at every
    frame: the app must rest when nothing changes.
 5. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
-6. Keep the template's shape: one page per file in `src/pages/`, widgets as functions of `src/widgets.rs` that take
-   the `Ui` and the look. Upgrade `eframe`, `egui_extras` and `egui_kittest` together: all three are pinned to the same version.
+6. Keep the template's shape: one page per file in `src/pages/`, widgets as functions of `src/widgets/` that take
+   the `Ui` and the look, one file per component, declared by its `mod` and `pub use`
+   lines in `src/widgets.rs`. Upgrade `eframe`, `egui_extras` and `egui_kittest` together: all three are pinned to the same version.
 7. Run `npx create-bodyshell verify` before saying a change is done.
 
 ## Recipes

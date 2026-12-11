@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification that goes away by itself: widgets::Toasts, at the bottom right of the window, in four tones with an optional action. It stays while hovered, never takes the focus, and is announced to assistive technology.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use motion::reduced_motion;",
+      "line": "mod toast;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod toast;",
+      "line": "pub use toast::Toasts;",
+      "continues": true
+    }
+  ],
+  "docs": "Toast is in src/widgets/toast.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/toast.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/widgets/toast.rs",
+      "content": "//! Toasts: notifications that go away by themselves, at the bottom right of the window.\n\nuse eframe::egui::accesskit::Live;\nuse eframe::egui::{self, Align, Align2, Id, Layout, Margin, Role, Sense, Ui, UiBuilder, vec2};\n\nuse super::{Tone, quiet_button};\nuse crate::icons;\nuse crate::theme::Look;\n\n/// How long a toast stays, in seconds, unless the pointer rests on it.\npub const TOAST_SECONDS: f64 = 5.0;\n\n/// A notification on its way.\nstruct Toast {\n    number: u64,\n    tone: Tone,\n    text: String,\n    action: Option<&'static str>,\n    /// When it goes; none until it is first shown.\n    until: Option<f64>,\n}\n\n/// The toasts on screen: notifications that go away by themselves, at the bottom right of the window. Keep one in\n/// what a page (or the app) keeps between two frames, [`push`](Toasts::push) a toast, and [`show`](Toasts::show)\n/// them at every frame.\n///\n/// A toast stays [`TOAST_SECONDS`], and longer while the pointer rests on it. It never takes the focus: assistive\n/// technology announces it as it comes, an error at once, the others when it is quiet.\n#[derive(Default)]\npub struct Toasts {\n    shown: Vec<Toast>,\n    next: u64,\n}\n\nimpl Toasts {\n    /// Shows a toast, with an action when `action` is some. Returns its number, which [`Toasts::show`] gives back\n    /// when its action is pressed.\n    pub fn push(&mut self, tone: Tone, text: impl Into<String>, action: Option<&'static str>) -> u64 {\n        self.next += 1;\n        self.shown.push(Toast { number: self.next, tone, text: text.into(), action, until: None });\n        self.next\n    }\n\n    /// Draws the toasts, newest at the bottom, and lets go of those whose time is up. Returns the number of the\n    /// toast whose action was just pressed; that toast goes.\n    pub fn show(&mut self, ctx: &egui::Context, look: &Look) -> Option<u64> {\n        let now = ctx.input(|i| i.time);\n        self.shown.retain(|toast| toast.until.is_none_or(|until| until > now));\n        if self.shown.is_empty() {\n            return None;\n        }\n        let mut acted = None;\n        let area = egui::Area::new(Id::unique(\"toasts\"))\n            .order(egui::Order::Foreground)\n            .anchor(Align2::RIGHT_BOTTOM, vec2(-16.0, -16.0));\n        area.show(ctx, |ui| {\n            for toast in &mut self.shown {\n                let hovered = toast_ui(ui, look, toast, &mut acted);\n                let until = toast.until.get_or_insert(now + TOAST_SECONDS);\n                if hovered {\n                    *until = now + TOAST_SECONDS;\n                }\n            }\n        });\n        if let Some(number) = acted {\n            self.shown.retain(|toast| toast.number != number);\n        }\n        if let Some(next) = self.shown.iter().filter_map(|toast| toast.until).reduce(f64::min) {\n            ctx.request_repaint_after_secs((next - now).max(0.0) as f32);\n        }\n        acted\n    }\n}\n\n/// One toast; returns whether the pointer rests on it.\nfn toast_ui(ui: &mut Ui, look: &Look, toast: &Toast, acted: &mut Option<u64>) -> bool {\n    let (role, live) = match toast.tone {\n        Tone::Danger => (Role::Alert, Live::Assertive),\n        _ => (Role::Status, Live::Polite),\n    };\n    let builder = UiBuilder::new()\n        .id_salt((\"toast\", toast.number))\n        .accessibility_role(role)\n        .accessibility_label(toast.text.as_str());\n    let frame = ui.scope_builder(builder, |ui| {\n        ui.ctx().accesskit_node_builder(ui.unique_id(), |node| node.set_live(live));\n        egui::Frame::popup(ui.style()).inner_margin(Margin::same(12)).show(ui, |ui| {\n            ui.set_width(300.0);\n            ui.horizontal_top(|ui| {\n                let (icon, _) = ui.allocate_exact_size(vec2(16.0, 18.0), Sense::hover());\n                icons::paint(ui.painter(), icon, toast.tone.icon(), toast.tone.colour(look));\n                ui.add(egui::Label::new(toast.text.as_str()).wrap());\n            });\n            if let Some(action) = toast.action {\n                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {\n                    if quiet_button(ui, look, action).clicked() {\n                        *acted = Some(toast.number);\n                    }\n                });\n            }\n        })\n    });\n    ui.rect_contains_pointer(frame.inner.response.rect)\n}\n\n#[cfg(test)]\nmod tests {\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn a_toast_goes_by_itself_stays_while_hovered_and_never_takes_the_focus() {\n        // (the toasts, the number of the toast whose action was pressed)\n        let mut harness = Harness::builder().with_size(vec2(600.0, 400.0)).build_ui_state(\n            |ui, (toasts, acted): &mut (Toasts, Option<u64>)| {\n                _ = ui.button(\"Before\");\n                if let Some(number) = toasts.show(ui.ctx(), &look()) {\n                    *acted = Some(number);\n                }\n            },\n            (Toasts::default(), None),\n        );\n        // (the default step is a quarter of a second)\n        let wait = |harness: &mut Harness<'_, (Toasts, Option<u64>)>, seconds: f64| {\n            for _ in 0..(seconds * 4.0) as usize {\n                harness.step();\n            }\n        };\n        harness.get_by_role_and_label(Role::Button, \"Before\").focus();\n        harness.run();\n\n        harness.state_mut().0.push(Tone::Success, \"The file is sent.\", None);\n        harness.run();\n        let toast = harness.get_by_role_and_label(Role::Status, \"The file is sent.\");\n        assert_eq!(toast.accesskit_node().live(), Live::Polite, \"announced when it is quiet\");\n        assert!(harness.get_by_role_and_label(Role::Button, \"Before\").is_focused(), \"a toast never takes the focus\");\n        wait(&mut harness, TOAST_SECONDS - 1.0);\n        assert!(harness.query_by_role_and_label(Role::Status, \"The file is sent.\").is_some());\n        wait(&mut harness, 2.0);\n        assert!(harness.query_by_role_and_label(Role::Status, \"The file is sent.\").is_none(), \"it goes by itself\");\n\n        // an error is announced at once; it stays while the pointer rests on it\n        let number = harness.state_mut().0.push(Tone::Danger, \"Not sent.\", Some(\"Try again\"));\n        harness.run();\n        let toast = harness.get_by_role_and_label(Role::Alert, \"Not sent.\");\n        assert_eq!(toast.accesskit_node().live(), Live::Assertive);\n        harness.get_by_role_and_label(Role::Label, \"Not sent.\").hover();\n        wait(&mut harness, TOAST_SECONDS + 2.0);\n        assert!(harness.query_by_role_and_label(Role::Alert, \"Not sent.\").is_some(), \"it stays while hovered\");\n        // its action: pressed, it gives back the toast's number, and the toast goes\n        harness.get_by_role_and_label(Role::Button, \"Try again\").click();\n        harness.run();\n        assert_eq!(harness.state().1, Some(number));\n        assert!(harness.query_by_role_and_label(Role::Alert, \"Not sent.\").is_none());\n    }\n}\n",
+      "target": "src/widgets/toast.rs"
+    }
+  ]
+}

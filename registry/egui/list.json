@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "A list of rows, one selected in the accent: widgets::list, a list box that scrolls, one stop of Tab, whose selection follows the arrow keys, Home, End and the first letters typed, and whose row opens with Enter or a double click.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use heading::{page_header, section};",
+      "line": "mod list;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod list;",
+      "line": "pub use list::list;",
+      "continues": true
+    }
+  ],
+  "docs": "List is in src/widgets/list.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/list.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/widgets/list.rs",
+      "content": "//! A list of rows, one of them selected, that scrolls when it is long.\n\nuse eframe::egui::{self, Align, Key, Layout, Margin, Role, Stroke, Ui, UiBuilder};\n\nuse super::{Arrows, Choices};\nuse crate::theme::{Look, RADIUS_SM};\n\n/// A list of rows, one of them selected, that scrolls when it is long. `name` is what assistive technology calls\n/// the list.\n///\n/// The list is one stop of Tab, at its selected row. The up and down arrows, Home and End move the selection, and\n/// so does typing the first letters of a row; Enter or a double click opens the row (the caller says what that\n/// does), Space or a click selects it. Returns the row just opened, if one was.\npub fn list(ui: &mut Ui, look: &Look, name: &str, rows: &[&str], selected: &mut usize) -> Option<usize> {\n    let mut opened = None;\n    let frame = egui::Frame::new()\n        .fill(look.p.field)\n        .stroke(Stroke::new(1.0, look.p.border))\n        .corner_radius(RADIUS_SM)\n        .inner_margin(Margin::same(4));\n    frame.show(ui, |ui| {\n        egui::ScrollArea::vertical().id_salt(name).max_height(220.0).show(ui, |ui| {\n            let rows_ui = UiBuilder::new()\n                .accessibility_role(Role::ListBox)\n                .accessibility_label(name)\n                .layout(Layout::top_down_justified(Align::Min));\n            ui.scope_builder(rows_ui, |ui| {\n                ui.spacing_mut().item_spacing.y = 2.0;\n                let mut group = Choices::new(ui, Arrows::UpDown, rows.len(), Some(*selected));\n                group.find_by_typing(ui, rows);\n                for (i, row) in rows.iter().enumerate() {\n                    let response = ui.add(egui::Button::selectable(*selected == i, *row).sense(group.sense(i)));\n                    ui.ctx().accesskit_node_builder(response.id, |node| node.set_role(Role::ListBoxOption));\n                    if group.picked(i, &response) {\n                        *selected = i;\n                    }\n                    // (a click, Space and Enter all click the row: only Enter opens it)\n                    let enter = ui.input(|input| input.key_pressed(Key::Enter));\n                    if response.double_clicked() || response.clicked() && enter {\n                        opened = Some(i);\n                    }\n                }\n            });\n        });\n    });\n    opened\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::Key;\n    use eframe::egui::accesskit::Toggled;\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::{NodeT as _, Queryable as _};\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    /// Whether the widget with this role and name is on, selected or open.\n    fn is_on(harness: &Harness<'_, impl Sized>, role: Role, name: &str) -> bool {\n        harness.get_by_role_and_label(role, name).accesskit_node().toggled() == Some(Toggled::True)\n    }\n\n    /// A harness whose frames are short, as a real window's: what is typed within a second, or two clicks in a row,\n    /// arrive close together.\n    fn short_frames<State>() -> egui_kittest::HarnessBuilder<State> {\n        Harness::<State>::builder().with_step_dt(0.05)\n    }\n\n    #[test]\n    fn the_list_moves_with_the_arrows_home_end_and_typing_and_opens_with_enter_or_a_double_click() {\n        let rows = [\"Inbox\", \"Drafts\", \"Sent\", \"Spam\", \"Archive\"];\n        let mut harness = short_frames().build_ui_state(\n            |ui, (selected, opened): &mut (usize, Option<usize>)| {\n                if let Some(row) = list(ui, &look(), \"Folders\", &rows, selected) {\n                    *opened = Some(row);\n                }\n            },\n            (0usize, None),\n        );\n        let selected = |harness: &Harness<'_, (usize, Option<usize>)>| harness.state().0;\n        assert!(is_on(&harness, Role::ListBoxOption, \"Inbox\"));\n        harness.get_by_role_and_label(Role::ListBoxOption, \"Sent\").click();\n        harness.run();\n        assert_eq!(*harness.state(), (2, None), \"a click selects, and opens nothing\");\n        assert!(harness.get_by_role_and_label(Role::ListBoxOption, \"Sent\").is_focused(), \"a click brings the focus\");\n\n        // the arrows, Home and End; the arrows stop at the ends, and the focus stays in the list\n        for (key, row) in [(Key::ArrowUp, 1), (Key::End, 4), (Key::ArrowDown, 4), (Key::Home, 0), (Key::ArrowUp, 0)] {\n            harness.key_press(key);\n            harness.run();\n            assert_eq!(selected(&harness), row, \"{key:?}\");\n        }\n        assert!(harness.get_by_role_and_label(Role::ListBoxOption, \"Inbox\").is_focused());\n\n        // typing: a letter goes to the next row that starts with it, the same letter again to the one after\n        let typing = |harness: &mut Harness<'_, (usize, Option<usize>)>, text: &str| {\n            harness.get_by_role_and_label(Role::ListBox, \"Folders\").type_text(text);\n            harness.run();\n            selected(harness)\n        };\n        assert_eq!(typing(&mut harness, \"s\"), 2);\n        assert_eq!(typing(&mut harness, \"S\"), 3);\n        assert_eq!(typing(&mut harness, \"s\"), 2, \"round to the first one again\");\n        // after a pause, more letters narrow the row down\n        harness.run_steps(30);\n        assert_eq!(typing(&mut harness, \"d\"), 1);\n        assert_eq!(typing(&mut harness, \"x\"), 1, \"no row starts with dx: the selection stays\");\n        harness.run_steps(30);\n        assert_eq!(typing(&mut harness, \"ar\"), 4);\n        assert!(harness.get_by_role_and_label(Role::ListBoxOption, \"Archive\").is_focused());\n        assert_eq!(harness.state().1, None, \"typing opens nothing\");\n\n        // Space selects only; Enter opens the row that has the focus; so does a double click\n        harness.key_press(Key::Space);\n        harness.run();\n        assert_eq!(harness.state().1, None);\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert_eq!(*harness.state(), (4, Some(4)));\n        let drafts = harness.get_by_role_and_label(Role::ListBoxOption, \"Drafts\");\n        drafts.click();\n        drafts.click();\n        harness.run();\n        assert_eq!(*harness.state(), (1, Some(1)));\n    }\n}\n",
+      "target": "src/widgets/list.rs"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action: widgets::confirm. The focus starts on Cancel, the action is in the danger colour, and Escape cancels.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "eframe",
+    "version": "=0.38.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "dialog"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Cancel": "Annuler"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/widgets.rs",
+      "anchor": "pub use choices::{Arrows, Choices, type_to_find};",
+      "line": "mod confirm_dialog;"
+    },
+    {
+      "file": "src/widgets.rs",
+      "anchor": "mod confirm_dialog;",
+      "line": "pub use confirm_dialog::confirm;",
+      "continues": true
+    }
+  ],
+  "docs": "Confirm dialog is in src/widgets/confirm_dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/egui/docs/confirm-dialog.md",
+  "meta": {
+    "template": "egui",
+    "module": "core",
+    "components": [
+      "tooltip",
+      "button",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/widgets/confirm_dialog.rs",
+      "content": "//! A dialog that asks before an action.\n\nuse eframe::egui::{RichText, Ui};\n\nuse super::{danger_button, dialog, dialog_buttons};\nuse crate::i18n::tr;\nuse crate::theme::Look;\n\n/// A dialog that asks before an action, with its two answers: `action`, in the danger colour, and \"Cancel\", which\n/// has the focus when it opens, so that Enter does no harm. Escape and a click beside it cancel too. Returns true at\n/// the frame the user confirms.\npub fn confirm(ui: &mut Ui, look: &Look, name: &str, open: &mut bool, title: &str, text: &str, action: &str) -> bool {\n    let mut confirmed = false;\n    dialog(ui, name, open, title, |ui, just_opened| {\n        ui.label(RichText::new(text).color(look.p.text_muted));\n        dialog_buttons(ui, |ui| {\n            // (the action first: Tab goes from it to \"Cancel\")\n            let yes = danger_button(ui, look, action);\n            let no = ui.button(tr(\"Cancel\"));\n            if just_opened {\n                no.request_focus();\n            }\n            confirmed = yes.clicked();\n            yes.clicked() || no.clicked()\n        })\n    });\n    confirmed\n}\n\n#[cfg(test)]\nmod tests {\n    use eframe::egui::{Key, Role};\n    use egui_kittest::Harness;\n    use egui_kittest::kittest::Queryable as _;\n\n    use super::*;\n\n    fn look() -> Look {\n        Look::new(false, None)\n    }\n\n    #[test]\n    fn the_dialog_answers_to_the_mouse_and_to_the_keyboard() {\n        // (whether the dialog is open, how many times it was confirmed)\n        let mut harness = Harness::new_ui_state(\n            |ui, (open, confirmed): &mut (bool, u32)| {\n                if ui.button(\"Delete the draft\").clicked() {\n                    *open = true;\n                }\n                if confirm(ui, &look(), \"draft\", open, \"Delete the draft?\", \"It cannot be brought back.\", \"Delete\") {\n                    *confirmed += 1;\n                }\n            },\n            (false, 0),\n        );\n        assert!(harness.query_by_label(\"Delete the draft?\").is_none());\n\n        // opened by a click, cancelled by its button\n        harness.get_by_label(\"Delete the draft\").click();\n        harness.run();\n        assert!(harness.query_by_label(\"Delete the draft?\").is_some());\n        harness.get_by_role_and_label(Role::Button, \"Cancel\").click();\n        harness.run();\n        assert_eq!(*harness.state(), (false, 0));\n        assert!(harness.query_by_label(\"Delete the draft?\").is_none());\n\n        // opened by Enter on the button that has the focus, cancelled by Escape: the focus goes back to the button\n        harness.get_by_label(\"Delete the draft\").focus();\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert!(harness.state().0);\n        let cancel =\n            |harness: &Harness<'_, (bool, u32)>| harness.get_by_role_and_label(Role::Button, \"Cancel\").is_focused();\n        assert!(cancel(&harness), \"the dialog puts the focus on the safe answer\");\n        harness.key_press(Key::Escape);\n        harness.run();\n        assert_eq!(*harness.state(), (false, 0));\n        assert!(harness.get_by_label(\"Delete the draft\").is_focused(), \"the focus goes back where it was\");\n\n        // opened again, Enter on the safe answer cancels\n        harness.key_press(Key::Enter);\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert_eq!(*harness.state(), (false, 0));\n        // opened again, Tab reaches the action and stays inside the dialog; Enter on the action confirms\n        harness.key_press(Key::Enter);\n        harness.run();\n        harness.key_press(Key::Tab);\n        harness.run();\n        assert!(harness.get_by_role_and_label(Role::Button, \"Delete\").is_focused());\n        harness.key_press(Key::Tab);\n        harness.run();\n        assert!(cancel(&harness), \"Tab stays inside the dialog\");\n        harness.key_press(Key::Tab);\n        harness.run();\n        harness.key_press(Key::Enter);\n        harness.run();\n        assert_eq!(*harness.state(), (false, 1));\n    }\n}\n",
+      "target": "src/widgets/confirm_dialog.rs"
+    }
+  ]
+}

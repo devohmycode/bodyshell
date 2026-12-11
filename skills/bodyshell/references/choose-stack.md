@@ -57,7 +57,7 @@ needs that no template meets.
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
 | `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes, and in any native project | stable |
 | `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any native project | stable |
-| `egui` | Windows, macOS, Linux | Rust | native | — | yes | stable |
+| `egui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
 | `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any native project | stable |

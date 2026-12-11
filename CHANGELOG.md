@@ -93,6 +93,13 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   the project file, named by its root namespace. `scripts/test-native-registry.sh winui` also shows a page of every
   component once in a WinUI 3 app written by hand; the CI job `registry winui` runs it on Windows
   ([registry/README.md](registry/README.md#installing-a-winui-component)).
+- **egui's registry.** `registry/egui/` holds the base item (the palette, the accent's shades and egui's style, the
+  icons, the translation code, and the widgets' shared pieces: a page's titles, the tones, a group of choices the
+  arrows move through, type-to-find, reduced motion) and the 24 base components for eframe 0.38.0, one file each in
+  `src/widgets/`, which `src/widgets.rs` declares and re-exports; the check box, the separator and the collapsible are
+  egui's own widgets in the base's theme and bring no file. The theme takes egui's own `ThemePreference`, so the base
+  works without the template's settings. `scripts/test-native-registry.sh egui` and the CI job `registry egui` check
+  them ([registry/README.md](registry/README.md#installing-an-egui-component)).
 - **avalonia's registry.** `registry/avalonia/` holds the base item (the Soft theme's colours and what every control
   shares in `Styles/Soft.axaml`, the icons, reduced motion, the window zoom, the texts in `Assets/i18n/en.json` and
   `fr.json` and the code that reads them) and the 24 base components for any Avalonia project from 12.1.4: the
