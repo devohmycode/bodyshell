@@ -53,6 +53,15 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   Declare `mod components;` and `#[allow(dead_code)] mod i18n;`, and put
   `components::TOKENS`, `components::style()` and `components::scripts()` in the page's head; the registry's README
   gives every step ("Installing a dioxus component").
+- winui's components install the same way into a WinUI 3 project in C# made otherwise (`Nullable` and
+  `ImplicitUsings` on, `Microsoft.WindowsAppSDK` from 2.7 to below 3.0, asked for by the `.csproj` or the
+  `Directory.Packages.props` above it): `add <name> --stack winui --json`, run in the folder of the `.csproj`. Their
+  C# and XAML name the project by its root namespace; the table, the toast and the empty state bring a control of
+  their own in `Controls/`, the button, the card and the separator a dictionary of their look in `Styles/` with its
+  line in `App.xaml`, and the 18 others are WinUI's own controls in the base's theme, which bring no file. Their texts
+  go into both `Resources.resw`. Then merge `Styles/Theme.xaml` last into `App.xaml`, call `AccentService.Apply(null)`
+  at launch and `Localizer.Current.SetLanguage("auto")`; the registry's README gives every step ("Installing a winui
+  component").
 - egui's components install the same way into a Rust project on eframe 0.38.0 made otherwise (`cargo add
   eframe@=0.38.0`, and `cargo add egui_kittest@=0.38.0 --dev --features eframe` for the tests the components carry):
   `add <name> --stack egui --json`. Each component is a file in `src/widgets/`, its lines go into `src/widgets.rs`,
