@@ -506,7 +506,7 @@ mod tests {
         ];
         // (macOS keeps the system's own window buttons, which are not the app's to focus)
         let systems = |name: &str| cfg!(target_os = "macos") && ["Minimize", "Maximize", "Close"].contains(&name);
-        for (role, name) in order.into_iter().filter(|(_, name)| !systems(*name)) {
+        for (role, name) in order.into_iter().filter(|(_, name)| !systems(name)) {
             press(&mut harness, Key::Tab);
             assert!(harness.get_by_role_and_label(role, name).is_focused(), "Tab did not reach {name}");
         }
