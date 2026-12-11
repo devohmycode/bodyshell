@@ -3,7 +3,6 @@
 
 import 'dart:math' as math;
 
-import 'package:bodyshell/settings/app_settings.dart';
 import 'package:bodyshell/theme/app_theme.dart';
 import 'package:bodyshell/widgets/toast.dart';
 import 'package:flutter/gestures.dart';
@@ -20,7 +19,7 @@ double _contrast(Color a, Color b) {
 Future<BuildContext> _open(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildTheme(seed: AppSettings.defaultAccent, brightness: Brightness.light),
+      theme: buildTheme(seed: AppColors.seed, brightness: Brightness.light),
       home: Scaffold(
         body: Center(child: TextButton(onPressed: () {}, child: const Text('elsewhere'))),
       ),
@@ -28,6 +27,13 @@ Future<BuildContext> _open(WidgetTester tester) async {
   );
   return tester.element(find.text('elsewhere'));
 }
+
+/// Accents someone could pick: the default one, a hue every 30 degrees, and pure yellow, the hardest to read on.
+final List<Color> _accents = [
+  AppColors.seed,
+  for (var hue = 0.0; hue < 360; hue += 30) HSLColor.fromAHSL(1, hue, 0.7, 0.5).toColor(),
+  const Color(0xFFFFFF00),
+];
 
 void main() {
   testWidgets('goes away by itself after its time', (tester) async {
@@ -134,7 +140,7 @@ void main() {
 
   test('the icon of every kind stands out on the snack bar, in light and in dark, whatever the accent', () {
     for (final brightness in Brightness.values) {
-      for (final accent in [...accentSwatches.map((swatch) => swatch.color), const Color(0xFFFFFF00)]) {
+      for (final accent in _accents) {
         final theme = buildTheme(seed: accent, brightness: brightness);
         for (final kind in ToastKind.values) {
           final (color, _) = toastLook(theme, kind);
@@ -142,7 +148,7 @@ void main() {
           expect(
             _contrast(color, theme.colorScheme.inverseSurface),
             greaterThanOrEqualTo(3),
-            reason: '$kind, ${colorToHex(accent)}, ${brightness.name}',
+            reason: '$kind, #${accent.toARGB32().toRadixString(16)}, ${brightness.name}',
           );
         }
         expect(_contrast(theme.colorScheme.inversePrimary, theme.colorScheme.inverseSurface), greaterThanOrEqualTo(4.5));

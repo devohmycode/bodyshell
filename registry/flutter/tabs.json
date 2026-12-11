@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Material's TabBar under KeyboardSelection: one tab stop for the row, the arrows, Home and End go from tab to tab, the selected tab is marked.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base",
+    "keyboard-selection"
+  ],
+  "docs": "Tabs is in lib/widgets/keyboard_selection.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/tabs.md",
+  "meta": {
+    "template": "flutter",
+    "module": "gallery",
+    "components": [
+      "keyboard-selection"
+    ]
+  },
+  "files": []
+}

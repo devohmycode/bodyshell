@@ -1,7 +1,7 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus and winui templates, one by one,
-for projects that were not made by `create-bodyshell`:
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui and flutter templates, one
+by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ for projects that were not made by `create-bodyshell`:
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
 | [`dioxus/`](dioxus/registry.json) | 47, and the base item | `npx create-bodyshell add` | a Rust project that depends on Dioxus 0.7.10 ([how](#installing-a-dioxus-component)) |
 | [`winui/`](winui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a WinUI 3 project in C# on the Windows App SDK 2.7 ([how](#installing-a-winui-component)) |
+| [`flutter/`](flutter/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Flutter app on Dart 3.11 or newer ([how](#installing-a-flutter-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -24,14 +25,15 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 
 ## Installing
 
-This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's and
-winui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
+winui's and flutter's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
 [Installing a zgx component](#installing-a-zgx-component),
-[Installing a dioxus component](#installing-a-dioxus-component) and
-[Installing a winui component](#installing-a-winui-component)).
+[Installing a dioxus component](#installing-a-dioxus-component),
+[Installing a winui component](#installing-a-winui-component) and
+[Installing a flutter component](#installing-a-flutter-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -180,7 +182,7 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 ## Native registries
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
-package, later Dart) publishes its components in a format of
+package, Dart and its SDK) publishes its components in a format of
 Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
 by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
@@ -203,7 +205,9 @@ Four fields are Bodyshell's own:
   lock a version the item accepts. With `"ecosystem": "pip"`, the crate is a Python distribution, the versions a pip
   requirement (`>=6.12.1,<6.13`) and the lock `uv.lock`. With `"ecosystem": "nuget"`, the crate is a NuGet package,
   the versions a NuGet range (`[2.7.0,3.0.0)`), and the version the one the project's `.csproj` asks for, or the
-  `Directory.Packages.props` above it under central package management.
+  `Directory.Packages.props` above it under central package management. With `"ecosystem": "pub"`, the crate is an SDK
+  that `pubspec.yaml`'s `environment` asks for (`dart` for its `sdk`, or `flutter`), the versions a pub constraint
+  (`^3.11.4`), and the version the lowest one the project's constraint takes.
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
   dependencies of `pyproject.toml` (name, specifier, extras), or the NuGet packages to reference in the `.csproj`
   (name, version, which goes to `Directory.Packages.props` under central package management), by ecosystem, as the
@@ -225,7 +229,8 @@ Four fields are Bodyshell's own:
 A path may name the project's own package with a placeholder: pyside's items land in `src/{snake}/`, which the
 installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] module-name`, else `[project] name`).
 A NuGet item's paths start from the folder of the project file, and its C# and XAML name the project's root namespace
-`{pascal}`, which the installer fills from the `.csproj` (`RootNamespace`, else the file's name).
+`{pascal}`, which the installer fills from the `.csproj` (`RootNamespace`, else the file's name). A pub item's Dart
+files import the project's package as `package:{snake}/…`, which the installer fills from `pubspec.yaml`'s `name`.
 
 ```json
 {
@@ -658,11 +663,61 @@ The items install into any other WinUI 3 project in C#, with `Nullable` and `Imp
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a flutter component
+
+[`flutter/`](flutter/registry.json) holds the base item and 25 components: the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md) and `keyboard-selection`, which the tabs, the list and the table
+share. Most of them are Material's own widgets, so an item is a file of the template only where the template writes
+one:
+
+- **a widget of its own**, in `lib/widgets/` with its test in `test/`: `confirm-dialog` (`showConfirmDialog`), `toast`
+  (`showToast`), `alert` (`InlineAlert`), `empty-state` (`EmptyState`), `tooltip` (`FocusTooltip`), `table`
+  (`ScrollingTable`) and `keyboard-selection` (`KeyboardSelection`), which `tabs` and `list` bring;
+- **no file** for the 16 others (`button`, `text-field`, `checkbox`, `select`, `dialog`…): each is Material's own
+  widget in the base item's theme, so its item brings the base alone, and its page shows the widget at work in the
+  gallery.
+
+The widgets take their texts as parameters, so no item brings a text. `npx create-bodyshell list --stack flutter
+--components` lists them; each has a page in [`flutter/docs/`](flutter/docs/), which
+`npx create-bodyshell show <name> --stack flutter` prints.
+
+In a project made by create-bodyshell, every profile has the base and the 16 Material widgets, which belong to the
+template's core; the `minimal` profile lacks the others, which belong to its `gallery` module:
+`npx create-bodyshell add toast table`.
+
+The items install into any other Flutter app on Dart 3.11 or newer (the items accept `^3.11.4`, the Dart of Flutter
+3.41.6). From one that `flutter create` made:
+
+1. **Run `add` at the root of the package**, where its `pubspec.yaml` is. It reads the Dart SDK that `pubspec.yaml`'s
+   `environment` asks for (`sdk: ^3.11.4`), by the lowest version its constraint takes, and stops when there is none
+   (`E_TOOLKIT_MISSING`) or when the items do not accept it (`E_TOOLKIT_VERSION`).
+
+2. **Add the components.** The base item comes first on its own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add table confirm-dialog --stack flutter                          # from the registry on GitHub
+   npx create-bodyshell add table confirm-dialog --registry ../bodyshell/registry/flutter  # from a clone
+   ```
+
+   The base brings `lib/theme/app_theme.dart`: `buildTheme`, the colour scheme of the default accent (`AppColors`)
+   and the success and warning colours Material lacks (`StatusColors`). A component brings its widget into
+   `lib/widgets/` and its test into `test/`, which imports the package by the name `pubspec.yaml` gives it
+   (`package:<name>/widgets/toast.dart`).
+
+3. **Wire the base into the app**, as its docs say: `theme: buildTheme(seed: AppColors.seed, brightness:
+   Brightness.light)` and `darkTheme:` the same in `Brightness.dark`, or any other accent as the seed. Material's own
+   texts (the Cancel of a dialog) come in the app's language once `MaterialApp` has `flutter_localizations`'
+   `GlobalMaterialLocalizations.delegates` and the app's `supportedLocales`.
+
+4. **Check:** `flutter analyze`, with no issue, and `flutter test`.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui):
+slint, zgx, dioxus, winui, flutter):
 
 ```bash
 cd packages/create-bodyshell
@@ -678,14 +733,15 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`) and set up as the base item
+pyside, `flutter create` for flutter, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`) and set up as the base item
 says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
 and a page of every component (`scripts/native-registry/zgx`) must build headless in English and in French with all
 its words found. winui's second project shows a page of every component once in its window, which ends the app with
-an error when a component does not load or the texts are not found. Run it before pushing a change to a native
+an error when a component does not load or the texts are not found. flutter's projects must pass `flutter analyze` with
+no issue, and their tests, those the items bring among them. Run it before pushing a change to a native
 component:
 
 ```bash

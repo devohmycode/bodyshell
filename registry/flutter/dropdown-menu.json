@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "Dropdown menu",
+  "description": "Material's PopupMenuButton: items with their shortcuts, a separator (PopupMenuDivider), a checked item (CheckedPopupMenuItem) and a disabled item; the arrows move, Enter chooses, Escape closes it and gives the focus back.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dropdown menu comes with the base item: it is in lib/theme/app_theme.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/dropdown-menu.md",
+  "meta": {
+    "template": "flutter",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Material's Badge, as a count on an icon or a small label, in neutral, accent, success, warning and danger looks.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Badge comes with the base item: it is in lib/theme/app_theme.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/badge.md",
+  "meta": {
+    "template": "flutter",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

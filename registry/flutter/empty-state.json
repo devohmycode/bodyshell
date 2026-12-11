@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "EmptyState, what a page shows while it has nothing yet: an icon, a title, a text and an optional action.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Empty state is in lib/widgets/empty_state.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/empty-state.md",
+  "meta": {
+    "template": "flutter",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "lib/widgets/empty_state.dart",
+      "content": "// What a page shows while it has nothing yet: an icon, a title, a text that says how to start, and an optional\n// action. Material has no such widget; this one takes its colours and type from the theme.\n\nimport 'package:flutter/material.dart';\n\n/// The place of content that does not exist yet: an [icon], a [title], a [text] and an optional [action] (a\n/// button that creates the first item, say).\nclass EmptyState extends StatelessWidget {\n  const EmptyState({super.key, required this.icon, required this.title, required this.text, this.action});\n\n  final IconData icon;\n  final String title;\n  final String text;\n  final Widget? action;\n\n  @override\n  Widget build(BuildContext context) {\n    final theme = Theme.of(context);\n    final scheme = theme.colorScheme;\n    return Center(\n      child: ConstrainedBox(\n        constraints: const BoxConstraints(maxWidth: 420),\n        child: Padding(\n          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),\n          child: Column(\n            mainAxisSize: MainAxisSize.min,\n            children: [\n              Icon(icon, size: 48, color: scheme.onSurfaceVariant),\n              const SizedBox(height: 12),\n              Semantics(\n                header: true,\n                child: Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),\n              ),\n              const SizedBox(height: 4),\n              Text(\n                text,\n                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),\n                textAlign: TextAlign.center,\n              ),\n              if (action != null) ...[const SizedBox(height: 16), action!],\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n}\n",
+      "target": "lib/widgets/empty_state.dart"
+    },
+    {
+      "path": "test/empty_state_test.dart",
+      "content": "// EmptyState: an icon, a title (a heading for assistive technology), a text and an optional action.\n\nimport 'package:{snake}/widgets/empty_state.dart';\nimport 'package:flutter/material.dart';\nimport 'package:flutter_test/flutter_test.dart';\n\nFuture<void> _show(WidgetTester tester, Widget child) {\n  return tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));\n}\n\nvoid main() {\n  testWidgets('holds an icon, a title and a text, without an action', (tester) async {\n    await _show(tester, const EmptyState(icon: Icons.inbox_outlined, title: 'Nothing yet', text: 'Items show here.'));\n    expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);\n    expect(find.text('Nothing yet'), findsOneWidget);\n    expect(find.text('Items show here.'), findsOneWidget);\n    expect(find.byType(ButtonStyleButton), findsNothing);\n\n    final handle = tester.ensureSemantics();\n    expect(tester.getSemantics(find.text('Nothing yet')), matchesSemantics(label: 'Nothing yet', isHeader: true));\n    handle.dispose();\n  });\n\n  testWidgets('its action acts', (tester) async {\n    var created = false;\n    await _show(\n      tester,\n      EmptyState(\n        icon: Icons.inbox_outlined,\n        title: 'Nothing yet',\n        text: 'Items show here.',\n        action: FilledButton(onPressed: () => created = true, child: const Text('Create')),\n      ),\n    );\n    await tester.tap(find.text('Create'));\n    expect(created, isTrue);\n  });\n}\n",
+      "target": "test/empty_state_test.dart"
+    }
+  ]
+}

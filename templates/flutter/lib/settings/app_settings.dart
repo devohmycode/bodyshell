@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/languages.dart';
+import '../theme/app_theme.dart';
 
 /// What the app keeps between launches: the theme, the accent colour, the language and the folded pane.
 @immutable
@@ -25,7 +26,7 @@ class AppSettings {
   }
 
   /// The accent of a first launch: the first swatch of the Appearance page.
-  static const Color defaultAccent = Color(0xFF4F5BD5);
+  static const Color defaultAccent = AppColors.seed;
 
   /// The `language` that follows the device.
   static const String systemLanguage = 'system';

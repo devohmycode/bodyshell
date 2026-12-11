@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "stack": "dartkit",
+  "title": "Dartkit",
+  "description": "A tiny native template of a Dart toolkit for the CLI's tests",
+  "facets": {
+    "platforms": ["windows"],
+    "languages": ["Dart"],
+    "rendering": ["native"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": ["Tiny.", "Quick to generate."],
+    "cons": ["Does nothing.", "Only for the tool's tests."]
+  },
+  "requirements": ["Flutter"],
+  "modules": {
+    "core": { "title": "Core", "description": "The theme and the widgets", "required": true }
+  },
+  "profiles": {
+    "minimal": { "title": "Minimal", "description": "Everything", "modules": ["core"] }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      { "find": "Dart Kit", "replace": "{name}" },
+      { "find": "dart_kit", "replace": "{snake}" }
+    ],
+    "include": ["pubspec.yaml", "lib/**", "test/**"]
+  },
+  "install": { "command": "flutter pub get" },
+  "next": ["flutter run"],
+  "components": {
+    "items": {
+      "badge": {
+        "title": "Badge",
+        "description": "A small count: the toolkit's own widget in the base's theme.",
+        "files": ["lib/theme/app_theme.dart"]
+      },
+      "chip-row": {
+        "title": "Chip row",
+        "description": "A row of chips that can be removed.",
+        "files": ["lib/widgets/chip_row.dart", "test/chip_row_test.dart"]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-dartkit",
+      "toolkit": { "crate": "dart", "version": "^3.11.4", "ecosystem": "pub" },
+      "base": {
+        "title": "Dartkit base",
+        "description": "The theme every widget reads.",
+        "files": ["lib/theme/app_theme.dart"],
+        "docs": "Give MaterialApp the theme of buildTheme()."
+      }
+    }
+  }
+}

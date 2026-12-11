@@ -133,6 +133,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dialog` | core | Material's AlertDialog opened by showDialog: a title, content and actions; the focus stays inside, Escape closes it and the focus goes back to what opened it. |
 | `dropdown-menu` | core | Material's PopupMenuButton: items with their shortcuts, a separator (PopupMenuDivider), a checked item (CheckedPopupMenuItem) and a disabled item; the arrows move, Enter chooses, Escape closes it and gives the focus back. |
 | `empty-state` | gallery | EmptyState, what a page shows while it has nothing yet: an icon, a title, a text and an optional action. |
+| `keyboard-selection` | gallery | KeyboardSelection, what tabs, a list and the rows of a table share: one tab stop for a row of items, the arrows, Home, End and the first letters move the selection, Enter opens it. |
 | `list` | gallery | Material's ListTile under KeyboardSelection: one tab stop, the arrows, Home, End and the first letters select, Enter or a double click opens, the selection in the theme's colours. |
 | `progress-bar` | core | Material's LinearProgressIndicator with its value in words, or without a value while the total is unknown. |
 | `radio-group` | core | Flutter's RadioGroup with Material's RadioListTile: one tab stop for the group, the arrows move the choice. |
