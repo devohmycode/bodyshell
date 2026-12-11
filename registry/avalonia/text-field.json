@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A TextBox under a Label whose click focuses it, with a placeholder, a hint, an error from INotifyDataErrorInfo shown under the field in the danger colour, and a disabled state.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field comes with the base item: it is in Styles/Soft.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/text-field.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

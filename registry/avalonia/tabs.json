@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Avalonia's TabControl with body-sized headers and an accent pill under the chosen tab; the tab row is one tab stop and the arrows move between tabs.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Tabs.axaml\" />"
+    }
+  ],
+  "docs": "Tabs is in Styles/Tabs.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/tabs.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Tabs.axaml",
+      "content": "<!-- Tabs: Avalonia's TabControl, its headers quiet until chosen, an accent pill under the chosen one. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ───────── Tabs (TabControl): body-sized headers, quiet until chosen, an accent pill under the chosen one ───────── -->\n  <Style Selector=\"TabItem\">\n    <Setter Property=\"FontSize\" Value=\"14\" />\n    <Setter Property=\"MinHeight\" Value=\"38\" />\n    <Setter Property=\"Padding\" Value=\"12,0\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextSecondaryBrush}\" />\n  </Style>\n  <Style Selector=\"TabItem:selected\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n    <Setter Property=\"FontWeight\" Value=\"SemiBold\" />\n  </Style>\n  <Style Selector=\"TabItem /template/ Border#PART_LayoutRoot\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n  </Style>\n  <Style Selector=\"TabItem:pointerover /template/ Border#PART_LayoutRoot\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentFaintBrush}\" />\n    <Setter Property=\"TextElement.Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n  </Style>\n  <Style Selector=\"TabItem:selected /template/ Border#PART_SelectedPipe\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"CornerRadius\" Value=\"999\" />\n    <Setter Property=\"Height\" Value=\"3\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Tabs.axaml"
+    }
+  ]
+}

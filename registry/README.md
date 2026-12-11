@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui and flutter
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter and avalonia
 templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -17,6 +17,7 @@ templates, one by one, for projects that were not made by `create-bodyshell`:
 | [`winui/`](winui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a WinUI 3 project in C# on the Windows App SDK 2.7 ([how](#installing-a-winui-component)) |
 | [`egui/`](egui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on eframe 0.38.0 ([how](#installing-an-egui-component)) |
 | [`flutter/`](flutter/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Flutter app on Dart 3.11 or newer ([how](#installing-a-flutter-component)) |
+| [`avalonia/`](avalonia/registry.json) | 24, and the base item | `npx create-bodyshell add` | an Avalonia project in C# on Avalonia 12.1 ([how](#installing-an-avalonia-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -27,15 +28,16 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's and flutter's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's and avalonia's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
 [Installing a zgx component](#installing-a-zgx-component),
 [Installing a dioxus component](#installing-a-dioxus-component),
 [Installing a winui component](#installing-a-winui-component),
-[Installing an egui component](#installing-an-egui-component) and
-[Installing a flutter component](#installing-a-flutter-component)).
+[Installing an egui component](#installing-an-egui-component),
+[Installing a flutter component](#installing-a-flutter-component) and
+[Installing an avalonia component](#installing-an-avalonia-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -219,7 +221,8 @@ Four fields are Bodyshell's own:
   another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
   `locales/en.toml` and `fr.toml` hold them (`control.on` is `on` under `[control]`), each going into its table; in a
   JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their
-  dotted path (`"ds.select.placeholder"`); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
+  dotted path (`"ds.select.placeholder"`), each at the top under its whole key with `"flat": true` (avalonia's
+  `Assets/i18n/en.json`, and `gallery.en.json` for a module's own texts: the language is the last part of the name); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
   the language of the file's folder, English too, keyed by their name. A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
@@ -265,8 +268,8 @@ The registry derives an item from the template itself. Whatever a component adds
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
 insertions, those of a translation file become `messages`, and those of `Cargo.toml`, `pyproject.toml`, a `.csproj`
 or `Directory.Packages.props` are the packages its manifest declares (`check` makes sure they agree). An item never
-carries the base item's files: a component that is the toolkit's own control in the base's theme (most of winui's)
-brings no file. A JSON translation file holds no comment, so no
+carries the base item's files: a component that is the toolkit's own control in the base's theme (most of winui's, a
+few of avalonia's) brings no file. A JSON translation file holds no comment, so no
 marker: the manifest lists the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the
 base's in `components.registry.base.messageKeys`), and the item carries what is under them in each file, but for the
 keys of the components it needs.
@@ -274,7 +277,9 @@ keys of the components it needs.
 The base item holds what every component reads: for gpui-ce, the theme, the accent, the translation code and the
 state the controls share (its fonts are not in it: the app registers them, or the system's stand in); for zgx,
 Zeron's themes and tokens, the words' catalog, the motion, the glass and the pieces the components share; for winui, the
-theme's colours and the styles of a page, the accent, and the texts with the code that reads them. In a project not made
+theme's colours and the styles of a page, the accent, and the texts with the code that reads them; for avalonia, the Soft
+theme's colours and what every control shares, the icons, reduced motion and the window zoom, and the texts with the
+code that reads them. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
 has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
@@ -778,11 +783,77 @@ The items install into any other Flutter app on Dart 3.11 or newer (the items ac
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing an avalonia component
+
+[`avalonia/`](avalonia/registry.json) holds the base item and the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md). Most of them are Avalonia's own controls, so an item is a file of
+the template only where the template writes one:
+
+- **a control of its own**, AXAML and code-behind, or C# alone: `dialog` (`Views/AppDialog`), `confirm-dialog`
+  (`Views/ConfirmDialog`), `toast` (`Controls/Toast`, with the style of its card), `alert`, `spinner`, `empty-state`,
+  `table` (`TableSort` and `TableKeyboard` beside Avalonia's `TableView`, with its style), `radio-group`
+  (`RadioGroup`, the arrows in a group of `RadioButton`s) and `tooltip` (`FocusToolTip`, a tooltip on keyboard focus);
+- **a style of the look** the template gives an Avalonia control, in `Styles/` (`Button.axaml`, `Card.axaml`,
+  `Select.axaml`…), included by a line of `App.axaml` after the base's theme: `button`, `checkbox`, `switch`, `select`,
+  `slider`, `tabs`, `list`, `progress-bar`, `badge`, `card`, `separator` and `collapsible`;
+- **no file** for `text-field`, `textarea` and `dropdown-menu`: Avalonia's `TextBox` and `MenuFlyout` in the base
+  item's theme, so their item brings the base alone, and their page shows the control at work in the gallery.
+
+`npx create-bodyshell list --stack avalonia --components` lists them; each has a page in
+[`avalonia/docs/`](avalonia/docs/), which `npx create-bodyshell show <name> --stack avalonia` prints.
+
+In a project made by create-bodyshell, every profile has the base and the 15 components that belong to the template's
+core (the styles and the controls with no file); the `minimal` and `files` profiles lack the nine that belong to its
+`gallery` module: `npx create-bodyshell add table toast confirm-dialog`. A component brings the texts it shows, not
+the gallery's page.
+
+The items install into any other Avalonia project in C#, with `Nullable` and `ImplicitUsings` enabled, that depends on
+`Avalonia` 12 from 12.1.4 on (the items accept `[12.1.4,13.0.0)`; the table needs Avalonia's `TableView`, new in 12.1),
+with the Fluent theme. From such a project:
+
+1. **Run `add` in the folder of the project file** (`.csproj`). It reads the version of `Avalonia` the project asks
+   for: its `PackageReference`'s `Version`, or, under central package management, the `PackageVersion` of the
+   `Directory.Packages.props` above it, and a property it names (`$(AvaloniaVersion)`, as Avalonia's own templates
+   write it) from either file. It stops when the project does not reference it (`E_TOOLKIT_MISSING`) or asks for a
+   version out of that range (`E_TOOLKIT_VERSION`).
+
+2. **Put the base's theme into `App.axaml` first**: `<ResourceInclude Source="avares://<assembly>/Styles/Icons.axaml" />`
+   in a `ResourceDictionary`'s `MergedDictionaries` of `Application.Resources`, and
+   `<StyleInclude Source="avares://<assembly>/Styles/Soft.axaml" />` after `<FluentTheme />` in `Application.Styles`.
+   Each component's line goes right after the theme's, so that its look comes after what every control shares; an
+   `App.axaml` without it would get the components' lines at its end. The assembly's name must be the root namespace
+   (as it is when the `.csproj` sets neither), and the project file must embed the assets:
+   `<AvaloniaResource Include="Assets\**" />`.
+
+3. **Add the components.** The base item comes first on its own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add table confirm-dialog --stack avalonia                             # from the registry on GitHub
+   npx create-bodyshell add table confirm-dialog --registry ../bodyshell/registry/avalonia    # from a clone
+   ```
+
+   The base brings `Styles/Soft.axaml` (the colours of the light and dark themes, and what every control shares: windows
+   and text, the springy press of every button, text boxes and their errors), `Styles/Icons.axaml`,
+   `Services/Localizer.cs`, `Services/Motion.cs` (reduced motion), `Services/UiZoom.cs` (the window zoom),
+   `Services/AppLog.cs`, and `Assets/i18n/en.json` and `fr.json`, made when the project lacks them. Their C# and AXAML
+   name the project by its root namespace: the `.csproj`'s `RootNamespace`, else the file's name. A component brings
+   its files, its line in `App.axaml` and its texts, each under its whole key, in `Assets/i18n/en.json` and `fr.json`
+   (the confirm dialog's sample texts in `gallery.en.json` and `gallery.fr.json`, as in the template).
+
+4. **Wire the base into the app**, as its docs say: a `Localizer` attached in `App.OnFrameworkInitializationCompleted`
+   before the main window is made (`Attach(this)`, then `SetLanguage("auto")` to follow the system's language), which
+   publishes the texts as `{DynamicResource some.key}`; `Motion.Track(this)` and `UiZoom.Track(this)` in each window's
+   constructor, so that it follows reduced motion and the zoom.
+
+5. **Build:** `dotnet build`, with no warning.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter):
+slint, zgx, dioxus, winui, egui, flutter, avalonia):
 
 ```bash
 cd packages/create-bodyshell
@@ -798,7 +869,8 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside, `flutter create` for flutter, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`) and set up as the base item
+pyside, `flutter create` for flutter, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`,
+an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`) and set up as the base item
 says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
@@ -806,7 +878,9 @@ script names it. zgx's items are Luau, which no build checks: there zgx's lint m
 and a page of every component (`scripts/native-registry/zgx`) must build headless in English and in French with all
 its words found. winui's second project shows a page of every component once in its window, which ends the app with
 an error when a component does not load or the texts are not found. flutter's projects must pass `flutter analyze` with
-no issue, and their tests, those the items bring among them. Run it before pushing a change to a native
+no issue, and their tests, those the items bring among them. avalonia's second project gets a window of every
+component and tests that drive it on Avalonia's headless platform: it loads in English and in French with its texts
+found, its table sorts, the dialogs open over it and a toast shows in it. Run it before pushing a change to a native
 component:
 
 ```bash

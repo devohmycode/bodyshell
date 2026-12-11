@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "Avalonia's ComboBox, dressed by the theme: Enter, Space or Alt+Down open it, the arrows and the first letters move, Escape closes it without changing the value.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Select.axaml\" />"
+    }
+  ],
+  "docs": "Select is in Styles/Select.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/select.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Select.axaml",
+      "content": "<!-- Select: Avalonia's ComboBox, its popup and rows rounded with the theme's softness, its chevron turning while it\n     is open, and Material You's container. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <Style Selector=\"ComboBox\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n  </Style>\n\n  <!-- ───────── Dropdown lists (ComboBox): rows are rounded and inset, so the selected / hovered row sits inside the\n       rounded popup instead of poking out of its corners. The popup takes the Softness radius (SoftRadius) and the\n       rows the smaller one (SoftRadiusSmall), so both follow the Theme page's Softness, down to sharp corners. ───────── -->\n  <Style Selector=\"ComboBox /template/ Border#PopupBorder\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n    <Setter Property=\"Padding\" Value=\"6\" />\n  </Style>\n  <Style Selector=\"ComboBoxItem\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n    <Setter Property=\"Margin\" Value=\"0,1\" />\n  </Style>\n  <!-- The popup's scrollbar takes its own column (only when the list is long enough to need one), so the selected /\n       hovered row ends before it and a short dropdown keeps its full width. -->\n  <Style Selector=\"ComboBox /template/ ScrollViewer\">\n    <Setter Property=\"AllowAutoHide\" Value=\"False\" />\n  </Style>\n  <!-- The chevron points down while the list is closed and flips to point up while it is open (the ComboBox has the\n       :dropdownopen state exactly then). \"none\" -> rotate(180deg) is animated as a transform, so it turns smoothly. A plain\n       ease-out is used rather than SoftEase, whose overshoot would swing the chevron past 180 degrees and back. -->\n  <Style Selector=\"ComboBox /template/ PathIcon#DropDownGlyph\">\n    <Setter Property=\"RenderTransform\" Value=\"none\" />\n    <Setter Property=\"Transitions\">\n      <Transitions>\n        <TransformOperationsTransition Property=\"RenderTransform\" Duration=\"0:0:0.2\" Easing=\"CubicEaseOut\" />\n      </Transitions>\n    </Setter>\n  </Style>\n  <Style Selector=\"ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph\">\n    <Setter Property=\"RenderTransform\" Value=\"rotate(180deg)\" />\n  </Style>\n\n  <!-- Dropdowns (ComboBox): Material 3 rounded container & popups -->\n  <Style Selector=\"Window.material-you ComboBox\">\n    <Setter Property=\"MinHeight\" Value=\"38\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"BorderThickness\" Value=\"1\" />\n    <Setter Property=\"Padding\" Value=\"16,8\" />\n  </Style>\n  <Style Selector=\"Window.material-you ComboBox:pointerover\">\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource AccentBrush}\" />\n  </Style>\n  <Style Selector=\"Window.material-you ComboBox /template/ Border#PopupBorder\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"BorderThickness\" Value=\"1\" />\n    <Setter Property=\"Padding\" Value=\"6\" />\n    <Setter Property=\"BoxShadow\" Value=\"{DynamicResource CardShadow}\" />\n  </Style>\n  <Style Selector=\"Window.material-you ComboBoxItem\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n    <Setter Property=\"Padding\" Value=\"14,8\" />\n    <Setter Property=\"Margin\" Value=\"0,1\" />\n  </Style>\n  <Style Selector=\"Window.material-you ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentSoftBrush}\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource AccentStrongBrush}\" />\n    <Setter Property=\"FontWeight\" Value=\"SemiBold\" />\n  </Style>\n\n  <Style Selector=\"Window.reduced-motion ComboBox /template/ PathIcon#DropDownGlyph\">\n    <Setter Property=\"Transitions\" Value=\"{x:Null}\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Select.axaml"
+    }
+  ]
+}

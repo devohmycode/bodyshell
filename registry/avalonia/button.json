@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Avalonia's Button, dressed by the theme: primary (accent), secondary, quiet (ghost) and danger looks, disabled, an icon with text or an icon alone with an accessible name; Enter and Space press it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Button.axaml\" />"
+    }
+  ],
+  "docs": "Button is in Styles/Button.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/button.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Button.axaml",
+      "content": "<!-- Button: the looks of a button beyond the theme's own (Soft.axaml), quiet (ghost), an icon alone (icon) and\n     danger, and Material You's pill. Primary is Avalonia's accent class. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <Style Selector=\"Button.ghost\">\n    <Setter Property=\"Background\" Value=\"Transparent\" />\n    <Setter Property=\"BorderThickness\" Value=\"0\" />\n  </Style>\n  <Style Selector=\"Button.icon\">\n    <Setter Property=\"Padding\" Value=\"8\" />\n    <Setter Property=\"Background\" Value=\"Transparent\" />\n    <Setter Property=\"BorderThickness\" Value=\"0\" />\n  </Style>\n  <!-- Danger buttons (delete, remove): red text and a red edge at rest, so the look says what the button does. An icon\n       button (a cross or a bin) stays quiet until hovered. -->\n  <Style Selector=\"Button.danger:not(.icon)\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource DangerBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource DangerBrush}\" />\n  </Style>\n  <!-- Delete / remove buttons (a cross or a bin): a faint red background and a red icon on hover and press, instead of\n       the grey every other button gets. Add Classes=\"danger\" next to the button's own classes. -->\n  <Style Selector=\"Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource DangerFaintBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource DangerBrush}\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource DangerBrush}\" />\n  </Style>\n\n  <!-- Buttons: M3 rounded pill derived from SoftRadius (a table's sort header takes it in Table.axaml) -->\n  <Style Selector=\"Window.material-you Button:not(.choice-card):not(.icon):not(.navlink):not(.sort)\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"FontWeight\" Value=\"Medium\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Button.axaml"
+    }
+  ]
+}

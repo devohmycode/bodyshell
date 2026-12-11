@@ -1,0 +1,19 @@
+<!-- The app's resources and styles, with the theme of the registry's base item as its docs say: the icons, and the
+     theme after Avalonia's. The components' looks go in after the theme. -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NativeApp.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://NativeApp/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://NativeApp/Styles/Soft.axaml" />
+  </Application.Styles>
+</Application>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small pill for a label or a count: a Border with class badge, neutral, or accent, success, warning or danger.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Badge.axaml\" />"
+    }
+  ],
+  "docs": "Badge is in Styles/Badge.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/badge.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Badge.axaml",
+      "content": "<!-- Badge: a Border with class badge, a small pill for a label or a count. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- Badge: a small pill for a count or a state. -->\n  <Style Selector=\"Border.badge\">\n    <Setter Property=\"CornerRadius\" Value=\"999\" />\n    <Setter Property=\"Padding\" Value=\"8,2\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.ok\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentFaintBrush}\" />\n  </Style>\n  <!-- Badge looks: neutral (no class), accent, success, warning and danger. The tinted ones keep their text in the\n       colour of their state, as the status tags below do. -->\n  <Style Selector=\"Border.badge.accent\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentSoftBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.success\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SuccessFaintBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.success > TextBlock\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource SuccessBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.warning\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource WarningFaintBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.warning > TextBlock\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource WarningBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.danger\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource StatusDangerFaintBrush}\" />\n  </Style>\n  <Style Selector=\"Border.badge.danger > TextBlock\">\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource DangerBrush}\" />\n  </Style>\n\n  <Style Selector=\"Window.material-you Border.badge\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"Padding\" Value=\"10,3\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Badge.axaml"
+    }
+  ]
+}

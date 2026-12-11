@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Avalonia's ToolTip.Tip, which shows on hover after ToolTip.ShowDelay; FocusToolTip.IsEnabled also shows it on keyboard focus and lets Escape hide it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tooltip is in Controls/FocusToolTip.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/tooltip.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/FocusToolTip.cs",
+      "content": "// Tooltip on keyboard focus: Avalonia shows a ToolTip.Tip on hover only. Set FocusToolTip.IsEnabled=\"True\" next to\n// ToolTip.Tip and the tip also shows when the control gets the focus from the keyboard (Tab or the arrows), after the\n// same ToolTip.ShowDelay, and goes with the focus. Escape hides it, whether the pointer or the keyboard opened it.\n\nusing System.Runtime.CompilerServices;\nusing Avalonia;\nusing Avalonia.Controls;\nusing Avalonia.Input;\nusing Avalonia.Interactivity;\nusing Avalonia.Threading;\n\nnamespace {pascal}.Controls;\n\npublic static class FocusToolTip\n{\n    public static readonly AttachedProperty<bool> IsEnabledProperty =\n        AvaloniaProperty.RegisterAttached<Control, bool>(\"IsEnabled\", typeof(FocusToolTip));\n\n    public static bool GetIsEnabled(Control control) => control.GetValue(IsEnabledProperty);\n\n    public static void SetIsEnabled(Control control, bool value) => control.SetValue(IsEnabledProperty, value);\n\n    // The pending \"show\" of each control that got the keyboard focus.\n    private static readonly ConditionalWeakTable<Control, DispatcherTimer> Pending = new();\n\n    static FocusToolTip()\n    {\n        IsEnabledProperty.Changed.AddClassHandler<Control>((control, e) =>\n        {\n            if (e.NewValue is true)\n            {\n                control.GotFocus += OnGotFocus;\n                control.LostFocus += OnLostFocus;\n                control.PointerEntered += OnPointerEntered;\n                control.PointerExited += OnPointerExited;\n            }\n            else\n            {\n                control.GotFocus -= OnGotFocus;\n                control.LostFocus -= OnLostFocus;\n                control.PointerEntered -= OnPointerEntered;\n                control.PointerExited -= OnPointerExited;\n                Hide(control);\n            }\n        });\n    }\n\n    private static void OnGotFocus(object? sender, FocusChangedEventArgs e)\n    {\n        if (sender is not Control control || e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional))\n            return;\n        Watch(control, true);\n        var timer = Pending.GetValue(control, _ => new DispatcherTimer());\n        timer.Stop();\n        timer.Interval = TimeSpan.FromMilliseconds(ToolTip.GetShowDelay(control));\n        timer.Tick -= Show;\n        timer.Tick += Show;\n        timer.Start();\n\n        void Show(object? s, EventArgs a)\n        {\n            timer.Stop();\n            timer.Tick -= Show;\n            if (control.IsFocused)\n                ToolTip.SetIsOpen(control, true);\n        }\n    }\n\n    private static void OnLostFocus(object? sender, RoutedEventArgs e)\n    {\n        if (sender is Control control)\n            Hide(control);\n    }\n\n    private static void OnPointerEntered(object? sender, PointerEventArgs e)\n    {\n        if (sender is Control control)\n            Watch(control, true);\n    }\n\n    private static void OnPointerExited(object? sender, PointerEventArgs e)\n    {\n        if (sender is Control control && !control.IsFocused)\n            Watch(control, false);\n    }\n\n    private static void Hide(Control control)\n    {\n        if (Pending.TryGetValue(control, out var timer))\n            timer.Stop();\n        ToolTip.SetIsOpen(control, false);\n        Watch(control, false);\n    }\n\n    // Escape is listened for on the whole window while the control is hovered or focused, since a hovered control\n    // does not get the keys.\n    private static readonly ConditionalWeakTable<Control, EventHandler<KeyEventArgs>> Watchers = new();\n\n    private static void Watch(Control control, bool on)\n    {\n        if (TopLevel.GetTopLevel(control) is not { } top)\n            return;\n        if (Watchers.TryGetValue(control, out var handler))\n        {\n            top.RemoveHandler(InputElement.KeyDownEvent, handler);\n            Watchers.Remove(control);\n        }\n        if (!on)\n            return;\n        handler = (_, e) =>\n        {\n            if (e.Key != Key.Escape || !ToolTip.GetIsOpen(control))\n                return;\n            ToolTip.SetIsOpen(control, false);\n            e.Handled = true;\n        };\n        Watchers.Add(control, handler);\n        top.AddHandler(InputElement.KeyDownEvent, handler, RoutingStrategies.Tunnel);\n    }\n}\n",
+      "target": "Controls/FocusToolTip.cs"
+    }
+  ]
+}

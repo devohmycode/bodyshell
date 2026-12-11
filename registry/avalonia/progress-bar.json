@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "Avalonia's ProgressBar (class soft), a thin rounded bar with its value shown beside its label, or indeterminate when the total is unknown.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/ProgressBar.axaml\" />"
+    }
+  ],
+  "docs": "Progress bar is in Styles/ProgressBar.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/progress-bar.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/ProgressBar.axaml",
+      "content": "<!-- Progress bar: Avalonia's ProgressBar with class soft, a thin rounded bar. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <Style Selector=\"ProgressBar.soft\">\n    <Setter Property=\"CornerRadius\" Value=\"999\" />\n    <Setter Property=\"MinHeight\" Value=\"6\" />\n    <Setter Property=\"Height\" Value=\"6\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/ProgressBar.axaml"
+    }
+  ]
+}

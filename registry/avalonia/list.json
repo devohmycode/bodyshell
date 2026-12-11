@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "Avalonia's ListBox (class soft): one or several items selected in the accent, the arrows, Home, End and the first letters move, Enter or a double click opens the item, a right click opens its menu.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/List.axaml\" />"
+    }
+  ],
+  "docs": "List is in Styles/List.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/list.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/List.axaml",
+      "content": "<!-- List: Avalonia's ListBox with class soft, its rows rounded and selected in the accent. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- Generic rounded list items (profiles, presets) -->\n  <Style Selector=\"ListBox.soft\">\n    <Setter Property=\"Background\" Value=\"Transparent\" />\n  </Style>\n  <Style Selector=\"ListBox.soft ListBoxItem\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n    <Setter Property=\"Padding\" Value=\"10,7\" />\n    <!-- 16px on the right is kept free for the scrollbar (it floats over the list and grows on hover), so the\n         selected / hovered row ends before it. -->\n    <Setter Property=\"Margin\" Value=\"0,1,16,1\" />\n  </Style>\n  <Style Selector=\"ListBox.soft ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentSoftBrush}\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/List.axaml"
+    }
+  ]
+}

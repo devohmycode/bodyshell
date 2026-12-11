@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A framed group: a Border with class card, on the theme's surface with its soft shadow and corners, holding a title, content and optional actions.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Card.axaml\" />"
+    }
+  ],
+  "docs": "Card is in Styles/Card.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/card.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Card.axaml",
+      "content": "<!-- Card: a Border with class card, a framed group on the theme's surface. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ───────── Cards ───────── -->\n  <Style Selector=\"Border.card\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"BorderThickness\" Value=\"1\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n    <Setter Property=\"Padding\" Value=\"18,16\" />\n    <Setter Property=\"BoxShadow\" Value=\"{DynamicResource CardShadow}\" />\n  </Style>\n\n  <!-- Cards: M3 elevated tonal surface with dynamic softness -->\n  <Style Selector=\"Window.material-you Border.card\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n    <Setter Property=\"Padding\" Value=\"20,18\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Card.axaml"
+    }
+  ]
+}

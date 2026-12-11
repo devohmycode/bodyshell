@@ -100,6 +100,16 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
   egui's own widgets in the base's theme and bring no file. The theme takes egui's own `ThemePreference`, so the base
   works without the template's settings. `scripts/test-native-registry.sh egui` and the CI job `registry egui` check
   them ([registry/README.md](registry/README.md#installing-an-egui-component)).
+- **avalonia's registry.** `registry/avalonia/` holds the base item (the Soft theme's colours and what every control
+  shares in `Styles/Soft.axaml`, the icons, reduced motion, the window zoom, the texts in `Assets/i18n/en.json` and
+  `fr.json` and the code that reads them) and the 24 base components for any Avalonia project from 12.1.4: the
+  dialogs, the toast, the alert, the spinner, the empty state, the table, the radio group and the tooltip as controls
+  of their own, twelve looks as style files of their own (`Styles/Button.axaml`, `Card.axaml`…) included by
+  `App.axaml`, and the text field, the text area and the dropdown menu as Avalonia's own controls in the base's theme.
+  The tool reads flat JSON translation files (`"common.on": "On"`) and a language spread over several files
+  (`gallery.fr.json`), and a NuGet version that names an MSBuild property (`$(AvaloniaVersion)`).
+  `scripts/test-native-registry.sh avalonia` also tests a window of every component in an Avalonia app written by
+  hand; the CI job `registry avalonia` runs it ([registry/README.md](registry/README.md#installing-an-avalonia-component)).
 - **flutter's registry.** `registry/flutter/` holds the base item (the Material 3 theme in `lib/theme/app_theme.dart`)
   and 25 components for any Flutter app on Dart 3.11: the confirm dialog, the toast, the alert, the empty state, the
   tooltip, the table and the keyboard selection that the tabs and the list share, each a widget with its test, and the
@@ -114,6 +124,9 @@ create-bodyshell, and into any other project of the same toolkit. gpui-ce is the
     alone;
   - in a project with no `.git` of its own inside another repository, `add` reported the files it changed but wrote
     none.
+  - a component of a template whose JSON translation files name each component's keys (avalonia) took the whole file
+    of its module: a `minimal` avalonia project that added the confirm dialog got every text of the Components page,
+    and failed its translation check. It now gets the texts under the component's keys alone.
 
 #### Templates
 

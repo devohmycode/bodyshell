@@ -1,0 +1,54 @@
+<!-- Switch: Avalonia's ToggleSwitch, On and Off in words (common.on, common.off), with Material You's track and
+     knob. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ToggleSwitch's own On / Off labels are English only. -->
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="{DynamicResource common.on}" />
+    <Setter Property="OffContent" Value="{DynamicResource common.off}" />
+  </Style>
+
+  <!-- ToggleSwitch: M3 track, knob and hover color. No hover scale on the control itself: its label is part of it, so the text would grow with the switch. -->
+  <Style Selector="Window.material-you ToggleSwitch">
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="BackEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <!-- The track keeps Avalonia's own corners (a full pill, like the outline behind it). It used to take SoftRadiusPill, so
+       with a low Softness the "on" fill turned square inside a round outline. -->
+  <Style Selector="Window.material-you ToggleSwitch /template/ Border#SwitchKnobBounds">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.18" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.material-you ToggleSwitch:pointerover /template/ Border#SwitchKnobBounds">
+    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="Window.material-you ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <!-- On + hover: the same accent as the Save button's hover (the accent, a little darker), not AccentStrong, which is
+       the dark navy / pale lavender "on container" colour of the palette. -->
+  <Style Selector="Window.material-you ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+  </Style>
+  <Style Selector="Window.material-you ToggleSwitch:checked /template/ Ellipse#SwitchKnob">
+    <Setter Property="Fill" Value="{DynamicResource OnAccentBrush}" />
+  </Style>
+
+  <Style Selector="Window.reduced-motion ToggleSwitch, Window.reduced-motion ToggleSwitch /template/ Border#SwitchKnobBounds, Window.reduced-motion ToggleSwitch /template/ Ellipse#SwitchKnob">
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Window.reduced-motion ToggleSwitch:pointerover">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+</Styles>

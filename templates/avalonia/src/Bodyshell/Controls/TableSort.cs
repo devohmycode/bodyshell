@@ -5,17 +5,31 @@
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Bodyshell.Controls;
 
-public sealed partial class TableSort(string key) : ObservableObject
+public sealed class TableSort(string key) : INotifyPropertyChanged
 {
+    private ListSortDirection? _direction;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
     /// <summary>The column's key, as the header's sort command passes it.</summary>
     public string Key { get; } = key;
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsAscending), nameof(IsDescending))]
-    private ListSortDirection? _direction;
+    /// <summary>How the rows are sorted by this column; null when they are not.</summary>
+    public ListSortDirection? Direction
+    {
+        get => _direction;
+        set
+        {
+            if (_direction == value)
+                return;
+            _direction = value;
+            foreach (var name in (string[])[nameof(Direction), nameof(IsAscending), nameof(IsDescending)])
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        }
+    }
 
     public bool IsAscending => Direction == ListSortDirection.Ascending;
 

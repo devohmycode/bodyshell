@@ -16,7 +16,7 @@
     ],
     "cons": [
       "No web build.",
-      "The components it writes itself (dialogs, toast, alert, spinner, empty state) come with the gallery module: adding one brings the whole Components page."
+      "The components it writes itself (dialogs, toast, alert, spinner, empty state, table) belong to the gallery module: a project without it adds them one by one."
     ]
   },
   "requirements": [
@@ -64,6 +64,9 @@
         "src/Bodyshell/Controls/RadioGroup.cs",
         "src/Bodyshell/Controls/FocusToolTip.cs",
         "src/Bodyshell/Controls/TableSort.cs",
+        "src/Bodyshell/Controls/TableKeyboard.cs",
+        "src/Bodyshell/Styles/Table.axaml",
+        "src/Bodyshell/Styles/Toast.axaml",
         "src/Bodyshell/Assets/i18n/gallery.*.json",
         "tests/Bodyshell.Tests/Gallery*.cs"
       ]
@@ -241,7 +244,7 @@
       "button": {
         "title": "Button",
         "description": "Avalonia's Button, dressed by the theme: primary (accent), secondary, quiet (ghost) and danger looks, disabled, an icon with text or an icon alone with an accessible name; Enter and Space press it.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Button.axaml"]
       },
       "text-field": {
         "title": "Text field",
@@ -256,12 +259,13 @@
       "checkbox": {
         "title": "Checkbox",
         "description": "Avalonia's CheckBox for a yes or no applied later: on, off and mixed (an \"all\" box over its items), its label part of the box so a click on it toggles too; Space toggles it.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/CheckBox.axaml"]
       },
       "switch": {
         "title": "Switch",
         "description": "Avalonia's ToggleSwitch for a setting applied at once: its header is its content, so a click on it toggles too and names it, On and Off are in words (translated); Space toggles it.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Switch.axaml"],
+        "messageKeys": ["common.on", "common.off"]
       },
       "radio-group": {
         "title": "Radio group",
@@ -271,22 +275,22 @@
       "select": {
         "title": "Select",
         "description": "Avalonia's ComboBox, dressed by the theme: Enter, Space or Alt+Down open it, the arrows and the first letters move, Escape closes it without changing the value.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Select.axaml"]
       },
       "slider": {
         "title": "Slider",
         "description": "Avalonia's Slider with a step (TickFrequency, IsSnapToTickEnabled) and its value shown beside its label; the arrows, Page Up and Page Down, Home and End move it.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Slider.axaml"]
       },
       "tabs": {
         "title": "Tabs",
         "description": "Avalonia's TabControl with body-sized headers and an accent pill under the chosen tab; the tab row is one tab stop and the arrows move between tabs.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Tabs.axaml"]
       },
       "list": {
         "title": "List",
         "description": "Avalonia's ListBox (class soft): one or several items selected in the accent, the arrows, Home, End and the first letters move, Enter or a double click opens the item, a right click opens its menu.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/List.axaml"]
       },
       "table": {
         "title": "Table",
@@ -294,8 +298,7 @@
         "files": [
           "src/Bodyshell/Controls/TableSort.cs",
           "src/Bodyshell/Controls/TableKeyboard.cs",
-          "src/Bodyshell/Styles/Controls.axaml",
-          "src/Bodyshell/Styles/Soft.axaml"
+          "src/Bodyshell/Styles/Table.axaml"
         ]
       },
       "dialog": {
@@ -312,7 +315,9 @@
         "files": [
           "src/Bodyshell/Views/ConfirmDialog.axaml",
           "src/Bodyshell/Views/ConfirmDialog.axaml.cs"
-        ]
+        ],
+        "requires": ["button"],
+        "messageKeys": ["components.dialog.title", "components.dialog.text", "common.cancel", "common.delete"]
       },
       "dropdown-menu": {
         "title": "Dropdown menu",
@@ -327,7 +332,7 @@
       "progress-bar": {
         "title": "Progress bar",
         "description": "Avalonia's ProgressBar (class soft), a thin rounded bar with its value shown beside its label, or indeterminate when the total is unknown.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/ProgressBar.axaml"]
       },
       "spinner": {
         "title": "Spinner",
@@ -342,7 +347,8 @@
         "description": "Toast.Show puts a notification in the window's corner through Avalonia's WindowNotificationManager: info, success, warning or error, an optional action, gone after a few seconds unless hovered, never focused, a live region.",
         "files": [
           "src/Bodyshell/Controls/Toast.axaml",
-          "src/Bodyshell/Controls/Toast.axaml.cs"
+          "src/Bodyshell/Controls/Toast.axaml.cs",
+          "src/Bodyshell/Styles/Toast.axaml"
         ],
         "requires": ["alert"]
       },
@@ -357,7 +363,7 @@
       "badge": {
         "title": "Badge",
         "description": "A small pill for a label or a count: a Border with class badge, neutral, or accent, success, warning or danger.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Badge.axaml"]
       },
       "empty-state": {
         "title": "Empty state",
@@ -370,17 +376,37 @@
       "card": {
         "title": "Card",
         "description": "A framed group: a Border with class card, on the theme's surface with its soft shadow and corners, holding a title, content and optional actions.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Card.axaml"]
       },
       "separator": {
         "title": "Separator",
         "description": "Avalonia's Separator as a hairline in the quiet border colour, across by default and down with class vertical.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Separator.axaml"]
       },
       "collapsible": {
         "title": "Collapsible",
         "description": "Avalonia's Expander, dressed by the theme: a click, Enter or Space opens and closes it, and its automation peer tells whether it is open.",
-        "files": ["src/Bodyshell/Styles/Soft.axaml"]
+        "files": ["src/Bodyshell/Styles/Collapsible.axaml"]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-avalonia",
+      "toolkit": { "crate": "Avalonia", "version": "[12.1.4,13.0.0)", "ecosystem": "nuget" },
+      "base": {
+        "title": "Avalonia base",
+        "description": "What every component reads: the Soft theme's colours and what the controls share (Styles/Soft.axaml), the icons (Styles/Icons.axaml), reduced motion and the window zoom every window follows (Motion, UiZoom), and the texts in English and French with the code that reads them (Localizer).",
+        "files": [
+          "src/Bodyshell/Styles/Soft.axaml",
+          "src/Bodyshell/Styles/Icons.axaml",
+          "src/Bodyshell/Services/Localizer.cs",
+          "src/Bodyshell/Services/AppLog.cs",
+          "src/Bodyshell/Services/Motion.cs",
+          "src/Bodyshell/Services/UiZoom.cs",
+          "src/Bodyshell/Assets/i18n/en.json",
+          "src/Bodyshell/Assets/i18n/fr.json"
+        ],
+        "docs": "In App.axaml, include the icons in Application.Resources (<ResourceInclude Source=\"avares://<assembly>/Styles/Icons.axaml\" /> in a ResourceDictionary's MergedDictionaries) and the theme after Avalonia's in Application.Styles (<FluentTheme /> then <StyleInclude Source=\"avares://<assembly>/Styles/Soft.axaml\" />): each component's look goes in after it. The project file must embed the assets (<AvaloniaResource Include=\"Assets\\**\" />), and its assembly bear the name of its root namespace. The texts are in Assets/i18n/<language>.json, read with {DynamicResource some.key} once a Localizer is attached: new Localizer(), then Attach(this) and SetLanguage(\"auto\") in App.OnFrameworkInitializationCompleted, before the main window is made. Each window calls Motion.Track(this) and UiZoom.Track(this) after InitializeComponent(), to follow reduced motion and the zoom. The code needs C# with Nullable and ImplicitUsings enabled."
       }
     }
   }

@@ -15,6 +15,8 @@ import { loadCatalog, ownersOf, coveredBy, type Catalog } from './components.js'
 import { BodyshellError } from './errors.js';
 import { generate, hasComponentMarkers, RECORD_FILE, templateFiles } from './generate.js';
 import { matches } from './glob.js';
+import { isFlatJson, jsonKeyTexts } from './native.js';
+import { mergeJson } from './native-add.js';
 import { closeModules, type Manifest } from './manifest.js';
 import type { AppNames } from './names.js';
 import { deriveNames, fill } from './names.js';
@@ -221,8 +223,26 @@ function buildState(ctx: StateContext, dir: string, modules: string[], component
       .filter((f) => hasComponentMarkers(readFileSync(join(ctx.templateDir, f), 'utf8')))
       .map((f) => projectPath(m, ctx.names, f)),
   );
+  // A JSON translation file holds no marker: the components bring the texts under their keys (messageKeys), merged
+  // into the project's file of the same name, which is made when it lacks it; the rest of the file belongs to pages.
+  // (Where no component names keys, as in the web templates, the file comes whole.)
+  const keyed = Object.values(m.components?.items ?? {}).some((i) => i.messageKeys?.length);
+  const keys = closure.components.flatMap((n) => m.components?.items?.[n]?.messageKeys ?? []);
   for (const file of walk(full)) {
-    if (globs.some((g) => matches(g, file)) && !byComponent.has(file)) place(join(full, file), join(dir, file));
+    if (!globs.some((g) => matches(g, file)) || byComponent.has(file)) continue;
+    if (!keyed || !file.endsWith('.json')) {
+      place(join(full, file), join(dir, file));
+      continue;
+    }
+    const data: unknown = JSON.parse(readFileSync(join(full, file), 'utf8'));
+    const texts = Object.assign({}, ...keys.map((k) => jsonKeyTexts(data, k, file) ?? {})) as Record<string, string>;
+    if (!Object.keys(texts).length) continue;
+    const there = existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '';
+    const merged = mergeJson(there, texts, file, isFlatJson(data));
+    if (merged) {
+      mkdirSync(dirname(join(dir, file)), { recursive: true });
+      writeFileSync(join(dir, file), merged.text);
+    }
   }
   addPackages(dir, join(full, 'package.json'), closure.npm);
 

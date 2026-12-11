@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Avalonia's Slider with a step (TickFrequency, IsSnapToTickEnabled) and its value shown beside its label; the arrows, Page Up and Page Down, Home and End move it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Slider.axaml\" />"
+    }
+  ],
+  "docs": "Slider is in Styles/Slider.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/slider.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Slider.axaml",
+      "content": "<!-- Slider: Avalonia's Slider, with Material You's pill track and capsule thumb. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- Seekbars / Sliders: Authentic Material 3 rounded pill track & capsule thumb -->\n  <Style Selector=\"Window.material-you Slider:horizontal\">\n    <Setter Property=\"MinHeight\" Value=\"36\" />\n    <Setter Property=\"Height\" Value=\"36\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ Border#TrackBackground\">\n    <Setter Property=\"Height\" Value=\"16\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ RepeatButton#PART_DecreaseButton\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"Height\" Value=\"16\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ RepeatButton#PART_DecreaseButton /template/ Border\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"Height\" Value=\"16\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ RepeatButton#PART_IncreaseButton\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"Height\" Value=\"16\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ RepeatButton#PART_IncreaseButton /template/ Border\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"Height\" Value=\"16\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb\">\n    <Setter Property=\"Width\" Value=\"8\" />\n    <Setter Property=\"Height\" Value=\"28\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusPill}\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentThumbBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SurfaceBrush}\" />\n    <Setter Property=\"BorderThickness\" Value=\"1.5\" />\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n    <Setter Property=\"Transitions\">\n      <Transitions>\n        <TransformOperationsTransition Property=\"RenderTransform\" Duration=\"0:0:0.18\" Easing=\"BackEaseOut\" />\n      </Transitions>\n    </Setter>\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb:pointerover\">\n    <Setter Property=\"RenderTransform\" Value=\"scale(1.25, 1.08)\" />\n  </Style>\n  <Style Selector=\"Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb:pressed\">\n    <Setter Property=\"RenderTransform\" Value=\"scale(1.4, 1.15)\" />\n  </Style>\n\n  <Style Selector=\"Window.reduced-motion Slider /template/ Thumb#PART_Thumb\">\n    <Setter Property=\"Transitions\" Value=\"{x:Null}\" />\n  </Style>\n  <Style Selector=\"Window.reduced-motion Slider /template/ Thumb#PART_Thumb:pointerover, Window.reduced-motion Slider /template/ Thumb#PART_Thumb:pressed\">\n    <Setter Property=\"RenderTransform\" Value=\"none\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Slider.axaml"
+    }
+  ]
+}

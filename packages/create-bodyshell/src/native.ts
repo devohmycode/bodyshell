@@ -29,7 +29,7 @@ import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
-import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine } from './nuget.js';
+import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine, requestedVersion } from './nuget.js';
 import { environmentConstraint, environmentKey, lowestVersion } from './pubspec.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
 
@@ -51,6 +51,8 @@ export interface NativeMessages {
   texts: Record<string, string>;
   /** The texts are keyed by their dotted TOML key (`control.on` is `on` under `[control]`), not by their English. */
   keyed?: boolean;
+  /** The JSON file keeps each text under its whole dotted key (`"common.on": "On"`), not in groups. */
+  flat?: boolean;
 }
 
 export interface Insertion {
@@ -119,19 +121,45 @@ export function tomlTexts(text: string): Map<string, string> {
 
 // ------------------------------------------------------------------------------------------- JSON texts
 
-/** The texts under each of these keys (dotted paths) of a JSON translation file, by their own dotted path. */
-export function jsonTexts(data: unknown, keys: string[], where: string): Record<string, string> {
+/**
+ * Whether a JSON translation file is flat: its texts at the top, each under its whole dotted key
+ * (`"common.on": "On"`, as avalonia's `Assets/i18n/en.json`), rather than in groups (`{ "common": { "on": "On" } }`).
+ */
+export function isFlatJson(data: unknown): boolean {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  const entries = Object.entries(data);
+  return entries.some(([k]) => k.includes('.')) && entries.every(([, v]) => typeof v === 'string');
+}
+
+/**
+ * The texts under one key (a dotted path) of a JSON translation file, by their own dotted path; undefined when the file
+ * has no such key. In a flat file, the key is a text's whole key, or the start of several (`common` for `common.on`).
+ */
+export function jsonKeyTexts(data: unknown, key: string, where: string): Record<string, string> | undefined {
   const out: Record<string, string> = {};
   const walk = (node: unknown, path: string) => {
     if (typeof node === 'string') out[path] = node;
     else if (node && typeof node === 'object' && !Array.isArray(node)) for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
     else throw new NativeRegistryError(`${where}: "${path}" is neither a text nor a group of texts`);
   };
+  if (isFlatJson(data)) {
+    for (const [k, v] of Object.entries(data as Record<string, string>)) if (k === key || k.startsWith(`${key}.`)) out[k] = v;
+    return Object.keys(out).length ? out : undefined;
+  }
+  let node: unknown = data;
+  for (const part of key.split('.')) node = node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined;
+  if (node === undefined) return undefined;
+  walk(node, key);
+  return out;
+}
+
+/** The texts under each of these keys (dotted paths) of a JSON translation file, by their own dotted path. */
+export function jsonTexts(data: unknown, keys: string[], where: string): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const key of keys) {
-    let node: unknown = data;
-    for (const part of key.split('.')) node = node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined;
-    if (node === undefined) throw new NativeRegistryError(`${where}: no key "${key}"`);
-    walk(node, key);
+    const texts = jsonKeyTexts(data, key, where);
+    if (!texts) throw new NativeRegistryError(`${where}: no key "${key}"`);
+    Object.assign(out, texts);
   }
   return out;
 }
@@ -277,13 +305,15 @@ export function textsOf(path: string, text: string): Map<string, string> {
 
 /**
  * The language of a translation file: the folder above `LC_MESSAGES` for gettext (`locales/fr/LC_MESSAGES/app.po`),
- * the folder of a .resw file (`Strings/fr-FR/Resources.resw`), else its own name (`locales/fr.toml`).
+ * the folder of a .resw file (`Strings/fr-FR/Resources.resw`), the last part of a JSON file's name (`fr.json`, and
+ * `gallery.fr.json` for a module's own texts), else its own name (`locales/fr.toml`).
  */
 export function languageOf(path: string): string {
   const parts = path.split('/');
   const at = parts.lastIndexOf('LC_MESSAGES');
   if (at > 0) return parts[at - 1]!;
   if (path.endsWith('.resw') && parts.length > 1) return parts.at(-2)!;
+  if (path.endsWith('.json')) return posix.basename(path, '.json').split('.').at(-1)!;
   return posix.basename(path).replace(/\.[^.]+$/, '');
 }
 
@@ -459,20 +489,44 @@ class NativeRegistryBuilder {
     });
   }
 
-  /** The texts under these keys of each JSON translation file, by file. */
+  private readJson(file: string): unknown {
+    try {
+      return JSON.parse(this.read(file));
+    } catch (e) {
+      this.fail(`${file} is not JSON: ${(e as Error).message}`);
+    }
+  }
+
+  /** An entry of texts for a JSON translation file: `flat` when the file keeps them under their whole keys. */
+  private jsonEntry(file: string, texts: Record<string, string>): NativeMessages {
+    return { language: languageOf(file), target: this.target(file), texts, ...(isFlatJson(this.readJson(file)) ? { flat: true as const } : {}) };
+  }
+
+  /**
+   * The texts under these keys of the JSON translation files, by file. A language may spread its texts over several
+   * files (avalonia's `en.json`, and `gallery.en.json` for a module's own): each key must be in a file of every
+   * language, and a file that holds none of them is left out.
+   */
   private jsonMessages(keys: string[], where: string): NativeMessages[] {
     const files = this.files.filter((f) => this.isMessages(f) && f.endsWith('.json'));
     if (keys.length && !files.length) this.fail(`${where}: messageKeys name keys of JSON translation files, and components.messages matches none`);
     if (!keys.length) return [];
-    return files.map((target) => {
-      let data: unknown;
-      try {
-        data = JSON.parse(this.read(target));
-      } catch (e) {
-        this.fail(`${target} is not JSON: ${(e as Error).message}`);
-      }
-      return { language: languageOf(target), target: this.target(target), texts: jsonTexts(data, keys, `${where}: ${target}`) };
+    const found = files.map((file) => {
+      const data = this.readJson(file);
+      const texts: Record<string, string> = {};
+      const keysThere = keys.filter((key) => {
+        const t = jsonKeyTexts(data, key, `${where}: ${file}`);
+        if (t) Object.assign(texts, t);
+        return !!t;
+      });
+      return { file, texts, keysThere };
     });
+    for (const language of new Set(files.map(languageOf))) {
+      const there = new Set(found.filter((f) => languageOf(f.file) === language).flatMap((f) => f.keysThere));
+      const missing = keys.find((k) => !there.has(k));
+      if (missing) this.fail(`${where}: no JSON translation file in "${language}" has the key "${missing}"`);
+    }
+    return found.filter((f) => f.keysThere.length).map((f) => this.jsonEntry(f.file, f.texts));
   }
 
   /**
@@ -482,14 +536,12 @@ class NativeRegistryBuilder {
   private nugetProject(): { file: string; version: string | undefined } {
     const { crate } = this.def.toolkit;
     for (const file of this.files.filter((f) => f.endsWith('.csproj'))) {
-      const ref = nugetItems(this.read(file), 'PackageReference').get(nugetKey(crate));
-      if (!ref) continue;
-      if (ref.version) return { file, version: ref.version };
+      if (!nugetItems(this.read(file), 'PackageReference').has(nugetKey(crate))) continue;
       const props = this.files
         .filter((f) => posix.basename(f) === PACKAGES_PROPS && file.startsWith(posix.dirname(f) === '.' ? '' : `${posix.dirname(f)}/`))
         .sort((a, b) => b.length - a.length)[0];
       const text = props ? this.read(props) : null;
-      return { file, version: centrallyManaged(text) ? nugetItems(text!, 'PackageVersion').get(nugetKey(crate))?.version : undefined };
+      return { file, version: requestedVersion(this.read(file), centrallyManaged(text) ? text : null, crate) ?? undefined };
     }
     this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
   }
@@ -573,7 +625,7 @@ class NativeRegistryBuilder {
     // Of a JSON translation file, what is under the base's keys (none: the file is made, empty).
     const keys = base.messageKeys ?? [];
     if (keys.length) messages.push(...this.jsonMessages(keys, 'base'));
-    else for (const path of jsonFiles) messages.push({ language: languageOf(path), target: this.target(path), texts: {} });
+    else for (const path of jsonFiles) messages.push(this.jsonEntry(path, {}));
     return {
       $schema: NATIVE_ITEM_SCHEMA,
       name: BASE_ITEM,

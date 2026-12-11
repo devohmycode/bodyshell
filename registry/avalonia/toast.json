@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "Toast.Show puts a notification in the window's corner through Avalonia's WindowNotificationManager: info, success, warning or error, an optional action, gone after a few seconds unless hovered, never focused, a live region.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "alert"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Toast.axaml\" />"
+    }
+  ],
+  "docs": "Toast is in Controls/Toast.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/toast.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": [
+      "alert"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/Toast.axaml",
+      "content": "<!-- Toast: a notification that goes away by itself, shown by Avalonia's WindowNotificationManager in the window's\n     corner (Toast.Show). Its card is styled in Styles/Toast.axaml (NotificationCard); this is what the card holds: the kind's\n     icon, a title, a text and an optional action. -->\n<UserControl xmlns=\"https://github.com/avaloniaui\"\n             xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n             xmlns:c=\"using:{pascal}.Controls\"\n             x:Class=\"{pascal}.Controls.Toast\"\n             x:Name=\"Root\">\n  <UserControl.Styles>\n    <Style Selector=\"c|Toast PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource AccentBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Info}\" />\n    </Style>\n    <Style Selector=\"c|Toast:success PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource SuccessBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Success}\" />\n    </Style>\n    <Style Selector=\"c|Toast:warning PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource WarningBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Warning}\" />\n    </Style>\n    <Style Selector=\"c|Toast:error PathIcon#KindIcon\">\n      <Setter Property=\"Foreground\" Value=\"{DynamicResource DangerBrush}\" />\n      <Setter Property=\"Data\" Value=\"{StaticResource Icon.Error}\" />\n    </Style>\n  </UserControl.Styles>\n\n  <Grid ColumnDefinitions=\"Auto,*,Auto\" Margin=\"14,12\">\n    <PathIcon x:Name=\"KindIcon\" Width=\"18\" Height=\"18\" Margin=\"0,1,12,0\" VerticalAlignment=\"Top\" />\n    <StackPanel Grid.Column=\"1\" Spacing=\"2\" VerticalAlignment=\"Center\">\n      <TextBlock x:Name=\"TitleText\" FontWeight=\"SemiBold\" TextWrapping=\"Wrap\" />\n      <TextBlock x:Name=\"BodyText\" Classes=\"muted\" TextWrapping=\"Wrap\" />\n    </StackPanel>\n    <Button x:Name=\"ActionButton\" Grid.Column=\"2\" Classes=\"ghost\" Margin=\"12,0,0,0\" VerticalAlignment=\"Center\"\n            IsVisible=\"False\" Click=\"OnAction\" />\n  </Grid>\n</UserControl>\n",
+      "target": "Controls/Toast.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/Toast.axaml.cs",
+      "content": "// Toast: a notification that goes away by itself (Toast.axaml). Toast.Show(anchor, kind, title, text) puts one in the\n// bottom corner of anchor's window, through Avalonia's WindowNotificationManager (at most three at a time, the oldest\n// leaves first). It goes after a few seconds, but only counts them while the pointer is away: a hovered toast stays.\n// It never takes the focus, and assistive technology hears it as a live region (polite, assertive for an error).\n\nusing System.Runtime.CompilerServices;\nusing Avalonia;\nusing Avalonia.Automation;\nusing Avalonia.Controls;\nusing Avalonia.Controls.Notifications;\nusing Avalonia.Interactivity;\nusing Avalonia.Threading;\nusing Avalonia.VisualTree;\n\nnamespace {pascal}.Controls;\n\npublic partial class Toast : UserControl\n{\n    /// <summary>How long a toast stays while nobody hovers it.</summary>\n    public static readonly TimeSpan DefaultDuration = TimeSpan.FromSeconds(5);\n\n    private static readonly ConditionalWeakTable<TopLevel, WindowNotificationManager> Managers = new();\n    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);\n\n    private readonly Action? _action;\n    private readonly TimeSpan _duration;\n    private readonly DispatcherTimer _timer = new() { Interval = Tick };\n    private TimeSpan _shown;\n    private NotificationCard? _card;\n\n    /// <summary>For the XAML previewer; use <see cref=\"Show\"/>.</summary>\n    public Toast() : this(AlertKind.Info, \"\", \"\", null, null, DefaultDuration)\n    {\n    }\n\n    private Toast(AlertKind kind, string title, string text, string? actionText, Action? action, TimeSpan duration)\n    {\n        InitializeComponent();\n        _action = action;\n        _duration = duration;\n        PseudoClasses.Set(\":success\", kind == AlertKind.Success);\n        PseudoClasses.Set(\":warning\", kind == AlertKind.Warning);\n        PseudoClasses.Set(\":error\", kind == AlertKind.Error);\n        TitleText.Text = title;\n        TitleText.IsVisible = title.Length > 0;\n        BodyText.Text = text;\n        BodyText.IsVisible = text.Length > 0;\n        if (actionText is not null)\n        {\n            ActionButton.Content = actionText;\n            ActionButton.IsVisible = true;\n        }\n        AutomationProperties.SetName(this, text.Length > 0 ? $\"{title}. {text}\" : title);\n        AutomationProperties.SetLiveSetting(this, kind == AlertKind.Error ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Polite);\n        _timer.Tick += OnTick;\n    }\n\n    /// <summary>The toast area of a window. Asking for it early (when a page loads) lets the first toast show at once.</summary>\n    public static WindowNotificationManager For(TopLevel top) =>\n        Managers.GetValue(top, t => new WindowNotificationManager(t) { Position = NotificationPosition.BottomRight, MaxItems = 3 });\n\n    /// <summary>Shows a toast in the corner of <paramref name=\"anchor\"/>'s window, with an optional action button.</summary>\n    public static void Show(Visual anchor, AlertKind kind, string title, string text, string? actionText = null,\n        Action? action = null, TimeSpan? duration = null)\n    {\n        if (TopLevel.GetTopLevel(anchor) is not { } top)\n            return;\n        var type = kind switch\n        {\n            AlertKind.Success => NotificationType.Success,\n            AlertKind.Warning => NotificationType.Warning,\n            AlertKind.Error => NotificationType.Error,\n            _ => NotificationType.Information,\n        };\n        // TimeSpan.Zero: the card stays until closed; this toast closes it itself, so it can wait while hovered.\n        For(top).Show(new Toast(kind, title, text, actionText, action, duration ?? DefaultDuration), type, TimeSpan.Zero);\n    }\n\n    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)\n    {\n        base.OnAttachedToVisualTree(e);\n        _card = this.FindAncestorOfType<NotificationCard>();\n        _timer.Start();\n    }\n\n    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)\n    {\n        _timer.Stop();\n        base.OnDetachedFromVisualTree(e);\n    }\n\n    private void OnTick(object? sender, EventArgs e)\n    {\n        if (_card is null || _card.IsPointerOver)\n            return;\n        _shown += Tick;\n        if (_shown < _duration)\n            return;\n        _timer.Stop();\n        _card.Close();\n    }\n\n    private void OnAction(object? sender, RoutedEventArgs e)\n    {\n        _action?.Invoke();\n        _timer.Stop();\n        _card?.Close();\n    }\n}\n",
+      "target": "Controls/Toast.axaml.cs"
+    },
+    {
+      "path": "src/Bodyshell/Styles/Toast.axaml",
+      "content": "<!-- Toast: the card WindowNotificationManager draws around a toast (Controls/Toast.axaml is what it holds), in the\n     theme's surface and corners. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ───────── Toasts (WindowNotificationManager's NotificationCard): the theme's surface and corners, and a top band\n       in the colour of the toast's kind ───────── -->\n  <Style Selector=\"NotificationCard\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceBrush}\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"BorderThickness\" Value=\"1\" />\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadius}\" />\n  </Style>\n  <Style Selector=\"NotificationCard:information /template/ Panel#PART_HeaderBar\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n  </Style>\n  <Style Selector=\"NotificationCard:success /template/ Panel#PART_HeaderBar\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SuccessBrush}\" />\n  </Style>\n  <Style Selector=\"NotificationCard:warning /template/ Panel#PART_HeaderBar\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource WarningBrush}\" />\n  </Style>\n  <Style Selector=\"NotificationCard:error /template/ Panel#PART_HeaderBar\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource DangerBrush}\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Toast.axaml"
+    }
+  ]
+}
