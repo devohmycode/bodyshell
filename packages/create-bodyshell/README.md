@@ -167,7 +167,8 @@ declared with the specifier as its `version` and the extras as its `features`. F
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
 confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share), gpui, pyside, slint and winui their 24 base components, and zgx its 24 (with `messageKeys`, the
+look they share), gpui, pyside, slint and winui their 24 base components, flutter its 24 and the keyboard selection three of them
+share, and zgx its 24 (with `messageKeys`, the
 keys of its JSON translation files that hold a component's texts, since a JSON file holds no marker). dioxus and the
 terminal templates keep their design system in the core, so their pieces come with modules.
 
@@ -177,7 +178,7 @@ or shadcn-svelte: see
 
 ### Native components in a project made otherwise
 
-A Rust, Python or .NET project of the same toolkit takes the components of a native registry
+A Rust, Python, .NET or Dart project of the same toolkit takes the components of a native registry
 ([its format](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#native-registries)), with `add` run at its root. What it needs before the
 first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
 base) is in [Installing a gpui-ce component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component); for gpui
@@ -192,7 +193,9 @@ for dioxus (Dioxus 0.7.10 with its desktop features, a `Cargo.lock`, the style s
 [Installing a dioxus component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-dioxus-component);
 for winui (a WinUI 3 project on the Windows App SDK 2.7, `add` run in the folder of its `.csproj`, the theme merged
 into `App.xaml`), in [Installing a winui
-component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-winui-component).
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-winui-component); for
+flutter (a Flutter app on Dart 3.11, whose `pubspec.yaml` asks for it, the theme given to `MaterialApp`), in
+[Installing a flutter component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-flutter-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -421,7 +424,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui, gpui-ce, pyside, slint, winui and zgx).
+for React, Vue and Svelte, Bodyshell's native format for dioxus, flutter, gpui, gpui-ce, pyside, slint, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
