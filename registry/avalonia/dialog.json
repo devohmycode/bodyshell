@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "AppDialog, a modal window with a heading, a body and two actions: the focus stays inside, Escape closes it and AppDialog.Show gives the focus back to what opened it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dialog is in Views/AppDialog.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/dialog.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Views/AppDialog.axaml",
+      "content": "<!-- Dialog: a window over the app with a title, content and actions. Modal (ShowDialog), so the focus stays inside\n     while it is open; Escape is the secondary button (IsCancel), Enter the primary one (IsDefault). AppDialog.Show\n     opens it and gives the focus back to the control that opened it. Body holds the content. -->\n<Window xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n        x:Class=\"{pascal}.Views.AppDialog\"\n        x:Name=\"Root\"\n        Title=\"{Binding #Root.Heading}\"\n        Width=\"440\" SizeToContent=\"Height\" CanResize=\"False\" ShowInTaskbar=\"False\"\n        WindowStartupLocation=\"CenterOwner\">\n  <StackPanel Margin=\"24,22,24,20\" Spacing=\"12\">\n    <TextBlock Classes=\"h2\" TextWrapping=\"Wrap\" Text=\"{Binding #Root.Heading}\" />\n    <ContentPresenter x:Name=\"BodyPresenter\" Content=\"{Binding #Root.Body}\" />\n    <StackPanel Orientation=\"Horizontal\" Spacing=\"8\" HorizontalAlignment=\"Right\" Margin=\"0,8,0,0\">\n      <Button x:Name=\"SecondaryButton\" IsCancel=\"True\" Content=\"{Binding #Root.SecondaryText}\" Click=\"OnSecondary\" />\n      <Button x:Name=\"PrimaryButton\" Classes=\"accent\" IsDefault=\"True\" Content=\"{Binding #Root.PrimaryText}\" Click=\"OnPrimary\" />\n    </StackPanel>\n  </StackPanel>\n</Window>\n",
+      "target": "Views/AppDialog.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Views/AppDialog.axaml.cs",
+      "content": "// Dialog: a modal window with a heading, a body and two actions (AppDialog.axaml). The focus goes to the body's first\n// field when it opens, and back to the opener when it closes:\n//   var saved = await AppDialog.Show(openButton, new AppDialog { Heading = ..., Body = ..., PrimaryText = ... });\n\nusing Avalonia;\nusing Avalonia.Controls;\nusing Avalonia.Input;\nusing Avalonia.Interactivity;\nusing Avalonia.VisualTree;\nusing {pascal}.Services;\n\nnamespace {pascal}.Views;\n\npublic partial class AppDialog : Window\n{\n    public static readonly StyledProperty<string?> HeadingProperty =\n        AvaloniaProperty.Register<AppDialog, string?>(nameof(Heading));\n\n    public static readonly StyledProperty<object?> BodyProperty =\n        AvaloniaProperty.Register<AppDialog, object?>(nameof(Body));\n\n    public static readonly StyledProperty<string?> PrimaryTextProperty =\n        AvaloniaProperty.Register<AppDialog, string?>(nameof(PrimaryText));\n\n    public static readonly StyledProperty<string?> SecondaryTextProperty =\n        AvaloniaProperty.Register<AppDialog, string?>(nameof(SecondaryText));\n\n    /// <summary>The dialog's title, in its title bar and at its top.</summary>\n    public string? Heading\n    {\n        get => GetValue(HeadingProperty);\n        set => SetValue(HeadingProperty, value);\n    }\n\n    /// <summary>What the dialog holds: a text, a form.</summary>\n    public object? Body\n    {\n        get => GetValue(BodyProperty);\n        set => SetValue(BodyProperty, value);\n    }\n\n    /// <summary>The accent button, also chosen by Enter. The dialog gives true.</summary>\n    public string? PrimaryText\n    {\n        get => GetValue(PrimaryTextProperty);\n        set => SetValue(PrimaryTextProperty, value);\n    }\n\n    /// <summary>The other button, also chosen by Escape. The dialog gives false.</summary>\n    public string? SecondaryText\n    {\n        get => GetValue(SecondaryTextProperty);\n        set => SetValue(SecondaryTextProperty, value);\n    }\n\n    public AppDialog()\n    {\n        InitializeComponent();\n        Motion.Track(this);\n        UiZoom.Track(this);\n        Opened += (_, _) => FocusFirst();\n    }\n\n    /// <summary>\n    /// Shown over a window, the dialog takes its icon and its look (the material-you class, which ThemeService sets on\n    /// the app's windows), so that it needs nothing of the app's own services.\n    /// </summary>\n    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)\n    {\n        base.OnPropertyChanged(change);\n        if (change.Property == OwnerProperty && Owner is Window owner)\n        {\n            Icon ??= owner.Icon;\n            Classes.Set(\"material-you\", owner.Classes.Contains(\"material-you\"));\n        }\n    }\n\n    /// <summary>Opens the dialog over <paramref name=\"opener\"/>'s window and gives the focus back to it afterwards.</summary>\n    public static async Task<bool> Show(Control opener, AppDialog dialog)\n    {\n        if (TopLevel.GetTopLevel(opener) is not Window owner)\n            return false;\n        var result = await dialog.ShowDialog<bool>(owner);\n        opener.Focus(NavigationMethod.Tab);\n        return result;\n    }\n\n    private void FocusFirst()\n    {\n        var first = BodyPresenter.GetVisualDescendants().OfType<InputElement>().FirstOrDefault(e => e.Focusable && e.IsEffectivelyEnabled);\n        (first ?? PrimaryButton).Focus(NavigationMethod.Tab);\n    }\n\n    private void OnPrimary(object? sender, RoutedEventArgs e) => Close(true);\n\n    private void OnSecondary(object? sender, RoutedEventArgs e) => Close(false);\n}\n",
+      "target": "Views/AppDialog.axaml.cs"
+    }
+  ]
+}

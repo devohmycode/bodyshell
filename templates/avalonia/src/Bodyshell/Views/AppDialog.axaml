@@ -6,7 +6,6 @@
         x:Class="Bodyshell.Views.AppDialog"
         x:Name="Root"
         Title="{Binding #Root.Heading}"
-        Icon="avares://Bodyshell/Assets/Icons/bodyshell.ico"
         Width="440" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
   <StackPanel Margin="24,22,24,20" Spacing="12">

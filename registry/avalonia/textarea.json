@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Text area",
+  "description": "A TextBox on several lines (AcceptsReturn) that grows with its text up to MaxHeight and then scrolls, with the same label, hint and error as the text field.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text area comes with the base item: it is in Styles/Soft.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/textarea.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

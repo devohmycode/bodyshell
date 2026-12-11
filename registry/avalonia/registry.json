@@ -1,0 +1,307 @@
+{
+  "name": "bodyshell-avalonia",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "Avalonia base",
+      "description": "What every component reads: the Soft theme's colours and what the controls share (Styles/Soft.axaml), the icons (Styles/Icons.axaml), reduced motion and the window zoom every window follows (Motion, UiZoom), and the texts in English and French with the code that reads them (Localizer)."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A message inside the page: info, success, warning or error, each with its icon and tint, holding a title, a text and optional action buttons.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small pill for a label or a count: a Border with class badge, neutral, or accent, success, warning or danger.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Avalonia's Button, dressed by the theme: primary (accent), secondary, quiet (ghost) and danger looks, disabled, an icon with text or an icon alone with an accessible name; Enter and Space press it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A framed group: a Border with class card, on the theme's surface with its soft shadow and corners, holding a title, content and optional actions.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Avalonia's CheckBox for a yes or no applied later: on, off and mixed (an \"all\" box over its items), its label part of the box so a click on it toggles too; Space toggles it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Avalonia's Expander, dressed by the theme: a click, Enter or Space opens and closes it, and its automation peer tells whether it is open.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A modal dialog that asks before a destructive action: the focus starts on Cancel, the confirm button is in the danger colour, Escape cancels.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "AppDialog, a modal window with a heading, a body and two actions: the focus stays inside, Escape closes it and AppDialog.Show gives the focus back to what opened it.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A MenuFlyout opened from a Button, with icons, separators, a checked item, a disabled item and the items' shortcuts; the arrows move, Enter chooses, Escape closes it and gives the focus back.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a page or a list shows while it has nothing yet: an icon in a soft disc, a title, a text and optional actions, centred.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "Avalonia's ListBox (class soft): one or several items selected in the accent, the arrows, Home, End and the first letters move, Enter or a double click opens the item, a right click opens its menu.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "Avalonia's ProgressBar (class soft), a thin rounded bar with its value shown beside its label, or indeterminate when the total is unknown.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "RadioButtons in a panel with RadioGroup.IsEnabled: one tab stop, the checked button's, and the arrows move and choose, wrapping at the ends; Avalonia leaves that keyboard out.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Avalonia's ComboBox, dressed by the theme: Enter, Space or Alt+Down open it, the arrows and the first letters move, Escape closes it without changing the value.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Avalonia's Separator as a hairline in the quiet border colour, across by default and down with class vertical.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Avalonia's Slider with a step (TickFrequency, IsSnapToTickEnabled) and its value shown beside its label; the arrows, Page Up and Page Down, Home and End move it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning accent arc for a task of unknown length: IsActive starts and stops it, Label names it for assistive technology, and it only breathes in place when animations are reduced.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Avalonia's ToggleSwitch for a setting applied at once: its header is its content, so a click on it toggles too and names it, On and Off are in words (translated); Space toggles it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Avalonia's TableView (read-only, Avalonia 12.1): the header stays in sight while the rows scroll, a click or Space on a header sorts by its column through TableSort, Tab goes through the headers and then to the rows as one stop (TableKeyboard), and the mouse and the arrows select a row.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Avalonia's TabControl with body-sized headers and an accent pill under the chosen tab; the tab row is one tab stop and the arrows move between tabs.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A TextBox under a Label whose click focuses it, with a placeholder, a hint, an error from INotifyDataErrorInfo shown under the field in the danger colour, and a disabled state.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Text area",
+      "description": "A TextBox on several lines (AcceptsReturn) that grows with its text up to MaxHeight and then scrolls, with the same label, hint and error as the text field.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Toast.Show puts a notification in the window's corner through Avalonia's WindowNotificationManager: info, success, warning or error, an optional action, gone after a few seconds unless hovered, never focused, a live region.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base",
+        "alert"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Avalonia's ToolTip.Tip, which shows on hover after ToolTip.ShowDelay; FocusToolTip.IsEnabled also shows it on keyboard focus and lets Escape hide it.",
+      "categories": [
+        "gallery"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

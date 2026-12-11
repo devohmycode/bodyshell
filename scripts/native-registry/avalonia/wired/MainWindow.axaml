@@ -1,0 +1,75 @@
+<!-- Every component of the registry at once, as the items brought them: Avalonia's controls in the base's theme and
+     the components' looks, and the components the items wrote. The dialogs and the toast open from the tests. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:NativeApp"
+        xmlns:c="using:NativeApp.Controls"
+        x:Class="NativeApp.MainWindow"
+        Title="NativeApp" Width="1000" Height="800">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="12">
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="{DynamicResource common.on}" />
+          <WrapPanel>
+            <Button x:Name="OpenButton" Classes="accent" Content="{DynamicResource common.delete}" />
+            <Button Classes="ghost" Content="{DynamicResource common.cancel}" />
+            <Button Classes="danger" Content="{DynamicResource common.delete}" />
+            <Button Classes="icon" AutomationProperties.Name="{DynamicResource common.delete}" ToolTip.Tip="{DynamicResource common.delete}"
+                    c:FocusToolTip.IsEnabled="True">
+              <PathIcon Data="{StaticResource Icon.Info}" />
+            </Button>
+            <Button Content="{DynamicResource common.cancel}">
+              <Button.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="{DynamicResource common.cancel}" />
+                  <Separator />
+                  <MenuItem Header="{DynamicResource common.delete}" IsEnabled="False" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBox x:Name="Field" PlaceholderText="{DynamicResource common.cancel}" />
+      <TextBox AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" />
+      <CheckBox x:Name="Check" Content="{DynamicResource common.on}" IsThreeState="True" />
+      <ToggleSwitch x:Name="Switch" Content="{DynamicResource common.on}" />
+      <StackPanel c:RadioGroup.IsEnabled="True" Spacing="6">
+        <RadioButton Content="{DynamicResource common.on}" IsChecked="True" />
+        <RadioButton Content="{DynamicResource common.off}" />
+      </StackPanel>
+      <ComboBox x:Name="Select" SelectedIndex="0" />
+      <Slider Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="4" />
+      <TabControl>
+        <TabItem Header="{DynamicResource common.on}"><TextBlock Text="1" /></TabItem>
+        <TabItem Header="{DynamicResource common.off}"><TextBlock Text="2" /></TabItem>
+      </TabControl>
+      <ListBox x:Name="List" Classes="soft" Height="90" />
+      <TableView x:Name="Table" Height="140">
+        <TableView.Columns>
+          <TableViewColumn Width="2*" x:DataType="local:Row" Binding="{Binding Name}">
+            <TableViewColumn.Header>
+              <Button Classes="sort" Click="OnSort" Content="Name" />
+            </TableViewColumn.Header>
+          </TableViewColumn>
+          <TableViewColumn Width="*" x:DataType="local:Row" Binding="{Binding Size}" Header="Size" />
+        </TableView.Columns>
+      </TableView>
+      <ProgressBar Classes="soft" Value="40" />
+      <c:Spinner x:Name="Spinner" Label="{DynamicResource common.on}" />
+      <c:Alert Kind="Warning" Title="{DynamicResource common.on}" Text="{DynamicResource common.off}" />
+      <WrapPanel>
+        <Border Classes="badge"><TextBlock Text="1" /></Border>
+        <Border Classes="badge accent"><TextBlock Text="2" /></Border>
+        <Border Classes="badge danger"><TextBlock Text="3" /></Border>
+      </WrapPanel>
+      <c:EmptyState Icon="{StaticResource Icon.Info}" Title="{DynamicResource common.on}" Text="{DynamicResource common.off}" />
+      <Separator />
+      <Expander Header="{DynamicResource common.on}">
+        <TextBlock Text="{DynamicResource common.off}" />
+      </Expander>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

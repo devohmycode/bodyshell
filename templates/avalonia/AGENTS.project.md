@@ -45,8 +45,9 @@ Paths are relative to the app's project folder under `src/`.
   merges the template's code with `git apply --3way`: commit your work first.
 - The template declares the 24 base components (`npx create-bodyshell list --components`); a project that lacks
   one gets it with `npx create-bodyshell add <name>`, and `npx create-bodyshell show <name>` prints its example.
-- Use Avalonia's own control where it has one, dressed in `Styles/Soft.axaml`; write a component only where it has
-  none, in `Controls/`.
+- Use Avalonia's own control where it has one, dressed in `Styles/Soft.axaml` (what every control shares) and in a
+  file of its own in `Styles/` for its look, which `App.axaml` includes after `Soft.axaml`; write a component only
+  where it has none, in `Controls/`.
 
 ## Rules
 

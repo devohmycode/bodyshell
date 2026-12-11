@@ -1,0 +1,19 @@
+<!-- List: Avalonia's ListBox with class soft, its rows rounded and selected in the accent. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Generic rounded list items (profiles, presets) -->
+  <Style Selector="ListBox.soft">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.soft ListBoxItem">
+    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
+    <Setter Property="Padding" Value="10,7" />
+    <!-- 16px on the right is kept free for the scrollbar (it floats over the list and grows on hover), so the
+         selected / hovered row ends before it. -->
+    <Setter Property="Margin" Value="0,1,16,1" />
+  </Style>
+  <Style Selector="ListBox.soft ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+</Styles>

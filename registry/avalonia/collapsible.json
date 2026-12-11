@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "Avalonia's Expander, dressed by the theme: a click, Enter or Space opens and closes it, and its automation peer tells whether it is open.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/Collapsible.axaml\" />"
+    }
+  ],
+  "docs": "Collapsible is in Styles/Collapsible.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/collapsible.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/Collapsible.axaml",
+      "content": "<!-- Collapsible: Avalonia's Expander, in the theme's surfaces. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- ───────── Collapsible (Expander): the header on the alternate surface, the content on the card's ───────── -->\n  <Style Selector=\"Expander\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n    <Setter Property=\"HorizontalAlignment\" Value=\"Stretch\" />\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n  </Style>\n  <!-- The header is a ToggleButton: it keeps still when pressed (the springy press is for buttons) and does not take the\n       look of a checked toggle while open. -->\n  <Style Selector=\"Expander /template/ ToggleButton#ExpanderHeader, Expander /template/ ToggleButton#ExpanderHeader:pressed\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n    <Setter Property=\"RenderTransform\" Value=\"none\" />\n    <Setter Property=\"Transitions\" Value=\"{x:Null}\" />\n    <Setter Property=\"Padding\" Value=\"14,0\" />\n    <Setter Property=\"VerticalContentAlignment\" Value=\"Center\" />\n  </Style>\n  <Style Selector=\"Expander /template/ ToggleButton#ExpanderHeader /template/ ContentPresenter#PART_ContentPresenter\">\n    <Setter Property=\"VerticalAlignment\" Value=\"Center\" />\n  </Style>\n  <Style Selector=\"Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentFaintBrush}\" />\n  </Style>\n\n  <!-- A collapsible's header is a ToggleButton too, but an open one is not a chosen filter chip. -->\n  <Style Selector=\"Window.material-you Expander /template/ ToggleButton#ExpanderHeader, Window.material-you Expander /template/ ToggleButton#ExpanderHeader:checked\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource SurfaceAltBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource SubtleBorderBrush}\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n    <Setter Property=\"FontWeight\" Value=\"Normal\" />\n  </Style>\n  <Style Selector=\"Window.material-you Expander /template/ ToggleButton#ExpanderHeader:checked /template/ ContentPresenter#PART_ContentPresenter\">\n    <Setter Property=\"Background\" Value=\"Transparent\" />\n    <Setter Property=\"BorderBrush\" Value=\"Transparent\" />\n    <Setter Property=\"Foreground\" Value=\"{DynamicResource TextPrimaryBrush}\" />\n    <Setter Property=\"FontWeight\" Value=\"Normal\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/Collapsible.axaml"
+    }
+  ]
+}

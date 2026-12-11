@@ -1,5 +1,5 @@
 // Table keyboard: Avalonia's TableView is a single tab stop that lands on its first header, so Tab never reaches the
-// rows; only an arrow pressed on a header goes down to them. Styles/Controls.axaml sets TableKeyboard.IsEnabled on
+// rows; only an arrow pressed on a header goes down to them. Styles/Table.axaml sets TableKeyboard.IsEnabled on
 // every TableView, which then takes these stops in turn:
 //   - each header that holds a control (the sort buttons of TableSort), one after the other;
 //   - the rows, as one stop: Tab lands on the selected row (the first one when none is), the arrows, Home, End, Page Up

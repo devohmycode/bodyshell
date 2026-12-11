@@ -2,8 +2,9 @@
   Bodyshell "soft" look: rounded corners, gentle surfaces, springy press feedback.
   Colours that depend on light/dark live in ThemeDictionaries below; the accent colour, corner radii and
   the UI font are written at runtime by ThemeService (so users can customise them).
-  Only Avalonia's own controls here; the app's own controls are styled in Controls.axaml.
-  Styles for Bodyshell's own controls go into Controls.axaml.
+  What every control shares is here: windows and text, the springy press of every button, text boxes and their
+  errors. A control's own look is in a file of its own (Button.axaml, Card.axaml, Select.axaml…), which App.axaml
+  includes after this one; the app's own controls are styled in Controls.axaml.
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -81,12 +82,6 @@
     </ResourceDictionary>
   </Styles.Resources>
 
-  <!-- ToggleSwitch's own On / Off labels are English only. -->
-  <Style Selector="ToggleSwitch">
-    <Setter Property="OnContent" Value="{DynamicResource common.on}" />
-    <Setter Property="OffContent" Value="{DynamicResource common.off}" />
-  </Style>
-
   <!-- ───────── Windows & typography ───────── -->
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource PageBrush}" />
@@ -139,16 +134,6 @@
     <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
   </Style>
 
-  <!-- ───────── Cards ───────── -->
-  <Style Selector="Border.card">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-    <Setter Property="Padding" Value="18,16" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
-  </Style>
-
   <Style Selector="Border.chip">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
@@ -167,40 +152,6 @@
   <Style Selector="Border.chip:pointerover">
     <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
     <Setter Property="RenderTransform" Value="scale(1.05)" />
-  </Style>
-
-  <!-- Badge: a small pill for a count or a state. -->
-  <Style Selector="Border.badge">
-    <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="Padding" Value="8,2" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-  </Style>
-  <Style Selector="Border.badge.ok">
-    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
-  </Style>
-  <!-- Badge looks: neutral (no class), accent, success, warning and danger. The tinted ones keep their text in the
-       colour of their state, as the status tags below do. -->
-  <Style Selector="Border.badge.accent">
-    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-  </Style>
-  <Style Selector="Border.badge.success">
-    <Setter Property="Background" Value="{DynamicResource SuccessFaintBrush}" />
-  </Style>
-  <Style Selector="Border.badge.success > TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
-  </Style>
-  <Style Selector="Border.badge.warning">
-    <Setter Property="Background" Value="{DynamicResource WarningFaintBrush}" />
-  </Style>
-  <Style Selector="Border.badge.warning > TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
-  </Style>
-  <Style Selector="Border.badge.danger">
-    <Setter Property="Background" Value="{DynamicResource StatusDangerFaintBrush}" />
-  </Style>
-  <Style Selector="Border.badge.danger > TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
   </Style>
 
   <!-- Status tag: a small squarer tag with a faint tint and coloured text. Light and dark follow the theme.
@@ -248,10 +199,6 @@
   <Style Selector="Button:pressed, ToggleButton:pressed">
     <Setter Property="RenderTransform" Value="scale(0.95)" />
   </Style>
-  <Style Selector="Button.ghost">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
   <!-- Small links at the bottom of the navigation (GitHub, Sponsor) -->
   <Style Selector="Button.navlink">
     <Setter Property="Padding" Value="8,6" />
@@ -259,32 +206,7 @@
     <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
-  <Style Selector="Button.icon">
-    <Setter Property="Padding" Value="8" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-  </Style>
-  <!-- Danger buttons (delete, remove): red text and a red edge at rest, so the look says what the button does. An icon
-       button (a cross or a bin) stays quiet until hovered. -->
-  <Style Selector="Button.danger:not(.icon)">
-    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-  </Style>
-  <!-- Delete / remove buttons (a cross or a bin): a faint red background and a red icon on hover and press, instead of
-       the grey every other button gets. Add Classes="danger" next to the button's own classes. -->
-  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource DangerFaintBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
-  </Style>
-
-  <Style Selector="ProgressBar.soft">
-    <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="MinHeight" Value="6" />
-    <Setter Property="Height" Value="6" />
-  </Style>
-
-  <Style Selector="TextBox, ComboBox, NumericUpDown">
+  <Style Selector="TextBox, NumericUpDown">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
   </Style>
   <!-- The up and down chevrons of a number box (ButtonSpinner): Avalonia's template gives their background no corners,
@@ -342,65 +264,12 @@
       </Transitions>
     </Setter>
   </Style>
-  <Style Selector="Button.navtoggle">
-    <Setter Property="Padding" Value="12,9" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Left" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-  </Style>
   <Style Selector="StackPanel.navheader">
     <Setter Property="Margin" Value="8,0,0,20" />
   </Style>
   <!-- The content stays left-aligned while collapsed instead of switching to centre: the switch happens in the same
        frame the width animation starts, so the icons would jump to the middle of the still-wide pane and slide back.
        Left-aligned, the rail's icons sit within 1.5px of its centre anyway. -->
-
-  <!-- Generic rounded list items (profiles, presets) -->
-  <Style Selector="ListBox.soft">
-    <Setter Property="Background" Value="Transparent" />
-  </Style>
-  <Style Selector="ListBox.soft ListBoxItem">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="Padding" Value="10,7" />
-    <!-- 16px on the right is kept free for the scrollbar (it floats over the list and grows on hover), so the
-         selected / hovered row ends before it. -->
-    <Setter Property="Margin" Value="0,1,16,1" />
-  </Style>
-  <Style Selector="ListBox.soft ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-  </Style>
-
-  <!-- ───────── Dropdown lists (ComboBox): rows are rounded and inset, so the selected / hovered row sits inside the
-       rounded popup instead of poking out of its corners. The popup takes the Softness radius (SoftRadius) and the
-       rows the smaller one (SoftRadiusSmall), so both follow the Theme page's Softness, down to sharp corners. ───────── -->
-  <Style Selector="ComboBox /template/ Border#PopupBorder">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-    <Setter Property="Padding" Value="6" />
-  </Style>
-  <Style Selector="ComboBoxItem">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="Margin" Value="0,1" />
-  </Style>
-  <!-- The popup's scrollbar takes its own column (only when the list is long enough to need one), so the selected /
-       hovered row ends before it and a short dropdown keeps its full width. -->
-  <Style Selector="ComboBox /template/ ScrollViewer">
-    <Setter Property="AllowAutoHide" Value="False" />
-  </Style>
-  <!-- The chevron points down while the list is closed and flips to point up while it is open (the ComboBox has the
-       :dropdownopen state exactly then). "none" -> rotate(180deg) is animated as a transform, so it turns smoothly. A plain
-       ease-out is used rather than SoftEase, whose overshoot would swing the chevron past 180 degrees and back. -->
-  <Style Selector="ComboBox /template/ PathIcon#DropDownGlyph">
-    <Setter Property="RenderTransform" Value="none" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector="ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph">
-    <Setter Property="RenderTransform" Value="rotate(180deg)" />
-  </Style>
-
 
   <!-- ───────── Page content fade-in (keyframes can't animate RenderTransform, so Margin slides) ───────── -->
   <Style Selector="ContentControl.page > :is(Control)">
@@ -453,191 +322,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
   </Style>
 
-  <!-- ───────── Tabs (TabControl): body-sized headers, quiet until chosen, an accent pill under the chosen one ───────── -->
-  <Style Selector="TabItem">
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="Padding" Value="12,0" />
-    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-  </Style>
-  <Style Selector="TabItem:selected">
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-  <Style Selector="TabItem /template/ Border#PART_LayoutRoot">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-  </Style>
-  <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
-    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-  </Style>
-  <Style Selector="TabItem:selected /template/ Border#PART_SelectedPipe">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="CornerRadius" Value="999" />
-    <Setter Property="Height" Value="3" />
-  </Style>
-
-  <!-- ───────── Table (TableView, Avalonia 12.1): a quiet frame with soft corners, the header row on the alternate surface,
-       rows tinted like the lists. A header holds a Button with class "sort" (TableSort.cs) and a chevron (PathIcon.sort)
-       for the sorted column. ───────── -->
-  <Style Selector="TableView">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="ClipToBounds" Value="True" />
-  </Style>
-  <Style Selector="TableView /template/ ScrollViewer#PART_ScrollViewer /template/ DockPanel#ContentPanel > Border">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="Padding" Value="6,4" />
-  </Style>
-  <Style Selector="TableViewRow">
-    <Setter Property="Padding" Value="6,7" />
-  </Style>
-  <Style Selector="TableViewRow:pointerover /template/ Border#Border">
-    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
-  </Style>
-  <Style Selector="TableViewRow:selected /template/ Border#Border, TableViewRow:selected:pointerover /template/ Border#Border">
-    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-  </Style>
-  <Style Selector="TableViewRow:selected">
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-  </Style>
-  <Style Selector="Button.sort">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="0,4" />
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Left" />
-  </Style>
-  <Style Selector="Button.sort:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.sort:pressed /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-  </Style>
-  <Style Selector="PathIcon.sort">
-    <Setter Property="Width" Value="10" />
-    <Setter Property="Height" Value="10" />
-  </Style>
-
-  <!-- ───────── Collapsible (Expander): the header on the alternate surface, the content on the card's ───────── -->
-  <Style Selector="Expander">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-  </Style>
-  <!-- The header is a ToggleButton: it keeps still when pressed (the springy press is for buttons) and does not take the
-       look of a checked toggle while open. -->
-  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader, Expander /template/ ToggleButton#ExpanderHeader:pressed">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="RenderTransform" Value="none" />
-    <Setter Property="Transitions" Value="{x:Null}" />
-    <Setter Property="Padding" Value="14,0" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
-    <Setter Property="Background" Value="{DynamicResource AccentFaintBrush}" />
-  </Style>
-
-  <!-- ───────── Separator: a hairline in the quiet border colour, across by default, down with class "vertical" ───────── -->
-  <Style Selector="Separator">
-    <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
-  </Style>
-  <Style Selector="Separator.vertical">
-    <Setter Property="Width" Value="1" />
-    <Setter Property="Height" Value="NaN" />
-    <Setter Property="Margin" Value="8,0" />
-    <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="VerticalAlignment" Value="Stretch" />
-  </Style>
-
-  <!-- ───────── Toasts (WindowNotificationManager's NotificationCard): the theme's surface and corners, and a top band
-       in the colour of the toast's kind ───────── -->
-  <Style Selector="NotificationCard">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-  </Style>
-  <Style Selector="NotificationCard:information /template/ Panel#PART_HeaderBar">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-  </Style>
-  <Style Selector="NotificationCard:success /template/ Panel#PART_HeaderBar">
-    <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
-  </Style>
-  <Style Selector="NotificationCard:warning /template/ Panel#PART_HeaderBar">
-    <Setter Property="Background" Value="{DynamicResource WarningBrush}" />
-  </Style>
-  <Style Selector="NotificationCard:error /template/ Panel#PART_HeaderBar">
-    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
-  </Style>
-
   <!-- ───────── Material You Controls ───────── -->
-
-  <!-- Seekbars / Sliders: Authentic Material 3 rounded pill track & capsule thumb -->
-  <Style Selector="Window.material-you Slider:horizontal">
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Height" Value="36" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ Border#TrackBackground">
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ RepeatButton#PART_DecreaseButton">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ RepeatButton#PART_DecreaseButton /template/ Border">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ RepeatButton#PART_IncreaseButton">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ RepeatButton#PART_IncreaseButton /template/ Border">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="Height" Value="16" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb">
-    <Setter Property="Width" Value="8" />
-    <Setter Property="Height" Value="28" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="Background" Value="{DynamicResource AccentThumbBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="VerticalAlignment" Value="Center" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource SoftEase}" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb:pointerover">
-    <Setter Property="RenderTransform" Value="scale(1.25, 1.08)" />
-  </Style>
-  <Style Selector="Window.material-you Slider:horizontal /template/ Thumb#PART_Thumb:pressed">
-    <Setter Property="RenderTransform" Value="scale(1.4, 1.15)" />
-  </Style>
 
   <!-- Search box cross (TextBox.clearButton): turns the accent colour on hover and press, never a filled square, instead of
        Fluent's default blue. Fluent's clear button is a plain Button (theme FluentTextBoxButton) whose only template part is a
@@ -668,103 +353,15 @@
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentStrongBrush}" />
   </Style>
-  <!-- A collapsible's header is a ToggleButton too, but an open one is not a chosen filter chip. -->
-  <Style Selector="Window.material-you Expander /template/ ToggleButton#ExpanderHeader, Window.material-you Expander /template/ ToggleButton#ExpanderHeader:checked">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontWeight" Value="Normal" />
-  </Style>
-  <Style Selector="Window.material-you Expander /template/ ToggleButton#ExpanderHeader:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-    <Setter Property="FontWeight" Value="Normal" />
-  </Style>
-
-  <!-- ToggleSwitch: M3 track, knob and hover color. No hover scale on the control itself: its label is part of it, so the text would grow with the switch. -->
-  <Style Selector="Window.material-you ToggleSwitch">
-    <Setter Property="Transitions">
-      <Transitions>
-        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="{StaticResource SoftEase}" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <!-- The track keeps Avalonia's own corners (a full pill, like the outline behind it). It used to take SoftRadiusPill, so
-       with a low Softness the "on" fill turned square inside a round outline. -->
-  <Style Selector="Window.material-you ToggleSwitch /template/ Border#SwitchKnobBounds">
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.18" />
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector="Window.material-you ToggleSwitch:pointerover /template/ Border#SwitchKnobBounds">
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-  </Style>
-  <Style Selector="Window.material-you ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-  </Style>
-  <!-- On + hover: the same accent as the Save button's hover (the accent, a little darker), not AccentStrong, which is
-       the dark navy / pale lavender "on container" colour of the palette. -->
-  <Style Selector="Window.material-you ToggleSwitch:checked:pointerover /template/ Border#SwitchKnobBounds">
-    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
-  </Style>
-  <Style Selector="Window.material-you ToggleSwitch:checked /template/ Ellipse#SwitchKnob">
-    <Setter Property="Fill" Value="{DynamicResource OnAccentBrush}" />
-  </Style>
-
-  <!-- CheckBox: M3 accent states & soft rounded squircle -->
-  <Style Selector="Window.material-you CheckBox /template/ Border#NormalRectangle">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="Width" Value="20" />
-    <Setter Property="Height" Value="20" />
-    <Setter Property="BorderThickness" Value="1.5" />
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.15" />
-        <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
-      </Transitions>
-    </Setter>
-  </Style>
-  <Style Selector="Window.material-you CheckBox:checked /template/ Border#NormalRectangle">
-    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-  </Style>
-  <Style Selector="Window.material-you CheckBox:checked /template/ Path#CheckGlyph">
-    <Setter Property="Fill" Value="{DynamicResource OnAccentBrush}" />
-    <Setter Property="Stroke" Value="{DynamicResource OnAccentBrush}" />
-  </Style>
-
-  <!-- Cards: M3 elevated tonal surface with dynamic softness -->
-  <Style Selector="Window.material-you Border.card">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-    <Setter Property="Padding" Value="20,18" />
-  </Style>
-
   <!-- Recent conversion thumbnails: soft M3 rounded tile -->
   <Style Selector="Window.material-you Border.history-thumbnail">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-  </Style>
-
-  <!-- Buttons: M3 rounded pill derived from SoftRadius -->
-  <Style Selector="Window.material-you Button:not(.choice-card):not(.icon):not(.navlink)">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
   <!-- Chips & Badges: M3 rounded styling derived from SoftRadius -->
   <Style Selector="Window.material-you Border.chip">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
     <Setter Property="Padding" Value="14,6" />
-  </Style>
-  <Style Selector="Window.material-you Border.badge">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
-    <Setter Property="Padding" Value="10,3" />
   </Style>
   <Style Selector="Window.material-you Border.status">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusPill}" />
@@ -774,37 +371,6 @@
   <!-- DropZone tile: generous M3 rounded shape derived from SoftRadiusLarge -->
   <Style Selector="Window.material-you Border#DropZone">
     <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusLarge}" />
-  </Style>
-
-  <!-- Dropdowns (ComboBox): Material 3 rounded container & popups -->
-  <Style Selector="Window.material-you ComboBox">
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="16,8" />
-  </Style>
-  <Style Selector="Window.material-you ComboBox:pointerover">
-    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-  </Style>
-  <Style Selector="Window.material-you ComboBox /template/ Border#PopupBorder">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadius}" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="6" />
-    <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
-  </Style>
-  <Style Selector="Window.material-you ComboBoxItem">
-    <Setter Property="CornerRadius" Value="{DynamicResource SoftRadiusSmall}" />
-    <Setter Property="Padding" Value="14,8" />
-    <Setter Property="Margin" Value="0,1" />
-  </Style>
-  <Style Selector="Window.material-you ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
-    <Setter Property="Foreground" Value="{DynamicResource AccentStrongBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
   <!-- Text inputs: clean rounded corners following SoftRadius -->
@@ -871,10 +437,10 @@
   </Style>
 
   <!-- ───────── Reduced motion: remove every transition and animation above ───────── -->
-  <Style Selector="Window.reduced-motion :is(Button), Window.reduced-motion :is(ToggleButton), Window.reduced-motion Border.chip, Window.reduced-motion ListBoxItem, Window.reduced-motion Slider /template/ Thumb#PART_Thumb, Window.reduced-motion ToggleSwitch, Window.reduced-motion ToggleSwitch /template/ Border#SwitchKnobBounds, Window.reduced-motion ToggleSwitch /template/ Ellipse#SwitchKnob, Window.reduced-motion CheckBox /template/ Border#NormalRectangle, Window.reduced-motion CheckBox /template/ Path#CheckGlyph, Window.reduced-motion Button.choice-card, Window.reduced-motion Button.mode-btn, Window.reduced-motion Button.preset-pill, Window.reduced-motion Border.navpane, Window.reduced-motion ListBox.nav PathIcon.navicon, Window.reduced-motion ComboBox /template/ PathIcon#DropDownGlyph">
+  <Style Selector="Window.reduced-motion :is(Button), Window.reduced-motion :is(ToggleButton), Window.reduced-motion Border.chip, Window.reduced-motion ListBoxItem, Window.reduced-motion Button.choice-card, Window.reduced-motion Button.mode-btn, Window.reduced-motion Button.preset-pill, Window.reduced-motion Border.navpane, Window.reduced-motion ListBox.nav PathIcon.navicon">
     <Setter Property="Transitions" Value="{x:Null}" />
   </Style>
-  <Style Selector="Window.reduced-motion Button:pressed, Window.reduced-motion ToggleButton:pressed, Window.reduced-motion Border.chip:pointerover, Window.reduced-motion ListBox.nav ListBoxItem:pointerover PathIcon.navicon, Window.reduced-motion Slider /template/ Thumb#PART_Thumb:pointerover, Window.reduced-motion Slider /template/ Thumb#PART_Thumb:pressed, Window.reduced-motion ToggleSwitch:pointerover, Window.reduced-motion Button.choice-card:pointerover, Window.reduced-motion Button.preset-pill:pointerover, Window.reduced-motion Button.preset-pill:pressed">
+  <Style Selector="Window.reduced-motion Button:pressed, Window.reduced-motion ToggleButton:pressed, Window.reduced-motion Border.chip:pointerover, Window.reduced-motion ListBox.nav ListBoxItem:pointerover PathIcon.navicon, Window.reduced-motion Button.choice-card:pointerover, Window.reduced-motion Button.preset-pill:pointerover, Window.reduced-motion Button.preset-pill:pressed">
     <Setter Property="RenderTransform" Value="none" />
   </Style>
   <Style Selector="Window.reduced-motion ContentControl.page > :is(Control), Window.reduced-motion Border.history-card">

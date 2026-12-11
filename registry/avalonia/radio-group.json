@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "RadioButtons in a panel with RadioGroup.IsEnabled: one tab stop, the checked button's, and the arrows move and choose, wrapping at the ends; Avalonia leaves that keyboard out.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group is in Controls/RadioGroup.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/radio-group.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/RadioGroup.cs",
+      "content": "// Radio group: the keyboard of a group of RadioButtons, which Avalonia leaves out. Set RadioGroup.IsEnabled=\"True\" on\n// the panel that holds them:\n//   - the group is one tab stop, the checked button's (KeyboardNavigation.TabNavigation=\"Once\");\n//   - the arrows move to the previous or next button and check it, wrapping at the ends (left and right follow the\n//     reading direction, so they swap in Arabic).\n// Give the panel an accessible name (AutomationProperties.Name): it is the group's label.\n\nusing Avalonia;\nusing Avalonia.Controls;\nusing Avalonia.Controls.Primitives;\nusing Avalonia.Input;\nusing Avalonia.Interactivity;\nusing Avalonia.LogicalTree;\nusing Avalonia.Media;\nusing Avalonia.VisualTree;\n\nnamespace {pascal}.Controls;\n\npublic static class RadioGroup\n{\n    public static readonly AttachedProperty<bool> IsEnabledProperty =\n        AvaloniaProperty.RegisterAttached<Panel, bool>(\"IsEnabled\", typeof(RadioGroup));\n\n    public static bool GetIsEnabled(Panel panel) => panel.GetValue(IsEnabledProperty);\n\n    public static void SetIsEnabled(Panel panel, bool value) => panel.SetValue(IsEnabledProperty, value);\n\n    static RadioGroup()\n    {\n        IsEnabledProperty.Changed.AddClassHandler<Panel>((panel, e) =>\n        {\n            if (e.NewValue is true)\n            {\n                KeyboardNavigation.SetTabNavigation(panel, KeyboardNavigationMode.Once);\n                panel.AddHandler(InputElement.KeyDownEvent, OnKeyDown);\n                panel.AddHandler(ToggleButton.IsCheckedChangedEvent, OnCheckedChanged);\n                panel.AttachedToLogicalTree += OnAttached;\n                RememberChecked(panel);\n            }\n            else\n            {\n                panel.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);\n                panel.RemoveHandler(ToggleButton.IsCheckedChangedEvent, OnCheckedChanged);\n                panel.AttachedToLogicalTree -= OnAttached;\n            }\n        });\n    }\n\n    private static List<RadioButton> Buttons(Panel panel) =>\n        panel.GetLogicalDescendants().OfType<RadioButton>().Where(b => b.IsEffectivelyEnabled && b.IsVisible).ToList();\n\n    /// <summary>Tab comes back to the checked button, not to the first one.</summary>\n    private static void RememberChecked(Panel panel)\n    {\n        if (Buttons(panel).FirstOrDefault(b => b.IsChecked == true) is { } chosen)\n            KeyboardNavigation.SetTabOnceActiveElement(panel, chosen);\n    }\n\n    private static void OnAttached(object? sender, LogicalTreeAttachmentEventArgs e)\n    {\n        if (sender is Panel panel)\n            RememberChecked(panel);\n    }\n\n    private static void OnCheckedChanged(object? sender, RoutedEventArgs e)\n    {\n        if (sender is Panel panel)\n            RememberChecked(panel);\n    }\n\n    private static void OnKeyDown(object? sender, KeyEventArgs e)\n    {\n        if (sender is not Panel panel || e.KeyModifiers != KeyModifiers.None)\n            return;\n        var rtl = panel.FlowDirection == FlowDirection.RightToLeft;\n        var step = e.Key switch\n        {\n            Key.Up => -1,\n            Key.Down => 1,\n            Key.Left => rtl ? 1 : -1,\n            Key.Right => rtl ? -1 : 1,\n            _ => 0,\n        };\n        if (step == 0)\n            return;\n        var buttons = Buttons(panel);\n        var current = (e.Source as Visual)?.FindAncestorOfType<RadioButton>(includeSelf: true);\n        var index = current is null ? -1 : buttons.IndexOf(current);\n        if (buttons.Count == 0 || index < 0)\n            return;\n        var next = buttons[(index + step + buttons.Count) % buttons.Count];\n        next.IsChecked = true;\n        next.Focus(NavigationMethod.Directional);\n        e.Handled = true;\n    }\n}\n",
+      "target": "Controls/RadioGroup.cs"
+    }
+  ]
+}

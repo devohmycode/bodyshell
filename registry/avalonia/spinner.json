@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A turning accent arc for a task of unknown length: IsActive starts and stops it, Label names it for assistive technology, and it only breathes in place when animations are reduced.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in Controls/Spinner.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/spinner.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/Spinner.axaml",
+      "content": "<!-- Spinner: something is going on, for how long nobody knows. An accent arc turns while IsActive is true and is gone\n     once it is false; with \"Reduce animations\" on it only breathes in place. Label is its name for assistive\n     technology, which reads it as a progress bar. Avalonia has no spinner of its own (its ProgressBar is a bar). -->\n<UserControl xmlns=\"https://github.com/avaloniaui\"\n             xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n             xmlns:c=\"using:{pascal}.Controls\"\n             x:Class=\"{pascal}.Controls.Spinner\"\n             Width=\"24\" Height=\"24\"\n             AutomationProperties.ControlTypeOverride=\"ProgressBar\">\n  <UserControl.Styles>\n    <Style Selector=\"c|Spinner:not(:active) Panel#Drawing\">\n      <Setter Property=\"IsVisible\" Value=\"False\" />\n    </Style>\n    <Style Selector=\"c|Spinner:active:not(:reduced) Arc#Indicator\">\n      <Style.Animations>\n        <Animation Duration=\"0:0:0.9\" IterationCount=\"INFINITE\">\n          <KeyFrame Cue=\"0%\">\n            <Setter Property=\"RotateTransform.Angle\" Value=\"0\" />\n          </KeyFrame>\n          <KeyFrame Cue=\"100%\">\n            <Setter Property=\"RotateTransform.Angle\" Value=\"360\" />\n          </KeyFrame>\n        </Animation>\n      </Style.Animations>\n    </Style>\n    <Style Selector=\"c|Spinner:active:reduced Arc#Indicator\">\n      <Style.Animations>\n        <Animation Duration=\"0:0:1.6\" IterationCount=\"INFINITE\" PlaybackDirection=\"Alternate\">\n          <KeyFrame Cue=\"0%\">\n            <Setter Property=\"Opacity\" Value=\"1\" />\n          </KeyFrame>\n          <KeyFrame Cue=\"100%\">\n            <Setter Property=\"Opacity\" Value=\"0.35\" />\n          </KeyFrame>\n        </Animation>\n      </Style.Animations>\n    </Style>\n  </UserControl.Styles>\n\n  <Panel x:Name=\"Drawing\">\n    <Ellipse Stroke=\"{DynamicResource SubtleBorderBrush}\" StrokeThickness=\"3\" Margin=\"1.5\" />\n    <Arc x:Name=\"Indicator\" Margin=\"1.5\" StartAngle=\"-90\" SweepAngle=\"100\"\n         Stroke=\"{DynamicResource AccentBrush}\" StrokeThickness=\"3\" StrokeLineCap=\"Round\">\n      <Arc.RenderTransform>\n        <RotateTransform />\n      </Arc.RenderTransform>\n    </Arc>\n  </Panel>\n</UserControl>\n",
+      "target": "Controls/Spinner.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/Spinner.axaml.cs",
+      "content": "// Spinner: an indeterminate busy indicator (Spinner.axaml). IsActive starts and stops it; Label names it for assistive\n// technology. It follows \"Reduce animations\" (Motion) while it is shown.\n\nusing Avalonia;\nusing Avalonia.Automation;\nusing Avalonia.Controls;\nusing {pascal}.Services;\n\nnamespace {pascal}.Controls;\n\npublic partial class Spinner : UserControl\n{\n    public static readonly StyledProperty<bool> IsActiveProperty =\n        AvaloniaProperty.Register<Spinner, bool>(nameof(IsActive), defaultValue: true);\n\n    public static readonly StyledProperty<string?> LabelProperty =\n        AvaloniaProperty.Register<Spinner, string?>(nameof(Label));\n\n    /// <summary>True while the task runs: the arc turns. False hides it.</summary>\n    public bool IsActive\n    {\n        get => GetValue(IsActiveProperty);\n        set => SetValue(IsActiveProperty, value);\n    }\n\n    /// <summary>What is going on, read by assistive technology (\"Loading the projects\").</summary>\n    public string? Label\n    {\n        get => GetValue(LabelProperty);\n        set => SetValue(LabelProperty, value);\n    }\n\n    public Spinner()\n    {\n        InitializeComponent();\n        UpdateState();\n    }\n\n    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)\n    {\n        base.OnAttachedToVisualTree(e);\n        Motion.Changed += OnMotionChanged;\n        UpdateState();\n    }\n\n    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)\n    {\n        Motion.Changed -= OnMotionChanged;\n        base.OnDetachedFromVisualTree(e);\n    }\n\n    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)\n    {\n        base.OnPropertyChanged(change);\n        if (change.Property == IsActiveProperty)\n            UpdateState();\n        else if (change.Property == LabelProperty)\n            AutomationProperties.SetName(this, Label);\n    }\n\n    private void OnMotionChanged(object? sender, EventArgs e) => UpdateState();\n\n    private void UpdateState()\n    {\n        PseudoClasses.Set(\":active\", IsActive);\n        PseudoClasses.Set(\":reduced\", !Motion.Enabled);\n        AutomationProperties.SetIsOffscreenBehavior(this, IsActive ? IsOffscreenBehavior.Default : IsOffscreenBehavior.Offscreen);\n    }\n}\n",
+      "target": "Controls/Spinner.axaml.cs"
+    }
+  ]
+}

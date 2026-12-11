@@ -87,8 +87,8 @@ test('list --json: the templates with their profiles and modules; --components: 
   const stack = (s) => all.templates.find((t) => t.stack === s);
   for (const s of ['vue', 'react', 'avalonia', 'zgx', 'gpui', 'gpui-ce']) assert.ok(stack(s)?.facets, `${s} has its facets`);
   assert.deepEqual(
-    [stack('react').registry, stack('vue').registry, stack('svelte').registry, stack('avalonia').registry],
-    ['shadcn', 'shadcn-vue', 'shadcn-svelte', null],
+    [stack('react').registry, stack('vue').registry, stack('svelte').registry, stack('avalonia').registry, stack('angular').registry],
+    ['shadcn', 'shadcn-vue', 'shadcn-svelte', 'native', null],
   );
   assert.deepEqual([stack('vue').facets.desktopShell, stack('winui').facets.platforms], ['tauri', ['windows']]);
   assert.equal(demo.facets.maturity, 'experimental');

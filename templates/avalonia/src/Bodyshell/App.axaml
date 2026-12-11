@@ -73,7 +73,51 @@
       <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
       <Setter Property="BorderThickness" Value="1.5" />
     </Style>
+    <!-- The theme, what every control shares, then each control's own look (one file each, Styles/*.axaml), then
+         the app's own controls. -->
     <StyleInclude Source="avares://Bodyshell/Styles/Soft.axaml" />
+    <!-- @bodyshell:if component:button -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Button.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:checkbox -->
+    <StyleInclude Source="avares://Bodyshell/Styles/CheckBox.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:switch -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Switch.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:select -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Select.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:slider -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Slider.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:tabs -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Tabs.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:list -->
+    <StyleInclude Source="avares://Bodyshell/Styles/List.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:table -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Table.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:progress-bar -->
+    <StyleInclude Source="avares://Bodyshell/Styles/ProgressBar.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:toast -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Toast.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:badge -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Badge.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:card -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Card.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:separator -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Separator.axaml" />
+    <!-- @bodyshell:end -->
+    <!-- @bodyshell:if component:collapsible -->
+    <StyleInclude Source="avares://Bodyshell/Styles/Collapsible.axaml" />
+    <!-- @bodyshell:end -->
     <StyleInclude Source="avares://Bodyshell/Styles/Controls.axaml" />
   </Application.Styles>
 </Application>

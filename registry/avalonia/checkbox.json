@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Avalonia's CheckBox for a yes or no applied later: on, off and mixed (an \"all\" box over its items), its label part of the box so a click on it toggles too; Space toggles it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "App.axaml",
+      "anchor": "<StyleInclude Source=\"avares://{pascal}/Styles/Soft.axaml\" />",
+      "line": "    <StyleInclude Source=\"avares://{pascal}/Styles/CheckBox.axaml\" />"
+    }
+  ],
+  "docs": "Checkbox is in Styles/CheckBox.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/checkbox.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Styles/CheckBox.axaml",
+      "content": "<!-- Checkbox: Avalonia's CheckBox, with Material You's accent and soft corners. -->\n<Styles xmlns=\"https://github.com/avaloniaui\"\n        xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n\n  <!-- CheckBox: M3 accent states & soft rounded squircle -->\n  <Style Selector=\"Window.material-you CheckBox /template/ Border#NormalRectangle\">\n    <Setter Property=\"CornerRadius\" Value=\"{DynamicResource SoftRadiusSmall}\" />\n    <Setter Property=\"Width\" Value=\"20\" />\n    <Setter Property=\"Height\" Value=\"20\" />\n    <Setter Property=\"BorderThickness\" Value=\"1.5\" />\n    <Setter Property=\"Transitions\">\n      <Transitions>\n        <BrushTransition Property=\"Background\" Duration=\"0:0:0.15\" />\n        <BrushTransition Property=\"BorderBrush\" Duration=\"0:0:0.15\" />\n      </Transitions>\n    </Setter>\n  </Style>\n  <Style Selector=\"Window.material-you CheckBox:checked /template/ Border#NormalRectangle\">\n    <Setter Property=\"Background\" Value=\"{DynamicResource AccentBrush}\" />\n    <Setter Property=\"BorderBrush\" Value=\"{DynamicResource AccentBrush}\" />\n  </Style>\n  <Style Selector=\"Window.material-you CheckBox:checked /template/ Path#CheckGlyph\">\n    <Setter Property=\"Fill\" Value=\"{DynamicResource OnAccentBrush}\" />\n    <Setter Property=\"Stroke\" Value=\"{DynamicResource OnAccentBrush}\" />\n  </Style>\n\n  <Style Selector=\"Window.reduced-motion CheckBox /template/ Border#NormalRectangle, Window.reduced-motion CheckBox /template/ Path#CheckGlyph\">\n    <Setter Property=\"Transitions\" Value=\"{x:Null}\" />\n  </Style>\n</Styles>\n",
+      "target": "Styles/CheckBox.axaml"
+    }
+  ]
+}

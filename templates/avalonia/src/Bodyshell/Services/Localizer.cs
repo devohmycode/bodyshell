@@ -7,6 +7,7 @@
 
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
@@ -98,7 +99,7 @@ public sealed class Localizer
             try
             {
                 using var stream = AssetLoader.Open(uri);
-                foreach (var (key, text) in JsonSerializer.Deserialize(stream, Settings.AppJsonContext.Default.DictionaryStringString) ?? [])
+                foreach (var (key, text) in JsonSerializer.Deserialize(stream, LocalizerJsonContext.Default.DictionaryStringString) ?? [])
                     strings[key] = text;
             }
             catch (Exception ex) when (ex is FileNotFoundException or JsonException)
@@ -109,3 +110,7 @@ public sealed class Localizer
         return strings;
     }
 }
+
+/// <summary>Reads a language's JSON file without reflection (trimming and AOT keep working).</summary>
+[JsonSerializable(typeof(Dictionary<string, string>))]
+internal sealed partial class LocalizerJsonContext : JsonSerializerContext;

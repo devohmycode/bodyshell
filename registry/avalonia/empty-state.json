@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a page or a list shows while it has nothing yet: an icon in a soft disc, a title, a text and optional actions, centred.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "Avalonia",
+    "version": "[12.1.4,13.0.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Empty state is in Controls/EmptyState.axaml. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/avalonia/docs/empty-state.md",
+  "meta": {
+    "template": "avalonia",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Controls/EmptyState.axaml",
+      "content": "<!-- Empty state: what a page or a list shows while it has nothing yet. An icon in a soft disc, a title, a text and\n     optional actions (Actions), centred. Avalonia has none of its own. -->\n<UserControl xmlns=\"https://github.com/avaloniaui\"\n             xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n             x:Class=\"{pascal}.Controls.EmptyState\"\n             x:Name=\"Root\">\n  <StackPanel Spacing=\"8\" HorizontalAlignment=\"Center\" MaxWidth=\"360\" Margin=\"0,8\">\n    <Border Width=\"56\" Height=\"56\" CornerRadius=\"28\" HorizontalAlignment=\"Center\" Margin=\"0,0,0,4\"\n            Background=\"{DynamicResource SurfaceAltBrush}\">\n      <PathIcon Width=\"24\" Height=\"24\" Foreground=\"{DynamicResource TextSecondaryBrush}\" Data=\"{Binding #Root.Icon}\" />\n    </Border>\n    <TextBlock Classes=\"h2\" HorizontalAlignment=\"Center\" TextAlignment=\"Center\" TextWrapping=\"Wrap\" Text=\"{Binding #Root.Title}\" />\n    <TextBlock Classes=\"muted\" HorizontalAlignment=\"Center\" TextAlignment=\"Center\" TextWrapping=\"Wrap\" Text=\"{Binding #Root.Text}\" />\n    <ContentPresenter HorizontalAlignment=\"Center\" Margin=\"0,6,0,0\" Content=\"{Binding #Root.Actions}\" />\n  </StackPanel>\n</UserControl>\n",
+      "target": "Controls/EmptyState.axaml"
+    },
+    {
+      "path": "src/Bodyshell/Controls/EmptyState.axaml.cs",
+      "content": "// Empty state: the placeholder of an empty page or list (EmptyState.axaml): Icon, Title, Text and optional Actions.\n\nusing Avalonia;\nusing Avalonia.Automation;\nusing Avalonia.Controls;\nusing Avalonia.Media;\n\nnamespace {pascal}.Controls;\n\npublic partial class EmptyState : UserControl\n{\n    public static readonly StyledProperty<Geometry?> IconProperty =\n        AvaloniaProperty.Register<EmptyState, Geometry?>(nameof(Icon));\n\n    public static readonly StyledProperty<string?> TitleProperty =\n        AvaloniaProperty.Register<EmptyState, string?>(nameof(Title));\n\n    public static readonly StyledProperty<string?> TextProperty =\n        AvaloniaProperty.Register<EmptyState, string?>(nameof(Text));\n\n    public static readonly StyledProperty<object?> ActionsProperty =\n        AvaloniaProperty.Register<EmptyState, object?>(nameof(Actions));\n\n    public Geometry? Icon\n    {\n        get => GetValue(IconProperty);\n        set => SetValue(IconProperty, value);\n    }\n\n    public string? Title\n    {\n        get => GetValue(TitleProperty);\n        set => SetValue(TitleProperty, value);\n    }\n\n    public string? Text\n    {\n        get => GetValue(TextProperty);\n        set => SetValue(TextProperty, value);\n    }\n\n    /// <summary>Optional buttons under the text, such as the one that makes the first item.</summary>\n    public object? Actions\n    {\n        get => GetValue(ActionsProperty);\n        set => SetValue(ActionsProperty, value);\n    }\n\n    public EmptyState() => InitializeComponent();\n\n    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)\n    {\n        base.OnPropertyChanged(change);\n        if (change.Property == TitleProperty)\n            AutomationProperties.SetName(this, Title);\n        else if (change.Property == TextProperty)\n            AutomationProperties.SetHelpText(this, Text);\n    }\n}\n",
+      "target": "Controls/EmptyState.axaml.cs"
+    }
+  ]
+}

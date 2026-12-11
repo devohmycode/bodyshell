@@ -48,13 +48,29 @@ export function centrallyManaged(props: string | null): boolean {
 }
 
 /**
+ * A version with the MSBuild properties it names (`$(AvaloniaVersion)`) replaced by their value, as the first of these
+ * files that sets them writes it (`<AvaloniaVersion>12.1.4</AvaloniaVersion>`); a property none sets is left as it is.
+ */
+export function expandProperties(version: string, files: (string | null)[]): string {
+  return version.replace(/\$\(([A-Za-z_][A-Za-z0-9_.-]*)\)/g, (whole, name: string) => {
+    for (const text of files) {
+      const value = text && new RegExp(`<${name.replace(/\./g, '\\.')}(?:\\s[^>]*)?>([^<]*)</${name.replace(/\./g, '\\.')}>`).exec(text)?.[1]?.trim();
+      if (value) return value;
+    }
+    return whole;
+  });
+}
+
+/**
  * The version a project asks for of a package: its reference's own (Version, VersionOverride), else the one
- * Directory.Packages.props sets. Undefined when the project does not reference it; null when nothing sets a version.
+ * Directory.Packages.props sets, with the MSBuild properties it names read from either file. Undefined when the project
+ * does not reference it; null when nothing sets a version.
  */
 export function requestedVersion(csproj: string, props: string | null, name: string): string | null | undefined {
   const ref = nugetItems(csproj, 'PackageReference').get(nugetKey(name));
   if (!ref) return undefined;
-  return ref.version ?? (props ? nugetItems(props, 'PackageVersion').get(nugetKey(name))?.version : undefined) ?? null;
+  const version = ref.version ?? (props ? nugetItems(props, 'PackageVersion').get(nugetKey(name))?.version : undefined);
+  return version ? expandProperties(version, [csproj, props]) : null;
 }
 
 /** The items of the blocks marked for each component (`@bodyshell:if component:<name>`, the condition alone). */

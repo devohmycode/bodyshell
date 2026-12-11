@@ -165,11 +165,11 @@ declared with the specifier as its `version` and the extras as its `features`. F
 `<PackageVersion Include="…" Version="…" />` under central package management (or the reference holds its own
 `Version`).
 
-The React, Vue and Svelte templates find their components by reading `src/components/ui`; Avalonia lists its own (the
-confirm dialog), gpui-ce its 30 (`components.items`: the 24 base components, the five agent components and the
-look they share), gpui, pyside, slint and winui their 24 base components, flutter its 24 and the keyboard selection three of them
-share, and zgx its 24 (with `messageKeys`, the
-keys of its JSON translation files that hold a component's texts, since a JSON file holds no marker). dioxus and the
+The React, Vue and Svelte templates find their components by reading `src/components/ui`; gpui-ce lists its 30
+(`components.items`: the 24 base components, the five agent components and the look they share), gpui, pyside, slint
+and winui their 24 base components, flutter its 24 and the keyboard selection three of them share, and zgx and
+avalonia their 24 (with `messageKeys`, the keys of their JSON translation files that hold a component's texts, since
+a JSON file holds no marker: `add` brings those texts alone). dioxus and the
 terminal templates keep their design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
@@ -194,6 +194,9 @@ for dioxus (Dioxus 0.7.10 with its desktop features, a `Cargo.lock`, the style s
 for winui (a WinUI 3 project on the Windows App SDK 2.7, `add` run in the folder of its `.csproj`, the theme merged
 into `App.xaml`), in [Installing a winui
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-winui-component); for
+avalonia (an Avalonia project from 12.1.4, `add` run in the folder of its `.csproj`, the theme in `App.axaml` first),
+in [Installing an avalonia
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-avalonia-component); for
 flutter (a Flutter app on Dart 3.11, whose `pubspec.yaml` asks for it, the theme given to `MaterialApp`), in
 [Installing a flutter component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-flutter-component).
 
@@ -424,7 +427,8 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for dioxus, flutter, gpui, gpui-ce, pyside, slint, winui and zgx).
+for React, Vue and Svelte, Bodyshell's native format for avalonia, dioxus, flutter, gpui, gpui-ce, pyside, slint, winui
+and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
