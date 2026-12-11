@@ -1,10 +1,36 @@
 // The confirm dialog on its own: what it answers, with the mouse and with the keyboard.
 
 import 'package:bodyshell/widgets/confirm_dialog.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Material's texts in French, as flutter_localizations gives them to an app that has French: Cancel is the one the
+/// dialog shows.
+class _FrenchMaterialLocalizations extends DefaultMaterialLocalizations {
+  const _FrenchMaterialLocalizations();
+
+  @override
+  String get cancelButtonLabel => 'Annuler';
+}
+
+/// Gives [texts] to an app shown in French.
+class _InFrench<T> extends LocalizationsDelegate<T> {
+  const _InFrench(this.texts);
+
+  final T texts;
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'fr';
+
+  @override
+  Future<T> load(Locale locale) => SynchronousFuture<T>(texts);
+
+  @override
+  bool shouldReload(_InFrench<T> old) => false;
+}
 
 /// A bare app with one button that opens the dialog; the list it gives fills with the dialog's answers.
 Future<List<bool>> openHost(
@@ -17,7 +43,10 @@ Future<List<bool>> openHost(
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: const [
+        _InFrench<MaterialLocalizations>(_FrenchMaterialLocalizations()),
+        _InFrench<CupertinoLocalizations>(DefaultCupertinoLocalizations()),
+      ],
       supportedLocales: const [Locale('en'), Locale('fr')],
       home: Scaffold(
         body: Builder(
