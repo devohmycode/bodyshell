@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Material's CircularProgressIndicator with a label for assistive technology, shown while a task runs; it holds still where the system asks for reduced motion.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner comes with the base item: it is in lib/theme/app_theme.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/spinner.md",
+  "meta": {
+    "template": "flutter",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}

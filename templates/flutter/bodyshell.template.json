@@ -402,24 +402,31 @@
       },
       "tabs": {
         "description": "Material's TabBar under KeyboardSelection: one tab stop for the row, the arrows, Home and End go from tab to tab, the selected tab is marked.",
+        "requires": ["keyboard-selection"],
         "files": [
-          "lib/widgets/keyboard_selection.dart",
-          "test/keyboard_selection_test.dart"
+          "lib/widgets/keyboard_selection.dart"
         ]
       },
       "list": {
         "description": "Material's ListTile under KeyboardSelection: one tab stop, the arrows, Home, End and the first letters select, Enter or a double click opens, the selection in the theme's colours.",
+        "requires": ["keyboard-selection"],
         "files": [
-          "lib/widgets/keyboard_selection.dart",
-          "test/keyboard_selection_test.dart"
+          "lib/widgets/keyboard_selection.dart"
         ]
       },
       "table": {
         "description": "ScrollingTable, built on Material's DataTable: the header stays while the rows scroll, a click on a header sorts by its column, a click or the arrows select a row.",
+        "requires": ["keyboard-selection"],
         "files": [
           "lib/widgets/scrolling_table.dart",
+          "test/scrolling_table_test.dart"
+        ]
+      },
+      "keyboard-selection": {
+        "title": "Keyboard selection",
+        "description": "KeyboardSelection, what tabs, a list and the rows of a table share: one tab stop for a row of items, the arrows, Home, End and the first letters move the selection, Enter opens it.",
+        "files": [
           "lib/widgets/keyboard_selection.dart",
-          "test/scrolling_table_test.dart",
           "test/keyboard_selection_test.dart"
         ]
       },
@@ -506,6 +513,23 @@
         "files": [
           "lib/theme/app_theme.dart"
         ]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-flutter",
+      "toolkit": {
+        "crate": "dart",
+        "version": "^3.11.4",
+        "ecosystem": "pub"
+      },
+      "base": {
+        "title": "Flutter base",
+        "description": "What every component reads: the Material 3 theme in light and in dark, its colour scheme drawn from an accent (AppColors, the default one written out) and the success and warning colours Material lacks (StatusColors).",
+        "files": [
+          "lib/theme/app_theme.dart"
+        ],
+        "docs": "Give MaterialApp the theme in light and in dark: theme: buildTheme(seed: AppColors.seed, brightness: Brightness.light) and darkTheme: buildTheme(seed: AppColors.seed, brightness: Brightness.dark), or any other accent as the seed. The components read its colour scheme and its StatusColors. They take their texts as parameters; Material's own (the Cancel of a dialog) come in the app's language once MaterialApp has flutter_localizations' GlobalMaterialLocalizations.delegates and the app's supportedLocales."
       }
     }
   }

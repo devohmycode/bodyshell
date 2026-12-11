@@ -89,7 +89,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
 | `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
-| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes | stable |
+| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes, and in any native project | stable |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
 | `svelte` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-svelte project | stable |

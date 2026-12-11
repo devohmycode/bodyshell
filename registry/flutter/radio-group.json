@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Flutter's RadioGroup with Material's RadioListTile: one tab stop for the group, the arrows move the choice.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "dart",
+    "version": "^3.11.4",
+    "ecosystem": "pub"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group comes with the base item: it is in lib/theme/app_theme.dart. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/flutter/docs/radio-group.md",
+  "meta": {
+    "template": "flutter",
+    "module": "core",
+    "components": []
+  },
+  "files": []
+}
