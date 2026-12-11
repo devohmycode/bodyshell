@@ -330,8 +330,10 @@ case "$ecosystem" in
         cargo build --all-targets 2>&1 | tee "$2"
         cargo test 2>&1 | tee -a "$2"
       ) || return 1
-      # The warnings RUSTFLAGS does not deny fail too: a build script's, such as Slint's compiler.
-      ! grep -E '^warning' "$2"
+      # The warnings RUSTFLAGS does not deny fail too: a build script's, such as Slint's compiler. Cargo's report
+      # that a dependency will be rejected by a future Rust (`block` on macOS) is about the dependency, not the
+      # project's code, and does not fail.
+      ! grep -E '^warning' "$2" | grep -v 'will be rejected by a future version of Rust'
     }
     # Where the compiler names a file: ` --> src/controls/slider.rs:12:5`.
     fault='-->\s+([^\s:]+(?::\\[^\s:]+)?):\d+'
