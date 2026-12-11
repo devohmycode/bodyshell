@@ -53,6 +53,13 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   Declare `mod components;` and `#[allow(dead_code)] mod i18n;`, and put
   `components::TOKENS`, `components::style()` and `components::scripts()` in the page's head; the registry's README
   gives every step ("Installing a dioxus component").
+- egui's components install the same way into a Rust project on eframe 0.38.0 made otherwise (`cargo add
+  eframe@=0.38.0`, and `cargo add egui_kittest@=0.38.0 --dev --features eframe` for the tests the components carry):
+  `add <name> --stack egui --json`. Each component is a file in `src/widgets/`, its lines go into `src/widgets.rs`,
+  its French texts into `locales/fr.toml`; the check box, the separator and the collapsible are egui's own widgets in
+  the base's theme and bring no file. Declare `mod widgets;` and the base's `i18n`, `icons` and `theme` under
+  `#[allow(dead_code)]`, then call `theme::apply` once the context is made; the registry's README gives every step
+  ("Installing an egui component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -624,28 +631,28 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 
 | Component | Module | What it is |
 | --- | --- | --- |
-| `alert` | core | A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action. |
+| `alert` | core | A message inside the page: widgets::alert, with information, success, warning and error tones, each with its icon, and a title, a text and an optional action; widgets::note, a short line in a tone. |
 | `badge` | core | A small label or count: widgets::badge, with neutral, accent, success, warning and danger tones, readable on its own tint. |
-| `button` | core | A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it. |
-| `card` | core | A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions. |
-| `checkbox` | core | A yes or no applied later: egui's Checkbox, on, off and mixed (indeterminate, for a box over others); its label toggles it too, and Space. |
-| `collapsible` | core | A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed. |
+| `button` | core | A button that runs an action: egui's Button in the theme for the secondary look, and from src/widgets/button.rs the accent (primary), quiet and danger looks, an icon with its text and an icon alone with its accessible name and tooltip; disabled with add_enabled; Enter and Space press it. |
+| `card` | core | A framed group in the theme's surface colour: widgets::card, holding a title (widgets::caption), content and actions; widgets::setting and setting_wide lay a setting out on a card. |
+| `checkbox` | core | A yes or no applied later: egui's Checkbox, on, off and mixed (indeterminate, for a box over others); its label toggles it too, and Space. egui's own widget in the base's theme: it brings no file. |
+| `collapsible` | core | A header that shows or hides what is under it: egui's CollapsingHeader, opened and closed with a click, Enter or Space, and read by assistive technology as expanded or collapsed. egui's own widget in the base's theme: it brings no file. |
 | `confirm-dialog` | core | A dialog that asks before an action: widgets::confirm. The focus starts on Cancel, the action is in the danger colour, and Escape cancels. |
 | `dialog` | core | A window over the app with a title, content and actions: widgets::dialog on egui's Modal. Tab stays inside while it is open, Escape and a click beside it close it, and the focus goes back to what opened it. |
 | `dropdown-menu` | core | A menu opened from a button: egui's menu_button through widgets::dropdown_menu, with items and their shortcuts, separators, a checked item and a disabled one; the arrows move, Enter chooses, Escape closes it and gives the focus back to the button. |
 | `empty-state` | core | What a page shows when it has nothing yet: widgets::empty_state, with an icon, a title, a text and an optional action. |
 | `list` | core | A list of rows, one selected in the accent: widgets::list, a list box that scrolls, one stop of Tab, whose selection follows the arrow keys, Home, End and the first letters typed, and whose row opens with Enter or a double click. |
 | `progress-bar` | core | How far a task has gone: egui's ProgressBar for a known total, and widgets::busy_bar for a task whose end is unknown (still where the system asks for less motion). |
-| `radio-group` | core | One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End. |
+| `radio-group` | core | One choice among a few, all in sight: widgets::radio buttons in a widgets::Choices group, one stop of Tab, where the choice follows the arrow keys, Home and End; widgets::swatch, a colour picked as a radio button. |
 | `select` | core | One choice from a drop-down list: widgets::select, egui's ComboBox, which opens with a click, Enter, Space or Alt+Down, moves with the arrows and by the first letters typed, and closes with Escape without changing the value. |
-| `separator` | core | A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour. |
+| `separator` | core | A line between groups: egui's separator, horizontal in a column and vertical in a row, in the theme's border colour. egui's own widget in the base's theme: it brings no file. |
 | `slider` | core | A value within a range: widgets::slider, egui's Slider with a step, moved with the mouse, the arrow keys, Page Up and Page Down, Home and End; the gallery shows its value under it. |
 | `spinner` | core | Something is going on: egui's Spinner through widgets::spinner, which gives it a label for assistive technology and draws it still where the system asks for less motion; shown only while the task runs. |
 | `switch` | core | An on or off applied at once: widgets::switch, read by assistive technology as a switch that is on or off; a click on it or its label, Space or Enter flips it. |
 | `table` | core | Rows and columns under a header that stays in sight while the rows scroll: widgets::table on egui_extras' TableBuilder. A column's name sorts the rows by it, then the other way; a row is selected with a click, and with the arrows, Home and End once the rows have the focus. |
 | `tabs` | core | Switches between panels of one page: widgets::tabs, a tab list that is one stop of Tab, whose selected tab is marked and followed by the arrow keys, Home and End. |
 | `text-field` | core | One line of text: egui's TextEdit::singleline inside widgets::field, which puts the label over it (a click on the label focuses the field), a placeholder, a hint or an error message under it (read as its description, the error marking it invalid), and a disabled state. |
-| `textarea` | core | Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field. |
+| `textarea` | core | Several lines of text: egui's TextEdit::multiline in a ScrollArea that grows with the text up to a height and then scrolls, inside widgets::field for the same label, hint and error as the text field. It brings no file of its own: the text field's. |
 | `toast` | core | A notification that goes away by itself: widgets::Toasts, at the bottom right of the window, in four tones with an optional action. It stays while hovered, never takes the focus, and is announced to assistive technology. |
 | `tooltip` | core | A short text about a control: egui's tooltip through widgets::tooltip, which shows it on hover and on keyboard focus after a short delay, hides it with Escape, and gives it to assistive technology as the control's description. |
 

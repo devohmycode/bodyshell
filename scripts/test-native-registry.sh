@@ -11,7 +11,7 @@
 # (scripts/native-registry/zgx). winui's are C# and XAML: there the test is a page of every component, shown once in
 # the app's window (scripts/native-registry/winui).
 #
-#   scripts/test-native-registry.sh dioxus|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh dioxus|egui|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -75,6 +75,30 @@ case "$stack" in
         echo 'mod accent;'
         echo '#[allow(dead_code)]'
         echo 'mod i18n;'
+        echo '#[allow(dead_code)]'
+        echo 'mod theme;'
+        echo
+        echo 'fn main() {}'
+      } > "$1/src/main.rs"
+    }
+    ;;
+  egui)
+    ecosystem=cargo
+    # A Rust binary as `cargo new` makes it, with eframe, and egui's harness for the tests the components carry, as
+    # the base item's docs ask.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      printf '%s = "%s"\n\n[dev-dependencies]\negui_kittest = { version = "%s", features = ["eframe"] }\n' "$2" "$3" "$3" >> "$1/Cargo.toml"
+    }
+    # The base's modules, declared in src/main.rs as its docs say. Nothing calls them, so those the base's docs mark
+    # are allowed dead code.
+    declare_modules() { # <folder>
+      {
+        echo 'mod widgets;'
+        echo '#[allow(dead_code)]'
+        echo 'mod i18n;'
+        echo '#[allow(dead_code)]'
+        echo 'mod icons;'
         echo '#[allow(dead_code)]'
         echo 'mod theme;'
         echo

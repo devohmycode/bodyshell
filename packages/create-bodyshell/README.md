@@ -421,7 +421,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for dioxus, gpui, gpui-ce, pyside, slint, winui and zgx).
+for React, Vue and Svelte, Bodyshell's native format for dioxus, egui, gpui, gpui-ce, pyside, slint, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
