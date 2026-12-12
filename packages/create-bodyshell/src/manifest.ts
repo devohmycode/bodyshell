@@ -143,7 +143,7 @@ export interface PackageDef {
   defaultFeatures?: boolean;
 }
 
-export const ECOSYSTEMS = ['cargo', 'nuget', 'pip', 'pub'] as const;
+export const ECOSYSTEMS = ['cargo', 'npm', 'nuget', 'pip', 'pub'] as const;
 export type Ecosystem = (typeof ECOSYSTEMS)[number];
 export type ComponentPackages = Partial<Record<Ecosystem, PackageDef[]>>;
 
@@ -175,9 +175,10 @@ export interface NativeToolkit {
   version: string;
   /**
    * cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock); nuget (the .csproj,
-   * Directory.Packages.props); pub (an SDK that pubspec.yaml's environment asks for: `dart` for `sdk`, `flutter`).
+   * Directory.Packages.props); pub (an SDK that pubspec.yaml's environment asks for: `dart` for `sdk`, `flutter`);
+   * npm (package.json).
    */
-  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub';
+  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub' | 'npm';
 }
 
 export interface RegistryDef {
@@ -211,9 +212,9 @@ export interface RegistryDef {
   /** shadcn: names of @keyframes read from `stylesheet`. */
   keyframes?: string[];
   /**
-   * native: the toolkit's crate (pip: its distribution; nuget: its package; pub: its SDK) and the versions the items
-   * accept, as its ecosystem writes a requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip, "[2.7.0,3.0.0)" for
-   * NuGet, "^3.11.4" for pub). The ecosystem is Cargo when not given.
+   * native: the toolkit's crate (pip: its distribution; nuget and npm: its package; pub: its SDK) and the versions the
+   * items accept, as its ecosystem writes a requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip, "[2.7.0,3.0.0)"
+   * for NuGet, "^3.11.4" for pub, "^8.0.0" for npm). The ecosystem is Cargo when not given.
    */
   toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */

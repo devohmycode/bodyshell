@@ -150,6 +150,12 @@ export function resolveImport(templateDir: string, from: string, spec: string, a
   for (const ext of CANDIDATE_EXT) {
     if (isFile(join(templateDir, base + ext))) return base + ext;
   }
+  // TypeScript names a module by the file it compiles to: "./ui.js" is ui.ts or ui.tsx.
+  const compiled = /\.([cm]?)jsx?$/.exec(base);
+  if (compiled) {
+    const stem = base.slice(0, compiled.index);
+    for (const ext of [`.${compiled[1]}ts`, '.tsx']) if (isFile(join(templateDir, stem + ext))) return stem + ext;
+  }
   return undefined;
 }
 
@@ -227,6 +233,12 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
     }
   }
 
+  // A file a component lists by hand is that component's: a file that imports it needs the component.
+  const listed = new Map<string, string>();
+  for (const [name, item] of Object.entries(def.items ?? {})) {
+    for (const f of item.files ?? []) if (!listed.has(f)) listed.set(f, name);
+  }
+
   // The shared files and packages a file needs, following the imports of shared files.
   const scanFile = (file: string, files: Set<string>, requires: Set<string>, npm: Set<string>, seen: Set<string>) => {
     if (seen.has(file)) return;
@@ -241,7 +253,7 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
         npm.add(packageOf(spec));
         continue;
       }
-      const other = byFile.get(target);
+      const other = byFile.get(target) ?? listed.get(target);
       if (other) {
         requires.add(other);
         continue;
@@ -290,6 +302,7 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
     const requires = new Set<string>(item.requires ?? []);
     const npm = new Set<string>();
     for (const f of item.files!) scanFile(f, files, requires, npm, new Set());
+    requires.delete(name);
     const main = item.files![0]!;
     components.set(name, {
       name,

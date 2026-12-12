@@ -1,12 +1,14 @@
 // The native registry: the components of a native template (Rust and its toolkit crate, Python and its toolkit's
-// distribution, .NET and its toolkit's NuGet package, Dart and its SDK) in Bodyshell's own item
+// distribution, .NET and its toolkit's NuGet package, Dart and its SDK, Node and its toolkit's npm package) in
+// Bodyshell's own item
 // format (schema/registry-item.native.schema.json), for `create-bodyshell add` to install in any project of the
 // same toolkit.
 //
 // An item is derived from the template itself. Whatever a component adds to a shared file sits in a block marked
 // `@bodyshell:if component:<name>`: the lines a component keeps there, beyond what the components it needs keep,
 // become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml or
-// pyproject.toml are the packages its manifest declares (`check` compares them). Paths go through the identity's
+// pyproject.toml are the packages its manifest declares (`check` compares them; package.json holds no marker, so the
+// npm packages it declares are compared with those its files import). Paths go through the identity's
 // renames with their names left as placeholders (`src/{snake}/theme.py`), which the installer fills from the project. The base item holds the files every component reads (theme,
 // fonts, translation code), as a project with the required modules and none of the components has them, and of its
 // translation files the texts those files show.
@@ -29,6 +31,7 @@ import { matches } from './glob.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
+import { npmAccepts, npmDependencies } from './npm.js';
 import { centrallyManaged, nugetItems, nugetKey, PACKAGES_PROPS, parseNugetLine, requestedVersion } from './nuget.js';
 import { environmentConstraint, environmentKey, lowestVersion } from './pubspec.js';
 import { declaredRequirements, normalizeName } from './pyproject.js';
@@ -289,18 +292,83 @@ export function reswTexts(text: string, where?: string): Map<string, string> {
   return out;
 }
 
-/**
- * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`) or a .resw file
- * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name.
- */
-export function textsFormat(path: string): 'toml' | 'po' | 'resw' | null {
-  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : path.endsWith('.resw') ? 'resw' : null;
+// ------------------------------------------------------------------------------------------- TypeScript texts
+
+const TS_STRING = `'(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*"`;
+/** A text of a TypeScript catalogue, alone on its line: `'home.title': 'Welcome',` (the key may be a plain name). */
+const TS_PAIR = new RegExp(`^\\s*(${TS_STRING}|[A-Za-z_$][\\w$]*)\\s*:\\s*(${TS_STRING})\\s*,?\\s*(?://.*)?$`);
+
+function unescapeTs(quoted: string): string {
+  return quoted.slice(1, -1).replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (_, e: string) => {
+    if (e[0] === 'u' && e.length > 1) return String.fromCodePoint(parseInt(e.replace(/[u{}]/g, ''), 16));
+    if (e[0] === 'x' && e.length > 1) return String.fromCodePoint(parseInt(e.slice(1), 16));
+    return ({ n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', '0': '\0' } as Record<string, string>)[e] ?? e;
+  });
 }
 
-/** The texts of a translation file, by their English text (by their name, in a .resw file). */
+/** A text as a TypeScript string: in single quotes, in double quotes when it holds an apostrophe and no double quote. */
+export function quoteTs(s: string): string {
+  const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
+  const body = s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r').split(quote).join(`\\${quote}`);
+  return `${quote}${body}${quote}`;
+}
+
+/** The key and the text of a line of a TypeScript catalogue; null when the line is not a text. */
+export function tsText(line: string): [string, string] | null {
+  const m = TS_PAIR.exec(line);
+  return m ? [/^['"]/.test(m[1]!) ? unescapeTs(m[1]!) : m[1]!, unescapeTs(m[2]!)] : null;
+}
+
+/** Every text of a TypeScript catalogue, by its key. */
+export function tsTexts(text: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const line of text.split(/\r?\n/)) {
+    const pair = tsText(line);
+    if (pair) out.set(pair[0], pair[1]);
+  }
+  return out;
+}
+
+/**
+ * Where the object of texts of a TypeScript catalogue is: the line that opens it (`export const en = {`) and the line
+ * that closes it (`}` at the start of a line); null when the module exports no such object.
+ */
+export function tsCatalogue(lines: string[]): { open: number; close: number } | null {
+  const open = lines.findIndex((l) => /^export\s+(?:const\b.*=|default)\s*\{\s*$/.test(l));
+  const close = open < 0 ? -1 : lines.findIndex((l, i) => i > open && /^\}/.test(l));
+  return close < 0 ? null : { open, close };
+}
+
+/**
+ * A TypeScript catalogue with the texts it lacks, each on a line before the one that closes its object, those it has
+ * left alone. Returns the text and how many were added; null when it has no object of texts.
+ */
+export function mergeTsTexts(text: string, texts: Record<string, string>): { text: string; added: number } | null {
+  const have = tsTexts(text);
+  const missing = Object.entries(texts).filter(([key]) => !have.has(key));
+  if (!missing.length) return { text, added: 0 };
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
+  const at = tsCatalogue(lines);
+  if (!at) return null;
+  const indent = /^([ \t]+)\S/.exec(lines.slice(at.open + 1, at.close).find((l) => tsText(l)) ?? '')?.[1] ?? '  ';
+  lines.splice(at.close, 0, ...missing.map(([key, value]) => `${indent}${quoteTs(key)}: ${quoteTs(value)},`));
+  return { text: lines.join(eol) + eol, added: missing.length };
+}
+
+/**
+ * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`), a .resw file
+ * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name, or a TypeScript module that exports an object of texts by
+ * key (`src/i18n/fr.ts`).
+ */
+export function textsFormat(path: string): 'toml' | 'po' | 'resw' | 'ts' | null {
+  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : path.endsWith('.resw') ? 'resw' : /\.[cm]?[jt]s$/.test(path) ? 'ts' : null;
+}
+
+/** The texts of a translation file, by their English text (by their name in a .resw file, by their key in a TypeScript one). */
 export function textsOf(path: string, text: string): Map<string, string> {
   const format = textsFormat(path);
-  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : tomlTexts(text);
+  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : format === 'ts' ? tsTexts(text) : tomlTexts(text);
 }
 
 /**
@@ -385,6 +453,11 @@ export function accepts(requirement: string, version: string): boolean {
   }
   const comparators = requirement.split(',').filter((c) => c.trim());
   return !!v && comparators.length > 0 && comparators.every((c) => satisfies(c, v));
+}
+
+/** Whether a toolkit's items accept a version, as its ecosystem reads a requirement: npm's ranges are its own. */
+export function toolkitAccepts(toolkit: Pick<NativeToolkit, 'version' | 'ecosystem'>, version: string): boolean {
+  return toolkit.ecosystem === 'npm' ? npmAccepts(toolkit.version, version) : accepts(toolkit.version, version);
 }
 
 /** The names of an app left as placeholders, which the installer fills from the project. */
@@ -492,9 +565,15 @@ class NativeRegistryBuilder {
    * What an item carries of a file of the template (its content, a registration line). NuGet: the project's root
    * namespace as `{pascal}`; pub: the package's name as `{snake}`; the installer fills them. Any other name of the app
    * (its display name, its slug) cannot be filled in a project not made by create-bodyshell, so an item's file must not
-   * hold it.
+   * hold it; an npm item's file holds none at all.
    */
   private carried(file: string, text: string): string {
+    if (this.def.toolkit.ecosystem === 'npm') {
+      // npm: a Node project has no name the installer fills, so an item's file names the app in no way.
+      return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
+        if (replacement !== find) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may not name the app, which nothing fills in a project made otherwise`);
+      });
+    }
     const pub = this.def.toolkit.ecosystem === 'pub';
     if (this.projectRoot === null && !pub) return text;
     const [allowed, what] = pub ? [SNAKE, "its package's name"] : [PASCAL, 'its root namespace'];
@@ -560,9 +639,16 @@ class NativeRegistryBuilder {
     this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
   }
 
-  /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml) asks for the toolkit the registry names. */
+  /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml, package.json) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'npm') {
+      if (!this.files.includes('package.json')) this.fail('no package.json at the root of the template');
+      const asked = npmDependencies(this.read('package.json')).get(crate);
+      if (asked === undefined) this.fail(`package.json's dependencies do not name the toolkit "${crate}" that components.registry.toolkit names`);
+      if (asked !== version) this.fail(`package.json asks for ${crate} ${asked}, components.registry.toolkit says ${version}`);
+      return;
+    }
     if (ecosystem === 'pub') {
       // The toolkit is an SDK that pubspec.yaml's environment asks for (`sdk: ^3.11.4` for dart): its lowest version
       // must be one the items accept.
@@ -627,7 +713,19 @@ class NativeRegistryBuilder {
         .join('\n'),
     );
     const shown = (en: string, byName = false) => code.some((c) => c.includes(`"${escapeToml(en)}"`) || (byName && c.includes(`'${en}'`)));
-    const messages: NativeMessages[] = translations.map(({ path, content }) => {
+    // A TypeScript catalogue is a module the base's code imports: it comes as a file, its object holding the texts the
+    // base's files show and nothing else of the template's (other texts, the comments that sort them).
+    for (const { path, content } of translations.filter((t) => textsFormat(t.path) === 'ts')) {
+      const lines = content.split('\n');
+      const at = tsCatalogue(lines);
+      if (!at) this.fail(`base: ${path} exports no object of texts (export const … = { … }, closed by a } that starts a line)`);
+      const kept = lines.slice(at.open + 1, at.close).filter((l) => {
+        const pair = tsText(l);
+        return !!pair && shown(pair[0], true);
+      });
+      files.push({ path, content: this.carried(path, [...lines.slice(0, at.open + 1), ...kept, ...lines.slice(at.close)].join('\n')), target: this.target(path) });
+    }
+    const messages: NativeMessages[] = translations.filter((t) => textsFormat(t.path) !== 'ts').map(({ path, content }) => {
       const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
       return {
         language: languageOf(path),
@@ -676,7 +774,7 @@ class NativeRegistryBuilder {
       const lines = text.split('\n');
       const was = keptLines(text, before, file);
       const is = keptLines(text, after, file);
-      const keyed = this.isMessages(file) && isKeyedToml(text);
+      const keyed = this.isMessages(file) && textsFormat(file) === 'toml' && isKeyedToml(text);
       let anchor: string | null = null;
       // Whether the lines added since the last line kept in both states (or a marker) hold an insertion already.
       let inBlock = false;
@@ -689,9 +787,13 @@ class NativeRegistryBuilder {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
             const format = textsFormat(file);
-            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po) and .resw translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po), .resw and TypeScript ('key': 'text') translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
             if (format === 'po' || format === 'resw') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
-            else if (keyed) {
+            else if (format === 'ts') {
+              const pair = tsText(line);
+              if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
+              else if (line.trim() && !line.trim().startsWith('//')) this.fail(`${where}: "${line.trim()}" is not a 'key': 'text' line, alone on its line`);
+            } else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
               else if (line.trim() && !line.trim().startsWith('#') && !TABLE.test(line)) this.fail(`${where}: "${line.trim()}" is not a key = "text" line`);
