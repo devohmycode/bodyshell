@@ -945,6 +945,36 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `toast` | core | A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the content and takes away by itself after a few seconds (useToast). |
 | `tool-call` | agents | Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the answer its approval got and its duration. |
 
+### opentui
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | An AgentSource that plays a sample exchange from a script on the clock (reasoning, a plan, tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and applyEvent, the pure function that applies an event to it, the AgentSource a real agent implements and the session that joins it to the conversation on the renderer's clock, and the marks, lines and numbers the components draw with. |
+| `approval` | agents | Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium, high) and three choices, Allow once, Always allow and Deny. |
+| `button` | core | A button, shown as [ Label ]: Enter or Space presses it, and so does a click. |
+| `checkbox` | core | A checkbox: Space or Enter ticks and unticks it, and so does a click. |
+| `code-block` | agents | Code block: code with the name of its language above it and line numbers. |
+| `composer` | agents | Composer: the field where a message is written, after its prompt mark ">", with a placeholder while it is empty; it grows from one line to five: Enter sends, Ctrl+J or Alt+Enter adds a line, ↑ in an empty composer brings back the last message sent, and a paste goes in whole. |
+| `conversation` | agents | Conversation: the turns in OpenTUI's scroll box, which follows the latest line while the reader is at the bottom and marks "↓ new" when something arrives below; with the focus, ↑↓ choose a block that folds and Enter or Space folds or unfolds it. |
+| `dialog` | core | A dialog: a framed box over the screen with a title, a body and buttons. ← → or Tab move between the buttons, Enter or Space presses the chosen one, Esc cancels; a click presses a button. |
+| `diff` | agents | Diff: a change to a file: its path and its counts (+2 -1), then the lines with their numbers, + for an added line and - for a removed one. |
+| `list` | core | A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row; a click selects the row under the pointer. |
+| `message` | agents | Message: one turn, who speaks on its own line (You, Assistant), then its blocks in the order they came, indented by two columns: text and code, reasoning, the plan, tool calls and their approvals. |
+| `plan` | agents | Plan: the agent's task list with a count of what is done (Plan 1/3), each task with the mark of its state. |
+| `progress-bar` | core | A progress bar: a track of a width, filled in proportion to a value from 0 to 1, with the percentage after it. |
+| `radio-group` | core | Radio buttons in a row, for a setting: ← → (or h l) choose the previous or next value, Enter or Space the next one; a click chooses the value under the pointer. |
+| `reasoning` | agents | Reasoning: "Thinking… 3 s" and the thought as it grows while the model thinks, then folded as "▸ Thought for 4 s"; unfolded ("▾"), its text. The conversation unfolds it with Enter or Space. |
+| `select` | core | A drop-down value for a setting with a few choices, shown as [ English ▾ ]: ← → (or h l) step through the values, Enter, Space or a click go to the next one. |
+| `spinner` | core | A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone. It turns on the renderer's animation clock, which draws a frame only when a mark is due. |
+| `status-line` | agents | Status line: the model's name, the context used over its limit with a percentage, and what the agent is doing. The meter turns to the warning colour from 80 % and to danger from 95 %. |
+| `streaming` | agents | Streaming text: text that arrives in pieces, with a ▍ mark at its end while it comes. Given a width, it breaks its lines at spaces there, the mark glued to the last word so that it wraps with it. |
+| `table` | core | A table: a header, a rule, then rows; ↑↓ (or k j), Home and End move the selected row, Enter or Space chooses it; a click selects the row under the pointer. |
+| `tabs` | core | Tabs: ← → (or h l), Home and End change the open tab, and so does a click on one; the page shows what belongs to it. |
+| `text-field` | core | A one-line text field, on OpenTUI's own input. |
+| `toast` | core | A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the content and takes away by itself after a few seconds (useToast). |
+| `tool-call` | agents | Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the answer its approval got and its duration. |
+
 ### ratatui
 
 | Component | Module | What it is |

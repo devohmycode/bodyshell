@@ -5,7 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
-import { CATALOGS, resolveLanguage, translator, type MessageKey } from '../src/i18n/index.ts';
+import { CATALOGS, translator, type MessageKey } from '../src/i18n/index.ts';
+import { resolveLanguage } from '../src/i18n/names.ts';
 import { PAGES } from '../src/pages/index.ts';
 import { systemLanguage } from '../src/terminal.ts';
 import { cleanup, ENV, KEY, renderApp, ROOT } from './helpers.tsx';
@@ -19,7 +20,7 @@ const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) 
 function sources(dir = join(ROOT, 'src')): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === 'i18n' ? [join(path, 'index.ts')] : sources(path);
+    if (entry.isDirectory()) return entry.name === 'i18n' ? [join(path, 'index.ts'), join(path, 'names.ts')] : sources(path);
     return /\.tsx?$/.test(entry.name) ? [path] : [];
   });
 }

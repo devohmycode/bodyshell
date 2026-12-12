@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the content and takes away by itself after a few seconds (useToast).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in src/components/toast.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/toast.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/toast.tsx",
+      "content": "// A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the\n// content and takes away by itself after a few seconds (useToast). A message wider than the box wraps.\n\nimport { useCallback, useEffect, useRef, useState } from 'react';\nimport type { ColorName } from '../theme/palette.ts';\nimport { widthOf } from '../theme/symbols.ts';\nimport { Frame, T, useClock, useUi } from '../ui.tsx';\n\nexport type ToastTone = Extract<ColorName, 'accent' | 'success' | 'warning' | 'danger'>;\n\nexport interface ToastProps {\n  message: string;\n  tone?: ToastTone;\n  /** The widest the box may be; a longer message wraps. */\n  maxWidth: number;\n}\n\n/** The width a toast takes for a message. */\nexport const toastWidth = (message: string, maxWidth: number): number => Math.min(maxWidth, widthOf(message) + 4);\n\nexport function Toast({ message, tone = 'accent', maxWidth }: ToastProps) {\n  const { theme } = useUi();\n  const width = toastWidth(message, maxWidth);\n  return (\n    <Frame width={width} tone={tone} background={theme.color.surface}>\n      <T width={width - 4}>{message}</T>\n    </Frame>\n  );\n}\n\nexport interface ToastState {\n  id: number;\n  message: string;\n  tone: ToastTone;\n}\n\n/** The toast on screen, and `notify` to show one, which replaces the previous one and goes away after `duration` ms. */\nexport function useToast(duration = 3000): { toast: ToastState | null; notify: (message: string, tone?: ToastTone) => void } {\n  const clock = useClock();\n  const [toast, setToast] = useState<ToastState | null>(null);\n  const next = useRef(0);\n  const notify = useCallback((message: string, tone: ToastTone = 'accent') => {\n    next.current += 1;\n    setToast({ id: next.current, message, tone });\n  }, []);\n  useEffect(() => {\n    if (!toast) return;\n    const timer = clock.setTimeout(() => setToast((current) => (current?.id === toast.id ? null : current)), duration);\n    return () => clock.clearTimeout(timer);\n  }, [toast, duration, clock]);\n  return { toast, notify };\n}\n",
+      "target": "src/components/toast.tsx"
+    }
+  ]
+}

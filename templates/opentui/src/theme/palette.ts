@@ -3,9 +3,13 @@
 // where emphasis falls back on bold, underline and reverse video.
 
 import { RGBA, TextAttributes } from '@opentui/core';
-import type { ColorDepth, Mode } from '../terminal.ts';
 import dark from './dark.json' with { type: 'json' };
 import light from './light.json' with { type: 'json' };
+
+/** How many colours the terminal draws: none (NO_COLOR), its 16 colours, 256, or 24-bit ones. */
+export type ColorDepth = 'none' | '16' | '256' | 'truecolor';
+
+export type Mode = 'dark' | 'light';
 
 export const COLOR_NAMES = ['background', 'surface', 'text', 'text-muted', 'accent', 'success', 'warning', 'danger', 'border'] as const;
 export type ColorName = (typeof COLOR_NAMES)[number];

@@ -1,5 +1,5 @@
-// The characters the interface draws with: Unicode by default, ASCII when the setting, BODYSHELL_ASCII=1 or a
-// terminal without UTF-8 asks for it.
+// The characters the interface draws with: Unicode by default, ASCII when the app asks for it (its setting, its
+// environment variable, or a terminal without UTF-8).
 
 import type { BorderCharacters } from '@opentui/core';
 

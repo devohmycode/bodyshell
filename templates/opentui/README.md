@@ -123,7 +123,7 @@ The Agent page has keys of its own; [Agent page](#agent-page) lists them.
 | Coloured text (`T`), framed box with a title (`Frame`), rule | `src/ui.tsx` |
 | What the terminal can do and what the system prefers | `src/terminal.ts` |
 | Settings and their file (`settings.toml`) | `src/settings.ts` |
-| English and French | `src/i18n/en.ts`, `src/i18n/fr.ts`, `src/i18n/index.ts` |
+| English and French | `src/i18n/en.ts`, `src/i18n/fr.ts`, `src/i18n/index.ts`, `src/i18n/names.ts` |
 | Base components, one per file | `src/components/` |
 | Rendering tests | `test/` |
 
@@ -232,7 +232,7 @@ Every text lives in `src/i18n/en.ts` (the reference) and `src/i18n/fr.ts` under 
 `t('key')`, or `t('key', { name })` when it holds a value (`{name}` in the text). `fr.ts` is typed from `en.ts`, so a
 missing French text does not pass the type check; `test/i18n.test.tsx` also checks that both languages hold the same
 placeholders, that every key is named somewhere in `src/`, and that every `t('…')` names a key that exists. A key
-chosen from a value is written out in a table (`MODE_NAME`, `DEPTH_NAME` in `src/i18n/index.ts`) rather than built
+chosen from a value is written out in a table (`MODE_NAME`, `DEPTH_NAME` in `src/i18n/names.ts`) rather than built
 from a string, so that the test finds it.
 
 To add a language, add its catalogue beside `fr.ts`, list it in `CATALOGS` and in `LANGUAGES` (`src/settings.ts`),
@@ -261,6 +261,18 @@ The **Components** page shows them all, live.
 | Radio buttons, drop-down value, button (for settings) | `choice.tsx`, `select.tsx`, `button.tsx` | ← → / Enter, Space | a click chooses or presses |
 
 `test/components.test.tsx` draws each one alone and works it with the keyboard and the mouse.
+
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group` and `select`, and the Agent page's
+`conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff`
+and `code-block`, with `agent-model` (the conversation's data and its session, which they share) and `agent-demo`
+(the demo). The base components come with every project. In a project without the Agent page, `npx create-bodyshell
+add conversation composer` brings those components, the ones they need and their texts in both catalogues, without
+the page. Another OpenTUI 0.9.13 project in TypeScript on Bun takes them too
+(`npx create-bodyshell add list --stack opentui`): see
+[Installing an opentui component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-opentui-component).
 <!-- @bodyshell:if agents -->
 
 ## Agent page
