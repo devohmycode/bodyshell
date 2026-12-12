@@ -77,6 +77,14 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   A component's symbols and French texts sit in blocks of their own. `registry/README.md` says what a terminal item is,
   for the other terminal templates. CI installs every item into a project the tool made and into one made by
   `cargo new`, on Linux, Windows and macOS.
+- **Terminal.Gui's native registry.** terminalgui's 14 base components and the 11 components of its Agent page install
+  alone, with `create-bodyshell add`, into any C# project on Terminal.Gui 2.6 (`registry/terminalgui/`), and the agent
+  components into a `minimal` project, without the page. The base item holds the palette with its colour fallbacks,
+  the Unicode and ASCII symbols, the translation code and what the components share (boxes, wrapped text, text in
+  terminal columns, the keys), named by the project's root namespace; the agent components share `agent-model`, the
+  conversation's data with its marks, and the demo is an item too. Their texts are keys of `Locales/agents.*.json`,
+  listed by component in the manifest. CI installs every item into a project the tool made and into a console project
+  written by hand, whose tests draw every component on a simulated terminal, on Linux, Windows and macOS.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

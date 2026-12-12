@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification: a small box on the theme's surface, its border in the success or the danger colour (Toast), which the app shows at the bottom right of its content for three seconds.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in Components/Toast.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/toast.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Toast.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Components;\n\n/// <summary>What a notification tells.</summary>\npublic enum ToastKind\n{\n    /// <summary>Something was done.</summary>\n    Success,\n\n    /// <summary>Something failed.</summary>\n    Danger,\n}\n\n/// <summary>\n/// A notification: a small box on the theme's surface, its border in the success or the danger colour. The shell\n/// shows it at the bottom right of the content and takes it away after <see cref=\"Life\"/>.\n/// </summary>\npublic sealed class Toast : View\n{\n    /// <summary>How long a notification stays.</summary>\n    public static readonly TimeSpan Life = TimeSpan.FromSeconds(3);\n\n    /// <param name=\"room\">The width of the area the notification stands in.</param>\n    public Toast(Theme theme, string text, ToastKind kind, int room)\n    {\n        Message = text;\n        Kind = kind;\n        CanFocus = false;\n        SetScheme(theme.Raised.Scheme);\n        Box.Frame(this, theme.Raised, kind == ToastKind.Success ? theme.Raised.Success : theme.Raised.Danger);\n        Padding.Thickness = new Thickness(1, 0, 1, 0);\n\n        int most = Math.Max(8, Math.Min(48, room - 2));\n        Paragraph body = new(text, theme.Raised, theme.Raised.Text);\n        List<string> lines = TextTools.Wrap(text, most - 4);\n        int width = Math.Min(most, lines.Max(TextTools.Width) + 4);\n        int rows = body.Fit(width - 4);\n        Add(body);\n        Columns = width;\n        Rows = rows + 2;\n        Width = Columns;\n        Height = Rows;\n    }\n\n    public string Message { get; }\n\n    /// <summary>The width of the box.</summary>\n    public int Columns { get; }\n\n    /// <summary>The height of the box.</summary>\n    public int Rows { get; }\n\n    public ToastKind Kind { get; }\n}\n",
+      "target": "Components/Toast.cs"
+    }
+  ]
+}

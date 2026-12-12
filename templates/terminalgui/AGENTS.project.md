@@ -94,3 +94,5 @@ which `Advance` moves.
 <!-- @bodyshell:end -->
 - A module this project left out comes in with `npx create-bodyshell add <module>` (for example `gallery`), which
   merges the template's code with `git apply --3way`: commit your work first.
+- One component alone, the agent components too (`conversation`, `composer`…), comes in the same way with
+  `npx create-bodyshell add <component>`: [Components one by one](README.md#components-one-by-one).

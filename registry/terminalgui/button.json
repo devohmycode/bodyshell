@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, `[ Restore the defaults ]`, on Terminal.Gui's Button with no shadow and no hot key (AppButton): Enter, Space or a click presses it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Button is in Components/AppButton.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/button.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/AppButton.cs",
+      "content": "using System.Text;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>A button, <c>[ Restore the defaults ]</c>: Enter or Space presses it, and so does a click.</summary>\npublic sealed class AppButton : Button, IControl\n{\n    public AppButton(string text, Action pressed)\n    {\n        // No hot key: an underscore in the text is an underscore.\n        HotKeySpecifier = new Rune(0xffff);\n        Text = text;\n        // No shadow, and no row and column kept for one.\n        ShadowStyle = null;\n        Accepting += (_, e) =>\n        {\n            e.Handled = true;\n            pressed();\n        };\n    }\n\n    public ControlKind Kind => ControlKind.Button;\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (key == Key.Space)\n        {\n            return InvokeCommand(Command.Accept) == true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n}\n",
+      "target": "Components/AppButton.cs"
+    }
+  ]
+}

@@ -17,7 +17,7 @@
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. Built and tested in CI on Windows, Linux and macOS.",
       "No 256-colour palette: Terminal.Gui writes 24-bit colours or the terminal's 16, so a 256-colour terminal gets the 16.",
-      "Components come with modules, not one by one."
+      "Its base components come with every project of the template; one by one, they and its agent components install only into a Terminal.Gui 2.6 project, from a registry in Bodyshell's own format."
     ]
   },
   "requirements": [
@@ -205,5 +205,187 @@
       ["danger", "background"],
       ["background", "accent"]
     ]
+  },
+  "components": {
+    "messages": [
+      "src/Bodyshell/Locales/*.json"
+    ],
+    "examples": [
+      "src/Bodyshell/Pages/ComponentsPage.cs",
+      "src/Bodyshell/Pages/AppearancePage.cs",
+      "src/Bodyshell/Pages/HomePage.cs",
+      "src/Bodyshell/Pages/AgentPage.cs",
+      "src/Bodyshell/Shell/AppShell.cs"
+    ],
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-terminalgui",
+      "toolkit": { "crate": "Terminal.Gui", "version": "[2.6.0,2.7.0)", "ecosystem": "nuget" },
+      "base": {
+        "title": "Terminal.Gui base",
+        "description": "What every Terminal.Gui component stands on: the palette in light and dark with its 16-colour and NO_COLOR fallbacks and the attributes drawn with it, the Unicode and ASCII symbols, the translation code, and what the components share (boxes, wrapped text, text in terminal columns, the keys). It reads no setting of the template.",
+        "files": [
+          "src/Bodyshell/Theming/Theme.cs",
+          "src/Bodyshell/Theming/Palette.cs",
+          "src/Bodyshell/Theming/Symbols.cs",
+          "src/Bodyshell/Theming/light.json",
+          "src/Bodyshell/Theming/dark.json",
+          "src/Bodyshell/Platform/ColorDepth.cs",
+          "src/Bodyshell/Localization/I18n.cs",
+          "src/Bodyshell/Locales/en.json",
+          "src/Bodyshell/Locales/fr.json",
+          "src/Bodyshell/Components/Controls.cs",
+          "src/Bodyshell/Components/TextTools.cs",
+          "src/Bodyshell/Components/Paragraph.cs"
+        ],
+        "docs": "Run add in the folder of the project file (.csproj), on .NET 10 with Nullable and ImplicitUsings enabled. The palettes and the texts travel inside the app: embed them under the name of their file, <EmbeddedResource Include=\"Theming\\*.json\" LogicalName=\"Theming/%(Filename)%(Extension)\" WithCulture=\"false\" /> and the same line for Locales\\*.json (WithCulture keeps agents.fr.json in the app itself). Make the theme with new Theme(dark, depth, ascii): dark or light, the terminal's colour depth (Platform.ColorDepth: TrueColor when COLORTERM is truecolor or 24bit or WT_SESSION is set, Ansi256 when TERM holds 256, NoColor when NO_COLOR is set, else Ansi16) and ASCII symbols for a terminal without Unicode. Then theme.Symbols.Apply() hands its glyphs to Terminal.Gui's views, the driver's Force16Colors takes theme.Force16Colors, and the top view takes theme.Page.Scheme; every component draws with that theme. I18n.Current = Language.French shows the French texts, which Locales/fr.json and the components' own catalogues hold."
+      }
+    },
+    "items": {
+      "list": {
+        "title": "Selectable list",
+        "description": "A selectable list in a titled box, on Terminal.Gui's ListView (SelectList): ↑ ↓ (k j), Home and End move, Enter or Space picks the row, a click picks the row under it.",
+        "files": ["src/Bodyshell/Components/SelectList.cs"]
+      },
+      "table": {
+        "description": "A table in a titled box with a header row, on Terminal.Gui's TableView (DataTable): ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it.",
+        "files": ["src/Bodyshell/Components/DataTable.cs"]
+      },
+      "text-field": {
+        "description": "A one-line text field in a titled box, on Terminal.Gui's TextField (TextBox): it takes every printable key while it has the focus, q and ? too; Enter sends its text, Tab or Esc leaves it.",
+        "files": ["src/Bodyshell/Components/TextBox.cs"]
+      },
+      "checkbox": {
+        "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII), on Terminal.Gui's CheckBox (Tick): Enter, Space or a click ticks and unticks it.",
+        "files": ["src/Bodyshell/Components/Tick.cs"]
+      },
+      "tabs": {
+        "description": "Tabs, each showing a text, on Terminal.Gui's Tabs (TabBar): ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted.",
+        "files": ["src/Bodyshell/Components/TabBar.cs"]
+      },
+      "dialog": {
+        "title": "Confirmation dialog",
+        "description": "A confirmation in the middle of the screen, on the theme's surface (ConfirmDialog, over Modal, a dialog that opens without a loop of its own): ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel.",
+        "files": ["src/Bodyshell/Components/Modal.cs"],
+        "requires": ["button"],
+        "aliases": ["confirm-dialog"]
+      },
+      "progress-bar": {
+        "description": "A progress bar with its percentage, `████████  50%` (`########` in ASCII), on Terminal.Gui's ProgressBar (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it.",
+        "files": ["src/Bodyshell/Components/Progress.cs"],
+        "aliases": ["progress"]
+      },
+      "spinner": {
+        "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second on the app's timers while it turns (Spinner): Enter, Space or a click starts and stops it.",
+        "files": ["src/Bodyshell/Components/Spinner.cs"]
+      },
+      "toast": {
+        "description": "A notification: a small box on the theme's surface, its border in the success or the danger colour (Toast), which the app shows at the bottom right of its content for three seconds.",
+        "files": ["src/Bodyshell/Components/Toast.cs"],
+        "aliases": ["notification"]
+      },
+      "button": {
+        "description": "A button, `[ Restore the defaults ]`, on Terminal.Gui's Button with no shadow and no hot key (AppButton): Enter, Space or a click presses it.",
+        "files": ["src/Bodyshell/Components/AppButton.cs"]
+      },
+      "radio-group": {
+        "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (Choice): ← → (h l) choose the option before or after, Enter and Space the next one, a click the option under it.",
+        "files": ["src/Bodyshell/Components/Choice.cs"],
+        "aliases": ["radio"]
+      },
+      "select": {
+        "title": "Dropdown list",
+        "description": "A dropdown list, `[ English  ▾ ]` (Select): ← → choose the value before or after, Enter opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; the open list pushes the page down.",
+        "files": ["src/Bodyshell/Components/Select.cs"]
+      },
+      "card": {
+        "description": "A titled box on the theme's surface with a short text (Card), and CardRow, which sets cards side by side while each keeps 24 columns, else one under the other.",
+        "files": ["src/Bodyshell/Components/Card.cs"]
+      },
+      "setting-row": {
+        "description": "A row of a settings page (SettingRow): a label, the control or the value beside it, or under it when there is no room, and a hint under them; the label takes the accent while its control has the focus.",
+        "files": ["src/Bodyshell/Components/SettingRow.cs"]
+      },
+      "agent-model": {
+        "description": "What the agent components share: the conversation as records and Events.Apply, the pure function that applies an event to it, the IAgentSource a real agent implements with the session around it, the clocks, the state marks and the styled lines the components draw.",
+        "files": [
+          "src/Bodyshell/Agents/Chat.cs",
+          "src/Bodyshell/Agents/Events.cs",
+          "src/Bodyshell/Agents/Clock.cs",
+          "src/Bodyshell/Agents/AgentSession.cs",
+          "src/Bodyshell/Agents/Marks.cs",
+          "src/Bodyshell/Agents/Lines.cs"
+        ],
+        "messageKeys": ["agent.more-line", "agent.more-lines", "agent.seconds"]
+      },
+      "agent-demo": {
+        "description": "An IAgentSource that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only.",
+        "files": ["src/Bodyshell/Agents/Demo.cs"],
+        "requires": ["agent-model"]
+      },
+      "approval": {
+        "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+        "files": ["src/Bodyshell/Agents/Components/Approval.cs"],
+        "requires": ["agent-model"],
+        "messageKeys": ["agent.allow-title", "agent.allow-once", "agent.allow-always", "agent.deny", "agent.risk"]
+      },
+      "code-block": {
+        "description": "A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways.",
+        "files": ["src/Bodyshell/Agents/Components/CodeBlock.cs"],
+        "requires": ["agent-model"]
+      },
+      "composer": {
+        "description": "The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent.",
+        "files": ["src/Bodyshell/Agents/Components/Composer.cs"],
+        "requires": ["agent-model"]
+      },
+      "conversation": {
+        "description": "The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below.",
+        "files": ["src/Bodyshell/Agents/Components/Conversation.cs"],
+        "requires": ["message"],
+        "messageKeys": ["agent.new"]
+      },
+      "diff": {
+        "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+        "files": ["src/Bodyshell/Agents/Components/Diff.cs"],
+        "requires": ["agent-model"]
+      },
+      "message": {
+        "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, code, reasoning, plan, tool calls, an approval, a note), indented by two columns.",
+        "files": ["src/Bodyshell/Agents/Components/Message.cs"],
+        "requires": ["approval", "code-block", "plan", "reasoning", "streaming", "tool-call"],
+        "messageKeys": ["agent.you", "agent.assistant", "agent.error-note", "agent.stopped-note"]
+      },
+      "plan": {
+        "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+        "files": ["src/Bodyshell/Agents/Components/Plan.cs"],
+        "requires": ["agent-model"],
+        "messageKeys": ["agent.plan"]
+      },
+      "reasoning": {
+        "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+        "files": ["src/Bodyshell/Agents/Components/Reasoning.cs"],
+        "requires": ["agent-model"],
+        "messageKeys": ["agent.thinking", "agent.thought"]
+      },
+      "status-line": {
+        "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+        "files": ["src/Bodyshell/Agents/Components/StatusLine.cs"],
+        "requires": ["agent-model"],
+        "messageKeys": ["agent.context", "agent.state"]
+      },
+      "streaming": {
+        "title": "Streaming text",
+        "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes.",
+        "files": ["src/Bodyshell/Agents/Components/StreamingText.cs"],
+        "requires": ["agent-model"]
+      },
+      "tool-call": {
+        "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code).",
+        "files": ["src/Bodyshell/Agents/Components/ToolCall.cs"],
+        "requires": ["agent-model", "code-block", "diff"],
+        "messageKeys": ["agent.allowed-once", "agent.always-allowed", "agent.denied"]
+      }
+    }
   }
 }

@@ -4,8 +4,8 @@ using Terminal.Gui.Configuration;
 namespace Bodyshell.Theming;
 
 /// <summary>
-/// The characters the interface draws with: Unicode by default, ASCII for terminals without it (a setting,
-/// <c>BODYSHELL_ASCII=1</c>, or a locale that is not UTF-8).
+/// The characters the interface draws with: Unicode by default, ASCII for terminals without it (a setting, the app's
+/// variable that asks for ASCII, or a locale that is not UTF-8).
 /// <para>
 /// The template's own views read a set through the theme (<c>Theme.Symbols</c>); Terminal.Gui's views read
 /// <see cref="Glyphs"/>, which <see cref="Apply"/> hands to the library.

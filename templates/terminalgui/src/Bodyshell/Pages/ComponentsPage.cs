@@ -39,6 +39,7 @@ public sealed class ComponentsPage : Page
             I18n.T("gallery.list.archive"),
             I18n.T("gallery.list.trash"),
         ];
+        // @bodyshell-example list
         Paragraph picked = new(I18n.T("gallery.list.none"), Theme.Page, Theme.Page.Muted);
         List = Control(new SelectList(Theme, I18n.T("gallery.list.title"), folders, row =>
         {
@@ -47,31 +48,40 @@ public sealed class ComponentsPage : Page
         }));
         Append(List, height: folders.Length + 2, width: 32);
         Append(picked);
+        // @bodyshell-example-end
 
         // 2. A table.
         Section(I18n.T("gallery.table"), I18n.T("gallery.table.hint", ("keys", upDown)));
+        // @bodyshell-example table
         Table = Control(new DataTable(
             Theme,
             I18n.T("gallery.table.title"),
             [I18n.T("gallery.table.file"), I18n.T("gallery.table.lines"), I18n.T("gallery.table.kind")],
             Files));
         Append(Table, height: Files.Length + 4, width: 48);
+        // @bodyshell-example-end
 
         // 3. A text field.
         Section(I18n.T("gallery.field"), I18n.T("gallery.field.hint"));
+        // @bodyshell-example text-field
         Field = Control(new TextBox(Theme, I18n.T("gallery.field.title"), Greet));
         Append(Field, height: 3, width: 40);
+        // @bodyshell-example-end
 
         // 4. A checkbox.
         Section(I18n.T("gallery.check"), I18n.T("gallery.check.hint"));
+        // @bodyshell-example checkbox
         Check = Control(new Tick(Theme, I18n.T("gallery.check.label")));
         Append(Check);
+        // @bodyshell-example-end
 
         // 5. Tabs.
         Section(I18n.T("gallery.tabs"), I18n.T("gallery.tabs.hint", ("keys", leftRight)));
+        // @bodyshell-example tabs
         string[] tabs = [I18n.T("gallery.tabs.general"), I18n.T("gallery.tabs.display"), I18n.T("gallery.tabs.advanced")];
         Tabs = Control(new TabBar(Theme, [.. tabs.Select(tab => (tab, I18n.T("gallery.tabs.open", ("tab", tab))))]));
         Append(Tabs, height: 5, width: 48);
+        // @bodyshell-example-end
 
         // 6. A dialog, with a confirmation.
         Section(I18n.T("gallery.dialog"), I18n.T("gallery.dialog.hint"));
@@ -96,14 +106,18 @@ public sealed class ComponentsPage : Page
 
         // 7. A progress bar.
         Section(I18n.T("gallery.progress"), I18n.T("gallery.progress.hint", ("keys", leftRight)));
+        // @bodyshell-example progress-bar
         Progress = Control(new Progress(Theme));
         Append(Progress);
+        // @bodyshell-example-end
 
         // 8. A spinner.
         Section(I18n.T("gallery.spinner"), I18n.T("gallery.spinner.hint"));
+        // @bodyshell-example spinner
         Spinner = Control(new Spinner(Theme, turning =>
             turning ? I18n.T("gallery.spinner.working") + Theme.Symbols.Ellipsis : I18n.T("gallery.spinner.stopped")));
         Append(Spinner);
+        // @bodyshell-example-end
 
         // 9. A notification.
         Section(I18n.T("gallery.toast"), I18n.T("gallery.toast.hint"));

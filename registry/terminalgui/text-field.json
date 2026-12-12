@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field in a titled box, on Terminal.Gui's TextField (TextBox): it takes every printable key while it has the focus, q and ? too; Enter sends its text, Tab or Esc leaves it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field is in Components/TextBox.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/text-field.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/TextBox.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A text field in a titled box, on Terminal.Gui's <see cref=\"TextField\"/>. While it has the focus it takes every\n/// printable key, <c>q</c> and <c>?</c> included; Enter sends its text, Tab or Esc leaves it.\n/// </summary>\npublic sealed class TextBox : TextField, IControl\n{\n    /// <param name=\"submitted\">Called with the text when Enter is pressed.</param>\n    public TextBox(Theme theme, string title, Action<string>? submitted = null)\n    {\n        Box.Frame(this, theme.Page, title);\n        Padding.Thickness = new Terminal.Gui.Drawing.Thickness(1, 0, 1, 0);\n        Height = 3;\n        Accepting += (_, e) =>\n        {\n            e.Handled = true;\n            submitted?.Invoke(Text);\n        };\n    }\n\n    public ControlKind Kind => ControlKind.Field;\n}\n",
+      "target": "Components/TextBox.cs"
+    }
+  ]
+}

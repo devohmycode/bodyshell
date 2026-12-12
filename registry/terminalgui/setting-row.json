@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "setting-row",
+  "type": "registry:ui",
+  "title": "Setting row",
+  "description": "A row of a settings page (SettingRow): a label, the control or the value beside it, or under it when there is no room, and a hint under them; the label takes the accent while its control has the focus.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Setting row is in Components/SettingRow.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/setting-row.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/SettingRow.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A row of a settings page: a label, the control or the value beside it, and a hint under them. The label takes the\n/// accent while its control has the focus.\n/// </summary>\npublic sealed class SettingRow : View, IFlowItem\n{\n    private readonly Paragraph _label;\n    private readonly View _value;\n    private readonly Paragraph? _hint;\n    private readonly Func<int, int> _labelWidth;\n\n    /// <param name=\"value\">The control, or a <see cref=\"Paragraph\"/> for a value that is only shown.</param>\n    /// <param name=\"labelWidth\">The width of the label column for a width of the page.</param>\n    public SettingRow(Theme theme, string label, View value, string? hint, Func<int, int> labelWidth)\n    {\n        _value = value;\n        _labelWidth = labelWidth;\n        CanFocus = true;\n        _label = new Paragraph(label, theme.Page, theme.Page.Text);\n        Add(_label, value);\n        if (hint is not null)\n        {\n            _hint = new Paragraph(hint, theme.Page, theme.Page.Muted) { X = 2 };\n            Add(_hint);\n        }\n\n        value.HasFocusChanged += (_, _) =>\n        {\n            _label.SetScheme(theme.Page.Only(value.HasFocus ? theme.Page.Focus : theme.Page.Text));\n            _label.SetNeedsDraw();\n        };\n    }\n\n    public int Fit(int width)\n    {\n        int labelWidth = Math.Min(_labelWidth(width), Math.Max(1, width - 8));\n        _label.Fit(labelWidth);\n        _label.Height = 1;\n        // The value stands beside the label, or under it when there is no room.\n        bool beside = _value is not IFixedWidth sized || labelWidth + sized.Columns <= width;\n        int x = beside ? labelWidth : 2;\n        _value.X = x;\n        _value.Y = beside ? 0 : 1;\n        int rows = (beside ? 0 : 1) + (_value is IFlowItem item ? item.Fit(Math.Max(1, width - x)) : 1);\n        if (_hint is not null)\n        {\n            _hint.Y = rows;\n            rows += _hint.Fit(Math.Max(1, width - 2));\n        }\n\n        Width = Math.Max(1, width);\n        Height = rows;\n        return rows;\n    }\n\n    /// <summary>The label column of a page of settings: 29 columns on a wide page, else just wider than the longest label.</summary>\n    public static Func<int, int> LabelWidth(IEnumerable<string> labels)\n    {\n        int longest = labels.Select(TextTools.Width).DefaultIfEmpty(0).Max();\n        return width => width >= 90 ? 29 : longest + 2;\n    }\n}\n",
+      "target": "Components/SettingRow.cs"
+    }
+  ]
+}

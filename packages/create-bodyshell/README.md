@@ -171,8 +171,9 @@ and winui their 24 base components, flutter its 24 and the keyboard selection th
 avalonia their 24 (with `messageKeys`, the keys of their JSON translation files that hold a component's texts, since
 a JSON file holds no marker: `add` brings those texts alone). dioxus lists its 24 base components and its 23 glass
 components, and ratatui, the first terminal template to come one by one, its 12 base components, its 11 agent
-components, the conversation's model they share and the demo. The other terminal templates keep their design system
-in the core, so their pieces come with modules.
+components, the conversation's model they share and the demo; terminalgui the same, with 14 base components and
+`messageKeys` for the texts of its agent components. The other terminal templates keep their design system in the
+core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -202,7 +203,10 @@ component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md
 flutter (a Flutter app on Dart 3.11, whose `pubspec.yaml` asks for it, the theme given to `MaterialApp`), in
 [Installing a flutter component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-flutter-component);
 for ratatui (Ratatui 0.30 with crossterm, a `Cargo.lock`, the `mod` lines of the base), in [Installing a ratatui
-component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-ratatui-component).
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-ratatui-component); for
+terminalgui (a C# project on Terminal.Gui 2.6, `add` run in the folder of its `.csproj`, the palettes and texts
+embedded), in [Installing a terminalgui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-terminalgui-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -432,7 +436,7 @@ The manifest's `components` section says where a template's components are: a fo
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
 for React, Vue and Svelte, Bodyshell's native format for avalonia, dioxus, egui, flutter, gpui, gpui-ce, pyside,
-ratatui, slint, winui and zgx).
+ratatui, slint, terminalgui, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.
