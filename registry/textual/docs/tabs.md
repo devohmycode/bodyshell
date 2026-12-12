@@ -19,45 +19,54 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - `from .tabs import TabPane, TabView` in `src/{snake}/components/__init__.py`
 - `"TabPane",` in `src/{snake}/components/__init__.py`
 - `"TabView",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- tabs */` in `src/{snake}/components/components.tcss`
-- `TabView {` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `margin-bottom: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView Tab {` in `src/{snake}/components/components.tcss`
-- `color: $text-muted;` in `src/{snake}/components/components.tcss`
-- `&.-active {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView Tabs:focus Tab.-active {` in `src/{snake}/components/components.tcss`
-- `color: $block-cursor-foreground;` in `src/{snake}/components/components.tcss`
-- `background: $block-cursor-background;` in `src/{snake}/components/components.tcss`
-- `text-style: $block-cursor-text-style;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView Underline > .underline--bar {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `background: $border-blurred;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView:nocolor Tab.-active {` in `src/{snake}/components/components.tcss`
-- `text-style: bold underline;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView TabPane {` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `padding: 1 0 0 0;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii {` in `src/{snake}/components/components.tcss`
-- `TabView Underline {` in `src/{snake}/components/components.tcss`
-- `display: none;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView Tabs {` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `TabView Tab.-active {` in `src/{snake}/components/components.tcss`
-- `text-style: bold underline;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- tabs */
+  TabView {
+      height: auto;
+      margin-bottom: 1;
+  }
+
+  TabView Tab {
+      color: $text-muted;
+      &.-active {
+          color: $accent;
+          text-style: bold;
+      }
+  }
+
+  TabView Tabs:focus Tab.-active {
+      color: $block-cursor-foreground;
+      background: $block-cursor-background;
+      text-style: $block-cursor-text-style;
+  }
+
+  TabView Underline > .underline--bar {
+      color: $accent;
+      background: $border-blurred;
+  }
+
+  TabView:nocolor Tab.-active {
+      text-style: bold underline;
+  }
+
+  TabView TabPane {
+      height: auto;
+      padding: 1 0 0 0;
+  }
+
+  App.-ascii {
+      TabView Underline {
+          display: none;
+      }
+      TabView Tabs {
+          height: 1;
+      }
+      TabView Tab.-active {
+          text-style: bold underline;
+      }
+  }
+  ```
 
 ## Example
 

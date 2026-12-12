@@ -17,10 +17,13 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - the components it uses: [agent-model](agent-model.md)
 - `from .streaming_text import StreamingText` in `src/{snake}/agents/__init__.py`
 - `"StreamingText",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- streaming text */` in `src/{snake}/agents/agents.tcss`
-- `StreamingText {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- streaming text */
+  StreamingText {
+      height: auto;
+  }
+  ```
 
 ## Example
 

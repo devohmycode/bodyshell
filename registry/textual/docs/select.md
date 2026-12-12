@@ -18,40 +18,48 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 4 texts in `src/{snake}/locales/fr.toml`
 - `from .dropdown import Dropdown` in `src/{snake}/components/__init__.py`
 - `"Dropdown",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- dropdown */` in `src/{snake}/components/components.tcss`
-- `Dropdown {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Dropdown > DropdownValue {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `color: $text;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Dropdown:focus > DropdownValue {` in `src/{snake}/components/components.tcss`
-- `color: $block-cursor-foreground;` in `src/{snake}/components/components.tcss`
-- `background: $block-cursor-background;` in `src/{snake}/components/components.tcss`
-- `text-style: $block-cursor-text-style;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Dropdown > DropdownList {` in `src/{snake}/components/components.tcss`
-- `display: none;` in `src/{snake}/components/components.tcss`
-- `overlay: screen;` in `src/{snake}/components/components.tcss`
-- `constrain: none inside;` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `min-width: 20;` in `src/{snake}/components/components.tcss`
-- `max-height: 8;` in `src/{snake}/components/components.tcss`
-- `border: solid $border;` in `src/{snake}/components/components.tcss`
-- `background: $surface;` in `src/{snake}/components/components.tcss`
-- `padding: 0;` in `src/{snake}/components/components.tcss`
-- `&:focus {` in `src/{snake}/components/components.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Dropdown.-expanded > DropdownList {` in `src/{snake}/components/components.tcss`
-- `display: block;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii Dropdown > DropdownList {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- dropdown */
+  Dropdown {
+      width: auto;
+      height: auto;
+  }
+
+  Dropdown > DropdownValue {
+      width: auto;
+      color: $text;
+  }
+
+  Dropdown:focus > DropdownValue {
+      color: $block-cursor-foreground;
+      background: $block-cursor-background;
+      text-style: $block-cursor-text-style;
+  }
+
+  Dropdown > DropdownList {
+      display: none;
+      overlay: screen;
+      constrain: none inside;
+      width: auto;
+      min-width: 20;
+      max-height: 8;
+      border: solid $border;
+      background: $surface;
+      padding: 0;
+      &:focus {
+          background-tint: $background 0%;
+      }
+  }
+
+  Dropdown.-expanded > DropdownList {
+      display: block;
+  }
+
+  App.-ascii Dropdown > DropdownList {
+      border: ascii $border;
+  }
+  ```
 
 ## Example
 

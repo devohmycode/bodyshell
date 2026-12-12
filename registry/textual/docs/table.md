@@ -18,30 +18,35 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 2 texts in `src/{snake}/locales/fr.toml`
 - `from .table import Table` in `src/{snake}/components/__init__.py`
 - `"Table",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- table */` in `src/{snake}/components/components.tcss`
-- `Table {` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `max-height: 9;` in `src/{snake}/components/components.tcss`
-- `border: solid $border-blurred;` in `src/{snake}/components/components.tcss`
-- `background: $background;` in `src/{snake}/components/components.tcss`
-- `padding: 0;` in `src/{snake}/components/components.tcss`
-- `margin-bottom: 1;` in `src/{snake}/components/components.tcss`
-- `&:focus {` in `src/{snake}/components/components.tcss`
-- `border: solid $border;` in `src/{snake}/components/components.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Table > .datatable--header {` in `src/{snake}/components/components.tcss`
-- `background: $surface;` in `src/{snake}/components/components.tcss`
-- `color: $text-muted;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii Table {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border-blurred;` in `src/{snake}/components/components.tcss`
-- `&:focus {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- table */
+  Table {
+      height: auto;
+      max-height: 9;
+      border: solid $border-blurred;
+      background: $background;
+      padding: 0;
+      margin-bottom: 1;
+      &:focus {
+          border: solid $border;
+          background-tint: $background 0%;
+      }
+  }
+
+  Table > .datatable--header {
+      background: $surface;
+      color: $text-muted;
+      text-style: bold;
+  }
+
+  App.-ascii Table {
+      border: ascii $border-blurred;
+      &:focus {
+          border: ascii $border;
+      }
+  }
+  ```
 
 ## Example
 

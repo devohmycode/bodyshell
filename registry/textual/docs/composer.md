@@ -19,31 +19,37 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 13 texts in `src/{snake}/locales/fr.toml`
 - `from .composer import Composer` in `src/{snake}/agents/__init__.py`
 - `"Composer",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- composer */` in `src/{snake}/agents/agents.tcss`
-- `Composer {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Composer > .composer-mark {` in `src/{snake}/agents/agents.tcss`
-- `width: 2;` in `src/{snake}/agents/agents.tcss`
-- `height: 1;` in `src/{snake}/agents/agents.tcss`
-- `color: $accent;` in `src/{snake}/agents/agents.tcss`
-- `text-style: bold;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `ComposerInput {` in `src/{snake}/agents/agents.tcss`
-- `width: 1fr;` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `max-height: 5;` in `src/{snake}/agents/agents.tcss`
-- `border: none;` in `src/{snake}/agents/agents.tcss`
-- `padding: 0;` in `src/{snake}/agents/agents.tcss`
-- `background: $background;` in `src/{snake}/agents/agents.tcss`
-- `&:focus {` in `src/{snake}/agents/agents.tcss`
-- `border: none;` in `src/{snake}/agents/agents.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `ComposerInput .text-area--placeholder {` in `src/{snake}/agents/agents.tcss`
-- `color: $text-muted;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- composer */
+  Composer {
+      height: auto;
+  }
+
+  Composer > .composer-mark {
+      width: 2;
+      height: 1;
+      color: $accent;
+      text-style: bold;
+  }
+
+  ComposerInput {
+      width: 1fr;
+      height: auto;
+      max-height: 5;
+      border: none;
+      padding: 0;
+      background: $background;
+      &:focus {
+          border: none;
+          background-tint: $background 0%;
+      }
+  }
+
+  ComposerInput .text-area--placeholder {
+      color: $text-muted;
+  }
+  ```
 
 ## Example
 

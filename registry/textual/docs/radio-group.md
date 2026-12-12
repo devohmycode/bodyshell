@@ -18,23 +18,29 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 2 texts in `src/{snake}/locales/fr.toml`
 - `from .choice import Choice` in `src/{snake}/components/__init__.py`
 - `"Choice",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- radio buttons */` in `src/{snake}/components/components.tcss`
-- `Choice {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Choice > .choice--option {` in `src/{snake}/components/components.tcss`
-- `color: $text;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Choice > .choice--selected {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Choice:focus > .choice--selected {` in `src/{snake}/components/components.tcss`
-- `color: $block-cursor-foreground;` in `src/{snake}/components/components.tcss`
-- `background: $block-cursor-background;` in `src/{snake}/components/components.tcss`
-- `text-style: $block-cursor-text-style;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- radio buttons */
+  Choice {
+      width: auto;
+      height: 1;
+  }
+
+  Choice > .choice--option {
+      color: $text;
+  }
+
+  Choice > .choice--selected {
+      color: $accent;
+      text-style: bold;
+  }
+
+  Choice:focus > .choice--selected {
+      color: $block-cursor-foreground;
+      background: $block-cursor-background;
+      text-style: $block-cursor-text-style;
+  }
+  ```
 
 ## Example
 

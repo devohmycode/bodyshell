@@ -18,25 +18,29 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 1 text in `src/{snake}/locales/fr.toml`
 - `from .text_field import TextField` in `src/{snake}/components/__init__.py`
 - `"TextField",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- text field */` in `src/{snake}/components/components.tcss`
-- `TextField {` in `src/{snake}/components/components.tcss`
-- `border: solid $border-blurred;` in `src/{snake}/components/components.tcss`
-- `background: $background;` in `src/{snake}/components/components.tcss`
-- `padding: 0 1;` in `src/{snake}/components/components.tcss`
-- `&:focus {` in `src/{snake}/components/components.tcss`
-- `border: solid $border;` in `src/{snake}/components/components.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `& > .input--placeholder {` in `src/{snake}/components/components.tcss`
-- `color: $text-muted;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii TextField {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border-blurred;` in `src/{snake}/components/components.tcss`
-- `&:focus {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- text field */
+  TextField {
+      border: solid $border-blurred;
+      background: $background;
+      padding: 0 1;
+      &:focus {
+          border: solid $border;
+          background-tint: $background 0%;
+      }
+      & > .input--placeholder {
+          color: $text-muted;
+      }
+  }
+
+  App.-ascii TextField {
+      border: ascii $border-blurred;
+      &:focus {
+          border: ascii $border;
+      }
+  }
+  ```
 
 ## Example
 

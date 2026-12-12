@@ -16,20 +16,26 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - `src/{snake}/components/progress_bar.py`
 - `from .progress_bar import ProgressBar` in `src/{snake}/components/__init__.py`
 - `"ProgressBar",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- progress bar */` in `src/{snake}/components/components.tcss`
-- `ProgressBar {` in `src/{snake}/components/components.tcss`
-- `width: 1fr;` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `ProgressBar > .progress--full {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `ProgressBar > .progress--empty {` in `src/{snake}/components/components.tcss`
-- `color: $text-muted;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `ProgressBar > .progress--label {` in `src/{snake}/components/components.tcss`
-- `color: $text;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- progress bar */
+  ProgressBar {
+      width: 1fr;
+      height: 1;
+  }
+
+  ProgressBar > .progress--full {
+      color: $accent;
+  }
+
+  ProgressBar > .progress--empty {
+      color: $text-muted;
+  }
+
+  ProgressBar > .progress--label {
+      color: $text;
+  }
+  ```
 
 ## Example
 

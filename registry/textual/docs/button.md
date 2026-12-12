@@ -18,34 +18,37 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 1 text in `src/{snake}/locales/fr.toml`
 - `from .button import ActionButton` in `src/{snake}/components/__init__.py`
 - `"ActionButton",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- button */` in `src/{snake}/components/components.tcss`
-- `ActionButton {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `min-width: 0;` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `padding: 0;` in `src/{snake}/components/components.tcss`
-- `border: none;` in `src/{snake}/components/components.tcss`
-- `background: transparent;` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `&.-error {` in `src/{snake}/components/components.tcss`
-- `color: $danger;` in `src/{snake}/components/components.tcss`
-- `background: transparent;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `&.-primary {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `background: transparent;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `&:hover {` in `src/{snake}/components/components.tcss`
-- `background: $surface;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `&:focus, &.-error:focus, &.-primary:focus {` in `src/{snake}/components/components.tcss`
-- `color: $block-cursor-foreground;` in `src/{snake}/components/components.tcss`
-- `background: $block-cursor-background;` in `src/{snake}/components/components.tcss`
-- `text-style: $block-cursor-text-style;` in `src/{snake}/components/components.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- button */
+  ActionButton {
+      width: auto;
+      min-width: 0;
+      height: 1;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: $accent;
+      text-style: bold;
+      &.-error {
+          color: $danger;
+          background: transparent;
+      }
+      &.-primary {
+          color: $accent;
+          background: transparent;
+      }
+      &:hover {
+          background: $surface;
+      }
+      &:focus, &.-error:focus, &.-primary:focus {
+          color: $block-cursor-foreground;
+          background: $block-cursor-background;
+          text-style: $block-cursor-text-style;
+          background-tint: $background 0%;
+      }
+  }
+  ```
 
 ## Example
 

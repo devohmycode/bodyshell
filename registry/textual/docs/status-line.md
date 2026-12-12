@@ -19,12 +19,15 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 8 texts in `src/{snake}/locales/fr.toml`
 - `from .status_line import StatusLine` in `src/{snake}/agents/__init__.py`
 - `"StatusLine",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- status line */` in `src/{snake}/agents/agents.tcss`
-- `StatusLine {` in `src/{snake}/agents/agents.tcss`
-- `height: 1;` in `src/{snake}/agents/agents.tcss`
-- `padding-left: 2;` in `src/{snake}/agents/agents.tcss`
-- `color: $text-muted;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- status line */
+  StatusLine {
+      height: 1;
+      padding-left: 2;
+      color: $text-muted;
+  }
+  ```
 
 ## Example
 

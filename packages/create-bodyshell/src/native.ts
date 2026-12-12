@@ -398,6 +398,20 @@ function fence(file: string): string {
   return ({ rs: 'rust', luau: 'lua', py: 'python', cs: 'csharp' } as Record<string, string>)[ext] ?? ext;
 }
 
+/** A style sheet (textual's TCSS), whose blocks of rules a page shows whole rather than line by line. */
+const STYLE_SHEET = /\.(?:tcss|css)$/;
+
+/** An item's registration lines as the blocks its component's marked blocks gave: a line that continues one joins it. */
+function blocksOf(register: Insertion[]): { file: string; lines: string[] }[] {
+  const blocks: { file: string; lines: string[] }[] = [];
+  for (const r of register) {
+    const last = blocks.at(-1);
+    if (r.continues && last?.file === r.file) last.lines.push(r.line);
+    else blocks.push({ file: r.file, lines: [r.line] });
+  }
+  return blocks;
+}
+
 type NativeRegistryDef = RegistryDef & { toolkit: NativeToolkit; base: NonNullable<RegistryDef['base']> };
 
 class NativeRegistryBuilder {
@@ -762,7 +776,13 @@ class NativeRegistryBuilder {
       const n = Object.keys(m.texts).length;
       out.push(`- ${n} ${n === 1 ? 'text' : 'texts'} in \`${m.target}\``);
     }
-    for (const r of item.register ?? []) out.push(`- \`${r.line.trim()}\` in \`${r.file}\``);
+    for (const block of blocksOf(item.register ?? [])) {
+      if (block.lines.length > 1 && STYLE_SHEET.test(block.file)) {
+        // Rules read as CSS, a blank line after each one, not as one `}` after another.
+        const css = block.lines.flatMap((l, i) => (l === '}' && i < block.lines.length - 1 ? [`  ${l}`, ''] : [`  ${l}`]));
+        out.push(`- its rules in \`${block.file}\`:`, '  ```css', ...css, '  ```');
+      } else for (const line of block.lines) out.push(`- \`${line.trim()}\` in \`${block.file}\``);
+    }
     out.push('');
     const shown = examples.get(item.name) ?? [];
     if (shown.length) {

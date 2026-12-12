@@ -19,11 +19,14 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 13 texts in `src/{snake}/locales/fr.toml`
 - `from .approval import Approval` in `src/{snake}/agents/__init__.py`
 - `"Approval",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- approval */` in `src/{snake}/agents/agents.tcss`
-- `Approval {` in `src/{snake}/agents/agents.tcss`
-- `width: 1fr;` in `src/{snake}/agents/agents.tcss`
-- `height: 4;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- approval */
+  Approval {
+      width: 1fr;
+      height: 4;
+  }
+  ```
 
 ## Example
 

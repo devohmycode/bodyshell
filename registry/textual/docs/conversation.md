@@ -19,23 +19,27 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 10 texts in `src/{snake}/locales/fr.toml`
 - `from .conversation import Conversation` in `src/{snake}/agents/__init__.py`
 - `"Conversation",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- conversation */` in `src/{snake}/agents/agents.tcss`
-- `Conversation {` in `src/{snake}/agents/agents.tcss`
-- `height: 1fr;` in `src/{snake}/agents/agents.tcss`
-- `background: $background;` in `src/{snake}/agents/agents.tcss`
-- `scrollbar-size-vertical: 1;` in `src/{snake}/agents/agents.tcss`
-- `&:focus {` in `src/{snake}/agents/agents.tcss`
-- `background-tint: $background 0%;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Conversation > .new-mark {` in `src/{snake}/agents/agents.tcss`
-- `dock: bottom;` in `src/{snake}/agents/agents.tcss`
-- `display: none;` in `src/{snake}/agents/agents.tcss`
-- `width: 100%;` in `src/{snake}/agents/agents.tcss`
-- `height: 1;` in `src/{snake}/agents/agents.tcss`
-- `text-align: right;` in `src/{snake}/agents/agents.tcss`
-- `background: $background;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- conversation */
+  Conversation {
+      height: 1fr;
+      background: $background;
+      scrollbar-size-vertical: 1;
+      &:focus {
+          background-tint: $background 0%;
+      }
+  }
+
+  Conversation > .new-mark {
+      dock: bottom;
+      display: none;
+      width: 100%;
+      height: 1;
+      text-align: right;
+      background: $background;
+  }
+  ```
 
 ## Example
 

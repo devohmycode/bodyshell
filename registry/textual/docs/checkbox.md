@@ -18,24 +18,30 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 1 text in `src/{snake}/locales/fr.toml`
 - `from .checkbox import CheckBox` in `src/{snake}/components/__init__.py`
 - `"CheckBox",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- checkbox */` in `src/{snake}/components/components.tcss`
-- `CheckBox {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `margin-bottom: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `CheckBox > .checkbox--box {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `CheckBox > .checkbox--label {` in `src/{snake}/components/components.tcss`
-- `color: $text;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `CheckBox:focus > .checkbox--label {` in `src/{snake}/components/components.tcss`
-- `color: $block-cursor-foreground;` in `src/{snake}/components/components.tcss`
-- `background: $block-cursor-background;` in `src/{snake}/components/components.tcss`
-- `text-style: $block-cursor-text-style;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- checkbox */
+  CheckBox {
+      width: auto;
+      height: 1;
+      margin-bottom: 1;
+  }
+
+  CheckBox > .checkbox--box {
+      color: $accent;
+      text-style: bold;
+  }
+
+  CheckBox > .checkbox--label {
+      color: $text;
+  }
+
+  CheckBox:focus > .checkbox--label {
+      color: $block-cursor-foreground;
+      background: $block-cursor-background;
+      text-style: $block-cursor-text-style;
+  }
+  ```
 
 ## Example
 

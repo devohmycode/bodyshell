@@ -16,30 +16,35 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - `src/{snake}/components/notification.py`
 - `from .notification import toast` in `src/{snake}/components/__init__.py`
 - `"toast",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- notification */` in `src/{snake}/components/components.tcss`
-- `Toast {` in `src/{snake}/components/components.tcss`
-- `background: $surface;` in `src/{snake}/components/components.tcss`
-- `color: $text;` in `src/{snake}/components/components.tcss`
-- `border-left: outer $accent;` in `src/{snake}/components/components.tcss`
-- `&.-warning {` in `src/{snake}/components/components.tcss`
-- `border-left: outer $warning;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `&.-error {` in `src/{snake}/components/components.tcss`
-- `border-left: outer $danger;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Toast > .toast--title {` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii Toast {` in `src/{snake}/components/components.tcss`
-- `border-left: ascii $accent;` in `src/{snake}/components/components.tcss`
-- `&.-warning {` in `src/{snake}/components/components.tcss`
-- `border-left: ascii $warning;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `&.-error {` in `src/{snake}/components/components.tcss`
-- `border-left: ascii $danger;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- notification */
+  Toast {
+      background: $surface;
+      color: $text;
+      border-left: outer $accent;
+      &.-warning {
+          border-left: outer $warning;
+      }
+      &.-error {
+          border-left: outer $danger;
+      }
+  }
+
+  Toast > .toast--title {
+      text-style: bold;
+  }
+
+  App.-ascii Toast {
+      border-left: ascii $accent;
+      &.-warning {
+          border-left: ascii $warning;
+      }
+      &.-error {
+          border-left: ascii $danger;
+      }
+  }
+  ```
 
 ## Example
 

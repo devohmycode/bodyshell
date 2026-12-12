@@ -19,14 +19,18 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 4 texts in `src/{snake}/locales/fr.toml`
 - `from .tool_call import ToolCall` in `src/{snake}/agents/__init__.py`
 - `"ToolCall",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- tool call */` in `src/{snake}/agents/agents.tcss`
-- `ToolCall {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `ToolCall > .tool-details {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `padding-left: 4;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- tool call */
+  ToolCall {
+      height: auto;
+  }
+
+  ToolCall > .tool-details {
+      height: auto;
+      padding-left: 4;
+  }
+  ```
 
 ## Example
 

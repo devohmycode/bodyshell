@@ -19,15 +19,19 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 2 texts in `src/{snake}/locales/fr.toml`
 - `from .reasoning import Reasoning` in `src/{snake}/agents/__init__.py`
 - `"Reasoning",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- reasoning */` in `src/{snake}/agents/agents.tcss`
-- `Reasoning {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Reasoning > .reasoning-text {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `padding-left: 2;` in `src/{snake}/agents/agents.tcss`
-- `color: $text-muted;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- reasoning */
+  Reasoning {
+      height: auto;
+  }
+
+  Reasoning > .reasoning-text {
+      height: auto;
+      padding-left: 2;
+      color: $text-muted;
+  }
+  ```
 
 ## Example
 

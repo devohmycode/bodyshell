@@ -16,15 +16,19 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - `src/{snake}/components/spinner.py`
 - `from .spinner import Spinner` in `src/{snake}/components/__init__.py`
 - `"Spinner",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- spinner */` in `src/{snake}/components/components.tcss`
-- `Spinner {` in `src/{snake}/components/components.tcss`
-- `width: auto;` in `src/{snake}/components/components.tcss`
-- `height: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `Spinner > .spinner--frame {` in `src/{snake}/components/components.tcss`
-- `color: $accent;` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- spinner */
+  Spinner {
+      width: auto;
+      height: 1;
+  }
+
+  Spinner > .spinner--frame {
+      color: $accent;
+      text-style: bold;
+  }
+  ```
 
 ## Example
 

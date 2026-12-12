@@ -19,33 +19,41 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - 2 texts in `src/{snake}/locales/fr.toml`
 - `from .message import Message` in `src/{snake}/agents/__init__.py`
 - `"Message",` in `src/{snake}/agents/__init__.py`
-- `/* ---------------------------------------------------------------- message */` in `src/{snake}/agents/agents.tcss`
-- `Message {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `margin-bottom: 1;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Message > .message-who {` in `src/{snake}/agents/agents.tcss`
-- `height: 1;` in `src/{snake}/agents/agents.tcss`
-- `text-style: bold;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Message.-user > .message-who {` in `src/{snake}/agents/agents.tcss`
-- `color: $accent;` in `src/{snake}/agents/agents.tcss`
-- `text-style: none;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Message > .message-blocks {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `padding-left: 2;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Message CodeBlock {` in `src/{snake}/agents/agents.tcss`
-- `padding-left: 2;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `Note {` in `src/{snake}/agents/agents.tcss`
-- `height: auto;` in `src/{snake}/agents/agents.tcss`
-- `color: $text-muted;` in `src/{snake}/agents/agents.tcss`
-- `&.-error {` in `src/{snake}/agents/agents.tcss`
-- `color: $danger;` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
-- `}` in `src/{snake}/agents/agents.tcss`
+- its rules in `src/{snake}/agents/agents.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- message */
+  Message {
+      height: auto;
+      margin-bottom: 1;
+  }
+
+  Message > .message-who {
+      height: 1;
+      text-style: bold;
+  }
+
+  Message.-user > .message-who {
+      color: $accent;
+      text-style: none;
+  }
+
+  Message > .message-blocks {
+      height: auto;
+      padding-left: 2;
+  }
+
+  Message CodeBlock {
+      padding-left: 2;
+  }
+
+  Note {
+      height: auto;
+      color: $text-muted;
+      &.-error {
+          color: $danger;
+      }
+  }
+  ```
 
 ## Example
 

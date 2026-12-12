@@ -17,39 +17,47 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - the components it uses: [button](button.md)
 - `from .dialog import ConfirmDialog` in `src/{snake}/components/__init__.py`
 - `"ConfirmDialog",` in `src/{snake}/components/__init__.py`
-- `/* ---------------------------------------------------------------- confirmation dialog */` in `src/{snake}/components/components.tcss`
-- `ConfirmDialog {` in `src/{snake}/components/components.tcss`
-- `align: center middle;` in `src/{snake}/components/components.tcss`
-- `background: $background 60%;` in `src/{snake}/components/components.tcss`
-- `&:ansi {` in `src/{snake}/components/components.tcss`
-- `background: transparent;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `.dialog {` in `src/{snake}/components/components.tcss`
-- `width: 52;` in `src/{snake}/components/components.tcss`
-- `max-width: 100%;` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `border: solid $accent;` in `src/{snake}/components/components.tcss`
-- `background: $surface;` in `src/{snake}/components/components.tcss`
-- `padding: 1 2;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `.dialog-title {` in `src/{snake}/components/components.tcss`
-- `text-style: bold;` in `src/{snake}/components/components.tcss`
-- `margin-bottom: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `.dialog-message {` in `src/{snake}/components/components.tcss`
-- `margin-bottom: 1;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `.dialog-buttons {` in `src/{snake}/components/components.tcss`
-- `height: auto;` in `src/{snake}/components/components.tcss`
-- `align-horizontal: right;` in `src/{snake}/components/components.tcss`
-- `& > ActionButton {` in `src/{snake}/components/components.tcss`
-- `margin-left: 2;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
-- `App.-ascii .dialog {` in `src/{snake}/components/components.tcss`
-- `border: ascii $border;` in `src/{snake}/components/components.tcss`
-- `}` in `src/{snake}/components/components.tcss`
+- its rules in `src/{snake}/components/components.tcss`:
+  ```css
+  /* ---------------------------------------------------------------- confirmation dialog */
+  ConfirmDialog {
+      align: center middle;
+      background: $background 60%;
+      &:ansi {
+          background: transparent;
+      }
+  }
+
+  .dialog {
+      width: 52;
+      max-width: 100%;
+      height: auto;
+      border: solid $accent;
+      background: $surface;
+      padding: 1 2;
+  }
+
+  .dialog-title {
+      text-style: bold;
+      margin-bottom: 1;
+  }
+
+  .dialog-message {
+      margin-bottom: 1;
+  }
+
+  .dialog-buttons {
+      height: auto;
+      align-horizontal: right;
+      & > ActionButton {
+          margin-left: 2;
+      }
+  }
+
+  App.-ascii .dialog {
+      border: ascii $border;
+  }
+  ```
 
 ## Example
 
