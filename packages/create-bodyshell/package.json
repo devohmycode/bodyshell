@@ -1,6 +1,6 @@
 {
   "name": "create-bodyshell",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Create a web, desktop or terminal app from a Bodyshell UI template, keeping only the components of the chosen profile; then add modules, components and pages, and check the result.",
   "type": "module",
   "bin": {
