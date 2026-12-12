@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Dropdown list",
+  "description": "A drop-down value for a setting with a few choices, shown as [ English ▾ ]: ← → (or h l) step through the values, Enter, Space or a click go to the next one.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "radio-group"
+  ],
+  "docs": "Dropdown list is in src/components/select.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/select.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": [
+      "radio-group"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/select.tsx",
+      "content": "// A drop-down value for a setting with a few choices, shown as [ English ▾ ]: ← → (or h l) step through the values,\n// Enter, Space or a click go to the next one.\n\nimport { isLeft, isPress, isRight, useKeys } from '../keys.ts';\nimport { fit } from '../theme/symbols.ts';\nimport { T, useUi } from '../ui.tsx';\nimport type { Option } from './choice.tsx';\n\nexport interface SelectProps<V extends string> {\n  options: readonly Option<V>[];\n  value: V;\n  onChange: (value: V) => void;\n  focused: boolean;\n  /** The columns of the value between the brackets. */\n  width?: number;\n}\n\nexport function Select<V extends string>({ options, value, onChange, focused, width = 20 }: SelectProps<V>) {\n  const { theme, sym } = useUi();\n  const index = Math.max(0, options.findIndex((o) => o.value === value));\n  const last = options.length - 1;\n  const choose = (i: number) => {\n    const option = options[i];\n    if (option && i !== index) onChange(option.value);\n  };\n  const next = () => choose(index === last ? 0 : index + 1);\n  useKeys(focused, (key) => {\n    if (isLeft(key)) choose(index === 0 ? last : index - 1);\n    else if (isRight(key) || isPress(key)) next();\n  });\n  const label = fit(options[index]?.label ?? '', width, sym.ellipsis).padEnd(width);\n  return (\n    <box flexDirection=\"row\">\n      <T look={focused ? theme.selected : undefined} wrap=\"none\" onMouseDown={next}>\n        {'[ '}\n        <T look={focused ? theme.selected : theme.accent}>{label}</T>\n        {` ${sym.dropdown} ]`}\n      </T>\n    </box>\n  );\n}\n",
+      "target": "src/components/select.tsx"
+    }
+  ]
+}

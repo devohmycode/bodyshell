@@ -6,7 +6,8 @@ import { useKeyboard, useRenderer, useTerminalDimensions } from '@opentui/react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/dialog.tsx';
 import { Toast, useToast } from '../components/toast.tsx';
-import { DEPTH_NAME, LANGUAGE_NAME, MODE_NAME, resolveLanguage, translator } from '../i18n/index.ts';
+import { translator } from '../i18n/index.ts';
+import { DEPTH_NAME, LANGUAGE_NAME, MODE_NAME, resolveLanguage } from '../i18n/names.ts';
 import { isCtrl, isDown, isKey, isPress, isUp, typed } from '../keys.ts';
 import { PAGES } from '../pages/index.ts';
 import { saveSettings, type Settings } from '../settings.ts';
@@ -315,7 +316,9 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
                 <StatusBar columns={columns} kind={focusKind} back={paneShown} hints={rules.hints} />
                 {toast ? (
                   <box position="absolute" bottom={2} right={2} zIndex={10}>
+                    {/* @bodyshell-example toast */}
                     <Toast message={toast.message} tone={toast.tone} maxWidth={toastMax} />
+                    {/* @bodyshell-example-end */}
                   </box>
                 ) : null}
                 {help || dialog ? (
@@ -323,6 +326,7 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
                     {help ? (
                       <HelpDialog width={dialogWidth} maxHeight={rows - 2} scroll={helpScroll} onScrollable={setHelpScrolls} />
                     ) : dialog ? (
+                      // @bodyshell-example dialog
                       <Dialog
                         title={dialog.title}
                         width={confirmWidth}
@@ -334,6 +338,7 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
                       >
                         <T width={confirmWidth - 4}>{dialog.message}</T>
                       </Dialog>
+                      // @bodyshell-example-end
                     ) : null}
                   </box>
                 ) : null}

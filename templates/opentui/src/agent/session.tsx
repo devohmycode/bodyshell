@@ -5,14 +5,13 @@
 import type { Clock } from '@opentui/core';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { useClock } from '../ui.tsx';
-import { createDemoSource } from './demo.ts';
 import { applyEvent, emptyConversation, isBusy, type AgentEvent, type AnswerEvent, type Conversation, type Decision } from './events.ts';
 import type { AgentRun, AgentSource } from './source.ts';
 
 export interface AgentOptionsValue {
   /** The clock the demo and the thinking time run on; the renderer's when it is left out (a ManualClock in tests). */
   clock?: Clock;
-  /** Where the events come from; the demo when it is left out. */
+  /** Where the events come from; the session's own source when it is left out. */
   source?: AgentSource;
 }
 
@@ -85,11 +84,21 @@ interface Running {
   run: AgentRun | null;
 }
 
-export function AgentSession({ children }: { children?: ReactNode }) {
+interface AgentSessionProps {
+  /** Makes the source on the session's clock when <AgentOptions> gives none: the demo, in the template. */
+  source?: (clock: Clock) => AgentSource;
+  children?: ReactNode;
+}
+
+export function AgentSession({ source: make, children }: AgentSessionProps) {
   const options = useContext(AgentOptions);
   const rendererClock = useClock();
   const clock = options.clock ?? rendererClock;
-  const source = useMemo(() => options.source ?? createDemoSource(clock), [options.source, clock]);
+  const source = useMemo(() => {
+    const given = options.source ?? make?.(clock);
+    if (!given) throw new Error('<AgentSession> has no source: give it one, or wrap it in <AgentOptions.Provider value={{ source }}>');
+    return given;
+  }, [options.source, make, clock]);
   const [state, dispatch] = useReducer(reduce, undefined, (): State => ({
     conversation: emptyConversation(),
     draft: '',

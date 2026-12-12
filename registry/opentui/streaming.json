@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text: text that arrives in pieces, with a ▍ mark at its end while it comes. Given a width, it breaks its lines at spaces there, the mark glued to the last word so that it wraps with it.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Streaming text is in src/agent/components/streaming-text.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/streaming.md",
+  "meta": {
+    "template": "opentui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/streaming-text.tsx",
+      "content": "// Streaming text: text that arrives in pieces, with a ▍ mark at its end while it comes. Given a width, it breaks its\n// lines at spaces there, the mark glued to the last word so that it wraps with it.\n\nimport type { ColorName } from '../../theme/palette.ts';\nimport { wrapWords } from '../../theme/symbols.ts';\nimport { T, useUi } from '../../ui.tsx';\nimport { agentMarks } from '../marks.ts';\n\nexport interface StreamingTextProps {\n  text: string;\n  /** More is coming: the mark shows at the end. */\n  streaming?: boolean;\n  tone?: ColorName;\n  /** The columns the text has; OpenTUI wraps it where it stands when it is left out. */\n  width?: number | undefined;\n}\n\nexport function StreamingText({ text, streaming = false, tone = 'text', width }: StreamingTextProps) {\n  const { sym } = useUi();\n  const mark = streaming ? agentMarks(sym.ascii).streaming : '';\n  const whole = width === undefined ? text + mark : wrapWords(text + mark, width).join('\\n');\n  const body = mark ? [...whole].slice(0, -[...mark].length).join('') : whole;\n  return (\n    <T tone={tone} wrap={width === undefined ? 'word' : 'none'}>\n      {body}\n      {mark ? <T tone=\"accent\">{mark}</T> : null}\n    </T>\n  );\n}\n",
+      "target": "src/agent/components/streaming-text.tsx"
+    }
+  ]
+}

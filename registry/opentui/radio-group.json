@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Radio buttons in a row, for a setting: ← → (or h l) choose the previous or next value, Enter or Space the next one; a click chooses the value under the pointer.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group is in src/components/choice.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/radio-group.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/choice.tsx",
+      "content": "// Radio buttons in a row, for a setting: ← → (or h l) choose the previous or next value, Enter or Space the next one;\n// a click chooses the value under the pointer. Where the row is too narrow for them all, they go on to the next line.\n\nimport { isLeft, isPress, isRight, useKeys } from '../keys.ts';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface Option<V extends string> {\n  value: V;\n  label: string;\n}\n\nexport interface ChoiceProps<V extends string> {\n  options: readonly Option<V>[];\n  value: V;\n  onChange: (value: V) => void;\n  focused: boolean;\n}\n\nexport function Choice<V extends string>({ options, value, onChange, focused }: ChoiceProps<V>) {\n  const { theme, sym } = useUi();\n  const index = Math.max(0, options.findIndex((o) => o.value === value));\n  const last = options.length - 1;\n  const choose = (i: number) => {\n    const option = options[i];\n    if (option && i !== index) onChange(option.value);\n  };\n  useKeys(focused, (key) => {\n    if (isLeft(key)) choose(Math.max(0, index - 1));\n    else if (isRight(key)) choose(Math.min(last, index + 1));\n    else if (isPress(key)) choose(index === last ? 0 : index + 1);\n  });\n  return (\n    <box flexDirection=\"row\" flexWrap=\"wrap\" columnGap={3}>\n      {options.map((option, i) => (\n        <box key={option.value} flexShrink={0}>\n          <T look={i === index ? (focused ? theme.selected : theme.accent) : undefined} wrap=\"none\" onMouseDown={() => choose(i)}>\n            {`${i === index ? sym.radioOn : sym.radioOff} ${option.label}`}\n          </T>\n        </box>\n      ))}\n    </box>\n  );\n}\n",
+      "target": "src/components/choice.tsx"
+    }
+  ]
+}

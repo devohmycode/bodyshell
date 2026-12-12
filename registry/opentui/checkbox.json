@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox: Space or Enter ticks and unticks it, and so does a click.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Checkbox is in src/components/checkbox.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/checkbox.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/checkbox.tsx",
+      "content": "// A checkbox: Space or Enter ticks and unticks it, and so does a click.\n\nimport { isPress, useKeys } from '../keys.ts';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface CheckboxProps {\n  checked: boolean;\n  onChange: (checked: boolean) => void;\n  label: string;\n  focused: boolean;\n}\n\nexport function Checkbox({ checked, onChange, label, focused }: CheckboxProps) {\n  const { theme, sym } = useUi();\n  useKeys(focused, (key) => {\n    if (isPress(key)) onChange(!checked);\n  });\n  return (\n    <box flexDirection=\"row\">\n      <T look={focused ? theme.selected : undefined} wrap=\"none\" onMouseDown={() => onChange(!checked)}>\n        <T look={focused ? theme.selected : checked ? theme.accent : undefined}>{checked ? sym.checked : sym.unchecked}</T>\n        {` ${label}`}\n      </T>\n    </box>\n  );\n}\n",
+      "target": "src/components/checkbox.tsx"
+    }
+  ]
+}
