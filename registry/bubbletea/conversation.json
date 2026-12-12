@@ -1,0 +1,67 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "conversation",
+  "type": "registry:ui",
+  "title": "Conversation",
+  "description": "The conversation (ConversationView): the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "message"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.empty": "Write a message below and press Enter: a demo agent answers it with a sample exchange.",
+        "agent.new": "new"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.empty": "Écrivez un message ci-dessous et appuyez sur Entrée : un agent de démonstration y répond par un échange type.",
+        "agent.new": "nouveau"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Conversation is in internal/agent/conversation.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/conversation.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "plan",
+      "reasoning",
+      "code-block",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call",
+      "message"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/conversation.go",
+      "content": "package agent\n\nimport (\n\t\"github.com/charmbracelet/x/ansi\"\n\n\t\"{slug}/internal/components\"\n)\n\n// Selection is where the focus stands in the conversation: the block under the cursor (Turn -1 for none), and the\n// cursor of an approval waiting for an answer.\ntype Selection struct {\n\tBlock   Ref\n\tChoice  int\n\tFocused bool\n}\n\n// NoSelection selects nothing.\nvar NoSelection = Selection{Block: Ref{Turn: -1, Block: -1}}\n\n// ConversationView draws the turns and scrolls them. It follows the latest line while the reader is at the\n// bottom; scrolling up lets go of it, and a \"↓ new\" mark shows in the bottom right corner when something arrives\n// meanwhile; End comes back to the latest line.\ntype ConversationView struct {\n\tFollow bool // the view follows the latest line\n\tTop    int  // the first line in view, while it does not follow\n\tUnseen bool // something arrived below while the view did not follow\n}\n\n// NewConversationView makes a view that follows the latest line.\nfunc NewConversationView() ConversationView { return ConversationView{Follow: true} }\n\n// Lines draws every turn, a blank line between two turns, and says where each block stands in the lines.\nfunc (v ConversationView) Lines(l Look, c Conversation, width int, sel Selection) ([]string, map[Ref][2]int) {\n\tt := l.Theme\n\twhere := map[Ref][2]int{}\n\tif len(c.Turns) == 0 {\n\t\treturn wrap(l.T(\"agent.empty\"), width, t.Muted), where\n\t}\n\tvar out []string\n\tfor i, turn := range c.Turns {\n\t\tif i > 0 {\n\t\t\tout = append(out, \"\")\n\t\t}\n\t\to := MessageOptions{Coming: i == len(c.Turns)-1 && c.State == StateWriting, Selected: -1, Choice: sel.Choice, Focused: sel.Focused}\n\t\tif sel.Block.Turn == i {\n\t\t\to.Selected = sel.Block.Block\n\t\t}\n\t\tlines, spans := MessageView(l, turn, width, o)\n\t\tfor j, s := range spans {\n\t\t\twhere[Ref{i, j}] = [2]int{len(out) + s[0], len(out) + s[1]}\n\t\t}\n\t\tout = append(out, lines...)\n\t}\n\treturn out, where\n}\n\n// top is the first line in view.\nfunc (v ConversationView) top(total, height int) int {\n\tif v.Follow {\n\t\treturn max(0, total-height)\n\t}\n\treturn max(0, min(v.Top, total-height))\n}\n\n// Window is the part of the lines in view, height rows width cells wide, with the \"↓ new\" mark when something\n// arrived below while the view did not follow.\nfunc (v ConversationView) Window(l Look, lines []string, width, height int) []string {\n\tout := make([]string, height)\n\ttop := v.top(len(lines), height)\n\tfor i := range out {\n\t\tif n := top + i; n < len(lines) {\n\t\t\tout[i] = components.Pad(lines[n], width)\n\t\t} else {\n\t\t\tout[i] = components.Pad(\"\", width)\n\t\t}\n\t}\n\tif v.Unseen && !v.Follow && height > 0 {\n\t\tmark := l.marks().below + \" \" + l.T(\"agent.new\")\n\t\tw := components.Width(mark)\n\t\tif w < width {\n\t\t\tlast := out[height-1]\n\t\t\tout[height-1] = ansi.Truncate(last, width-w-1, \"\") + ansi.ResetStyle + \" \" + l.Theme.Accent.Bold(true).Render(mark)\n\t\t}\n\t}\n\treturn out\n}\n\n// Scroll moves the view by delta lines; reaching the bottom follows the latest line again.\nfunc (v *ConversationView) Scroll(delta, total, height int) {\n\tv.Top = max(0, min(v.top(total, height)+delta, total-height))\n\tv.settle(total, height)\n}\n\n// End comes back to the latest line and follows it again.\nfunc (v *ConversationView) End() { v.Follow, v.Unseen = true, false }\n\n// Show scrolls as little as needed to bring the lines of span (from, to) into view, its first line first.\nfunc (v *ConversationView) Show(span [2]int, total, height int) {\n\ttop := v.top(total, height)\n\tif span[1] > top+height {\n\t\ttop = span[1] - height\n\t}\n\tif span[0] < top {\n\t\ttop = span[0]\n\t}\n\tv.Top = max(0, min(top, total-height))\n\tv.settle(total, height)\n}\n\n// Arrived records that something came: the mark shows unless the view follows.\nfunc (v *ConversationView) Arrived() {\n\tif !v.Follow {\n\t\tv.Unseen = true\n\t}\n}\n\nfunc (v *ConversationView) settle(total, height int) {\n\tv.Follow = v.Top >= total-height\n\tif v.Follow {\n\t\tv.Unseen = false\n\t}\n}\n",
+      "target": "internal/agent/conversation.go"
+    },
+    {
+      "path": "internal/agent/conversation_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestConversationFollowsLetsGoAndComesBack(t *testing.T) {\n\tvar c Conversation\n\tfor i := range 6 {\n\t\tc = Apply(c, Message{Who: You, Text: strings.Repeat(\"word \", i+1)}, t0)\n\t}\n\tv := NewConversationView()\n\tlines, where := v.Lines(unicode, c, 40, NoSelection)\n\tif len(lines) != 6*2+5 || where[Ref{5, 0}] != [2]int{lines5(lines), len(lines)} {\n\t\tt.Fatalf(\"six turns of two lines and five blank lines: %d %v\", len(lines), where[Ref{5, 0}])\n\t}\n\twin := plain(v.Window(unicode, lines, 40, 4))\n\tif win[3] != \"  word word word word word word\" {\n\t\tt.Fatalf(\"it follows the latest line: %q\", win)\n\t}\n\tv.Scroll(-5, len(lines), 4)\n\tif v.Follow {\n\t\tt.Fatal(\"scrolling up lets go\")\n\t}\n\tv.Arrived()\n\twin = plain(v.Window(unicode, lines, 40, 4))\n\tif !strings.HasSuffix(win[3], \"↓ new\") {\n\t\tt.Fatalf(\"something arrived: %q\", win[3])\n\t}\n\tif got := plain(v.Window(ascii, lines, 40, 4))[3]; !strings.HasSuffix(got, \"v new\") {\n\t\tt.Fatalf(\"ascii mark: %q\", got)\n\t}\n\tv.Scroll(100, len(lines), 4)\n\tif !v.Follow || v.Unseen {\n\t\tt.Fatal(\"back at the bottom it follows again\")\n\t}\n\tv.Scroll(-3, len(lines), 4)\n\tv.End()\n\tif !v.Follow || v.Unseen {\n\t\tt.Fatal(\"End follows again\")\n\t}\n\tv.Show(where[Ref{0, 0}], len(lines), 4)\n\tif v.Follow || v.Top != where[Ref{0, 0}][0] {\n\t\tt.Fatalf(\"showing a block above lets go: %+v\", v)\n\t}\n\tsame(t, \"empty\", NewConversationView().Window(unicode, func() []string {\n\t\tl, _ := NewConversationView().Lines(unicode, Conversation{}, 40, NoSelection)\n\t\treturn l\n\t}(), 40, 3), \"Write a message below and press Enter: a\", \"demo agent answers it with a sample\", \"exchange.\")\n}\n\n// lines5 is where the sixth turn's text starts: five turns of two lines, five blank lines, the speaker's line.\nfunc lines5([]string) int { return 5*2 + 5 + 1 }\n",
+      "target": "internal/agent/conversation_test.go"
+    }
+  ]
+}

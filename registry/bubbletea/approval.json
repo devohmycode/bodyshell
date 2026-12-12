@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "An approval (ApprovalView): a card where the agent asks before a tool runs, with the tool in its title, the risk, what the call would touch and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.ask": "Allow %s?",
+        "agent.risk.low": "low risk",
+        "agent.risk.medium": "medium risk",
+        "agent.risk.high": "high risk",
+        "agent.allow_once": "Allow once",
+        "agent.allow_always": "Always allow",
+        "agent.deny": "Deny"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.ask": "Autoriser %s ?",
+        "agent.risk.low": "risque faible",
+        "agent.risk.medium": "risque moyen",
+        "agent.risk.high": "risque élevé",
+        "agent.allow_once": "Autoriser une fois",
+        "agent.allow_always": "Toujours autoriser",
+        "agent.deny": "Refuser"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Approval is in internal/agent/approval.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/approval.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/approval.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\n\t\"{slug}/internal/components\"\n\t\"{slug}/internal/i18n\"\n)\n\n// Choices are the answers an approval offers, in the order of its buttons.\nvar Choices = []Answer{AllowOnce, AllowAlways, Deny}\n\n// ApprovalView draws the card where the agent asks before a tool runs: the tool in its title, the risk on the right\n// of its top border, what the call would touch, and the three choices, Allow once, Always allow and Deny. The\n// border is in the warning colour, a high risk in the danger colour. The choice under the cursor is drawn as the\n// focused row of a list when the card has the focus (focused), else as an inactive one.\nfunc ApprovalView(l Look, call ToolCall, width int, choice int, focused bool) []string {\n\tt := l.Theme\n\tsym := t.Sym\n\tinner := max(4, width-2)\n\tborder := t.Warning\n\n\trisk := l.T(riskKey(call.Risk))\n\triskStyle := t.Muted\n\tswitch call.Risk {\n\tcase RiskMedium:\n\t\triskStyle = t.Warning\n\tcase RiskHigh:\n\t\triskStyle = t.Danger\n\t}\n\ttitle := l.Tf(\"agent.ask\", call.Name)\n\troom := inner - 5 - components.Width(risk)\n\tif room < 4 {\n\t\trisk, room = \"\", inner-3\n\t}\n\ttitle = l.cut(title, max(1, room))\n\tfill := max(0, inner-5-components.Width(title)-components.Width(risk))\n\ttop := border.Render(sym.TopLeft+\" \") + t.Bold.Render(title) + border.Render(\" \"+strings.Repeat(sym.Horizontal, fill)+\" \")\n\tif risk != \"\" {\n\t\ttop += riskStyle.Render(risk) + border.Render(\" \"+sym.Horizontal+sym.TopRight)\n\t} else {\n\t\ttop = border.Render(sym.TopLeft+\" \") + t.Bold.Render(title) + border.Render(\" \"+strings.Repeat(sym.Horizontal, max(0, inner-2-components.Width(title)))+sym.TopRight)\n\t}\n\trow := func(s string) string {\n\t\treturn border.Render(sym.Vertical) + \" \" + components.Pad(s, inner-2) + \" \" + border.Render(sym.Vertical)\n\t}\n\n\tout := []string{top}\n\tif call.Touches != \"\" {\n\t\tout = append(out, row(l.countsIn(l.cut(call.Touches, inner-2))))\n\t}\n\tvar line []string\n\tused := 0\n\tfor i, a := range Choices {\n\t\tlabel := \"[ \" + l.cut(l.T(answerKey(a)), inner-6) + \" ]\"\n\t\tstyle := t.Text\n\t\tif i == choice {\n\t\t\tstyle = t.SelectedBlur\n\t\t\tif focused {\n\t\t\t\tstyle = t.Selected\n\t\t\t}\n\t\t}\n\t\tw := components.Width(label)\n\t\tif used > 0 && used+2+w > inner-2 {\n\t\t\tout = append(out, row(strings.Join(line, \"  \")))\n\t\t\tline, used = nil, 0\n\t\t}\n\t\tif used > 0 {\n\t\t\tused += 2\n\t\t}\n\t\tline = append(line, style.Render(label))\n\t\tused += w\n\t}\n\tout = append(out, row(strings.Join(line, \"  \")))\n\treturn append(out, border.Render(sym.BottomLeft+strings.Repeat(sym.Horizontal, inner)+sym.BottomRight))\n}\n\nfunc riskKey(r Risk) string {\n\tswitch r {\n\tcase RiskHigh:\n\t\treturn i18n.Key(\"agent.risk.high\")\n\tcase RiskMedium:\n\t\treturn i18n.Key(\"agent.risk.medium\")\n\tdefault:\n\t\treturn i18n.Key(\"agent.risk.low\")\n\t}\n}\n\nfunc answerKey(a Answer) string {\n\tswitch a {\n\tcase AllowAlways:\n\t\treturn i18n.Key(\"agent.allow_always\")\n\tcase Deny:\n\t\treturn i18n.Key(\"agent.deny\")\n\tdefault:\n\t\treturn i18n.Key(\"agent.allow_once\")\n\t}\n}\n",
+      "target": "internal/agent/approval.go"
+    },
+    {
+      "path": "internal/agent/approval_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestApproval(t *testing.T) {\n\tcall := ToolCall{ID: \"c2\", Name: \"edit_file\", Touches: \"src/settings.rs  +1 -1\", Asked: true, Mark: MarkRunning}\n\tsame(t, \"unicode\", ApprovalView(unicode, call, 52, 0, true),\n\t\t\"┌ Allow edit_file? ───────────────────── low risk ─┐\",\n\t\t\"│ src/settings.rs  +1 -1                           │\",\n\t\t\"│ [ Allow once ]  [ Always allow ]  [ Deny ]       │\",\n\t\t\"└──────────────────────────────────────────────────┘\")\n\tcall.Risk = RiskHigh\n\tsame(t, \"ascii, high risk\", ApprovalView(ascii, call, 52, 2, false),\n\t\t\"+ Allow edit_file? \"+strings.Repeat(\"-\", 20)+\" high risk -+\",\n\t\t\"| src/settings.rs  +1 -1                           |\",\n\t\t\"| [ Allow once ]  [ Always allow ]  [ Deny ]       |\",\n\t\t\"+--------------------------------------------------+\")\n\tnarrow := ApprovalView(unicode, call, 30, 1, true)\n\tfits(t, \"narrow card\", narrow, 30)\n\tif len(narrow) < 5 {\n\t\tt.Errorf(\"the choices wrap when the card is narrow: %q\", plain(narrow))\n\t}\n\tfocused := ApprovalView(unicode, call, 52, 1, true)[2]\n\tif !strings.Contains(focused, unicode.Theme.Selected.Render(\"[ Always allow ]\")) {\n\t\tt.Error(\"the choice under the cursor is drawn as the focused row\")\n\t}\n}\n",
+      "target": "internal/agent/approval_test.go"
+    }
+  ]
+}

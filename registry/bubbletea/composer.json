@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "composer",
+  "type": "registry:ui",
+  "title": "Composer",
+  "description": "The composer, on Bubbles' textarea (Composer): the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one line that grows to five, then scrolls; Ctrl+J adds a line, and the page sends the message on Enter.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Composer is in internal/agent/composer.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/composer.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/composer.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\n\t\"charm.land/bubbles/v2/key\"\n\t\"charm.land/bubbles/v2/textarea\"\n\ttea \"charm.land/bubbletea/v2\"\n\t\"charm.land/lipgloss/v2\"\n\n\t\"{slug}/internal/components\"\n\t\"{slug}/internal/theme\"\n)\n\n// The composer grows from one line to this many, then scrolls.\nconst composerLines = 5\n\n// Composer is the field where a message is written, on Bubbles' textarea: its prompt mark \">\" and a placeholder,\n// one line that grows to five. Ctrl+J, or Alt+Enter where the terminal reports it, adds a line; the page sends the\n// message on Enter. Ctrl+B and PgUp, PgDn are left to the shell and the conversation.\ntype Composer struct {\n\tmodel textarea.Model\n}\n\n// NewComposer makes an empty composer.\nfunc NewComposer() Composer {\n\tm := textarea.New()\n\tm.ShowLineNumbers = false\n\tm.DynamicHeight = true\n\tm.MinHeight = 1\n\tm.MaxHeight = composerLines\n\tm.MaxContentHeight = 1000 // a longer message scrolls inside the five lines\n\tm.EndOfBufferCharacter = ' '\n\tm.SetPromptFunc(2, func(info textarea.PromptInfo) string {\n\t\tif info.LineNumber == 0 {\n\t\t\treturn \"> \"\n\t\t}\n\t\treturn \"  \"\n\t})\n\tkm := textarea.DefaultKeyMap()\n\tkm.InsertNewline = key.NewBinding(key.WithKeys(\"ctrl+j\", \"alt+enter\", \"shift+enter\"))\n\tkm.CharacterBackward = key.NewBinding(key.WithKeys(\"left\"))\n\tkm.PageUp, km.PageDown = key.NewBinding(), key.NewBinding()\n\tm.KeyMap = km\n\ts := textarea.DefaultStyles(true)\n\ts.Cursor.Blink = false // a steady cursor: no timer runs for it\n\tm.SetStyles(s)\n\treturn Composer{model: m}\n}\n\n// Focus gives the composer the focus: it shows its cursor and takes keys.\nfunc (c *Composer) Focus() { c.model.Focus() }\n\n// Blur takes the focus away.\nfunc (c *Composer) Blur() { c.model.Blur() }\n\n// Focused tells whether the composer has the focus.\nfunc (c *Composer) Focused() bool { return c.model.Focused() }\n\n// Value is the text written.\nfunc (c *Composer) Value() string { return c.model.Value() }\n\n// SetValue replaces the text, the cursor at its end.\nfunc (c *Composer) SetValue(s string) { c.model.SetValue(s) }\n\n// Reset empties the composer.\nfunc (c *Composer) Reset() { c.model.Reset() }\n\n// Update takes a key, or a pasted text, while the composer has the focus.\nfunc (c *Composer) Update(msg tea.Msg) tea.Cmd {\n\tif !c.model.Focused() {\n\t\treturn nil\n\t}\n\tvar cmd tea.Cmd\n\tc.model, cmd = c.model.Update(msg)\n\treturn cmd\n}\n\n// View draws the composer width cells wide: \"> \" and the text, or the placeholder while it is empty.\nfunc (c *Composer) View(l Look, width int, placeholder string) []string {\n\tt := l.Theme\n\tplain := lipgloss.NewStyle()\n\tstate := textarea.StyleState{\n\t\tBase: plain, Text: t.Text, CursorLine: plain, EndOfBuffer: t.Muted, LineNumber: t.Muted,\n\t\tCursorLineNumber: t.Muted, Placeholder: t.Muted, Prompt: t.Accent,\n\t}\n\ts := textarea.DefaultStyles(t.Dark)\n\ts.Focused, s.Blurred = state, state\n\ts.Cursor.Color, s.Cursor.Blink = t.Color(theme.Accent), false\n\tc.model.SetStyles(s)\n\tc.model.Placeholder = placeholder\n\tc.model.SetWidth(width)\n\tlines := strings.Split(c.model.View(), \"\\n\")\n\tfor i := range lines {\n\t\tlines[i] = components.Pad(lines[i], width)\n\t}\n\treturn lines\n}\n",
+      "target": "internal/agent/composer.go"
+    },
+    {
+      "path": "internal/agent/composer_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\ttea \"charm.land/bubbletea/v2\"\n)\n\nfunc TestComposer(t *testing.T) {\n\tc := NewComposer()\n\tsame(t, \"placeholder\", c.View(unicode, 30, \"Write a message\"), \"> Write a message\")\n\tc.Focus()\n\tfor _, r := range \"q?2\" {\n\t\tc.Update(tea.KeyPressMsg{Code: r, Text: string(r)})\n\t}\n\tif c.Value() != \"q?2\" {\n\t\tt.Fatalf(\"letters, digits and ? are text: %q\", c.Value())\n\t}\n\tfor range 7 {\n\t\tc.Update(tea.KeyPressMsg{Code: 'j', Mod: tea.ModCtrl})\n\t\tc.Update(tea.KeyPressMsg{Code: 'x', Text: \"x\"})\n\t}\n\tif n := strings.Count(c.Value(), \"\\n\"); n != 7 {\n\t\tt.Fatalf(\"Ctrl+J adds a line: %d\", n)\n\t}\n\tgot := c.View(ascii, 30, \"\")\n\tif len(got) != composerLines {\n\t\tt.Fatalf(\"the composer grows to five lines, then scrolls: %d\", len(got))\n\t}\n\tfits(t, \"composer\", got, 30)\n\tc.Reset()\n\tif got := c.View(unicode, 30, \"\"); len(got) != 1 || !strings.HasPrefix(plain(got)[0], \">\") {\n\t\tt.Fatalf(\"an empty composer is one line: %q\", plain(got))\n\t}\n\tc.Update(tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl})\n\tc.Update(tea.KeyPressMsg{Code: tea.KeyEnter})\n\tif c.Value() != \"\" {\n\t\tt.Fatalf(\"Enter and Ctrl+B are left to the page and the shell: %q\", c.Value())\n\t}\n}\n",
+      "target": "internal/agent/composer_test.go"
+    }
+  ]
+}
