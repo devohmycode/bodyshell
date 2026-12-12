@@ -32,6 +32,11 @@ concurrency:
   group: templates-${{ github.ref }}
   cancel-in-progress: true
 
+# Rust builds without debug information: the cached targets are much smaller, and a failing test still names its
+# file and line.
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   cli:
     name: create-bodyshell
@@ -227,11 +232,12 @@ jobs:
         run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-dev
           libwayland-dev libfontconfig-dev libfreetype-dev libvulkan-dev libx11-xcb-dev libxcb1-dev
-      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh gpui-ce out/native
@@ -257,10 +263,12 @@ jobs:
           node-version: 22
       # GPUI 0.3.15 needs Rust 1.100.
       - run: rustup update stable --no-self-update
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh gpui out/native
@@ -286,10 +294,12 @@ jobs:
           node-version: 22
       # eframe 0.38 needs Rust 1.95.
       - run: rustup update stable --no-self-update
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh egui out/native
@@ -346,10 +356,12 @@ jobs:
           node-version: 22
       # Slint 1.19 needs Rust 1.95.
       - run: rustup update stable --no-self-update
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh slint out/native
@@ -372,11 +384,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The compiled dependencies: saved by main's runs and read by every run. Both projects share the made one's target.
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh zgx out/native
@@ -396,10 +409,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
+      # Both projects share the made one's target.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/native/made -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh dioxus out/native
@@ -750,11 +765,13 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ${{ matrix.stack }} --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies, one cache for the four stacks: saved by main's runs from svelte's full profile on
+      # the system a pull request builds on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app/src-tauri -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          shared-key: tauri
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.stack == 'svelte' }}
       - name: Build the page
         working-directory: out/app
         run: npm install --no-audit --no-fund && npm run build
@@ -884,11 +901,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack slint --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo test (settings, palette, translations, the interface driven headless), then contrast.
       - name: Verify
         working-directory: out/app
@@ -917,11 +935,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack dioxus --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
@@ -954,11 +973,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack egui --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo test (palette, accent, settings, translations, the interface driven without a window), then contrast.
       - name: Verify
         working-directory: out/app
@@ -1050,11 +1070,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack ratatui --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest' && matrix.profile == 'full' }}
       # cargo test: rendering on TestBackend, keys, settings, and every text with its French; then the contrast of tokens.json.
       - name: Verify
         working-directory: out/app
@@ -1337,11 +1358,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack zgx --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo check, then the texts in English and French.
       - name: Verify
         working-directory: out/app
@@ -1367,11 +1389,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo test: the tests also check that every text of the code has its French and that the catalogue holds no other.
       - name: Verify
         working-directory: out/app
@@ -1399,11 +1422,12 @@ jobs:
         run: npm ci && npm run build
       - name: Generate
         run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui --profile ${{ matrix.profile }} --source . --no-git --yes
-      # The compiled dependencies: saved by main's runs, which build every template, and read by every run.
+      # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
+      # on, read by every run.
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: out/app -> target
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' && matrix.profile == 'full' }}
       # cargo test.
       - name: Verify
         working-directory: out/app
