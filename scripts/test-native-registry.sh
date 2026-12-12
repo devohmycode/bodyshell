@@ -21,7 +21,8 @@
 #   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
-# alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
+# alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
+# a new run keeps.
 set -euo pipefail
 
 stack=${1:?usage: test-native-registry.sh <stack> [work-folder]}
@@ -693,7 +694,7 @@ add_again() { # <project> <description> <item...>
 made="$work/made"
 fresh="$work/fresh"
 rm -rf "$made" "$fresh"
-export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$made/target}
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$work/target}
 
 # --- A project made by create-bodyshell: it already has the base, so every other item is added.
 what="the project made by create-bodyshell (minimal)"
