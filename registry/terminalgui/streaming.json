@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Streaming text is in Agents/Components/StreamingText.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/streaming.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/StreamingText.cs",
+      "content": "using {pascal}.Components;\nusing {pascal}.Theming;\nusing Attribute = Terminal.Gui.Drawing.Attribute;\n\nnamespace {pascal}.Agents;\n\n/// <summary>Streaming text: text that arrives in pieces, wrapped at the width, with a <c>▍</c> mark at its end while it comes.</summary>\npublic sealed class StreamingText : LinesView\n{\n    private string _text;\n    private bool _streaming;\n\n    public StreamingText(Theme theme, string text = \"\", bool streaming = false)\n        : base(theme)\n    {\n        _text = text;\n        _streaming = streaming;\n    }\n\n    /// <summary>The text shown.</summary>\n    public string Content => _text;\n\n    /// <summary>Shows a text; <paramref name=\"streaming\"/> while more is coming.</summary>\n    public void Show(string text, bool streaming)\n    {\n        if (text == _text && streaming == _streaming)\n        {\n            return;\n        }\n\n        _text = text;\n        _streaming = streaming;\n        Changed();\n    }\n\n    protected override IReadOnlyList<StyledLine> Render(int width)\n    {\n        Attribute look = Theme.Page.Text;\n        List<StyledLine> lines = _text.Length == 0 && _streaming ? [] : Wrapped.Lines(_text, width, look);\n        if (!_streaming)\n        {\n            return lines;\n        }\n\n        Span mark = new(Marks.Streaming, Theme.Page.Accent);\n        if (lines.Count > 0 && TextTools.Width(lines[^1].Text) + TextTools.Width(Marks.Streaming) <= width)\n        {\n            lines[^1] = lines[^1] with { Spans = [.. lines[^1].Spans, mark] };\n        }\n        else\n        {\n            lines.Add(new StyledLine(mark));\n        }\n\n        return lines;\n    }\n}\n",
+      "target": "Agents/Components/StreamingText.cs"
+    }
+  ]
+}

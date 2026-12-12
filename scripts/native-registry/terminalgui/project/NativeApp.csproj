@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A console app as `dotnet new console` makes one, on the template's version of Terminal.Gui, with the palettes
+       and the texts embedded as the registry's base item asks. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The tests are a project of their own, in Tests/. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Terminal.Gui" Version="@TERMINALGUI@" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Theming\*.json" LogicalName="Theming/%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="Locales\*.json" LogicalName="Locales/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
+</Project>

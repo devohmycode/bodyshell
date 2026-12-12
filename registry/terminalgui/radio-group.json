@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (Choice): ← → (h l) choose the option before or after, Enter and Space the next one, a click the option under it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group is in Components/Choice.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/radio-group.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Choice.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// Radio buttons on one row, <c>( ) System   (•) Dark   ( ) Light</c>: ← → choose the option before or after, Enter\n/// and Space the next one, a click the option under it.\n/// </summary>\npublic sealed class Choice : View, IControl, IFixedWidth\n{\n    private readonly Theme _theme;\n    private readonly IReadOnlyList<string> _options;\n    private readonly Action<int> _changed;\n    private int _gap;\n\n    /// <param name=\"gap\">The columns between two options.</param>\n    /// <param name=\"changed\">Called with the option chosen, when it changes.</param>\n    public Choice(Theme theme, IReadOnlyList<string> options, int selected, Action<int> changed, int gap = 3)\n    {\n        _theme = theme;\n        _options = options;\n        _gap = gap;\n        _changed = changed;\n        Selected = Math.Clamp(selected, 0, Math.Max(0, options.Count - 1));\n        CanFocus = true;\n        Height = 1;\n        Width = Columns;\n    }\n\n    public ControlKind Kind => ControlKind.Choice;\n\n    /// <summary>The columns the row of options takes.</summary>\n    public int Columns => Places().LastOrDefault().End;\n\n    /// <summary>The columns between two options.</summary>\n    public int Gap\n    {\n        get => _gap;\n        set\n        {\n            _gap = value;\n            Width = Columns;\n            SetNeedsDraw();\n        }\n    }\n\n    /// <summary>The option chosen.</summary>\n    public int Selected { get; private set; }\n\n    /// <summary>Chooses an option, and says so when it changed.</summary>\n    public void Select(int option)\n    {\n        option = Math.Clamp(option, 0, Math.Max(0, _options.Count - 1));\n        if (option == Selected)\n        {\n            return;\n        }\n\n        Selected = option;\n        SetNeedsDraw();\n        _changed(option);\n    }\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (key == Key.CursorLeft || TextTools.IsChar(key, 'h'))\n        {\n            Select(Selected - 1);\n        }\n        else if (key == Key.CursorRight || TextTools.IsChar(key, 'l'))\n        {\n            Select(Selected + 1);\n        }\n        else if (TextTools.IsPress(key))\n        {\n            Select((Selected + 1) % Math.Max(1, _options.Count));\n        }\n        else\n        {\n            return base.OnKeyDown(key);\n        }\n\n        return true;\n    }\n\n    protected override bool OnMouseEvent(Mouse mouse)\n    {\n        if (mouse.Flags.HasFlag(MouseFlags.LeftButtonClicked) && mouse.Position is { } at)\n        {\n            SetFocus();\n            List<(int Start, int End)> places = Places();\n            int option = places.FindIndex(place => at.X >= place.Start && at.X < place.End);\n            if (option >= 0)\n            {\n                Select(option);\n            }\n\n            return true;\n        }\n\n        return base.OnMouseEvent(mouse);\n    }\n\n    protected override bool OnDrawingContent(DrawContext? context)\n    {\n        Theme.Ground ground = _theme.Page;\n        List<(int Start, int End)> places = Places();\n        for (int i = 0; i < _options.Count; i++)\n        {\n            bool chosen = i == Selected;\n            SetAttribute(chosen ? (HasFocus ? ground.Focus : ground.Accent) : ground.Text);\n            Move(places[i].Start, 0);\n            AddStr(Label(i));\n        }\n\n        return true;\n    }\n\n    private string Label(int option) =>\n        $\"{(option == Selected ? _theme.Symbols.RadioOn : _theme.Symbols.RadioOff)} {_options[option]}\";\n\n    // The columns where each option starts and ends.\n    private List<(int Start, int End)> Places()\n    {\n        List<(int Start, int End)> places = [];\n        int x = 0;\n        for (int i = 0; i < _options.Count; i++)\n        {\n            int width = TextTools.Width(Label(i));\n            places.Add((x, x + width));\n            x += width + _gap;\n        }\n\n        return places;\n    }\n}\n",
+      "target": "Components/Choice.cs"
+    }
+  ]
+}

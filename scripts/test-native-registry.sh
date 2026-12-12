@@ -3,9 +3,9 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3 or an Avalonia
-#     project written by hand, set up as the registry's base item says), to which the base item, then every item, is
-#     added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3, an Avalonia or a
+#     Terminal.Gui project written by hand, set up as the registry's base item says), to which the base item, then
+#     every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
@@ -13,8 +13,10 @@
 # the app's window (scripts/native-registry/winui). flutter's are Dart: `flutter analyze` must find no issue, and the
 # tests the items bring must pass. avalonia's are C# and AXAML too: there the hand-written project gets a window of
 # every component and tests that drive it on Avalonia's headless platform (scripts/native-registry/avalonia).
+# terminalgui's are C#: there the hand-written project gets a screen of every component and tests that drive it on a
+# simulated terminal (scripts/native-registry/terminalgui).
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|terminalgui|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -323,6 +325,37 @@ smoke.log
       sed -e "s/@AVALONIA@/$avalonia/" -e "s/@XUNIT@/$xunit/" "$project/wired/Tests/NativeApp.Tests.csproj" > "$1/$dotnet_tests"
     }
     ;;
+  terminalgui)
+    ecosystem=nuget
+    project="$root/scripts/native-registry/terminalgui"
+    template="$root/templates/terminalgui"
+    props="$template/Directory.Packages.props"
+    # The tests of the hand-written project, a project of their own beside the app's.
+    dotnet_tests=Tests/NativeApp.Tests.csproj
+    # A security advisory on a package only warns, as the template's Directory.Build.props says: it must not stop work
+    # on an app that did not change (Terminal.Gui brings System.Text.Json, on which advisories come and go).
+    advisories=-warnnotaserror:NU1901,NU1902,NU1903,NU1904
+    # A console app written by hand, as `dotnet new console` makes one, on the template's version of Terminal.Gui and
+    # its SDK, its palettes and texts embedded as the base item's docs say.
+    fresh_project() { # <folder> <toolkit package> <toolkit versions>
+      local terminalgui
+      terminalgui=$(sed -n 's/.*Include="Terminal.Gui" Version="\([^"]*\)".*/\1/p' "$props")
+      mkdir -p "$1"
+      cp "$project/project/Program.cs" "$template/global.json" "$1/"
+      sed "s/@TERMINALGUI@/$terminalgui/" "$project/project/NativeApp.csproj" > "$1/NativeApp.csproj"
+      printf 'bin/\nobj/\nTestResults/\n' > "$1/.gitignore"
+    }
+    # The app set up as the base item's docs say, with a screen of every component, and its tests on a simulated
+    # terminal, on the template's version of xunit.v3.
+    declare_modules() { # <folder>
+      local xunit
+      xunit=$(sed -n 's/.*Include="xunit.v3" Version="\([^"]*\)".*/\1/p' "$props")
+      cp "$project/wired/Program.cs" "$project/wired/Showcase.cs" "$1/"
+      mkdir -p "$1/Tests"
+      cp "$project/wired/Tests/ShowcaseHost.cs" "$project/wired/Tests/ShowcaseTests.cs" "$1/Tests/"
+      sed "s/@XUNIT@/$xunit/" "$project/wired/Tests/NativeApp.Tests.csproj" > "$1/$dotnet_tests"
+    }
+    ;;
   flutter)
     ecosystem=pub
     # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
@@ -527,19 +560,20 @@ case "$ecosystem" in
   nuget)
     # NuGet asks the project file for the toolkit's version: nothing to lock.
     lock() { :; }
-    # Warnings as errors, then the tests where the stack has them (avalonia: the solution of a project made by
-    # create-bodyshell, else the hand-written project's tests), or the app shown once, if the project has a page that
-    # says how it went (NATIVE_APP_SMOKE): it ends with 0 when every component loaded.
+    # Warnings as errors (but those the stack names in $advisories), then the tests where the stack has them (avalonia,
+    # terminalgui: the solution of a project made by create-bodyshell, else the hand-written project's tests), or the
+    # app shown once, if the project has a page that says how it went (NATIVE_APP_SMOKE): it ends with 0 when every
+    # component loaded.
     build_and_test() { # <folder> <log>
       (
         cd "$1"
         # (Called in a test, a failing command does not end the function: each one says so itself.)
         if [ -n "${dotnet_tests:-}" ]; then
           if ls ./*.slnx > /dev/null 2>&1; then
-            dotnet build -warnaserror 2>&1 | tee "$2" || exit 1
+            dotnet build -warnaserror ${advisories:-} 2>&1 | tee "$2" || exit 1
             dotnet test --no-build 2>&1 | tee -a "$2" || exit 1
           else
-            dotnet build -warnaserror "$dotnet_tests" 2>&1 | tee "$2" || exit 1
+            dotnet build -warnaserror ${advisories:-} "$dotnet_tests" 2>&1 | tee "$2" || exit 1
             dotnet test --no-build --project "$dotnet_tests" 2>&1 | tee -a "$2" || exit 1
           fi
           exit 0

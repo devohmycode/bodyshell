@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Locales/agents.en.json",
+      "texts": {
+        "agent.thinking": "Thinking{ellipsis} {seconds} s",
+        "agent.thought": "Thought for {seconds} s"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Locales/agents.fr.json",
+      "texts": {
+        "agent.thinking": "Réflexion{ellipsis} {seconds} s",
+        "agent.thought": "Réflexion de {seconds} s"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Reasoning is in Agents/Components/Reasoning.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/reasoning.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/Reasoning.cs",
+      "content": "using {pascal}.Components;\nusing {pascal}.Localization;\nusing {pascal}.Theming;\nusing Attribute = Terminal.Gui.Drawing.Attribute;\n\nnamespace {pascal}.Agents;\n\n/// <summary>\n/// Reasoning: <c>Thinking… 3 s</c> and the thought as it grows while the model thinks, then folded as\n/// <c>▸ Thought for 4 s</c>; unfolded (<c>▾</c>), its text. The conversation folds and unfolds it with Enter or Space.\n/// </summary>\npublic sealed class Reasoning : LinesView\n{\n    private ReasoningBlock _block;\n    private int _elapsed;\n    private bool _selected;\n\n    public Reasoning(Theme theme, ReasoningBlock block, int elapsed = 0, bool selected = false)\n        : base(theme)\n    {\n        _block = block;\n        _elapsed = elapsed;\n        _selected = selected;\n    }\n\n    /// <summary>Shows the block; <paramref name=\"elapsed\"/> is how long the model has thought so far, while it thinks.</summary>\n    /// <param name=\"selected\">Chosen in the focused conversation: its header stands out.</param>\n    public void Show(ReasoningBlock block, int elapsed, bool selected)\n    {\n        if (block == _block && elapsed == _elapsed && selected == _selected)\n        {\n            return;\n        }\n\n        _block = block;\n        _elapsed = elapsed;\n        _selected = selected;\n        Changed();\n    }\n\n    protected override IReadOnlyList<StyledLine> Render(int width)\n    {\n        Theme.Ground ground = Theme.Page;\n        string ellipsis = Theme.Symbols.Ellipsis;\n        string header = _block.Running\n            ? I18n.T(\"agent.thinking\", (\"ellipsis\", ellipsis), (\"seconds\", _elapsed))\n            : $\"{(_block.Folded ? Marks.Folded : Marks.Unfolded)} {I18n.T(\"agent.thought\", (\"seconds\", _block.Seconds))}\";\n        Attribute look = _selected ? ground.Selected(true) : ground.Muted;\n        List<StyledLine> lines = [new StyledLine([new Span(TextTools.Truncate(header, width, ellipsis), look)], _selected ? look : null)];\n        if ((_block.Running || !_block.Folded) && _block.Text.Length > 0)\n        {\n            lines.AddRange(Wrapped.Lines(_block.Text, width - 2, ground.Muted).Select(line => line.Indent(2, ground.Text)));\n        }\n\n        return lines;\n    }\n}\n",
+      "target": "Agents/Components/Reasoning.cs"
+    }
+  ]
+}

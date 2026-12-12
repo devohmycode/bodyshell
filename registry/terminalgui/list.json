@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list in a titled box, on Terminal.Gui's ListView (SelectList): ↑ ↓ (k j), Home and End move, Enter or Space picks the row, a click picks the row under it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Selectable list is in Components/SelectList.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/list.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/SelectList.cs",
+      "content": "using System.Collections.ObjectModel;\nusing {pascal}.Theming;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A list in a titled box, on Terminal.Gui's <see cref=\"ListView\"/>: ↑ ↓ (or k j), Home and End move, Enter or Space\n/// picks the row, a click picks the row under it.\n/// </summary>\npublic sealed class SelectList : ListView, IControl\n{\n    private readonly Action<int>? _picked;\n\n    /// <param name=\"picked\">Called with the row Enter picks.</param>\n    public SelectList(Theme theme, string title, IEnumerable<string> items, Action<int>? picked = null)\n    {\n        _picked = picked;\n        ObservableCollection<string> rows = [.. items];\n        SetSource(rows);\n        SelectedItem = rows.Count > 0 ? 0 : null;\n        Box.Frame(this, theme.Page, title);\n        Padding.Thickness = new Thickness(1, 0, 1, 0);\n        Height = rows.Count + 2;\n        // Letters are the shell's keys (q, ?, the digits), not a search in the list.\n        KeystrokeNavigator = null;\n        KeyBindings.Add(Key.K, Command.Up);\n        KeyBindings.Add(Key.J, Command.Down);\n    }\n\n    public ControlKind Kind => ControlKind.List;\n\n    /// <summary>The row under the pointer.</summary>\n    public int Row => SelectedItem ?? 0;\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (TextTools.IsPress(key))\n        {\n            _picked?.Invoke(Row);\n            return true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n}\n",
+      "target": "Components/SelectList.cs"
+    }
+  ]
+}

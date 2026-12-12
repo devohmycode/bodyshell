@@ -1,7 +1,7 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia and
-ratatui templates, one by one, for projects that were not made by `create-bodyshell`:
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
+ratatui and terminalgui templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ ratatui templates, one by one, for projects that were not made by `create-bodysh
 | [`flutter/`](flutter/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Flutter app on Dart 3.11 or newer ([how](#installing-a-flutter-component)) |
 | [`avalonia/`](avalonia/registry.json) | 24, and the base item | `npx create-bodyshell add` | an Avalonia project in C# on Avalonia 12.1 ([how](#installing-an-avalonia-component)) |
 | [`ratatui/`](ratatui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Rust terminal app that depends on Ratatui 0.30 ([how](#installing-a-ratatui-component)) |
+| [`terminalgui/`](terminalgui/registry.json) | 27, and the base item | `npx create-bodyshell add` | a C# terminal app on .NET 10 that depends on Terminal.Gui 2.6 ([how](#installing-a-terminalgui-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -29,7 +30,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's and ratatui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's and terminalgui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -38,8 +39,9 @@ winui's, egui's, flutter's, avalonia's and ratatui's items install with create-b
 [Installing a winui component](#installing-a-winui-component),
 [Installing an egui component](#installing-an-egui-component),
 [Installing a flutter component](#installing-a-flutter-component),
-[Installing an avalonia component](#installing-an-avalonia-component) and
-[Installing a ratatui component](#installing-a-ratatui-component)).
+[Installing an avalonia component](#installing-an-avalonia-component),
+[Installing a ratatui component](#installing-a-ratatui-component) and
+[Installing a terminalgui component](#installing-a-terminalgui-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -188,10 +190,10 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 ## Native registries
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
-package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate: see [A terminal
-template's items](#a-terminal-templates-items)), publishes its components in a format of
-Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
-by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
+package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate, and terminalgui, on
+the Terminal.Gui NuGet package: see [A terminal template's items](#a-terminal-templates-items)), publishes its components
+in a format of Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in
+a project made by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
 The fields shadcn has keep its names and meaning:
@@ -316,6 +318,15 @@ interface asks:
 - **Tests that hold in any project.** The base's tests pass in a project with none of the template's texts: they quote
   no text of the catalogue (a text quoted in the code of a base file is carried as the base's), and the catalogue's
   test takes an empty `locales/fr.toml`.
+
+terminalgui follows the same pattern in C#, with what .NET changes. A component adds no line to a shared file: the
+compiler takes every file of the project's folder, so an item is its files and its texts. Its texts are keys of flat
+JSON catalogues (`Locales/agents.en.json` and `agents.fr.json`), which hold no marker: the manifest lists each
+component's keys (`messageKeys`), and `add` merges them into the project's catalogues, made when it lacks them. The
+marks the agent components draw (states, folding, text still arriving) are in `agent-model`'s `Marks.cs`, beside the
+conversation's data, rather than in the base's symbols. Its tests are a project of their own, so the items carry none:
+the template's tests check them in a project it made, and a project written by hand
+(`scripts/native-registry/terminalgui`) draws them all on a simulated terminal.
 
 ### Installing a gpui-ce component
 
@@ -959,11 +970,85 @@ edition 2024 and Rust 1.88 or newer like the template. From a new one:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a terminalgui component
+
+[`terminalgui/`](terminalgui/registry.json) holds the base item and 27 components, for a terminal app in C# on .NET 10
+and Terminal.Gui 2.6:
+
+- **the 14 base components**, in `Components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md) (`list`, `table`,
+  `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`), the `button`, `radio-group` and
+  `select` of the Appearance page, the `card` of Home and `setting-row`, a row of a settings page;
+- **the 11 components of the Agent page**, in `Agents/Components/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, in `Agents/`: the conversation as records with `Events.Apply`, the pure function that applies an
+  event to it, the `IAgentSource` a real agent implements and the `AgentSession` around it, the clocks, the state marks
+  and the styled lines the components draw, which they all need; and **`agent-demo`**, an `IAgentSource` that plays a
+  sample exchange.
+
+`npx create-bodyshell list --stack terminalgui --components` lists them; each has a page in
+[`terminalgui/docs/`](terminalgui/docs/), which `npx create-bodyshell show <name> --stack terminalgui` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 14 base components, which belong to
+the template's core: `add` reports them as present. The `minimal` profile lacks the agent components, which belong to
+its `agents` module: `npx create-bodyshell add conversation composer status-line` brings them, the components they need
+and their texts in `Locales/agents.en.json` and `agents.fr.json`, without the Agent page.
+
+The items install into any other C# project on .NET 10, with `Nullable` and `ImplicitUsings` enabled, that depends on
+Terminal.Gui 2.6 (the items accept `[2.6.0,2.7.0)`: Terminal.Gui's 2.x versions change its API). From one that
+`dotnet new console` made:
+
+1. **Depend on the toolkit and embed the base's files.** `add` reads the version of `Terminal.Gui` the project asks for:
+   its `PackageReference`'s `Version`, or, under central package management, the `PackageVersion` of the
+   `Directory.Packages.props` above it. It stops when the project does not reference it (`E_TOOLKIT_MISSING`) or asks
+   for a version out of that range (`E_TOOLKIT_VERSION`). The palettes and the texts travel inside the app, under the
+   name of their file, which the project file says:
+
+   ```xml
+   <ItemGroup>
+     <PackageReference Include="Terminal.Gui" Version="2.6.0" />
+   </ItemGroup>
+   <ItemGroup>
+     <EmbeddedResource Include="Theming\*.json" LogicalName="Theming/%(Filename)%(Extension)" WithCulture="false" />
+     <EmbeddedResource Include="Locales\*.json" LogicalName="Locales/%(Filename)%(Extension)" WithCulture="false" />
+   </ItemGroup>
+   ```
+
+2. **Add the components**, in the folder of the project file (`.csproj`). The base item comes first on its own, then
+   the items each component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack terminalgui                               # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/terminalgui      # from a clone
+   ```
+
+   The base brings `Theming/Theme.cs` (the attributes and Terminal.Gui schemes drawn with the palette),
+   `Theming/Palette.cs` with `light.json` and `dark.json` (the palette in light and dark, and its 16-colour and
+   `NO_COLOR` fallbacks), `Theming/Symbols.cs` (Unicode and ASCII, and the glyphs Terminal.Gui's own views draw with),
+   `Platform/ColorDepth.cs`, `Localization/I18n.cs` with an empty `Locales/en.json` and `fr.json`, and in
+   `Components/` what the components share: `Controls.cs` (the boxes, the kinds of control and the layout they take
+   part in), `TextTools.cs` (widths, wrapping and cutting in terminal columns, the keys) and `Paragraph.cs` (wrapped
+   text and rules). Their C# names the project by its root namespace: the `.csproj`'s `RootNamespace`, else the file's
+   name. A component brings its file, and an agent component its texts, each under its whole key, in
+   `Locales/agents.en.json` and `agents.fr.json`.
+
+3. **Wire the base into the app.** Make the theme with `new Theme(dark, depth, ascii)`: dark or light, the terminal's
+   colour depth (`ColorDepth`: `TrueColor` when `COLORTERM` is `truecolor` or `24bit` or `WT_SESSION` is set, `Ansi256`
+   when `TERM` holds `256`, `NoColor` when `NO_COLOR` is set, else `Ansi16`) and ASCII symbols for a terminal without
+   Unicode. Then `theme.Symbols.Apply()` hands its glyphs to Terminal.Gui's views, the driver's `Force16Colors` takes
+   `theme.Force16Colors`, and the top view takes `theme.Page.Scheme`; every component draws with that theme and takes
+   the keys that concern it. `I18n.Current = Language.French` shows the French texts. The agent components draw a
+   `Chat`, which `Events.Apply` changes as an agent's events arrive, or which an `AgentSession` keeps. The base item's
+   `docs` say the same.
+
+4. **Build:** `dotnet build`, with no warning.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui):
 
 ```bash
 cd packages/create-bodyshell
@@ -980,8 +1065,8 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
 pyside, `flutter create` for flutter, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`,
-an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`) and set up as the base item
-says. Every item is added one by one (the base item first in the second
+an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`, a Terminal.Gui project written by
+hand for terminalgui, `scripts/native-registry/terminalgui`) and set up as the base item says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
@@ -990,8 +1075,10 @@ its words found. winui's second project shows a page of every component once in 
 an error when a component does not load or the texts are not found. flutter's projects must pass `flutter analyze` with
 no issue, and their tests, those the items bring among them. avalonia's second project gets a window of every
 component and tests that drive it on Avalonia's headless platform: it loads in English and in French with its texts
-found, its table sorts, the dialogs open over it and a toast shows in it. Run it before pushing a change to a native
-component:
+found, its table sorts, the dialogs open over it and a toast shows in it. terminalgui's second project gets a screen of
+every component and tests that drive it on a simulated terminal: it draws in English and in French with its texts
+found, in Unicode and in ASCII, its components take their keys, its dialog opens over it and the demo agent plays into
+the agent components. Run it before pushing a change to a native component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

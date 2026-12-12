@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table in a titled box with a header row, on Terminal.Gui's TableView (DataTable): ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Table is in Components/DataTable.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/table.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/DataTable.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A table in a titled box, on Terminal.Gui's <see cref=\"TableView\"/>: a header, then rows; ↑ ↓ (or k j), Home and End\n/// move between the rows, a click selects the row under it.\n/// </summary>\npublic sealed class DataTable : TableView, IControl\n{\n    public DataTable(Theme theme, string title, IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<string>> rows)\n    {\n        Dictionary<string, Func<IReadOnlyList<string>, object>> cells = [];\n        for (int i = 0; i < columns.Count; i++)\n        {\n            int column = i;\n            cells[columns[i]] = row => column < row.Count ? row[column] : string.Empty;\n        }\n\n        Table = new EnumerableTableSource<IReadOnlyList<string>>(rows, cells);\n        FullRowSelect = true;\n        MultiSelect = false;\n        Style.ShowVerticalCellLines = false;\n        Style.ShowVerticalHeaderLines = false;\n        Style.ShowHorizontalHeaderOverline = false;\n        Style.ShowHorizontalBottomLine = false;\n        Style.ExpandLastColumn = true;\n        Style.AlwaysShowHeaders = true;\n        Box.Frame(this, theme.Page, title);\n        Padding.Thickness = new Thickness(1, 0, 1, 0);\n        // The header, its rule and the rows, inside the box.\n        Height = rows.Count + 4;\n        // Letters are the shell's keys (q, ?, the digits), not a search in the table.\n        CollectionNavigator = null;\n        KeyBindings.Add(Key.K, Command.Up);\n        KeyBindings.Add(Key.J, Command.Down);\n    }\n\n    public ControlKind Kind => ControlKind.Table;\n\n    /// <summary>The row under the pointer.</summary>\n    public int Row => Value?.SelectedCell.Y ?? 0;\n}\n",
+      "target": "Components/DataTable.cs"
+    }
+  ]
+}
