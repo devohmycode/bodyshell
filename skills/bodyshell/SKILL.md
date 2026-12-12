@@ -20,11 +20,12 @@ object when given `--json`.
 3. **Check it.** `npx create-bodyshell verify --json` in the project once its dependencies are installed, and again
    after every change.
 4. **Take components.** `list --stack <stack> --components --json`, `show <component> --json`, `add <name> --json`.
-   gpui's, gpui-ce's, dioxus's, slint's, pyside's, zgx's, winui's, flutter's, avalonia's and terminalgui's components
-   also install into a Rust, Python, WinUI 3, Flutter, Avalonia or Terminal.Gui project not made by create-bodyshell:
-   `add <name> --stack gpui-ce --json` (or `--stack gpui`, `--stack dioxus`, `--stack slint`, `--stack pyside`,
-   `--stack zgx`, `--stack winui`, `--stack flutter`, `--stack avalonia`, `--stack terminalgui`) at its root (winui,
-   avalonia and terminalgui: in the folder of its `.csproj`) brings the base item first.
+   gpui's, gpui-ce's, dioxus's, slint's, egui's, pyside's, zgx's, winui's, flutter's, avalonia's, ratatui's and
+   terminalgui's components also install into a Rust, Python, WinUI 3, Flutter, Avalonia or Terminal.Gui project not
+   made by create-bodyshell: `add <name> --stack gpui-ce --json` (or `--stack gpui`, `--stack dioxus`, `--stack slint`,
+   `--stack egui`, `--stack pyside`, `--stack zgx`, `--stack winui`, `--stack flutter`, `--stack avalonia`,
+   `--stack ratatui`, `--stack terminalgui`) at its root (winui, avalonia and terminalgui: in the folder of its
+   `.csproj`) brings the base item first.
    [Components](references/components.md)
 5. **Customize it.** Colours from the project's `docs/tokens.md`, texts in English and in French.
    [Customizing](references/customize.md)
