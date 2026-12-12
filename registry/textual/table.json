@@ -1,0 +1,206 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table in a box with a header row and a row cursor (Table, on Textual's DataTable): ↑ ↓ (k j) move, ← → scroll a wide table, Enter picks the row (RowSelected).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "hint.move": "move",
+        "hint.pick": "pick"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "hint.move": "aller",
+        "hint.pick": "prendre"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .table import Table"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Table\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- table */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- table */",
+      "line": "Table {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Table {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    max-height: 9;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "max-height: 9;",
+      "line": "    border: solid $border-blurred;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $border-blurred;",
+      "line": "    background: $background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $background;",
+      "line": "    padding: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "padding: 0;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:focus {",
+      "line": "        border: solid $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $border;",
+      "line": "        background-tint: $background 0%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background-tint: $background 0%;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Table > .datatable--header {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Table > .datatable--header {",
+      "line": "    background: $surface;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $surface;",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "App.-ascii Table {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "App.-ascii Table {",
+      "line": "    border: ascii $border-blurred;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border-blurred;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:focus {",
+      "line": "        border: ascii $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Table is in src/{snake}/components/table.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/table.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/table.py",
+      "content": "\"\"\"A table with a row cursor.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual.binding import Binding, BindingType\nfrom textual.widgets import DataTable\n\nfrom .hints import Hints\n\n\nclass Table(DataTable[str]):\n    \"\"\"A table with a row cursor: ↑ ↓ (or k j) move, ← → scroll a wide table, Enter picks the row (`RowSelected`).\"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"k\", \"cursor_up\", show=False),\n        Binding(\"j\", \"cursor_down\", show=False),\n    ]\n    HINTS: ClassVar[Hints] = ((\"updown\", \"hint.move\"), (\"enter\", \"hint.pick\"))\n\n    def __init__(self, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes, cursor_type=\"row\", zebra_stripes=False)\n",
+      "target": "src/{snake}/components/table.py"
+    }
+  ]
+}

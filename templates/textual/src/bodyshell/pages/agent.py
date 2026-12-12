@@ -34,7 +34,9 @@ symbols change."""
 class AgentPage(Page, can_focus=False):
     TITLE_KEY = "agent.title"
     CLOCK: ClassVar[Callable[[App[object]], Clock]] = AppClock
+    # @bodyshell-example agent-demo
     SOURCE: ClassVar[Callable[[Clock], AgentSource]] = DemoAgent
+    # @bodyshell-example-end
     _asking = False
 
     def compose(self):
@@ -48,8 +50,10 @@ class AgentPage(Page, can_focus=False):
     def session(self) -> AgentSession:
         session = SESSIONS.get(self.app)
         if session is None:
+            # @bodyshell-example agent-model
             clock = type(self).CLOCK(self.app)
             session = AgentSession(type(self).SOURCE(clock), clock)
+            # @bodyshell-example-end
             SESSIONS[self.app] = session
         return session
 
@@ -78,10 +82,16 @@ class AgentPage(Page, can_focus=False):
     def _draw(self) -> None:
         session = self.session
         chat = session.chat
+        # @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block
         conversation = self.query_one(Conversation)
         conversation.show(chat, session.clock.now())
+        # @bodyshell-example-end
+        # @bodyshell-example composer
         self.query_one(Composer).set_state(chat.busy, chat.asking() is not None)
+        # @bodyshell-example-end
+        # @bodyshell-example status-line
         self.query_one(StatusLine).show(session.source.model, chat.used, chat.limit, chat.status)
+        # @bodyshell-example-end
         self.shell.refresh_status()
 
     def _changed(self) -> None:

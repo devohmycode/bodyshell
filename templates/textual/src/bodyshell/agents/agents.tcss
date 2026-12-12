@@ -1,24 +1,7 @@
-/* The Agent page and its components (module agents), on the palette's theme (theme.py). Colours from
-   docs/tui-agent.md: You in $accent, Assistant in bold $text, reasoning and notes in $text-muted, added lines in
-   $success, removed ones in $danger, the approval's border in $warning. The selected block of the focused
-   conversation is drawn as a selected row: $block-cursor-foreground on $block-cursor-background. */
-
-/* ---------------------------------------------------------------- the page */
-
-AgentPage {
-    padding: 0 1;
-    overflow-y: hidden;
-}
-
-#agent-bottom {
-    dock: bottom;
-    height: auto;
-}
-
-#agent-rule {
-    margin: 0;
-    color: $border-blurred;
-}
+/* The agent components, on the palette's theme (theme.py). Colours from docs/tui-agent.md: You in $accent,
+   Assistant in bold $text, reasoning and notes in $text-muted, added lines in $success, removed ones in $danger,
+   the approval's border in $warning. The selected block of the focused conversation is drawn as a selected row:
+   $block-cursor-foreground on $block-cursor-background. */
 
 /* ---------------------------------------------------------------- lines drawn whole, cut at the right edge */
 
@@ -34,7 +17,10 @@ Drawn.-selected {
     text-style: $block-cursor-text-style;
 }
 
-/* ---------------------------------------------------------------- conversation and messages */
+/* The components, one block each. */
+
+/* @bodyshell:if component:conversation */
+/* ---------------------------------------------------------------- conversation */
 
 Conversation {
     height: 1fr;
@@ -54,6 +40,10 @@ Conversation > .new-mark {
     text-align: right;
     background: $background;
 }
+/* @bodyshell:end */
+
+/* @bodyshell:if component:message */
+/* ---------------------------------------------------------------- message */
 
 Message {
     height: auto;
@@ -75,10 +65,6 @@ Message > .message-blocks {
     padding-left: 2;
 }
 
-StreamingText {
-    height: auto;
-}
-
 Message CodeBlock {
     padding-left: 2;
 }
@@ -91,8 +77,32 @@ Note {
         color: $danger;
     }
 }
+/* @bodyshell:end */
 
-/* ---------------------------------------------------------------- blocks */
+/* @bodyshell:if component:tool-call */
+/* ---------------------------------------------------------------- tool call */
+
+ToolCall {
+    height: auto;
+}
+
+ToolCall > .tool-details {
+    height: auto;
+    padding-left: 4;
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:approval */
+/* ---------------------------------------------------------------- approval */
+
+Approval {
+    width: 1fr;
+    height: 4;
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:reasoning */
+/* ---------------------------------------------------------------- reasoning */
 
 Reasoning {
     height: auto;
@@ -103,22 +113,18 @@ Reasoning > .reasoning-text {
     padding-left: 2;
     color: $text-muted;
 }
+/* @bodyshell:end */
 
-ToolCall {
+/* @bodyshell:if component:streaming */
+/* ---------------------------------------------------------------- streaming text */
+
+StreamingText {
     height: auto;
 }
+/* @bodyshell:end */
 
-ToolCall > .tool-details {
-    height: auto;
-    padding-left: 4;
-}
-
-Approval {
-    width: 1fr;
-    height: 4;
-}
-
-/* ---------------------------------------------------------------- composer and status line */
+/* @bodyshell:if component:composer */
+/* ---------------------------------------------------------------- composer */
 
 Composer {
     height: auto;
@@ -148,9 +154,14 @@ ComposerInput {
 ComposerInput .text-area--placeholder {
     color: $text-muted;
 }
+/* @bodyshell:end */
+
+/* @bodyshell:if component:status-line */
+/* ---------------------------------------------------------------- status line */
 
 StatusLine {
     height: 1;
     padding-left: 2;
     color: $text-muted;
 }
+/* @bodyshell:end */

@@ -1,0 +1,243 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Confirmation dialog",
+  "description": "A confirmation dialog over the app (ConfirmDialog, a modal screen), with a title, a message and two buttons: ← → or Tab choose a button, Enter answers, Esc cancels; it starts on the answer that changes nothing.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "from .button import ActionButton",
+      "line": "from .dialog import ConfirmDialog"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"ActionButton\",",
+      "line": "    \"ConfirmDialog\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- confirmation dialog */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- confirmation dialog */",
+      "line": "ConfirmDialog {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "ConfirmDialog {",
+      "line": "    align: center middle;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "align: center middle;",
+      "line": "    background: $background 60%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $background 60%;",
+      "line": "    &:ansi {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:ansi {",
+      "line": "        background: transparent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: transparent;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": ".dialog {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": ".dialog {",
+      "line": "    width: 52;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: 52;",
+      "line": "    max-width: 100%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "max-width: 100%;",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    border: solid $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $accent;",
+      "line": "    background: $surface;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $surface;",
+      "line": "    padding: 1 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "padding: 1 2;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": ".dialog-title {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": ".dialog-title {",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": ".dialog-message {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": ".dialog-message {",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": ".dialog-buttons {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": ".dialog-buttons {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    align-horizontal: right;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "align-horizontal: right;",
+      "line": "    & > ActionButton {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "& > ActionButton {",
+      "line": "        margin-left: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-left: 2;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "App.-ascii .dialog {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "App.-ascii .dialog {",
+      "line": "    border: ascii $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Confirmation dialog is in src/{snake}/components/dialog.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/dialog.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/dialog.py",
+      "content": "\"\"\"A dialog over the app that asks for a confirmation.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual import on\nfrom textual.binding import Binding, BindingType\nfrom textual.containers import Horizontal, Vertical\nfrom textual.content import Content\nfrom textual.screen import ModalScreen\nfrom textual.widgets import Button, Static\n\nfrom .button import ActionButton\n\n\nclass ConfirmDialog(ModalScreen[bool]):\n    \"\"\"A question with two answers, over the app. ← → or Tab move between the buttons, Enter answers, Esc cancels.\n\n    `push_screen(ConfirmDialog(...), callback)` calls back with True when the person confirms, False otherwise.\n    \"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"escape\", \"cancel\", show=False),\n        Binding(\"left\", \"app.focus_previous\", show=False),\n        Binding(\"right\", \"app.focus_next\", show=False),\n    ]\n\n    def __init__(self, title: str, message: str, confirm: str, cancel: str, *, danger: bool = True) -> None:\n        super().__init__()\n        self.title_text = title\n        self.message = message\n        self.confirm_label = confirm\n        self.cancel_label = cancel\n        self.danger = danger\n\n    def compose(self):\n        with Vertical(classes=\"dialog\"):\n            yield Static(Content(self.title_text), classes=\"dialog-title\")\n            yield Static(Content(self.message), classes=\"dialog-message\")\n            with Horizontal(classes=\"dialog-buttons\"):\n                yield ActionButton(self.cancel_label, id=\"cancel\")\n                yield ActionButton(self.confirm_label, variant=\"error\" if self.danger else \"primary\", id=\"confirm\")\n\n    def on_mount(self) -> None:\n        # The answer that changes nothing has the focus first.\n        self.query_one(\"#cancel\", ActionButton).focus()\n\n    @on(Button.Pressed)\n    def _answered(self, event: Button.Pressed) -> None:\n        event.stop()\n        self.dismiss(event.button.id == \"confirm\")\n\n    def action_cancel(self) -> None:\n        self.dismiss(False)\n",
+      "target": "src/{snake}/components/dialog.py"
+    }
+  ]
+}

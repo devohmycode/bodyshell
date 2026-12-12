@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "Code block",
+  "description": "A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .code_block import CodeBlock"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"CodeBlock\","
+    }
+  ],
+  "docs": "Code block is in src/{snake}/agents/code_block.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/code-block.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/code_block.py",
+      "content": "\"\"\"Code block: code with the name of its language above it and line numbers.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.content import Content\n\nfrom .marks import Drawn, Part, line, mark\n\n\nclass CodeBlock(Drawn):\n    \"\"\"Code, uncoloured, each line with its number; a line that does not hold is cut with an ellipsis. While\n    `streaming`, the last line ends with the `▍` mark.\"\"\"\n\n    KIND = \"code\"\n\n    def __init__(\n        self,\n        language: str,\n        code: str,\n        streaming: bool = False,\n        *,\n        id: str | None = None,\n        classes: str | None = None,\n    ) -> None:\n        super().__init__(id=id, classes=classes)\n        self.language = language\n        self.code = code\n        self.streaming = streaming\n\n    def show(self, language: str, code: str, streaming: bool) -> None:\n        if (language, code, streaming) != (self.language, self.code, self.streaming):\n            self.language, self.code, self.streaming = language, code, streaming\n            self.refresh(layout=True)\n\n    def rows(self, width: int) -> list[Content]:\n        code = self.code[:-1] if self.code.endswith(\"\\n\") else self.code\n        code_lines = code.split(\"\\n\") if code else []\n        digits = len(str(max(1, len(code_lines))))\n        rows = [line(self, [(self.language, \"$text-muted\")], width=width)] if self.language else []\n        for number, text in enumerate(code_lines, start=1):\n            parts: list[Part] = [(f\"{number:>{digits}}\", \"$text-muted\"), (\"  \", \"\"), (text.expandtabs(4), \"\")]\n            if self.streaming and number == len(code_lines):\n                parts.append((mark(self, \"arriving\"), \"$accent\"))\n            rows.append(line(self, parts, width=width))\n        if self.streaming and not code_lines:\n            rows.append(line(self, [(mark(self, \"arriving\"), \"$accent\")], width=width))\n        return rows\n",
+      "target": "src/{snake}/agents/code_block.py"
+    }
+  ]
+}

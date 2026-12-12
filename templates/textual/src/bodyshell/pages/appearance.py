@@ -30,21 +30,25 @@ class AppearancePage(Page, can_focus=False):
 
         yield Field(
             t("appearance.theme"),
+            # @bodyshell-example radio-group
             Choice(
                 [("system", t("theme.system")), ("dark", t("theme.dark")), ("light", t("theme.light"))],
                 settings.theme,
                 id="theme",
             ),
+            # @bodyshell-example-end
         )
         yield text(t("appearance.theme_hint"), "hint")
 
         yield Field(
             t("appearance.language"),
+            # @bodyshell-example select
             Dropdown(
                 [("system", t("language.system")), ("en", LANGUAGE_NAMES["en"]), ("fr", LANGUAGE_NAMES["fr"])],
                 settings.language,
                 id="language",
             ),
+            # @bodyshell-example-end
         )
         yield text(t("appearance.language_hint"), "hint")
 
@@ -68,7 +72,9 @@ class AppearancePage(Page, can_focus=False):
             Static(Content(shell.settings_file_label), id="settings-file", classes="field-value"),
         )
         yield text(t("appearance.settings_file_hint", variable=CONFIG_DIR_VARIABLE), "hint")
+        # @bodyshell-example button
         yield ActionButton(t("appearance.restore"), id="restore")
+        # @bodyshell-example-end
 
     def on_resize(self, event: events.Resize) -> None:
         width = event.size.width

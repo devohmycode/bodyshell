@@ -7,8 +7,7 @@ from conftest import screen_lines, wait_for
 from textual.widgets import Static, Tabs
 
 from bodyshell.app import ShellApp
-from bodyshell.components import ConfirmDialog, ProgressBar, Spinner, TabView, Table, TextField
-from bodyshell.components import tabs as tabs_module
+from bodyshell.components import ConfirmDialog, ProgressBar, Spinner, TabView, Table, TextField, notification
 from bodyshell.pages import PAGES
 from bodyshell.pages.components import ComponentsPage
 
@@ -122,7 +121,7 @@ async def test_progress_bar_and_spinner(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 async def test_notification_goes_away_by_itself(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(tabs_module, "TOAST_SECONDS", 1.0)
+    monkeypatch.setattr(notification, "TOAST_SECONDS", 1.0)
     app = ShellApp()
     async with app.run_test(notifications=True) as pilot:
         await pilot.press(number())

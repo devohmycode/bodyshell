@@ -1,0 +1,122 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "approval",
+    "code-block",
+    "diff"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.more_lines": "{ellipsis} {count} more lines",
+        "agent.allowed_once": "allowed once",
+        "agent.always_allowed": "always allowed",
+        "agent.denied": "denied"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.more_lines": "{ellipsis} {count} lignes de plus",
+        "agent.allowed_once": "autorisé une fois",
+        "agent.always_allowed": "toujours autorisé",
+        "agent.denied": "refusé"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "from .diff import Diff",
+      "line": "from .tool_call import ToolCall"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"Diff\",",
+      "line": "    \"ToolCall\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- tool call */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- tool call */",
+      "line": "ToolCall {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "ToolCall {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "ToolCall > .tool-details {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "ToolCall > .tool-details {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    padding-left: 4;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding-left: 4;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Tool call is in src/{snake}/agents/tool_call.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/tool-call.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "diff"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/tool_call.py",
+      "content": "\"\"\"Tool call: one line with its state mark, its name, a summary of its arguments and its duration; unfolded, its\narguments and its result.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.containers import Vertical\nfrom textual.content import Content\nfrom textual.widget import Widget\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .approval import Approval\nfrom .code_block import CodeBlock\nfrom .diff import Diff, counts\nfrom .events import CodeResult, DiffResult, TextResult, ToolBlock\nfrom .marks import Drawn, Part, duration, line, state_mark\n\nMAX_LINES = 12\n\"\"\"An unfolded result shows this many lines at most, then how many more there are.\"\"\"\n\nNOTE_KEYS = {\"once\": \"agent.allowed_once\", \"always\": \"agent.always_allowed\", \"deny\": \"agent.denied\"}\n\n\nclass ToolLine(Drawn):\n    \"\"\"The call's one line: `✓ edit_file  src/settings.rs  +1 -1` and, on the right, the answer to its approval and\n    its duration (`allowed once · 0.1 s`).\"\"\"\n\n    def __init__(self, block: ToolBlock) -> None:\n        super().__init__()\n        self.block = block\n\n    def rows(self, width: int) -> list[Content]:\n        block = self.block\n        plain = self.has_class(\"-selected\")\n        left: list[Part] = [state_mark(self, block.state), (\" \", \"\"), (block.name, \"bold\")]\n        if block.summary:\n            left += [(\"  \", \"\"), (block.summary, \"\")]\n        if isinstance(block.result, DiffResult):\n            left += [(\"  \", \"\"), *counts(block.result)]\n        right: list[Part] = []\n        if block.approval is not None and block.approval.answer is not None:\n            right.append((t(NOTE_KEYS[block.approval.answer]), \"$text-muted\"))\n        if block.duration is not None:\n            if right:\n                right.append((f\" {symbols_of(self).dot} \", \"$text-muted\"))\n            right.append((duration(block.duration), \"$text-muted\"))\n        if plain:\n            left = [(text, \"\") for text, _ in left]\n            right = [(text, \"\") for text, _ in right]\n        return [line(self, left, right, width=width)]\n\n\nclass ResultText(Drawn):\n    \"\"\"Text lines, twelve at most, then `… 8 more lines`; each line cut at the right edge.\"\"\"\n\n    def __init__(self, text: str, style: str = \"\") -> None:\n        super().__init__()\n        self.text = text\n        self.style = style\n\n    def rows(self, width: int) -> list[Content]:\n        text_lines = self.text.rstrip(\"\\n\").split(\"\\n\")\n        rows = [line(self, [(text.expandtabs(4), self.style)], width=width) for text in text_lines[:MAX_LINES]]\n        if len(text_lines) > MAX_LINES:\n            more = t(\"agent.more_lines\", ellipsis=symbols_of(self).ellipsis, count=len(text_lines) - MAX_LINES)\n            rows.append(line(self, [(more, \"$text-muted\")], width=width))\n        return rows\n\n\nclass ToolCall(Vertical):\n    \"\"\"A tool call. While it waits for an approval, the approval's card stands in for its line; once answered, the\n    answer is a note on the line. Enter or Space on the block (in the focused conversation) unfolds its arguments and\n    its result: text, a diff (`Diff`) or code (`CodeBlock`).\"\"\"\n\n    KIND = \"tool\"\n\n    def __init__(self, block: ToolBlock, selected: bool = False, *, id: str | None = None) -> None:\n        super().__init__(id=id)\n        self.block = block\n        self.selected = selected\n        self._shape: tuple[object, ...] | None = None\n\n    def compose(self):\n        yield from self._widgets()\n\n    def on_mount(self) -> None:\n        self._shape = self._shape_of(self.block)\n        self._mark()\n\n    @staticmethod\n    def _shape_of(block: ToolBlock) -> tuple[object, ...]:\n        return (block.asking, block.folded, type(block.result), bool(block.arguments))\n\n    def _widgets(self) -> list[Widget]:\n        block = self.block\n        if block.asking:\n            assert block.approval is not None\n            approval = block.approval\n            return [Approval(block.id, approval.tool, approval.touches, approval.risk, id=\"agent-approval\")]\n        widgets: list[Widget] = [ToolLine(block)]\n        if not block.folded:\n            details: list[Widget] = []\n            if block.arguments:\n                details.append(ResultText(block.arguments, \"$text-muted\"))\n            result = block.result\n            if isinstance(result, TextResult):\n                details.append(ResultText(result.text))\n            elif isinstance(result, DiffResult):\n                details.append(Diff(result, counts=False))\n            elif isinstance(result, CodeResult):\n                details.append(CodeBlock(result.language, result.code))\n            if details:\n                widgets.append(Vertical(*details, classes=\"tool-details\"))\n        return widgets\n\n    def show(self, block: ToolBlock, selected: bool = False) -> None:\n        if (block, selected) == (self.block, self.selected):\n            return\n        self.block, self.selected = block, selected\n        if not self.is_mounted:\n            return\n        shape = self._shape_of(block)\n        if shape != self._shape:\n            self._shape = shape\n            self.remove_children()\n            self.mount_all(self._widgets())\n            self.call_after_refresh(self._mark)\n            return\n        for child in self.query(ToolLine):\n            child.block = block\n            child.refresh()\n        for diff in self.query(Diff):\n            if isinstance(block.result, DiffResult):\n                diff.show(block.result, counts=False)\n        self._mark()\n\n    def _mark(self) -> None:\n        for child in self.query(ToolLine):\n            child.set_class(self.selected, \"-selected\")\n            child.refresh()\n",
+      "target": "src/{snake}/agents/tool_call.py"
+    }
+  ]
+}
