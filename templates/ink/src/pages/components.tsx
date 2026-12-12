@@ -90,6 +90,7 @@ export function ComponentsPage() {
     cells: [f.name, t('gallery.kilobytes', { n: numbers.format(f.kb) }), t(STATUS[f.status].label)],
     tones: [undefined, 'text-muted', STATUS[f.status].tone],
   }));
+  // @bodyshell-example dialog
   const confirmDelete = () =>
     openDialog({
       title: t('gallery.deleteTitle'),
@@ -99,6 +100,7 @@ export function ComponentsPage() {
       danger: 1,
       onClose: (choice) => notify(choice === 1 ? t('gallery.deleted') : t('gallery.kept'), choice === 1 ? 'danger' : 'accent'),
     });
+  // @bodyshell-example-end
 
   return (
     <Box flexDirection="column" width={textWidth}>
@@ -106,7 +108,9 @@ export function ComponentsPage() {
       <T tone="text-muted">{t('gallery.intro')}</T>
       <Box flexDirection="column" marginTop={1}>
         <Focusable focused={isFocused(0)}>
+          {/* @bodyshell-example tabs */}
           <Tabs tabs={[t('gallery.lists'), t('gallery.inputs'), t('gallery.feedback')]} selected={tab} onChange={setTab} focused={isFocused(0)} />
+          {/* @bodyshell-example-end */}
           <T tone="border">{sym.box.horizontal.repeat(textWidth)}</T>
         </Focusable>
       </Box>
@@ -114,6 +118,7 @@ export function ComponentsPage() {
         {tab === 0 ? (
           <>
             <Section title={t('gallery.list')} focused={isFocused(1)}>
+              {/* @bodyshell-example list */}
               <SelectList
                 items={ITEMS.map((key) => t(key))}
                 selected={item}
@@ -122,8 +127,10 @@ export function ComponentsPage() {
                 focused={isFocused(1)}
                 width={Math.min(30, textWidth)}
               />
+              {/* @bodyshell-example-end */}
             </Section>
             <Section title={t('gallery.table')} focused={isFocused(2)}>
+              {/* @bodyshell-example table */}
               <Table
                 columns={columns}
                 rows={rows}
@@ -132,12 +139,14 @@ export function ComponentsPage() {
                 onSubmit={(i) => notify(t('gallery.opened', { item: FILES[i]?.name ?? '' }))}
                 focused={isFocused(2)}
               />
+              {/* @bodyshell-example-end */}
             </Section>
           </>
         ) : null}
         {tab === 1 ? (
           <>
             <Section title={t('gallery.field')} focused={isFocused(1)}>
+              {/* @bodyshell-example text-field */}
               <TextField
                 value={name}
                 onChange={setName}
@@ -146,23 +155,32 @@ export function ComponentsPage() {
                 focused={isFocused(1)}
                 width={Math.min(32, textWidth)}
               />
+              {/* @bodyshell-example-end */}
             </Section>
             <Section title={t('gallery.checkbox')} focused={isFocused(2)}>
+              {/* @bodyshell-example checkbox */}
               <Checkbox checked={notes} onChange={setNotes} label={t('gallery.checkLabel')} focused={isFocused(2)} />
+              {/* @bodyshell-example-end */}
             </Section>
           </>
         ) : null}
         {tab === 2 ? (
           <>
             <Section title={t('gallery.progress')} focused={isFocused(1)}>
+              {/* @bodyshell-example progress-bar */}
               <ProgressBar value={progress} width={Math.min(40, textWidth)} focused={isFocused(1)} />
+              {/* @bodyshell-example-end */}
               <T tone="text-muted">{t('gallery.progressHint', { keys: sym.keyLeftRight })}</T>
             </Section>
             <Section title={t('gallery.spinner')} focused={isFocused(2)}>
+              {/* @bodyshell-example spinner */}
               <Spinner active={running} label={running ? `${t('gallery.working')}${sym.ellipsis}` : t('gallery.stopped', { key: t('key.space') })} />
+              {/* @bodyshell-example-end */}
             </Section>
             <Section title={t('gallery.notification')} focused={isFocused(3)}>
+              {/* @bodyshell-example toast */}
               <Button label={t('gallery.notify')} onPress={() => notify(t('gallery.notified'), 'success')} focused={isFocused(3)} />
+              {/* @bodyshell-example-end */}
             </Section>
             <Section title={t('gallery.dialog')} focused={isFocused(4)}>
               <Button label={`${t('gallery.delete')}${sym.ellipsis}`} onPress={confirmDelete} focused={isFocused(4)} tone="danger" />

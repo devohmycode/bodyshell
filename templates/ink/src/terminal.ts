@@ -1,13 +1,14 @@
 // What the terminal can do and what the system prefers, read once at launch from the environment. Each function takes
 // the environment as an argument so that tests can try every case.
 
-export type ColorDepth = 'none' | '16' | '256' | 'truecolor';
+import type { Language } from './i18n/index.js';
+import type { ColorDepth, Mode } from './theme/palette.js';
+
+// The colour depth and the mode are the theme's, the language the catalogues': what reads the terminal names them too.
+export type { ColorDepth, Language, Mode };
 
 /** Where the colour depth was read: NO_COLOR, COLORTERM, WT_SESSION, TERM, or nothing (the 16 colours). */
 export type DepthSource = 'NO_COLOR' | 'COLORTERM' | 'WT_SESSION' | 'TERM' | 'default';
-
-export type Mode = 'dark' | 'light';
-export type Language = 'en' | 'fr';
 
 type Env = Readonly<Record<string, string | undefined>>;
 

@@ -39,7 +39,8 @@ For the Agent page, wrap the app in `<AgentOptions.Provider value={{ clock }}>` 
 - The Agent page: `src/pages/agent.tsx`. Its eleven components: `src/agent/components/`. The conversation as data,
   the events and `applyEvent`, the pure function that applies one: `src/agent/events.ts`. Where events come from
   (`AgentSource`): `src/agent/source.ts`; the demo that plays a script: `src/agent/demo.ts`; the state that outlives
-  the page's visits (conversation, draft, Always allow): `src/agent/session.tsx`.
+  the page's visits (conversation, draft, Always allow): `src/agent/session.tsx`, which the page gives the demo
+  (`DemoSession`).
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
 - The Components page, which shows every base component: `src/pages/components.tsx`.
@@ -50,8 +51,8 @@ For the Agent page, wrap the app in `<AgentOptions.Provider value={{ clock }}>` 
 ## Rules
 
 1. Every text the interface shows is a key of `src/i18n/en.ts` and `src/i18n/fr.ts`, shown with `t('key')`; never
-   a literal in a component. Write keys out in full (a table such as `MODE_NAME` when a value picks one): the i18n
-   test fails on a key no source names.
+   a literal in a component. One text a line, as `'key': 'text'`. Write keys out in full (a table such as `MODE_NAME`
+   in `src/i18n/names.ts` when a value picks one): the i18n test fails on a key no source names.
 2. Colours come from the theme: `<T tone="accent">`, `theme.color.border`, `theme.selected`; never a written colour.
    A new text on a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
 3. Characters that are not ASCII (boxes, pointer, ellipsis, arrows) come from `useUi().sym`, so that ASCII mode works.

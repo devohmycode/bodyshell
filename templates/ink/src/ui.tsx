@@ -1,11 +1,10 @@
-// What every component draws with: the theme, the symbols and the texts of the current language, given by the shell
+// What every component draws with: the theme, the symbols and the texts of the current language, given by the app
 // through UiContext, and two helpers that use them: T (a text in a colour of the palette) and Frame (a box whose
 // top border carries a title).
 
 import { Box, Text, Transform, type TextProps } from 'ink';
 import { createContext, useContext, type ReactNode } from 'react';
-import { translator, type Translate } from './i18n/index.js';
-import type { Language } from './terminal.js';
+import { translator, type Language, type Translate } from './i18n/index.js';
 import { makeTheme, type ColorName, type Look, type Theme } from './theme/palette.js';
 import { fit, UNICODE, widthOf, type Symbols } from './theme/symbols.js';
 

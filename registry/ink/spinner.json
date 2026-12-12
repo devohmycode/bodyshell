@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in src/components/spinner.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/spinner.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/spinner.tsx",
+      "content": "// A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone.\n\nimport { useAnimation } from 'ink';\nimport { T, useUi } from '../ui.js';\n\nexport interface SpinnerProps {\n  label: string;\n  active?: boolean;\n  /** Milliseconds between two frames. */\n  interval?: number;\n}\n\nexport function Spinner({ label, active = true, interval = 80 }: SpinnerProps) {\n  const { sym } = useUi();\n  const { frame } = useAnimation({ interval, isActive: active });\n  return (\n    <T>\n      <T tone=\"accent\">{active ? sym.spinner[frame % sym.spinner.length] : ' '}</T> {label}\n    </T>\n  );\n}\n",
+      "target": "src/components/spinner.tsx"
+    }
+  ]
+}

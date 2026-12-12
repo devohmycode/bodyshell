@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the answer its approval got and its duration.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model",
+    "code-block",
+    "diff"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.allowedOnce": "allowed once",
+        "agent.alwaysAllowed": "always allowed",
+        "agent.denied": "denied"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.allowedOnce": "autorisé une fois",
+        "agent.alwaysAllowed": "toujours autorisé",
+        "agent.denied": "refusé"
+      }
+    }
+  ],
+  "docs": "Tool call is in src/agent/components/tool-call.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/tool-call.md",
+  "meta": {
+    "template": "ink",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block",
+      "diff"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/tool-call.tsx",
+      "content": "// Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the\n// answer its approval got and its duration. Unfolded: its arguments and its result (a text, a diff or code), twelve\n// lines at most, then how many more. A line too long for the width is cut with an ellipsis.\n\nimport { Box } from 'ink';\nimport { fit, widthOf } from '../../theme/symbols.js';\nimport type { ColorName } from '../../theme/palette.js';\nimport { T, useUi } from '../../ui.js';\nimport { diffCounts, type Decision, type TaskState, type ToolResult } from '../events.js';\nimport { firstLines, formatSeconds, MAX_RESULT_LINES, moreLines } from '../lines.js';\nimport { agentMarks, STATE_TONE } from '../marks.js';\nimport { CodeBlock } from './code-block.js';\nimport { Diff } from './diff.js';\n\nexport interface ToolCallProps {\n  name: string;\n  summary: string;\n  state: TaskState;\n  /** How long it ran, shown once it is done or failed. */\n  seconds?: number | undefined;\n  /** The answer its approval got, shown as a note. */\n  answer?: Decision | null | undefined;\n  args?: string | undefined;\n  result?: ToolResult | undefined;\n  open?: boolean;\n  /** Chosen in the focused conversation: the line is highlighted. */\n  selected?: boolean;\n  width: number;\n}\n\nconst NOTE = { once: 'agent.allowedOnce', always: 'agent.alwaysAllowed', deny: 'agent.denied' } as const;\n\n/** Pieces of a line in their colours, cut together to a width with one ellipsis. */\nfunction cut(pieces: readonly [string, ColorName][], width: number, ellipsis: string, elastic: number): [string, ColorName][] {\n  const total = pieces.reduce((n, [text]) => n + widthOf(text), 0);\n  if (total <= width) return [...pieces];\n  // The summary gives way first, so that the counts after it stay whole.\n  const over = total - width;\n  const stretch = pieces[elastic];\n  if (stretch && widthOf(stretch[0]) - over >= widthOf(ellipsis) + 4) {\n    return pieces.map((piece, i): [string, ColorName] => (i === elastic ? [fit(piece[0], widthOf(piece[0]) - over, ellipsis), piece[1]] : piece));\n  }\n  const out: [string, ColorName][] = [];\n  let room = Math.max(0, width - widthOf(ellipsis));\n  for (const [text, tone] of pieces) {\n    if (room <= 0) break;\n    const chars = [...text];\n    out.push([chars.slice(0, room).join(''), tone]);\n    room -= Math.min(room, chars.length);\n  }\n  out.push([ellipsis, out.at(-1)?.[1] ?? 'text']);\n  return out;\n}\n\nfunction ResultLines({ text, width }: { text: string; width: number }) {\n  const { sym, t } = useUi();\n  const { shown, hidden } = firstLines(text.split('\\n'), MAX_RESULT_LINES);\n  return (\n    <Box flexDirection=\"column\" width={width}>\n      {shown.map((line, i) => (\n        <T key={i} wrap=\"truncate-end\">\n          {fit(line, width, sym.ellipsis)}\n        </T>\n      ))}\n      {hidden ? <T tone=\"text-muted\">{moreLines(t, sym.ellipsis, hidden)}</T> : null}\n    </Box>\n  );\n}\n\nexport function ToolCall({ name, summary, state, seconds, answer, args, result, open = false, selected = false, width }: ToolCallProps) {\n  const { theme, sym, t, language } = useUi();\n  const marks = agentMarks(sym.ascii);\n  const counts = result?.kind === 'diff' ? diffCounts(result.diff) : null;\n  const right = [answer ? t(NOTE[answer]) : '', (state === 'done' || state === 'failed') && seconds !== undefined ? formatSeconds(t, language, seconds) : '']\n    .filter(Boolean)\n    .join(` ${sym.dot} `);\n  const pieces: [string, ColorName][] = [\n    [marks.state[state], STATE_TONE[state]],\n    [' ', 'text'],\n    [name, 'text'],\n    [summary ? `  ${summary}` : '', 'text'],\n    ...(counts ? ([['  ', 'text'], [`+${counts.added}`, 'success'], [' ', 'text'], [`-${counts.removed}`, 'danger']] as [string, ColorName][]) : []),\n  ];\n  const left = cut(pieces, Math.max(1, width - (right ? widthOf(right) + 1 : 0)), sym.ellipsis, 3);\n  const gap = Math.max(right ? 1 : 0, width - left.reduce((n, [text]) => n + widthOf(text), 0) - widthOf(right));\n  const look = selected ? theme.selected : undefined;\n  const inner = Math.max(1, width - 4);\n  return (\n    <Box flexDirection=\"column\" width={width}>\n      <T look={look} wrap=\"truncate-end\">\n        {left.map(([text, tone], i) => (\n          <T key={i} tone={tone} look={look}>\n            {text}\n          </T>\n        ))}\n        {' '.repeat(gap)}\n        <T tone=\"text-muted\" look={look}>\n          {right}\n        </T>\n      </T>\n      {open ? (\n        <Box flexDirection=\"column\" paddingLeft={4}>\n          {args ? <T tone=\"text-muted\">{args}</T> : null}\n          {result?.kind === 'text' ? <ResultLines text={result.text} width={inner} /> : null}\n          {result?.kind === 'diff' ? <Diff diff={result.diff} width={inner} counts={false} maxLines={MAX_RESULT_LINES} /> : null}\n          {result?.kind === 'code' ? <CodeBlock language={result.code.language} code={result.code.text} width={inner} maxLines={MAX_RESULT_LINES} /> : null}\n        </Box>\n      ) : null}\n    </Box>\n  );\n}\n",
+      "target": "src/agent/components/tool-call.tsx"
+    }
+  ]
+}

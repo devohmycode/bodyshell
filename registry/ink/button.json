@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, shown as [ Label ]: Enter or Space presses it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Button is in src/components/button.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/button.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/button.tsx",
+      "content": "// A button, shown as [ Label ]: Enter or Space presses it.\n\nimport { useInput } from 'ink';\nimport type { ColorName } from '../theme/palette.js';\nimport { T, useUi } from '../ui.js';\n\nexport interface ButtonProps {\n  label: string;\n  onPress: () => void;\n  focused: boolean;\n  tone?: ColorName;\n}\n\nexport function Button({ label, onPress, focused, tone = 'text' }: ButtonProps) {\n  const { theme } = useUi();\n  useInput(\n    (input, key) => {\n      if (key.return || input === ' ') onPress();\n    },\n    { isActive: focused },\n  );\n  return (\n    <T tone={tone} look={focused ? theme.selected : undefined}>\n      {`[ ${label} ]`}\n    </T>\n  );\n}\n",
+      "target": "src/components/button.tsx"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Selectable list is in src/components/select-list.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/list.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/select-list.tsx",
+      "content": "// A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row.\n\nimport { Box, useInput } from 'ink';\nimport { fit } from '../theme/symbols.js';\nimport { T, useUi } from '../ui.js';\n\nexport interface SelectListProps {\n  items: readonly string[];\n  selected: number;\n  onChange: (index: number) => void;\n  onSubmit?: (index: number) => void;\n  focused: boolean;\n  width: number;\n  /** Rows shown at once; a longer list scrolls with the selection. */\n  height?: number;\n}\n\nexport function SelectList({ items, selected, onChange, onSubmit, focused, width, height = items.length }: SelectListProps) {\n  const { theme, sym } = useUi();\n  const last = items.length - 1;\n  useInput(\n    (input, key) => {\n      if (key.upArrow || input === 'k') onChange(Math.max(0, selected - 1));\n      else if (key.downArrow || input === 'j') onChange(Math.min(last, selected + 1));\n      else if (key.home) onChange(0);\n      else if (key.end) onChange(last);\n      else if (key.return || input === ' ') onSubmit?.(selected);\n    },\n    { isActive: focused },\n  );\n  const rows = Math.min(height, items.length);\n  const start = Math.min(Math.max(0, selected - rows + 1), Math.max(0, items.length - rows));\n  return (\n    <Box flexDirection=\"column\" width={width}>\n      {items.slice(start, start + rows).map((item, offset) => {\n        const index = start + offset;\n        const isSelected = index === selected;\n        const text = fit(`${isSelected ? sym.pointer : ' '} ${item}`, width, sym.ellipsis).padEnd(width);\n        return (\n          <T key={index} look={isSelected ? (focused ? theme.selected : theme.selectedIdle) : undefined} wrap=\"truncate-end\">\n            {text}\n          </T>\n        );\n      })}\n    </Box>\n  );\n}\n",
+      "target": "src/components/select-list.tsx"
+    }
+  ]
+}

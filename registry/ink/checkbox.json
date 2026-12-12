@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox: Space or Enter ticks and unticks it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Checkbox is in src/components/checkbox.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/checkbox.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/checkbox.tsx",
+      "content": "// A checkbox: Space or Enter ticks and unticks it.\n\nimport { useInput } from 'ink';\nimport { T, useUi } from '../ui.js';\n\nexport interface CheckboxProps {\n  checked: boolean;\n  onChange: (checked: boolean) => void;\n  label: string;\n  focused: boolean;\n}\n\nexport function Checkbox({ checked, onChange, label, focused }: CheckboxProps) {\n  const { theme, sym } = useUi();\n  useInput(\n    (input, key) => {\n      if (input === ' ' || key.return) onChange(!checked);\n    },\n    { isActive: focused },\n  );\n  return (\n    <T look={focused ? theme.selected : undefined}>\n      <T look={focused ? theme.selected : checked ? theme.accent : undefined}>{checked ? sym.checked : sym.unchecked}</T> {label}\n    </T>\n  );\n}\n",
+      "target": "src/components/checkbox.tsx"
+    }
+  ]
+}

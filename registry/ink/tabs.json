@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs: ← → (or h l), Home and End change the open tab; the page shows what belongs to it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs is in src/components/tabs.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/tabs.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tabs.tsx",
+      "content": "// Tabs: ← → (or h l), Home and End change the open tab; the page shows what belongs to it.\n\nimport { Box, useInput } from 'ink';\nimport { T, useUi } from '../ui.js';\n\nexport interface TabsProps {\n  tabs: readonly string[];\n  selected: number;\n  onChange: (index: number) => void;\n  focused: boolean;\n}\n\nexport function Tabs({ tabs, selected, onChange, focused }: TabsProps) {\n  const { theme } = useUi();\n  const last = tabs.length - 1;\n  useInput(\n    (input, key) => {\n      if (key.leftArrow || input === 'h') onChange(selected === 0 ? last : selected - 1);\n      else if (key.rightArrow || input === 'l') onChange(selected === last ? 0 : selected + 1);\n      else if (key.home) onChange(0);\n      else if (key.end) onChange(last);\n    },\n    { isActive: focused },\n  );\n  return (\n    <Box columnGap={1}>\n      {tabs.map((tab, index) => {\n        const open = index === selected;\n        const look = open ? (focused ? theme.selected : { ...theme.accent, bold: true, underline: true }) : undefined;\n        return (\n          <T key={index} tone={open ? 'accent' : 'text-muted'} look={look}>\n            {` ${tab} `}\n          </T>\n        );\n      })}\n    </Box>\n  );\n}\n",
+      "target": "src/components/tabs.tsx"
+    }
+  ]
+}

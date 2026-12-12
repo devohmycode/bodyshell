@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table: a header, a rule, then rows; ↑↓ (or k j), Home and End move the selected row, Enter or Space chooses it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Table is in src/components/table.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/table.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/table.tsx",
+      "content": "// A table: a header, a rule, then rows; ↑↓ (or k j), Home and End move the selected row, Enter or Space chooses it.\n\nimport { Box, useInput } from 'ink';\nimport type { ColorName } from '../theme/palette.js';\nimport { fit } from '../theme/symbols.js';\nimport { T, useUi } from '../ui.js';\n\nexport interface Column {\n  title: string;\n  width: number;\n  align?: 'left' | 'right';\n}\n\nexport interface Row {\n  cells: readonly string[];\n  /** A colour for each cell, text when left out. */\n  tones?: readonly (ColorName | undefined)[];\n}\n\nexport interface TableProps {\n  columns: readonly Column[];\n  rows: readonly Row[];\n  selected: number;\n  onChange: (index: number) => void;\n  onSubmit?: (index: number) => void;\n  focused: boolean;\n}\n\nconst GAP = 2;\n\nexport function Table({ columns, rows, selected, onChange, onSubmit, focused }: TableProps) {\n  const { theme, sym } = useUi();\n  const last = rows.length - 1;\n  useInput(\n    (input, key) => {\n      if (key.upArrow || input === 'k') onChange(Math.max(0, selected - 1));\n      else if (key.downArrow || input === 'j') onChange(Math.min(last, selected + 1));\n      else if (key.home) onChange(0);\n      else if (key.end) onChange(last);\n      else if (key.return || input === ' ') onSubmit?.(selected);\n    },\n    { isActive: focused },\n  );\n  const cell = (text: string, column: Column) => {\n    const shown = fit(text, column.width, sym.ellipsis);\n    return column.align === 'right' ? shown.padStart(column.width) : shown.padEnd(column.width);\n  };\n  const width = columns.reduce((sum, c) => sum + c.width, 0) + GAP * (columns.length - 1) + 2;\n  const gap = ' '.repeat(GAP);\n  return (\n    <Box flexDirection=\"column\" width={width}>\n      <T tone=\"text-muted\" bold>\n        {'  '}\n        {columns.map((c) => cell(c.title, c)).join(gap)}\n      </T>\n      <T tone=\"border\">{sym.box.horizontal.repeat(width)}</T>\n      {rows.map((row, index) => {\n        const isSelected = index === selected;\n        const look = isSelected ? (focused ? theme.selected : theme.selectedIdle) : undefined;\n        return (\n          <T key={index} look={look} wrap=\"truncate-end\">\n            {isSelected ? sym.pointer : ' '}{' '}\n            {columns.map((c, i) => (\n              <T key={i} tone={row.tones?.[i] ?? 'text'} look={look}>\n                {cell(row.cells[i] ?? '', c)}\n                {i < columns.length - 1 ? gap : ''}\n              </T>\n            ))}\n          </T>\n        );\n      })}\n    </Box>\n  );\n}\n",
+      "target": "src/components/table.tsx"
+    }
+  ]
+}

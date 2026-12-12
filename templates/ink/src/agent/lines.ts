@@ -1,8 +1,7 @@
 // Helpers the Agent page's components share: cutting a block to a number of lines, the label that counts the rest,
 // the way durations and token counts are written, and finding the code blocks in an answer.
 
-import type { Translate } from '../i18n/index.js';
-import type { Language } from '../terminal.js';
+import type { Language, Translate } from '../i18n/index.js';
 
 /** A tool's result shows twelve lines at most, then how many more there are. */
 export const MAX_RESULT_LINES = 12;
