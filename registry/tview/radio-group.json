@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "A choice among a few options side by side, as radio buttons (Choice), `( ) System   (•) Dark   ( ) Light`: ← → move to the option before or after, round the row, Enter or Space to the next one, and a click takes the one under the pointer.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Radio group is in internal/components/choice.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/radio-group.md",
+  "meta": {
+    "template": "tview",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/choice.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Choice is a choice among a few options shown side by side as radio buttons, \"( ) System   (•) Dark   ( ) Light\":\n// ← → move to the previous or the next option, round the row, and Enter or Space to the next one. A click takes\n// the option under the pointer. tview has no radio button; this is written as tview writes its own primitives.\ntype Choice struct {\n\t*tview.Box\n\tth      *theme.Theme\n\toptions []string\n\tcurrent int\n\tgap     int\n\tchanged func(index int)\n}\n\n// NewChoice makes a choice without options; gap is the number of cells between two options.\nfunc NewChoice(th *theme.Theme, gap int) *Choice {\n\treturn &Choice{Box: tview.NewBox(), th: th, gap: gap}\n}\n\n// SetOptions sets the names of the options.\nfunc (c *Choice) SetOptions(options []string) *Choice {\n\tc.options = options\n\treturn c\n}\n\n// SetCurrent marks an option as the current one, without calling the function set with SetChangedFunc.\nfunc (c *Choice) SetCurrent(index int) *Choice {\n\tc.current = index\n\treturn c\n}\n\n// Current is the index of the current option.\nfunc (c *Choice) Current() int { return c.current }\n\n// SetChangedFunc sets the function called when the user takes another option.\nfunc (c *Choice) SetChangedFunc(changed func(index int)) *Choice {\n\tc.changed = changed\n\treturn c\n}\n\nfunc (c *Choice) text(i int) string {\n\tmark := c.th.Sym.RadioOff\n\tif i == c.current {\n\t\tmark = c.th.Sym.RadioOn\n\t}\n\treturn mark + \" \" + c.options[i]\n}\n\n// Width is the width of the options side by side.\nfunc (c *Choice) Width() int {\n\tn := 0\n\tfor i := range c.options {\n\t\tn += Width(c.text(i))\n\t}\n\treturn n + c.gap*max(0, len(c.options)-1)\n}\n\n// Draw draws the options: the current one in the text colour (the focus style while the choice has the focus),\n// the others muted.\nfunc (c *Choice) Draw(screen tcell.Screen) {\n\tx, y, w, h := c.GetRect()\n\tif w <= 0 || h <= 0 {\n\t\treturn\n\t}\n\tth := *c.th\n\tFill(screen, x, y, w, h, plain(th.Text))\n\tcol := x\n\tfor i := range c.options {\n\t\tstyle := th.Muted\n\t\tif i == c.current {\n\t\t\tstyle = th.Text\n\t\t\tif c.HasFocus() {\n\t\t\t\tstyle = th.Focus\n\t\t\t}\n\t\t}\n\t\tcol += Print(screen, col, y, x+w-col, c.text(i), style)\n\t\tcol += Print(screen, col, y, x+w-col, strings.Repeat(\" \", c.gap), plain(th.Text))\n\t}\n}\n\n// take makes an option the current one and tells the owner.\nfunc (c *Choice) take(index int) {\n\tif len(c.options) == 0 {\n\t\treturn\n\t}\n\tindex = (index + len(c.options)) % len(c.options)\n\tif index == c.current {\n\t\treturn\n\t}\n\tc.current = index\n\tif c.changed != nil {\n\t\tc.changed(index)\n\t}\n}\n\n// InputHandler takes ← →, Enter and Space.\nfunc (c *Choice) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\treturn c.WrapInputHandler(func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\t\tswitch event.Key() {\n\t\tcase tcell.KeyLeft:\n\t\t\tc.take(c.current - 1)\n\t\tcase tcell.KeyRight, tcell.KeyEnter:\n\t\t\tc.take(c.current + 1)\n\t\tcase tcell.KeyRune:\n\t\t\tif event.Rune() == ' ' {\n\t\t\t\tc.take(c.current + 1)\n\t\t\t}\n\t\t}\n\t})\n}\n\n// MouseHandler gives the focus to the choice and takes the option under a click.\nfunc (c *Choice) MouseHandler() mouseHandler {\n\treturn c.WrapMouseHandler(func(\n\t\taction tview.MouseAction, event *tcell.EventMouse, setFocus func(p tview.Primitive),\n\t) (consumed bool, capture tview.Primitive) {\n\t\tpx, py := event.Position()\n\t\tif !c.InRect(px, py) {\n\t\t\treturn false, nil\n\t\t}\n\t\tswitch action {\n\t\tcase tview.MouseLeftDown:\n\t\t\tsetFocus(c)\n\t\t\treturn true, nil\n\t\tcase tview.MouseLeftClick:\n\t\t\tx, _, _, _ := c.GetRect()\n\t\t\tcol := x\n\t\t\tfor i := range c.options {\n\t\t\t\tend := col + Width(c.text(i))\n\t\t\t\tif px >= col && px < end {\n\t\t\t\t\tc.take(i)\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t\tcol = end + c.gap\n\t\t\t}\n\t\t\treturn true, nil\n\t\t}\n\t\treturn false, nil\n\t})\n}\n",
+      "target": "internal/components/choice.go"
+    },
+    {
+      "path": "internal/components/choice_test.go",
+      "content": "package components\n\nimport (\n\t\"reflect\"\n\t\"testing\"\n)\n\nfunc TestAChoiceMovesWithTheArrowsAndTheMouse(t *testing.T) {\n\tth := dark()\n\tvar got []int\n\tchoice := NewChoice(th, 3).SetOptions([]string{\"System\", \"Dark\", \"Light\"}).SetChangedFunc(func(i int) { got = append(got, i) })\n\tif choice.Width() != 33 {\n\t\tt.Fatalf(\"Width() = %d, want 33\", choice.Width())\n\t}\n\ts := newStage(t, 40, 1).draw(choice).want(\"(•) System   ( ) Dark   ( ) Light\")\n\tif fg, _, _ := s.style(13, 0); fg != muted {\n\t\tt.Error(\"the options not taken are muted\")\n\t}\n\ts.focus(choice)\n\ts.press(choice, \"right\", \"right\", \"right\", \"left\", \"enter\", \"space\")\n\tif want := []int{1, 2, 0, 2, 0, 1}; !reflect.DeepEqual(got, want) {\n\t\tt.Fatalf(\"← → go round the options, Enter and Space to the next one: %v, want %v\", got, want)\n\t}\n\ts.draw(choice).want(\"( ) System   (•) Dark   ( ) Light\")\n\tif fg, _, _ := s.style(13, 0); fg != accent {\n\t\tt.Error(\"the option taken is in the focus style while the choice has the focus\")\n\t}\n\ts.click(choice, 26, 0)\n\tif choice.Current() != 2 {\n\t\tt.Errorf(\"a click takes the option under it, got %d\", choice.Current())\n\t}\n\tchoice.SetCurrent(0) // by the app: no call\n\tif len(got) != 7 {\n\t\tt.Errorf(\"SetCurrent does not call the function, %d calls\", len(got))\n\t}\n\n\t*th = *ascii()\n\ts.draw(choice).want(\"(*) System   ( ) Dark   ( ) Light\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/choice_test.go"
+    }
+  ]
+}

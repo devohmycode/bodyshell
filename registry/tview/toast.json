@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification (Toast): a short message in a box over the bottom right corner of the screen, its border in the colour of its kind, that goes away by itself after three seconds; a new one replaces the one on screen, and it never takes the focus.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in internal/components/toast.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/toast.md",
+  "meta": {
+    "template": "tview",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/toast.go",
+      "content": "package components\n\nimport (\n\t\"time\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// ToastDuration is how long a notification stays on screen.\nconst ToastDuration = 3 * time.Second\n\n// Kind says what a notification is about, which sets the colour of its border.\ntype Kind int\n\nconst (\n\tInfo Kind = iota\n\tSuccess\n\tFailure\n)\n\n// Toast is a notification: a short message in a box, over the bottom right corner of the screen, that goes away\n// by itself. A new one replaces the one on screen. It never takes the focus nor a key: the shell draws it after\n// everything else and takes it away when its time is up.\ntype Toast struct {\n\tth      *theme.Theme\n\tframe   Frame\n\tbox     *tview.Box\n\tid      int\n\ttext    string\n\tkind    Kind\n\tvisible bool\n}\n\n// NewToast makes a notification, hidden until Show.\nfunc NewToast(th *theme.Theme) *Toast {\n\tt := &Toast{th: th, box: tview.NewBox()}\n\tt.frame = Frame{Surface: true, PadSide: 1, Edge: func(th theme.Theme) tcell.Style {\n\t\tswitch t.kind {\n\t\tcase Success:\n\t\t\treturn th.Success\n\t\tcase Failure:\n\t\t\treturn th.Danger\n\t\t}\n\t\treturn th.BorderFocus\n\t}}\n\tt.frame.Attach(t.box, th)\n\treturn t\n}\n\n// Show puts a message on screen and returns its number, to give to Expire once ToastDuration has passed.\nfunc (t *Toast) Show(text string, kind Kind) int {\n\tt.id++\n\tt.text, t.kind, t.visible = text, kind, true\n\treturn t.id\n}\n\n// Expire takes the notification away when its time is up; the number of an older one changes nothing.\nfunc (t *Toast) Expire(id int) {\n\tif id == t.id {\n\t\tt.visible = false\n\t}\n}\n\n// Visible tells whether a notification is on screen.\nfunc (t *Toast) Visible() bool { return t.visible }\n\n// Text is the message on screen.\nfunc (t *Toast) Text() string { return t.text }\n\n// Draw draws the notification at most maxWidth cells wide, its bottom right corner at the cell (right, bottom).\nfunc (t *Toast) Draw(screen tcell.Screen, right, bottom, maxWidth int) {\n\tif !t.visible || maxWidth < 8 {\n\t\treturn\n\t}\n\tth := *t.th\n\twidth := min(maxWidth, Width(t.text)+4)\n\tlines := Wrap(t.text, width-4)\n\theight := len(lines) + 2\n\tt.box.SetRect(right-width+1, bottom-height+1, width, height)\n\tt.box.Draw(screen)\n\tx, y, w, _ := t.box.GetInnerRect()\n\tfor i, line := range lines {\n\t\tPrint(screen, x, y+i, w, line, th.OnSurface(th.Text))\n\t}\n}\n",
+      "target": "internal/components/toast.go"
+    },
+    {
+      "path": "internal/components/toast_test.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestAToastStandsInTheCornerAndGoesAwayWhenItsTimeIsUp(t *testing.T) {\n\tth := dark()\n\ttoast := NewToast(th)\n\ts := newStage(t, 40, 8)\n\ttoast.Draw(s.screen, 37, 5, 30)\n\ts.screen.Show()\n\tif strings.TrimSpace(s.text()) != \"\" || toast.Visible() {\n\t\tt.Fatal(\"nothing shows before Show\")\n\t}\n\tfirst := toast.Show(\"Saved.\", Success)\n\tif !toast.Visible() || toast.Text() != \"Saved.\" {\n\t\tt.Fatal(\"Show puts the message on screen\")\n\t}\n\ttoast.Draw(s.screen, 37, 5, 30)\n\ts.screen.Show()\n\ts.contains(\"┌────────┐\", \"│ Saved. │\", \"└────────┘\")\n\tif got := s.line(5); len([]rune(got)) != 38 || !strings.HasSuffix(got, \"┘\") {\n\t\tt.Errorf(\"the bottom right corner stands on the cell asked for: %q\", got)\n\t}\n\tif fg, bg, _ := s.style(28, 3); fg != tcell.GetColor(\"#5fc49a\") || bg != surface {\n\t\tt.Errorf(\"the border of a success is in the success colour, on the surface: %v on %v\", fg, bg)\n\t}\n\n\t// A long message wraps; a failure has its own colour; a new one replaces the one on screen.\n\tsecond := toast.Show(\"The settings could not be saved: the folder is read-only.\", Failure)\n\ts.screen.Clear()\n\ttoast.Draw(s.screen, 37, 6, 30)\n\ts.screen.Show()\n\ts.contains(\"│ The settings could not be  │\", \"│ saved: the folder is       │\", \"│ read-only.                 │\").lacks(\"Saved.\")\n\tif fg, _, _ := s.style(8, 2); fg != tcell.GetColor(\"#ee8077\") {\n\t\tt.Errorf(\"the border of a failure is in the danger colour, got %v\", fg)\n\t}\n\ttoast.Expire(first)\n\tif !toast.Visible() {\n\t\tt.Fatal(\"the time of the first one does not take the second away\")\n\t}\n\ttoast.Expire(second)\n\tif toast.Visible() {\n\t\tt.Fatal(\"Expire takes the notification away\")\n\t}\n\n\t*th = *ascii()\n\ttoast.Show(\"Saved.\", Info)\n\ts.screen.Clear()\n\ttoast.Draw(s.screen, 37, 5, 30)\n\ts.screen.Show()\n\ts.contains(\"+--------+\", \"| Saved. |\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/toast_test.go"
+    }
+  ]
+}

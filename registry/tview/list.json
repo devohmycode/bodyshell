@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list, tview's List in the app's look (List): ↑ ↓ (k j), Home and End move the cursor, Enter, Space or a click chooses the item under it; the cursor's row is in the accent while the list has the focus.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Selectable list is in internal/components/list.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/list.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/list.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// List is tview's List in the app's look: a selectable list. ↑ ↓ (or k j, Home, End) move the cursor, Enter or\n// Space chooses the item under it, and so does a click. The cursor's row is drawn on the accent colour while the\n// list has the focus, on the surface colour otherwise.\ntype List struct {\n\t*tview.List\n\tth     *theme.Theme\n\titems  []string\n\tchosen int\n\tchoose func(index int)\n}\n\n// NewList makes an empty list.\nfunc NewList(th *theme.Theme) *List {\n\tl := &List{List: tview.NewList(), th: th, chosen: -1}\n\tl.ShowSecondaryText(false).SetHighlightFullLine(true).SetWrapAround(false).SetUseStyleTags(false, false)\n\tl.SetSelectedFunc(func(index int, _, _ string, _ rune) {\n\t\tl.chosen = index\n\t\tif l.choose != nil {\n\t\t\tl.choose(index)\n\t\t}\n\t})\n\tl.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {\n\t\tswitch event.Key() {\n\t\tcase tcell.KeyLeft, tcell.KeyRight, tcell.KeyTab, tcell.KeyBacktab:\n\t\t\treturn nil // tview would scroll the list sideways, or move in it with Tab\n\t\t}\n\t\treturn event\n\t})\n\treturn l\n}\n\n// SetItems sets the items of the list; the cursor stays where it is.\nfunc (l *List) SetItems(items []string) *List {\n\tcurrent := l.GetCurrentItem()\n\tl.items = items\n\tl.Clear()\n\tfor _, item := range items {\n\t\tl.AddItem(item, \"\", 0, nil)\n\t}\n\tl.SetCurrentItem(max(0, min(current, len(items)-1)))\n\treturn l\n}\n\n// Chosen is the item chosen with Enter, -1 before any.\nfunc (l *List) Chosen() int { return l.chosen }\n\n// SetChosenFunc sets the function called when the user chooses an item.\nfunc (l *List) SetChosenFunc(choose func(index int)) *List {\n\tl.choose = choose\n\treturn l\n}\n\n// UsesUpDown tells that ↑ ↓ move in the list, rather than between the controls of the page.\nfunc (l *List) UsesUpDown() bool { return true }\n\n// Draw gives the list the theme of the moment and the pointer of its cursor's row, then lets tview draw it.\nfunc (l *List) Draw(screen tcell.Screen) {\n\tth := *l.th\n\tl.SetBackgroundColor(th.Color(theme.Background))\n\tl.SetMainTextStyle(th.Text)\n\tif l.HasFocus() {\n\t\tl.SetSelectedStyle(th.Selected)\n\t} else {\n\t\tl.SetSelectedStyle(th.SelectedBlur)\n\t}\n\tfor i, item := range l.items {\n\t\tpointer := \" \"\n\t\tif i == l.GetCurrentItem() {\n\t\t\tpointer = th.Sym.Pointer\n\t\t}\n\t\tl.SetItemText(i, \" \"+pointer+\" \"+item, \"\")\n\t}\n\tl.List.Draw(screen)\n}\n",
+      "target": "internal/components/list.go"
+    },
+    {
+      "path": "internal/components/list_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestAListMovesItsCursorAndChoosesAnItem(t *testing.T) {\n\tth := dark()\n\tchosen := -1\n\tlist := NewList(th).SetItems([]string{\"Inbox\", \"Drafts\", \"Sent\"}).SetChosenFunc(func(i int) { chosen = i })\n\tif list.Chosen() != -1 || !list.UsesUpDown() {\n\t\tt.Fatal(\"nothing is chosen at first, and ↑ ↓ are the list's\")\n\t}\n\ts := newStage(t, 24, 3).draw(list).want(\" ▸ Inbox\", \"   Drafts\", \"   Sent\")\n\tif fg, bg, _ := s.style(3, 0); fg != tcell.GetColor(\"#d5d7db\") || bg != surface {\n\t\tt.Errorf(\"the cursor's row of an inactive list is text on surface: %v on %v\", fg, bg)\n\t}\n\tif _, bg, _ := s.style(23, 0); bg != surface {\n\t\tt.Error(\"the cursor's row is drawn across the whole list\")\n\t}\n\n\ts.focus(list)\n\ts.press(list, \"down\").draw(list).want(\"   Inbox\", \" ▸ Drafts\", \"   Sent\")\n\tif fg, bg, _ := s.style(3, 1); fg != background || bg != accent {\n\t\tt.Errorf(\"the cursor's row of the focused list is background on accent: %v on %v\", fg, bg)\n\t}\n\ts.press(list, \"down\", \"down\", \"enter\") // the cursor stops on the last item\n\tif chosen != 2 || list.Chosen() != 2 {\n\t\tt.Fatalf(\"Enter chooses the item under the cursor, got %d\", chosen)\n\t}\n\ts.press(list, \"home\", \"space\")\n\tif chosen != 0 {\n\t\tt.Fatalf(\"Home goes to the first item and Space chooses it, got %d\", chosen)\n\t}\n\ts.press(list, \"up\", \"end\", \"left\", \"right\", \"tab\")\n\tif list.GetCurrentItem() != 2 {\n\t\tt.Fatalf(\"End goes to the last item; ← → and Tab move nothing, got %d\", list.GetCurrentItem())\n\t}\n\ts.draw(list).click(list, 4, 1)\n\tif chosen != 1 || list.GetCurrentItem() != 1 {\n\t\tt.Fatalf(\"a click chooses the item under it, got %d\", chosen)\n\t}\n\n\t// Other names (another language) keep the cursor.\n\tlist.SetItems([]string{\"Boîte de réception\", \"Brouillons\", \"Envoyés\"})\n\ts.draw(list).want(\"   Boîte de réception\", \" ▸ Brouillons\", \"   Envoyés\")\n\n\tlist.SetItems([]string{\"Inbox\", \"Drafts\", \"Sent\"})\n\t*th = *ascii()\n\ts.draw(list).want(\"   Inbox\", \" > Drafts\", \"   Sent\")\n\tif _, _, attributes := s.style(3, 1); attributes&tcell.AttrReverse == 0 {\n\t\tt.Error(\"without colours the cursor's row is in reverse video\")\n\t}\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/list_test.go"
+    }
+  ]
+}

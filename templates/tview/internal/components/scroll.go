@@ -7,16 +7,6 @@ import (
 	"bodyshell/internal/theme"
 )
 
-// Sized is a primitive whose height follows the width it is given: a wrapped text, a row of cards.
-type Sized interface {
-	Height(width int) int
-}
-
-// Wide is a primitive with a width of its own, narrower than the column it stands in: a button.
-type Wide interface {
-	Width() int
-}
-
 // Scroll is a column of primitives, taller than its box when it has to be: the content of a page. tview lays
 // primitives out but does not scroll them; Scroll draws the lines in view through a screen that cuts what falls
 // outside its box, and keeps the control that has the focus in view. The mouse wheel scrolls it, and so do ↑ ↓,

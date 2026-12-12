@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field, tview's InputField in the app's look (TextField), with a placeholder while it is empty: while it has the focus it takes every key but Tab, Esc, ↑ ↓, PgUp, PgDn, Ctrl+B and Ctrl+C, which the shell keeps.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field is in internal/components/textfield.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/text-field.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/textfield.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// TextField is tview's InputField in the app's look: a one-line text field with a placeholder while it is empty.\n// While it has the focus it takes every key but the ones the shell keeps: Tab, Esc, ↑ ↓, PgUp, PgDn, Ctrl+B and\n// Ctrl+C.\ntype TextField struct {\n\t*tview.InputField\n\tth    *theme.Theme\n\twidth int\n}\n\n// NewTextField makes an empty field width cells wide that takes at most limit characters.\nfunc NewTextField(th *theme.Theme, width, limit int) *TextField {\n\tf := &TextField{InputField: tview.NewInputField(), th: th, width: width}\n\tf.SetFieldWidth(width).SetAcceptanceFunc(tview.InputFieldMaxLength(limit))\n\treturn f\n}\n\n// TakesText tells the shell that letters, digits and \"?\" are text here, not shortcuts.\nfunc (f *TextField) TakesText() bool { return true }\n\n// Width is the width of the field.\nfunc (f *TextField) Width() int { return f.width }\n\n// Draw gives the field the theme of the moment, then lets tview draw it.\nfunc (f *TextField) Draw(screen tcell.Screen) {\n\tth := *f.th\n\tfield := th.Field()\n\tf.SetBackgroundColor(th.Color(theme.Background))\n\tf.SetFieldStyle(field).SetPlaceholderStyle(field.Foreground(th.Color(theme.TextMuted)))\n\tf.InputField.Draw(screen)\n}\n",
+      "target": "internal/components/textfield.go"
+    },
+    {
+      "path": "internal/components/textfield_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestATextFieldTakesTextAndShowsItsPlaceholder(t *testing.T) {\n\tth := dark()\n\tchanged := \"\"\n\tfield := NewTextField(th, 20, 8)\n\tfield.SetPlaceholder(\"Type a name\").SetChangedFunc(func(text string) { changed = text })\n\tif !field.TakesText() || field.Width() != 20 {\n\t\tt.Fatal(\"a text field takes text and has its own width\")\n\t}\n\ts := newStage(t, 24, 1).draw(field).want(\"Type a name\")\n\tif fg, bg, _ := s.style(0, 0); fg != muted || bg != surface {\n\t\tt.Errorf(\"the placeholder is muted, on the surface colour: %v on %v\", fg, bg)\n\t}\n\tif _, bg, _ := s.style(19, 0); bg != surface {\n\t\tt.Error(\"the field is 20 cells of the surface colour\")\n\t}\n\tif _, bg, _ := s.style(20, 0); bg != background {\n\t\tt.Error(\"the field ends after 20 cells\")\n\t}\n\tif _, _, visible := s.screen.GetCursor(); visible {\n\t\tt.Error(\"no cursor without the focus\")\n\t}\n\n\ts.focus(field)\n\ts.press(field, \"A\", \"d\", \"a\", \"space\", \"q\", \"?\", \"2\").draw(field).want(\"Ada q?2\")\n\tif field.GetText() != \"Ada q?2\" || changed != \"Ada q?2\" {\n\t\tt.Fatalf(\"letters, digits and marks are text: %q, %q\", field.GetText(), changed)\n\t}\n\tif fg, _, _ := s.style(0, 0); fg != tcell.GetColor(\"#d5d7db\") {\n\t\tt.Errorf(\"the text is in the text colour, got %v\", fg)\n\t}\n\tif x, y, visible := s.screen.GetCursor(); !visible || x != 7 || y != 0 {\n\t\tt.Errorf(\"the cursor stands after the text: %d,%d %v\", x, y, visible)\n\t}\n\ts.press(field, \"x\", \"y\") // no more than 8 characters\n\tif field.GetText() != \"Ada q?2x\" {\n\t\tt.Fatalf(\"the field takes at most 8 characters, got %q\", field.GetText())\n\t}\n\ts.press(field, \"backspace\", \"backspace\", \"backspace\", \"backspace\", \"backspace\")\n\tif field.GetText() != \"Ada\" {\n\t\tt.Fatalf(\"Backspace deletes, got %q\", field.GetText())\n\t}\n\ts.press(field, \"home\", \"X\", \"end\", \"Z\")\n\tif field.GetText() != \"XAdaZ\" {\n\t\tt.Fatalf(\"Home and End move the cursor, got %q\", field.GetText())\n\t}\n\tfield.PasteHandler()(\"!\", s.focus)\n\tif field.GetText() != \"XAdaZ!\" {\n\t\tt.Fatalf(\"a pasted text goes in, got %q\", field.GetText())\n\t}\n\n\t// Without colours the field shows as an underline.\n\t*th = *ascii()\n\tfield.SetText(\"\")\n\ts.draw(field).want(\"Type a name\")\n\tif _, _, attributes := s.style(15, 0); attributes&tcell.AttrUnderline == 0 {\n\t\tt.Error(\"without colours the field is underlined\")\n\t}\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/textfield_test.go"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "Code block",
+  "description": "A code block (CodeView): the name of its language above it, then its lines with their numbers; a line too long for the width is cut with an ellipsis, and nothing scrolls sideways.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Code block is in internal/agent/codeblock.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/code-block.md",
+  "meta": {
+    "template": "tview",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/codeblock.go",
+      "content": "package agent\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"strings\"\n)\n\n// CodeView draws a code block: the name of its language above it, then its lines with their numbers. A line too\n// long for the width is cut with an ellipsis; while the code still comes (coming), its last line ends with ▍.\nfunc CodeView(l Look, c Code, width int, coming bool) []Line {\n\tt := l.Theme\n\tvar out []Line\n\tif c.Language != \"\" {\n\t\tout = append(out, line(l.cut(c.Language, width), t.Muted))\n\t}\n\tdigits := len(strconv.Itoa(max(1, len(c.Lines))))\n\troom := max(1, width-digits-2)\n\tfor i, text := range c.Lines {\n\t\ttext = strings.ReplaceAll(text, \"\\t\", \"    \")\n\t\tif coming && i == len(c.Lines)-1 {\n\t\t\ttext = l.cut(text, max(1, room-1)) + l.marks().coming\n\t\t} else {\n\t\t\ttext = l.cut(text, room)\n\t\t}\n\t\tout = append(out, Line{\n\t\t\t{Text: fmt.Sprintf(\"%*d\", digits, i+1), Style: t.Muted},\n\t\t\t{Text: \"  \", Style: t.Text},\n\t\t\t{Text: text, Style: t.Text},\n\t\t})\n\t}\n\tif coming && len(c.Lines) == 0 {\n\t\tout = append(out, line(l.marks().coming, t.Text))\n\t}\n\treturn out\n}\n",
+      "target": "internal/agent/codeblock.go"
+    },
+    {
+      "path": "internal/agent/codeblock_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\t\"{slug}/internal/theme\"\n)\n\nfunc TestCodeBlock(t *testing.T) {\n\tcode := Code{Language: \"rust\", Lines: []string{\"pub enum Theme {\", \"    System,\", \"}\"}}\n\tsame(t, \"unicode\", CodeView(unicode, code, 40, false), \"rust\", \"1  pub enum Theme {\", \"2      System,\", \"3  }\")\n\tsame(t, \"ascii while it comes\", CodeView(ascii, code, 40, true), \"rust\", \"1  pub enum Theme {\", \"2      System,\", \"3  }_\")\n\tlong := Code{Lines: []string{strings.Repeat(\"x\", 60)}}\n\tgot := CodeView(unicode, long, 20, false)\n\tsame(t, \"a long line is cut\", got, \"1  \"+strings.Repeat(\"x\", 16)+\"…\")\n\tfits(t, \"code\", got, 20)\n\tif got := plainText(CodeView(ascii, long, 20, false)); !strings.HasSuffix(got[0], \"...\") {\n\t\tt.Errorf(\"ASCII cuts with ...: %q\", got[0])\n\t}\n\tc := paint(t, CodeView(unicode, code, 40, false))\n\tif fg, _, _ := c.style(0, 1).Decompose(); fg != unicode.Theme.Color(theme.TextMuted) {\n\t\tt.Errorf(\"the line numbers are muted, got %v\", fg)\n\t}\n}\n",
+      "target": "internal/agent/codeblock_test.go"
+    }
+  ]
+}

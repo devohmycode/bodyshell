@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "The status line under the composer (StatusLine): the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.state.ready": "ready",
+        "agent.state.thinking": "thinking…",
+        "agent.state.writing": "writing…",
+        "agent.state.tool": "running a tool…",
+        "agent.state.approval": "waiting for approval",
+        "agent.state.stopped": "stopped",
+        "agent.state.error": "error"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.state.ready": "prêt",
+        "agent.state.thinking": "réflexion…",
+        "agent.state.writing": "rédaction…",
+        "agent.state.tool": "outil en cours…",
+        "agent.state.approval": "en attente d'accord",
+        "agent.state.stopped": "arrêté",
+        "agent.state.error": "erreur"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Status line is in internal/agent/statusline.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/status-line.md",
+  "meta": {
+    "template": "tview",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/statusline.go",
+      "content": "package agent\n\nimport (\n\t\"fmt\"\n\n\t\"{slug}/internal/i18n\"\n)\n\n// StatusLine draws the line under the composer: the model's name, the context used over its limit with a\n// percentage, and what the agent is doing. The meter is muted, in the warning colour from 80 % and in the danger\n// colour from 95 %; an error is in the danger colour. A line too long for the width is cut, all muted.\nfunc StatusLine(l Look, model string, c Conversation, width int) Line {\n\tt := l.Theme\n\tsep := Span{Text: \" \" + t.Sym.Dot + \" \", Style: t.Muted}\n\tout := Line{{Text: model, Style: t.Muted}}\n\tif c.Limit > 0 {\n\t\tpct := (c.Used*100 + c.Limit/2) / c.Limit\n\t\tstyle := t.Muted\n\t\tswitch {\n\t\tcase pct >= 95:\n\t\t\tstyle = t.Danger\n\t\tcase pct >= 80:\n\t\t\tstyle = t.Warning\n\t\t}\n\t\tout = append(out, sep, Span{Text: fmt.Sprintf(\"%s / %s (%d%%)\", Tokens(c.Used), Tokens(c.Limit), pct), Style: style})\n\t}\n\tstateStyle := t.Muted\n\tif c.State == StateError {\n\t\tstateStyle = t.Danger\n\t}\n\tout = append(out, sep, Span{Text: l.T(stateKey(c.State)), Style: stateStyle})\n\tif out.Width() > width {\n\t\treturn line(l.cut(out.String(), width), t.Muted)\n\t}\n\treturn out\n}\n\nfunc stateKey(s State) string {\n\tswitch s {\n\tcase StateThinking:\n\t\treturn i18n.Key(\"agent.state.thinking\")\n\tcase StateWriting:\n\t\treturn i18n.Key(\"agent.state.writing\")\n\tcase StateRunningTool:\n\t\treturn i18n.Key(\"agent.state.tool\")\n\tcase StateWaitingApproval:\n\t\treturn i18n.Key(\"agent.state.approval\")\n\tcase StateStopped:\n\t\treturn i18n.Key(\"agent.state.stopped\")\n\tcase StateError:\n\t\treturn i18n.Key(\"agent.state.error\")\n\tdefault:\n\t\treturn i18n.Key(\"agent.state.ready\")\n\t}\n}\n",
+      "target": "internal/agent/statusline.go"
+    },
+    {
+      "path": "internal/agent/statusline_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\nfunc TestStatusLine(t *testing.T) {\n\tc := Conversation{Used: 12_400, Limit: 200_000, State: StateWaitingApproval}\n\tsame(t, \"unicode\", []Line{StatusLine(unicode, \"demo-model\", c, 60)}, \"demo-model · 12.4k / 200k (6%) · waiting for approval\")\n\tsame(t, \"ascii\", []Line{StatusLine(ascii, \"demo-model\", c, 60)}, \"demo-model - 12.4k / 200k (6%) - waiting for approval\")\n\tc.State = StateWriting\n\tsame(t, \"writing, ascii\", []Line{StatusLine(ascii, \"demo-model\", c, 60)}, \"demo-model - 12.4k / 200k (6%) - writing...\")\n\tmeter := func(used int) tcell.Color {\n\t\tc.Used = used\n\t\tr := paint(t, []Line{StatusLine(unicode, \"demo-model\", c, 60)})\n\t\ttext := r.rows()[0]\n\t\tfg, _, _ := r.style(len([]rune(text[:strings.Index(text, \"/\")]))-2, 0).Decompose()\n\t\treturn fg\n\t}\n\tif fg := meter(190_000); fg != unicode.Theme.Color(theme.Danger) {\n\t\tt.Errorf(\"the meter turns to danger from 95 %%: %v\", fg)\n\t}\n\tif fg := meter(160_000); fg != unicode.Theme.Color(theme.Warning) {\n\t\tt.Errorf(\"the meter turns to warning from 80 %%: %v\", fg)\n\t}\n\tif fg := meter(12_400); fg != unicode.Theme.Color(theme.TextMuted) {\n\t\tt.Errorf(\"the meter is muted below 80 %%: %v\", fg)\n\t}\n\tsame(t, \"no limit yet\", []Line{StatusLine(unicode, \"demo-model\", Conversation{}, 60)}, \"demo-model · ready\")\n\tfits(t, \"narrow\", []Line{StatusLine(unicode, \"demo-model\", c, 20)}, 20)\n\tfor s, want := range map[State]string{StateThinking: \"thinking…\", StateRunningTool: \"running a tool…\", StateStopped: \"stopped\", StateError: \"error\"} {\n\t\tif got := StatusLine(unicode, \"demo-model\", Conversation{State: s}, 60).String(); !strings.HasSuffix(got, want) {\n\t\t\tt.Errorf(\"state %v: %q\", s, got)\n\t\t}\n\t}\n}\n\nfunc TestTheStatusLineInFrench(t *testing.T) {\n\tif got := StatusLine(french, \"demo-model\", Conversation{State: StateWaitingApproval}, 60).String(); got != \"demo-model · en attente d'accord\" {\n\t\tt.Errorf(\"status line: %q\", got)\n\t}\n}\n",
+      "target": "internal/agent/statusline_test.go"
+    }
+  ]
+}

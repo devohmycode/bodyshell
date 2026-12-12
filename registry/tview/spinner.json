@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner with a text beside it (Spinner), braille dots or `| / - \\` in ASCII: Enter or Space starts and stops it, its owner turning it at regular times.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in internal/components/spinner.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/spinner.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/spinner.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Spinner shows that something is under way: a mark that turns, and a text beside it. Enter or Space starts or\n// stops it. The owner turns a running spinner by calling Advance at regular times. Its frames follow the symbols\n// (braille dots, or | / - \\ in ASCII). tview has no spinner; this is written as tview writes its own primitives.\ntype Spinner struct {\n\t*tview.Box\n\tth      *theme.Theme\n\ttext    string\n\tframe   int\n\trunning bool\n\ttoggle  func(running bool)\n}\n\n// NewSpinner makes a stopped spinner.\nfunc NewSpinner(th *theme.Theme) *Spinner { return &Spinner{Box: tview.NewBox(), th: th} }\n\n// SetText sets the text written beside the mark.\nfunc (s *Spinner) SetText(text string) *Spinner {\n\ts.text = text\n\treturn s\n}\n\n// Running tells whether the spinner turns.\nfunc (s *Spinner) Running() bool { return s.running }\n\n// Frame is the number of the frame on screen.\nfunc (s *Spinner) Frame() int { return s.frame }\n\n// SetToggleFunc sets the function called when the spinner starts or stops: the owner starts or stops the timer\n// that calls Advance.\nfunc (s *Spinner) SetToggleFunc(toggle func(running bool)) *Spinner {\n\ts.toggle = toggle\n\treturn s\n}\n\n// Advance shows the next frame of a running spinner.\nfunc (s *Spinner) Advance() {\n\tif s.running {\n\t\ts.frame = (s.frame + 1) % len(s.th.Sym.Spinner)\n\t}\n}\n\n// Draw draws the frame, or a blank cell while the spinner is stopped, and the text.\nfunc (s *Spinner) Draw(screen tcell.Screen) {\n\tx, y, w, h := s.GetRect()\n\tif w <= 0 || h <= 0 {\n\t\treturn\n\t}\n\tth := *s.th\n\tFill(screen, x, y, w, h, plain(th.Text))\n\tif s.running {\n\t\tframes := th.Sym.Spinner\n\t\tPrint(screen, x, y, 1, frames[s.frame%len(frames)], th.Mark)\n\t}\n\tPrint(screen, x+2, y, w-2, s.text, th.Text)\n}\n\n// InputHandler takes Enter and Space.\nfunc (s *Spinner) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\treturn s.WrapInputHandler(func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\t\tif event.Key() == tcell.KeyEnter || (event.Key() == tcell.KeyRune && event.Rune() == ' ') {\n\t\t\ts.running = !s.running\n\t\t\tif s.toggle != nil {\n\t\t\t\ts.toggle(s.running)\n\t\t\t}\n\t\t}\n\t})\n}\n",
+      "target": "internal/components/spinner.go"
+    },
+    {
+      "path": "internal/components/spinner_test.go",
+      "content": "package components\n\nimport \"testing\"\n\nfunc TestASpinnerTurnsWhileItRuns(t *testing.T) {\n\tth := dark()\n\tvar toggles []bool\n\tspinner := NewSpinner(th).SetText(\"Stopped.\").SetToggleFunc(func(running bool) { toggles = append(toggles, running) })\n\ts := newStage(t, 20, 1).draw(spinner).want(\"  Stopped.\")\n\tspinner.Advance()\n\tif spinner.Running() || spinner.Frame() != 0 {\n\t\tt.Fatal(\"a stopped spinner does not turn\")\n\t}\n\n\ts.focus(spinner)\n\ts.press(spinner, \"enter\")\n\tif !spinner.Running() || len(toggles) != 1 || !toggles[0] {\n\t\tt.Fatal(\"Enter starts the spinner and tells its owner\")\n\t}\n\tspinner.SetText(\"Working…\")\n\ts.draw(spinner).want(\"⣾ Working…\")\n\tif fg, _, _ := s.style(0, 0); fg != accent {\n\t\tt.Errorf(\"the mark is in the accent colour, got %v\", fg)\n\t}\n\t// The owner calls Advance at regular times: each call shows the next frame, round the frames.\n\tfor i, frame := range []string{\"⣽\", \"⣻\", \"⢿\", \"⡿\", \"⣟\", \"⣯\", \"⣷\", \"⣾\"} {\n\t\tspinner.Advance()\n\t\tif got := []rune(s.draw(spinner).line(0))[0]; string(got) != frame {\n\t\t\tt.Fatalf(\"frame %d is %q, want %q\", i+1, got, frame)\n\t\t}\n\t}\n\ts.press(spinner, \"x\", \"space\")\n\tif spinner.Running() || len(toggles) != 2 || toggles[1] {\n\t\tt.Fatal(\"Space stops it; another key does nothing\")\n\t}\n\ts.draw(spinner).want(\"  Working…\") // no mark while it is stopped\n\n\t// In ASCII the frames are | / - \\, as many as in Unicode.\n\t*th = *ascii()\n\tspinner.SetText(\"Working...\")\n\ts.press(spinner, \"enter\").draw(spinner).want(\"| Working...\")\n\tspinner.Advance()\n\ts.draw(spinner).want(\"/ Working...\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/spinner_test.go"
+    }
+  ]
+}

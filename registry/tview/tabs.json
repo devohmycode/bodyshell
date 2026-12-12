@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "A row of tabs, one open at a time, with the text of the open one under it (Tabs): ← → open the tab before or after, round the row, a click opens the one under the pointer; the open one is underlined, in the focus style while the tabs have the focus.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs is in internal/components/tabs.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/tabs.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/tabs.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Tabs is a row of tabs, one open at a time, with the text of the open one under it: ← → open the previous or the\n// next one, round the row, and a click opens the tab under the pointer. The open tab is underlined, in the focus\n// style while the tabs have the focus. tview has no tabs; this is written as tview writes its own primitives.\ntype Tabs struct {\n\t*tview.Box\n\tth     *theme.Theme\n\tlabels []string\n\ttexts  []string\n\tactive int\n}\n\n// NewTabs makes a row without tabs.\nfunc NewTabs(th *theme.Theme) *Tabs { return &Tabs{Box: tview.NewBox(), th: th} }\n\n// SetTabs sets the name and the text of each tab; the open one stays open.\nfunc (t *Tabs) SetTabs(labels, texts []string) *Tabs {\n\tt.labels, t.texts = labels, texts\n\tt.active = max(0, min(t.active, len(labels)-1))\n\treturn t\n}\n\n// Active is the index of the open tab.\nfunc (t *Tabs) Active() int { return t.active }\n\nfunc (t *Tabs) text(width int) []string {\n\tif t.active >= len(t.texts) {\n\t\treturn nil\n\t}\n\treturn Wrap(t.texts[t.active], width-1)\n}\n\n// Height is the height of the tabs at a width: the row and the text of the open tab.\nfunc (t *Tabs) Height(width int) int { return 1 + len(t.text(width)) }\n\n// Draw draws the row of tabs and the text of the open one.\nfunc (t *Tabs) Draw(screen tcell.Screen) {\n\tx, y, w, h := t.GetRect()\n\tif w <= 0 || h <= 0 {\n\t\treturn\n\t}\n\tth := *t.th\n\tFill(screen, x, y, w, h, plain(th.Text))\n\tcol := x\n\tfor i, label := range t.labels {\n\t\tif i > 0 {\n\t\t\tcol += Print(screen, col, y, x+w-col, string(th.Sym.Vertical), th.Border)\n\t\t}\n\t\tstyle := th.Muted\n\t\tif i == t.active {\n\t\t\tstyle = th.Bold.Underline(true)\n\t\t\tif t.HasFocus() {\n\t\t\t\tstyle = th.Focus.Underline(true)\n\t\t\t}\n\t\t}\n\t\tcol += Print(screen, col, y, x+w-col, \" \"+label+\" \", style)\n\t}\n\tfor i, line := range t.text(w) {\n\t\tif 1+i >= h {\n\t\t\tbreak\n\t\t}\n\t\tPrint(screen, x+1, y+1+i, w-1, line, th.Text)\n\t}\n}\n\n// open opens a tab, round the row.\nfunc (t *Tabs) open(index int) {\n\tif n := len(t.labels); n > 0 {\n\t\tt.active = (index + n) % n\n\t}\n}\n\n// InputHandler takes ← and →.\nfunc (t *Tabs) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\treturn t.WrapInputHandler(func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\t\tswitch event.Key() {\n\t\tcase tcell.KeyLeft:\n\t\t\tt.open(t.active - 1)\n\t\tcase tcell.KeyRight:\n\t\t\tt.open(t.active + 1)\n\t\t}\n\t})\n}\n\n// MouseHandler gives the focus to the tabs and opens the tab under a click.\nfunc (t *Tabs) MouseHandler() mouseHandler {\n\treturn t.WrapMouseHandler(func(\n\t\taction tview.MouseAction, event *tcell.EventMouse, setFocus func(p tview.Primitive),\n\t) (consumed bool, capture tview.Primitive) {\n\t\tpx, py := event.Position()\n\t\tif !t.InRect(px, py) {\n\t\t\treturn false, nil\n\t\t}\n\t\tswitch action {\n\t\tcase tview.MouseLeftDown:\n\t\t\tsetFocus(t)\n\t\t\treturn true, nil\n\t\tcase tview.MouseLeftClick:\n\t\t\tx, y, _, _ := t.GetRect()\n\t\t\tcol := x\n\t\t\tfor i, label := range t.labels {\n\t\t\t\tend := col + Width(label) + 2\n\t\t\t\tif py == y && px >= col && px < end {\n\t\t\t\t\tt.open(i)\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t\tcol = end + 1\n\t\t\t}\n\t\t\treturn true, nil\n\t\t}\n\t\treturn false, nil\n\t})\n}\n",
+      "target": "internal/components/tabs.go"
+    },
+    {
+      "path": "internal/components/tabs_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestTabsOpenWithTheArrowsAndShowTheirText(t *testing.T) {\n\tth := dark()\n\ttabs := NewTabs(th).SetTabs(\n\t\t[]string{\"Overview\", \"Details\", \"Activity\"},\n\t\t[]string{\"Three tabs; the arrows open the others.\", \"A tab holds what you like: text, a list, a form.\", \"Nothing happened today.\"},\n\t)\n\tif tabs.Height(60) != 2 || tabs.Height(30) != 3 {\n\t\tt.Fatalf(\"heights: %d at 60, %d at 30\", tabs.Height(60), tabs.Height(30))\n\t}\n\ts := newStage(t, 60, 2).draw(tabs).want(\" Overview │ Details │ Activity\", \" Three tabs; the arrows open the others.\")\n\tif _, _, attributes := s.style(1, 0); attributes&tcell.AttrUnderline == 0 || attributes&tcell.AttrBold == 0 {\n\t\tt.Error(\"the open tab is underlined and bold\")\n\t}\n\tif fg, _, attributes := s.style(12, 0); fg != muted || attributes&tcell.AttrUnderline != 0 {\n\t\tt.Error(\"the other tabs are muted\")\n\t}\n\n\ts.focus(tabs)\n\ts.press(tabs, \"right\").draw(tabs).want(\" Overview │ Details │ Activity\", \" A tab holds what you like: text, a list, a form.\")\n\tif tabs.Active() != 1 {\n\t\tt.Fatalf(\"→ opens the next tab, got %d\", tabs.Active())\n\t}\n\tif fg, _, attributes := s.style(12, 0); fg != accent || attributes&tcell.AttrUnderline == 0 {\n\t\tt.Error(\"the open tab takes the focus style with the focus\")\n\t}\n\ts.press(tabs, \"right\", \"right\")\n\tif tabs.Active() != 0 {\n\t\tt.Fatalf(\"→ goes round the row, got %d\", tabs.Active())\n\t}\n\ts.press(tabs, \"left\")\n\tif tabs.Active() != 2 {\n\t\tt.Fatalf(\"← too, got %d\", tabs.Active())\n\t}\n\ts.draw(tabs).want(\" Overview │ Details │ Activity\", \" Nothing happened today.\")\n\ts.click(tabs, 13, 0)\n\tif tabs.Active() != 1 {\n\t\tt.Fatalf(\"a click opens the tab under it, got %d\", tabs.Active())\n\t}\n\n\t// Other names (another language) keep the open tab.\n\ttabs.SetTabs([]string{\"Aperçu\", \"Détails\", \"Activité\"}, []string{\"Un\", \"Deux\", \"Trois\"})\n\ts.draw(tabs).want(\" Aperçu │ Détails │ Activité\", \" Deux\")\n\n\t*th = *ascii()\n\ttabs.SetTabs([]string{\"Overview\", \"Details\"}, []string{\"One\", \"Two\"})\n\ts.draw(tabs).want(\" Overview | Details\", \" Two\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/tabs_test.go"
+    }
+  ]
+}

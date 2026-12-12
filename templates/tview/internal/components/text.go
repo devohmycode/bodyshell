@@ -9,6 +9,16 @@ import (
 	"bodyshell/internal/theme"
 )
 
+// Sized is a primitive whose height follows the width it is given: a wrapped text, a row of cards.
+type Sized interface {
+	Height(width int) int
+}
+
+// Wide is a primitive with a width of its own, narrower than the column it stands in: a button.
+type Wide interface {
+	Width() int
+}
+
 // mouseHandler is the function tview asks a primitive for, to give it the mouse: it tells whether it took the
 // event, and which primitive gets the mouse events that follow.
 type mouseHandler = func(

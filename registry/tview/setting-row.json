@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "setting-row",
+  "type": "registry:ui",
+  "title": "Setting row",
+  "description": "A setting (Field): a label and, beside it, the control that sets it or the text that shows it, the control going under the label when the two do not fit side by side; the label takes the focus style while its control has the focus.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "radio-group"
+  ],
+  "docs": "Setting row is in internal/components/field.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/setting-row.md",
+  "meta": {
+    "template": "tview",
+    "module": "core",
+    "components": [
+      "radio-group"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/components/field.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Field is a setting on a page: a label and, beside it, the control that sets it or the text that shows it. When\n// the two do not fit side by side, the control goes under the label. The label takes the focus style while its\n// control has the focus.\ntype Field struct {\n\t*tview.Box\n\tth     *theme.Theme\n\tlabel  string\n\tbody   tview.Primitive\n\tcolumn func(width int) int // where the body starts beside the label, for a field of this width\n\tneed   int                 // the width the body needs beside the label, when it has none of its own\n}\n\n// NewField makes a field around a control or a text. The column function gives the cell where the body starts\n// when it stands beside the label.\nfunc NewField(th *theme.Theme, body tview.Primitive, column func(width int) int) *Field {\n\treturn &Field{Box: tview.NewBox(), th: th, body: body, column: column, need: 20}\n}\n\n// SetLabel sets the label.\nfunc (f *Field) SetLabel(label string) *Field {\n\tf.label = label\n\treturn f\n}\n\n// SetNeed sets the width a body without a width of its own needs beside the label (20 cells by default, for a\n// wrapped text).\nfunc (f *Field) SetNeed(width int) *Field {\n\tf.need = width\n\treturn f\n}\n\n// bodyRect is where the body stands inside a field of this width at (0, 0): beside the label, or under it.\nfunc (f *Field) bodyRect(width int) (x, y, w, h int) {\n\tneed := f.need\n\twide, isWide := f.body.(Wide)\n\tif isWide {\n\t\tneed = wide.Width()\n\t}\n\tx, y = f.column(width), 0\n\tif x+need > width {\n\t\tx, y = 2, 1\n\t}\n\tw = max(0, width-x)\n\tif isWide {\n\t\tw = min(w, need)\n\t}\n\th = 1\n\tif sized, ok := f.body.(Sized); ok {\n\t\th = sized.Height(w)\n\t}\n\treturn x, y, w, h\n}\n\n// Height is the height of the field at a width.\nfunc (f *Field) Height(width int) int {\n\t_, y, _, h := f.bodyRect(width)\n\treturn max(1, y+h)\n}\n\n// Draw draws the label and the body.\nfunc (f *Field) Draw(screen tcell.Screen) {\n\tx, y, w, h := f.GetRect()\n\tif w <= 0 || h <= 0 {\n\t\treturn\n\t}\n\tth := *f.th\n\tFill(screen, x, y, w, h, plain(th.Text))\n\tstyle := th.Text\n\tif f.body.HasFocus() {\n\t\tstyle = th.Focus\n\t}\n\tPrint(screen, x, y, w, f.label, style)\n\tbx, by, bw, bh := f.bodyRect(w)\n\tf.body.SetRect(x+bx, y+by, bw, bh)\n\tf.body.Draw(screen)\n}\n\n// Focus gives the focus to the body.\nfunc (f *Field) Focus(delegate func(p tview.Primitive)) { delegate(f.body) }\n\n// HasFocus tells whether the body has the focus.\nfunc (f *Field) HasFocus() bool { return f.body.HasFocus() }\n\n// InputHandler gives the keys to the body.\nfunc (f *Field) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\treturn f.body.InputHandler()\n}\n\n// PasteHandler gives a pasted text to the body.\nfunc (f *Field) PasteHandler() func(text string, setFocus func(p tview.Primitive)) {\n\treturn f.body.PasteHandler()\n}\n\n// MouseHandler gives the clicks to the body.\nfunc (f *Field) MouseHandler() mouseHandler {\n\treturn f.body.MouseHandler()\n}\n",
+      "target": "internal/components/field.go"
+    },
+    {
+      "path": "internal/components/field_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\nfunc TestAFieldPutsItsControlBesideOrUnderItsLabel(t *testing.T) {\n\tth := dark()\n\tchoice := NewChoice(th, 3).SetOptions([]string{\"System\", \"Dark\", \"Light\"})\n\tfield := NewField(th, choice, func(width int) int {\n\t\tif width >= 80 {\n\t\t\treturn 29\n\t\t}\n\t\treturn 11\n\t}).SetLabel(\"Theme\")\n\tif field.Height(90) != 1 || field.Height(50) != 1 || field.Height(30) != 2 {\n\t\tt.Fatalf(\"heights: %d, %d, %d\", field.Height(90), field.Height(50), field.Height(30))\n\t}\n\tnewStage(t, 90, 1).draw(field).want(\"Theme                        (•) System   ( ) Dark   ( ) Light\")\n\tnewStage(t, 50, 1).draw(field).want(\"Theme      (•) System   ( ) Dark   ( ) Light\")\n\ts := newStage(t, 36, 2).draw(field).want(\"Theme\", \"  (•) System   ( ) Dark   ( ) Light\")\n\n\t// The label takes the focus style with its control, and the keys go to the control.\n\ts.focus(field)\n\tif !choice.HasFocus() || !field.HasFocus() {\n\t\tt.Fatal(\"the focus of a field is its control's\")\n\t}\n\ts.press(field, \"right\").draw(field).want(\"Theme\", \"  ( ) System   (•) Dark   ( ) Light\")\n\tif fg, _, attributes := s.style(0, 0); fg != accent || attributes&tcell.AttrBold == 0 {\n\t\tt.Error(\"the label of the focused setting is in the focus style\")\n\t}\n\n\t// A text beside its label wraps in the column of the values.\n\tvalue := NewText(th, theme.RoleText, \"This app: MIT (LICENSE). The libraries keep their own licences.\")\n\ttext := NewField(th, value, func(int) int { return 11 }).SetLabel(\"Licences\")\n\tif text.Height(40) != 3 {\n\t\tt.Fatalf(\"a wrapped value: %d lines\", text.Height(40))\n\t}\n\tnewStage(t, 40, 3).draw(text).want(\n\t\t\"Licences   This app: MIT (LICENSE). The\",\n\t\t\"           libraries keep their own\",\n\t\t\"           licences.\",\n\t)\n}\n",
+      "target": "internal/components/field_test.go"
+    }
+  ]
+}

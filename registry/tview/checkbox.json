@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, tview's Checkbox in the app's look (Checkbox), `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter, Space or a click ticks and unticks it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Checkbox is in internal/components/checkbox.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/checkbox.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/checkbox.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Checkbox is tview's Checkbox in the app's look: \"[✓] label\", \"[x] label\" in ASCII. Enter or Space ticks or\n// clears it, and so does a click. It takes the focus style while it has the focus.\ntype Checkbox struct {\n\t*tview.Checkbox\n\tth   *theme.Theme\n\ttext string\n}\n\n// NewCheckbox makes a cleared checkbox.\nfunc NewCheckbox(th *theme.Theme) *Checkbox {\n\treturn &Checkbox{Checkbox: tview.NewCheckbox(), th: th}\n}\n\n// SetText sets the label, written after the box.\nfunc (c *Checkbox) SetText(text string) *Checkbox {\n\tc.text = text\n\treturn c\n}\n\n// Width is the width of the box and its label.\nfunc (c *Checkbox) Width() int { return Width(c.th.Sym.CheckOn + \" \" + c.text) }\n\n// Draw gives the checkbox the theme of the moment, then lets tview draw it. tview writes the label before the\n// box; the strings of the box hold the label here, so that it comes after.\nfunc (c *Checkbox) Draw(screen tcell.Screen) {\n\tth := *c.th\n\tc.SetBackgroundColor(th.Color(theme.Background))\n\tc.SetCheckedString(tview.Escape(th.Sym.CheckOn + \" \" + c.text))\n\tc.SetUncheckedString(tview.Escape(th.Sym.CheckOff + \" \" + c.text))\n\tc.SetCheckedStyle(th.Text).SetUncheckedStyle(th.Text).SetActivatedStyle(th.Focus)\n\tc.Checkbox.Draw(screen)\n}\n",
+      "target": "internal/components/checkbox.go"
+    },
+    {
+      "path": "internal/components/checkbox_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestACheckboxIsTickedWithSpaceEnterOrAClick(t *testing.T) {\n\tth := dark()\n\tchanges := 0\n\tbox := NewCheckbox(th).SetText(\"Send me a weekly summary\")\n\tbox.SetChangedFunc(func(bool) { changes++ })\n\tif box.Width() != 28 {\n\t\tt.Fatalf(\"Width() = %d, want 28\", box.Width())\n\t}\n\ts := newStage(t, 30, 1).draw(box).want(\"[ ] Send me a weekly summary\")\n\tif fg, bg, _ := s.style(0, 0); fg != tcell.GetColor(\"#d5d7db\") || bg != background {\n\t\tt.Errorf(\"a checkbox is in the text colour until it has the focus: %v on %v\", fg, bg)\n\t}\n\n\ts.focus(box)\n\ts.press(box, \"space\").draw(box).want(\"[✓] Send me a weekly summary\")\n\tif !box.IsChecked() {\n\t\tt.Fatal(\"Space ticks the box\")\n\t}\n\tif fg, _, attributes := s.style(4, 0); fg != accent || attributes&tcell.AttrBold == 0 {\n\t\tt.Error(\"the focused checkbox is in the focus style, its label too\")\n\t}\n\ts.press(box, \"enter\", \"x\")\n\tif box.IsChecked() {\n\t\tt.Fatal(\"Enter clears it; another key does nothing\")\n\t}\n\ts.click(box, 6, 0)\n\tif !box.IsChecked() || changes != 3 {\n\t\tt.Fatalf(\"a click ticks it too: %v after %d changes\", box.IsChecked(), changes)\n\t}\n\n\t*th = *ascii()\n\ts.draw(box).want(\"[x] Send me a weekly summary\") // \"[x]\" would be a style tag for tview: it is escaped\n\ts.press(box, \"space\").draw(box).want(\"[ ] Send me a weekly summary\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/checkbox_test.go"
+    }
+  ]
+}

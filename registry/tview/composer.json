@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "composer",
+  "type": "registry:ui",
+  "title": "Composer",
+  "description": "The composer, tview's TextArea in the app's look (Composer): the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one line that grows to five, then scrolls; Enter sends, Ctrl+J adds a line, and it takes no text while the agent answers.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.placeholder": "Write a message",
+        "agent.waiting": "Waiting for your answer…"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.placeholder": "Écrivez un message",
+        "agent.waiting": "En attente de votre réponse…"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Composer is in internal/agent/composer.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/composer.md",
+  "meta": {
+    "template": "tview",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/composer.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/components\"\n\t\"{slug}/internal/theme\"\n)\n\n// The composer grows from one line to this many, then scrolls.\nconst composerLines = 5\n\n// Composer is the field where a message is written: tview's TextArea in the app's look, with its prompt mark \">\" and\n// a placeholder, one line that grows to five, then scrolls. Enter sends the message; Ctrl+J, or Alt+Enter and\n// Shift+Enter where the terminal reports them, adds a line; ↑ in an empty composer brings back the last message\n// sent. While the agent answers, it takes no text and its placeholder says why. Tab, Esc, Ctrl+B, PgUp and PgDn are\n// the page's and the shell's, which take them first.\ntype Composer struct {\n\t*tview.TextArea\n\tlook    func() Look\n\tstate   func() State\n\tsend    func(text string)\n\thistory []string // the messages sent, the last one last\n}\n\n// NewComposer makes an empty composer. look gives the look of the moment, state what the agent is doing, and send\n// gets each message, already trimmed, as Enter sends it.\nfunc NewComposer(look func() Look, state func() State, send func(text string)) *Composer {\n\tc := &Composer{TextArea: tview.NewTextArea(), look: look, state: state, send: send}\n\tc.SetWrap(true).SetWordWrap(true).SetLabel(\"> \").SetLabelWidth(2)\n\treturn c\n}\n\n// busy tells whether the agent answers: the composer then takes no text.\nfunc (c *Composer) busy() bool { return c.state != nil && c.state().Busy() }\n\n// TakesText tells the shell that letters, digits and \"?\" are text here, while the agent does not answer.\nfunc (c *Composer) TakesText() bool { return !c.busy() }\n\n// UsesUpDown keeps ↑ ↓ in the composer: they move between its lines, and ↑ brings back the last message.\nfunc (c *Composer) UsesUpDown() bool { return true }\n\n// Height is the number of lines the composer takes at a width: one, growing with its text up to five.\nfunc (c *Composer) Height(width int) int {\n\troom := max(1, width-2)\n\tn := 0\n\tfor _, paragraph := range strings.Split(c.GetText(), \"\\n\") {\n\t\tn += max(1, len(components.Wrap(paragraph, room)))\n\t}\n\treturn max(1, min(composerLines, n))\n}\n\n// Draw gives the text area the look of the moment and its placeholder, then lets tview draw it.\nfunc (c *Composer) Draw(screen tcell.Screen) {\n\tl := c.look()\n\tt := l.Theme\n\tplaceholder := l.T(\"agent.placeholder\")\n\tswitch {\n\tcase c.state != nil && c.state() == StateWaitingApproval:\n\t\tplaceholder = l.T(\"agent.waiting\")\n\tcase c.busy():\n\t\tplaceholder = \"\"\n\t}\n\tc.SetPlaceholder(placeholder)\n\tc.SetBackgroundColor(t.Color(theme.Background))\n\tc.SetTextStyle(t.Text).SetPlaceholderStyle(t.Muted).SetLabelStyle(t.Accent).SetSelectedStyle(t.Selected)\n\t// The text area scrolled while it was shorter: once the composer has grown to hold every line, they all show.\n\tif _, _, w, h := c.GetRect(); c.Height(w) <= h {\n\t\tc.SetOffset(0, 0)\n\t}\n\tc.TextArea.Draw(screen)\n}\n\n// submit sends the message written, and empties the composer.\nfunc (c *Composer) submit() {\n\ttext := strings.TrimSpace(c.GetText())\n\tif text == \"\" {\n\t\treturn\n\t}\n\tc.history = append(c.history, text)\n\tc.SetText(\"\", false)\n\tif c.send != nil {\n\t\tc.send(text)\n\t}\n}\n\n// newline is the key that makes tview's text area add a line.\nvar newline = tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)\n\n// InputHandler sends on Enter, adds a line on Ctrl+J (Alt+Enter, Shift+Enter), brings back the last message on ↑\n// in an empty composer, and gives the other keys to the text area; it takes none while the agent answers.\nfunc (c *Composer) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\tarea := c.TextArea.InputHandler()\n\treturn func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\t\tif c.busy() {\n\t\t\treturn\n\t\t}\n\t\tswitch event.Key() {\n\t\tcase tcell.KeyEnter:\n\t\t\tif event.Modifiers()&(tcell.ModAlt|tcell.ModShift) != 0 {\n\t\t\t\tarea(newline, setFocus)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tc.submit()\n\t\t\treturn\n\t\tcase tcell.KeyCtrlJ:\n\t\t\tarea(newline, setFocus)\n\t\t\treturn\n\t\tcase tcell.KeyUp:\n\t\t\tif c.GetText() == \"\" && len(c.history) > 0 {\n\t\t\t\tc.SetText(c.history[len(c.history)-1], true)\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t\tarea(event, setFocus)\n\t}\n}\n\n// PasteHandler takes a pasted text, unless the agent answers.\nfunc (c *Composer) PasteHandler() func(text string, setFocus func(p tview.Primitive)) {\n\tarea := c.TextArea.PasteHandler()\n\treturn func(text string, setFocus func(p tview.Primitive)) {\n\t\tif !c.busy() {\n\t\t\tarea(text, setFocus)\n\t\t}\n\t}\n}\n\n// MouseHandler lets the text area take the clicks, giving the focus to the composer rather than to it.\nfunc (c *Composer) MouseHandler() func(tview.MouseAction, *tcell.EventMouse, func(tview.Primitive)) (bool, tview.Primitive) {\n\tarea := c.TextArea.MouseHandler()\n\treturn func(action tview.MouseAction, event *tcell.EventMouse, setFocus func(p tview.Primitive)) (bool, tview.Primitive) {\n\t\tconsumed, capture := area(action, event, func(tview.Primitive) { setFocus(c) })\n\t\tif capture == c.TextArea {\n\t\t\tcapture = c\n\t\t}\n\t\treturn consumed, capture\n\t}\n}\n",
+      "target": "internal/agent/composer.go"
+    },
+    {
+      "path": "internal/agent/composer_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\nfunc TestComposer(t *testing.T) {\n\tstate := StateReady\n\tvar sent []string\n\tlook := unicode\n\tc := NewComposer(func() Look { return look }, func() State { return state }, func(text string) { sent = append(sent, text) })\n\tcv := newCanvas(t, 30, 1)\n\tif got := cv.draw(c).rows()[0]; got != \"> Write a message\" {\n\t\tt.Fatalf(\"the prompt and the placeholder: %q\", got)\n\t}\n\tif fg, _, _ := cv.style(0, 0).Decompose(); fg != unicode.Theme.Color(theme.Accent) {\n\t\tt.Errorf(\"the prompt is in the accent colour, got %v\", fg)\n\t}\n\tif fg, _, _ := cv.style(2, 0).Decompose(); fg != unicode.Theme.Color(theme.TextMuted) {\n\t\tt.Errorf(\"the placeholder is muted, got %v\", fg)\n\t}\n\tif !c.TakesText() || !c.UsesUpDown() {\n\t\tt.Fatal(\"the composer takes letters, digits and ?, and ↑ ↓\")\n\t}\n\tfor _, r := range \"q?2\" {\n\t\tkeyOn(c, tcell.KeyRune, r, tcell.ModNone)\n\t}\n\tif c.GetText() != \"q?2\" {\n\t\tt.Fatalf(\"letters, digits and ? are text: %q\", c.GetText())\n\t}\n\tfor range 7 {\n\t\tkeyOn(c, tcell.KeyCtrlJ, 0, tcell.ModCtrl)\n\t\tkeyOn(c, tcell.KeyRune, 'x', tcell.ModNone)\n\t}\n\tif n := strings.Count(c.GetText(), \"\\n\"); n != 7 {\n\t\tt.Fatalf(\"Ctrl+J adds a line: %d\", n)\n\t}\n\tkeyOn(c, tcell.KeyEnter, 0, tcell.ModAlt)\n\tif n := strings.Count(c.GetText(), \"\\n\"); n != 8 {\n\t\tt.Fatalf(\"Alt+Enter adds a line: %d\", n)\n\t}\n\tif h := c.Height(30); h != composerLines {\n\t\tt.Fatalf(\"the composer grows to five lines, then scrolls: %d\", h)\n\t}\n\tkeyOn(c, tcell.KeyEnter, 0, tcell.ModNone)\n\tif len(sent) != 1 || !strings.HasPrefix(sent[0], \"q?2\\nx\") || c.GetText() != \"\" || c.Height(30) != 1 {\n\t\tt.Fatalf(\"Enter sends the message and empties the composer: %q, left %q\", sent, c.GetText())\n\t}\n\tkeyOn(c, tcell.KeyUp, 0, tcell.ModNone)\n\tif c.GetText() != sent[0] {\n\t\tt.Fatalf(\"↑ in an empty composer brings back the last message: %q\", c.GetText())\n\t}\n\tc.SetText(\"\", false)\n\n\tstate = StateWaitingApproval\n\tlook = ascii\n\tif got := cv.draw(c).rows()[0]; got != \"> Waiting for your answer...\" {\n\t\tt.Fatalf(\"while the agent waits, the composer says why: %q\", got)\n\t}\n\tkeyOn(c, tcell.KeyRune, 'z', tcell.ModNone)\n\tc.PasteHandler()(\"pasted\", func(tview.Primitive) {})\n\tif c.GetText() != \"\" || c.TakesText() {\n\t\tt.Fatalf(\"no text while the agent answers: %q\", c.GetText())\n\t}\n\tstate = StateWriting\n\tif got := cv.draw(c).rows()[0]; got != \">\" {\n\t\tt.Fatalf(\"while it writes, the composer is empty: %q\", got)\n\t}\n\tif c.Height(30) != 1 {\n\t\tt.Fatal(\"an empty composer is one line\")\n\t}\n}\n",
+      "target": "internal/agent/composer_test.go"
+    }
+  ]
+}

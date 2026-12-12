@@ -39,9 +39,15 @@ type agentPage struct {
 // agent.Source here: p.use(agent.RealClock{Queue: c.Queue}, yourSource).
 func newAgentPage(c *Context) *agentPage {
 	p := &agentPage{basePage: basePage{body: components.NewScroll(&c.Theme)}, c: c}
+	// @bodyshell-example approval
 	p.approval = agent.NewApproval(p.answer)
+	// @bodyshell-example-end
+	// @bodyshell-example conversation, message, streaming, reasoning, plan, tool-call, diff, code-block
 	p.view = agent.NewConversationView(&p.conv, p.look, p.approval)
+	// @bodyshell-example-end
+	// @bodyshell-example composer
 	p.composer = agent.NewComposer(p.look, func() agent.State { return p.conv.State }, p.send)
+	// @bodyshell-example-end
 	p.layout = &agentLayout{Box: tview.NewBox(), p: p}
 	p.use(agent.RealClock{Queue: c.Queue}, nil)
 	return p
@@ -50,9 +56,11 @@ func newAgentPage(c *Context) *agentPage {
 // use puts the page on a clock with a source (nil: the demo's player on that clock). The tests give it a manual
 // clock.
 func (p *agentPage) use(clock agent.Clock, source agent.Source) {
+	// @bodyshell-example agent-demo
 	if source == nil {
 		source = agent.NewPlayer(clock)
 	}
+	// @bodyshell-example-end
 	p.clock, p.source = clock, source
 	source.Listen(p.apply)
 }
@@ -171,7 +179,9 @@ func (p *agentPage) answer(a agent.Answer) {
 // the composer takes it back when the turn ends.
 func (p *agentPage) apply(e agent.Event) {
 	busy := p.conv.State.Busy()
+	// @bodyshell-example agent-model
 	p.conv = agent.Apply(p.conv, e, p.clock.Now())
+	// @bodyshell-example-end
 	if _, usage := e.(agent.Usage); !usage {
 		p.view.Arrived()
 	}
@@ -229,7 +239,9 @@ func (l *agentLayout) Draw(screen tcell.Screen) {
 	}
 	p.composer.SetRect(x, y+conv+1, w, rows)
 	p.composer.Draw(screen)
+	// @bodyshell-example status-line
 	agent.StatusLine(p.look(), p.source.Model(), p.conv, w-2).Draw(screen, x+2, y+h-1, w-2)
+	// @bodyshell-example-end
 }
 
 func (l *agentLayout) parts() []tview.Primitive {

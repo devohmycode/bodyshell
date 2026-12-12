@@ -79,6 +79,7 @@ func newGallery(c *Context) *gallery {
 	}
 
 	// Each component is a group, under a heading that takes the focus style with it.
+	// @bodyshell-example scroll-area
 	b := components.NewScroll(th).Add(g.title).Space().Add(g.intro)
 	section := func(control tview.Primitive) *components.Scroll {
 		heading := components.NewText(th, theme.RoleTitle, "").FocusWith(control.HasFocus)
@@ -95,9 +96,11 @@ func newGallery(c *Context) *gallery {
 	section(g.spinner).Add(g.spinner)
 	section(g.notify).Add(g.notify)
 	g.body = b
+	// @bodyshell-example-end
 
 	g.list.SetChosenFunc(func(int) { g.Refresh(c) })
 	g.field.SetChangedFunc(func(string) { g.Refresh(c) })
+	// @bodyshell-example dialog
 	g.ask.SetSelectedFunc(func() {
 		d := components.NewDialog(th, 56).SetTitle(c.T("gallery.dialog.title")).SetText(c.T("gallery.dialog.text")).
 			SetButtons([]string{c.T("dialog.cancel"), c.T("gallery.dialog.confirm")}, 0, true)
@@ -109,6 +112,8 @@ func newGallery(c *Context) *gallery {
 			g.Refresh(c)
 		})
 	})
+	// @bodyshell-example-end
+	// @bodyshell-example progress-bar
 	g.progress.SetRunFunc(func(running bool) {
 		if g.stopProgress != nil {
 			g.stopProgress()
@@ -118,6 +123,8 @@ func newGallery(c *Context) *gallery {
 			g.stopProgress = c.Every(progressEvery, g.progress.Advance)
 		}
 	})
+	// @bodyshell-example-end
+	// @bodyshell-example spinner
 	g.spinner.SetToggleFunc(func(running bool) {
 		if g.stopSpinner != nil {
 			g.stopSpinner()
@@ -128,7 +135,10 @@ func newGallery(c *Context) *gallery {
 		}
 		g.Refresh(c)
 	})
+	// @bodyshell-example-end
+	// @bodyshell-example toast
 	g.notify.SetSelectedFunc(func() { c.Notify(c.T("gallery.toast.text"), components.Info) })
+	// @bodyshell-example-end
 	return g
 }
 
@@ -153,12 +163,15 @@ func (g *gallery) Refresh(c *Context) {
 	for i, key := range galleryItems {
 		items[i] = c.T(key)
 	}
+	// @bodyshell-example list
 	g.list.SetItems(items)
 	g.listNote.SetText(c.T("gallery.list.none"))
 	if n := g.list.Chosen(); n >= 0 {
 		g.listNote.SetText(c.Tf("gallery.list.chosen", items[n]))
 	}
+	// @bodyshell-example-end
 
+	// @bodyshell-example table
 	g.table.SetData(
 		[]string{c.T("gallery.col.name"), c.T("gallery.col.size"), c.T("gallery.col.modified")},
 		[][]string{
@@ -169,21 +182,28 @@ func (g *gallery) Refresh(c *Context) {
 			{"talk.mp4", "48 MB", c.Tf("gallery.when.days", 9)},
 			{"README.md", "2 KB", c.Tf("gallery.when.days", 12)},
 		})
+	// @bodyshell-example-end
 
+	// @bodyshell-example text-field
 	g.fieldLabel.SetText(c.T("gallery.field.label"))
 	g.field.SetPlaceholder(c.T("gallery.field.placeholder"))
 	g.fieldNote.SetText(c.T("gallery.field.empty"))
 	if v := g.field.GetText(); v != "" {
 		g.fieldNote.SetText(c.Tf("gallery.field.echo", v))
 	}
+	// @bodyshell-example-end
 
+	// @bodyshell-example checkbox
 	g.checkbox.SetText(c.T("gallery.checkbox.label"))
+	// @bodyshell-example-end
 
+	// @bodyshell-example tabs
 	labels, texts := make([]string, len(galleryTabs)), make([]string, len(galleryTabs))
 	for i, tab := range galleryTabs {
 		labels[i], texts[i] = c.T(tab[0]), c.T(tab[1])
 	}
 	g.tabs.SetTabs(labels, texts)
+	// @bodyshell-example-end
 
 	g.ask.SetText(c.T("gallery.dialog.button"))
 	g.askNote.SetText("")
