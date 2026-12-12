@@ -1,0 +1,300 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Panes behind a row of tabs (TabView with TabPane children, on Textual's TabbedContent): with the focus on the tabs, ← → open the tab before or after; the open one stands out, the others are muted.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "hint.switch": "switch"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "hint.switch": "changer"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .tabs import TabPane, TabView"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"TabPane\","
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"TabPane\",",
+      "line": "    \"TabView\",",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- tabs */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- tabs */",
+      "line": "TabView {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "TabView Tab {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Tab {",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "    &.-active {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&.-active {",
+      "line": "        color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $accent;",
+      "line": "        text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "TabView Tabs:focus Tab.-active {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Tabs:focus Tab.-active {",
+      "line": "    color: $block-cursor-foreground;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $block-cursor-foreground;",
+      "line": "    background: $block-cursor-background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $block-cursor-background;",
+      "line": "    text-style: $block-cursor-text-style;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: $block-cursor-text-style;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "TabView Underline > .underline--bar {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Underline > .underline--bar {",
+      "line": "    color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $accent;",
+      "line": "    background: $border-blurred;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $border-blurred;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "TabView:nocolor Tab.-active {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView:nocolor Tab.-active {",
+      "line": "    text-style: bold underline;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold underline;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "TabView TabPane {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView TabPane {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    padding: 1 0 0 0;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "padding: 1 0 0 0;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "App.-ascii {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "App.-ascii {",
+      "line": "    TabView Underline {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Underline {",
+      "line": "        display: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "display: none;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "    TabView Tabs {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Tabs {",
+      "line": "        height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: 1;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "    TabView Tab.-active {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "TabView Tab.-active {",
+      "line": "        text-style: bold underline;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold underline;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Tabs is in src/{snake}/components/tabs.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/tabs.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/tabs.py",
+      "content": "\"\"\"Panes behind a row of tabs.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual.widgets import TabbedContent, TabPane\n\nfrom .hints import Hints\n\n__all__ = [\"TabPane\", \"TabView\"]\n\n\nclass TabView(TabbedContent):\n    \"\"\"Panes behind a row of tabs. With the focus on the tabs, ← → open the previous or next one; Tab goes into the\n    pane. Add `TabPane(title, ...)` children, as with Textual's `TabbedContent`.\"\"\"\n\n    HINTS: ClassVar[Hints] = ((\"leftright\", \"hint.switch\"),)\n",
+      "target": "src/{snake}/components/tabs.py"
+    }
+  ]
+}

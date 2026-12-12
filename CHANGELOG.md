@@ -85,6 +85,13 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   conversation's data with its marks, and the demo is an item too. Their texts are keys of `Locales/agents.*.json`,
   listed by component in the manifest. CI installs every item into a project the tool made and into a console project
   written by hand, whose tests draw every component on a simulated terminal, on Linux, Windows and macOS.
+- **Textual's native registry.** textual's 12 base components, each now in a module of its own, and the 11 components
+  of its Agent page install alone, with `create-bodyshell add`, into any Textual 8.2 project set up with uv
+  (`registry/textual/`), and the agent components into a `minimal` project, without the page, with their stylesheet.
+  The base item holds the palette as Textual themes with its colour fallbacks, the Unicode and ASCII symbols, the
+  translation code and the components' package; each component's TCSS rules and texts (the keys it answers among
+  them) sit in blocks of their own. CI installs every item into a project the tool made and into one made by
+  `uv init`, on Linux and macOS, and drives every component in both languages, symbol sets and colour depths.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

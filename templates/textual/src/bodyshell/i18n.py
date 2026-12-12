@@ -1,11 +1,13 @@
 """English and French texts.
 
-Every text the interface shows is a key of `locales/en.toml` and `locales/fr.toml`, read with `t("key")`; a text that
-holds a value names it in braces (`t("home.title", app=APP_NAME)`). The two catalogues have the same keys: the tests
-fail when a key is missing from one, when the code asks for a key neither has, or when a key is no longer used.
+Every text the interface shows is a key of `locales/en.toml` and `locales/fr.toml`, read with `t(key)`, the key of
+`name` under `[table]` being `table.name`; a text that holds a value names it in braces (`{app}`, which
+`t(key, app=...)` fills).
+The two catalogues have the same keys: the tests fail when a key is missing from one, when the code asks for a key
+neither has, or when a key is no longer used.
 
 To add a language: copy `locales/en.toml` to `locales/<code>.toml`, translate it, add the code to `LANGUAGES` and its
-name to `LANGUAGE_NAMES`, and the value to `settings.LANGUAGES`.
+name to `LANGUAGE_NAMES`, and the value to the settings' languages (`settings.LANGUAGES` in the template).
 """
 
 from __future__ import annotations

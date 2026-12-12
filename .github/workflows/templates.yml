@@ -3,8 +3,8 @@
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
 # shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, dioxus, egui, flutter,
-# gpui, gpui-ce, pyside, ratatui, slint, terminalgui, winui, zgx) by create-bodyshell into a project it made and into
-# one made by `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
+# gpui, gpui-ce, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a project it made
+# and into one made by `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -128,7 +128,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\nterminalgui\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -542,6 +542,33 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh terminalgui out/native
+
+  # Every item of textual's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
+  # one made by `uv init`: a test (scripts/native-registry/textual) drives every component in both languages, symbol
+  # sets and colour depths, the tests pass, and adding the items again changes nothing. On the systems that build
+  # textual.
+  registry-textual:
+    name: registry textual (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'textual')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
+    env:
+      UV_PYTHON: "3.12"   # the oldest Python the template supports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh textual out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1507,6 +1534,7 @@ jobs:
       - registry-ratatui
       - registry-slint
       - registry-terminalgui
+      - registry-textual
       - registry-winui
       - registry-avalonia
       - registry-zgx

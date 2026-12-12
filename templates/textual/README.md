@@ -81,7 +81,7 @@ Environment variables that help while developing:
 | Header, navigation list, status bar, help dialog | `src/bodyshell/shell.py` |
 | The shell's look (TCSS) | `src/bodyshell/app.tcss` |
 | Pages and their order | `src/bodyshell/pages/` (`PAGES` in `__init__.py`; Home, Appearance, About) |
-| Base components and their look | `src/bodyshell/components/`, `components/components.tcss` |
+| Base components (one module each) and their look | `src/bodyshell/components/`, `components/components.tcss` |
 | Palette: truecolor, xterm number and 16-colour name of each colour | `src/bodyshell/palette/light.json`, `dark.json` |
 | Textual themes, 256-colour and reverse-video filters | `src/bodyshell/theme.py` |
 | Settings and their file (`settings.toml`) | `src/bodyshell/settings.py` |
@@ -196,25 +196,38 @@ exists, and every key is used. To add a language, see the head of `src/bodyshell
 
 ## Components
 
-The base components are in `src/bodyshell/components/`, styled by `components/components.tcss` on the theme's
-variables, each usable with the keyboard and covered by a test in `tests/test_components.py`.
+The base components are in `src/bodyshell/components/`, one module each, styled by `components/components.tcss` on
+the theme's variables, each usable with the keyboard and covered by a test in `tests/test_components.py`. Each tells
+the status bar the keys it answers (`HINTS`, the keys of their texts in the catalogues).
 <!-- @bodyshell:if gallery -->
 The **Components** page shows them all, live.
 <!-- @bodyshell:end -->
 
-| Component | Class | Keys |
+| Component | Class (module) | Keys |
 |---|---|---|
-| Selectable list | `SelectList` (Textual's `OptionList`) | ↑ ↓ or k j, Enter or Space picks |
-| Table | `Table` (Textual's `DataTable`, row cursor) | ↑ ↓ or k j, Enter picks |
-| Text field | `TextField` (Textual's `Input`) | every printable key, Enter submits |
-| Checkbox | `CheckBox`, `[✓] Label` (`[x]` in ASCII) | Enter or Space ticks |
-| Tabs | `TabView` and `TabPane` (Textual's `TabbedContent`) | ← → on the tabs |
-| Dialog with a confirmation | `ConfirmDialog` (a screen) and `ActionButton` | ← → or Tab, Enter answers, Esc cancels |
-| Progress bar | `ProgressBar`, `████░░░░  50%` (`[##--]` in ASCII) | (shows `progress`, 0.0 to 1.0) |
-| Spinner | `Spinner`, a turning braille dot (a turning line in ASCII) | (turns while `spinning`) |
-| Notification | `toast(widget, message)`, over Textual's `notify` | (goes away by itself) |
-| Radio buttons in a row (settings) | `Choice`, `( ) A   (•) B` | ← → change, Enter takes the next |
-| List that opens (settings) | `Dropdown`, `[ English ▾ ]` | ← → change, Enter opens |
+| Selectable list | `SelectList` (`select_list.py`), on Textual's `OptionList` | ↑ ↓ or k j, Enter or Space picks |
+| Table | `Table` (`table.py`), on Textual's `DataTable`, row cursor | ↑ ↓ or k j, Enter picks |
+| Text field | `TextField` (`text_field.py`), on Textual's `Input` | every printable key, Enter submits |
+| Checkbox | `CheckBox` (`checkbox.py`), `[✓] Label` (`[x]` in ASCII) | Enter or Space ticks |
+| Tabs | `TabView` and `TabPane` (`tabs.py`), on Textual's `TabbedContent` | ← → on the tabs |
+| Dialog with a confirmation | `ConfirmDialog` (`dialog.py`), a screen, with two `ActionButton` | ← → or Tab, Enter answers, Esc cancels |
+| Progress bar | `ProgressBar` (`progress_bar.py`), `████░░░░  50%` (`[##--]` in ASCII) | (shows `progress`, 0.0 to 1.0) |
+| Spinner | `Spinner` (`spinner.py`), a turning braille dot (a turning line in ASCII) | (turns while `spinning`) |
+| Notification | `toast(widget, message)` (`notification.py`), over Textual's `notify` | (goes away by itself) |
+| Button (settings, dialogs) | `ActionButton` (`button.py`), `[ Restore the defaults ]` | Enter or Space presses |
+| Radio buttons in a row (settings) | `Choice` (`choice.py`), `( ) A   (•) B` | ← → change, Enter takes the next |
+| List that opens (settings) | `Dropdown` (`dropdown.py`), `[ English ▾ ]` | ← → change, Enter opens |
+
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group` and `select`, and the Agent page's
+`conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff`
+and `code-block`, with `agent-model` (the conversation's data, which they share) and `agent-demo` (the demo). The base
+components come with every project. In a project without the Agent page, `npx create-bodyshell add conversation
+composer` brings those components, the ones they need, their texts and their stylesheet, without the page. Another
+Textual 8.2 project set up with uv takes them too (`npx create-bodyshell add list --stack textual`): see [Installing a
+textual component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-textual-component).
 <!-- @bodyshell:if agents -->
 
 ## Agent page

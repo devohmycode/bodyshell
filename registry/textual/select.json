@@ -1,0 +1,270 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Dropdown list",
+  "description": "A dropdown list, `[ English  ▾ ]` (Dropdown): ← → choose the value before or after, Enter or Space opens the list under it, where ↑ ↓ move, Enter chooses and Esc closes (Changed).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "hint.move": "move",
+        "hint.change": "change",
+        "hint.choose": "choose",
+        "hint.open_list": "open"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "hint.move": "aller",
+        "hint.change": "changer",
+        "hint.choose": "choisir",
+        "hint.open_list": "ouvrir"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .dropdown import Dropdown"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Dropdown\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- dropdown */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- dropdown */",
+      "line": "Dropdown {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Dropdown {",
+      "line": "    width: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: auto;",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Dropdown > DropdownValue {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Dropdown > DropdownValue {",
+      "line": "    width: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: auto;",
+      "line": "    color: $text;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $text;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Dropdown:focus > DropdownValue {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Dropdown:focus > DropdownValue {",
+      "line": "    color: $block-cursor-foreground;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $block-cursor-foreground;",
+      "line": "    background: $block-cursor-background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $block-cursor-background;",
+      "line": "    text-style: $block-cursor-text-style;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: $block-cursor-text-style;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Dropdown > DropdownList {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Dropdown > DropdownList {",
+      "line": "    display: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "display: none;",
+      "line": "    overlay: screen;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "overlay: screen;",
+      "line": "    constrain: none inside;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "constrain: none inside;",
+      "line": "    width: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: auto;",
+      "line": "    min-width: 20;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "min-width: 20;",
+      "line": "    max-height: 8;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "max-height: 8;",
+      "line": "    border: solid $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $border;",
+      "line": "    background: $surface;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $surface;",
+      "line": "    padding: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "padding: 0;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:focus {",
+      "line": "        background-tint: $background 0%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background-tint: $background 0%;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Dropdown.-expanded > DropdownList {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Dropdown.-expanded > DropdownList {",
+      "line": "    display: block;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "display: block;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "App.-ascii Dropdown > DropdownList {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "App.-ascii Dropdown > DropdownList {",
+      "line": "    border: ascii $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Dropdown list is in src/{snake}/components/dropdown.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/select.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/dropdown.py",
+      "content": "\"\"\"A value picked from a list that opens below it.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual import events, on\nfrom textual.binding import Binding, BindingType\nfrom textual.containers import Vertical\nfrom textual.content import Content\nfrom textual.message import Message\nfrom textual.reactive import reactive\nfrom textual.widgets import OptionList, Static\nfrom textual.widgets.option_list import Option\n\nfrom ..symbols import symbols_of\nfrom .hints import Hints\n\n\nclass DropdownValue(Static):\n    \"\"\"The closed dropdown: `[ English ▾ ]`.\"\"\"\n\n\nclass DropdownList(OptionList):\n    \"\"\"The open dropdown, laid over the screen below the value.\"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"escape\", \"close\", show=False),\n        Binding(\"k\", \"cursor_up\", show=False),\n        Binding(\"j\", \"cursor_down\", show=False),\n        Binding(\"space\", \"select\", show=False),\n    ]\n    HINTS: ClassVar[Hints] = ((\"updown\", \"hint.move\"), (\"enter\", \"hint.choose\"))\n\n    def action_close(self) -> None:\n        dropdown = self.parent\n        if isinstance(dropdown, Dropdown):\n            dropdown.close()\n\n\nclass Dropdown(Vertical, can_focus=True):\n    \"\"\"A value picked from a list that opens below it, `[ English ▾ ]`. Enter or Space opens the list, ← → change\n    the value without opening it, and ↑ ↓ are left to the page, which moves to the next setting.\"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"enter,space\", \"open\", show=False),\n        Binding(\"left\", \"move(-1)\", show=False),\n        Binding(\"right\", \"move(1)\", show=False),\n    ]\n    HINTS: ClassVar[Hints] = ((\"leftright\", \"hint.change\"), (\"enter\", \"hint.open_list\"))\n\n    value: reactive[str] = reactive(\"\")\n    expanded: reactive[bool] = reactive(False)\n\n    class Changed(Message):\n        def __init__(self, dropdown: Dropdown, value: str) -> None:\n            super().__init__()\n            self.dropdown = dropdown\n            self.value = value\n\n        @property\n        def control(self) -> Dropdown:\n            return self.dropdown\n\n    def __init__(\n        self,\n        options: list[tuple[str, str]],\n        value: str | None = None,\n        *,\n        id: str | None = None,\n        classes: str | None = None,\n    ) -> None:\n        \"\"\"`options` are (value, label) pairs; `value` is the one shown (the first one when None).\"\"\"\n        super().__init__(id=id, classes=classes)\n        self.options = options\n        values = [v for v, _ in options]\n        self.set_reactive(Dropdown.value, value if value in values else values[0])\n\n    def compose(self):\n        yield DropdownValue(self._value_text())\n        yield DropdownList(*[Option(Content(label), id=v) for v, label in self.options])\n\n    def _value_text(self) -> Content:\n        width = max(len(label) for _, label in self.options)\n        label = dict(self.options)[self.value]\n        return Content(f\"[ {label.ljust(width)} {symbols_of(self).arrow_down} ]\")\n\n    def watch_value(self) -> None:\n        if self.is_mounted:\n            self.query_one(DropdownValue).update(self._value_text())\n\n    def watch_expanded(self, expanded: bool) -> None:\n        self.set_class(expanded, \"-expanded\")\n        if not self.is_mounted:\n            return\n        items = self.query_one(DropdownList)\n        if expanded:\n            items.highlighted = [v for v, _ in self.options].index(self.value)\n            items.focus()\n        elif self.app.focused is items:\n            self.focus()\n\n    def select(self, value: str) -> None:\n        if value != self.value:\n            self.value = value\n            self.post_message(self.Changed(self, value))\n\n    def action_open(self) -> None:\n        self.expanded = True\n\n    def close(self) -> None:\n        self.expanded = False\n\n    def action_move(self, step: int) -> None:\n        values = [v for v, _ in self.options]\n        index = max(0, min(len(values) - 1, values.index(self.value) + step))\n        self.select(values[index])\n\n    @on(DropdownList.OptionSelected)\n    def _picked(self, event: OptionList.OptionSelected) -> None:\n        event.stop()\n        if event.option.id is not None:\n            self.select(event.option.id)\n        self.close()\n\n    @on(events.DescendantBlur)\n    def _list_left(self, event: events.DescendantBlur) -> None:\n        if isinstance(event.widget, DropdownList):\n            self.expanded = False\n\n    def on_click(self, event: events.Click) -> None:\n        if isinstance(event.widget, DropdownValue) or event.widget is self:\n            event.stop()\n            self.focus()\n            self.expanded = not self.expanded\n",
+      "target": "src/{snake}/components/dropdown.py"
+    }
+  ]
+}

@@ -171,6 +171,19 @@ test('registry writes a native registry, its base item and pages, and --check co
   rmSync(src, { recursive: true, force: true });
 });
 
+test("a page shows a component's block of rules in a style sheet whole, as CSS, and its other lines one by one", () => {
+  const src = copyFixture();
+  const rules = ['/* The controls, one block each. */', '/* @bodyshell:if component:slider */', 'Slider {', '    height: 1;', '}', '', 'App.-ascii Slider {', '    border: ascii $border;', '}', '/* @bodyshell:end */', ''];
+  writeFileSync(join(src, 'templates/kit/src/controls/controls.tcss'), rules.join('\n'));
+  run(['registry', '--source', src]);
+  const page = read(src, 'registry', 'kit', 'docs', 'slider.md');
+  const css = ['- its rules in `src/controls/controls.tcss`:', '  ```css', '  Slider {', '      height: 1;', '  }', '', '  App.-ascii Slider {', '      border: ascii $border;', '  }', '  ```'];
+  assert.ok(page.includes(css.join('\n')), page);
+  assert.match(page, /^- `pub mod slider;` in `src\/controls\/mod\.rs`$/m);
+  assert.doesNotMatch(page, /- `\}` in/);
+  rmSync(src, { recursive: true, force: true });
+});
+
 test('a native registry refuses a toolkit its Cargo.toml does not ask for', () => {
   const src = copyFixture();
   const manifestPath = join(src, 'templates/kit/bodyshell.template.json');

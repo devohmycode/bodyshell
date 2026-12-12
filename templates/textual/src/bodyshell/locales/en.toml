@@ -23,16 +23,32 @@ none = "no colour"
 from = "{depth} (from {source})"
 
 [hint]
-move = "move"
 open = "open"
+# @bodyshell:if component:list || component:table || component:select
+move = "move"
+# @bodyshell:end
+# @bodyshell:if component:radio-group || component:select
 change = "change"
 choose = "choose"
+# @bodyshell:end
+# @bodyshell:if component:select
 open_list = "open"
+# @bodyshell:end
+# @bodyshell:if component:checkbox
 tick = "tick"
+# @bodyshell:end
+# @bodyshell:if component:list || component:table
 pick = "pick"
+# @bodyshell:end
+# @bodyshell:if component:text-field
 submit = "submit"
+# @bodyshell:end
+# @bodyshell:if component:button
 press = "press"
+# @bodyshell:end
+# @bodyshell:if component:tabs
 switch = "switch"
+# @bodyshell:end
 scroll = "scroll"
 focus = "focus"
 back = "back"
@@ -98,16 +114,40 @@ settings_file = "Settings file"
 licences = "Licences"
 licences_text = "MIT (LICENSE). Textual and Rich, also MIT: THIRD_PARTY_NOTICES.md."
 
-# @bodyshell:if agents
+# @bodyshell:if agents || component:agent-model
 [agent]
+# @bodyshell:end
+# @bodyshell:if agents
 title = "Agent"
+# @bodyshell:end
+# @bodyshell:if component:agent-model
+seconds = "{value} s"
+# @bodyshell:end
+# @bodyshell:if component:message
 you = "You"
 assistant = "Assistant"
+# @bodyshell:end
+# @bodyshell:if component:reasoning
 thinking = "Thinking{ellipsis} {seconds} s"
 thought = "Thought for {seconds} s"
+# @bodyshell:end
+# @bodyshell:if component:plan
 plan = "Plan {done}/{total}"
+# @bodyshell:end
+# @bodyshell:if component:tool-call
 more_lines = "{ellipsis} {count} more lines"
+allowed_once = "allowed once"
+always_allowed = "always allowed"
+denied = "denied"
+# @bodyshell:end
+# @bodyshell:if component:conversation
 new = "new"
+hint_move = "move"
+hint_fold = "fold"
+hint_latest = "latest"
+hint_composer = "composer"
+# @bodyshell:end
+# @bodyshell:if component:approval
 allow = "Allow {tool}?"
 risk_low = "low risk"
 risk_medium = "medium risk"
@@ -115,12 +155,32 @@ risk_high = "high risk"
 allow_once = "Allow once"
 allow_always = "Always allow"
 deny = "Deny"
-allowed_once = "allowed once"
-always_allowed = "always allowed"
-denied = "denied"
+hint_choose = "choose"
+hint_answer = "answer"
+hint_once = "once"
+hint_always = "always"
+hint_deny = "deny"
+# @bodyshell:end
+# @bodyshell:if component:composer
 placeholder = "Write a message"
 answering = "The agent is answering{ellipsis}"
 waiting = "Waiting for your answer{ellipsis}"
+hint_send = "send"
+hint_new_line = "new line"
+hint_last = "last message"
+hint_conversation = "conversation"
+# @bodyshell:end
+# @bodyshell:if component:composer || component:conversation
+hint_stop = "stop"
+hint_scroll = "scroll"
+hint_back = "back"
+hint_pane = "pane"
+hint_quit = "quit"
+# @bodyshell:end
+# @bodyshell:if component:approval || component:composer || component:conversation
+hint_help = "help"
+# @bodyshell:end
+# @bodyshell:if component:status-line
 status_ready = "ready"
 status_thinking = "thinking{ellipsis}"
 status_writing = "writing{ellipsis}"
@@ -128,22 +188,7 @@ status_tool = "running a tool{ellipsis}"
 status_approval = "waiting for approval"
 status_stopped = "stopped"
 status_error = "error"
-seconds = "{value} s"
 context = "{used} / {limit} ({percent}%)"
-hint_send = "send"
-hint_new_line = "new line"
-hint_last = "last message"
-hint_conversation = "conversation"
-hint_composer = "composer"
-hint_stop = "stop"
-hint_scroll = "scroll"
-hint_fold = "fold"
-hint_latest = "latest"
-hint_choose = "choose"
-hint_answer = "answer"
-hint_once = "once"
-hint_always = "always"
-hint_deny = "deny"
 # @bodyshell:end
 
 # @bodyshell:if gallery

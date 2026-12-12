@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .streaming_text import StreamingText"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"StreamingText\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- streaming text */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- streaming text */",
+      "line": "StreamingText {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "StreamingText {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Streaming text is in src/{snake}/agents/streaming_text.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/streaming.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/streaming_text.py",
+      "content": "\"\"\"Streaming text: text that arrives in pieces, with a `▍` mark at its end while it comes.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.content import Content\nfrom textual.widget import Widget\n\nfrom .marks import mark\n\n\nclass StreamingText(Widget):\n    \"\"\"Text that wraps at the width of the area; while `streaming`, its end carries the `▍` mark (`_` in ASCII).\"\"\"\n\n    KIND = \"text\"\n\n    def __init__(self, text: str = \"\", streaming: bool = False, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.text = text\n        self.streaming = streaming\n\n    def show(self, text: str, streaming: bool) -> None:\n        if (text, streaming) != (self.text, self.streaming):\n            self.text, self.streaming = text, streaming\n            self.refresh(layout=True)\n\n    def render(self) -> Content:\n        if self.streaming:\n            return Content.assemble(self.text, (mark(self, \"arriving\"), \"$accent\"))\n        return Content(self.text)\n",
+      "target": "src/{snake}/agents/streaming_text.py"
+    }
+  ]
+}

@@ -85,6 +85,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   `Locales/agents.en.json` and `agents.fr.json`. Embed `Theming\*.json` and `Locales\*.json` under the name of their
   file, then draw with `new Theme(dark, depth, ascii)` and call `theme.Symbols.Apply()`; the registry's README gives
   every step ("Installing a terminalgui component").
+- textual's components install the same way into a Python terminal app made otherwise (set up with uv, Textual 8.2
+  locked in `uv.lock`: `uv add "textual>=8.2.8,<8.3"`): `add <name> --stack textual --json` at its root. The files
+  go into the project's package; a base component is a module in `components/`, its import goes into
+  `components/__init__.py`, its rules into `components.tcss` and the texts of the keys it answers into both
+  catalogues; an agent component is a module in `agents/`, with the conversation's model (`agent-model`), its rules in
+  `agents/agents.tcss`. Register `theme.all_themes()` in the app, choose one with `theme.theme_name(mode, ansi)`,
+  load `components.STYLESHEET` (and `agents.STYLESHEET`) in `CSS_PATH` and give the app its `symbols`; the registry's
+  README gives every step ("Installing a textual component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -923,4 +931,34 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `text-field` | core | A one-line text field in a titled box, on Terminal.Gui's TextField (TextBox): it takes every printable key while it has the focus, q and ? too; Enter sends its text, Tab or Esc leaves it. |
 | `toast` | core | A notification: a small box on the theme's surface, its border in the success or the danger colour (Toast), which the app shows at the bottom right of its content for three seconds. |
 | `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code). |
+
+### textual
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | An AgentSource that plays a sample exchange from a script on the clock (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and apply, the pure function that applies an event to it, the AgentSource a real agent implements and the session that joins it to the conversation on a clock, and the marks, lines and numbers the components draw with. |
+| `approval` | agents | An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny (y, a, n), in the warning colour (the danger colour for a high risk). |
+| `button` | core | A one-line button, `[ Restore the defaults ]`, in the accent, the danger colour for a dangerous action, and in the focus style while it has the focus (ActionButton): Enter, Space or a click presses it. |
+| `checkbox` | core | A checkbox, `[✓] Send me a summary every week` (`[x]` in ASCII): CheckBox keeps whether it is ticked, Enter, Space or a click ticks and unticks it (Changed). |
+| `code-block` | agents | A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways. |
+| `composer` | agents | The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added (Ctrl+J), and ↑ in an empty composer brings back the last message sent. |
+| `conversation` | agents | The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below; Enter folds and unfolds the selected block. |
+| `dialog` | core | A confirmation dialog over the app (ConfirmDialog, a modal screen), with a title, a message and two buttons: ← → or Tab choose a button, Enter answers, Esc cancels; it starts on the answer that changes nothing. |
+| `diff` | agents | A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours. |
+| `list` | core | A selectable list in a box (SelectList, on Textual's OptionList): ↑ ↓ (k j) move the highlighted row, Enter or Space picks it (OptionSelected); the row is in the accent while the list has the focus. |
+| `message` | agents | A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text and code, reasoning, plan, tool calls), indented by two columns. |
+| `plan` | agents | The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII). |
+| `progress-bar` | core | A progress bar, `████████░░░░  60%` (`[#####-----]  60%` in ASCII), with its value (ProgressBar): set progress from 0.0 to 1.0. |
+| `radio-group` | core | Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (Choice): ← → choose the option before or after, Enter and Space the next one, a click the one under it (Changed). |
+| `reasoning` | agents | The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text. |
+| `select` | core | A dropdown list, `[ English  ▾ ]` (Dropdown): ← → choose the value before or after, Enter or Space opens the list under it, where ↑ ↓ move, Enter chooses and Esc closes (Changed). |
+| `spinner` | core | A spinner beside a label, `⠋ Working` (`\| Working` in ASCII), one frame every tenth of a second while spinning is true (Spinner). |
+| `status-line` | agents | The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing. |
+| `streaming` | agents | Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes. |
+| `table` | core | A table in a box with a header row and a row cursor (Table, on Textual's DataTable): ↑ ↓ (k j) move, ← → scroll a wide table, Enter picks the row (RowSelected). |
+| `tabs` | core | Panes behind a row of tabs (TabView with TabPane children, on Textual's TabbedContent): with the focus on the tabs, ← → open the tab before or after; the open one stands out, the others are muted. |
+| `text-field` | core | A one-line text field in a box (TextField, on Textual's Input), with a placeholder while it is empty: every printable key goes into it, q and the digits too, and Enter submits it. |
+| `toast` | core | A notification: toast(widget, message) shows Textual's toast in the corner of the screen, with a border in the colour of its kind, and it goes away by itself after four seconds. |
+| `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
 <!-- /create-bodyshell docs: components -->

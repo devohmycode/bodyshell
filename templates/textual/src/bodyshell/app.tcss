@@ -245,6 +245,25 @@ App.-ascii {
     }
 }
 
+/* @bodyshell:if agents */
+/* ---------------------------------------------------------------- the Agent page (module agents) */
+
+AgentPage {
+    padding: 0 1;
+    overflow-y: hidden;
+}
+
+#agent-bottom {
+    dock: bottom;
+    height: auto;
+}
+
+#agent-rule {
+    margin: 0;
+    color: $border-blurred;
+}
+/* @bodyshell:end */
+
 /* @bodyshell:if gallery */
 /* ---------------------------------------------------------------- the Components page (module gallery) */
 

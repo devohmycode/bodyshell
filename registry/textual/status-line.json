@@ -1,0 +1,113 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.status_ready": "ready",
+        "agent.status_thinking": "thinking{ellipsis}",
+        "agent.status_writing": "writing{ellipsis}",
+        "agent.status_tool": "running a tool{ellipsis}",
+        "agent.status_approval": "waiting for approval",
+        "agent.status_stopped": "stopped",
+        "agent.status_error": "error",
+        "agent.context": "{used} / {limit} ({percent}%)"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.status_ready": "prêt",
+        "agent.status_thinking": "réflexion{ellipsis}",
+        "agent.status_writing": "écriture{ellipsis}",
+        "agent.status_tool": "outil en cours{ellipsis}",
+        "agent.status_approval": "en attente d'accord",
+        "agent.status_stopped": "arrêté",
+        "agent.status_error": "erreur",
+        "agent.context": "{used} / {limit} ({percent} %)"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .status_line import StatusLine"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"StatusLine\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- status line */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- status line */",
+      "line": "StatusLine {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "StatusLine {",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 1;",
+      "line": "    padding-left: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding-left: 2;",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Status line is in src/{snake}/agents/status_line.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/status-line.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/status_line.py",
+      "content": "\"\"\"Status line: the model's name, the context used over its limit with a percentage, and the agent's state.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.content import Content\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .marks import Drawn, line, tokens\n\nSTATUS_KEYS = {\n    \"ready\": \"agent.status_ready\",\n    \"thinking\": \"agent.status_thinking\",\n    \"writing\": \"agent.status_writing\",\n    \"tool\": \"agent.status_tool\",\n    \"approval\": \"agent.status_approval\",\n    \"stopped\": \"agent.status_stopped\",\n    \"error\": \"agent.status_error\",\n}\n\n\ndef meter_style(percent: int) -> str:\n    \"\"\"The context meter's colour: muted, `warning` from 80 %, `danger` from 95 %.\"\"\"\n    return \"$danger\" if percent >= 95 else \"$warning\" if percent >= 80 else \"$text-muted\"\n\n\nclass StatusLine(Drawn):\n    \"\"\"`demo-model · 12.4k / 200k (6%) · writing…`\"\"\"\n\n    KIND = \"status\"\n\n    def __init__(\n        self,\n        model: str = \"\",\n        used: int = 0,\n        limit: int = 0,\n        status: str = \"ready\",\n        *,\n        id: str | None = None,\n        classes: str | None = None,\n    ) -> None:\n        super().__init__(id=id, classes=classes)\n        self.model, self.used, self.limit, self.status = model, used, limit, status\n\n    def show(self, model: str, used: int, limit: int, status: str) -> None:\n        if (model, used, limit, status) != (self.model, self.used, self.limit, self.status):\n            self.model, self.used, self.limit, self.status = model, used, limit, status\n            self.refresh()\n\n    @property\n    def percent(self) -> int:\n        return round(self.used * 100 / self.limit) if self.limit else 0\n\n    def rows(self, width: int) -> list[Content]:\n        s = symbols_of(self)\n        dot = f\" {s.dot} \"\n        meter = t(\"agent.context\", used=tokens(self.used), limit=tokens(self.limit), percent=self.percent)\n        state = t(STATUS_KEYS.get(self.status, \"agent.status_ready\"), ellipsis=s.ellipsis)\n        parts = [(self.model, \"\"), (dot, \"\"), (meter, meter_style(self.percent)), (dot, \"\"), (state, \"\")]\n        return [line(self, parts if self.model else parts[2:], width=width)]\n",
+      "target": "src/{snake}/agents/status_line.py"
+    }
+  ]
+}

@@ -153,5 +153,5 @@ class Approval(Widget, can_focus=True):
             ("y", t("agent.hint_once"), 7),
             ("a", t("agent.hint_always"), 6),
             ("n", t("agent.hint_deny"), 5),
-            ("?", t("hint.help"), 4),
+            ("?", t("agent.hint_help"), 4),
         )

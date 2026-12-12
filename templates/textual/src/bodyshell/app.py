@@ -19,7 +19,7 @@ from textual.widgets import Button, ContentSwitcher, Input, OptionList, Tabs
 from textual.widgets.option_list import Option
 
 from . import APP_NAME
-# @bodyshell:if agents
+# @bodyshell:if agents || component:agent-model
 from .agents import STYLESHEET as AGENT_STYLESHEET
 # @bodyshell:end
 from .components import STYLESHEET
@@ -49,7 +49,7 @@ class ShellApp(App[None]):
     CSS_PATH: ClassVar[list[str | Path]] = [
         Path(__file__).with_name("app.tcss"),
         STYLESHEET,
-        # @bodyshell:if agents
+        # @bodyshell:if agents || component:agent-model
         AGENT_STYLESHEET,
         # @bodyshell:end
     ]
