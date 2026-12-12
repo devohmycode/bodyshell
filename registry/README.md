@@ -1,7 +1,7 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui, textual, bubbletea and ink templates, one by one, for projects that were not made by
+ratatui, terminalgui, textual, bubbletea, ink and opentui templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -24,6 +24,7 @@ ratatui, terminalgui, textual, bubbletea and ink templates, one by one, for proj
 | [`textual/`](textual/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Python terminal app, set up with uv, that depends on Textual 8.2 ([how](#installing-a-textual-component)) |
 | [`bubbletea/`](bubbletea/registry.json) | 22, and the base item | `npx create-bodyshell add` | a Go terminal app that requires Bubble Tea 2.2 or a later v2 ([how](#installing-a-bubbletea-component)) |
 | [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
+| [`opentui/`](opentui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Bun that depends on OpenTUI 0.9.13 ([how](#installing-an-opentui-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -34,7 +35,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's and ink's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's and opentui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -47,8 +48,9 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bub
 [Installing a ratatui component](#installing-a-ratatui-component),
 [Installing a terminalgui component](#installing-a-terminalgui-component),
 [Installing a textual component](#installing-a-textual-component),
-[Installing a bubbletea component](#installing-a-bubbletea-component) and
-[Installing an ink component](#installing-an-ink-component)).
+[Installing a bubbletea component](#installing-a-bubbletea-component),
+[Installing an ink component](#installing-an-ink-component) and
+[Installing an opentui component](#installing-an-opentui-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -199,7 +201,7 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
 package, Dart and its SDK, Go and its toolkit's module), and a terminal template on such a toolkit (ratatui, on the
 Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textual's Python distribution, bubbletea,
-on Bubble Tea's Go module, and ink, on the Ink npm package: see [A terminal template's
+on Bubble Tea's Go module, ink, on the Ink npm package, and opentui, on OpenTUI's npm packages, run by Bun: see [A terminal template's
 items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
 only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. An item is one JSON file; its format is
@@ -403,6 +405,18 @@ ink follows the same pattern in TypeScript on Ink and React, with what Node chan
   name their values (`src/i18n/names.ts`). The types the theme and the catalogues are written with (the colour depth,
   the mode, the language) are the base's, and the session of `agent-model` takes its source from the app: the Agent
   page gives it the demo, so the model does not need `agent-demo`.
+
+opentui follows ink's pattern on OpenTUI and React, with what Bun and OpenTUI change:
+
+- **Its toolkit is OpenTUI's core** (`@opentui/core`), which `package.json` asks for at the version the template pins
+  (OpenTUI is young, its API still moves); the base item adds OpenTUI's React renderer and React, at the template's
+  versions. `add` reads `package.json` as for ink, and in a project on Bun (a `bun.lock`, a `packageManager`
+  `bun@…` or an `engines.bun`) its hints name `bun add` and `bun install` in place of npm's commands.
+- **The base also brings the keys** (`src/keys.ts`): the hook a component reads them with while it has the focus,
+  over OpenTUI's keyboard, where a key one component kept (`key.preventDefault()`) is skipped by the others.
+- **The imports name the TypeScript files themselves** (`./ui.tsx`), which Bun runs as they are.
+- **The session of `agent-model` runs on the renderer's clock**, which OpenTUI's test renderer lets a test move by
+  hand: there is no clock of its own.
 
 ### Installing a gpui-ce component
 
@@ -1336,11 +1350,98 @@ Node.js 22.12 or newer like the template. From a new one:
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
 `"reinstall": true` when `package.json` gained a package.
 
+### Installing an opentui component
+
+[`opentui/`](opentui/registry.json) holds the base item and 25 components, for a terminal app in TypeScript on
+OpenTUI 0.9 and React 19, run by Bun:
+
+- **the 12 base components**, in `src/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md)
+  (`list`, `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the
+  `button`, `radio-group` and `select` of the Appearance page;
+- **the 11 components of the Agent page**, in `src/agent/components/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, in `src/agent/`: the conversation as plain data with the pure function that applies an event to
+  it, the `AgentSource` a real agent implements, the session that joins them on the renderer's clock, and what the
+  agent components draw with, which all of them but the composer need, and **`agent-demo`**, an `AgentSource` that
+  plays a sample exchange.
+
+`npx create-bodyshell list --stack opentui --components` lists them; each has a page in
+[`opentui/docs/`](opentui/docs/), which `npx create-bodyshell show <name> --stack opentui` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 12 base components, which belong to
+the template's core: `add` reports them as present. The `minimal` profile lacks the agent components, which belong to
+its `agents` module: `npx create-bodyshell add conversation composer status-line` brings them, the components they need
+and their texts in both catalogues, without the Agent page.
+
+The items install into any other Bun package in TypeScript that depends on OpenTUI 0.9.13 (`@opentui/core`; the items
+accept that version only, since OpenTUI's API still moves), on Bun 1.3.14 or newer like the template. From a new one:
+
+1. **Make the package and ask for the toolkit.** `add` reads the range `package.json` gives `@opentui/core`, takes
+   the lowest version of that range, and stops when the package does not name it (`E_TOOLKIT_MISSING`) or asks for a
+   version the items do not accept (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   mkdir my-app && cd my-app
+   bun init -y
+   bun add "@opentui/core@0.9.13"
+   bun add --dev typescript @types/react
+   ```
+
+   Give `tsconfig.json` what the components are written for: `"moduleResolution": "bundler"`, `"jsx": "react-jsx"`,
+   `"jsxImportSource": "@opentui/react"`, `"allowImportingTsExtensions": true` (the components import `./ui.tsx`,
+   which Bun runs as it is) and `"resolveJsonModule": true` (the theme imports its palettes, which are JSON files).
+   The template's [`tsconfig.json`](../templates/opentui/tsconfig.json) is a good start: the components type-check
+   under its strict options.
+
+2. **Add the components**, at the root of the package. A `package.json` alone does not say that a project takes
+   native items (a web project takes its components with shadcn), so name the registry: `--stack opentui`, or
+   `--registry` with a folder or an address. The base item comes first on its own, then the items each component
+   needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack opentui                               # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/opentui      # from a clone
+   bun install                                                                              # what the base item added
+   ```
+
+   The base brings `src/ui.tsx` (the context the components read, a text in a colour of the palette, a framed box, a
+   rule), `src/keys.ts` (the keys a component reads while it has the focus), `src/theme/palette.ts` with the palettes
+   (`light.json` and `dark.json`, with their 256-colour values; the 16-colour fallback is in the code),
+   `src/theme/symbols.ts` (Unicode and ASCII) and `src/i18n/` (`index.ts`, and the catalogues `en.ts` and `fr.ts`);
+   it adds `@opentui/react` and `react` to the `dependencies` of `package.json`, and `add` says so, with the command
+   that installs them (`bun install` in a project on Bun). A base component brings its file in `src/components/`; an
+   agent component brings its file in `src/agent/components/` and its texts, one a line, in the objects of `en.ts`
+   and `fr.ts`.
+
+3. **Wire the base into the app.** Inside OpenTUI's React renderer (`createRoot(renderer)` from `@opentui/react`),
+   give the components what they draw with:
+
+   ```tsx
+   <UiContext.Provider value={{ theme: makeTheme(mode, depth), sym: UNICODE, t: translator(language), language }}>
+     <App />
+   </UiContext.Provider>
+   ```
+
+   `mode` is `dark` or `light`; `depth` is `truecolor`, `256`, `16`, or `none` when `NO_COLOR` is set; `ASCII` stands
+   in for `UNICODE` in a terminal without Unicode; `language` is `en` or `fr`. A component takes the keys only while
+   its `focused` property is true, and skips a key that one mounted before it kept (`key.preventDefault()`): the app
+   says which one has the focus. The app's own texts go into `en.ts` and `fr.ts`, one a line, and `fr.ts` must have
+   the keys of `en.ts`, which the compiler checks. The agent components draw a `Conversation`
+   (`src/agent/events.ts`), which `applyEvent` changes as an agent's events arrive; `<AgentSession source={…}>` keeps
+   one for the app, on the renderer's clock, and `useAgentSession()` reads it. The base item's `docs` say the same.
+
+4. **Test:** `bun test`, with OpenTUI's test renderer (`testRender` from `@opentui/react/test-utils`, a
+   `ManualClock` from `@opentui/core/testing`), as `scripts/native-registry/opentui/wired/test/showcase.test.tsx`
+   does for every component.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
+`"reinstall": true` when `package.json` gained a package.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink, opentui):
 
 ```bash
 cd packages/create-bodyshell
@@ -1359,7 +1460,8 @@ projects: one made by `create-bodyshell` with the profile `minimal`, and one mad
 pyside and textual, `flutter create` for flutter, `go mod init` for bubbletea, a WinUI 3 project written by hand for winui,
 `scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
 a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`, a Node package written
-by hand for ink, `scripts/native-registry/ink`) and set up as the base item says. Every item is added one by one (the base item first in the second
+by hand for ink, `scripts/native-registry/ink`, a Bun package written by hand for opentui,
+`scripts/native-registry/opentui`) and set up as the base item says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
@@ -1379,7 +1481,10 @@ those the items bring among them; the second runs `go mod tidy` first, as the ba
 a screen of every component and tests that drive it on Ink's test terminal (`scripts/native-registry/ink`): it draws
 light and dark at every colour depth, with Unicode and ASCII symbols, its base components take their keys only with
 the focus, and the demo agent plays an exchange into the agent components, in English and in French with no key
-shown in place of its text; the second project's `package.json` gets React from the base item. Run it before pushing
+shown in place of its text; the second project's `package.json` gets React from the base item. opentui's projects
+get the same screen and tests, drawn by OpenTUI's test renderer on a clock the tests move
+(`scripts/native-registry/opentui`), with Bun installing, type-checking and testing; the second project's
+`package.json` gets React and OpenTUI's React renderer from the base item. Run it before pushing
 a change to a native component:
 
 ```bash
