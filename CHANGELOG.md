@@ -116,6 +116,13 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
     states, the vertical separator and the disabled menu item the base components promise.
 
+### Security
+
+- **terminalgui: System.Text.Json 11.0.1.** Terminal.Gui 2.6.0 brings System.Text.Json 11.0.0, which two advisories
+  name (CVE-2026-128145 and CVE-2026-136570, a denial of service). The template pins 11.0.1 for every project of its
+  solution, the base item of its registry asks a project made otherwise to reference it, and the registry's test no
+  longer lets an advisory pass.
+
 ## [create-bodyshell 0.2.0] - 2026-12-11
 
 Every native template now has a native registry: winui, egui, avalonia and flutter join the six of 0.1.0. The tool

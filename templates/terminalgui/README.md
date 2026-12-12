@@ -50,7 +50,8 @@ dotnet build -c Release               # makes src/Bodyshell/bin/Release/net10.0/
 ```
 
 The build stops on any compiler warning (`TreatWarningsAsErrors` in `Directory.Build.props`); a security advisory on a
-package only warns. `dotnet test` runs on Microsoft.Testing.Platform, which `global.json` asks for: the .NET 10 SDK
+package only warns. `Directory.Packages.props` sets System.Text.Json, which Terminal.Gui brings, to 11.0.1: the
+11.0.0 that Terminal.Gui 2.6.0 asks for has two advisories (a denial of service). `dotnet test` runs on Microsoft.Testing.Platform, which `global.json` asks for: the .NET 10 SDK
 needs that line to run xUnit v3. Started with no terminal at all (from a service, say), the app says that it needs
 one and stops with the exit code 1.
 
