@@ -16,12 +16,13 @@
 # terminalgui's are C#: there the hand-written project gets a screen of every component and tests that drive it on a
 # simulated terminal (scripts/native-registry/terminalgui). textual's are Python on Textual: there both projects get a
 # test that drives every component, in English and in French, with Unicode and ASCII symbols, in truecolor and in 16
-# colours (scripts/native-registry/textual). bubbletea's are Go: Go has no warning, so `go vet` must find nothing and
-# gofmt nothing to reformat, and the tests the items bring must pass. ink's are TypeScript on Ink and React: there
-# both projects get a screen of every component and tests that drive it on Ink's test terminal, with Unicode and ASCII
-# symbols, in English and in French, the demo agent playing into the agent components (scripts/native-registry/ink).
+# colours (scripts/native-registry/textual). bubbletea's and tview's are Go: Go has no warning, so `go vet` must find
+# nothing and gofmt nothing to reformat, and the tests the items bring must pass. ink's are TypeScript on Ink and
+# React: there both projects get a screen of every component and tests that drive it on Ink's test terminal, with
+# Unicode and ASCII symbols, in English and in French, the demo agent playing into the agent components
+# (scripts/native-registry/ink).
 #
-#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|pyside|ratatui|slint|terminalgui|textual|tview|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
@@ -181,6 +182,69 @@ func main() {
 	t := theme.New(true, depth, theme.SymbolsFor(false))
 	box := components.Frame{Title: i18n.For(i18n.FR).T("agent.assistant"), Border: t.Border, Header: t.Bold}
 	fmt.Println(strings.Join(box.Render(t.Sym, []string{" native app"}, 24, 0), "\n"))
+}
+EOF
+      (cd "$1" && go mod tidy)
+    }
+    ;;
+  tview)
+    ecosystem=go
+    # A Go module as `go mod init` makes it, its path in several parts as a real one's, requiring tview as the base
+    # item's docs ask.
+    fresh_project() { # <folder> <toolkit module> <toolkit version>
+      mkdir -p "$1"
+      (
+        cd "$1"
+        go mod init example.com/native/app
+        printf 'package main\n\nfunc main() {}\n' > main.go
+        go get "$2@$3"
+      )
+    }
+    # The modules the new ones require and go.sum, as the base item's docs say, and a main that draws with the base on
+    # tcell's simulation screen: the theme at the terminal's depth given to tview, and a card titled with a text of a
+    # component's catalogue in French.
+    declare_modules() { # <folder>
+      cat > "$1/main.go" <<'EOF'
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/gdamore/tcell/v2"
+
+	"example.com/native/app/internal/components"
+	"example.com/native/app/internal/i18n"
+	"example.com/native/app/internal/theme"
+)
+
+func main() {
+	depth, _ := theme.DetectDepth(os.LookupEnv)
+	t := theme.New(true, depth, theme.SymbolsFor(false))
+	t.Install()
+	screen := tcell.NewSimulationScreen("UTF-8")
+	if err := screen.Init(); err != nil {
+		panic(err)
+	}
+	defer screen.Fini()
+	screen.SetSize(24, 3)
+	card := components.NewCard(&t).Set(i18n.For(i18n.FR).T("agent.assistant"), "native app")
+	card.SetRect(0, 0, 24, 3)
+	card.Draw(screen)
+	screen.Show()
+	cells, w, h := screen.GetContents()
+	for y := range h {
+		var row strings.Builder
+		for x := range w {
+			if r := cells[y*w+x].Runes; len(r) > 0 {
+				row.WriteString(string(r))
+			} else {
+				row.WriteByte(' ')
+			}
+		}
+		fmt.Println(strings.TrimRight(row.String(), " "))
+	}
 }
 EOF
       (cd "$1" && go mod tidy)

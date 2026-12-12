@@ -1,7 +1,7 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui, textual, bubbletea and ink templates, one by one, for projects that were not made by
+ratatui, terminalgui, textual, bubbletea, ink and tview templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -24,6 +24,7 @@ ratatui, terminalgui, textual, bubbletea and ink templates, one by one, for proj
 | [`textual/`](textual/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Python terminal app, set up with uv, that depends on Textual 8.2 ([how](#installing-a-textual-component)) |
 | [`bubbletea/`](bubbletea/registry.json) | 22, and the base item | `npx create-bodyshell add` | a Go terminal app that requires Bubble Tea 2.2 or a later v2 ([how](#installing-a-bubbletea-component)) |
 | [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
+| [`tview/`](tview/registry.json) | 27, and the base item | `npx create-bodyshell add` | a Go terminal app that requires tview 0.42 ([how](#installing-a-tview-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -34,7 +35,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's and ink's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's and tview's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -47,8 +48,9 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bub
 [Installing a ratatui component](#installing-a-ratatui-component),
 [Installing a terminalgui component](#installing-a-terminalgui-component),
 [Installing a textual component](#installing-a-textual-component),
-[Installing a bubbletea component](#installing-a-bubbletea-component) and
-[Installing an ink component](#installing-an-ink-component)).
+[Installing a bubbletea component](#installing-a-bubbletea-component),
+[Installing an ink component](#installing-an-ink-component) and
+[Installing a tview component](#installing-a-tview-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -199,7 +201,7 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
 package, Dart and its SDK, Go and its toolkit's module), and a terminal template on such a toolkit (ratatui, on the
 Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textual's Python distribution, bubbletea,
-on Bubble Tea's Go module, and ink, on the Ink npm package: see [A terminal template's
+on Bubble Tea's Go module, tview, on tview's Go module, and ink, on the Ink npm package: see [A terminal template's
 items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
 only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. An item is one JSON file; its format is
@@ -403,6 +405,19 @@ ink follows the same pattern in TypeScript on Ink and React, with what Node chan
   name their values (`src/i18n/names.ts`). The types the theme and the catalogues are written with (the colour depth,
   the mode, the language) are the base's, and the session of `agent-model` takes its source from the app: the Agent
   page gives it the demo, so the model does not need `agent-demo`.
+
+tview follows bubbletea's pattern in Go, with what tview's widgets change:
+
+- **A component is a tview primitive** that draws itself on tcell's screen with the theme it holds a pointer to:
+  tview's own widget in the app's look where tview has it (the list, the table, the text field, the checkbox, the
+  button, the dropdown, the composer), else written as tview writes its own (the tabs, the progress bar, the
+  spinner, the radio group, the dialog, the notification, the column that scrolls). Its file and its test are the
+  item; its texts, keys of the flat JSON catalogues, as bubbletea's.
+- **What every component reads is the base's**: text drawn and measured in terminal cells, the text, line and rule,
+  and the frame that boxes draw with, with the interfaces the column that scrolls measures a primitive by (`Sized`,
+  `Wide`), so that a setting or a button does not need the column.
+- **Only tview's own modules.** No component needs a module that the toolkit and the base do not require, so
+  `go.mod` marks no block for a component.
 
 ### Installing a gpui-ce component
 
@@ -1336,11 +1351,84 @@ Node.js 22.12 or newer like the template. From a new one:
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
 `"reinstall": true` when `package.json` gained a package.
 
+### Installing a tview component
+
+[`tview/`](tview/registry.json) holds the base item and 27 components, for a terminal app in Go on tview 0.42 and
+tcell 2:
+
+- **the 14 base components**, in `internal/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md)
+  (`list`, `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the
+  `button`, `radio-group`, `select`, `setting-row` and `scroll-area` the shell's pages are built with;
+- **the 11 components of the Agent page**, in `internal/agent/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, the conversation as plain data with `Apply`, the pure function that applies an event to it, the
+  `Source` a real agent implements, the clocks and the `Look` the agent components draw with, which they all need, and
+  **`agent-demo`**, a `Source` that plays a sample exchange.
+
+`npx create-bodyshell list --stack tview --components` lists them; each has a page in [`tview/docs/`](tview/docs/),
+which `npx create-bodyshell show <name> --stack tview` prints.
+
+In a project made by create-bodyshell, every profile already has the base, the `button`, `radio-group`, `select`,
+`setting-row`, `scroll-area`, `dialog` and `toast`, which belong to the template's core: `add` reports them as
+present. The other base components belong to its `gallery` module and the agent components to its `agents` module:
+`npx create-bodyshell add list table` brings two of the first into a `minimal` or an `agent` project, and
+`npx create-bodyshell add conversation composer status-line` the second into a `minimal` one, with the components
+they need and their texts, without the Components page or the Agent page.
+
+The items install into any other Go module that requires tview (`github.com/rivo/tview`; the items accept v0.42.x),
+on Go 1.26 or newer like the template. From a new one:
+
+1. **Make the module and require the toolkit.** `add` reads tview's version in `go.mod` and stops when the module
+   does not require it (`E_TOOLKIT_MISSING`) or requires a version the items do not accept (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   mkdir my-app && cd my-app
+   go mod init example.com/my-app
+   go get github.com/rivo/tview@v0.42.0
+   ```
+
+2. **Add the components**, at the root of the module. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack tview                       # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/tview  # from a clone
+   ```
+
+   The base brings `internal/theme` (the palette in light and dark from `light.json` and `dark.json`, its 256-colour,
+   16-colour and `NO_COLOR` fallbacks, the tcell styles drawn with it, the Unicode and ASCII symbols),
+   `internal/i18n` (the translation code, with empty `locales/en.json` and `fr.json`) and, in `internal/components`,
+   text measured and drawn in terminal cells (`draw.go`), the text, line and rule (`text.go`), the frame and cards
+   boxes are drawn with (`frame.go`) and the tests' helpers. It requires tcell, `uniseg` and `golang.org/x/sys` in
+   `go.mod`. A component brings its file and its test; an agent component brings its texts in
+   `internal/i18n/locales/agents.en.json` and `agents.fr.json`. Every file imports the others by the module's path, as
+   `go.mod` names it. The tests of `scroll-area` drive buttons, and those of `setting-row` a choice: they bring
+   `button` and `radio-group`.
+
+3. **Require what the new modules need:** `go mod tidy`, which also writes `go.sum`.
+
+4. **Build and test:** `go build ./...` and `go vet ./...`, then `go test ./...`, which draws each component on
+   tcell's simulation screen and checks that both languages hold the same keys.
+
+5. **Wire the base into the app.** Make the theme with `theme.New(dark, depth, theme.SymbolsFor(ascii))`: light or
+   dark, the terminal's colour depth (the first value of `theme.DetectDepth(os.LookupEnv)`: `NoColor` when
+   `NO_COLOR` is set, `TrueColor` when `COLORTERM` is `truecolor` or `24bit` or `WT_SESSION` is set, `ANSI256` when
+   `TERM` holds `256`, else `ANSI16`) and ASCII symbols for a terminal without Unicode; `Install` gives tview's own
+   styles and borders the theme. Every component takes a pointer to that theme and reads it when it is drawn, so that
+   changing the theme in place changes them all. A component is a tview primitive: lay it out with tview's `Flex`,
+   `Grid` or `Pages`, or in a `scroll-area`; it keeps its own state and takes its keys and clicks. Its texts come from
+   its owner, already translated: `i18n.For(i18n.FR)` gives the French texts. The agent components draw an
+   `agent.Conversation` with an `agent.Look` (the theme, the texts and the time); `agent.Apply` changes the
+   conversation as an agent's events arrive, and `agent.RealClock` calls back in tview's loop through its `Queue`
+   (`func(f func()) { app.QueueUpdateDraw(f) }`). The base item's `docs` say the same.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink, tview):
 
 ```bash
 cd packages/create-bodyshell
@@ -1356,7 +1444,7 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside and textual, `flutter create` for flutter, `go mod init` for bubbletea, a WinUI 3 project written by hand for winui,
+pyside and textual, `flutter create` for flutter, `go mod init` for bubbletea and tview, a WinUI 3 project written by hand for winui,
 `scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
 a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`, a Node package written
 by hand for ink, `scripts/native-registry/ink`) and set up as the base item says. Every item is added one by one (the base item first in the second
@@ -1373,7 +1461,7 @@ every component and tests that drive it on a simulated terminal: it draws in Eng
 found, in Unicode and in ASCII, its components take their keys, its dialog opens over it and the demo agent plays into
 the agent components. textual's projects both get a test (`scripts/native-registry/textual`) that sets the base up as
 its docs say and drives every component, light and dark, in truecolor and in 16 colours, with Unicode and ASCII
-symbols, in English and in French, with no key shown in place of its text. bubbletea's are Go, whose compiler has no
+symbols, in English and in French, with no key shown in place of its text. bubbletea's and tview's are Go, whose compiler has no
 warning: gofmt must find nothing to reformat and `go vet` nothing to report in both projects, and their tests pass,
 those the items bring among them; the second runs `go mod tidy` first, as the base item says. ink's projects both get
 a screen of every component and tests that drive it on Ink's test terminal (`scripts/native-registry/ink`): it draws
