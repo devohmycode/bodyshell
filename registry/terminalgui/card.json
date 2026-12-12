@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "A titled box on the theme's surface with a short text (Card), and CardRow, which sets cards side by side while each keeps 24 columns, else one under the other.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Card is in Components/Card.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/card.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Card.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Components;\n\n/// <summary>A titled box on the theme's surface, with a short text: <c>┌ App shell ───┐</c>.</summary>\npublic sealed class Card : View, IFlowItem\n{\n    private readonly Paragraph _text;\n\n    public Card(Theme theme, string title, string text)\n    {\n        CanFocus = false;\n        SetScheme(theme.Raised.Scheme);\n        Box.Frame(this, theme.Raised, title);\n        Padding.Thickness = new Thickness(1, 0, 1, 0);\n        _text = new Paragraph(text, theme.Raised, theme.Raised.Text);\n        Add(_text);\n    }\n\n    public int Fit(int width)\n    {\n        Width = Math.Max(6, width);\n        int rows = _text.Fit(Math.Max(1, width - 4));\n        Height = rows + 2;\n        return rows + 2;\n    }\n}\n\n/// <summary>Cards side by side while each keeps <see cref=\"MinimumWidth\"/> columns, else one under the other.</summary>\npublic sealed class CardRow : View, IFlowItem\n{\n    /// <summary>A card is at least this wide.</summary>\n    public const int MinimumWidth = 24;\n\n    private readonly Card[] _cards;\n\n    public CardRow(params Card[] cards)\n    {\n        _cards = cards;\n        CanFocus = false;\n        Add(cards);\n    }\n\n    public int Fit(int width)\n    {\n        int perRow = width > _cards.Length * MinimumWidth ? _cards.Length : 1;\n        int cardWidth = (width + 1) / perRow - 1;\n        int y = 0;\n        for (int first = 0; first < _cards.Length; first += perRow)\n        {\n            int rowHeight = 0;\n            for (int i = first; i < Math.Min(first + perRow, _cards.Length); i++)\n            {\n                _cards[i].X = (i - first) * (cardWidth + 1);\n                _cards[i].Y = y;\n                rowHeight = Math.Max(rowHeight, _cards[i].Fit(cardWidth));\n            }\n\n            // One row between the cards when they are stacked.\n            y += rowHeight + (first + perRow < _cards.Length ? 1 : 0);\n        }\n\n        Width = Math.Max(1, width);\n        Height = Math.Max(1, y);\n        return y;\n    }\n}\n",
+      "target": "Components/Card.cs"
+    }
+  ]
+}

@@ -12,11 +12,13 @@ public sealed class HomePage : Page
     {
         Heading(I18n.T("home.title", ("app", AppInfo.AppName)));
         Para(I18n.T("home.intro"), gap: 1);
+        // @bodyshell-example card
         Append(
             new CardRow(
                 new Card(Theme, I18n.T("home.card.shell.title"), I18n.T("home.card.shell.text")),
                 new Card(Theme, I18n.T("home.card.theme.title"), I18n.T("home.card.theme.text"))),
             gap: 1);
+        // @bodyshell-example-end
         Heading(I18n.T("home.start.title"), gap: 1);
         string[] steps = [I18n.T("home.start.rename"), I18n.T("home.start.pages"), I18n.T("home.start.test")];
         for (int i = 0; i < steps.Length; i++)

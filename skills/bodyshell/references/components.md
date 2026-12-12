@@ -77,6 +77,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   base's `i18n`, `symbols`, `text` and `theme` under `#[allow(dead_code)]`, and `mod agent;` the same way once an agent
   component is there, then draw with `theme::Theme::new(dark, depth, ascii)`; the registry's README gives every step
   ("Installing a ratatui component").
+- terminalgui's components install the same way into a C# project on .NET 10 and Terminal.Gui 2.6 made otherwise
+  (`Nullable` and `ImplicitUsings` on, `Terminal.Gui` from 2.6.0 to below 2.7.0, asked for by the `.csproj` or the
+  `Directory.Packages.props` above it): `add <name> --stack terminalgui --json`, run in the folder of the `.csproj`.
+  Their C# names the project by its root namespace; a base component is a file in `Components/`, an agent component a
+  file in `Agents/Components/` with the conversation's model (`agent-model`, in `Agents/`) and its texts in
+  `Locales/agents.en.json` and `agents.fr.json`. Embed `Theming\*.json` and `Locales\*.json` under the name of their
+  file, then draw with `new Theme(dark, depth, ascii)` and call `theme.Symbols.Apply()`; the registry's README gives
+  every step ("Installing a terminalgui component").
 - textual's components install the same way into a Python terminal app made otherwise (set up with uv, Textual 8.2
   locked in `uv.lock`: `uv add "textual>=8.2.8,<8.3"`): `add <name> --stack textual --json` at its root. The files
   go into the project's package; a base component is a module in `components/`, its import goes into
@@ -891,6 +899,38 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `text-field` | core | A one-line text field in a box (TextField), with a placeholder while it is empty: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase. |
 | `toast` | core | A notification: a toast at the bottom right of the content (Toast), in the colour of its kind, that goes away by itself after three seconds. |
 | `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
+
+### terminalgui
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | An IAgentSource that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as records and Events.Apply, the pure function that applies an event to it, the IAgentSource a real agent implements with the session around it, the clocks, the state marks and the styled lines the components draw. |
+| `approval` | agents | An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk). |
+| `button` | core | A button, `[ Restore the defaults ]`, on Terminal.Gui's Button with no shadow and no hot key (AppButton): Enter, Space or a click presses it. |
+| `card` | core | A titled box on the theme's surface with a short text (Card), and CardRow, which sets cards side by side while each keeps 24 columns, else one under the other. |
+| `checkbox` | core | A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII), on Terminal.Gui's CheckBox (Tick): Enter, Space or a click ticks and unticks it. |
+| `code-block` | agents | A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways. |
+| `composer` | agents | The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent. |
+| `conversation` | agents | The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below. |
+| `dialog` | core | A confirmation in the middle of the screen, on the theme's surface (ConfirmDialog, over Modal, a dialog that opens without a loop of its own): ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel. |
+| `diff` | agents | A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours. |
+| `list` | core | A selectable list in a titled box, on Terminal.Gui's ListView (SelectList): ↑ ↓ (k j), Home and End move, Enter or Space picks the row, a click picks the row under it. |
+| `message` | agents | A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, code, reasoning, plan, tool calls, an approval, a note), indented by two columns. |
+| `plan` | agents | The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII). |
+| `progress-bar` | core | A progress bar with its percentage, `████████  50%` (`########` in ASCII), on Terminal.Gui's ProgressBar (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it. |
+| `radio-group` | core | Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (Choice): ← → (h l) choose the option before or after, Enter and Space the next one, a click the option under it. |
+| `reasoning` | agents | The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text. |
+| `select` | core | A dropdown list, `[ English  ▾ ]` (Select): ← → choose the value before or after, Enter opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; the open list pushes the page down. |
+| `setting-row` | core | A row of a settings page (SettingRow): a label, the control or the value beside it, or under it when there is no room, and a hint under them; the label takes the accent while its control has the focus. |
+| `spinner` | core | A spinner beside a label, `⠋ Working…` (`\| Working...` in ASCII), one frame every tenth of a second on the app's timers while it turns (Spinner): Enter, Space or a click starts and stops it. |
+| `status-line` | agents | The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing. |
+| `streaming` | agents | Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes. |
+| `table` | core | A table in a titled box with a header row, on Terminal.Gui's TableView (DataTable): ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it. |
+| `tabs` | core | Tabs, each showing a text, on Terminal.Gui's Tabs (TabBar): ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted. |
+| `text-field` | core | A one-line text field in a titled box, on Terminal.Gui's TextField (TextBox): it takes every printable key while it has the focus, q and ? too; Enter sends its text, Tab or Esc leaves it. |
+| `toast` | core | A notification: a small box on the theme's surface, its border in the success or the danger colour (Toast), which the app shows at the bottom right of its content for three seconds. |
+| `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code). |
 
 ### textual
 

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model",
+    "code-block",
+    "diff"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Locales/agents.en.json",
+      "texts": {
+        "agent.allowed-once": "allowed once",
+        "agent.always-allowed": "always allowed",
+        "agent.denied": "denied"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Locales/agents.fr.json",
+      "texts": {
+        "agent.allowed-once": "autorisé une fois",
+        "agent.always-allowed": "toujours autorisé",
+        "agent.denied": "refusé"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Tool call is in Agents/Components/ToolCall.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/tool-call.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block",
+      "diff"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/ToolCall.cs",
+      "content": "using {pascal}.Components;\nusing {pascal}.Localization;\nusing {pascal}.Theming;\nusing Attribute = Terminal.Gui.Drawing.Attribute;\n\nnamespace {pascal}.Agents;\n\n/// <summary>\n/// Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the\n/// answer its approval got and its duration. Unfolded: its arguments and its result (a text, a diff or code), twelve\n/// lines at most, then how many more. A line too long for the width is cut with an ellipsis; the summary gives way\n/// first, so that the counts stay whole.\n/// </summary>\npublic sealed class ToolCall : LinesView\n{\n    private ToolBlock _block;\n    private bool _selected;\n\n    public ToolCall(Theme theme, ToolBlock block, bool selected = false)\n        : base(theme)\n    {\n        _block = block;\n        _selected = selected;\n    }\n\n    /// <summary>Shows the call.</summary>\n    /// <param name=\"selected\">Chosen in the focused conversation: its line stands out.</param>\n    public void Show(ToolBlock block, bool selected)\n    {\n        if (block == _block && selected == _selected)\n        {\n            return;\n        }\n\n        _block = block;\n        _selected = selected;\n        Changed();\n    }\n\n    /// <summary>The note an answered approval leaves on the line.</summary>\n    public static string Note(Decision decision) => decision switch\n    {\n        Decision.Once => I18n.T(\"agent.allowed-once\"),\n        Decision.Always => I18n.T(\"agent.always-allowed\"),\n        _ => I18n.T(\"agent.denied\"),\n    };\n\n    protected override IReadOnlyList<StyledLine> Render(int width)\n    {\n        Theme.Ground ground = Theme.Page;\n        string ellipsis = Theme.Symbols.Ellipsis;\n        ToolBlock tool = _block;\n        List<string> notes = [];\n        if (tool.Approval?.Answer is { } answer)\n        {\n            notes.Add(Note(answer));\n        }\n\n        if (tool.State is TaskState.Done or TaskState.Failed && tool.Seconds is { } seconds)\n        {\n            notes.Add(AgentText.Seconds(seconds));\n        }\n\n        string right = string.Join($\" {Theme.Symbols.Dot} \", notes);\n        List<Span> pieces =\n        [\n            new Span(Marks.Of(tool.State), AgentMarks.Tone(ground, tool.State)),\n            new Span(\" \", ground.Text),\n            new Span(tool.Name, ground.Text),\n            new Span(tool.Summary.Length > 0 ? \"  \" + tool.Summary : string.Empty, ground.Text),\n        ];\n        if (tool.Result is DiffResult diff)\n        {\n            pieces.Add(new Span(\"  \", ground.Text));\n            pieces.AddRange(Diff.Counts(ground, diff.Diff));\n        }\n\n        int rightWidth = TextTools.Width(right);\n        IReadOnlyList<Span> left = AgentText.Cut(pieces, Math.Max(1, width - (rightWidth > 0 ? rightWidth + 1 : 0)), ellipsis, elastic: 3);\n        int gap = Math.Max(rightWidth > 0 ? 1 : 0, width - AgentText.Width(left) - rightWidth);\n        List<Span> line = [.. left, new Span(Wrapped.Pad(gap), ground.Text), new Span(right, ground.Muted)];\n        if (_selected)\n        {\n            // The chosen line, from edge to edge, in the selection's colours; the signs keep their meaning.\n            Attribute chosen = ground.Selected(true);\n            line = [.. line.Select(span => span with { Look = chosen })];\n        }\n\n        List<StyledLine> lines = [new StyledLine(line, _selected ? ground.Selected(true) : null)];\n        if (tool.Folded)\n        {\n            return lines;\n        }\n\n        int inner = Math.Max(1, width - 4);\n        if (tool.Arguments.Length > 0)\n        {\n            lines.Add(new StyledLine(new Span(Wrapped.Fit(tool.Arguments, inner, ellipsis), ground.Muted)).Indent(4, ground.Text));\n        }\n\n        IEnumerable<StyledLine> result = tool.Result switch\n        {\n            TextResult text => TextLines(text.Text, inner),\n            DiffResult changes => Diff.Rows(Theme, changes.Diff, inner, counts: false, most: AgentText.MaxResultLines),\n            CodeResult code => CodeBlock.Rows(Theme, code.Code, inner, most: AgentText.MaxResultLines),\n            _ => [],\n        };\n        lines.AddRange(result.Select(row => row.Indent(4, ground.Text)));\n        return lines;\n    }\n\n    // A text result: its lines cut to the width, twelve at most, then how many more.\n    private List<StyledLine> TextLines(string text, int width)\n    {\n        Theme.Ground ground = Theme.Page;\n        string ellipsis = Theme.Symbols.Ellipsis;\n        string[] all = Wrapped.Untab(text).Split('\\n');\n        int hidden = Math.Max(0, all.Length - AgentText.MaxResultLines);\n        List<StyledLine> lines = [.. all.Take(all.Length - hidden).Select(line => new StyledLine(new Span(Wrapped.Fit(line, width, ellipsis), ground.Text)))];\n        if (hidden > 0)\n        {\n            lines.Add(new StyledLine(new Span(AgentText.MoreLines(ellipsis, hidden), ground.Muted)));\n        }\n\n        return lines;\n    }\n}\n",
+      "target": "Agents/Components/ToolCall.cs"
+    }
+  ]
+}

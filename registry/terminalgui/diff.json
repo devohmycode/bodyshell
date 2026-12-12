@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "diff",
+  "type": "registry:ui",
+  "title": "Diff",
+  "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Diff is in Agents/Components/Diff.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/diff.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/Diff.cs",
+      "content": "using System.Globalization;\nusing {pascal}.Components;\nusing {pascal}.Theming;\nusing Attribute = Terminal.Gui.Drawing.Attribute;\n\nnamespace {pascal}.Agents;\n\n/// <summary>\n/// Diff: a change to a file: its path and its counts (<c>+2 -1</c>), then the lines with their numbers, <c>+</c> for\n/// an added line and <c>-</c> for a removed one. The signs carry the meaning, so it reads the same without colour. A\n/// line longer than the width is cut with an ellipsis.\n/// </summary>\npublic sealed class Diff : LinesView\n{\n    private DiffData _diff;\n    private readonly bool _counts;\n    private readonly int? _most;\n\n    /// <param name=\"counts\">Whether the path is followed by the counts; a tool call shows them on its own line instead.</param>\n    /// <param name=\"most\">How many lines show at most (a tool's result); all of them when null.</param>\n    public Diff(Theme theme, DiffData diff, bool counts = true, int? most = null)\n        : base(theme)\n    {\n        _diff = diff;\n        _counts = counts;\n        _most = most;\n    }\n\n    /// <summary>Shows another change.</summary>\n    public void Show(DiffData diff)\n    {\n        if (ReferenceEquals(diff, _diff))\n        {\n            return;\n        }\n\n        _diff = diff;\n        Changed();\n    }\n\n    /// <summary>The counts of a change, in their colours: <c>+2</c> in the success colour, <c>-1</c> in the danger one.</summary>\n    public static Span[] Counts(Theme.Ground ground, DiffData diff) =>\n    [\n        new Span(\"+\" + diff.Added.ToString(CultureInfo.InvariantCulture), ground.Success),\n        new Span(\" \", ground.Text),\n        new Span(\"-\" + diff.Removed.ToString(CultureInfo.InvariantCulture), ground.Danger),\n    ];\n\n    /// <summary>The lines of a change at a width: what a tool call unfolds draws them too.</summary>\n    public static List<StyledLine> Rows(Theme theme, DiffData diff, int width, bool counts = true, int? most = null)\n    {\n        Theme.Ground ground = theme.Page;\n        string ellipsis = theme.Symbols.Ellipsis;\n        int hidden = most is { } max && diff.Lines.Count > max ? diff.Lines.Count - max : 0;\n        List<DiffLine> shown = [.. diff.Lines.Take(diff.Lines.Count - hidden)];\n        int digits = Math.Max(1, shown.Count == 0 ? 1 : shown.Max(line => line.Number.ToString(CultureInfo.InvariantCulture).Length));\n        int room = Math.Max(1, width - digits - 3);\n\n        List<Span> head = [];\n        Span[] tail = counts ? [new Span(\"  \", ground.Text), .. Counts(ground, diff)] : [];\n        head.Add(new Span(Wrapped.Fit(diff.Path, Math.Max(1, width - AgentText.Width(tail)), ellipsis), ground.Text));\n        head.AddRange(tail);\n        List<StyledLine> lines = [new StyledLine(head)];\n        foreach (DiffLine line in shown)\n        {\n            (string sign, Attribute look) = line.Kind switch\n            {\n                DiffKind.Add => (\"+\", ground.Success),\n                DiffKind.Remove => (\"-\", ground.Danger),\n                _ => (\" \", ground.Text),\n            };\n            lines.Add(new StyledLine(\n                new Span(line.Number.ToString(CultureInfo.InvariantCulture).PadLeft(digits), ground.Muted),\n                new Span($\" {sign} \", look),\n                new Span(TextTools.Truncate(line.Text, room, ellipsis), look)));\n        }\n\n        if (hidden > 0)\n        {\n            lines.Add(new StyledLine(new Span(AgentText.MoreLines(ellipsis, hidden), ground.Muted)));\n        }\n\n        return lines;\n    }\n\n    protected override IReadOnlyList<StyledLine> Render(int width) => Rows(Theme, _diff, width, _counts, _most);\n}\n",
+      "target": "Agents/Components/Diff.cs"
+    }
+  ]
+}

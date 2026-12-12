@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Confirmation dialog",
+  "description": "A confirmation in the middle of the screen, on the theme's surface (ConfirmDialog, over Modal, a dialog that opens without a loop of its own): ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "button"
+  ],
+  "docs": "Confirmation dialog is in Components/Modal.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/dialog.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": [
+      "button"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Modal.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.App;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.ViewBase;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A dialog over the app, on the theme's surface. It opens without a loop of its own: <see cref=\"Open\"/> puts it on\n/// top of the app's views, where it takes the keys until <see cref=\"Close\"/> takes it off. The app's own loop keeps\n/// turning under it, and a test can press its keys one by one.\n/// </summary>\npublic abstract class Modal : Dialog\n{\n    private SessionToken? _session;\n    private Action? _closed;\n\n    protected Modal(Theme theme, string title)\n    {\n        Theme = theme;\n        // No shadow, and no row and column kept for one (null, not ShadowStyles.None, gives the room back).\n        ShadowStyle = null;\n        Arrangement = ViewArrangement.Overlapped;\n        ButtonAlignment = Alignment.Center;\n        SetScheme(theme.Raised.Scheme);\n        Box.Frame(this, theme.Raised, title);\n    }\n\n    protected Theme Theme { get; }\n\n    /// <summary>Whether the dialog is on screen.</summary>\n    public bool IsOpen => _session is not null;\n\n    /// <summary>Called when q is pressed in the dialog: the app quits.</summary>\n    public Action? Quit { get; set; }\n\n    /// <summary>Puts the dialog on screen; <paramref name=\"closed\"/> is called once it has left.</summary>\n    public void Open(IApplication app, Action? closed = null)\n    {\n        if (IsOpen)\n        {\n            return;\n        }\n\n        _closed = closed;\n        _session = app.Begin(this);\n        Opened();\n    }\n\n    /// <summary>Takes the dialog off the screen.</summary>\n    public void Close()\n    {\n        if (_session is not { } session)\n        {\n            return;\n        }\n\n        _session = null;\n        App?.End(session);\n        _closed?.Invoke();\n    }\n\n    /// <summary>Called once the dialog is on screen: the place to choose where the focus starts.</summary>\n    protected virtual void Opened()\n    {\n    }\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (TextTools.IsChar(key, 'q'))\n        {\n            Close();\n            Quit?.Invoke();\n            return true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n}\n\n/// <summary>\n/// A confirmation in the middle of the screen: ← → or Tab choose a button, Enter presses it, Esc cancels. A dialog\n/// that deletes something starts on \"Cancel\", and its confirmation is in the danger colour.\n/// </summary>\npublic sealed class ConfirmDialog : Modal\n{\n    private readonly AppButton _confirm;\n    private readonly AppButton _cancel;\n    private readonly bool _danger;\n    private readonly Action<bool> _answered;\n    private bool _answeredOnce;\n\n    /// <param name=\"answered\">Called once, with whether the confirmation was pressed.</param>\n    public ConfirmDialog(Theme theme, string title, string message, string confirm, string cancel, bool danger, Action<bool> answered, int screenWidth = 80)\n        : base(theme, title)\n    {\n        _danger = danger;\n        _answered = answered;\n        int width = Math.Clamp(screenWidth - 8, 20, 52);\n        Paragraph text = new(message, theme.Raised, theme.Raised.Text) { X = 1, Y = 1 };\n        int rows = text.Fit(Math.Min(width, Math.Max(TextTools.Width(message), TextTools.Width(title) + 4)));\n        text.Height = rows;\n        Add(text);\n\n        _confirm = new AppButton(confirm, () => Answer(true));\n        _cancel = new AppButton(cancel, () => Answer(false));\n        if (danger)\n        {\n            _confirm.SetScheme(new Scheme(theme.Raised.Scheme) { Normal = theme.Raised.Danger });\n        }\n\n        AddButton(_confirm);\n        AddButton(_cancel);\n        // No default button: the one that has the focus is the one Enter presses.\n        _confirm.IsDefault = false;\n        _cancel.IsDefault = false;\n        // Two columns between the buttons.\n        _confirm.Margin.Thickness = new Thickness(0, 0, 1, 0);\n    }\n\n    protected override void Opened() => (_danger ? _cancel : _confirm).SetFocus();\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (key == Key.Esc)\n        {\n            Answer(false);\n            return true;\n        }\n\n        if (key == Key.CursorLeft || key == Key.CursorRight || key == Key.Tab || key == Key.Tab.WithShift\n            || TextTools.IsChar(key, 'h') || TextTools.IsChar(key, 'l'))\n        {\n            (_confirm.HasFocus ? _cancel : _confirm).SetFocus();\n            return true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n\n    private void Answer(bool confirmed)\n    {\n        if (_answeredOnce)\n        {\n            return;\n        }\n\n        _answeredOnce = true;\n        Close();\n        _answered(confirmed);\n    }\n}\n",
+      "target": "Components/Modal.cs"
+    }
+  ]
+}

@@ -3,8 +3,8 @@
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
 # shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, dioxus, egui, flutter,
-# gpui, gpui-ce, pyside, ratatui, slint, textual, winui, zgx) by create-bodyshell into a project it made and into one
-# made by `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
+# gpui, gpui-ce, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a project it made
+# and into one made by `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -128,7 +128,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\ntextual\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -517,6 +517,31 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh ratatui out/native
+
+  # Every item of terminalgui's native registry, as for avalonia's: added one by one to a project it made (minimal),
+  # whose base components belong to the template's core, so that it gets the agent components, and to a Terminal.Gui
+  # project written by hand (scripts/native-registry/terminalgui), whose tests draw every component on a simulated
+  # terminal. On the systems that build terminalgui.
+  registry-terminalgui:
+    name: registry terminalgui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'terminalgui')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: templates/terminalgui/global.json
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh terminalgui out/native
 
   # Every item of textual's native registry, added by create-bodyshell one by one to a project it made (minimal) and to
   # one made by `uv init`: a test (scripts/native-registry/textual) drives every component in both languages, symbol
@@ -1508,6 +1533,7 @@ jobs:
       - registry-pyside
       - registry-ratatui
       - registry-slint
+      - registry-terminalgui
       - registry-textual
       - registry-winui
       - registry-avalonia

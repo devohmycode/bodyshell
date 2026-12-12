@@ -32,13 +32,16 @@ public sealed class AppearancePage : Page
         Heading(I18n.T("appearance.title"));
 
         // The options stand in the order of the settings' values: the option chosen is the value's number.
+        // @bodyshell-example radio-group, setting-row
         _theme = Control(new Choice(
             Theme,
             [I18n.T("appearance.theme.system"), I18n.T("appearance.theme.dark"), I18n.T("appearance.theme.light")],
             (int)settings.Theme,
             option => shell.Change(current => current with { Theme = (ThemeChoice)option })));
         Append(new SettingRow(Theme, labels[0], _theme, I18n.T("appearance.theme.hint"), labelWidth), gap: 1);
+        // @bodyshell-example-end
 
+        // @bodyshell-example select
         Select language = Control(new Select(
             Theme,
             [
@@ -49,6 +52,7 @@ public sealed class AppearancePage : Page
             (int)settings.Language,
             option => shell.Change(current => current with { Language = (LanguageChoice)option })));
         Append(new SettingRow(Theme, labels[1], language, I18n.T("appearance.language.hint"), labelWidth), gap: 1);
+        // @bodyshell-example-end
 
         _symbols = Control(new Choice(
             Theme,
@@ -64,7 +68,9 @@ public sealed class AppearancePage : Page
         Append(new Rule(Theme), gap: 1);
         Append(new SettingRow(Theme, labels[4], Value(SettingsFile(shell)), I18n.T("appearance.file.hint", ("variable", AppInfo.ConfigDirVariable)), labelWidth));
 
+        // @bodyshell-example button
         Append(Control(new AppButton(I18n.T("appearance.restore"), AskToRestore)), gap: 1);
+        // @bodyshell-example-end
     }
 
     /// <summary>The settings file as the pages show it, the home folder written <c>~</c>.</summary>

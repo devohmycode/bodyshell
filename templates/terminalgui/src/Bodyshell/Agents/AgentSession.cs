@@ -1,7 +1,7 @@
 namespace Bodyshell.Agents;
 
 /// <summary>
-/// Where the Agent page's events come from: the demo (<see cref="DemoAgent"/>) until an app plugs in its own model or
+/// Where the Agent page's events come from: the demo (<c>DemoAgent</c>) until an app plugs in its own model or
 /// agent. The template holds no network code and no key.
 /// </summary>
 public interface IAgentSource

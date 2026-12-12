@@ -237,6 +237,18 @@ the page. A text field takes every printable key, `q` and `?` included, until Ta
 A dialog opens over the app without a loop of its own (`Modal.Open`, which the shell calls for you: `Shell.Confirm`
 asks a question, `Shell.Notify` shows a notification), so that the app's loop keeps turning under it and a test can
 press its keys one by one.
+
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group`, `select`, `card` and `setting-row`, and
+the Agent page's `conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`,
+`streaming`, `diff` and `code-block`, with `agent-model` (the conversation's data, which they share) and `agent-demo`
+(the demo). The base components come with every project. In a project without the Agent page, `npx create-bodyshell
+add conversation composer` brings those components, the ones they need and their texts in
+`Locales/agents.en.json` and `agents.fr.json`, without the page. Another Terminal.Gui 2.6 project takes them too
+(`npx create-bodyshell add list --stack terminalgui`, in the folder of its `.csproj`): see [Installing a terminalgui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-terminalgui-component).
 <!-- @bodyshell:if agents -->
 
 ## Agent page

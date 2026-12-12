@@ -181,6 +181,7 @@ public sealed class AppShell : Runnable
         Redraw();
     }
 
+    // @bodyshell-example toast
     /// <summary>Shows a notification, which goes away by itself.</summary>
     public void Notify(string text, ToastKind kind)
     {
@@ -197,7 +198,9 @@ public sealed class AppShell : Runnable
         });
         SetNeedsLayout();
     }
+    // @bodyshell-example-end
 
+    // @bodyshell-example dialog
     /// <summary>Asks for a confirmation in a dialog; <paramref name="answered"/> is told whether it was given.</summary>
     /// <param name="danger">The confirmation deletes or loses something: the dialog starts on "Cancel".</param>
     public void Confirm(string title, string message, string confirm, bool danger, Action<bool> answered)
@@ -209,6 +212,7 @@ public sealed class AppShell : Runnable
 
         OpenModal(new ConfirmDialog(Theme, title, message, confirm, I18n.T("dialog.cancel"), danger, answered, Viewport.Width));
     }
+    // @bodyshell-example-end
 
     /// <summary>Opens the help: every key, in a dialog.</summary>
     public void ShowHelp()
