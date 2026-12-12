@@ -93,6 +93,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   `agents/agents.tcss`. Register `theme.all_themes()` in the app, choose one with `theme.theme_name(mode, ansi)`,
   load `components.STYLESHEET` (and `agents.STYLESHEET`) in `CSS_PATH` and give the app its `symbols`; the registry's
   README gives every step ("Installing a textual component").
+- bubbletea's components install the same way into a Go module made otherwise, whose `go.mod` requires Bubble Tea 2.2
+  or a later v2 (`go get charm.land/bubbletea/v2@v2.2.0`): `add <name> --stack bubbletea --json` at its root, then
+  `go mod tidy`. A base component is a file and its test in `internal/components/`, an agent component a file and its
+  test in `internal/agent/` with the conversation's model (`agent-model`) and its texts in
+  `internal/i18n/locales/agents.en.json` and `agents.fr.json`; the files import each other by the module's path, which
+  `add` reads in `go.mod`, and the components drawn on Bubbles require `charm.land/bubbles/v2` there. Draw with
+  `theme.New(dark, depth, theme.SymbolsFor(ascii))` and give the program `depth.Profile()`; the registry's README
+  gives every step ("Installing a bubbletea component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -869,6 +877,33 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | core | Several lines of text that grow with what is typed up to a cap and then scroll, with the text field's label, hint and error. |
 | `toast` | core | A notification that goes away by itself, kept while hovered, with info, success, warning and error tones and an optional action; it never takes the focus. |
 | `tooltip` | core | A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale. |
+
+### bubbletea
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | A Source that plays a sample exchange from a script (Player): reasoning, a plan, three tool calls, one of which asks first, so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and Apply, the pure function that applies an event to it, the Source a real agent implements, the clocks (a manual one for tests), and the Look the components draw with: the theme, the texts and the time, with the state marks. |
+| `approval` | agents | An approval (ApprovalView): a card where the agent asks before a tool runs, with the tool in its title, the risk, what the call would touch and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk). |
+| `checkbox` | gallery | A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Checkbox keeps whether it is ticked, Enter or Space ticks and unticks it. |
+| `code-block` | agents | A code block (CodeView): the name of its language above it, then its lines with their numbers; a line too long for the width is cut with an ellipsis, and nothing scrolls sideways. |
+| `composer` | agents | The composer, on Bubbles' textarea (Composer): the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one line that grows to five, then scrolls; Ctrl+J adds a line, and the page sends the message on Enter. |
+| `conversation` | agents | The conversation (ConversationView): the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below. |
+| `dialog` | core | A dialog drawn over the screen (Dialog): a title, paragraphs or rows of a key and what it does, and buttons; ← → or Tab move between the buttons, Enter or Space presses one, Esc closes it without a choice, and the last button of a dialog that deletes something is in the danger colour. |
+| `diff` | agents | A change to a file (DiffView): its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours. |
+| `list` | gallery | A selectable list, on Bubbles' list (List): ↑ ↓ (k j), Home and End move the cursor, Enter or Space chooses the item under it; the cursor's row is in the accent while the list has the focus. |
+| `message` | agents | A message (MessageView): one turn, the speaker's name on a line of its own, then its blocks in the order they came (text, reasoning, plan, tool calls, a note), two columns in. |
+| `plan` | agents | The plan (PlanView): the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII). |
+| `progress-bar` | gallery | A progress bar with its percentage, drawn by Bubbles' progress (Progress), `████████░░░░  40%` (`####----` in ASCII): ← → change it by a tenth, Enter or Space runs it to the end as a task would. |
+| `reasoning` | agents | The reasoning (ReasoningView): `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text. |
+| `spinner` | gallery | A spinner, on Bubbles' spinner (Spinner), one frame every tenth of a second while it turns, braille dots or `\| / - \` in ASCII: Enter or Space starts and stops it. |
+| `status-line` | agents | The status line under the composer (StatusLine): the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing. |
+| `streaming` | agents | Streaming text (StreamingView): an answer that arrives in pieces, wrapped at the width, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block. |
+| `table` | gallery | A table with a header row and a cursor row, on Bubbles' table (Table): ↑ ↓ (k j), Home, End, PgUp and PgDn move the cursor; its titles and cells are given when it is drawn, so that they follow the language. |
+| `tabs` | gallery | A row of tabs, one open at a time (Tabs): ← → open the tab before or after, round the row; the open one is underlined, in the accent while the tabs have the focus, the others are muted. |
+| `text-field` | gallery | A one-line text field, `[ text ]`, on Bubbles' textinput (TextField), with a placeholder while it is empty: while it has the focus it takes every key but Tab, Esc, Ctrl+B and Ctrl+C, which the shell keeps. |
+| `toast` | core | A notification (Toast): a short message in a box on the theme's surface, its border in the colour of its kind, that goes away by itself after three seconds; a new one replaces the one on screen. |
+| `tool-call` | agents | A tool call (ToolCallView): one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
 
 ### ratatui
 

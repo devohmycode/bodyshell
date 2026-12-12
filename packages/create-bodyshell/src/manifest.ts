@@ -131,9 +131,9 @@ export interface ComponentItemDef {
 
 /** A package as a project's manifest names it. */
 export interface PackageDef {
-  /** The name in the manifest (Cargo: the key under [dependencies]). */
+  /** The name in the manifest (Cargo: the key under [dependencies]; Go: the module's path). */
   name: string;
-  /** The version requirement as written, e.g. "0.2". */
+  /** The version requirement as written, e.g. "0.2" (Go: the version go.mod requires, "v2.2.2"). */
   version: string;
   /** Features (Cargo) or extras (pip). */
   features?: string[];
@@ -143,7 +143,7 @@ export interface PackageDef {
   defaultFeatures?: boolean;
 }
 
-export const ECOSYSTEMS = ['cargo', 'nuget', 'pip', 'pub'] as const;
+export const ECOSYSTEMS = ['cargo', 'go', 'nuget', 'pip', 'pub'] as const;
 export type Ecosystem = (typeof ECOSYSTEMS)[number];
 export type ComponentPackages = Partial<Record<Ecosystem, PackageDef[]>>;
 
@@ -175,9 +175,10 @@ export interface NativeToolkit {
   version: string;
   /**
    * cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock); nuget (the .csproj,
-   * Directory.Packages.props); pub (an SDK that pubspec.yaml's environment asks for: `dart` for `sdk`, `flutter`).
+   * Directory.Packages.props); pub (an SDK that pubspec.yaml's environment asks for: `dart` for `sdk`, `flutter`);
+   * go (a Go module that go.mod requires, by its path).
    */
-  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub';
+  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub' | 'go';
 }
 
 export interface RegistryDef {
@@ -211,9 +212,10 @@ export interface RegistryDef {
   /** shadcn: names of @keyframes read from `stylesheet`. */
   keyframes?: string[];
   /**
-   * native: the toolkit's crate (pip: its distribution; nuget: its package; pub: its SDK) and the versions the items
-   * accept, as its ecosystem writes a requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for pip, "[2.7.0,3.0.0)" for
-   * NuGet, "^3.11.4" for pub). The ecosystem is Cargo when not given.
+   * native: the toolkit's crate (pip: its distribution; nuget: its package; pub: its SDK; go: its module path) and
+   * the versions the items accept, as its ecosystem writes a requirement ("0.3.0" for Cargo, ">=6.12.1,<6.13" for
+   * pip, "[2.7.0,3.0.0)" for NuGet, "^3.11.4" for pub, "v2.2.0" for Go: that version or a later one of the same
+   * major version). The ecosystem is Cargo when not given.
    */
   toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */

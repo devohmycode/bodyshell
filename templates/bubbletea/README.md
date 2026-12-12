@@ -40,6 +40,10 @@ the module and applies the difference with `git apply --3way`, so commit your wo
 npx create-bodyshell add gallery
 ```
 
+A component comes alone too, with the components it needs, its test, its texts and the modules `go.mod` requires for
+it: `npx create-bodyshell add table` brings the table into a project without the gallery. `npx create-bodyshell list
+--components` names them all.
+
 ## Getting started
 
 It needs Go 1.26 or newer (Bubble Tea 2.2 requires it) and a terminal of at least 60 × 20 cells. Windows Terminal,
@@ -79,7 +83,7 @@ Environment variables:
 | Palette (light and dark, with the 256- and 16-colour fallbacks) | `internal/theme/light.json`, `internal/theme/dark.json` |
 | Colour depth, symbols, Lip Gloss styles | `internal/theme/` |
 | Settings and their file | `internal/settings/settings.go` |
-| English and French | `internal/i18n/en.go`, `internal/i18n/fr.go` |
+| English and French | `internal/i18n/locales/en.json`, `internal/i18n/locales/fr.json` |
 | Base components | `internal/components/` |
 | Design tokens and their contrast | `docs/tokens.md`, `tokens.json` |
 <!-- @bodyshell:if agents -->
@@ -214,18 +218,21 @@ is chosen on **Appearance > Language** and changes every text at once.
 
 Every text is looked up by its key, always written as a literal: `c.T("home.title")`, or `c.Tf("about.version",
 v)` for a text with values (fmt verbs). A key kept in a table is marked `i18n.Key("option.dark")` and translated
-where it is shown. `internal/i18n/en.go` holds the English texts and `fr.go` the French ones; the tests of
-`internal/i18n` fail when a key of the code is missing from a catalogue, when the two catalogues differ, when a text
-is no longer used, or when a translation drops a value.
+where it is shown. `internal/i18n/locales/en.json` holds the English texts and `fr.json` the French ones, each under
+its whole key (`"page.home": "Home"`); the catalogues are built into the app, and it reads every one of the folder
+by the language its name ends with. The tests of `internal/i18n` fail when a key of the code is missing from a
+catalogue, when the two languages differ, when a text is no longer used, or when a translation drops a value.
 <!-- @bodyshell:if agents -->
-The Agent page's texts sit in their own blocks of both catalogues, so that they leave with the module. The demo's
+The Agent page's texts are in catalogues of their own, `agents.en.json` and `agents.fr.json`, so that they leave with
+the module. The demo's
 sample exchange is data of `internal/agent/demo.go`, in English only, as the demo is not part of the interface.
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if gallery -->
-The gallery's texts sit in their own blocks of both catalogues, so that they leave with the module.
+The gallery's texts are in catalogues of their own, `gallery.en.json` and `gallery.fr.json`, so that they leave with
+the module.
 <!-- @bodyshell:end -->
 
-To add a text: use its key in the code, then add it to `en.go` and `fr.go`. To add a language: see the head of
+To add a text: use its key in the code, then add it to `en.json` and `fr.json`. To add a language: see the head of
 `internal/i18n/i18n.go`.
 
 ## Components
@@ -239,7 +246,7 @@ uses three of them, which every profile keeps:
 | Dialog, with a confirmation | `components.Dialog` | own |
 | Notification that goes away by itself | `components.Toast` (`c.Notify`) | own |
 
-The seven other base components come with the `gallery` module.
+The seven other base components come with the `gallery` module, or one by one (`npx create-bodyshell add table`).
 <!-- @bodyshell:if gallery -->
 The **Components** page shows the nine of them, and its tests drive each one through the keyboard.
 
@@ -362,7 +369,7 @@ ASCII and `NO_COLOR`.
    controls embeds `basePage` and writes only `Title` and `View`; a page with controls keeps the index of the
    focused one and writes `Enter`, `Move`, `Leave`, `Key` and `Hints` (see `appearance.go`).
 2. Add it to `Pages()` in `internal/ui/app.go`, where the pane's order is set; the number keys follow that order.
-3. Add the page's texts to `internal/i18n/en.go` and `fr.go`, its title under `page.…`.
+3. Add the page's texts to `internal/i18n/locales/en.json` and `fr.json`, its title under `page.…`.
 4. Add a test beside it: open the page with its number key, press keys, read `View()` (see `app_test.go`).
 
 `View` returns the page's lines and those of the focused control; the shell scrolls the page and keeps the focused
@@ -378,7 +385,7 @@ create-bodyshell already gave the project its name. To change it later:
 | Module path, and so the executable's name | `go.mod`: `module bodyshell` (and the imports `bodyshell/internal/…`); use your repository's path, such as `github.com/you/app`, before you publish it |
 | Name shown, letter of the header, version | `internal/ui/context.go`: `AppName`, `AppMark`, `Version` |
 | Settings folder | `internal/ui/context.go`: `AppSlug` |
-| Environment variables | `internal/settings/settings.go`: `EnvConfigDir`; `internal/theme/symbols.go`: `EnvASCII` |
+| Environment variables | `internal/settings/settings.go`: `EnvConfigDir`; `internal/theme/env.go`: `EnvASCII` |
 | Help of the command line | `main.go`: `usage` |
 | Builds to ignore | `.gitignore` |
 | Rights holder | `LICENSE`: add your copyright line |

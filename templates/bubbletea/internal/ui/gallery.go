@@ -143,7 +143,9 @@ func (g *gallery) Key(c *Context, k tea.KeyPressMsg) (tea.Cmd, bool) {
 		}
 	case gToast:
 		if enter {
+			// @bodyshell-example toast
 			return c.Notify(c.T("gallery.toast.text"), components.Info), true
+			// @bodyshell-example-end
 		}
 	}
 	switch s {
@@ -187,10 +189,12 @@ func (g *gallery) Overlay(c *Context, width, height int) string {
 	if !g.dialog.Open() {
 		return ""
 	}
+	// @bodyshell-example dialog
 	g.dialog.Title = c.T("gallery.dialog.title")
 	g.dialog.Text = []string{c.T("gallery.dialog.text")}
 	g.dialog.Buttons = []string{c.T("dialog.cancel"), c.T("gallery.dialog.confirm")}
 	return g.dialog.View(c.Theme, min(width, 56), height)
+	// @bodyshell-example-end
 }
 
 func (g *gallery) View(c *Context, w int) Body {
@@ -215,12 +219,15 @@ func (g *gallery) View(c *Context, w int) Body {
 		}
 	}
 
+	// @bodyshell-example list
 	note := c.T("gallery.list.none")
 	if n := g.list.Chosen(); n >= 0 {
 		note = c.Tf("gallery.list.chosen", c.T(galleryItems[n]))
 	}
 	section(gList, c.T("gallery.list"), strings.Split(g.list.View(t, min(w, 30), g.focus == gList, c.T), "\n"), note)
+	// @bodyshell-example-end
 
+	// @bodyshell-example table
 	name := max(8, min(16, w-26))
 	g.table.SetRows([]components.Column{
 		{Title: c.T("gallery.col.name"), Width: name}, {Title: c.T("gallery.col.size"), Width: 8},
@@ -234,16 +241,22 @@ func (g *gallery) View(c *Context, w int) Body {
 		{"README.md", "2 KB", c.Tf("gallery.when.days", 12)},
 	})
 	section(gTable, c.T("gallery.table"), strings.Split(g.table.View(t, g.focus == gTable), "\n"), "")
+	// @bodyshell-example-end
 
+	// @bodyshell-example text-field
 	echo := c.T("gallery.field.empty")
 	if v := g.field.Value(); v != "" {
 		echo = c.Tf("gallery.field.echo", v)
 	}
 	field := g.field.View(t, c.T("gallery.field.placeholder"), min(w, 40))
 	section(gField, c.T("gallery.field"), []string{t.Text.Render(c.T("gallery.field.label")), field}, echo)
+	// @bodyshell-example-end
 
+	// @bodyshell-example checkbox
 	section(gCheckbox, c.T("gallery.checkbox"), []string{g.checkbox.View(t, c.T("gallery.checkbox.label"), g.focus == gCheckbox)}, "")
+	// @bodyshell-example-end
 
+	// @bodyshell-example tabs
 	labels := make([]string, len(galleryTabs))
 	for i, tab := range galleryTabs {
 		labels[i] = c.T(tab[0])
@@ -251,6 +264,7 @@ func (g *gallery) View(c *Context, w int) Body {
 	tabBody := []string{g.tabs.View(t, labels, g.focus == gTabs)}
 	tabBody = append(tabBody, components.Style(components.Indent(components.Wrap(c.T(galleryTabs[g.tabs.Active][1]), w-2), 1), t.Text)...)
 	section(gTabs, c.T("gallery.tabs"), tabBody, "")
+	// @bodyshell-example-end
 
 	button := func(control int, label string) string {
 		if g.focus == control {
@@ -264,13 +278,17 @@ func (g *gallery) View(c *Context, w int) Body {
 	}
 	section(gDialog, c.T("gallery.dialog"), []string{button(gDialog, c.T("gallery.dialog.button"))}, verdict)
 
+	// @bodyshell-example progress-bar
 	section(gProgress, c.T("gallery.progress"), []string{g.progress.View(t, min(w, 40))}, c.T("gallery.progress.hint"))
+	// @bodyshell-example-end
 
+	// @bodyshell-example spinner
 	state := c.T("gallery.spinner.stopped")
 	if g.spinner.Running() {
 		state = c.T("gallery.spinner.running") + t.Sym.Ellipsis
 	}
 	section(gSpinner, c.T("gallery.spinner"), []string{g.spinner.View(t) + " " + t.Text.Render(state)}, "")
+	// @bodyshell-example-end
 
 	section(gToast, c.T("gallery.toast"), []string{button(gToast, c.T("gallery.toast.button"))}, "")
 	return Body{Lines: lines, FocusTop: top, FocusBottom: bottom}

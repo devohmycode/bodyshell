@@ -47,9 +47,11 @@ func newAgentPage() *agentPage { return newAgentPageOn(agent.RealClock{}, nil) }
 
 // newAgentPageOn makes the page on a clock, with a source (nil: the demo's player on that clock).
 func newAgentPageOn(clock agent.Clock, source agent.Source) *agentPage {
+	// @bodyshell-example agent-demo
 	if source == nil {
 		source = agent.NewPlayer(clock)
 	}
+	// @bodyshell-example-end
 	return &agentPage{
 		view: agent.NewConversationView(), composer: agent.NewComposer(), source: source, clock: clock,
 		focus: -1, cursor: agent.Ref{Turn: -1, Block: -1},
@@ -309,7 +311,9 @@ func (p *agentPage) Update(c *Context, msg tea.Msg) tea.Cmd {
 // the composer takes text again when the turn ends.
 func (p *agentPage) apply(c *Context, e agent.Event) tea.Cmd {
 	busy := p.conv.State.Busy()
+	// @bodyshell-example agent-model
 	p.conv = agent.Apply(p.conv, e, p.clock.Now())
+	// @bodyshell-example-end
 	if _, usage := e.(agent.Usage); !usage {
 		p.view.Arrived()
 	}
@@ -354,13 +358,19 @@ func (p *agentPage) Fill(c *Context, width, height int) []string {
 	case p.conv.State.Busy():
 		placeholder = ""
 	}
+	// @bodyshell-example composer
 	field := p.composer.View(l, width, placeholder)
+	// @bodyshell-example-end
+	// @bodyshell-example status-line
 	status := "  " + agent.StatusLine(l, p.source.Model(), p.conv, width-2)
+	// @bodyshell-example-end
 	convHeight := max(1, height-2-len(field))
+	// @bodyshell-example conversation, message, streaming, reasoning, plan, tool-call, approval, diff, code-block
 	lines, _ := p.view.Lines(l, p.conv, width, p.selection())
 	p.width, p.convHeight, p.total = width, convHeight, len(lines)
 
 	out := p.view.Window(l, lines, width, convHeight)
+	// @bodyshell-example-end
 	out = append(out, t.Border.Render(strings.Repeat(t.Sym.Horizontal, width)))
 	out = append(out, field...)
 	out = append(out, status)

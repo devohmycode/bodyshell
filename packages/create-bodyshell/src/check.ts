@@ -9,6 +9,7 @@ import { join, relative, sep } from 'node:path';
 import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
 import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
+import { componentModules, GO_MOD, moduleLine, sameModule } from './gomod.js';
 import { componentNugetPackages, nugetKey, nugetLine, PACKAGES_PROPS, sameNuget } from './nuget.js';
 import { componentRequirements, normalizeName, requirementLine, sameRequirement } from './pyproject.js';
 import { loadCatalog } from './components.js';
@@ -109,8 +110,8 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const field of mod.packageFields ?? []) if (!(field in pkg)) error('E5', `module "${name}": field "${field}" is not in package.json`);
       }
     }
-    // The crates (pip, NuGet packages) a component declares are those its block of Cargo.toml (pyproject.toml; the
-    // project files and Directory.Packages.props) adds, no more, no fewer.
+    // The crates (pip, NuGet packages, Go modules) a component declares are those its block of Cargo.toml
+    // (pyproject.toml; the project files and Directory.Packages.props; go.mod) adds, no more, no fewer.
     const named = (file: string) => files.filter((f) => f === file || f.endsWith(`/${file}`));
     const read = (list: string[]) => list.map((f) => readFileSync(join(staging, f), 'utf8'));
     const blocksOf = (list: string[], parse: (text: string) => Map<string, PackageDef[]>) => {
@@ -130,6 +131,8 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         same: sameNuget,
         id: (d: PackageDef) => nugetKey(d.name),
       },
+      // The module's own go.mod, at its root: one of a folder below is another module's.
+      { key: 'go', what: 'module', file: GO_MOD, blocks: () => blocksOf(files.filter((f) => f === GO_MOD), componentModules), line: moduleLine, same: sameModule, id: (d: PackageDef) => d.name },
     ] as const;
     const items = m.components?.items ?? {};
     for (const eco of ecosystems) {

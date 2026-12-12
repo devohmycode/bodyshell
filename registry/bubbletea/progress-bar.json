@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progress bar with its percentage, drawn by Bubbles' progress (Progress), `████████░░░░  40%` (`####----` in ASCII): ← → change it by a tenth, Enter or Space runs it to the end as a task would.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Progress bar is in internal/components/progress.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/progress-bar.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/progress.go",
+      "content": "package components\n\nimport (\n\t\"time\"\n\n\t\"charm.land/bubbles/v2/progress\"\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// ProgressTickMsg moves a running progress bar on.\ntype ProgressTickMsg struct{ id int }\n\nvar progressIDs int\n\n// Progress is a progress bar, drawn by Bubbles' progress: ← → change it by a tenth, Enter or Space runs it to the\n// end as a task would.\ntype Progress struct {\n\tPercent float64\n\trunning bool\n\tid      int\n}\n\n// NewProgress makes a progress bar at a value between 0 and 1.\nfunc NewProgress(percent float64) Progress {\n\tprogressIDs++\n\treturn Progress{Percent: percent, id: progressIDs}\n}\n\n// Running tells whether the bar is moving on by itself.\nfunc (p *Progress) Running() bool { return p.running }\n\n// HandleKey takes a key; it returns the command that moves a started bar on, and whether the key was the bar's.\nfunc (p *Progress) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {\n\tswitch k.String() {\n\tcase \"left\":\n\t\tp.running = false\n\t\tp.Percent = max(0, p.Percent-0.1)\n\tcase \"right\":\n\t\tp.running = false\n\t\tp.Percent = min(1, p.Percent+0.1)\n\tcase \"enter\", \"space\":\n\t\tif p.Percent >= 1 {\n\t\t\tp.Percent = 0\n\t\t}\n\t\tp.running = true\n\t\treturn p.tick(), true\n\tdefault:\n\t\treturn nil, false\n\t}\n\treturn nil, true\n}\n\n// Update moves a running bar on by five hundredths.\nfunc (p *Progress) Update(msg tea.Msg) tea.Cmd {\n\tm, ok := msg.(ProgressTickMsg)\n\tif !ok || m.id != p.id || !p.running {\n\t\treturn nil\n\t}\n\tp.Percent = min(1, p.Percent+0.05)\n\tif p.Percent >= 1 {\n\t\tp.running = false\n\t\treturn nil\n\t}\n\treturn p.tick()\n}\n\nfunc (p *Progress) tick() tea.Cmd {\n\tid := p.id\n\treturn tea.Tick(120*time.Millisecond, func(time.Time) tea.Msg { return ProgressTickMsg{id: id} })\n}\n\n// View draws the bar and its percentage width cells wide.\nfunc (p *Progress) View(t theme.Theme, width int) string {\n\tm := progress.New(\n\t\tprogress.WithWidth(width),\n\t\tprogress.WithColors(t.Color(theme.Accent)),\n\t\tprogress.WithFillCharacters(t.Sym.Full, t.Sym.Empty),\n\t)\n\tm.EmptyColor = t.Color(theme.Border)\n\tm.PercentageStyle = t.Text\n\treturn m.ViewAs(p.Percent)\n}\n",
+      "target": "internal/components/progress.go"
+    },
+    {
+      "path": "internal/components/progress_test.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestTheProgressBarMovesWithTheArrowsAndRuns(t *testing.T) {\n\tp := NewProgress(0.4)\n\tview := p.View(dark, 30)\n\thas(t, view, \"40%\", \"█\", \"░\")\n\twidthAtMost(t, view, 30)\n\tif !strings.Contains(plain(p.View(ascii, 30)), \"#\") {\n\t\tt.Error(\"ASCII fills with #\")\n\t}\n\tp.HandleKey(press(\"right\"))\n\tp.HandleKey(press(\"right\"))\n\tif p.Percent < 0.59 || p.Percent > 0.61 {\n\t\tt.Fatalf(\"→ adds a tenth, got %v\", p.Percent)\n\t}\n\tp.HandleKey(press(\"left\"))\n\tcmd, ok := p.HandleKey(press(\"enter\"))\n\tif !ok || cmd == nil || !p.Running() {\n\t\tt.Fatal(\"Enter runs the bar\")\n\t}\n\tfor range 20 {\n\t\tp.Update(ProgressTickMsg{id: p.id})\n\t}\n\tif p.Percent != 1 || p.Running() {\n\t\tt.Fatalf(\"the bar stops at the end, got %v\", p.Percent)\n\t}\n\thas(t, p.View(dark, 30), \"100%\")\n\tother := NewProgress(0)\n\tother.HandleKey(press(\"space\"))\n\tother.Update(ProgressTickMsg{id: p.id})\n\tif other.Percent != 0 {\n\t\tt.Fatal(\"a bar ignores the ticks of another one\")\n\t}\n}\n",
+      "target": "internal/components/progress_test.go"
+    }
+  ]
+}

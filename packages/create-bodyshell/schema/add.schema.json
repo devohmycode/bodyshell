@@ -32,7 +32,7 @@
       "additionalProperties": false,
       "properties": {
         "toolkit": {
-          "description": "The toolkit's crate and the version the project locks (Cargo.lock), which the items accept.",
+          "description": "The toolkit's crate and the version the project locks (Cargo.lock) or asks for (go.mod), which the items accept.",
           "type": "object",
           "required": ["crate", "version"],
           "additionalProperties": false,
@@ -41,6 +41,7 @@
         "crates": { "type": "array", "items": { "type": "string" }, "description": "Crates added to Cargo.toml." },
         "pip": { "type": "array", "items": { "type": "string" }, "description": "Python packages added to the dependencies of pyproject.toml." },
         "nuget": { "type": "array", "items": { "type": "string" }, "description": "NuGet packages added to the .csproj (their versions to Directory.Packages.props under central package management)." },
+        "go": { "type": "array", "items": { "type": "string" }, "description": "Go modules added to the requirements of go.mod; `go mod tidy` then adds those they require." },
         "texts": { "type": "integer", "minimum": 0, "description": "Texts added to the translation files." }
       }
     }

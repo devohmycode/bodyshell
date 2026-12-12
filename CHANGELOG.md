@@ -92,6 +92,16 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   translation code and the components' package; each component's TCSS rules and texts (the keys it answers among
   them) sit in blocks of their own. CI installs every item into a project the tool made and into one made by
   `uv init`, on Linux and macOS, and drives every component in both languages, symbol sets and colour depths.
+- **Bubble Tea's native registry, and Go modules.** bubbletea's nine base components and the 11 components of its
+  Agent page install alone, with `create-bodyshell add`, into any Go module that requires Bubble Tea 2.2 or a later v2
+  (`registry/bubbletea/`), and into a project the tool made without their module, which then builds as it stands. The
+  tool reads Go modules as a kind of package: a component declares them in `packages.go`, `check` compares them with
+  its blocks of `go.mod` (the components that share a module share its block), `add` reads the toolkit's version in
+  `go.mod`, requires the modules there and fills the module's path in the files' imports. The template's texts moved
+  from Go maps to JSON catalogues built into the app (`internal/i18n/locales`), which hold each component's texts by
+  key. The base item holds the palette with its colour fallbacks, the Unicode and ASCII symbols, the translation code,
+  text in terminal cells and the frame; each item brings its test. CI installs every item into a project the tool made
+  and into one made by `go mod init`, on Linux and macOS, where gofmt and `go vet` must find nothing.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

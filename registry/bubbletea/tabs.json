@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "A row of tabs, one open at a time (Tabs): ← → open the tab before or after, round the row; the open one is underlined, in the accent while the tabs have the focus, the others are muted.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs is in internal/components/tabs.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/tabs.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/tabs.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Tabs is a row of tabs, one open at a time: ← → open the previous or next one, round the row. The owner draws\n// the open tab's content below.\ntype Tabs struct {\n\tActive int\n\tCount  int\n}\n\n// HandleKey takes a key and reports whether it was the tabs'.\nfunc (tb *Tabs) HandleKey(k tea.KeyPressMsg) bool {\n\tif tb.Count == 0 {\n\t\treturn false\n\t}\n\tswitch k.String() {\n\tcase \"left\":\n\t\ttb.Active = (tb.Active + tb.Count - 1) % tb.Count\n\tcase \"right\":\n\t\ttb.Active = (tb.Active + 1) % tb.Count\n\tdefault:\n\t\treturn false\n\t}\n\treturn true\n}\n\n// View draws the tabs' labels; the open one is underlined, in the accent when the tabs have the focus.\nfunc (tb *Tabs) View(t theme.Theme, labels []string, focused bool) string {\n\tparts := make([]string, len(labels))\n\tfor i, l := range labels {\n\t\tswitch {\n\t\tcase i == tb.Active && focused:\n\t\t\tparts[i] = t.Focus.Underline(true).Render(\" \" + l + \" \")\n\t\tcase i == tb.Active:\n\t\t\tparts[i] = t.Bold.Underline(true).Render(\" \" + l + \" \")\n\t\tdefault:\n\t\t\tparts[i] = t.Muted.Render(\" \" + l + \" \")\n\t\t}\n\t}\n\treturn strings.Join(parts, t.Border.Render(t.Sym.Vertical))\n}\n",
+      "target": "internal/components/tabs.go"
+    },
+    {
+      "path": "internal/components/tabs_test.go",
+      "content": "package components\n\nimport \"testing\"\n\nfunc TestTabsGoRoundWithTheArrows(t *testing.T) {\n\ttb := Tabs{Count: 3}\n\tlabels := []string{\"Overview\", \"Details\", \"Activity\"}\n\thas(t, tb.View(dark, labels, true), \" Overview │ Details │ Activity \")\n\thas(t, tb.View(ascii, labels, false), \" Overview | Details | Activity \")\n\ttb.HandleKey(press(\"right\"))\n\tif tb.Active != 1 {\n\t\tt.Fatal(\"→ opens the next tab\")\n\t}\n\ttb.HandleKey(press(\"left\"))\n\ttb.HandleKey(press(\"left\"))\n\tif tb.Active != 2 {\n\t\tt.Fatalf(\"← goes round to the last tab, got %d\", tb.Active)\n\t}\n\tif tb.HandleKey(press(\"enter\")) {\n\t\tt.Fatal(\"Enter is not the tabs'\")\n\t}\n}\n",
+      "target": "internal/components/tabs_test.go"
+    }
+  ]
+}

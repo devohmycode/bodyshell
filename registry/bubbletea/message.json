@@ -1,0 +1,73 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "A message (MessageView): one turn, the speaker's name on a line of its own, then its blocks in the order they came (text, reasoning, plan, tool calls, a note), two columns in.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.you": "You",
+        "agent.assistant": "Assistant",
+        "agent.error": "Error: %s",
+        "agent.stopped": "Stopped."
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.you": "Vous",
+        "agent.assistant": "Assistant",
+        "agent.error": "Erreur : %s",
+        "agent.stopped": "Arrêté."
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Message is in internal/agent/message.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/message.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "plan",
+      "reasoning",
+      "code-block",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/message.go",
+      "content": "package agent\n\n// MessageOptions say how a turn is drawn beyond its data.\ntype MessageOptions struct {\n\tComing   bool // the turn is still being written: its last text shows the ▍ mark\n\tSelected int  // the block under the conversation's cursor, -1 for none\n\tChoice   int  // the choice under the cursor of an approval\n\tFocused  bool // an approval of the turn has the focus\n}\n\n// MessageView draws one turn: who speaks on a line of its own (\"You\" in the accent, \"Assistant\" in bold), then its\n// blocks in the order they came, two columns in. It also returns where each block starts and ends in the lines it\n// draws, so that the conversation can keep a block in view.\nfunc MessageView(l Look, turn Turn, width int, o MessageOptions) ([]string, [][2]int) {\n\tt := l.Theme\n\twho := t.Accent.Render(l.cut(l.T(\"agent.you\"), width))\n\tif turn.Who == Assistant {\n\t\twho = t.Bold.Render(l.cut(l.T(\"agent.assistant\"), width))\n\t}\n\tout := []string{who}\n\tspans := make([][2]int, len(turn.Blocks))\n\tinner := width - 2\n\tfor i, b := range turn.Blocks {\n\t\tstart := len(out)\n\t\tvar lines []string\n\t\tswitch b.Kind {\n\t\tcase TextBlock:\n\t\t\tlines = StreamingView(l, b.Text, inner, o.Coming && i == len(turn.Blocks)-1)\n\t\tcase ReasoningBlock:\n\t\t\tlines = ReasoningView(l, b, inner, i == o.Selected)\n\t\tcase PlanBlock:\n\t\t\tlines = PlanView(l, b.Tasks, inner)\n\t\tcase ToolBlock:\n\t\t\tlines = ToolCallView(l, b.Tool, b.Open, inner, i == o.Selected, o.Choice, o.Focused)\n\t\tcase NoteBlock:\n\t\t\tif b.Note == NoteError {\n\t\t\t\tlines = wrap(l.Tf(\"agent.error\", b.Text), inner, t.Danger)\n\t\t\t} else {\n\t\t\t\tlines = wrap(l.T(\"agent.stopped\"), inner, t.Muted)\n\t\t\t}\n\t\t}\n\t\tout = append(out, indent(lines, 2)...)\n\t\tspans[i] = [2]int{start, len(out)}\n\t}\n\treturn out, spans\n}\n",
+      "target": "internal/agent/message.go"
+    },
+    {
+      "path": "internal/agent/message_test.go",
+      "content": "package agent\n\nimport (\n\t\"testing\"\n\t\"time\"\n)\n\nfunc TestMessage(t *testing.T) {\n\tturn := Turn{Who: Assistant, Blocks: []Block{\n\t\t{Kind: ReasoningBlock, Ended: true, Took: 4 * time.Second},\n\t\t{Kind: TextBlock, Text: \"I'll rename the module.\"},\n\t\t{Kind: NoteBlock, Note: NoteStopped},\n\t}}\n\tlines, spans := MessageView(unicode, turn, 40, MessageOptions{Selected: -1})\n\tsame(t, \"assistant\", lines, \"Assistant\", \"  ▸ Thought for 4 s\", \"  I'll rename the module.\", \"  Stopped.\")\n\tif spans[1] != [2]int{2, 3} {\n\t\tt.Errorf(\"where the text block stands: %v\", spans)\n\t}\n\tyou := Turn{Who: You, Blocks: []Block{{Kind: TextBlock, Text: \"Show me.\"}}}\n\tsame(t, \"you, ascii\", func() []string { l, _ := MessageView(ascii, you, 40, MessageOptions{Selected: -1}); return l }(), \"You\", \"  Show me.\")\n\tfailed := Turn{Who: Assistant, Blocks: []Block{{Kind: TextBlock, Text: \"Hm\"}, {Kind: NoteBlock, Note: NoteError, Text: \"gone\"}}}\n\tsame(t, \"error, still coming\", func() []string {\n\t\tl, _ := MessageView(unicode, failed, 40, MessageOptions{Selected: -1, Coming: true})\n\t\treturn l\n\t}(), \"Assistant\", \"  Hm\", \"  Error: gone\")\n}\n",
+      "target": "internal/agent/message_test.go"
+    }
+  ]
+}

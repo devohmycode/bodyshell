@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "The status line under the composer (StatusLine): the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.state.ready": "ready",
+        "agent.state.thinking": "thinking…",
+        "agent.state.writing": "writing…",
+        "agent.state.tool": "running a tool…",
+        "agent.state.approval": "waiting for approval",
+        "agent.state.stopped": "stopped",
+        "agent.state.error": "error"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.state.ready": "prêt",
+        "agent.state.thinking": "réflexion…",
+        "agent.state.writing": "rédaction…",
+        "agent.state.tool": "outil en cours…",
+        "agent.state.approval": "en attente d'accord",
+        "agent.state.stopped": "arrêté",
+        "agent.state.error": "erreur"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Status line is in internal/agent/statusline.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/status-line.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/statusline.go",
+      "content": "package agent\n\nimport (\n\t\"fmt\"\n\n\t\"{slug}/internal/components\"\n\t\"{slug}/internal/i18n\"\n)\n\n// StatusLine draws the line under the composer: the model's name, the context used over its limit with a\n// percentage, and what the agent is doing. The meter is muted, in the warning colour from 80 % and in the danger\n// colour from 95 %; an error is in the danger colour.\nfunc StatusLine(l Look, model string, c Conversation, width int) string {\n\tt := l.Theme\n\tsep := \" \" + t.Sym.Dot + \" \"\n\tparts := []string{t.Muted.Render(model)}\n\tplain := model\n\tif c.Limit > 0 {\n\t\tpct := (c.Used*100 + c.Limit/2) / c.Limit\n\t\tmeter := fmt.Sprintf(\"%s / %s (%d%%)\", Tokens(c.Used), Tokens(c.Limit), pct)\n\t\tstyle := t.Muted\n\t\tswitch {\n\t\tcase pct >= 95:\n\t\t\tstyle = t.Danger\n\t\tcase pct >= 80:\n\t\t\tstyle = t.Warning\n\t\t}\n\t\tparts = append(parts, style.Render(meter))\n\t\tplain += sep + meter\n\t}\n\tstate := l.T(stateKey(c.State))\n\tstateStyle := t.Muted\n\tif c.State == StateError {\n\t\tstateStyle = t.Danger\n\t}\n\tparts = append(parts, stateStyle.Render(state))\n\tplain += sep + state\n\tline := \"\"\n\tfor i, p := range parts {\n\t\tif i > 0 {\n\t\t\tline += t.Muted.Render(sep)\n\t\t}\n\t\tline += p\n\t}\n\tif components.Width(plain) > width {\n\t\treturn t.Muted.Render(l.cut(plain, width))\n\t}\n\treturn line\n}\n\nfunc stateKey(s State) string {\n\tswitch s {\n\tcase StateThinking:\n\t\treturn i18n.Key(\"agent.state.thinking\")\n\tcase StateWriting:\n\t\treturn i18n.Key(\"agent.state.writing\")\n\tcase StateRunningTool:\n\t\treturn i18n.Key(\"agent.state.tool\")\n\tcase StateWaitingApproval:\n\t\treturn i18n.Key(\"agent.state.approval\")\n\tcase StateStopped:\n\t\treturn i18n.Key(\"agent.state.stopped\")\n\tcase StateError:\n\t\treturn i18n.Key(\"agent.state.error\")\n\tdefault:\n\t\treturn i18n.Key(\"agent.state.ready\")\n\t}\n}\n",
+      "target": "internal/agent/statusline.go"
+    },
+    {
+      "path": "internal/agent/statusline_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestStatusLine(t *testing.T) {\n\tc := Conversation{Used: 12_400, Limit: 200_000, State: StateWaitingApproval}\n\tsame(t, \"unicode\", []string{StatusLine(unicode, \"demo-model\", c, 60)}, \"demo-model · 12.4k / 200k (6%) · waiting for approval\")\n\tsame(t, \"ascii\", []string{StatusLine(ascii, \"demo-model\", c, 60)}, \"demo-model - 12.4k / 200k (6%) - waiting for approval\")\n\tc.State = StateWriting\n\tsame(t, \"writing, ascii\", []string{StatusLine(ascii, \"demo-model\", c, 60)}, \"demo-model - 12.4k / 200k (6%) - writing...\")\n\tc.Used = 190_000\n\tif got := StatusLine(unicode, \"demo-model\", c, 60); !strings.Contains(got, unicode.Theme.Danger.Render(\"190k / 200k (95%)\")) {\n\t\tt.Errorf(\"the meter turns to danger from 95 %%: %q\", got)\n\t}\n\tc.Used = 160_000\n\tif got := StatusLine(unicode, \"demo-model\", c, 60); !strings.Contains(got, unicode.Theme.Warning.Render(\"160k / 200k (80%)\")) {\n\t\tt.Errorf(\"the meter turns to warning from 80 %%: %q\", got)\n\t}\n\tsame(t, \"no limit yet\", []string{StatusLine(unicode, \"demo-model\", Conversation{}, 60)}, \"demo-model · ready\")\n\tfits(t, \"narrow\", []string{StatusLine(unicode, \"demo-model\", c, 20)}, 20)\n}\n",
+      "target": "internal/agent/statusline_test.go"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "diff",
+  "type": "registry:ui",
+  "title": "Diff",
+  "description": "A change to a file (DiffView): its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Diff is in internal/agent/diff.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/diff.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/diff.go",
+      "content": "package agent\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"strings\"\n)\n\n// DiffView draws a change to a file: its path (with \"+2 -1\" when counts is true), then its lines with their\n// numbers, \"+\" before an added line and \"-\" before a removed one, so that it reads the same without colours. A line\n// too long for the width is cut with an ellipsis.\nfunc DiffView(l Look, d Diff, width int, counts bool) []string {\n\tt := l.Theme\n\thead := l.cut(d.Path, width)\n\tout := []string{t.Text.Render(head)}\n\tif counts {\n\t\tadded, removed := d.Counts()\n\t\tlabel := fmt.Sprintf(\"+%d -%d\", added, removed)\n\t\tout[0] = t.Text.Render(l.cut(d.Path, max(1, width-len(label)-2))) + \"  \" + l.Counts(added, removed)\n\t}\n\tdigits := 1\n\tfor _, line := range d.Lines {\n\t\tdigits = max(digits, len(strconv.Itoa(line.Number)))\n\t}\n\troom := max(1, width-digits-3)\n\tfor _, line := range d.Lines {\n\t\ttext := l.cut(strings.ReplaceAll(line.Text, \"\\t\", \"    \"), room)\n\t\tnum := fmt.Sprintf(\"%*d\", digits, line.Number)\n\t\tswitch line.Kind {\n\t\tcase Added:\n\t\t\tout = append(out, t.Success.Render(num+\" + \"+text))\n\t\tcase Removed:\n\t\t\tout = append(out, t.Danger.Render(num+\" - \"+text))\n\t\tdefault:\n\t\t\tout = append(out, t.Muted.Render(num)+\"   \"+t.Text.Render(text))\n\t\t}\n\t}\n\treturn out\n}\n",
+      "target": "internal/agent/diff.go"
+    },
+    {
+      "path": "internal/agent/diff_test.go",
+      "content": "package agent\n\nimport \"testing\"\n\nfunc TestDiff(t *testing.T) {\n\td := Diff{Path: \"src/settings.rs\", Lines: []DiffLine{\n\t\t{Kept, 12, \"pub struct Settings {\"}, {Removed, 13, \"    pub theme: String,\"},\n\t\t{Added, 13, \"    pub theme: Theme,\"}, {Kept, 14, \"    pub language: String,\"},\n\t}}\n\twant := []string{\"src/settings.rs  +1 -1\", \"12   pub struct Settings {\", \"13 -     pub theme: String,\",\n\t\t\"13 +     pub theme: Theme,\", \"14       pub language: String,\"}\n\tsame(t, \"unicode\", DiffView(unicode, d, 60, true), want...)\n\tsame(t, \"ascii\", DiffView(ascii, d, 60, true), want...)\n\tsame(t, \"without the counts\", DiffView(unicode, d, 60, false)[:1], \"src/settings.rs\")\n\tif a, r := d.Counts(); a != 1 || r != 1 {\n\t\tt.Errorf(\"counts %d %d\", a, r)\n\t}\n\tfits(t, \"narrow diff\", DiffView(unicode, d, 16, true), 16)\n}\n",
+      "target": "internal/agent/diff_test.go"
+    }
+  ]
+}
