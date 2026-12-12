@@ -1,7 +1,8 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui, textual and ink templates, one by one, for projects that were not made by `create-bodyshell`:
+ratatui, terminalgui, textual, bubbletea and ink templates, one by one, for projects that were not made by
+`create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -21,6 +22,7 @@ ratatui, terminalgui, textual and ink templates, one by one, for projects that w
 | [`ratatui/`](ratatui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Rust terminal app that depends on Ratatui 0.30 ([how](#installing-a-ratatui-component)) |
 | [`terminalgui/`](terminalgui/registry.json) | 27, and the base item | `npx create-bodyshell add` | a C# terminal app on .NET 10 that depends on Terminal.Gui 2.6 ([how](#installing-a-terminalgui-component)) |
 | [`textual/`](textual/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Python terminal app, set up with uv, that depends on Textual 8.2 ([how](#installing-a-textual-component)) |
+| [`bubbletea/`](bubbletea/registry.json) | 22, and the base item | `npx create-bodyshell add` | a Go terminal app that requires Bubble Tea 2.2 or a later v2 ([how](#installing-a-bubbletea-component)) |
 | [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
@@ -32,7 +34,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's and ink's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's and ink's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -44,7 +46,8 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's and 
 [Installing an avalonia component](#installing-an-avalonia-component),
 [Installing a ratatui component](#installing-a-ratatui-component),
 [Installing a terminalgui component](#installing-a-terminalgui-component),
-[Installing a textual component](#installing-a-textual-component) and
+[Installing a textual component](#installing-a-textual-component),
+[Installing a bubbletea component](#installing-a-bubbletea-component) and
 [Installing an ink component](#installing-an-ink-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
@@ -194,10 +197,11 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 ## Native registries
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
-package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate, terminalgui, on
-the Terminal.Gui NuGet package, textual, on Textual's Python distribution, and ink, on the Ink npm package: see [A
-terminal template's items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own,
-since shadcn knows only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
+package, Dart and its SDK, Go and its toolkit's module), and a terminal template on such a toolkit (ratatui, on the
+Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textual's Python distribution, bubbletea,
+on Bubble Tea's Go module, and ink, on the Ink npm package: see [A terminal template's
+items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
+only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
@@ -221,13 +225,17 @@ Four fields are Bodyshell's own:
   the versions a NuGet range (`[2.7.0,3.0.0)`), and the version the one the project's `.csproj` asks for, or the
   `Directory.Packages.props` above it under central package management. With `"ecosystem": "pub"`, the crate is an SDK
   that `pubspec.yaml`'s `environment` asks for (`dart` for its `sdk`, or `flutter`), the versions a pub constraint
-  (`^3.11.4`), and the version the lowest one the project's constraint takes. With `"ecosystem": "npm"`, the crate is
-  an npm package, the versions an npm range (`^8.0.0`), and the version the lowest one that the range `package.json`
-  gives the package takes (in its `dependencies`, else its peer, development or optional ones).
+  (`^3.11.4`), and the version the lowest one the project's constraint takes. With `"ecosystem": "go"`, the crate is a
+  Go module by its path (`charm.land/bubbletea/v2`), the versions the lowest one the items accept, in its major version
+  (`v2.2.0` accepts v2.x from v2.2.0 on), and the version the one the project's `go.mod` requires. With
+  `"ecosystem": "npm"`, the crate is an npm package, the versions an npm range (`^8.0.0`), and the version the lowest
+  one that the range `package.json` gives the package takes (in its `dependencies`, else its peer, development or
+  optional ones).
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
   dependencies of `pyproject.toml` (name, specifier, extras), or the NuGet packages to reference in the `.csproj`
-  (name, version, which goes to `Directory.Packages.props` under central package management), or the npm packages to
-  add to the `dependencies` of `package.json` (name, range), by ecosystem, as the template's manifest declares them.
+  (name, version, which goes to `Directory.Packages.props` under central package management), or the Go modules to
+  require in `go.mod` (path, version; `go mod tidy` then requires those they need), or the npm packages to add to the
+  `dependencies` of `package.json` (name, range), by ecosystem, as the template's manifest declares them.
 - **`messages`**: the item's texts, as the template's translation files hold them, and merged into the project's file
   in its own format: in a TOML file (gpui-ce's `locales/fr.toml`) or a gettext catalogue (slint's `.po`), its texts in
   another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
@@ -250,7 +258,9 @@ A path may name the project's own package with a placeholder: pyside's items lan
 installer fills from the project's `pyproject.toml` (`[tool.uv.build-backend] module-name`, else `[project] name`).
 A NuGet item's paths start from the folder of the project file, and its C# and XAML name the project's root namespace
 `{pascal}`, which the installer fills from the `.csproj` (`RootNamespace`, else the file's name). A pub item's Dart
-files import the project's package as `package:{snake}/…`, which the installer fills from `pubspec.yaml`'s `name`.
+files import the project's package as `package:{snake}/…`, which the installer fills from `pubspec.yaml`'s `name`. A
+Go item's files import the module's own packages by its path, `{slug}/internal/theme`, which the installer fills from
+`go.mod`'s `module` line.
 
 ```json
 {
@@ -281,10 +291,11 @@ files import the project's package as `package:{snake}/…`, which the installer
 
 The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
-insertions, those of a translation file become `messages`, and those of `Cargo.toml`, `pyproject.toml`, a `.csproj`
-or `Directory.Packages.props` are the packages its manifest declares (`check` makes sure they agree). `package.json`
-holds no comment, so no marker: the npm packages an item declares are those its own files import, the toolkit's aside
-(and the base item's, for a component), which `check` compares too. An item never
+insertions, those of a translation file become `messages`, and those of `Cargo.toml`, `pyproject.toml`, a `.csproj`,
+`Directory.Packages.props` or `go.mod` are the packages its manifest declares (`check` makes sure they agree; a Go
+module is required once, so the components that share one share its block, their names joined by `||`).
+`package.json` holds no comment, so no marker: the npm packages an item declares are those its own files import, the
+toolkit's aside (and the base item's, for a component), which `check` compares too. An item never
 carries the base item's files: a component that is the toolkit's own control in the base's theme (most of winui's, a
 few of avalonia's) brings no file. A JSON translation file holds no comment, so no
 marker: the manifest lists the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the
@@ -356,6 +367,24 @@ textual follows the same pattern in Python, with what Textual asks:
 - **The module's stylesheet in the app.** `src/<package>/app.py` loads `agents/agents.tcss` under
   `agents || component:agent-model`, as ratatui declares its module: a project made by `create-bodyshell` without the
   Agent page gets the agent components' look with them. The page's own rules are the app's (`app.tcss`).
+
+bubbletea follows the same pattern in Go, the first registry of Go modules:
+
+- **A component adds no line to a shared file.** Go compiles every file of a package's folder, so an item is its
+  files, its test beside it (`list.go` and `list_test.go`), and its texts. A file imports the module's own packages
+  by the module's path, which the item leaves as `{slug}` and `add` fills from the project's `go.mod`.
+- **Its texts are keys of flat JSON catalogues** built into the app (`internal/i18n/locales/agents.en.json` and
+  `agents.fr.json`), as terminalgui's: the manifest lists each component's keys (`messageKeys`), and `add` merges
+  them into the project's catalogues, made when it lacks them. The translation code reads every catalogue of the
+  folder, by the language its name ends with.
+- **Its modules are requirements of `go.mod`** (`packages.go`): the Bubbles module, for the components drawn on it.
+  `go.mod` requires a module once, so its block names every component that needs it
+  (`gallery || agents || component:list || component:table…`), and the modules it requires in turn (`// indirect`)
+  sit in blocks of the same kind, so that a project made by `create-bodyshell` builds as soon as a component is
+  added. Any other project runs `go mod tidy` once the items are in.
+- **What reads the app's own names stays the template's.** The environment variable that asks for ASCII symbols
+  (`internal/theme/env.go`) and the test that every text of the catalogues is used (`internal/i18n/usage_test.go`)
+  are not in the base: its tests hold in a project with other texts, or none.
 
 ink follows the same pattern in TypeScript on Ink and React, with what Node changes:
 
@@ -1156,6 +1185,76 @@ from 8.2.8), on Python 3.12 or newer like the template. From a new one:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a bubbletea component
+
+[`bubbletea/`](bubbletea/registry.json) holds the base item and 22 components, for a terminal app in Go on Bubble Tea
+2, Bubbles and Lip Gloss:
+
+- **the nine base components** of [docs/tui-shell.md](../docs/tui-shell.md), in `internal/components/`: `list`,
+  `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`;
+- **the 11 components of the Agent page**, in `internal/agent/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, the conversation as plain data with `Apply`, the pure function that applies an event to it, the
+  `Source` a real agent implements, the clocks and the `Look` the agent components draw with, which they all need, and
+  **`agent-demo`**, a `Source` that plays a sample exchange.
+
+`npx create-bodyshell list --stack bubbletea --components` lists them; each has a page in
+[`bubbletea/docs/`](bubbletea/docs/), which `npx create-bodyshell show <name> --stack bubbletea` prints.
+
+In a project made by create-bodyshell, every profile already has the base, the `dialog` and the `toast`, which belong
+to the template's core: `add` reports them as present. The other base components belong to its `gallery` module and
+the agent components to its `agents` module: `npx create-bodyshell add list table` brings two of the first into a
+`minimal` or an `agent` project, and `npx create-bodyshell add conversation composer status-line` the second into a
+`minimal` one, with the components they need, their texts and the modules `go.mod` requires for them, without the
+Components page or the Agent page.
+
+The items install into any other Go module that requires Bubble Tea 2 (`charm.land/bubbletea/v2`; the items accept
+v2.x from v2.2.0), on Go 1.26 or newer like the template. From a new one:
+
+1. **Make the module and require the toolkit.** `add` reads Bubble Tea's version in `go.mod` and stops when the
+   module does not require it (`E_TOOLKIT_MISSING`) or requires a version the items do not accept
+   (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   mkdir my-app && cd my-app
+   go mod init example.com/my-app
+   go get charm.land/bubbletea/v2@v2.2.0
+   ```
+
+2. **Add the components**, at the root of the module. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack bubbletea                           # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/bubbletea  # from a clone
+   ```
+
+   The base brings `internal/theme` (the palette in light and dark from `light.json` and `dark.json`, its 256-colour,
+   16-colour and `NO_COLOR` fallbacks, the Lip Gloss styles drawn with it, the Unicode and ASCII symbols),
+   `internal/i18n` (the translation code, with empty `locales/en.json` and `fr.json`) and, in `internal/components`,
+   text measured in terminal cells (`text.go`), the frame boxes are drawn with (`frame.go`) and the tests' helpers. It
+   requires Lip Gloss, `colorprofile`, `x/ansi` and `golang.org/x/sys` in `go.mod`. A component brings its file and
+   its test; one drawn on Bubbles (`list`, `table`, `text-field`, `progress-bar`, `spinner`, `composer`) requires
+   `charm.land/bubbles/v2`; an agent component brings its texts in `internal/i18n/locales/agents.en.json` and
+   `agents.fr.json`. Every file imports the others by the module's path, as `go.mod` names it.
+
+3. **Require what the new modules need:** `go mod tidy`, which also writes `go.sum`.
+
+4. **Build and test:** `go build ./...` and `go vet ./...`, then `go test ./...`, which draws each component and
+   checks that both languages hold the same keys.
+
+5. **Wire the base into the app.** Make the theme with `theme.New(dark, depth, theme.SymbolsFor(ascii))`: light or
+   dark, the terminal's colour depth (`theme.DetectDepth(os.LookupEnv)`: `TrueColor` when `COLORTERM` is `truecolor`
+   or `24bit` or `WT_SESSION` is set, `ANSI256` when `TERM` holds `256`, `NoColor` when `NO_COLOR` is set, else
+   `ANSI16`) and ASCII symbols for a terminal without Unicode; give the program `depth.Profile()` as its colour
+   profile, so that Bubble Tea draws the colours as chosen. A component keeps its own state, takes the keys its owner
+   gives it (`HandleKey`, `Update`) and returns its lines (`View`), which your model lays out. `i18n.For(i18n.FR)`
+   gives the French texts. The agent components draw an `agent.Conversation` with an `agent.Look` (the theme, the
+   texts and the time); `agent.Apply` changes the conversation as an agent's events arrive. The base item's `docs`
+   say the same.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ### Installing an ink component
 
 [`ink/`](ink/registry.json) holds the base item and 25 components, for a terminal app in TypeScript on Ink 8 and
@@ -1241,7 +1340,7 @@ Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, ink):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink):
 
 ```bash
 cd packages/create-bodyshell
@@ -1257,7 +1356,7 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside and textual, `flutter create` for flutter, a WinUI 3 project written by hand for winui,
+pyside and textual, `flutter create` for flutter, `go mod init` for bubbletea, a WinUI 3 project written by hand for winui,
 `scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
 a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`, a Node package written
 by hand for ink, `scripts/native-registry/ink`) and set up as the base item says. Every item is added one by one (the base item first in the second
@@ -1274,12 +1373,14 @@ every component and tests that drive it on a simulated terminal: it draws in Eng
 found, in Unicode and in ASCII, its components take their keys, its dialog opens over it and the demo agent plays into
 the agent components. textual's projects both get a test (`scripts/native-registry/textual`) that sets the base up as
 its docs say and drives every component, light and dark, in truecolor and in 16 colours, with Unicode and ASCII
-symbols, in English and in French, with no key shown in place of its text. ink's projects both get a screen of every
-component and tests that drive it on Ink's test terminal (`scripts/native-registry/ink`): it draws light and dark at
-every colour depth, with Unicode and ASCII symbols, its base components take their keys only with the focus, and the
-demo agent plays an exchange into the agent components, in English and in French with no key shown in place of its
-text; the second project's `package.json` gets React from the base item. Run it before pushing a change to a native
-component:
+symbols, in English and in French, with no key shown in place of its text. bubbletea's are Go, whose compiler has no
+warning: gofmt must find nothing to reformat and `go vet` nothing to report in both projects, and their tests pass,
+those the items bring among them; the second runs `go mod tidy` first, as the base item says. ink's projects both get
+a screen of every component and tests that drive it on Ink's test terminal (`scripts/native-registry/ink`): it draws
+light and dark at every colour depth, with Unicode and ASCII symbols, its base components take their keys only with
+the focus, and the demo agent plays an exchange into the agent components, in English and in French with no key
+shown in place of its text; the second project's `package.json` gets React from the base item. Run it before pushing
+a change to a native component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

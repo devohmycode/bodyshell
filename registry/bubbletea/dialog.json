@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A dialog drawn over the screen (Dialog): a title, paragraphs or rows of a key and what it does, and buttons; ← → or Tab move between the buttons, Enter or Space presses one, Esc closes it without a choice, and the last button of a dialog that deletes something is in the danger colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dialog is in internal/components/dialog.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/dialog.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/dialog.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Dialog asks something in a box drawn over the screen: a title, paragraphs or rows of a key and its action, and\n// buttons. ← → or Tab move between the buttons, Enter or Space presses one, Esc closes it without a choice.\ntype Dialog struct {\n\tTitle   string\n\tText    []string    // paragraphs, wrapped to the dialog's width\n\tRows    [][2]string // a key and what it does, as the help shows them\n\tButtons []string\n\tDanger  bool // the last button deletes something: it is drawn in the danger colour\n\n\tfocused int\n\topen    bool\n}\n\n// Closed is what HandleKey reports: whether the dialog closed, and the button pressed (-1 for Esc).\ntype Closed struct {\n\tDone   bool\n\tButton int\n}\n\n// Show opens the dialog with the focus on a button.\nfunc (d *Dialog) Show(focused int) {\n\td.open = true\n\td.focused = max(0, min(focused, len(d.Buttons)-1))\n}\n\n// Open tells whether the dialog is on screen.\nfunc (d *Dialog) Open() bool { return d.open }\n\n// Focused is the button with the focus.\nfunc (d *Dialog) Focused() int { return d.focused }\n\n// HandleKey takes a key while the dialog is open.\nfunc (d *Dialog) HandleKey(k tea.KeyPressMsg) Closed {\n\tif !d.open {\n\t\treturn Closed{}\n\t}\n\tswitch k.String() {\n\tcase \"left\", \"shift+tab\", \"h\":\n\t\td.focused = (d.focused + len(d.Buttons) - 1) % max(1, len(d.Buttons))\n\tcase \"right\", \"tab\", \"l\":\n\t\td.focused = (d.focused + 1) % max(1, len(d.Buttons))\n\tcase \"enter\", \"space\":\n\t\td.open = false\n\t\tif len(d.Buttons) == 0 {\n\t\t\treturn Closed{Done: true, Button: -1}\n\t\t}\n\t\treturn Closed{Done: true, Button: d.focused}\n\tcase \"esc\":\n\t\td.open = false\n\t\treturn Closed{Done: true, Button: -1}\n\t}\n\treturn Closed{}\n}\n\n// View draws the dialog at most maxWidth cells wide and maxHeight lines tall.\nfunc (d *Dialog) View(t theme.Theme, maxWidth, maxHeight int) string {\n\ton := t.OnSurface\n\tkeyW := 0\n\tfor _, r := range d.Rows {\n\t\tkeyW = max(keyW, Width(r[0])+2)\n\t}\n\tbuttons := d.buttons(t)\n\twant := Width(d.Title) + 6\n\tfor _, p := range d.Text {\n\t\twant = max(want, Width(p)+4)\n\t}\n\tfor _, r := range d.Rows {\n\t\twant = max(want, keyW+Width(r[1])+4)\n\t}\n\twant = max(want, Width(buttons)+4)\n\twidth := max(12, min(want, maxWidth))\n\ttext := width - 4 // inside the borders, one space each side\n\n\tfill := on(t.Text)\n\tline := func(s string) string { return fill.Render(\" \") + PadWith(s, text, fill) + fill.Render(\" \") }\n\tbody := []string{line(\"\")}\n\tfor _, p := range d.Text {\n\t\tfor _, l := range Wrap(p, text) {\n\t\t\tbody = append(body, line(on(t.Text).Render(l)))\n\t\t}\n\t}\n\tfor _, r := range d.Rows {\n\t\tfor i, l := range Wrap(r[1], max(1, text-keyW)) {\n\t\t\tkey := \"\"\n\t\t\tif i == 0 {\n\t\t\t\tkey = r[0]\n\t\t\t}\n\t\t\tbody = append(body, line(on(t.Focus).Render(Pad(key, keyW))+on(t.Text).Render(l)))\n\t\t}\n\t}\n\tif buttons != \"\" {\n\t\tbody = append(body, line(\"\"), line(strings.Repeat(\" \", max(0, text-Width(buttons)))+buttons))\n\t}\n\tif limit := maxHeight - 2; limit > 0 && len(body) > limit {\n\t\tbody = append(body[:limit-1], line(on(t.Muted).Render(t.Sym.Ellipsis)))\n\t}\n\tf := Frame{Title: d.Title, Border: on(t.BorderFocus), Header: on(t.Bold), Fill: fill}\n\treturn strings.Join(f.Render(t.Sym, body, width, 0), \"\\n\")\n}\n\nfunc (d *Dialog) buttons(t theme.Theme) string {\n\tparts := make([]string, 0, len(d.Buttons))\n\tfor i, b := range d.Buttons {\n\t\tlabel := \"[ \" + b + \" ]\"\n\t\tswitch {\n\t\tcase i == d.focused:\n\t\t\tparts = append(parts, t.Selected.Render(label))\n\t\tcase d.Danger && i == len(d.Buttons)-1:\n\t\t\tparts = append(parts, t.OnSurface(t.Danger).Render(label))\n\t\tdefault:\n\t\t\tparts = append(parts, t.OnSurface(t.Text).Render(label))\n\t\t}\n\t}\n\treturn strings.Join(parts, t.OnSurface(t.Text).Render(\"  \"))\n}\n",
+      "target": "internal/components/dialog.go"
+    },
+    {
+      "path": "internal/components/dialog_test.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestTheDialogAsksAndAnswers(t *testing.T) {\n\td := Dialog{Title: \"Delete the draft?\", Text: []string{\"This cannot be undone.\"}, Buttons: []string{\"Cancel\", \"Delete\"}, Danger: true}\n\tif d.Open() {\n\t\tt.Fatal(\"a dialog starts closed\")\n\t}\n\td.Show(0)\n\tview := d.View(dark, 60, 20)\n\thas(t, view, \"┌ Delete the draft? \", \"This cannot be undone.\", \"[ Cancel ]\", \"[ Delete ]\")\n\twidthAtMost(t, view, 60)\n\tif r := d.HandleKey(press(\"right\")); r.Done || d.Focused() != 1 {\n\t\tt.Fatal(\"→ moves to the next button\")\n\t}\n\tif r := d.HandleKey(press(\"tab\")); r.Done || d.Focused() != 0 {\n\t\tt.Fatal(\"Tab goes round the buttons\")\n\t}\n\td.HandleKey(press(\"left\"))\n\tif r := d.HandleKey(press(\"enter\")); !r.Done || r.Button != 1 || d.Open() {\n\t\tt.Fatalf(\"Enter presses the focused button: %+v\", r)\n\t}\n\td.Show(0)\n\tif r := d.HandleKey(press(\"esc\")); !r.Done || r.Button != -1 {\n\t\tt.Fatalf(\"Esc closes without a choice: %+v\", r)\n\t}\n}\n\nfunc TestTheDialogFitsTheScreen(t *testing.T) {\n\td := Dialog{Title: \"Keys\", Buttons: []string{\"Close\"}}\n\tfor range 30 {\n\t\td.Rows = append(d.Rows, [2]string{\"Ctrl+B\", \"fold or unfold the navigation pane, a long text that wraps\"})\n\t}\n\td.Show(0)\n\tview := d.View(ascii, 40, 12)\n\tif n := len(strings.Split(view, \"\\n\")); n > 12 {\n\t\tt.Errorf(\"%d lines, 12 at most\", n)\n\t}\n\twidthAtMost(t, view, 40)\n\thas(t, view, \"+ Keys \", \"...\")\n}\n",
+      "target": "internal/components/dialog_test.go"
+    }
+  ]
+}

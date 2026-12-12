@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list, on Bubbles' list (List): ↑ ↓ (k j), Home and End move the cursor, Enter or Space chooses the item under it; the cursor's row is in the accent while the list has the focus.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Selectable list is in internal/components/list.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/list.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/list.go",
+      "content": "package components\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\n\t\"charm.land/bubbles/v2/list\"\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// List is a selectable list, on Bubbles' list: ↑ ↓ (or k j, Home, End) move the cursor, Enter or Space chooses the\n// item under it. Its items are keys, turned into texts when it is drawn.\ntype List struct {\n\tmodel    list.Model\n\tdelegate *listDelegate\n\tchosen   int\n}\n\n// NewList makes a list of items showing height rows.\nfunc NewList(items []string, height int) List {\n\td := &listDelegate{label: func(s string) string { return s }}\n\tits := make([]list.Item, len(items))\n\tfor i, s := range items {\n\t\tits[i] = listItem(s)\n\t}\n\tm := list.New(its, d, 20, height)\n\tm.SetShowTitle(false)\n\tm.SetShowStatusBar(false)\n\tm.SetShowHelp(false)\n\tm.SetShowPagination(false)\n\tm.SetFilteringEnabled(false)\n\tm.DisableQuitKeybindings()\n\treturn List{model: m, delegate: d, chosen: -1}\n}\n\n// Index is the item under the cursor.\nfunc (l *List) Index() int { return l.model.Index() }\n\n// Chosen is the item chosen with Enter, -1 before any.\nfunc (l *List) Chosen() int { return l.chosen }\n\n// HandleKey takes a key; it reports whether an item was chosen and whether the key was the list's.\nfunc (l *List) HandleKey(k tea.KeyPressMsg) (chosen, handled bool) {\n\tswitch k.String() {\n\tcase \"up\", \"k\", \"down\", \"j\", \"home\", \"end\":\n\t\tl.model, _ = l.model.Update(k)\n\t\treturn false, true\n\tcase \"enter\", \"space\":\n\t\tl.chosen = l.model.Index()\n\t\treturn true, true\n\t}\n\treturn false, false\n}\n\n// View draws the list width cells wide; label turns an item into its text.\nfunc (l *List) View(t theme.Theme, width int, focused bool, label func(string) string) string {\n\tl.delegate.theme, l.delegate.focused, l.delegate.width, l.delegate.label = t, focused, width, label\n\tl.model.SetWidth(width)\n\treturn l.model.View()\n}\n\ntype listItem string\n\nfunc (i listItem) FilterValue() string { return string(i) }\n\n// listDelegate draws one row: the pointer on the cursor's row, the accent when the list has the focus.\ntype listDelegate struct {\n\ttheme   theme.Theme\n\tfocused bool\n\twidth   int\n\tlabel   func(string) string\n}\n\nfunc (d *listDelegate) Height() int                         { return 1 }\nfunc (d *listDelegate) Spacing() int                        { return 0 }\nfunc (d *listDelegate) Update(tea.Msg, *list.Model) tea.Cmd { return nil }\n\nfunc (d *listDelegate) Render(w io.Writer, m list.Model, index int, item list.Item) {\n\tt := d.theme\n\tpointer := \" \"\n\tif index == m.Index() {\n\t\tpointer = t.Sym.Pointer\n\t}\n\tline := Pad(\" \"+pointer+\" \"+d.label(string(item.(listItem))), d.width)\n\tswitch {\n\tcase index == m.Index() && d.focused:\n\t\tline = t.Selected.Render(line)\n\tcase index == m.Index():\n\t\tline = t.SelectedBlur.Render(line)\n\tdefault:\n\t\tline = t.Text.Render(line)\n\t}\n\tfmt.Fprint(w, line)\n}\n",
+      "target": "internal/components/list.go"
+    },
+    {
+      "path": "internal/components/list_test.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestTheListMovesAndChooses(t *testing.T) {\n\tl := NewList([]string{\"Inbox\", \"Drafts\", \"Sent\"}, 3)\n\tview := l.View(dark, 20, true, strings.ToUpper)\n\thas(t, view, \"▸ INBOX\", \"DRAFTS\", \"SENT\")\n\twidthAtMost(t, view, 20)\n\tif n := len(strings.Split(view, \"\\n\")); n != 3 {\n\t\tt.Errorf(\"%d rows, want 3:\\n%s\", n, plain(view))\n\t}\n\tl.HandleKey(press(\"down\"))\n\tl.HandleKey(press(\"j\"))\n\tl.HandleKey(press(\"down\"))\n\tif l.Index() != 2 {\n\t\tt.Fatalf(\"the cursor stops on the last item, got %d\", l.Index())\n\t}\n\tl.HandleKey(press(\"k\"))\n\tif chosen, ok := l.HandleKey(press(\"enter\")); !chosen || !ok || l.Chosen() != 1 {\n\t\tt.Fatalf(\"Enter chooses the item under the cursor, got %d\", l.Chosen())\n\t}\n\thas(t, l.View(ascii, 20, false, strings.ToUpper), \"> DRAFTS\")\n\tif _, ok := l.HandleKey(press(\"x\")); ok {\n\t\tt.Fatal(\"other keys are not the list's\")\n\t}\n\tif !strings.Contains(l.View(dark, 20, true, strings.ToUpper), dark.Selected.Render(Pad(\" ▸ DRAFTS\", 20))) {\n\t\tt.Error(\"the cursor row of the focused list is drawn background on accent\")\n\t}\n}\n",
+      "target": "internal/components/list_test.go"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner, on Bubbles' spinner (Spinner), one frame every tenth of a second while it turns, braille dots or `| / - \\` in ASCII: Enter or Space starts and stops it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Spinner is in internal/components/spinner.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/spinner.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/spinner.go",
+      "content": "package components\n\nimport (\n\t\"time\"\n\n\t\"charm.land/bubbles/v2/spinner\"\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Spinner shows that something is under way, on Bubbles' spinner: Enter or Space starts or stops it. Its frames\n// follow the symbols (braille dots, or | / - \\ in ASCII).\ntype Spinner struct {\n\tmodel   spinner.Model\n\trunning bool\n}\n\n// NewSpinner makes a stopped spinner.\nfunc NewSpinner() Spinner {\n\tframes := theme.SymbolsFor(false).Spinner\n\treturn Spinner{model: spinner.New(spinner.WithSpinner(spinner.Spinner{Frames: frames, FPS: time.Second / 10}))}\n}\n\n// Running tells whether the spinner turns.\nfunc (s *Spinner) Running() bool { return s.running }\n\n// HandleKey takes a key; it returns the command that makes a started spinner turn, and whether the key was its own.\nfunc (s *Spinner) HandleKey(k tea.KeyPressMsg) (tea.Cmd, bool) {\n\tswitch k.String() {\n\tcase \"enter\", \"space\":\n\t\ts.running = !s.running\n\t\tif s.running {\n\t\t\treturn s.model.Tick, true\n\t\t}\n\t\treturn nil, true\n\t}\n\treturn nil, false\n}\n\n// Update turns the spinner on its own ticks.\nfunc (s *Spinner) Update(msg tea.Msg) tea.Cmd {\n\tif !s.running {\n\t\treturn nil\n\t}\n\tif _, ok := msg.(spinner.TickMsg); !ok {\n\t\treturn nil\n\t}\n\tvar cmd tea.Cmd\n\ts.model, cmd = s.model.Update(msg)\n\treturn cmd\n}\n\n// View draws the current frame, or a blank cell while the spinner is stopped.\nfunc (s *Spinner) View(t theme.Theme) string {\n\tif !s.running {\n\t\treturn \" \"\n\t}\n\tm := s.model\n\tm.Spinner.Frames = t.Sym.Spinner\n\tm.Style = t.Accent\n\treturn m.View()\n}\n",
+      "target": "internal/components/spinner.go"
+    },
+    {
+      "path": "internal/components/spinner_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"charm.land/bubbles/v2/spinner\"\n)\n\nfunc TestTheSpinnerStartsAndStops(t *testing.T) {\n\ts := NewSpinner()\n\tif s.Running() || s.View(dark) != \" \" {\n\t\tt.Fatal(\"a spinner starts stopped, as a blank cell\")\n\t}\n\tcmd, ok := s.HandleKey(press(\"enter\"))\n\tif !ok || cmd == nil || !s.Running() {\n\t\tt.Fatal(\"Enter starts it and its first tick\")\n\t}\n\tfirst := plain(s.View(dark))\n\ttick, isTick := cmd().(spinner.TickMsg)\n\tif !isTick {\n\t\tt.Fatal(\"the command is the spinner's tick\")\n\t}\n\tif next := s.Update(tick); next == nil {\n\t\tt.Fatal(\"a turning spinner asks for the next tick\")\n\t}\n\tif plain(s.View(dark)) == first {\n\t\tt.Error(\"a tick shows the next frame\")\n\t}\n\tif f := plain(s.View(ascii)); f != \"/\" && f != \"|\" && f != \"-\" && f != \"\\\\\" {\n\t\tt.Errorf(\"ASCII frames: %q\", f)\n\t}\n\tif _, ok := s.HandleKey(press(\"space\")); !ok || s.Running() {\n\t\tt.Fatal(\"Space stops it\")\n\t}\n\tif s.Update(tick) != nil {\n\t\tt.Fatal(\"a stopped spinner does not turn\")\n\t}\n}\n",
+      "target": "internal/components/spinner_test.go"
+    }
+  ]
+}

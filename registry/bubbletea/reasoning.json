@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "The reasoning (ReasoningView): `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.thinking": "Thinking… %d s",
+        "agent.thought": "Thought for %d s"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.thinking": "Réflexion… %d s",
+        "agent.thought": "A réfléchi %d s"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Reasoning is in internal/agent/reasoning.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/reasoning.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/reasoning.go",
+      "content": "package agent\n\n// ReasoningView draws the model's reasoning: \"Thinking… 3 s\" while it thinks, then folded as \"▸ Thought for 4 s\";\n// unfolded (\"▾\"), its text below, two columns in. All of it is muted. Selected draws the line as the cursor's row.\nfunc ReasoningView(l Look, b Block, width int, selected bool) []string {\n\tt := l.Theme\n\tif !b.Ended {\n\t\treturn []string{t.Muted.Render(l.cut(l.Tf(\"agent.thinking\", seconds(l.Now.Sub(b.Since), false)), width))}\n\t}\n\thead := l.cut(l.fold(b.Open)+\" \"+l.Tf(\"agent.thought\", seconds(b.Took, true)), width)\n\tout := []string{t.Muted.Render(head)}\n\tif selected {\n\t\tout[0] = l.selected(head, width)\n\t}\n\tif b.Open && b.Text != \"\" {\n\t\tout = append(out, indent(wrap(b.Text, width-2, t.Muted), 2)...)\n\t}\n\treturn out\n}\n",
+      "target": "internal/agent/reasoning.go"
+    },
+    {
+      "path": "internal/agent/reasoning_test.go",
+      "content": "package agent\n\nimport (\n\t\"testing\"\n\t\"time\"\n)\n\nfunc TestReasoning(t *testing.T) {\n\tb := Block{Kind: ReasoningBlock, Text: \"The field is read in two places.\", Since: t0.Add(-3 * time.Second)}\n\tsame(t, \"while it thinks\", ReasoningView(unicode, b, 40, false), \"Thinking… 3 s\")\n\tsame(t, \"ascii\", ReasoningView(ascii, b, 40, false), \"Thinking... 3 s\")\n\tb.Ended, b.Took = true, 4*time.Second\n\tsame(t, \"folded\", ReasoningView(unicode, b, 40, false), \"▸ Thought for 4 s\")\n\tb.Open = true\n\tsame(t, \"unfolded\", ReasoningView(unicode, b, 40, false), \"▾ Thought for 4 s\", \"  The field is read in two places.\")\n\tsame(t, \"ascii unfolded\", ReasoningView(ascii, b, 40, true), \"v Thought for 4 s\", \"  The field is read in two places.\")\n}\n",
+      "target": "internal/agent/reasoning_test.go"
+    }
+  ]
+}

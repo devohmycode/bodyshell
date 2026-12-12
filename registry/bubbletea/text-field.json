@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field, `[ text ]`, on Bubbles' textinput (TextField), with a placeholder while it is empty: while it has the focus it takes every key but Tab, Esc, Ctrl+B and Ctrl+C, which the shell keeps.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Text field is in internal/components/textfield.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/text-field.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/textfield.go",
+      "content": "package components\n\nimport (\n\t\"charm.land/bubbles/v2/key\"\n\t\"charm.land/bubbles/v2/textinput\"\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// TextField is a one-line text field, on Bubbles' textinput. While it has the focus it takes every key but Tab,\n// Esc, Ctrl+B and Ctrl+C, which the shell keeps.\ntype TextField struct {\n\tmodel textinput.Model\n}\n\n// NewTextField makes an empty field that takes at most limit characters (0: no limit).\nfunc NewTextField(limit int) TextField {\n\tm := textinput.New()\n\tm.Prompt = \"\"\n\tm.CharLimit = limit\n\tkm := textinput.DefaultKeyMap()\n\tkm.CharacterBackward = key.NewBinding(key.WithKeys(\"left\")) // Ctrl+B folds the navigation pane\n\tm.KeyMap = km\n\treturn TextField{model: m}\n}\n\n// Focus gives the field the focus.\nfunc (f *TextField) Focus() { f.model.Focus() }\n\n// Blur takes the focus away.\nfunc (f *TextField) Blur() { f.model.Blur() }\n\n// Focused tells whether the field has the focus.\nfunc (f *TextField) Focused() bool { return f.model.Focused() }\n\n// Value is the text typed.\nfunc (f *TextField) Value() string { return f.model.Value() }\n\n// SetValue replaces the text.\nfunc (f *TextField) SetValue(s string) { f.model.SetValue(s) }\n\n// Update takes a key (or any message) while the field has the focus.\nfunc (f *TextField) Update(msg tea.Msg) tea.Cmd {\n\tif !f.model.Focused() {\n\t\treturn nil\n\t}\n\tvar cmd tea.Cmd\n\tf.model, cmd = f.model.Update(msg)\n\treturn cmd\n}\n\n// View draws the field \"[ text ]\" width cells wide, with a placeholder while it is empty.\nfunc (f *TextField) View(t theme.Theme, placeholder string, width int) string {\n\ts := textinput.DefaultStyles(t.Dark)\n\ts.Focused.Text, s.Blurred.Text = t.Text, t.Text\n\ts.Focused.Placeholder, s.Blurred.Placeholder = t.Muted, t.Muted\n\ts.Cursor.Color = t.Color(theme.Accent)\n\ts.Cursor.Blink = false\n\tf.model.SetStyles(s)\n\tf.model.Placeholder = placeholder\n\tinner := max(4, width-4)\n\tf.model.SetWidth(inner - 1) // the last cell holds the cursor\n\tedge := t.Border\n\tif f.model.Focused() {\n\t\tedge = t.BorderFocus\n\t}\n\treturn edge.Render(\"[ \") + Pad(f.model.View(), inner) + edge.Render(\" ]\")\n}\n",
+      "target": "internal/components/textfield.go"
+    },
+    {
+      "path": "internal/components/textfield_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\ttea \"charm.land/bubbletea/v2\"\n)\n\nfunc TestTheTextFieldTakesWhatIsTyped(t *testing.T) {\n\tf := NewTextField(10)\n\thas(t, f.View(dark, \"Type a name\", 30), \"[ \", \"Type a name\", \" ]\")\n\tf.Update(press(\"a\"))\n\tif f.Value() != \"\" {\n\t\tt.Fatal(\"a field without the focus takes nothing\")\n\t}\n\tf.Focus()\n\tfor _, r := range \"Ada Lovelace\" {\n\t\tf.Update(tea.KeyPressMsg{Code: r, Text: string(r)})\n\t}\n\tif f.Value() != \"Ada Lovel\" && f.Value() != \"Ada Lovela\" {\n\t\tt.Fatalf(\"the limit holds: %q\", f.Value())\n\t}\n\tf.Update(press(\"backspace\"))\n\tf.Update(tea.KeyPressMsg{Code: 'b', Mod: tea.ModCtrl}) // Ctrl+B belongs to the shell, not to the field\n\tf.Update(press(\"left\"))\n\tf.Update(tea.KeyPressMsg{Code: '!', Text: \"!\"})\n\tif got := f.Value(); got != \"Ada Love!l\" && got != \"Ada Lov!e\" {\n\t\tt.Fatalf(\"editing keys work: %q\", got)\n\t}\n\tview := f.View(dark, \"Type a name\", 30)\n\twidthAtMost(t, view, 30)\n\tif !f.Focused() {\n\t\tt.Fatal(\"still focused\")\n\t}\n\tf.Blur()\n\tif f.Focused() {\n\t\tt.Fatal(\"Blur takes the focus away\")\n\t}\n}\n",
+      "target": "internal/components/textfield_test.go"
+    }
+  ]
+}

@@ -1,14 +1,14 @@
 // The native registry: the components of a native template (Rust and its toolkit crate, Python and its toolkit's
-// distribution, .NET and its toolkit's NuGet package, Dart and its SDK, Node and its toolkit's npm package) in
-// Bodyshell's own item
+// distribution, .NET and its toolkit's NuGet package, Dart and its SDK, Go and its toolkit's module, Node and its
+// toolkit's npm package) in Bodyshell's own item
 // format (schema/registry-item.native.schema.json), for `create-bodyshell add` to install in any project of the
 // same toolkit.
 //
 // An item is derived from the template itself. Whatever a component adds to a shared file sits in a block marked
 // `@bodyshell:if component:<name>`: the lines a component keeps there, beyond what the components it needs keep,
-// become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml or
-// pyproject.toml are the packages its manifest declares (`check` compares them; package.json holds no marker, so the
-// npm packages it declares are compared with those its files import). Paths go through the identity's
+// become its `register` insertions; those of a translation file become its `messages`; those of Cargo.toml,
+// pyproject.toml or go.mod are the packages its manifest declares (`check` compares them; package.json holds no
+// marker, so the npm packages it declares are compared with those its files import). Paths go through the identity's
 // renames with their names left as placeholders (`src/{snake}/theme.py`), which the installer fills from the project. The base item holds the files every component reads (theme,
 // fonts, translation code), as a project with the required modules and none of the components has them, and of its
 // translation files the texts those files show.
@@ -28,6 +28,7 @@ import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
 import { hasComponentMarkers, isText, templateFiles, withIdentity } from './generate.js';
 import { matches } from './glob.js';
+import { GO_MOD, parseRequirement, requirements } from './gomod.js';
 import { closeModules, type ComponentPackages, type Manifest, type NativeToolkit, type RegistryDef } from './manifest.js';
 import { applyMarkers, keptLines } from './markers.js';
 import type { AppNames } from './names.js';
@@ -385,7 +386,11 @@ export function languageOf(path: string): string {
   return posix.basename(path).replace(/\.[^.]+$/, '');
 }
 
-/** In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after it needs. */
+/**
+ * In a target, `{slug}` stands for the project's package name (Cargo.toml's or pyproject.toml's), as a file named after
+ * it needs. In the files of a Go item, it stands for the module's path, which a Go file imports the module's own
+ * packages by (`{slug}/internal/theme`).
+ */
 export const SLUG = '{slug}';
 
 /** In the files of a NuGet item, `{pascal}` stands for the project's root namespace, which its C# and XAML name. */
@@ -397,7 +402,8 @@ export const SNAKE = '{snake}';
 // ------------------------------------------------------------------------------------------- versions
 
 function parseVersion(v: string): [number, number, number] | null {
-  const m = /^(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(v.trim());
+  // A Go version starts with a `v` (v2.2.0).
+  const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(v.trim());
   return m ? [Number(m[1]), Number(m[2] ?? 0), Number(m[3] ?? 0)] : null;
 }
 
@@ -439,7 +445,8 @@ function satisfies(comparator: string, v: [number, number, number]): boolean {
 
 /**
  * Whether a version satisfies a requirement: Cargo's ("0.3.0" takes 0.3.x from 0.3.0 on, "=x.y.z"), pip's
- * (">=6.12.1,<6.13"), comparators joined by commas all holding, or a NuGet range ("[2.7.0,3.0.0)", "[2.7.0]").
+ * (">=6.12.1,<6.13"), comparators joined by commas all holding, a NuGet range ("[2.7.0,3.0.0)", "[2.7.0]"), or a Go
+ * version ("v2.2.0" takes v2.x from v2.2.0 on, as Cargo reads 2.2.0).
  */
 export function accepts(requirement: string, version: string): boolean {
   const v = parseVersion(version);
@@ -563,7 +570,8 @@ class NativeRegistryBuilder {
 
   /**
    * What an item carries of a file of the template (its content, a registration line). NuGet: the project's root
-   * namespace as `{pascal}`; pub: the package's name as `{snake}`; the installer fills them. Any other name of the app
+   * namespace as `{pascal}`; pub: the package's name as `{snake}`; Go: the module's path as `{slug}`; the installer
+   * fills them. Any other name of the app
    * (its display name, its slug) cannot be filled in a project not made by create-bodyshell, so an item's file must not
    * hold it; an npm item's file holds none at all.
    */
@@ -575,8 +583,9 @@ class NativeRegistryBuilder {
       });
     }
     const pub = this.def.toolkit.ecosystem === 'pub';
-    if (this.projectRoot === null && !pub) return text;
-    const [allowed, what] = pub ? [SNAKE, "its package's name"] : [PASCAL, 'its root namespace'];
+    const go = this.def.toolkit.ecosystem === 'go';
+    if (this.projectRoot === null && !pub && !go) return text;
+    const [allowed, what] = pub ? [SNAKE, "its package's name"] : go ? [SLUG, "its module's path"] : [PASCAL, 'its root namespace'];
     return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
       if (replacement !== allowed && replacement !== find) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may name the app only by ${what} (${allowed})`);
     });
@@ -639,7 +648,7 @@ class NativeRegistryBuilder {
     this.fail(`no .csproj of the template references the toolkit "${crate}" that components.registry.toolkit names`);
   }
 
-  /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml, package.json) asks for the toolkit the registry names. */
+  /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml, go.mod, package.json) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
     if (ecosystem === 'npm') {
@@ -647,6 +656,14 @@ class NativeRegistryBuilder {
       const asked = npmDependencies(this.read('package.json')).get(crate);
       if (asked === undefined) this.fail(`package.json's dependencies do not name the toolkit "${crate}" that components.registry.toolkit names`);
       if (asked !== version) this.fail(`package.json asks for ${crate} ${asked}, components.registry.toolkit says ${version}`);
+      return;
+    }
+    if (ecosystem === 'go') {
+      // The toolkit is a module that go.mod requires, at the version the registry names: the lowest the items accept.
+      if (!this.files.includes(GO_MOD)) this.fail('no go.mod at the root of the template');
+      const found = requirements(this.read(GO_MOD)).get(crate);
+      if (!found) this.fail(`go.mod does not require the toolkit "${crate}" that components.registry.toolkit names`);
+      if (found.version !== version) this.fail(`go.mod requires ${crate} ${found.version}, components.registry.toolkit says ${version}`);
       return;
     }
     if (ecosystem === 'pub') {
@@ -807,6 +824,9 @@ class NativeRegistryBuilder {
           } else if (file.endsWith('.csproj') || posix.basename(file) === PACKAGES_PROPS) {
             // So do its NuGet packages.
             if (line.trim() && !/^\s*<!--.*-->\s*$/.test(line) && !parseNugetLine(line)) this.fail(`${where}: a component's block of ${posix.basename(file)} holds only PackageReference and PackageVersion lines`);
+          } else if (file === GO_MOD) {
+            // So do its Go modules.
+            if (line.trim() && !line.trim().startsWith('//') && !parseRequirement(line, true)) this.fail(`${where}: a component's block of go.mod holds only requirements`);
           } else if (posix.basename(file) === 'pyproject.toml') {
             // So do its Python packages.
             if (line.trim() && !line.trim().startsWith('#') && !/^\s*"[^"]+"\s*,?\s*(?:#.*)?$/.test(line)) this.fail(`${where}: a component's block of pyproject.toml holds only dependencies`);
@@ -872,7 +892,7 @@ class NativeRegistryBuilder {
     const others = (item.registryDependencies ?? []).filter((n) => n !== BASE_ITEM);
     if (others.length) out.push(`- the components it uses: ${others.map((n) => `[${n}](${n}.md)`).join(', ')}`);
     for (const [ecosystem, list] of Object.entries(item.packages ?? {})) {
-      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : `the ${ecosystem === 'nuget' ? 'NuGet' : ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
+      for (const p of list ?? []) out.push(`- ${ecosystem === 'cargo' ? 'the crate' : ecosystem === 'go' ? 'the Go module' : `the ${ecosystem === 'nuget' ? 'NuGet' : ecosystem} package`} \`${p.name}\` ${p.version}${p.features?.length ? ` (${p.features.join(', ')})` : ''}`);
     }
     for (const m of item.messages ?? []) {
       const n = Object.keys(m.texts).length;

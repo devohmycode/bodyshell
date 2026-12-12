@@ -34,16 +34,19 @@ what it stands on. A change is done when it passes; `--json` gives its result to
   `internal/ui/context.go`.
 - Colours: `internal/theme/light.json` and `dark.json` (each colour in truecolor, 256 and 16 colours); styles built
   from them in `internal/theme/theme.go`; `docs/tokens.md` lists the pairs that must stay readable.
-- Colour depth and symbols (Unicode or ASCII): `internal/theme/depth.go`, `symbols.go`.
+- Colour depth and symbols (Unicode or ASCII): `internal/theme/depth.go`, `symbols.go`; the variable that asks for
+  ASCII: `env.go`.
 - Settings and `settings.toml`: `internal/settings/settings.go`.
-- Every text, in English and French: `internal/i18n/en.go` and `fr.go`.
+- Every text, in English and French: `internal/i18n/locales/en.json` and `fr.json`, and beside them the catalogues
+  of a module or a component (`agents.en.json`, `agents.fr.json`), each text under its whole key.
 - Base components: `internal/components/`.
 - What this project started from (template, version, modules, checks): `bodyshell.json`.
 
 ## Rules
 
 1. Every text the interface shows goes through `c.T("key")` or `c.Tf("key", values…)`, with a literal key, and has
-   its line in both `en.go` and `fr.go`; a key kept in a table goes through `i18n.Key("key")`. `go test ./...`
+   its line in both `en.json` and `fr.json` (`internal/i18n/locales`); a key kept in a table goes through
+   `i18n.Key("key")`. `go test ./...`
    fails when one is missing or unused.
 2. Colours come from the theme's styles (`t.Text`, `t.Muted`, `t.Accent`, `t.Focus`, `t.Selected`…), never a
    written colour, so that the fallbacks and `NO_COLOR` keep working. Boxes and marks come from `t.Sym`, so that
@@ -73,4 +76,5 @@ what it stands on. A change is done when it passes; `--json` gives its result to
 <!-- @bodyshell:end -->
 - The app's name: [Renaming the app](README.md#renaming-the-app).
 - A module this project left out comes in with `npx create-bodyshell add <module>` (for example `gallery`), which
-  merges the template's code with `git apply --3way`: commit your work first.
+  merges the template's code with `git apply --3way`: commit your work first. A single component comes the same way
+  (`npx create-bodyshell add table`; `npx create-bodyshell list --components` names them).

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "plan",
+  "type": "registry:ui",
+  "title": "Plan",
+  "description": "The plan (PlanView): the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.plan": "Plan %d/%d"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.plan": "Plan %d/%d"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Plan is in internal/agent/plan.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/plan.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/plan.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\n\t\"{slug}/internal/components\"\n)\n\n// PlanView draws the agent's task list: \"Plan 1/3\", the tasks done over all of them, then each task with the mark\n// of its state, two columns in.\nfunc PlanView(l Look, tasks []Task, width int) []string {\n\tt := l.Theme\n\tdone := 0\n\tfor _, task := range tasks {\n\t\tif task.Mark == MarkDone {\n\t\t\tdone++\n\t\t}\n\t}\n\tout := []string{t.Text.Render(l.cut(l.Tf(\"agent.plan\", done, len(tasks)), width))}\n\tfor _, task := range tasks {\n\t\tfor i, line := range components.Wrap(task.Text, max(1, width-4)) {\n\t\t\thead := \"  \" + l.Mark(task.Mark) + \" \"\n\t\t\tif i > 0 {\n\t\t\t\thead = strings.Repeat(\" \", 4)\n\t\t\t}\n\t\t\tout = append(out, head+t.Text.Render(line))\n\t\t}\n\t}\n\treturn out\n}\n",
+      "target": "internal/agent/plan.go"
+    },
+    {
+      "path": "internal/agent/plan_test.go",
+      "content": "package agent\n\nimport \"testing\"\n\nfunc TestPlan(t *testing.T) {\n\ttasks := []Task{{\"Read the module\", MarkDone}, {\"Rename it\", MarkRunning}, {\"Run the tests\", MarkWaiting},\n\t\t{\"Ask\", MarkFailed}, {\"Skip\", MarkCancelled}}\n\tsame(t, \"unicode\", PlanView(unicode, tasks, 40),\n\t\t\"Plan 1/5\", \"  ✓ Read the module\", \"  ● Rename it\", \"  ○ Run the tests\", \"  ✗ Ask\", \"  – Skip\")\n\tsame(t, \"ascii\", PlanView(ascii, tasks, 40),\n\t\t\"Plan 1/5\", \"  + Read the module\", \"  * Rename it\", \"  o Run the tests\", \"  x Ask\", \"  - Skip\")\n}\n",
+      "target": "internal/agent/plan_test.go"
+    }
+  ]
+}

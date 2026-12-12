@@ -339,12 +339,13 @@
       "minItems": 1
     },
     "componentPackages": {
-      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml, the pip packages with those of its block in the dependencies of pyproject.toml, the NuGet packages with those of its blocks of the .csproj and Directory.Packages.props, and the npm packages, since package.json holds no marker, with those its own files import, at the ranges package.json's dependencies give them; the native registry and `add` install them in a project.",
+      "description": "The packages a native component needs beyond the template's core, by ecosystem. `check` compares the Cargo crates with those of the component's block (`@bodyshell:if component:<name>`) in Cargo.toml, the pip packages with those of its block in the dependencies of pyproject.toml, the NuGet packages with those of its blocks of the .csproj and Directory.Packages.props, the Go modules with those of its blocks of go.mod, and the npm packages, since package.json holds no marker, with those its own files import, at the ranges package.json's dependencies give them; the native registry and `add` install them in a project.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
       "properties": {
         "cargo": { "description": "Rust crates, as Cargo.toml's [dependencies] name them.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
+        "go":{ "description": "Go modules, as go.mod requires them: `name` is the module's path (\"charm.land/bubbles/v2\"), `version` the version required (\"v2.2.2\"). A module is required once, so the components that share one share its block, marked with their names joined by `||` (`@bodyshell:if gallery || component:list || component:table`); a requirement marked `// indirect` is not a component's.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "npm": { "description": "npm packages, as package.json's dependencies name them: `version` is the range (\"^19.3.1\"). Those the component's own files import, the toolkit's and the base item's aside.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "nuget": { "description": "NuGet packages (.NET), as the component's blocks of the .csproj (PackageReference) and of Directory.Packages.props (PackageVersion) name them: `version` is the version.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "pip": { "description": "Python packages, as the dependencies of pyproject.toml's [project] name them: `version` is the specifier (\">=1.2,<2\"), `features` the extras.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
@@ -356,7 +357,7 @@
       "required": ["name", "version"],
       "additionalProperties": false,
       "properties": {
-        "name": { "description": "The name the project's manifest gives it (Cargo: the key under [dependencies]).", "type": "string", "minLength": 1 },
+        "name": { "description": "The name the project's manifest gives it (Cargo: the key under [dependencies]; Go: the module's path).", "type": "string", "minLength": 1 },
         "version": { "description": "The version requirement, as written in the manifest, e.g. \"0.2\".", "type": "string", "minLength": 1 },
         "features": { "description": "Features (Cargo) or extras (pip) it is built with.", "type": "array", "items": { "type": "string", "minLength": 1 } },
         "package": { "description": "Cargo: the crate's own name, when the key differs (`package = \"…\"`).", "type": "string", "minLength": 1 },
@@ -373,14 +374,14 @@
       "properties": {
         "format": { "enum": ["shadcn", "shadcn-vue", "shadcn-svelte", "native"] },
         "toolkit": {
-          "description": "native: the toolkit's crate (pip: its distribution; nuget and npm: its package; pub: its SDK), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip, \"[2.7.0,3.0.0)\" for NuGet, \"^3.11.4\" for pub, \"^8.0.0\" for npm). The template's Cargo.toml (pyproject.toml, the dependencies of package.json) must ask for the same (its .csproj or pubspec.yaml, a version this accepts), or, for a crate it takes from git, its Cargo.lock lock a version this accepts.",
+          "description": "native: the toolkit's crate (pip: its distribution; nuget and npm: its package; pub: its SDK; go: its module path), by its own name, and the versions the items accept, as its ecosystem writes a requirement (\"0.3.0\" for Cargo, \">=6.12.1,<6.13\" for pip, \"[2.7.0,3.0.0)\" for NuGet, \"^3.11.4\" for pub, \"v2.2.0\" for Go: that version or a later one of the same major version, \"^8.0.0\" for npm). The template's Cargo.toml (pyproject.toml, go.mod, the dependencies of package.json) must ask for the same (its .csproj or pubspec.yaml, a version this accepts), or, for a crate it takes from git, its Cargo.lock lock a version this accepts.",
           "type": "object",
           "required": ["crate", "version"],
           "additionalProperties": false,
           "properties": {
             "crate": { "type": "string", "minLength": 1 },
             "version": { "type": "string", "minLength": 1 },
-            "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), or npm (a package that package.json asks for, by the lowest version its range takes).", "enum": ["cargo", "pip", "nuget", "pub", "npm"] }
+            "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), go (a Go module that go.mod requires), or npm (a package that package.json asks for, by the lowest version its range takes).", "enum": ["cargo", "pip", "nuget", "pub", "go", "npm"] }
           }
         },
         "base": {

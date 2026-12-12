@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table with a header row and a cursor row, on Bubbles' table (Table): ↑ ↓ (k j), Home, End, PgUp and PgDn move the cursor; its titles and cells are given when it is drawn, so that they follow the language.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "go": [
+      {
+        "name": "charm.land/bubbles/v2",
+        "version": "v2.2.2"
+      }
+    ]
+  },
+  "docs": "Table is in internal/components/table.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/table.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/table.go",
+      "content": "package components\n\nimport (\n\t\"charm.land/bubbles/v2/table\"\n\ttea \"charm.land/bubbletea/v2\"\n\t\"charm.land/lipgloss/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Column is a column of a table: its title and its width in cells.\ntype Column = table.Column\n\n// Row is a row of a table, one text per column.\ntype Row = table.Row\n\n// Table is a table with a cursor row, on Bubbles' table: ↑ ↓ (or k j, Home, End, PgUp, PgDn) move the cursor. Its\n// titles and cells are given when it is drawn, so that they follow the language.\ntype Table struct {\n\tmodel table.Model\n}\n\n// NewTable makes a table showing rows rows under its header.\nfunc NewTable(rows int) Table {\n\treturn Table{model: table.New(table.WithHeight(rows + 1))}\n}\n\n// Cursor is the row under the cursor.\nfunc (t *Table) Cursor() int { return t.model.Cursor() }\n\n// SetRows gives the table its rows; the cursor stays inside them.\nfunc (t *Table) SetRows(cols []Column, rows []Row) {\n\twidth := 0\n\tfor _, c := range cols {\n\t\twidth += c.Width + 2 // a cell has a space on each side\n\t}\n\tt.model.SetColumns(cols)\n\tt.model.SetRows(rows)\n\tt.model.SetWidth(width)\n}\n\n// HandleKey takes a key and reports whether it was the table's.\nfunc (t *Table) HandleKey(k tea.KeyPressMsg) bool {\n\tswitch k.String() {\n\tcase \"up\", \"k\", \"down\", \"j\", \"home\", \"end\", \"pgup\", \"pgdown\":\n\t\tt.model.Focus()\n\t\tt.model, _ = t.model.Update(k)\n\t\treturn true\n\t}\n\treturn false\n}\n\n// View draws the table with the theme; the cursor row stands out more when the table has the focus.\nfunc (t *Table) View(th theme.Theme, focused bool) string {\n\tselected := th.SelectedBlur\n\tif focused {\n\t\tselected = th.Selected\n\t}\n\tt.model.SetStyles(table.Styles{\n\t\tHeader:   lipgloss.NewStyle().Inherit(th.Muted).Bold(true).Padding(0, 1),\n\t\tCell:     lipgloss.NewStyle().Padding(0, 1),\n\t\tSelected: selected,\n\t})\n\treturn t.model.View()\n}\n",
+      "target": "internal/components/table.go"
+    },
+    {
+      "path": "internal/components/table_test.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"testing\"\n)\n\nfunc TestTheTableShowsItsRowsAndMovesItsCursor(t *testing.T) {\n\ttb := NewTable(2)\n\ttb.SetRows([]Column{{Title: \"Name\", Width: 10}, {Title: \"Size\", Width: 6}}, []Row{\n\t\t{\"notes.md\", \"4 KB\"}, {\"report.pdf\", \"1 MB\"}, {\"photo.png\", \"860 KB\"},\n\t})\n\tview := tb.View(dark, true)\n\thas(t, view, \"Name\", \"Size\", \"notes.md\", \"report.pdf\")\n\tif strings.Contains(plain(view), \"photo.png\") {\n\t\tt.Error(\"two rows show under the header\")\n\t}\n\tif n := len(strings.Split(view, \"\\n\")); n != 3 {\n\t\tt.Errorf(\"header and two rows, got %d lines:\\n%s\", n, plain(view))\n\t}\n\tfor _, k := range []string{\"down\", \"j\"} {\n\t\tif !tb.HandleKey(press(k)) {\n\t\t\tt.Fatalf(\"%s is the table's\", k)\n\t\t}\n\t}\n\tif tb.Cursor() != 2 {\n\t\tt.Fatalf(\"cursor on row 2, got %d\", tb.Cursor())\n\t}\n\thas(t, tb.View(dark, false), \"photo.png\")\n\ttb.HandleKey(press(\"home\"))\n\tif tb.Cursor() != 0 {\n\t\tt.Fatal(\"Home goes to the first row\")\n\t}\n\tif tb.HandleKey(press(\"enter\")) {\n\t\tt.Fatal(\"Enter is not the table's\")\n\t}\n}\n",
+      "target": "internal/components/table_test.go"
+    }
+  ]
+}

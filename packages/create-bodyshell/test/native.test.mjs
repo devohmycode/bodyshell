@@ -1075,3 +1075,113 @@ test('a native registry of an npm toolkit: TypeScript texts, a component found b
   assert.throws(() => run(['registry', '--source', src]), (e) => /package\.json asks for ink \^8\.0\.0, components\.registry\.toolkit says \^9\.0\.0/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });
+
+test('go.mod: requirements read, compared and added, and Go versions', async () => {
+  const { accepts } = await import('../dist/native.js');
+  const { addModules, componentModules, modulePath, requirements } = await import('../dist/gomod.js');
+  // A Go version is accepted as Cargo reads a requirement: from it on, in the same major version.
+  assert.ok(accepts('v2.2.0', 'v2.2.0') && accepts('v2.2.0', 'v2.5.1'));
+  assert.ok(!accepts('v2.2.0', 'v2.1.9') && !accepts('v2.2.0', 'v3.0.0'));
+  assert.ok(accepts('v0.4.0', 'v0.4.3') && !accepts('v0.4.0', 'v0.5.0'));
+
+  const mod = read(fixture, 'templates/gokit/go.mod');
+  assert.equal(modulePath(mod), 'gokit');
+  assert.equal(modulePath('// The app.\nmodule "example.com/app" // its path\n'), 'example.com/app');
+  assert.equal(modulePath('go 1.26.0\n'), null);
+  assert.deepEqual(requirements(mod).get('example.com/tui/v2'), { name: 'example.com/tui/v2', version: 'v2.2.0', indirect: false });
+  assert.deepEqual(requirements(mod).get('example.com/spring'), { name: 'example.com/spring', version: 'v0.2.0', indirect: true });
+  assert.deepEqual(requirements('module app\n\nrequire example.com/one v1.0.0 // indirect\n').get('example.com/one'), { name: 'example.com/one', version: 'v1.0.0', indirect: true });
+  // The components that share a module share its block; a requirement of another module is not a component's.
+  const bars = [{ name: 'example.com/bars/v2', version: 'v2.1.0' }];
+  assert.deepEqual([...componentModules(mod)], [['meter', bars], ['gauge', bars]]);
+  // A condition any name of which is not enough to keep the block names no component.
+  assert.deepEqual([...componentModules(mod.replace('component:meter || component:gauge', 'gallery && component:meter'))], []);
+
+  // Added at the end of the block of the project's own requirements, once; one already required is left alone.
+  const project = 'module example.com/app\n\ngo 1.26.0\n\nrequire (\n\texample.com/tui/v2 v2.3.0\n)\n\nrequire (\n\texample.com/width v0.4.0 // indirect\n)\n';
+  const done = addModules(project, [...bars, { name: 'example.com/tui/v2', version: 'v2.2.0' }, { name: 'example.com/width', version: 'v0.5.0' }]);
+  assert.deepEqual(done.added, ['example.com/bars/v2']);
+  assert.equal(done.text, project.replace('\texample.com/tui/v2 v2.3.0\n', '\texample.com/tui/v2 v2.3.0\n\texample.com/bars/v2 v2.1.0\n'));
+  assert.deepEqual(addModules(done.text, bars), { text: done.text, added: [] });
+  // No block of its own requirements: the first block; no block at all: one is made, CRLF kept.
+  const indirect = addModules('module app\n\nrequire (\n\texample.com/width v0.4.0 // indirect\n)\n', bars);
+  assert.equal(indirect.text, 'module app\n\nrequire (\n\texample.com/width v0.4.0 // indirect\n\texample.com/bars/v2 v2.1.0\n)\n');
+  assert.equal(addModules('module app\r\n\r\ngo 1.26.0\r\n', bars).text, 'module app\r\n\r\ngo 1.26.0\r\n\r\nrequire (\r\n\texample.com/bars/v2 v2.1.0\r\n)\r\n');
+  assert.equal(addModules('go 1.26.0\n', bars), null);
+});
+
+test('check compares the Go modules a component declares with its blocks of go.mod', () => {
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/gokit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  const fails = (pattern) => assert.throws(() => run(['check', '--source', dir, '--stack', 'gokit']), (e) => pattern.test(e.stdout));
+  // The fixture is no whole template, so check fails on other items: what it says of the modules is in its output.
+  assert.throws(() => run(['check', '--source', dir, '--stack', 'gokit']), (e) => /✓ components 2, 3 in the native registry/.test(e.stdout) && !/E5/.test(e.stdout));
+  manifest.components.items.meter.packages.go = [{ name: 'example.com/bars/v2', version: 'v2.0.0' }];
+  save();
+  fails(/E5 component "meter": module "example\.com\/bars\/v2" is declared as example\.com\/bars\/v2 v2\.0\.0, its block of go\.mod says example\.com\/bars\/v2 v2\.1\.0/);
+  delete manifest.components.items.meter.packages;
+  save();
+  fails(/E5 component "meter": module "example\.com\/bars\/v2" of its block of go\.mod is not declared in components\.items\.meter\.packages\.go/);
+  manifest.components.items.meter.packages = { go: [{ name: 'example.com/bars/v2', version: 'v2.1.0' }, { name: 'example.com/spring', version: 'v0.2.0' }] };
+  save();
+  // A requirement marked indirect is another module's, not the component's.
+  fails(/E5 component "meter": module "example\.com\/spring" is declared but not in its block of go\.mod \(@bodyshell:if component:meter\)/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("a native registry of a Go module: the version go.mod requires, the module's path named {slug}; add fills it and requires its modules", () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/gokit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  run(['registry', '--source', src]);
+  const registry = join(src, 'registry', 'gokit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'meter', 'gauge']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  assert.deepEqual(item('base').toolkit, { crate: 'example.com/tui/v2', version: 'v2.2.0', ecosystem: 'go' });
+  assert.deepEqual(item('base').packages, { go: [{ name: 'example.com/colour', version: 'v1.3.0' }] });
+  // A file imports the module's own packages by its path, left as {slug}; go.mod's lines are packages, not insertions.
+  const meter = item('meter');
+  assert.deepEqual(meter.files.map((f) => f.target), ['internal/widgets/meter.go', 'internal/widgets/meter_test.go']);
+  assert.match(meter.files[0].content, /^\t"\{slug\}\/internal\/theme"$/m);
+  assert.deepEqual(meter.packages, { go: [{ name: 'example.com/bars/v2', version: 'v2.1.0' }] });
+  assert.equal(meter.register, undefined);
+  assert.match(read(registry, 'docs', 'meter.md'), /^- the Go module `example\.com\/bars\/v2` v2\.1\.0$/m);
+
+  // Installed into a module as `go mod init` and `go get` make one: a later version of the same major version.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  const mod = 'module example.com/team/other\n\ngo 1.26.0\n\nrequire example.com/tui/v2 v2.4.1\n';
+  writeFileSync(join(project, 'go.mod'), mod);
+  const first = JSON.parse(run(['add', 'meter', 'gauge', '--registry', registry, '--json'], project));
+  assert.deepEqual(first.native.toolkit, { crate: 'example.com/tui/v2', version: 'v2.4.1' });
+  assert.deepEqual(first.native.go, ['example.com/colour', 'example.com/bars/v2']);
+  assert.deepEqual(first.files, ['go.mod', 'internal/theme/theme.go', 'internal/widgets/gauge.go', 'internal/widgets/meter.go', 'internal/widgets/meter_test.go']);
+  assert.match(read(project, 'internal', 'widgets', 'meter.go'), /^\t"example\.com\/team\/other\/internal\/theme"$/m);
+  assert.equal(read(project, 'go.mod'), `${mod}\nrequire (\n\texample.com/colour v1.3.0\n\texample.com/bars/v2 v2.1.0\n)\n`);
+  const second = JSON.parse(run(['add', 'meter', 'gauge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['meter', 'gauge'], []]);
+
+  // The registry of the one template written for the module the project requires is found by itself.
+  const found = JSON.parse(run(['add', 'meter', '--source', src, '--dry-run', '--json'], project));
+  assert.deepEqual(found.present, ['meter']);
+
+  // Another major version of the toolkit, an older one, or none, stops the install.
+  writeFileSync(join(project, 'go.mod'), mod.replace('v2.4.1', 'v2.1.0'));
+  assert.throws(() => run(['add', 'meter', '--registry', registry, '--json'], project), (e) => /E_TOOLKIT_VERSION/.test(e.stdout));
+  writeFileSync(join(project, 'go.mod'), 'module example.com/team/other\n\ngo 1.26.0\n');
+  assert.throws(() => run(['add', 'meter', '--registry', registry, '--json'], project), (e) => /E_TOOLKIT_MISSING/.test(e.stdout));
+
+  // The template's go.mod must require the toolkit at the version the registry names.
+  const template = join(src, 'templates/gokit');
+  writeFileSync(join(template, 'go.mod'), read(template, 'go.mod').replace('example.com/tui/v2 v2.2.0', 'example.com/tui/v2 v2.3.0'));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /go\.mod requires example\.com\/tui\/v2 v2\.3\.0, components\.registry\.toolkit says v2\.2\.0/.test(e.stdout));
+  writeFileSync(join(template, 'go.mod'), read(template, 'go.mod').replace('v2.3.0', 'v2.2.0'));
+
+  // An item's file may name the app only by its module's path: its display name cannot be filled.
+  const file = join(template, 'internal/widgets/meter.go');
+  writeFileSync(file, `${read(file)}// Go Kit\n`);
+  assert.throws(() => run(['registry', '--source', src]), (e) => /meter\.go holds "Go Kit", which a project names \{name\}: an item's file may name the app only by its module's path \(\{slug\}\)/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});

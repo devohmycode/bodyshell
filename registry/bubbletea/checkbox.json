@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Checkbox keeps whether it is ticked, Enter or Space ticks and unticks it.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Checkbox is in internal/components/checkbox.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/checkbox.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/checkbox.go",
+      "content": "package components\n\nimport (\n\ttea \"charm.land/bubbletea/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Checkbox is a box to tick: Enter or Space ticks or clears it. It draws \"[✓] label\", \"[x] label\" in ASCII.\ntype Checkbox struct {\n\tChecked bool\n}\n\n// HandleKey takes a key and reports whether it was the checkbox's.\nfunc (c *Checkbox) HandleKey(k tea.KeyPressMsg) bool {\n\tswitch k.String() {\n\tcase \"enter\", \"space\":\n\t\tc.Checked = !c.Checked\n\t\treturn true\n\t}\n\treturn false\n}\n\n// View draws the checkbox and its label.\nfunc (c *Checkbox) View(t theme.Theme, label string, focused bool) string {\n\tmark := t.Sym.CheckOff\n\tif c.Checked {\n\t\tmark = t.Sym.CheckOn\n\t}\n\tstyle := t.Text\n\tif focused {\n\t\tstyle = t.Focus\n\t}\n\treturn style.Render(mark + \" \" + label)\n}\n",
+      "target": "internal/components/checkbox.go"
+    },
+    {
+      "path": "internal/components/checkbox_test.go",
+      "content": "package components\n\nimport \"testing\"\n\nfunc TestTheCheckboxTicksWithSpaceAndEnter(t *testing.T) {\n\tvar c Checkbox\n\thas(t, c.View(dark, \"Weekly summary\", false), \"[ ] Weekly summary\")\n\tif !c.HandleKey(press(\"space\")) || !c.Checked {\n\t\tt.Fatal(\"Space ticks the box\")\n\t}\n\thas(t, c.View(dark, \"Weekly summary\", true), \"[✓] Weekly summary\")\n\thas(t, c.View(ascii, \"Weekly summary\", true), \"[x] Weekly summary\")\n\tif !c.HandleKey(press(\"enter\")) || c.Checked {\n\t\tt.Fatal(\"Enter clears it\")\n\t}\n\tif c.HandleKey(press(\"down\")) {\n\t\tt.Fatal(\"↓ is not the checkbox's\")\n\t}\n}\n",
+      "target": "internal/components/checkbox_test.go"
+    }
+  ]
+}

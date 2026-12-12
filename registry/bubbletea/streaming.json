@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text (StreamingView): an answer that arrives in pieces, wrapped at the width, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "code-block"
+  ],
+  "docs": "Streaming text is in internal/agent/streaming.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/streaming.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/streaming.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\n\t\"{slug}/internal/components\"\n)\n\n// StreamingView draws text that arrives in pieces, wrapped at the width, with the ▍ mark after its last character\n// while it still comes (coming). A block fenced by ``` lines, the language after the first fence, is drawn as a code\n// block, two columns in; nothing else of Markdown is read.\nfunc StreamingView(l Look, text string, width int, coming bool) []string {\n\tt := l.Theme\n\tsegs := segments(text)\n\tvar out []string\n\tfor i, s := range segs {\n\t\tlast := i == len(segs)-1\n\t\tif s.code {\n\t\t\tout = append(out, indent(CodeView(l, Code{Language: s.lang, Lines: s.lines}, width-2, coming && last), 2)...)\n\t\t\tcontinue\n\t\t}\n\t\tfor j, line := range s.lines {\n\t\t\twrapped := components.Wrap(line, max(1, width))\n\t\t\tif coming && last && j == len(s.lines)-1 {\n\t\t\t\t// Room for the mark at the end of the last line.\n\t\t\t\twrapped = components.Wrap(line, max(1, width-1))\n\t\t\t\twrapped[len(wrapped)-1] += l.marks().coming\n\t\t\t}\n\t\t\tout = append(out, components.Style(wrapped, t.Text)...)\n\t\t}\n\t}\n\tif coming && (len(segs) == 0 || len(out) == 0) {\n\t\tout = append(out, t.Text.Render(l.marks().coming))\n\t}\n\treturn out\n}\n\n// segment is a run of plain lines, or a fenced block of code.\ntype segment struct {\n\tcode  bool\n\tlang  string\n\tlines []string\n}\n\n// segments splits a text into plain runs and fenced code blocks. A trailing line break adds no empty line, and a\n// block whose closing fence has not come yet is still a block.\nfunc segments(text string) []segment {\n\tif text == \"\" {\n\t\treturn nil\n\t}\n\tlines := strings.Split(strings.ReplaceAll(text, \"\\t\", \"    \"), \"\\n\")\n\tif lines[len(lines)-1] == \"\" {\n\t\tlines = lines[:len(lines)-1]\n\t}\n\tvar segs []segment\n\tcur := segment{}\n\tflush := func() {\n\t\tif cur.code || len(cur.lines) > 0 {\n\t\t\tsegs = append(segs, cur)\n\t\t}\n\t}\n\tfor _, line := range lines {\n\t\tfence := strings.HasPrefix(strings.TrimSpace(line), \"```\")\n\t\tswitch {\n\t\tcase fence && !cur.code:\n\t\t\tflush()\n\t\t\tcur = segment{code: true, lang: strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), \"```\"))}\n\t\tcase fence && cur.code:\n\t\t\tflush()\n\t\t\tcur = segment{}\n\t\tdefault:\n\t\t\tcur.lines = append(cur.lines, line)\n\t\t}\n\t}\n\tflush()\n\treturn segs\n}\n",
+      "target": "internal/agent/streaming.go"
+    },
+    {
+      "path": "internal/agent/streaming_test.go",
+      "content": "package agent\n\nimport \"testing\"\n\nfunc TestStreamingText(t *testing.T) {\n\tsame(t, \"while it comes\", StreamingView(unicode, \"I'll rename the module, then run the tests.\", 30, true),\n\t\t\"I'll rename the module, then\", \"run the tests.▍\")\n\tsame(t, \"once it came\", StreamingView(unicode, \"I'll rename it.\", 30, false), \"I'll rename it.\")\n\tsame(t, \"ASCII\", StreamingView(ascii, \"Hello\", 30, true), \"Hello_\")\n\tsame(t, \"a fenced block of code\", StreamingView(unicode, \"Here:\\n```rust\\npub enum Theme {\\n    Light\", 40, true),\n\t\t\"Here:\", \"  rust\", \"  1  pub enum Theme {\", \"  2      Light▍\")\n\tsame(t, \"nothing yet\", StreamingView(unicode, \"\", 30, true), \"▍\")\n}\n",
+      "target": "internal/agent/streaming_test.go"
+    }
+  ]
+}

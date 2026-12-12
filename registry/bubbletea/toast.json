@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification (Toast): a short message in a box on the theme's surface, its border in the colour of its kind, that goes away by itself after three seconds; a new one replaces the one on screen.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Toast is in internal/components/toast.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/toast.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/toast.go",
+      "content": "package components\n\nimport (\n\t\"strings\"\n\t\"time\"\n\n\ttea \"charm.land/bubbletea/v2\"\n\t\"charm.land/lipgloss/v2\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// ToastDuration is how long a notification stays on screen.\nconst ToastDuration = 3 * time.Second\n\n// Kind says what a notification is about, which sets the colour of its border.\ntype Kind int\n\nconst (\n\tInfo Kind = iota\n\tSuccess\n\tFailure\n)\n\n// ToastExpiredMsg takes a notification away once its time is up.\ntype ToastExpiredMsg struct{ ID int }\n\n// Toast is a notification: a short message in a box that goes away by itself. A new one replaces the one on screen.\ntype Toast struct {\n\tid      int\n\ttext    string\n\tkind    Kind\n\tvisible bool\n}\n\n// Show puts a message on screen; the command it returns takes it away after ToastDuration.\nfunc (t *Toast) Show(text string, kind Kind) tea.Cmd {\n\tt.id++\n\tt.text, t.kind, t.visible = text, kind, true\n\tid := t.id\n\treturn tea.Tick(ToastDuration, func(time.Time) tea.Msg { return ToastExpiredMsg{ID: id} })\n}\n\n// Update hides the notification when its time is up; a message about an older one changes nothing.\nfunc (t *Toast) Update(msg tea.Msg) {\n\tif m, ok := msg.(ToastExpiredMsg); ok && m.ID == t.id {\n\t\tt.visible = false\n\t}\n}\n\n// Visible tells whether a notification is on screen.\nfunc (t *Toast) Visible() bool { return t.visible }\n\n// Text is the message on screen.\nfunc (t *Toast) Text() string { return t.text }\n\n// View draws the notification at most maxWidth cells wide, \"\" when there is none.\nfunc (t *Toast) View(th theme.Theme, maxWidth int) string {\n\tif !t.visible || maxWidth < 8 {\n\t\treturn \"\"\n\t}\n\tvar border lipgloss.Style\n\tswitch t.kind {\n\tcase Success:\n\t\tborder = th.Success\n\tcase Failure:\n\t\tborder = th.Danger\n\tdefault:\n\t\tborder = th.BorderFocus\n\t}\n\tfill := th.OnSurface(th.Text)\n\twidth := min(maxWidth, Width(t.text)+4)\n\tvar body []string\n\tfor _, l := range Wrap(t.text, width-4) {\n\t\tbody = append(body, fill.Render(\" \")+PadWith(fill.Render(l), width-4, fill)+fill.Render(\" \"))\n\t}\n\tf := Frame{Border: th.OnSurface(border), Fill: fill}\n\treturn strings.Join(f.Render(th.Sym, body, width, 0), \"\\n\")\n}\n",
+      "target": "internal/components/toast.go"
+    },
+    {
+      "path": "internal/components/toast_test.go",
+      "content": "package components\n\nimport \"testing\"\n\nfunc TestANotificationShowsThenGoesAway(t *testing.T) {\n\tvar n Toast\n\tif n.View(dark, 40) != \"\" {\n\t\tt.Fatal(\"nothing before Show\")\n\t}\n\tif cmd := n.Show(\"Saved.\", Success); cmd == nil {\n\t\tt.Fatal(\"Show returns the command that ends the notification\")\n\t}\n\thas(t, n.View(dark, 40), \"Saved.\")\n\tn.Show(\"Saved again.\", Info)\n\tn.Update(ToastExpiredMsg{ID: 1})\n\tif !n.Visible() {\n\t\tt.Fatal(\"the end of an older notification leaves the new one\")\n\t}\n\tn.Update(ToastExpiredMsg{ID: 2})\n\tif n.Visible() || n.View(dark, 40) != \"\" {\n\t\tt.Fatal(\"the notification goes away when its time is up\")\n\t}\n}\n",
+      "target": "internal/components/toast_test.go"
+    }
+  ]
+}

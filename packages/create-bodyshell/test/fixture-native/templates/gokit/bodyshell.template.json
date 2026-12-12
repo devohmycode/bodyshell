@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "stack": "gokit",
+  "title": "Gokit",
+  "description": "A tiny native template of a Go toolkit for the CLI's tests",
+  "facets": {
+    "platforms": ["windows"],
+    "languages": ["Go"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": ["Tiny.", "Quick to generate."],
+    "cons": ["Does nothing.", "Only for the tool's tests."]
+  },
+  "requirements": ["Go"],
+  "modules": {
+    "core": { "title": "Core", "description": "The theme and the widgets", "required": true }
+  },
+  "profiles": {
+    "minimal": { "title": "Minimal", "description": "Everything", "modules": ["core"] }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      { "find": "Go Kit", "replace": "{name}" },
+      { "find": "gokit", "replace": "{slug}" }
+    ],
+    "include": ["go.mod", "internal/**"]
+  },
+  "install": { "command": "go mod download" },
+  "next": ["go run ."],
+  "components": {
+    "items": {
+      "meter": {
+        "title": "Meter",
+        "description": "A value between 0 and 1, as a bar.",
+        "files": ["internal/widgets/meter.go", "internal/widgets/meter_test.go"],
+        "packages": { "go": [{ "name": "example.com/bars/v2", "version": "v2.1.0" }] }
+      },
+      "gauge": {
+        "title": "Gauge",
+        "description": "A value between 0 and 1, as a dial.",
+        "files": ["internal/widgets/gauge.go"],
+        "packages": { "go": [{ "name": "example.com/bars/v2", "version": "v2.1.0" }] }
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-gokit",
+      "toolkit": { "crate": "example.com/tui/v2", "version": "v2.2.0", "ecosystem": "go" },
+      "base": {
+        "title": "Gokit base",
+        "description": "The theme every widget reads.",
+        "files": ["internal/theme/theme.go"],
+        "packages": { "go": [{ "name": "example.com/colour", "version": "v1.3.0" }] },
+        "docs": "Run go mod tidy once the items are added."
+      }
+    }
+  }
+}

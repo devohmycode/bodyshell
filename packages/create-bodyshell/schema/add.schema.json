@@ -32,7 +32,7 @@
       "additionalProperties": false,
       "properties": {
         "toolkit": {
-          "description": "The toolkit's crate (package) and the version the project locks (Cargo.lock, uv.lock) or asks for (a .csproj, pubspec.yaml, package.json), which the items accept.",
+          "description": "The toolkit's crate (package, module) and the version the project locks (Cargo.lock, uv.lock) or asks for (a .csproj, pubspec.yaml, go.mod, package.json), which the items accept.",
           "type": "object",
           "required": ["crate", "version"],
           "additionalProperties": false,
@@ -41,6 +41,7 @@
         "crates": { "type": "array", "items": { "type": "string" }, "description": "Crates added to Cargo.toml." },
         "pip": { "type": "array", "items": { "type": "string" }, "description": "Python packages added to the dependencies of pyproject.toml." },
         "nuget": { "type": "array", "items": { "type": "string" }, "description": "NuGet packages added to the .csproj (their versions to Directory.Packages.props under central package management)." },
+        "go": { "type": "array", "items": { "type": "string" }, "description": "Go modules added to the requirements of go.mod; `go mod tidy` then adds those they require." },
         "npm": { "type": "array", "items": { "type": "string" }, "description": "npm packages added to the dependencies of package.json (`reinstall` is then true)." },
         "texts": { "type": "integer", "minimum": 0, "description": "Texts added to the translation files." }
       }

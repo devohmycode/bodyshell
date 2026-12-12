@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "A tool call (ToolCallView): one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "charm.land/bubbletea/v2",
+    "version": "v2.2.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base",
+    "approval",
+    "code-block",
+    "diff"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "internal/i18n/locales/agents.en.json",
+      "texts": {
+        "agent.more": "… %d more lines",
+        "agent.allowed_once": "allowed once",
+        "agent.always_allowed": "always allowed",
+        "agent.denied": "denied"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "internal/i18n/locales/agents.fr.json",
+      "texts": {
+        "agent.more": "… %d lignes de plus",
+        "agent.allowed_once": "autorisé une fois",
+        "agent.always_allowed": "toujours autorisé",
+        "agent.denied": "refusé"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Tool call is in internal/agent/toolcall.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/bubbletea/docs/tool-call.md",
+  "meta": {
+    "template": "bubbletea",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "diff"
+    ]
+  },
+  "files": [
+    {
+      "path": "internal/agent/toolcall.go",
+      "content": "package agent\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"{slug}/internal/components\"\n)\n\n// The most lines an unfolded tool call shows of its arguments and result.\nconst toolLines = 12\n\n// ToolCallView draws a tool call on one line: the mark of its state, the tool's name, a summary of its arguments\n// (\"+1 -1\" after it when the result is a diff), and on the right the answer to its approval and its duration.\n// Unfolded (open), its arguments and its result follow four columns in, twelve lines at most, then \"… 8 more\n// lines\". While the call waits for an answer, the approval card stands in its place. Selected draws the line as\n// the cursor's row; choice and focused are the approval's.\nfunc ToolCallView(l Look, call ToolCall, open bool, width int, selected bool, choice int, focused bool) []string {\n\tif call.Pending() {\n\t\treturn ApprovalView(l, call, width-2, choice, focused)\n\t}\n\tt := l.Theme\n\ttook := call.Took\n\tif call.Mark == MarkRunning {\n\t\ttook = l.Now.Sub(call.Since)\n\t}\n\tright := Duration(took)\n\tif note := l.answerNote(call.Answer); note != \"\" {\n\t\tright = note + \" \" + t.Sym.Dot + \" \" + right\n\t}\n\tcounts := \"\"\n\tif call.Result.Diff != nil {\n\t\tadded, removed := call.Result.Diff.Counts()\n\t\tcounts = fmt.Sprintf(\"+%d -%d\", added, removed)\n\t}\n\tname := l.cut(call.Name, max(1, width-2))\n\troom := width - 2 - components.Width(name) - 2 - components.Width(right) - 2\n\tif counts != \"\" {\n\t\troom -= len(counts) + 2\n\t}\n\tsummary := \"\"\n\tif room > 0 {\n\t\tsummary = l.cut(call.Summary, room)\n\t}\n\tif components.Width(name)+2+components.Width(right)+1 > width {\n\t\tright = \"\"\n\t}\n\n\tplain := markChar(l, call.Mark) + \" \" + name\n\tstyled := l.Mark(call.Mark) + \" \" + t.Bold.Render(name)\n\tif summary != \"\" {\n\t\tplain += \"  \" + summary\n\t\tstyled += \"  \" + t.Text.Render(summary)\n\t}\n\tif counts != \"\" {\n\t\tadded, removed := call.Result.Diff.Counts()\n\t\tplain += \"  \" + counts\n\t\tstyled += \"  \" + l.Counts(added, removed)\n\t}\n\tgap := strings.Repeat(\" \", max(1, width-components.Width(plain)-components.Width(right)))\n\tout := []string{styled + gap + t.Muted.Render(right)}\n\tif selected {\n\t\tout[0] = l.selected(plain+gap+right, width)\n\t}\n\tif !open {\n\t\treturn out\n\t}\n\n\tvar body []string\n\tfor _, line := range lines(call.Args) {\n\t\tbody = append(body, t.Muted.Render(l.cut(line, width-4)))\n\t}\n\tswitch r := call.Result; {\n\tcase r.Diff != nil:\n\t\tbody = append(body, DiffView(l, *r.Diff, width-4, false)...)\n\tcase r.Code != nil:\n\t\tbody = append(body, CodeView(l, *r.Code, width-4, false)...)\n\tdefault:\n\t\tfor _, line := range lines(r.Text) {\n\t\t\tbody = append(body, t.Text.Render(l.cut(line, width-4)))\n\t\t}\n\t}\n\tif len(body) > toolLines {\n\t\tmore := len(body) - toolLines\n\t\tbody = append(body[:toolLines], t.Muted.Render(l.cut(l.Tf(\"agent.more\", more), width-4)))\n\t}\n\treturn append(out, indent(body, 4)...)\n}\n\n// lines splits a text into its lines, none for an empty text.\nfunc lines(s string) []string {\n\tif s == \"\" {\n\t\treturn nil\n\t}\n\treturn strings.Split(strings.TrimRight(strings.ReplaceAll(s, \"\\t\", \"    \"), \"\\n\"), \"\\n\")\n}\n\n// markChar is the mark of a state without its colour.\nfunc markChar(l Look, m Mark) string {\n\tmk := l.marks()\n\tswitch m {\n\tcase MarkRunning:\n\t\treturn mk.running\n\tcase MarkDone:\n\t\treturn mk.done\n\tcase MarkFailed:\n\t\treturn mk.failed\n\tcase MarkCancelled:\n\t\treturn mk.cancelled\n\tdefault:\n\t\treturn mk.waiting\n\t}\n}\n\n// answerNote is what an answered approval leaves on the tool's line.\nfunc (l Look) answerNote(a Answer) string {\n\tswitch a {\n\tcase AllowOnce:\n\t\treturn l.T(\"agent.allowed_once\")\n\tcase AllowAlways:\n\t\treturn l.T(\"agent.always_allowed\")\n\tcase Deny:\n\t\treturn l.T(\"agent.denied\")\n\t}\n\treturn \"\"\n}\n",
+      "target": "internal/agent/toolcall.go"
+    },
+    {
+      "path": "internal/agent/toolcall_test.go",
+      "content": "package agent\n\nimport (\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n\n\t\"github.com/charmbracelet/x/ansi\"\n)\n\nfunc TestToolCall(t *testing.T) {\n\tcall := ToolCall{ID: \"c1\", Name: \"read_file\", Summary: \"src/settings.rs\", Mark: MarkDone, Took: 200 * time.Millisecond}\n\tsame(t, \"unicode\", ToolCallView(unicode, call, false, 40, false, 0, false), row(\"✓ read_file  src/settings.rs\", \"0.2 s\", 40))\n\tsame(t, \"ascii\", ToolCallView(ascii, call, false, 40, false, 0, false), row(\"+ read_file  src/settings.rs\", \"0.2 s\", 40))\n\trunning := call\n\trunning.Mark, running.Since = MarkRunning, t0.Add(-1500*time.Millisecond)\n\tsame(t, \"running\", ToolCallView(unicode, running, false, 40, false, 0, false), row(\"● read_file  src/settings.rs\", \"1.5 s\", 40))\n\n\tedit := ToolCall{Name: \"edit_file\", Summary: \"src/settings.rs\", Mark: MarkDone, Took: 100 * time.Millisecond,\n\t\tAsked: true, Answer: AllowOnce, Result: Result{Diff: &Diff{Path: \"src/settings.rs\", Lines: []DiffLine{\n\t\t\t{Removed, 13, \"a\"}, {Added, 13, \"b\"}}}}}\n\tsame(t, \"unfolded with its diff\", ToolCallView(unicode, edit, true, 70, false, 0, false),\n\t\trow(\"✓ edit_file  src/settings.rs  +1 -1\", \"allowed once · 0.1 s\", 70),\n\t\t\"    src/settings.rs\", \"    13 - a\", \"    13 + b\")\n\tsame(t, \"a narrow line: the summary is cut, the right part stays\", ToolCallView(unicode, edit, false, 46, false, 0, false),\n\t\trow(\"✓ edit_file  src…  +1 -1\", \"allowed once · 0.1 s\", 46))\n\tfits(t, \"narrower still\", ToolCallView(unicode, edit, false, 30, false, 0, false), 30)\n\n\tmany := ToolCall{Name: \"run_tests\", Mark: MarkDone, Result: Result{Text: strings.Repeat(\"ok\\n\", 20)}}\n\tlines := plain(ToolCallView(unicode, many, true, 40, false, 0, false))\n\tif len(lines) != 1+12+1 || lines[13] != \"    … 8 more lines\" {\n\t\tt.Errorf(\"twelve lines at most: %q\", lines)\n\t}\n\tif lines := plain(ToolCallView(ascii, many, true, 40, false, 0, false)); lines[13] != \"    ... 8 more lines\" {\n\t\tt.Errorf(\"ascii: %q\", lines[13])\n\t}\n\tdenied := ToolCall{Name: \"edit_file\", Mark: MarkCancelled, Asked: true, Answer: Deny}\n\tif got := plain(ToolCallView(unicode, denied, false, 40, false, 0, false))[0]; !strings.HasPrefix(got, \"– edit_file\") || !strings.Contains(got, \"denied\") {\n\t\tt.Errorf(\"a denied call: %q\", got)\n\t}\n\tif got := ToolCallView(unicode, call, false, 40, true, 0, false)[0]; !strings.Contains(got, \"\\x1b[\") || ansi.Strip(got) != row(\"✓ read_file  src/settings.rs\", \"0.2 s\", 40) {\n\t\tt.Errorf(\"the selected line is drawn whole: %q\", got)\n\t}\n\tasked := ToolCall{ID: \"c2\", Name: \"edit_file\", Touches: \"src/settings.rs  +1 -1\", Asked: true, Mark: MarkRunning}\n\tif !strings.Contains(ToolCallView(unicode, asked, false, 54, false, 0, true)[0], \"Allow edit_file?\") {\n\t\tt.Error(\"a call waiting for an answer is drawn as its approval\")\n\t}\n}\n",
+      "target": "internal/agent/toolcall_test.go"
+    }
+  ]
+}
