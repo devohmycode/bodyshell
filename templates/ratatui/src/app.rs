@@ -223,9 +223,11 @@ impl App {
     }
 
     /// Shows a notification, which goes away by itself.
+    // @bodyshell-example toast
     pub fn notify(&mut self, text: impl Into<String>, kind: Kind) {
         self.toast = Some(Toast::new(text, kind, self.now));
     }
+    // @bodyshell-example-end
 
     /// Opens a confirmation dialog; `action` says what its answer does.
     pub fn confirm(&mut self, dialog: Dialog, action: Action) {

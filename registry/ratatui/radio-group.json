@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (radio): ← → choose the option before or after, Enter and Space the next one.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod radio;"
+    }
+  ],
+  "docs": "Radio group is in src/components/radio.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/radio-group.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/radio.rs",
+      "content": "//! Radio buttons on one row, `( ) System   (•) Dark   ( ) Light`: ← → choose the option before or after, Enter and\n//! Space the next one.\n\nuse ratatui::crossterm::event::{KeyCode, KeyEvent};\nuse ratatui::style::Modifier;\nuse ratatui::text::{Line, Span};\n\nuse super::is_press;\nuse crate::text::width;\nuse crate::theme::Theme;\n\n/// The row of options, `gap` columns apart, and the columns where each starts and ends (for the mouse).\npub fn radio(options: &[&str], selected: usize, focused: bool, t: &Theme, gap: u16) -> (Line<'static>, Vec<(u16, u16)>) {\n    let mut spans = Vec::new();\n    let mut places = Vec::new();\n    let mut x = 0u16;\n    for (i, option) in options.iter().enumerate() {\n        if i > 0 {\n            spans.push(Span::raw(\" \".repeat(gap as usize)));\n            x += gap;\n        }\n        let chosen = i == selected;\n        let mark = if chosen { t.sym.radio_on } else { t.sym.radio_off };\n        let style = match (chosen, focused) {\n            (true, true) => t.accent().add_modifier(Modifier::BOLD),\n            (true, false) => t.accent(),\n            (false, _) => t.text(),\n        };\n        let text = format!(\"{mark} {option}\");\n        let w = width(&text) as u16;\n        places.push((x, x + w));\n        x += w;\n        spans.push(Span::styled(text, style));\n    }\n    (Line::from(spans), places)\n}\n\n/// The option a key chooses, if it chooses one.\npub fn handle(key: &KeyEvent, selected: usize, len: usize) -> Option<usize> {\n    match key.code {\n        KeyCode::Left | KeyCode::Char('h') => Some(selected.saturating_sub(1)),\n        KeyCode::Right | KeyCode::Char('l') => Some((selected + 1).min(len.saturating_sub(1))),\n        _ if is_press(key) => Some((selected + 1) % len.max(1)),\n        _ => None,\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::widgets::Widget;\n\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n    use crate::theme::ColorDepth;\n\n    #[test]\n    fn the_chosen_option_is_marked_and_the_arrows_change_it() {\n        let t = theme();\n        let rows = render(36, 1, |a, b| radio(&[\"System\", \"Dark\", \"Light\"], 1, true, &t, 3).0.render(a, b));\n        assert_eq!(rows[0], \"( ) System   (•) Dark   ( ) Light   \");\n        assert_eq!(handle(&key(KeyCode::Right), 1, 3), Some(2));\n        assert_eq!(handle(&key(KeyCode::Right), 2, 3), Some(2));\n        assert_eq!(handle(&key(KeyCode::Left), 1, 3), Some(0));\n        assert_eq!(handle(&key(KeyCode::Enter), 2, 3), Some(0));\n        assert_eq!(handle(&key(KeyCode::Up), 1, 3), None);\n    }\n\n    #[test]\n    fn ascii_marks_the_option_with_a_star_and_each_place_is_known() {\n        let t = Theme::new(true, ColorDepth::TrueColor, true);\n        let (line, places) = radio(&[\"Unicode\", \"ASCII\"], 0, false, &t, 3);\n        let rows = render(22, 1, |a, b| line.render(a, b));\n        assert_eq!(rows[0], \"(*) Unicode   ( ) ASCI\");\n        assert_eq!(places, [(0, 11), (14, 23)]);\n    }\n}\n",
+      "target": "src/components/radio.rs"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
-//! The characters the interface draws with: Unicode by default, ASCII for terminals without it (a setting,
-//! `BODYSHELL_ASCII=1`, or a locale that is not UTF-8; see `terminal::Env`).
+//! The characters the interface draws with: Unicode by default, ASCII for terminals without it (the app chooses, from
+//! a setting, an environment variable or a locale that is not UTF-8: see `terminal::Env`).
+//!
+//! A few of them belong to the agent components: each sits in a block of its own, as the component that draws it.
 
 use ratatui::symbols::border;
 
@@ -37,11 +39,15 @@ pub struct Symbols {
     /// The arrow keys, as the status bar and the hints name them.
     pub up_down: &'static str,
     pub left_right: &'static str,
-    // @bodyshell:if agents
+    // @bodyshell:if component:plan
     /// The state of a task or a tool call: waiting, running, done, failed, cancelled.
     pub states: [&'static str; 5],
+    // @bodyshell:end
+    // @bodyshell:if component:code-block
     /// The end of a text still arriving.
     pub caret: &'static str,
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
     /// Something new below, in the conversation.
     pub below: &'static str,
     // @bodyshell:end
@@ -67,9 +73,13 @@ pub const UNICODE: Symbols = Symbols {
     spinner: &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"],
     up_down: "↑↓",
     left_right: "←→",
-    // @bodyshell:if agents
+    // @bodyshell:if component:plan
     states: ["○", "●", "✓", "✗", "–"],
+    // @bodyshell:end
+    // @bodyshell:if component:code-block
     caret: "▍",
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
     below: "↓",
     // @bodyshell:end
 };
@@ -103,9 +113,13 @@ pub const ASCII: Symbols = Symbols {
     spinner: &["|", "/", "-", "\\"],
     up_down: "Up/Down",
     left_right: "Left/Right",
-    // @bodyshell:if agents
+    // @bodyshell:if component:plan
     states: ["o", "*", "+", "x", "-"],
+    // @bodyshell:end
+    // @bodyshell:if component:code-block
     caret: "_",
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
     below: "v",
     // @bodyshell:end
 };
@@ -143,13 +157,17 @@ mod tests {
             ASCII.thumb,
             ASCII.up_down,
             ASCII.left_right,
-            // @bodyshell:if agents
+            // @bodyshell:if component:plan
             ASCII.states[0],
             ASCII.states[1],
             ASCII.states[2],
             ASCII.states[3],
             ASCII.states[4],
+            // @bodyshell:end
+            // @bodyshell:if component:code-block
             ASCII.caret,
+            // @bodyshell:end
+            // @bodyshell:if component:conversation
             ASCII.below,
             // @bodyshell:end
         ];

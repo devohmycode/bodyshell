@@ -14,7 +14,7 @@
 # tests the items bring must pass. avalonia's are C# and AXAML too: there the hand-written project gets a window of
 # every component and tests that drive it on Avalonia's headless platform (scripts/native-registry/avalonia).
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -104,6 +104,36 @@ case "$stack" in
         echo 'mod icons;'
         echo '#[allow(dead_code)]'
         echo 'mod theme;'
+        echo
+        echo 'fn main() {}'
+      } > "$1/src/main.rs"
+    }
+    ;;
+  ratatui)
+    ecosystem=cargo
+    # A Rust binary as `cargo new` makes it, with Ratatui as the base item's docs ask: its default features bring
+    # crossterm, which the components read keys from.
+    fresh_project() { # <folder> <toolkit crate> <toolkit version>
+      cargo new --vcs none --bin --name native_app "$1"
+      printf '%s = "%s"\n' "$2" "$3" >> "$1/Cargo.toml"
+    }
+    # The base's modules, declared in src/main.rs as its docs say, and `mod agent;` as the agent components'
+    # src/agent/mod.rs says. Nothing calls them, so those the base's docs mark are allowed dead code.
+    declare_modules() { # <folder>
+      {
+        echo 'mod components;'
+        echo '#[allow(dead_code)]'
+        echo 'mod i18n;'
+        echo '#[allow(dead_code)]'
+        echo 'mod symbols;'
+        echo '#[allow(dead_code)]'
+        echo 'mod text;'
+        echo '#[allow(dead_code)]'
+        echo 'mod theme;'
+        if [ -f "$1/src/agent/mod.rs" ]; then
+          echo '#[allow(dead_code)]'
+          echo 'mod agent;'
+        fi
         echo
         echo 'fn main() {}'
       } > "$1/src/main.rs"

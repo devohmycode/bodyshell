@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Confirmation dialog",
+  "description": "A confirmation dialog in the middle of the screen (Dialog), with a title, a message and two buttons: ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod dialog;"
+    }
+  ],
+  "docs": "Confirmation dialog is in src/components/dialog.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/dialog.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/dialog.rs",
+      "content": "//! A confirmation dialog in the middle of the screen: ← → or Tab choose a button, Enter presses it, Esc cancels. A\n//! dialog that deletes something starts on \"Cancel\".\n\nuse ratatui::buffer::Buffer;\nuse ratatui::crossterm::event::{KeyCode, KeyEvent};\nuse ratatui::layout::Rect;\nuse ratatui::text::{Line, Span};\nuse ratatui::widgets::{Block, Clear, Padding, Paragraph, Widget};\n\nuse super::is_press;\nuse crate::text::{width, wrap};\nuse crate::theme::Theme;\n\n/// The button a dialog closed with.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Answer {\n    Confirm,\n    Cancel,\n}\n\n#[derive(Clone, Debug)]\npub struct Dialog {\n    pub title: String,\n    pub message: String,\n    pub confirm: String,\n    pub cancel: String,\n    /// The confirmation deletes or loses something: drawn in the danger colour, and not chosen at first.\n    pub danger: bool,\n    /// 0 for the confirmation, 1 for \"Cancel\".\n    pub selected: usize,\n}\n\nimpl Dialog {\n    pub fn new(title: &str, message: &str, confirm: &str, cancel: &str, danger: bool) -> Self {\n        Self { title: title.into(), message: message.into(), confirm: confirm.into(), cancel: cancel.into(), danger, selected: usize::from(danger) }\n    }\n\n    /// The answer a key gives, if it closes the dialog.\n    pub fn handle(&mut self, key: &KeyEvent) -> Option<Answer> {\n        match key.code {\n            KeyCode::Esc => Some(Answer::Cancel),\n            KeyCode::Left | KeyCode::Right | KeyCode::Tab | KeyCode::BackTab | KeyCode::Char('h') | KeyCode::Char('l') => {\n                self.selected = 1 - self.selected;\n                None\n            }\n            _ if is_press(key) => Some(self.answer(self.selected)),\n            _ => None,\n        }\n    }\n\n    /// The answer of a button: 0, the confirmation, or 1, \"Cancel\".\n    pub fn answer(&self, button: usize) -> Answer {\n        if button == 0 { Answer::Confirm } else { Answer::Cancel }\n    }\n\n    /// Draws the dialog over `screen`; returns where its two buttons are, for the mouse.\n    pub fn render(&self, screen: Rect, buf: &mut Buffer, t: &Theme) -> [Rect; 2] {\n        let w = screen.width.saturating_sub(4).min(56);\n        let lines = wrap(&self.message, w.saturating_sub(4) as usize);\n        let h = (lines.len() as u16 + 6).min(screen.height);\n        let area = Rect::new(screen.x + (screen.width - w) / 2, screen.y + (screen.height - h) / 2, w, h);\n        Clear.render(area, buf);\n        let block = Block::bordered()\n            .border_set(t.sym.border)\n            .border_style(t.border(true))\n            .style(t.surface())\n            .padding(Padding::new(1, 1, 1, 0))\n            .title(Line::styled(format!(\" {} \", self.title), t.bold()));\n        let inner = block.inner(area);\n        block.render(area, buf);\n        let mut text: Vec<Line> = lines.into_iter().map(|l| Line::styled(l, t.text())).collect();\n        text.push(Line::raw(\"\"));\n        let labels = [format!(\"[ {} ]\", self.confirm), format!(\"[ {} ]\", self.cancel)];\n        let styles = [\n            if self.selected == 0 {\n                t.selected(true)\n            } else if self.danger {\n                t.danger()\n            } else {\n                t.text()\n            },\n            if self.selected == 1 { t.selected(true) } else { t.text() },\n        ];\n        let total = width(&labels[0]) + 2 + width(&labels[1]);\n        let left = (inner.width as usize).saturating_sub(total) / 2;\n        text.push(Line::from(vec![\n            Span::raw(\" \".repeat(left)),\n            Span::styled(labels[0].clone(), styles[0]),\n            Span::raw(\"  \"),\n            Span::styled(labels[1].clone(), styles[1]),\n        ]));\n        let buttons_y = inner.y + text.len() as u16 - 1;\n        Paragraph::new(text).render(inner, buf);\n        let x0 = inner.x + left as u16;\n        let x1 = x0 + width(&labels[0]) as u16 + 2;\n        [Rect::new(x0, buttons_y, width(&labels[0]) as u16, 1), Rect::new(x1, buttons_y, width(&labels[1]) as u16, 1)]\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n\n    #[test]\n    fn the_dialog_asks_and_the_keys_answer() {\n        let t = theme();\n        let mut d = Dialog::new(\"Delete the draft?\", \"The draft will be gone for good.\", \"Delete\", \"Cancel\", true);\n        let mut buttons = [Rect::default(); 2];\n        let rows = render(60, 12, |a, b| buttons = d.render(a, b, &t));\n        assert!(rows[2].contains(\"┌ Delete the draft? ─\"), \"{rows:#?}\");\n        assert!(rows[4].contains(\"The draft will be gone for good.\"));\n        assert!(rows[6].contains(\"[ Delete ]  [ Cancel ]\"));\n        assert_eq!(buttons[0].y, 6);\n        assert_eq!(rows[6].chars().skip(buttons[1].x as usize).take(10).collect::<String>(), \"[ Cancel ]\");\n        assert_eq!(d.handle(&key(KeyCode::Enter)), Some(Answer::Cancel), \"a dialog that deletes starts on Cancel\");\n        assert_eq!(d.handle(&key(KeyCode::Left)), None);\n        assert_eq!(d.handle(&key(KeyCode::Enter)), Some(Answer::Confirm));\n        assert_eq!(d.handle(&key(KeyCode::Esc)), Some(Answer::Cancel));\n        assert_eq!(Dialog::new(\"Restore?\", \"\", \"Restore\", \"Cancel\", false).selected, 0);\n    }\n}\n",
+      "target": "src/components/dialog.rs"
+    }
+  ]
+}

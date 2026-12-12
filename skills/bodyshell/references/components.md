@@ -69,6 +69,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   the base's theme and bring no file. Declare `mod widgets;` and the base's `i18n`, `icons` and `theme` under
   `#[allow(dead_code)]`, then call `theme::apply` once the context is made; the registry's README gives every step
   ("Installing an egui component").
+- ratatui's components, the first of a terminal template, install the same way into a Rust project on Ratatui 0.30
+  made otherwise (`cargo add ratatui@0.30.2`, whose default features bring crossterm): `add <name> --stack ratatui
+  --json`. A base component is a file in `src/components/`, its line goes into `src/components/mod.rs`; an agent
+  component is a file in `src/agent/`, with the conversation's model (`agent-model`), its line in `src/agent/mod.rs`,
+  the symbols it draws in `src/symbols.rs` and its French texts in `locales/fr.toml`. Declare `mod components;`, the
+  base's `i18n`, `symbols`, `text` and `theme` under `#[allow(dead_code)]`, and `mod agent;` the same way once an agent
+  component is there, then draw with `theme::Theme::new(dark, depth, ascii)`; the registry's README gives every step
+  ("Installing a ratatui component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -845,4 +853,34 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | core | Several lines of text that grow with what is typed up to a cap and then scroll, with the text field's label, hint and error. |
 | `toast` | core | A notification that goes away by itself, kept while hovered, with info, success, warning and error tones and an optional action; it never takes the focus. |
 | `tooltip` | core | A short text about a control, in the theme's look, shown as the pointer rests on it after a short delay and hidden by any key; its words may follow a state or the locale. |
+
+### ratatui
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | A Source that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and Conversation::apply, the pure function that applies an event to it, the Source a real agent implements, and the rows and context the components draw with. |
+| `approval` | agents | An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk). |
+| `button` | core | A button, `[ Restore the defaults ]`, in the focus style while it has the focus (button): Enter or Space presses it. |
+| `checkbox` | core | A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Checkbox keeps whether it is ticked, Enter or Space ticks and unticks it. |
+| `code-block` | agents | A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways. |
+| `composer` | agents | The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent. |
+| `conversation` | agents | The conversation: the turns one under the other in a view that scrolls (View), which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below. |
+| `dialog` | core | A confirmation dialog in the middle of the screen (Dialog), with a title, a message and two buttons: ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel. |
+| `diff` | agents | A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours. |
+| `list` | core | A selectable list in a box (SelectList): ↑ ↓ (k j), Home and End move the selected row, which stays in view, in the accent while the list has the focus. |
+| `message` | agents | A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, reasoning, plan, tool calls), indented by two columns. |
+| `plan` | agents | The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII). |
+| `progress-bar` | core | A progress bar, `████████░░░░  50%` (`########----` in ASCII), with its value (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it. |
+| `radio-group` | core | Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (radio): ← → choose the option before or after, Enter and Space the next one. |
+| `reasoning` | agents | The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text. |
+| `select` | core | A dropdown list, `[ English  ▾ ]` (Select): ← → choose the value before or after, Enter opens the list under it, where ↑ ↓ move, Enter chooses and Esc closes. |
+| `spinner` | core | A spinner beside a label, `⠋ Working…` (`\| Working...` in ASCII), one frame every tenth of a second while it turns (Spinner): Enter or Space starts and stops it. |
+| `status-line` | agents | The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing. |
+| `streaming` | agents | Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block. |
+| `table` | core | A table in a box with a header row (DataTable): ↑ ↓ (k j), Home and End move the selected row. |
+| `tabs` | core | A row of tabs (TabBar): ← → (h l) open the tab before or after; the open one stands out, the others are muted. |
+| `text-field` | core | A one-line text field in a box (TextField), with a placeholder while it is empty: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase. |
+| `toast` | core | A notification: a toast at the bottom right of the content (Toast), in the colour of its kind, that goes away by itself after three seconds. |
+| `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
 <!-- /create-bodyshell docs: components -->

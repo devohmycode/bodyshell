@@ -261,7 +261,7 @@ mod tests {
 
     #[test]
     fn every_text_stays_readable_on_what_it_stands_on() {
-        for (name, p) in [("light", Palette::light()), ("dark", Palette::dark())] {
+        for (name, p) in [("the light theme", Palette::light()), ("the dark theme", Palette::dark())] {
             let pairs = [
                 ("text on background", p.text, p.background),
                 ("text on surface", p.text, p.surface),

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second while it turns (Spinner): Enter or Space starts and stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod spinner;"
+    }
+  ],
+  "docs": "Spinner is in src/components/spinner.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/spinner.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/spinner.rs",
+      "content": "//! A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second while it\n//! turns: Enter or Space starts and stops it.\n\nuse std::time::{Duration, Instant};\n\nuse ratatui::crossterm::event::KeyEvent;\nuse ratatui::text::{Line, Span};\n\nuse super::is_press;\nuse crate::theme::Theme;\n\nconst FRAME: Duration = Duration::from_millis(100);\n\n#[derive(Clone, Debug, Default)]\npub struct Spinner {\n    /// Since when it turns, if it does.\n    since: Option<Instant>,\n}\n\nimpl Spinner {\n    /// Starts or stops it; returns whether the key was one of the spinner's.\n    pub fn handle(&mut self, key: &KeyEvent, now: Instant) -> bool {\n        if is_press(key) {\n            self.since = if self.since.is_some() { None } else { Some(now) };\n        }\n        is_press(key)\n    }\n\n    pub fn turning(&self) -> bool {\n        self.since.is_some()\n    }\n\n    /// The frame shown at `now`.\n    pub fn frame(&self, now: Instant, t: &Theme) -> &'static str {\n        let frames = t.sym.spinner;\n        let i = self.since.map_or(0, |s| (now.saturating_duration_since(s).as_millis() / FRAME.as_millis()) as usize);\n        frames[i % frames.len()]\n    }\n\n    pub fn line(&self, now: Instant, label: &str, focused: bool, t: &Theme) -> Line<'static> {\n        let style = if self.turning() { t.accent() } else { t.muted() };\n        let label_style = if focused { t.focus() } else { t.text() };\n        Line::from(vec![Span::styled(self.frame(now, t), style), Span::raw(\" \"), Span::styled(label.to_string(), label_style)])\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::crossterm::event::KeyCode;\n    use ratatui::widgets::Widget;\n\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n    use crate::theme::ColorDepth;\n\n    #[test]\n    fn the_spinner_turns_one_frame_every_tenth_of_a_second() {\n        let t = theme();\n        let now = Instant::now();\n        let mut s = Spinner::default();\n        assert_eq!(render(10, 1, |a, b| s.line(now, \"Stopped\", false, &t).render(a, b))[0], \"⠋ Stopped \");\n        assert!(s.handle(&key(KeyCode::Enter), now));\n        assert!(s.turning());\n        assert_eq!(s.frame(now + Duration::from_millis(250), &t), \"⠹\");\n        let ascii = Theme::new(true, ColorDepth::TrueColor, true);\n        assert_eq!(s.frame(now + Duration::from_millis(100), &ascii), \"/\");\n        assert!(s.handle(&key(KeyCode::Char(' ')), now));\n        assert!(!s.turning());\n        assert!(!s.handle(&key(KeyCode::Left), now));\n    }\n}\n",
+      "target": "src/components/spinner.rs"
+    }
+  ]
+}

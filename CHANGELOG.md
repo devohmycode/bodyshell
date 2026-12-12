@@ -69,6 +69,14 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
   colours, the rules the components share, the icons and the translation code, which now takes its language from
   the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Ratatui's native registry, the first of a terminal template.** ratatui's 12 base components and the 11 components
+  of its Agent page install alone, with `create-bodyshell add`, into any Ratatui 0.30 project (`registry/ratatui/`),
+  and the agent components into a `minimal` project, without the page. The base item holds the palette with its
+  colour fallbacks, the Unicode and ASCII symbols, text in terminal columns, the translation code and the keys the
+  components share; the agent components share `agent-model`, the conversation's data, and the demo is an item too.
+  A component's symbols and French texts sit in blocks of their own. `registry/README.md` says what a terminal item is,
+  for the other terminal templates. CI installs every item into a project the tool made and into one made by
+  `cargo new`, on Linux, Windows and macOS.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

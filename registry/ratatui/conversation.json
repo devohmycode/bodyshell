@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "conversation",
+  "type": "registry:ui",
+  "title": "Conversation",
+  "description": "The conversation: the turns one under the other in a view that scrolls (View), which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "message"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "new": "nouveau"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "pub mod code_block;",
+      "line": "pub mod conversation;"
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "pub caret: &'static str,",
+      "line": "    /// Something new below, in the conversation."
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "/// Something new below, in the conversation.",
+      "line": "    pub below: &'static str,",
+      "continues": true
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "caret: \"▍\",",
+      "line": "    below: \"↓\","
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "caret: \"_\",",
+      "line": "    below: \"v\","
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.caret,",
+      "line": "            ASCII.below,"
+    }
+  ],
+  "docs": "Conversation is in src/agent/conversation.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/conversation.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "plan",
+      "reasoning",
+      "code-block",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call",
+      "message"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/conversation.rs",
+      "content": "//! The conversation: the turns one under the other, a blank row between two, in a view that scrolls. The view follows\n//! the latest line while the reader is at the bottom; scrolling up lets go, a `↓ new` mark shows in its bottom right\n//! corner when something arrives, and End (or scrolling back to the bottom) follows again.\n\nuse ratatui::buffer::Buffer;\nuse ratatui::layout::Rect;\nuse ratatui::style::Modifier;\nuse ratatui::text::Line;\nuse ratatui::widgets::Widget;\n\nuse super::events::Conversation;\nuse super::{Ctx, Row, message};\nuse crate::i18n::tr;\nuse crate::theme::Theme;\n\n/// Every row of the conversation.\npub fn rows(conversation: &Conversation, ctx: &Ctx) -> Vec<Row> {\n    let mut fold = 0;\n    let mut rows = Vec::new();\n    for (i, turn) in conversation.turns.iter().enumerate() {\n        if i > 0 {\n            rows.push(Row::default());\n        }\n        rows.extend(message::rows(turn, &mut fold, ctx));\n    }\n    rows\n}\n\n/// Which rows are in view.\n#[derive(Clone, Debug)]\npub struct View {\n    /// The first row in view.\n    pub scroll: usize,\n    /// Whether the view follows the latest line.\n    pub follow: bool,\n    /// Whether something arrived below the view since it let go.\n    pub unseen: bool,\n    /// The rows in view and in all, at the last draw.\n    height: usize,\n    total: usize,\n}\n\nimpl Default for View {\n    fn default() -> Self {\n        Self { scroll: 0, follow: true, unseen: false, height: 1, total: 0 }\n    }\n}\n\nimpl View {\n    fn max(&self) -> usize {\n        self.total.saturating_sub(self.height)\n    }\n\n    /// Something arrived.\n    pub fn arrived(&mut self) {\n        if !self.follow {\n            self.unseen = true;\n        }\n    }\n\n    /// Back to the latest line, which the view follows again.\n    pub fn end(&mut self) {\n        self.follow = true;\n        self.unseen = false;\n    }\n\n    /// Moves the view by `rows`, up when negative: up lets go of the latest line, back at the bottom follows it.\n    pub fn scroll_by(&mut self, rows: isize) {\n        if self.max() == 0 {\n            return;\n        }\n        let from = if self.follow { self.max() } else { self.scroll };\n        self.scroll = from.saturating_add_signed(rows).min(self.max());\n        self.follow = false;\n        if self.scroll == self.max() {\n            self.end();\n        }\n    }\n\n    /// PgUp and PgDn: a view's height less a row.\n    pub fn page(&mut self, down: bool) {\n        let rows = self.height.saturating_sub(1).max(1) as isize;\n        self.scroll_by(if down { rows } else { -rows });\n    }\n\n    /// Brings a row into view (the focused block).\n    pub fn show(&mut self, row: usize) {\n        let first = if self.follow { self.max() } else { self.scroll };\n        if row < first {\n            self.scroll = row;\n            self.follow = false;\n        } else if row >= first + self.height {\n            self.scroll = (row + 1).saturating_sub(self.height);\n            self.follow = false;\n        }\n        if !self.follow && self.scroll >= self.max() {\n            self.end();\n        }\n    }\n\n    /// Draws the rows in view, after bringing the row `reveal` into view, and the `↓ new` mark when something\n    /// arrived below them.\n    pub fn render(&mut self, area: Rect, buf: &mut Buffer, rows: &[Row], t: &Theme, reveal: Option<usize>) {\n        self.height = area.height as usize;\n        self.total = rows.len();\n        if let Some(row) = reveal {\n            self.show(row);\n        }\n        self.scroll = if self.follow { self.max() } else { self.scroll.min(self.max()) };\n        for (i, row) in rows.iter().skip(self.scroll).take(self.height).enumerate() {\n            row.line.clone().render(Rect::new(area.x, area.y + i as u16, area.width, 1), buf);\n        }\n        if self.unseen && !self.follow && area.height > 0 {\n            let mark = format!(\" {} {} \", t.sym.below, tr(\"new\"));\n            Line::styled(mark, t.accent().add_modifier(Modifier::BOLD)).right_aligned().render(Rect { y: area.bottom() - 1, height: 1, ..area }, buf);\n        }\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use std::time::Duration;\n\n    use super::*;\n    use crate::agent::events::{Event, Who};\n    use crate::agent::testing::{ascii, ctx, unicode};\n    use crate::components::testing::rows as buffer_rows;\n\n    fn conversation(messages: usize) -> Conversation {\n        let mut c = Conversation::new(\"demo-model\", 200_000);\n        for i in 0..messages {\n            c.apply(Event::Message { who: Who::You, text: format!(\"Question {i}\") }, Duration::ZERO);\n            c.apply(Event::Message { who: Who::Assistant, text: format!(\"Answer {i}\") }, Duration::ZERO);\n            c.apply(Event::Done, Duration::ZERO);\n        }\n        c\n    }\n\n    fn draw(view: &mut View, c: &Conversation, t: &Theme) -> Vec<String> {\n        let rows = rows(c, &ctx(t, 30));\n        let mut buf = Buffer::empty(Rect::new(0, 0, 30, 5));\n        view.render(buf.area, &mut buf, &rows, t, None);\n        buffer_rows(&buf).into_iter().map(|r| r.trim_end().to_string()).collect()\n    }\n\n    #[test]\n    fn turns_are_one_under_the_other_with_a_blank_row_between() {\n        let t = unicode();\n        let lines: Vec<String> = rows(&conversation(1), &ctx(&t, 30)).iter().map(|r| r.line.to_string()).collect();\n        assert_eq!(lines, [\"You\", \"  Question 0\", \"\", \"Assistant\", \"  Answer 0\"]);\n    }\n\n    #[test]\n    fn the_view_follows_lets_go_shows_what_is_new_and_follows_again() {\n        let t = unicode();\n        let mut view = View::default();\n        let c = conversation(2);\n        assert_eq!(draw(&mut view, &c, &t)[4], \"  Answer 1\", \"it follows the latest line\");\n        view.scroll_by(-3);\n        assert!(!view.follow, \"scrolling up lets go\");\n        view.arrived();\n        let lines = draw(&mut view, &conversation(3), &t);\n        assert!(lines[4].ends_with(\"↓ new\"), \"{lines:#?}\");\n        assert_eq!(lines[0], \"Assistant\");\n        view.end();\n        assert_eq!(draw(&mut view, &conversation(3), &t)[4], \"  Answer 2\", \"End follows again\");\n        assert!(!view.unseen);\n        // scrolling back to the bottom follows too\n        view.page(false);\n        view.page(true);\n        view.page(true);\n        assert!(view.follow);\n        let t = ascii();\n        view.scroll_by(-2);\n        view.arrived();\n        assert!(draw(&mut view, &conversation(3), &t)[4].ends_with(\"v new\"));\n    }\n\n    #[test]\n    fn a_focused_row_is_brought_into_view() {\n        let t = unicode();\n        let mut view = View::default();\n        let c = conversation(3);\n        draw(&mut view, &c, &t);\n        view.show(1);\n        assert_eq!((view.scroll, view.follow), (1, false));\n        assert_eq!(draw(&mut view, &c, &t)[0], \"  Question 0\");\n    }\n}\n",
+      "target": "src/agent/conversation.rs"
+    }
+  ]
+}

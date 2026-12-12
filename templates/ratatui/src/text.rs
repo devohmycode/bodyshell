@@ -68,7 +68,7 @@ mod tests {
 
     #[test]
     fn a_text_wraps_between_words() {
-        assert_eq!(wrap("a header, a navigation pane", 12), ["a header, a", "navigation", "pane"]);
+        assert_eq!(wrap("a header, a navigation bar", 12), ["a header, a", "navigation", "bar"]);
         assert_eq!(wrap("one\n\ntwo", 10), ["one", "", "two"]);
         assert_eq!(wrap("abcdefghij", 4), ["abcd", "efgh", "ij"]);
         assert_eq!(wrap("", 4), [""]);

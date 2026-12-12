@@ -1,0 +1,41 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "code-block"
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "pub mod code_block;",
+      "line": "pub mod streaming;"
+    }
+  ],
+  "docs": "Streaming text is in src/agent/streaming.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/streaming.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/streaming.rs",
+      "content": "//! Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end\n//! while it comes. The code between two ``` fences is drawn as a code block; nothing else is read as Markdown.\n\nuse ratatui::text::Span;\n\nuse super::events::Code;\nuse super::{Ctx, Row, code_block, gap};\nuse crate::text::{width, wrap};\n\n/// A piece of a text: a paragraph, or the code between two fences (the last one may still be open).\n#[derive(Clone, Debug, PartialEq, Eq)]\npub enum Piece {\n    Text(String),\n    Code(Code),\n}\n\n/// A text cut into its paragraphs and its code blocks.\npub fn pieces(text: &str) -> Vec<Piece> {\n    let mut pieces = Vec::new();\n    let mut paragraph: Vec<&str> = Vec::new();\n    let mut code: Option<Code> = None;\n    let flush = |paragraph: &mut Vec<&str>, pieces: &mut Vec<Piece>| {\n        let text = paragraph.join(\"\\n\");\n        let text = text.trim_matches('\\n');\n        if !text.is_empty() {\n            pieces.push(Piece::Text(text.to_string()));\n        }\n        paragraph.clear();\n    };\n    for line in text.split('\\n') {\n        match (&mut code, line.trim_start().strip_prefix(\"```\")) {\n            (None, Some(language)) => {\n                flush(&mut paragraph, &mut pieces);\n                code = Some(Code { language: language.trim().to_string(), lines: Vec::new() });\n            }\n            (Some(_), Some(_)) => pieces.push(Piece::Code(code.take().expect(\"a block is open\"))),\n            (Some(block), None) => block.lines.push(line.to_string()),\n            (None, None) => paragraph.push(line),\n        }\n    }\n    match code {\n        Some(mut block) => {\n            // a fence just opened has no line yet, not an empty one\n            if block.lines.last().is_some_and(|l| l.is_empty()) && text.ends_with('\\n') {\n                block.lines.pop();\n            }\n            pieces.push(Piece::Code(block));\n        }\n        None => flush(&mut paragraph, &mut pieces),\n    }\n    pieces\n}\n\n/// The text's rows, `indent` columns in; its code blocks two columns further.\npub fn rows(text: &str, streaming: bool, indent: u16, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let pieces = pieces(text);\n    let mut rows = Vec::new();\n    for (i, piece) in pieces.iter().enumerate() {\n        let last = i + 1 == pieces.len();\n        match piece {\n            Piece::Text(text) => {\n                for line in wrap(text, ctx.width.saturating_sub(indent) as usize) {\n                    rows.push(Row::new(vec![gap(indent), Span::styled(line, t.text())]));\n                }\n            }\n            Piece::Code(code) => rows.extend(code_block::rows(code, indent + 2, streaming && last, ctx)),\n        }\n    }\n    let ends_in_code = matches!(pieces.last(), Some(Piece::Code(_)));\n    if streaming && !ends_in_code {\n        // the mark goes after the last word, or on a row of its own when the row is full\n        let caret = Span::styled(t.sym.caret, t.accent());\n        match rows.last_mut() {\n            Some(row) if row.line.width() + width(t.sym.caret) <= ctx.width as usize => row.line.spans.push(caret),\n            _ => rows.push(Row::new(vec![gap(indent), caret])),\n        }\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    #[test]\n    fn the_text_wraps_and_ends_with_the_mark_while_it_comes() {\n        let t = unicode();\n        let rows = rows(\"I'll rename the module, then run the tests.\", true, 2, &ctx(&t, 30));\n        assert_eq!(text(&rows, 30), [\"  I'll rename the module, then\", \"  run the tests.▍\"]);\n        assert_eq!(text(&super::rows(\"Done.\", false, 2, &ctx(&t, 30)), 30), [\"  Done.\"]);\n        let t = ascii();\n        assert_eq!(text(&super::rows(\"Done.\", true, 2, &ctx(&t, 30)), 30), [\"  Done._\"]);\n    }\n\n    #[test]\n    fn code_between_fences_is_a_code_block() {\n        let t = unicode();\n        let answer = \"It is an enum:\\n```rust\\npub enum Theme {\\n    Light\";\n        assert_eq!(\n            pieces(answer),\n            [Piece::Text(\"It is an enum:\".into()), Piece::Code(Code { language: \"rust\".into(), lines: vec![\"pub enum Theme {\".into(), \"    Light\".into()] })]\n        );\n        assert_eq!(text(&rows(answer, true, 2, &ctx(&t, 30)), 30), [\"  It is an enum:\", \"    rust\", \"    1  pub enum Theme {\", \"    2      Light▍\"]);\n        let done = \"It is an enum:\\n```rust\\npub enum Theme {}\\n```\\nThat is all.\";\n        assert_eq!(text(&rows(done, false, 2, &ctx(&t, 30)), 30), [\"  It is an enum:\", \"    rust\", \"    1  pub enum Theme {}\", \"  That is all.\"]);\n        assert_eq!(pieces(\"```rust\\n\"), [Piece::Code(Code { language: \"rust\".into(), lines: vec![] })]);\n    }\n}\n",
+      "target": "src/agent/streaming.rs"
+    }
+  ]
+}

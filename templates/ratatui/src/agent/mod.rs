@@ -3,21 +3,51 @@
 //! components the page is drawn with, one per file. No component calls a model: each one draws the state it is given.
 //!
 //! To plug a real agent in, implement [`Source`] (take a message, give the events that arrived, take the answer to
-//! an approval, stop) and give it to the page in place of [`demo::Demo`] (`pages::agent::AgentPage::new`).
+//! an approval, stop) and give it to the page in place of `demo::Demo` (`pages::agent::AgentPage::new`).
+//!
+//! Each component's `mod` line below sits in a block of its own, so that the component can be installed alone
+//! (`create-bodyshell add`); the conversation's data (`events.rs`) and what the components draw with, in this file,
+//! come with each of them.
 
-pub mod approval;
-pub mod code_block;
-pub mod composer;
-pub mod conversation;
-pub mod demo;
-pub mod diff;
 pub mod events;
+
+// The components, one file each, and the demo.
+// @bodyshell:if component:approval
+pub mod approval;
+// @bodyshell:end
+// @bodyshell:if component:code-block
+pub mod code_block;
+// @bodyshell:end
+// @bodyshell:if component:composer
+pub mod composer;
+// @bodyshell:end
+// @bodyshell:if component:conversation
+pub mod conversation;
+// @bodyshell:end
+// @bodyshell:if component:agent-demo
+pub mod demo;
+// @bodyshell:end
+// @bodyshell:if component:diff
+pub mod diff;
+// @bodyshell:end
+// @bodyshell:if component:message
 pub mod message;
+// @bodyshell:end
+// @bodyshell:if component:plan
 pub mod plan;
+// @bodyshell:end
+// @bodyshell:if component:reasoning
 pub mod reasoning;
+// @bodyshell:end
+// @bodyshell:if component:status-line
 pub mod status_line;
+// @bodyshell:end
+// @bodyshell:if component:streaming
 pub mod streaming;
+// @bodyshell:end
+// @bodyshell:if component:tool-call
 pub mod tool_call;
+// @bodyshell:end
 
 use std::time::Duration;
 

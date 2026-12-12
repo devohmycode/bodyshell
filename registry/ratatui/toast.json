@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification: a toast at the bottom right of the content (Toast), in the colour of its kind, that goes away by itself after three seconds.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod toast;"
+    }
+  ],
+  "docs": "Toast is in src/components/toast.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/toast.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/toast.rs",
+      "content": "//! A notification: a toast at the bottom right of the content that goes away by itself after three seconds.\n\nuse std::time::{Duration, Instant};\n\nuse ratatui::buffer::Buffer;\nuse ratatui::layout::Rect;\nuse ratatui::text::Line;\nuse ratatui::widgets::{Block, Clear, Padding, Paragraph, Widget};\n\nuse crate::text::{width, wrap};\nuse crate::theme::Theme;\n\n/// What the notification tells.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Kind {\n    /// Something was done.\n    Success,\n    /// Something failed.\n    Danger,\n}\n\n#[derive(Clone, Debug)]\npub struct Toast {\n    pub text: String,\n    pub kind: Kind,\n    shown: Instant,\n}\n\nimpl Toast {\n    /// How long a toast stays.\n    pub const LIFE: Duration = Duration::from_secs(3);\n\n    pub fn new(text: impl Into<String>, kind: Kind, now: Instant) -> Self {\n        Self { text: text.into(), kind, shown: now }\n    }\n\n    /// Whether it has gone away at `now`.\n    pub fn expired(&self, now: Instant) -> bool {\n        now.saturating_duration_since(self.shown) >= Self::LIFE\n    }\n\n    /// Draws it at the bottom right of `area`.\n    pub fn render(&self, area: Rect, buf: &mut Buffer, t: &Theme) {\n        let max = area.width.saturating_sub(2).min(48);\n        let lines = wrap(&self.text, max.saturating_sub(4) as usize);\n        let w = (lines.iter().map(|l| width(l)).max().unwrap_or(0) as u16 + 4).min(max);\n        let h = (lines.len() as u16 + 2).min(area.height);\n        let place = Rect::new(area.right().saturating_sub(w + 1), area.bottom().saturating_sub(h), w, h);\n        let border = match self.kind {\n            Kind::Success => t.success(),\n            Kind::Danger => t.danger(),\n        };\n        Clear.render(place, buf);\n        let block = Block::bordered().border_set(t.sym.border).border_style(border).style(t.surface()).padding(Padding::horizontal(1));\n        Paragraph::new(lines.into_iter().map(Line::raw).collect::<Vec<_>>()).block(block).render(place, buf);\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::components::testing::{render, theme};\n\n    #[test]\n    fn the_toast_sits_at_the_bottom_right_and_goes_away_by_itself() {\n        let t = theme();\n        let now = Instant::now();\n        let toast = Toast::new(\"Saved\", Kind::Success, now);\n        let rows = render(20, 5, |a, b| toast.render(a, b, &t));\n        assert_eq!(&rows[2..], [\"          ┌───────┐ \", \"          │ Saved │ \", \"          └───────┘ \"]);\n        assert!(!toast.expired(now + Duration::from_millis(2900)));\n        assert!(toast.expired(now + Toast::LIFE));\n    }\n}\n",
+      "target": "src/components/toast.rs"
+    }
+  ]
+}

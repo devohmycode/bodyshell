@@ -3,25 +3,54 @@
 //! through `render` or `line` with the theme and whether it has the focus. The texts they show come from the caller,
 //! already translated.
 //!
-//! The nine of every terminal template of create-bodyshell: [`list`], [`table`], [`text_field`], [`checkbox`], [`tabs`],
-//! [`dialog`], [`progress`], [`spinner`] and [`toast`]; the Appearance page adds [`button`], [`radio`] and [`select`].
+//! The nine of every terminal template of create-bodyshell: `list`, `table`, `text_field`, `checkbox`, `tabs`,
+//! `dialog`, `progress`, `spinner` and `toast`; the Appearance page adds `button`, `radio` and `select`.
+//!
+//! Each component's `mod` line below sits in a block of its own, so that the component can be installed alone
+//! (`create-bodyshell add`); the keys they share and the tests' helpers, below them, belong to the base, with this
+//! file.
 // @bodyshell:if !gallery
 // (the components this app does not use yet stay ready: the gallery's Components page shows them all)
 #![allow(dead_code)]
 // @bodyshell:end
 
+// The components, one file each.
+// @bodyshell:if component:button
 pub mod button;
+// @bodyshell:end
+// @bodyshell:if component:checkbox
 pub mod checkbox;
+// @bodyshell:end
+// @bodyshell:if component:dialog
 pub mod dialog;
+// @bodyshell:end
+// @bodyshell:if component:list
 pub mod list;
+// @bodyshell:end
+// @bodyshell:if component:progress-bar
 pub mod progress;
+// @bodyshell:end
+// @bodyshell:if component:radio-group
 pub mod radio;
+// @bodyshell:end
+// @bodyshell:if component:select
 pub mod select;
+// @bodyshell:end
+// @bodyshell:if component:spinner
 pub mod spinner;
+// @bodyshell:end
+// @bodyshell:if component:table
 pub mod table;
+// @bodyshell:end
+// @bodyshell:if component:tabs
 pub mod tabs;
+// @bodyshell:end
+// @bodyshell:if component:text-field
 pub mod text_field;
+// @bodyshell:end
+// @bodyshell:if component:toast
 pub mod toast;
+// @bodyshell:end
 
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 

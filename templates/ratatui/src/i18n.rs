@@ -175,8 +175,9 @@ mod tests {
 
     #[test]
     fn every_text_of_the_interface_has_its_french() {
-        let fr = parse(Lang::Fr.catalogue().unwrap());
-        assert!(!fr.is_empty(), "locales/fr.toml cannot be read");
+        let catalogue = Lang::Fr.catalogue().unwrap();
+        assert!(catalogue.parse::<toml::Table>().is_ok(), "locales/fr.toml cannot be read");
+        let fr = parse(catalogue);
         let missing: Vec<String> =
             texts_of_the_code().into_iter().filter(|(en, _)| !fr.contains_key(en.as_str())).map(|(en, file)| format!("{file}: {en:?}")).collect();
         assert!(missing.is_empty(), "texts with no French in locales/fr.toml:\n{}", missing.join("\n"));
@@ -197,7 +198,7 @@ mod tests {
     #[test]
     fn values_take_their_place_in_a_text() {
         assert_eq!(fill("{n} of {total}", &[("n", &3), ("total", &12)]), "3 of 12");
-        assert_eq!(fill("Welcome to {app}", &[("app", &"Notes")]), "Welcome to Notes");
+        assert_eq!(fill("Opened {file}", &[("file", &"notes.md")]), "Opened notes.md");
     }
 
     #[test]
@@ -211,10 +212,23 @@ mod tests {
 
     #[test]
     fn the_language_is_set_for_the_interface_thread_only() {
+        // every text of the catalogue: in French on this thread, in English on another one
+        let fr = parse(Lang::Fr.catalogue().unwrap());
+        let english: Vec<&'static str> = fr.keys().copied().collect();
         set(Lang::Fr);
-        assert_eq!(tr("Home"), "Accueil");
-        std::thread::spawn(|| assert_eq!(tr("Home"), "Home")).join().unwrap();
+        assert_eq!(lang(), Lang::Fr);
+        for (en, translation) in &fr {
+            assert_eq!(tr(en), *translation);
+        }
+        std::thread::spawn(move || {
+            assert_eq!(lang(), Lang::En);
+            for en in english {
+                assert_eq!(tr(en), en);
+            }
+        })
+        .join()
+        .unwrap();
         set(Lang::En);
-        assert_eq!(tr("Home"), "Home");
+        assert_eq!(lang(), Lang::En);
     }
 }

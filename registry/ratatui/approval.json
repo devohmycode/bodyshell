@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Allow {tool}?": "Autoriser {tool} ?",
+        "low risk": "risque faible",
+        "medium risk": "risque moyen",
+        "high risk": "risque élevé",
+        "Allow once": "Autoriser une fois",
+        "Always allow": "Toujours autoriser",
+        "Deny": "Refuser"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "// The components, one file each, and the demo.",
+      "line": "pub mod approval;"
+    }
+  ],
+  "docs": "Approval is in src/agent/approval.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/approval.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/approval.rs",
+      "content": "//! An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three\n//! choices, Allow once, Always allow and Deny. Its border is in the warning colour, a high risk in the danger colour,\n//! and the focused choice in reverse video. Once answered, it shrinks to a note on the tool's line (`tool_call.rs`).\n\nuse ratatui::style::{Modifier, Style};\nuse ratatui::text::Span;\n\nuse super::events::{Answer, Approval, Risk};\nuse super::{Ctx, Row, fit, gap};\nuse crate::i18n::{tr, tr_with};\nuse crate::text::width;\n\n/// The choices, in their order on the card.\npub const CHOICES: [Answer; 3] = [Answer::Once, Answer::Always, Answer::Deny];\n\n/// The label of a choice.\npub fn label(answer: Answer) -> &'static str {\n    match answer {\n        Answer::Once => tr(\"Allow once\"),\n        Answer::Always => tr(\"Always allow\"),\n        Answer::Deny => tr(\"Deny\"),\n    }\n}\n\n/// The card's rows, `indent` columns in, two columns short of the right edge. The rows of the choices say where\n/// each choice is.\npub fn rows(tool: &str, approval: &Approval, indent: u16, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let b = t.sym.border;\n    let line = t.warning();\n    // the card, and what fits between its borders with a column of margin on each side\n    let card = ctx.width.saturating_sub(indent + 2).max(12) as usize;\n    let inside = card - 4;\n    let side = |text: Vec<Span<'static>>| {\n        let used: usize = text.iter().map(|s| s.width()).sum();\n        let mut spans = vec![gap(indent), Span::styled(b.vertical_left, line), Span::raw(\" \")];\n        spans.extend(text);\n        spans.push(Span::raw(\" \".repeat(inside.saturating_sub(used))));\n        spans.push(Span::raw(\" \"));\n        spans.push(Span::styled(b.vertical_right, line));\n        spans\n    };\n\n    // ┌ Allow edit_file? ──────── low risk ─┐\n    let (risk, risk_style) = match approval.risk {\n        Risk::Low => (tr(\"low risk\"), line),\n        Risk::Medium => (tr(\"medium risk\"), line),\n        Risk::High => (tr(\"high risk\"), t.danger()),\n    };\n    let risk = format!(\" {risk} \");\n    let title = format!(\" {} \", tr_with(\"Allow {tool}?\", &[(\"tool\", &tool)]));\n    let room = card - 2;\n    let mut top = vec![gap(indent), Span::styled(b.top_left, line)];\n    let title = fit(vec![(title, t.bold())], room.saturating_sub(1), t);\n    let title_w: usize = title.iter().map(|s| s.width()).sum();\n    top.extend(title);\n    let fill = room.saturating_sub(title_w);\n    if fill > width(&risk) + 1 {\n        top.push(Span::styled(b.horizontal_top.repeat(fill - width(&risk) - 1), line));\n        top.push(Span::styled(risk, risk_style));\n        top.push(Span::styled(b.horizontal_top, line));\n    } else {\n        top.push(Span::styled(b.horizontal_top.repeat(fill), line));\n    }\n    top.push(Span::styled(b.top_right, line));\n    let mut rows = vec![Row::new(top)];\n\n    // │ src/settings.rs  +1 -1 │\n    rows.push(Row::new(side(fit(vec![(approval.touches.clone(), t.text())], inside, t))));\n\n    // │ [ Allow once ]  [ Always allow ]  [ Deny ] │, on as many rows as the width needs\n    let first = indent as usize + 2;\n    let mut row: Vec<Span<'static>> = Vec::new();\n    let mut places = Vec::new();\n    let mut used = 0;\n    for (i, answer) in CHOICES.iter().enumerate() {\n        let text = format!(\"[ {} ]\", label(*answer));\n        let w = width(&text);\n        if used > 0 && used + 2 + w > inside {\n            rows.push(Row { choices: std::mem::take(&mut places), ..Row::new(side(std::mem::take(&mut row))) });\n            used = 0;\n        }\n        if used > 0 {\n            row.push(Span::raw(\"  \"));\n            used += 2;\n        }\n        let style = if ctx.choice == Some(i) { Style::new().add_modifier(Modifier::REVERSED) } else { t.text() };\n        places.push(((first + used) as u16, (first + used + w) as u16, i));\n        row.push(Span::styled(text, style));\n        used += w;\n    }\n    rows.push(Row { choices: places, ..Row::new(side(row)) });\n\n    // └────┘\n    rows.push(Row::new(vec![gap(indent), Span::styled(format!(\"{}{}{}\", b.bottom_left, b.horizontal_bottom.repeat(room), b.bottom_right), line)]));\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    fn approval(risk: Risk) -> Approval {\n        Approval { touches: \"src/settings.rs  +1 -1\".into(), risk }\n    }\n\n    #[test]\n    fn the_card_asks_with_the_tool_what_it_touches_the_risk_and_three_choices() {\n        let t = unicode();\n        let mut c = ctx(&t, 56);\n        c.choice = Some(0);\n        let rows = rows(\"edit_file\", &approval(Risk::Low), 2, &c);\n        assert_eq!(\n            text(&rows, 56),\n            [\n                \"  ┌ Allow edit_file? ───────────────────── low risk ─┐\",\n                \"  │ src/settings.rs  +1 -1                           │\",\n                \"  │ [ Allow once ]  [ Always allow ]  [ Deny ]       │\",\n                \"  └──────────────────────────────────────────────────┘\",\n            ]\n        );\n        assert_eq!(rows[2].choices, [(4, 18, 0), (20, 36, 1), (38, 46, 2)]);\n        let focused = rows[2].line.spans.iter().find(|s| s.content == \"[ Allow once ]\").unwrap();\n        assert!(focused.style.add_modifier.contains(Modifier::REVERSED), \"the focused choice is in reverse video\");\n        assert_eq!(rows[0].line.spans[1].style, t.warning(), \"the border is in the warning colour\");\n    }\n\n    #[test]\n    fn a_high_risk_is_in_the_danger_colour_and_ascii_draws_the_card() {\n        let t = ascii();\n        let rows = rows(\"run_tests\", &approval(Risk::High), 2, &ctx(&t, 56));\n        let lines = text(&rows, 56);\n        assert_eq!(lines[0], \"  + Allow run_tests? -------------------- high risk -+\");\n        assert_eq!(lines[3], \"  +--------------------------------------------------+\");\n        let tag = rows[0].line.spans.iter().find(|s| s.content.contains(\"high risk\")).unwrap();\n        assert_eq!(tag.style, t.danger());\n    }\n\n    #[test]\n    fn the_choices_go_on_two_rows_when_they_do_not_fit() {\n        let t = unicode();\n        let rows = rows(\"edit_file\", &approval(Risk::Medium), 2, &ctx(&t, 40));\n        let lines = text(&rows, 40);\n        assert_eq!(lines.len(), 5);\n        assert!(lines[2].contains(\"[ Allow once ]  [ Always allow ]\") && lines[3].contains(\"[ Deny ]\"), \"{lines:#?}\");\n        assert_eq!(rows[3].choices, [(4, 12, 2)]);\n    }\n}\n",
+      "target": "src/agent/approval.rs"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, reasoning, plan, tool calls), indented by two columns.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "You": "Vous",
+        "Assistant": "Assistant"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "pub mod diff;",
+      "line": "pub mod message;"
+    }
+  ],
+  "docs": "Message is in src/agent/message.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/message.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "plan",
+      "reasoning",
+      "code-block",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/message.rs",
+      "content": "//! A message: one turn, the speaker's name on its own line (`You` in the accent colour, `Assistant` in bold), then its\n//! blocks in the order they came, indented by two columns.\n\nuse ratatui::text::Span;\n\nuse super::events::{Block, State, Turn, Who};\nuse super::{Ctx, Row, gap, plan, reasoning, streaming, tool_call};\nuse crate::i18n::tr;\nuse crate::text::wrap;\n\n/// The turn's rows. `fold` counts the blocks that fold before this turn, and is moved past this turn's.\npub fn rows(turn: &Turn, fold: &mut usize, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let who = match turn.who {\n        Who::You => Span::styled(tr(\"You\"), t.accent()),\n        Who::Assistant => Span::styled(tr(\"Assistant\"), t.bold()),\n    };\n    let mut rows = vec![Row::new(vec![who])];\n    for block in &turn.blocks {\n        let number = block.foldable().then(|| {\n            *fold += 1;\n            *fold - 1\n        });\n        match block {\n            Block::Text { text, streaming } => rows.extend(streaming::rows(text, *streaming, 2, ctx)),\n            Block::Reasoning { text, started, took, open } => rows.extend(reasoning::rows(text, *started, *took, *open, 2, number, ctx)),\n            Block::Plan(tasks) => rows.extend(plan::rows(tasks, 2, ctx)),\n            Block::Tool(call) => rows.extend(tool_call::rows(call, 2, number, ctx)),\n            Block::Error(message) => {\n                for (i, line) in wrap(message, ctx.width.saturating_sub(4) as usize).into_iter().enumerate() {\n                    let mark = if i == 0 { plan::mark(State::Failed, t) } else { Span::raw(\" \") };\n                    rows.push(Row::new(vec![gap(2), mark, Span::raw(\" \"), Span::styled(line, t.danger())]));\n                }\n            }\n        }\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use std::time::Duration;\n\n    use super::*;\n    use crate::agent::events::Task;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    fn turn() -> Turn {\n        Turn {\n            who: Who::Assistant,\n            blocks: vec![\n                Block::Reasoning { text: \"Two places.\".into(), started: Duration::ZERO, took: Some(Duration::from_secs(4)), open: false },\n                Block::Text { text: \"I'll rename the module.\".into(), streaming: false },\n                Block::Plan(vec![Task { title: \"Read the module\".into(), state: State::Done }]),\n                Block::Error(\"The model is not reachable.\".into()),\n            ],\n        }\n    }\n\n    #[test]\n    fn a_turn_names_who_speaks_then_its_blocks_in_order() {\n        let t = unicode();\n        let mut fold = 0;\n        let rows = rows(&turn(), &mut fold, &ctx(&t, 40));\n        assert_eq!(\n            text(&rows, 40),\n            [\"Assistant\", \"  ▸ Thought for 4 s\", \"  I'll rename the module.\", \"  Plan 1/1\", \"    ✓ Read the module\", \"  ✗ The model is not reachable.\"]\n        );\n        assert_eq!(fold, 1, \"the reasoning folds\");\n        assert_eq!(rows[1].fold, Some(0));\n        let you = Turn { who: Who::You, blocks: vec![Block::Text { text: \"Rename it.\".into(), streaming: false }] };\n        let rows = super::rows(&you, &mut fold, &ctx(&t, 40));\n        assert_eq!(text(&rows, 40), [\"You\", \"  Rename it.\"]);\n        assert_eq!(rows[0].line.spans[0].style, t.accent());\n        let t = ascii();\n        let lines = text(&super::rows(&turn(), &mut 0, &ctx(&t, 40)), 40);\n        assert_eq!(\n            (lines[1].as_str(), lines[4].as_str(), lines[5].as_str()),\n            (\"  > Thought for 4 s\", \"    + Read the module\", \"  x The model is not reachable.\")\n        );\n    }\n}\n",
+      "target": "src/agent/message.rs"
+    }
+  ]
+}
