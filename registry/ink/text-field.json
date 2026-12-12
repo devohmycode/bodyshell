@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field. With the focus it takes every printable key (so q and the digits type, they do not quit or change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field is in src/components/text-field.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/text-field.md",
+  "meta": {
+    "template": "ink",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/text-editing.ts",
+      "content": "// What a key does to a text being edited: the rules of the text field, kept apart so that other fields that edit\n// text (one of several lines) follow the same ones, and the hook that keeps the text and its cursor.\n\nimport type { Key } from 'ink';\nimport { useReducer, useRef } from 'react';\n\nexport interface Editing {\n  value: string;\n  /** Where the cursor is, in characters from the start. */\n  cursor: number;\n}\n\nconst CONTROL = /[\\u0000-\\u0009\\u000b-\\u001f\\u007f]/g;\n\n/**\n * The text after a key, or null when the key does not edit (Enter, Tab, Esc, ↑ ↓, PgUp PgDn, other Ctrl keys):\n * printable keys type at the cursor, ← → Home End move it, Backspace and Delete erase. With `multiline`, Ctrl+J\n * (a line feed) and Alt+Enter add a line, and pasted lines are kept.\n */\nexport function editText(state: Editing, input: string, key: Key, o: { multiline?: boolean } = {}): Editing | null {\n  const chars = [...state.value];\n  const cursor = Math.min(Math.max(0, state.cursor), chars.length);\n  const result = (next: string[], at: number): Editing => ({ value: next.join(''), cursor: at });\n  const insert = (typed: string[]) => result([...chars.slice(0, cursor), ...typed, ...chars.slice(cursor)], cursor + typed.length);\n\n  if (o.multiline && (input === '\\n' || (key.return && key.meta))) return insert(['\\n']);\n  if (key.return || key.tab || key.escape || key.upArrow || key.downArrow || key.pageUp || key.pageDown) return null;\n  if (key.leftArrow) return result(chars, Math.max(0, cursor - 1));\n  if (key.rightArrow) return result(chars, Math.min(chars.length, cursor + 1));\n  if (key.home) return result(chars, 0);\n  if (key.end) return result(chars, chars.length);\n  if (key.backspace) return cursor > 0 ? result([...chars.slice(0, cursor - 1), ...chars.slice(cursor)], cursor - 1) : result(chars, cursor);\n  if (key.delete) return result([...chars.slice(0, cursor), ...chars.slice(cursor + 1)], cursor);\n  if (key.ctrl || key.meta) return null;\n  const text = o.multiline ? input.replace(/\\r\\n?/g, '\\n') : input.replace(/[\\r\\n]+/g, ' ');\n  const typed = [...text.replace(CONTROL, '')];\n  return typed.length ? insert(typed) : null;\n}\n\n/**\n * The text and cursor of a field whose owner keeps the value. Keys that come faster than the owner draws again (a\n * burst read at once) build on each other, not on the value last drawn. When the owner changes the value itself\n * (cleared after sending, a message brought back), the cursor goes to its end.\n */\nexport function useEditing(value: string, onChange: (value: string) => void): { cursor: number; current: () => Editing; edit: (next: Editing) => void } {\n  const latest = useRef<Editing>({ value, cursor: [...value].length });\n  const known = useRef(value);\n  const [, redraw] = useReducer((n: number) => n + 1, 0);\n  if (value !== known.current) {\n    known.current = value;\n    latest.current = { value, cursor: [...value].length };\n  }\n  return {\n    cursor: Math.min(latest.current.cursor, [...value].length),\n    current: () => latest.current,\n    edit: (next) => {\n      const changed = next.value !== latest.current.value;\n      latest.current = next;\n      if (changed) {\n        known.current = next.value;\n        onChange(next.value);\n      } else redraw();\n    },\n  };\n}\n",
+      "target": "src/components/text-editing.ts"
+    },
+    {
+      "path": "src/components/text-field.tsx",
+      "content": "// A one-line text field. With the focus it takes every printable key (so q and the digits type, they do not quit or\n// change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits.\n\nimport { Box, useInput } from 'ink';\nimport { T, useUi } from '../ui.js';\nimport { editText, useEditing } from './text-editing.js';\n\nexport interface TextFieldProps {\n  value: string;\n  onChange: (value: string) => void;\n  onSubmit?: (value: string) => void;\n  placeholder?: string;\n  focused: boolean;\n  width: number;\n}\n\nexport function TextField({ value, onChange, onSubmit, placeholder = '', focused, width }: TextFieldProps) {\n  const { theme } = useUi();\n  const chars = [...value];\n  const editing = useEditing(value, onChange);\n  const cursor = editing.cursor;\n  useInput(\n    (input, key) => {\n      if (key.return) {\n        onSubmit?.(editing.current().value);\n        return;\n      }\n      const next = editText(editing.current(), input, key);\n      if (next) editing.edit(next);\n    },\n    { isActive: focused },\n  );\n\n  // The columns between the two margins show the part of the text around the cursor.\n  const room = Math.max(1, width - 2);\n  const start = Math.max(0, cursor - room + 1);\n  const line = [...chars.slice(start, start + room).join('').padEnd(room)];\n  const at = cursor - start;\n  const field = theme.depth === 'truecolor' || theme.depth === '256' ? { backgroundColor: theme.color.surface } : { underline: true };\n  return (\n    <Box width={width}>\n      <T look={field}>\n        {' '}\n        {chars.length === 0 && !focused ? (\n          <T tone=\"text-muted\" look={field}>\n            {placeholder.slice(0, room).padEnd(room)}\n          </T>\n        ) : (\n          <>\n            {line.slice(0, at).join('')}\n            <T look={{ ...field, inverse: focused }}>{line[at]}</T>\n            {line.slice(at + 1).join('')}\n          </>\n        )}{' '}\n      </T>\n    </Box>\n  );\n}\n",
+      "target": "src/components/text-field.tsx"
+    }
+  ]
+}

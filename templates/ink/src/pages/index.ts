@@ -4,8 +4,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { MessageKey } from '../i18n/index.js';
 import { AboutPage } from './about.js';
 // @bodyshell:if agents
-import { AgentSession } from '../agent/session.js';
-import { AgentPage } from './agent.js';
+import { AgentPage, DemoSession } from './agent.js';
 // @bodyshell:end
 import { AppearancePage } from './appearance.js';
 // @bodyshell:if gallery
@@ -26,7 +25,7 @@ export interface PageDef {
 export const PAGES: readonly PageDef[] = [
   { id: 'home', title: 'page.home', Component: HomePage },
   // @bodyshell:if agents
-  { id: 'agent', title: 'page.agent', Component: AgentPage, fill: true, keep: AgentSession },
+  { id: 'agent', title: 'page.agent', Component: AgentPage, fill: true, keep: DemoSession },
   // @bodyshell:end
   // @bodyshell:if gallery
   { id: 'components', title: 'page.components', Component: ComponentsPage },

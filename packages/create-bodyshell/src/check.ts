@@ -10,6 +10,7 @@ import { namesIn } from './expr.js';
 import { baseGaps, isWindowed, loadBaseComponents } from './base.js';
 import { componentCrates, dependencyLine, sameDependency } from './cargo.js';
 import { componentModules, GO_MOD, moduleLine, sameModule } from './gomod.js';
+import { importedPackages, npmDependencies } from './npm.js';
 import { componentNugetPackages, nugetKey, nugetLine, PACKAGES_PROPS, sameNuget } from './nuget.js';
 import { componentRequirements, normalizeName, requirementLine, sameRequirement } from './pyproject.js';
 import { loadCatalog } from './components.js';
@@ -148,6 +149,38 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
         for (const b of marked) {
           if (!declared.some((d) => eco.id(d) === eco.id(b))) error('E5', `component "${name}": ${eco.what} "${b.name}" of its block of ${eco.file} is not declared in components.items.${name}.packages.${eco.key}`);
         }
+      }
+    }
+    // package.json holds no marker. In a native registry on an npm toolkit, the npm packages the base item and each
+    // component declare are those their own files import, the toolkit's aside (and the base's, for a component), at
+    // the ranges package.json's dependencies give them.
+    const native = m.components?.registry;
+    if (native?.format === 'native' && native.toolkit?.ecosystem === 'npm' && native.base && files.includes('package.json')) {
+      const ranges = npmDependencies(readFileSync(join(staging, 'package.json'), 'utf8'));
+      const compare = (who: string, where: string, own: string[], declared: PackageDef[], given: string[]) => {
+        const imported = importedPackages(templateDir, own, m.components?.aliases).filter((p) => !given.includes(p));
+        for (const d of declared) {
+          const range = ranges.get(d.name);
+          if (range === undefined) error('E5', `${who}: npm package "${d.name}" is declared but not in the dependencies of package.json`);
+          else if (range !== d.version) error('E5', `${who}: npm package "${d.name}" is declared as ${d.version}, the dependencies of package.json say ${range}`);
+          if (!imported.includes(d.name)) error('E5', `${who}: npm package "${d.name}" is declared but none of its files imports it`);
+        }
+        for (const p of imported) {
+          if (!declared.some((d) => d.name === p)) error('E5', `${who}: its files import the npm package "${p}", which is not declared in ${where}.packages.npm`);
+        }
+      };
+      const toolkit = native.toolkit.crate;
+      const baseDeclared = native.base.packages?.npm ?? [];
+      compare('the base item', 'components.registry.base', native.base.files, baseDeclared, [toolkit]);
+      try {
+        const catalog = loadCatalog(m, templateDir);
+        for (const c of catalog.components.values()) {
+          const theirs = new Set(catalog.closure(c.requires).files);
+          const own = c.files.filter((f) => !theirs.has(f) && !native.base!.files.includes(f));
+          compare(`component "${c.name}"`, `components.items.${c.name}`, own, items[c.name]?.packages?.npm ?? [], [toolkit, ...baseDeclared.map((d) => d.name)]);
+        }
+      } catch {
+        // Components that cannot be read: E6 below says why.
       }
     }
     for (const [name, mod] of Object.entries(m.modules)) {

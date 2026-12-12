@@ -101,6 +101,16 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
   `add` reads in `go.mod`, and the components drawn on Bubbles require `charm.land/bubbles/v2` there. Draw with
   `theme.New(dark, depth, theme.SymbolsFor(ascii))` and give the program `depth.Profile()`; the registry's README
   gives every step ("Installing a bubbletea component").
+- ink's components install the same way into a Node package in TypeScript made otherwise, whose `package.json` asks
+  for Ink 8 (`npm install "ink@^8.0.0"`; `"type": "module"`, and in `tsconfig.json` `"module": "nodenext"`,
+  `"jsx": "react-jsx"`, `"resolveJsonModule": true`): `add <name> --stack ink --json` at its root. A `package.json`
+  alone does not make a native project, so `--stack` (or `--registry`) is needed. The base adds `react` to the
+  `dependencies` of `package.json` (the answer says `"reinstall": true`: run `npm install`); a base component is a
+  file in `src/components/`, an agent component a file in `src/agent/components/`, with the conversation's model
+  (`agent-model`, in `src/agent/`) and its texts merged by key into `src/i18n/en.ts` and `fr.ts`. Wrap the app in
+  `<UiContext.Provider value={{ theme: makeTheme(mode, depth), sym: UNICODE, t: translator(language), language }}>`;
+  a component takes the keys while its `focused` property is true. The registry's README gives every step
+  ("Installing an ink component").
 - Templates without components one by one bring their pieces with their modules: `add <module>`.
 
 ## The components of each template
@@ -904,6 +914,36 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `text-field` | gallery | A one-line text field, `[ text ]`, on Bubbles' textinput (TextField), with a placeholder while it is empty: while it has the focus it takes every key but Tab, Esc, Ctrl+B and Ctrl+C, which the shell keeps. |
 | `toast` | core | A notification (Toast): a short message in a box on the theme's surface, its border in the colour of its kind, that goes away by itself after three seconds; a new one replaces the one on screen. |
 | `tool-call` | agents | A tool call (ToolCallView): one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
+
+### ink
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | An AgentSource that plays a sample exchange from a script on the clock (reasoning, a plan, tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and applyEvent, the pure function that applies an event to it, the AgentSource a real agent implements and the session that joins it to the conversation on a clock, and the marks, lines and numbers the components draw with. |
+| `approval` | agents | Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium, high) and three choices, Allow once, Always allow and Deny. |
+| `button` | core | A button, shown as [ Label ]: Enter or Space presses it. |
+| `checkbox` | core | A checkbox: Space or Enter ticks and unticks it. |
+| `code-block` | agents | Code block: code with the name of its language above it and line numbers. |
+| `composer` | agents | Composer: the field where a message is written, after its prompt mark ">", with a placeholder while it is empty; it grows from one line to five: Enter sends, Ctrl+J or Alt+Enter adds a line, ↑ in an empty composer brings back the last message sent. |
+| `conversation` | agents | Conversation: the turns in a viewport that scrolls, which follows the latest line while the reader is at the bottom and marks "↓ new" when something arrives below; with the focus, ↑↓ choose a block that folds and Enter or Space folds or unfolds it. |
+| `dialog` | core | A dialog: a framed box over the screen with a title, a body and buttons. ← → or Tab move between the buttons, Enter or Space presses the chosen one, Esc cancels. |
+| `diff` | agents | Diff: a change to a file: its path and its counts (+2 -1), then the lines with their numbers, + for an added line and - for a removed one. |
+| `list` | core | A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row. |
+| `message` | agents | Message: one turn, who speaks on its own line (You, Assistant), then its blocks in the order they came, indented by two columns: text and code, reasoning, the plan, tool calls and their approvals. |
+| `plan` | agents | Plan: the agent's task list with a count of what is done (Plan 1/3), each task with the mark of its state. |
+| `progress-bar` | core | A progress bar: a track of a width, filled in proportion to a value from 0 to 1, with the percentage after it. |
+| `radio-group` | core | Radio buttons in a row, for a setting: ← → (or h l) choose the previous or next value, Enter or Space the next one. |
+| `reasoning` | agents | Reasoning: "Thinking… 3 s" and the thought as it grows while the model thinks, then folded as "▸ Thought for 4 s"; unfolded ("▾"), its text. The conversation unfolds it with Enter or Space. |
+| `select` | core | A drop-down value for a setting with a few choices, shown as [ English ▾ ]: ← → (or h l) step through the values, Enter or Space go to the next one. |
+| `spinner` | core | A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone. |
+| `status-line` | agents | Status line: the model's name, the context used over its limit with a percentage, and what the agent is doing. The meter turns to the warning colour from 80 % and to danger from 95 %. |
+| `streaming` | agents | Streaming text: text that arrives in pieces, with a ▍ mark at its end while it comes. It wraps at the width of its box. |
+| `table` | core | A table: a header, a rule, then rows; ↑↓ (or k j), Home and End move the selected row, Enter or Space chooses it. |
+| `tabs` | core | Tabs: ← → (or h l), Home and End change the open tab; the page shows what belongs to it. |
+| `text-field` | core | A one-line text field. With the focus it takes every printable key (so q and the digits type, they do not quit or change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits. |
+| `toast` | core | A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the content and takes away by itself after a few seconds (useToast). |
+| `tool-call` | agents | Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the answer its approval got and its duration. |
 
 ### ratatui
 

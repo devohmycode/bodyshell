@@ -1,6 +1,5 @@
-// Every text of the interface in English, the reference: fr.ts must have the same keys (the compiler checks it, and
-// test/i18n.test.tsx checks that each key is used and that both languages hold the same placeholders).
-// `{name}` in a text is filled by t('key', { name: … }).
+// Every text of the interface in English, the reference: fr.ts must have the same keys, which the compiler checks.
+// `{name}` in a text is filled by t('key', { name: … }). One text a line, as 'key': 'text'.
 
 export const en = {
   // The shell
@@ -117,37 +116,8 @@ export const en = {
   // @bodyshell:if agents
 
   // The Agent page
-  'agent.you': 'You',
-  'agent.assistant': 'Assistant',
-  'agent.thinking': 'Thinking{ellipsis} {seconds} s',
-  'agent.thought': 'Thought for {seconds} s',
-  'agent.plan': 'Plan {done}/{total}',
-  'agent.allowedOnce': 'allowed once',
-  'agent.alwaysAllowed': 'always allowed',
-  'agent.denied': 'denied',
-  'agent.moreLine': '{ellipsis} 1 more line',
-  'agent.moreLines': '{ellipsis} {count} more lines',
-  'agent.seconds': '{n} s',
-  'agent.allowTitle': 'Allow {tool}?',
-  'agent.riskLow': 'low risk',
-  'agent.riskMedium': 'medium risk',
-  'agent.riskHigh': 'high risk',
-  'agent.allowOnce': 'Allow once',
-  'agent.allowAlways': 'Always allow',
-  'agent.deny': 'Deny',
   'agent.placeholder': 'Write a message',
   'agent.waiting': 'Waiting for your answer{ellipsis}',
-  'agent.context': '{used} / {limit} ({percent}%)',
-  'agent.ready': 'ready',
-  'agent.thinkingState': 'thinking{ellipsis}',
-  'agent.writing': 'writing{ellipsis}',
-  'agent.runningTool': 'running a tool{ellipsis}',
-  'agent.waitingApproval': 'waiting for approval',
-  'agent.stopped': 'stopped',
-  'agent.error': 'error',
-  'agent.new': 'new',
-  'agent.stoppedNote': 'Stopped.',
-  'agent.errorNote': 'Error: {message}',
   'key.ctrlJ': 'Ctrl+J',
   'key.end': 'End',
   'hint.send': 'send',
@@ -161,6 +131,53 @@ export const en = {
   'hint.once': 'once',
   'hint.always': 'always',
   'hint.deny': 'deny',
+  // @bodyshell:end
+  // @bodyshell:if component:agent-model
+
+  // The agent components
+  'agent.moreLine': '{ellipsis} 1 more line',
+  'agent.moreLines': '{ellipsis} {count} more lines',
+  'agent.seconds': '{n} s',
+  // @bodyshell:end
+  // @bodyshell:if component:approval
+  'agent.allowTitle': 'Allow {tool}?',
+  'agent.riskLow': 'low risk',
+  'agent.riskMedium': 'medium risk',
+  'agent.riskHigh': 'high risk',
+  'agent.allowOnce': 'Allow once',
+  'agent.allowAlways': 'Always allow',
+  'agent.deny': 'Deny',
+  // @bodyshell:end
+  // @bodyshell:if component:conversation
+  'agent.new': 'new',
+  // @bodyshell:end
+  // @bodyshell:if component:message
+  'agent.you': 'You',
+  'agent.assistant': 'Assistant',
+  'agent.stoppedNote': 'Stopped.',
+  'agent.errorNote': 'Error: {message}',
+  // @bodyshell:end
+  // @bodyshell:if component:plan
+  'agent.plan': 'Plan {done}/{total}',
+  // @bodyshell:end
+  // @bodyshell:if component:reasoning
+  'agent.thinking': 'Thinking{ellipsis} {seconds} s',
+  'agent.thought': 'Thought for {seconds} s',
+  // @bodyshell:end
+  // @bodyshell:if component:status-line
+  'agent.context': '{used} / {limit} ({percent}%)',
+  'agent.ready': 'ready',
+  'agent.thinkingState': 'thinking{ellipsis}',
+  'agent.writing': 'writing{ellipsis}',
+  'agent.runningTool': 'running a tool{ellipsis}',
+  'agent.waitingApproval': 'waiting for approval',
+  'agent.stopped': 'stopped',
+  'agent.error': 'error',
+  // @bodyshell:end
+  // @bodyshell:if component:tool-call
+  'agent.allowedOnce': 'allowed once',
+  'agent.alwaysAllowed': 'always allowed',
+  'agent.denied': 'denied',
   // @bodyshell:end
   // @bodyshell:if gallery
 

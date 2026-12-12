@@ -46,7 +46,7 @@ export function readRecord(projectDir: string, command: string): ProjectRecord {
     throw new BodyshellError('E_NOT_A_PROJECT', `No ${RECORD_FILE} here: run "${command}" at the root of a project made by create-bodyshell`, {
       hint:
         command === 'add'
-          ? 'Run it where bodyshell.json is. A React, Vue or Svelte project made otherwise takes the components with shadcn, shadcn-vue or shadcn-svelte (see the registry README).'
+          ? 'Run it where bodyshell.json is. A React, Vue or Svelte project made otherwise takes the components with shadcn, shadcn-vue or shadcn-svelte (see the registry README); a Node project that takes native items names their registry (--stack <stack> or --registry <folder or address>).'
           : undefined,
     });
   }

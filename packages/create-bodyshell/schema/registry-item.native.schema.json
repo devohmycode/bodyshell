@@ -17,14 +17,14 @@
     "description": { "type": "string", "minLength": 1 },
     "categories": { "description": "The template module the component comes from.", "type": "array", "items": { "type": "string" } },
     "toolkit": {
-      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props; pub: pubspec.yaml's environment; Go: go.mod), and refuses one that `version` does not accept.",
+      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props; pub: pubspec.yaml's environment; Go: go.mod; npm: package.json), and refuses one that `version` does not accept.",
       "type": "object",
       "required": ["crate", "version"],
       "additionalProperties": false,
       "properties": {
-        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution; for pub, the SDK (`dart`, `flutter`); for go, the module's path (`charm.land/bubbletea/v2`).", "type": "string", "minLength": 1 },
-        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range), \"^3.11.4\" (pub), \"v2.2.0\" accepts v2.x from v2.2.0 on (Go).", "type": "string", "minLength": 1 },
-        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), or go (a Go module that go.mod requires).", "enum": ["cargo", "pip", "nuget", "pub", "go"] }
+        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution; for npm, its package; for pub, the SDK (`dart`, `flutter`); for go, the module's path (`charm.land/bubbletea/v2`).", "type": "string", "minLength": 1 },
+        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range), \"^3.11.4\" (pub), \"v2.2.0\" accepts v2.x from v2.2.0 on (Go), \"^8.0.0\" (an npm range).", "type": "string", "minLength": 1 },
+        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), go (a Go module that go.mod requires), or npm (a package that package.json asks for, by the lowest version its range takes).", "enum": ["cargo", "pip", "nuget", "pub", "go", "npm"] }
       }
     },
     "registryDependencies": {
@@ -34,7 +34,7 @@
     },
     "packages": { "$ref": "bodyshell.template.schema.json#/$defs/componentPackages" },
     "messages": {
-      "description": "Its interface texts, merged into the project's translation files without duplicates, in the file's own format: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), its texts in another language keyed by their English text; a JSON file, its texts in that file's language (English too) keyed by their dotted path.",
+      "description": "Its interface texts, merged into the project's translation files without duplicates, in the file's own format: TOML pairs (\"text\" = \"translation\") or a gettext catalogue (.po), its texts in another language keyed by their English text; a JSON file, its texts in that file's language (English too) keyed by their dotted path; a TypeScript module that exports an object of texts (`'home.title': 'Welcome',`), which the base item brings, its texts in that file's language keyed by their key.",
       "type": "array",
       "items": {
         "type": "object",
@@ -42,8 +42,8 @@
         "additionalProperties": false,
         "properties": {
           "language": { "description": "e.g. \"fr\".", "type": "string", "minLength": 2 },
-          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
-          "texts": { "description": "English text to translated text; with `keyed`, or in a JSON file, dotted key (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } },
+          "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\", \"src/i18n/fr.ts\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
+          "texts": { "description": "English text to translated text; with `keyed`, or in a JSON or TypeScript file, dotted key (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } },
           "keyed": { "description": "The file keys its texts by TOML tables (`control.on` is `on` under `[control]`) instead of by their English text: each text goes into its table.", "type": "boolean" },
           "flat": { "description": "The JSON file keeps each text at its top under its whole dotted key (`\"common.on\": \"On\"`) instead of in groups.", "type": "boolean" }
         }

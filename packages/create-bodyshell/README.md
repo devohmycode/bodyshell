@@ -147,7 +147,7 @@ all its components) or one by one with `add`, which generates the template with 
 difference like any other.
 
 A native component declares the packages its block adds, by ecosystem, in `components.items.<name>.packages`: `cargo`,
-`pip` and `nuget` today, with room for `pub`. Each package has its name, its version and its features (for Cargo,
+`pip`, `nuget` and `npm` today, with room for `pub`. Each package has its name, its version and its features (for Cargo,
 also `package` when the key differs from the crate's name, and `defaultFeatures: false`):
 
 ```json
@@ -163,7 +163,10 @@ block in the dependencies of `pyproject.toml`'s `[project]` holds one requiremen
 declared with the specifier as its `version` and the extras as its `features`. For `nuget`, a component's block of a
 `.csproj` holds its `<PackageReference Include="…" />` lines, and its block of `Directory.Packages.props` their
 `<PackageVersion Include="…" Version="…" />` under central package management (or the reference holds its own
-`Version`).
+`Version`). For `npm`, `package.json` holds no comment, so no block: a component (and the base item, in
+`components.registry.base.packages`) declares the packages its own files import, the toolkit's aside (and the base
+item's, for a component), with as `version` the range `package.json`'s `dependencies` give them; `check` fails on a
+package declared and not imported, imported and not declared, or declared with another range.
 
 The React, Vue and Svelte templates find their components by reading `src/components/ui`; gpui-ce lists its 30
 (`components.items`: the 24 base components, the five agent components and the look they share), gpui, pyside, slint
@@ -173,8 +176,10 @@ a JSON file holds no marker: `add` brings those texts alone). dioxus lists its 2
 components, and ratatui, the first terminal template to come one by one, its 12 base components, its 11 agent
 components, the conversation's model they share and the demo; textual the same; terminalgui the same, with 14 base
 components and `messageKeys` for the texts of its agent components; bubbletea its nine base components and the same
-agent ones, with `messageKeys` and, for those drawn on Bubbles, the Go module they require (`packages.go`). The other
-terminal templates keep their design system in the core, so their pieces come with modules.
+agent ones, with `messageKeys` and, for those drawn on Bubbles, the Go module they require (`packages.go`); ink the
+same as ratatui, each component found by its file's imports, with its texts marked in the TypeScript catalogues and
+the npm packages its files import (`packages.npm`: `package.json` holds no marker, so `check` compares them with
+those imports). The other terminal templates keep their design system in the core, so their pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -182,7 +187,7 @@ or shadcn-svelte: see
 
 ### Native components in a project made otherwise
 
-A Rust, Python, .NET, Dart or Go project of the same toolkit takes the components of a native registry
+A Rust, Python, .NET, Dart, Go or Node project of the same toolkit takes the components of a native registry
 ([its format](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#native-registries)), with `add` run at its root. What it needs before the
 first item (for gpui-ce: the toolkit named `gpui-kit` in `Cargo.toml`, a `Cargo.lock`, then the `mod` lines of the
 base) is in [Installing a gpui-ce component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-gpui-ce-component); for gpui
@@ -215,7 +220,10 @@ in [Installing a textual
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-textual-component); for
 bubbletea (a Go module whose `go.mod` requires Bubble Tea 2.2 or a later v2, then `go mod tidy` once the items are
 in), in [Installing a bubbletea
-component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-bubbletea-component).
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-bubbletea-component); for
+ink (a Node package in TypeScript whose `package.json` asks for Ink 8, the registry named with `--stack ink`, the
+theme, the symbols and the texts given through `UiContext`), in [Installing an ink
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-ink-component).
 
 ```bash
 cargo add gpui_ce_kit@0.3.0 --rename gpui-kit                       # once, in a project that lacks the toolkit
@@ -234,24 +242,26 @@ With `--source <repository>` and no `--stack`, the registry is that of the one t
 project's `Cargo.lock` (or `uv.lock`, `.csproj` or `go.mod`) names, in that clone. `add` then:
 
 1. checks the toolkit's version in `Cargo.lock` (`uv.lock` for a pip toolkit; for a NuGet one, the version the
-   `.csproj` or the `Directory.Packages.props` above it asks for; for a Go one, the version `go.mod` requires)
-   against the one the items accept
+   `.csproj` or the `Directory.Packages.props` above it asks for; for a Go one, the version `go.mod` requires; for an
+   npm one, the lowest version of the range `package.json` gives it) against the one the items accept
    (`E_TOOLKIT_VERSION` when it differs, `E_TOOLKIT_MISSING` when the project does not lock it);
 2. installs the items they need first, the base item included (for gpui-ce: the theme, the accent, the translation
    code and the state the controls share, with the crates `serde`, `toml` and `log`);
 3. copies the files, and stops before writing anything when one is there with other content (`E_EXISTS`);
 4. adds the crates to `Cargo.toml`'s `[dependencies]` (the Python packages to the dependencies of `pyproject.toml`,
    the NuGet packages to the `.csproj`, their versions to `Directory.Packages.props` when it manages them, the Go
-   modules to the requirements of `go.mod`, which `go mod tidy` then completes), leaving one the project already has
-   as it is;
+   modules to the requirements of `go.mod`, which `go mod tidy` then completes, the npm packages to the
+   `dependencies` of `package.json`), leaving one the project already has as it is;
 5. merges the texts into the translation files, without writing one twice (by English text, by TOML table when the
-   file keys its texts, a JSON file or a `.resw` file by key);
+   file keys its texts, a JSON file, a `.resw` file or a TypeScript catalogue by key);
 6. inserts the registration lines (`mod slider;`, `pub use slider::slider;`) after the line they follow in the
    template, each of the component's blocks once and whole, though some of its lines (a `}`, an attribute) are
    elsewhere in the file.
 
 Running it again changes nothing. `--dry-run` says what would come; `--json` answers as for any `add`, with the
-toolkit, the crates and the number of texts under `native`. In a project made by create-bodyshell, an item's file or
+toolkit, the crates and the number of texts under `native` (and `"reinstall": true` when `package.json` gained a
+package). A Node project takes native items when `--stack` or `--registry` names the registry, since a `package.json`
+alone may be a web project's. In a project made by create-bodyshell, an item's file or
 address is added by its name, as above: from the template at the project's version, through its markers.
 
 ## Making a page or a component
@@ -447,7 +457,7 @@ The manifest's `components` section says where a template's components are: a fo
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
 for React, Vue and Svelte, Bodyshell's native format for avalonia, bubbletea, dioxus, egui, flutter, gpui, gpui-ce,
-pyside, ratatui, slint, terminalgui, textual, winui and zgx).
+ink, pyside, ratatui, slint, terminalgui, textual, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.

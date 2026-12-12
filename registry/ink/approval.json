@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium, high) and three choices, Allow once, Always allow and Deny.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.allowTitle": "Allow {tool}?",
+        "agent.riskLow": "low risk",
+        "agent.riskMedium": "medium risk",
+        "agent.riskHigh": "high risk",
+        "agent.allowOnce": "Allow once",
+        "agent.allowAlways": "Always allow",
+        "agent.deny": "Deny"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.allowTitle": "Autoriser {tool} ?",
+        "agent.riskLow": "risque faible",
+        "agent.riskMedium": "risque moyen",
+        "agent.riskHigh": "risque élevé",
+        "agent.allowOnce": "Autoriser une fois",
+        "agent.allowAlways": "Toujours autoriser",
+        "agent.deny": "Refuser"
+      }
+    }
+  ],
+  "docs": "Approval is in src/agent/components/approval.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/approval.md",
+  "meta": {
+    "template": "ink",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/approval.tsx",
+      "content": "// Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium,\n// high) and three choices, Allow once, Always allow and Deny. ← → then Enter answer, or y, a and n at once. Once\n// answered, the card gives way to a note on the tool's line.\n\nimport { Box, useInput } from 'ink';\nimport { useState } from 'react';\nimport { fit } from '../../theme/symbols.js';\nimport { Frame, T, useUi } from '../../ui.js';\nimport type { Decision, Risk } from '../events.js';\n\nexport interface ApprovalProps {\n  tool: string;\n  /** What the tool would touch: a path and its counts, a command. */\n  touches: string;\n  risk: Risk;\n  width: number;\n  focused: boolean;\n  onAnswer: (decision: Decision) => void;\n}\n\n/** The card is no wider than this, in a wide terminal. */\nexport const APPROVAL_WIDTH = 52;\n\nconst DECISIONS: readonly Decision[] = ['once', 'always', 'deny'];\nconst RISK = { low: 'agent.riskLow', medium: 'agent.riskMedium', high: 'agent.riskHigh' } as const;\n\nexport function Approval({ tool, touches, risk, width, focused, onAnswer }: ApprovalProps) {\n  const { theme, sym, t } = useUi();\n  const [choice, setChoice] = useState(0);\n  useInput(\n    (input, key) => {\n      if (key.leftArrow || input === 'h') setChoice(Math.max(0, choice - 1));\n      else if (key.rightArrow || input === 'l') setChoice(Math.min(DECISIONS.length - 1, choice + 1));\n      else if (key.return || input === ' ') onAnswer(DECISIONS[choice] ?? 'once');\n      else if (input === 'y') onAnswer('once');\n      else if (input === 'a') onAnswer('always');\n      else if (input === 'n') onAnswer('deny');\n    },\n    { isActive: focused },\n  );\n  const cardWidth = Math.min(APPROVAL_WIDTH, width);\n  const labels = [t('agent.allowOnce'), t('agent.allowAlways'), t('agent.deny')];\n  return (\n    <Frame\n      width={cardWidth}\n      title={t('agent.allowTitle', { tool })}\n      topMark={t(RISK[risk])}\n      topMarkTone={risk === 'high' ? 'danger' : undefined}\n      tone=\"warning\"\n    >\n      <T wrap=\"truncate-end\">{fit(touches, Math.max(1, cardWidth - 4), sym.ellipsis)}</T>\n      <Box flexWrap=\"wrap\" columnGap={2}>\n        {labels.map((label, i) => (\n          <T key={i} look={i === choice ? (focused ? theme.selected : theme.accent) : undefined}>\n            {`[ ${label} ]`}\n          </T>\n        ))}\n      </Box>\n    </Frame>\n  );\n}\n",
+      "target": "src/agent/components/approval.tsx"
+    }
+  ]
+}

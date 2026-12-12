@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "Code block",
+  "description": "Code block: code with the name of its language above it and line numbers.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Code block is in src/agent/components/code-block.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/code-block.md",
+  "meta": {
+    "template": "ink",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/code-block.tsx",
+      "content": "// Code block: code with the name of its language above it and line numbers. A line longer than the width is cut\n// with an ellipsis (nothing scrolls sideways); `maxLines` shows the first lines and says how many more there are.\n\nimport { Box } from 'ink';\nimport { fit } from '../../theme/symbols.js';\nimport { T, useUi } from '../../ui.js';\nimport { firstLines, moreLines } from '../lines.js';\nimport { agentMarks } from '../marks.js';\n\nexport interface CodeBlockProps {\n  /** The language's name, shown above; nothing when empty. */\n  language: string;\n  code: string;\n  width: number;\n  /** The code is still arriving: the mark ends its last line. */\n  streaming?: boolean;\n  maxLines?: number | undefined;\n}\n\nexport function CodeBlock({ language, code, width, streaming = false, maxLines }: CodeBlockProps) {\n  const { sym, t } = useUi();\n  const all = code.replace(/\\t/g, '    ').split('\\n');\n  if (!streaming && all.length > 1 && all.at(-1) === '') all.pop();\n  const { shown, hidden } = firstLines(all, maxLines);\n  const numberWidth = String(shown.length).length;\n  const room = Math.max(1, width - numberWidth - 2);\n  const mark = agentMarks(sym.ascii).streaming;\n  return (\n    <Box flexDirection=\"column\" width={width}>\n      {language ? <T tone=\"text-muted\">{fit(language, width, sym.ellipsis)}</T> : null}\n      {shown.map((line, i) => {\n        const last = streaming && i === shown.length - 1 && hidden === 0;\n        return (\n          <T key={i} wrap=\"truncate-end\">\n            <T tone=\"text-muted\">{String(i + 1).padStart(numberWidth)}</T>\n            {'  '}\n            {fit(line, last ? room - 1 : room, sym.ellipsis)}\n            {last ? <T tone=\"accent\">{mark}</T> : null}\n          </T>\n        );\n      })}\n      {hidden ? <T tone=\"text-muted\">{moreLines(t, sym.ellipsis, hidden)}</T> : null}\n    </Box>\n  );\n}\n",
+      "target": "src/agent/components/code-block.tsx"
+    }
+  ]
+}

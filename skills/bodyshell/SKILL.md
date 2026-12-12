@@ -21,12 +21,13 @@ object when given `--json`.
    after every change.
 4. **Take components.** `list --stack <stack> --components --json`, `show <component> --json`, `add <name> --json`.
    gpui's, gpui-ce's, dioxus's, slint's, egui's, pyside's, zgx's, winui's, flutter's, avalonia's, ratatui's,
-   terminalgui's, textual's and bubbletea's components also install into a Rust, Python, WinUI 3, Flutter, Avalonia,
-   Terminal.Gui or Go project not made by create-bodyshell: `add <name> --stack gpui-ce --json` (or `--stack gpui`,
-   `--stack dioxus`, `--stack slint`, `--stack egui`, `--stack pyside`, `--stack zgx`, `--stack winui`,
-   `--stack flutter`, `--stack avalonia`, `--stack ratatui`, `--stack terminalgui`, `--stack textual`,
-   `--stack bubbletea`) at its root (winui, avalonia and terminalgui: in the folder of its `.csproj`; bubbletea: where
-   `go.mod` is, then `go mod tidy`) brings the base item first.
+   terminalgui's, textual's, bubbletea's and ink's components also install into a Rust, Python, WinUI 3, Flutter,
+   Avalonia, Terminal.Gui, Textual, Go or Ink project not made by create-bodyshell: `add <name> --stack gpui-ce --json`
+   (or `--stack gpui`, `--stack dioxus`, `--stack slint`, `--stack egui`, `--stack pyside`, `--stack zgx`,
+   `--stack winui`, `--stack flutter`, `--stack avalonia`, `--stack ratatui`, `--stack terminalgui`, `--stack textual`,
+   `--stack bubbletea`, `--stack ink`) at its root (winui, avalonia and terminalgui: in the folder of its `.csproj`;
+   bubbletea: where `go.mod` is, then `go mod tidy`; ink: where its `package.json` is, which takes native items only
+   when `--stack` or `--registry` names the registry) brings the base item first.
    [Components](references/components.md)
 5. **Customize it.** Colours from the project's `docs/tokens.md`, texts in English and in French.
    [Customizing](references/customize.md)

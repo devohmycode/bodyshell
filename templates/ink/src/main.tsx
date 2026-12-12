@@ -3,7 +3,8 @@
 
 import { render, type Instance } from 'ink';
 import { APP_NAME } from './app-info.js';
-import { resolveLanguage, translator } from './i18n/index.js';
+import { translator } from './i18n/index.js';
+import { resolveLanguage } from './i18n/names.js';
 import { configDir, loadSettings, settingsFile } from './settings.js';
 import { App } from './shell/app.js';
 import { readEnvironment } from './terminal.js';

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "stack": "nodekit",
+  "title": "Nodekit",
+  "description": "A tiny native template of an npm toolkit for the CLI's tests",
+  "facets": {
+    "platforms": ["windows"],
+    "languages": ["TypeScript"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": ["Tiny.", "Quick to generate."],
+    "cons": ["Does nothing.", "Only for the tool's tests."]
+  },
+  "requirements": ["Node.js"],
+  "modules": {
+    "core": { "title": "Core", "description": "The theme, the texts and the components", "required": true }
+  },
+  "profiles": {
+    "minimal": { "title": "Minimal", "description": "Everything", "modules": ["core"] }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      { "find": "Node Kit", "replace": "{name}" },
+      { "find": "node-kit", "replace": "{slug}" }
+    ],
+    "include": ["package.json", "src/**"]
+  },
+  "install": { "command": "npm install" },
+  "next": ["npm start"],
+  "components": {
+    "messages": ["src/i18n/en.ts", "src/i18n/fr.ts"],
+    "items": {
+      "badge": {
+        "title": "Badge",
+        "description": "A small count beside a mark.",
+        "files": ["src/components/badge.tsx"],
+        "packages": { "npm": [{ "name": "figures", "version": "^6.1.0" }] }
+      },
+      "tag-row": {
+        "title": "Tag row",
+        "description": "A row of tags that can be removed.",
+        "files": ["src/components/tag-row.tsx"]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-nodekit",
+      "toolkit": { "crate": "ink", "version": "^8.0.0", "ecosystem": "npm" },
+      "base": {
+        "title": "Nodekit base",
+        "description": "The texts and the context every component reads.",
+        "files": ["src/ui.tsx", "src/i18n/index.ts", "src/i18n/en.ts", "src/i18n/fr.ts"],
+        "packages": { "npm": [{ "name": "react", "version": "^19.3.1" }] },
+        "docs": "Wrap the app in <UiContext.Provider>."
+      }
+    }
+  }
+}

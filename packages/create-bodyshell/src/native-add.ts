@@ -1,19 +1,20 @@
 // Installs native registry items (schema/registry-item.native.schema.json) into a project of their toolkit that
 // create-bodyshell did not make: a Rust project (Cargo.toml, Cargo.lock), a Python one (pyproject.toml, uv.lock), a .NET
-// one (its .csproj), a Dart package (pubspec.yaml) or a Go module (go.mod). An item comes by name (from a registry folder or address), by file or by URL; the
+// one (its .csproj), a Dart package (pubspec.yaml), a Go module (go.mod) or a Node project (package.json). An item comes by name (from a registry folder or address), by file or by URL; the
 // items it needs come first, the base item included. Each step leaves what is there alone, so that installing twice
 // changes nothing:
 //
 //   1. the toolkit's version locked in Cargo.lock (uv.lock), or asked for by the .csproj (Directory.Packages.props),
-//      by pubspec.yaml's environment or by go.mod, must be one the items accept;
+//      by pubspec.yaml's environment, by go.mod or by package.json, must be one the items accept;
 //   2. the items they need are installed first, the base item included;
 //   3. files are copied (one already there with other content stops everything, before anything is written; one
 //      that holds the item's lines with registration lines among them is the item's);
 //   4. crates are added to Cargo.toml's [dependencies], Python packages to pyproject.toml's, NuGet packages to the
-//      .csproj (their versions to Directory.Packages.props when it manages them), Go modules to go.mod's requirements;
+//      .csproj (their versions to Directory.Packages.props when it manages them), Go modules to go.mod's requirements,
+//      npm packages to package.json's dependencies;
 //   5. texts are merged into the translation files, without duplicates (a translation file the project lacks is made,
 //      even with no text, since the code may read it): TOML ones by English text, or into their table when keyed by
-//      a dotted key, JSON ones by key;
+//      a dotted key, JSON and TypeScript ones by key (a TypeScript catalogue is a file of the base item);
 //   6. the registration lines are inserted after their anchors, each block of them (`continues`) once and whole,
 //      though some of its lines are elsewhere in the file.
 //
@@ -29,7 +30,8 @@ import { BodyshellError } from './errors.js';
 import { addModules, GO_MOD, modulePath, requirements } from './gomod.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
-import { accepts, BASE_ITEM, PASCAL, SNAKE, escapePo, escapeToml, escapeXml, mergeKeyedTexts, SLUG, textsFormat, textsOf, type Insertion, type NativeItem } from './native.js';
+import { BASE_ITEM, PASCAL, SNAKE, escapePo, escapeToml, escapeXml, mergeKeyedTexts, mergeTsTexts, SLUG, textsFormat, textsOf, toolkitAccepts, type Insertion, type NativeItem } from './native.js';
+import { addNpmPackages, npmLowest, npmRange } from './npm.js';
 import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
 import { environmentConstraint, environmentKey, lowestVersion, pubspecName } from './pubspec.js';
 import { addRequirements, normalizeName } from './pyproject.js';
@@ -52,6 +54,8 @@ export interface NativeAddResult {
   nuget: string[];
   /** Go modules added to the requirements of go.mod. */
   go: string[];
+  /** npm packages added to package.json's dependencies. */
+  npm: string[];
   /** Texts added to translation files. */
   texts: number;
   /** The toolkit and the version the project locks. */
@@ -185,8 +189,8 @@ export function packagesPropsFor(projectDir: string): string | null {
 
 /**
  * The versions of the toolkit a project locks (Cargo.lock, uv.lock) or asks for (pub: pubspec.yaml; NuGet: its
- * .csproj, or the Directory.Packages.props above it; Go: go.mod), and the file that says so; null when that file is
- * not there.
+ * .csproj, or the Directory.Packages.props above it; Go: go.mod; npm: package.json), and the file that says so; null
+ * when that file is not there.
  */
 export function toolkitVersions(projectDir: string, toolkit: Pick<NativeToolkit, 'crate' | 'ecosystem'>): { file: string; versions: string[] } | null {
   if (toolkit.ecosystem === 'go') {
@@ -203,6 +207,14 @@ export function toolkitVersions(projectDir: string, toolkit: Pick<NativeToolkit,
     const asked = environmentConstraint(readFileSync(path, 'utf8'), environmentKey(toolkit.crate));
     const lowest = asked && lowestVersion(asked);
     return { file: 'pubspec.yaml', versions: lowest ? [lowest] : [] };
+  }
+  if (toolkit.ecosystem === 'npm') {
+    // The package package.json asks for, by the lowest version its range takes.
+    const path = join(projectDir, 'package.json');
+    if (!existsSync(path)) return null;
+    const asked = npmRange(readFileSync(path, 'utf8'), toolkit.crate);
+    const lowest = asked === undefined ? null : npmLowest(asked);
+    return { file: 'package.json', versions: lowest ? [lowest] : [] };
   }
   if (toolkit.ecosystem === 'nuget') {
     const csproj = csprojIn(projectDir);
@@ -225,10 +237,11 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
     const nuget = toolkit.ecosystem === 'nuget';
     const pub = toolkit.ecosystem === 'pub';
     const go = toolkit.ecosystem === 'go';
-    const asks = nuget || pub || go;
+    const npm = toolkit.ecosystem === 'npm';
+    const asks = nuget || pub || go || npm;
     const there = toolkitVersions(projectDir, toolkit);
     if (there === null) {
-      const file = nuget ? 'one .csproj' : pub ? 'pubspec.yaml' : go ? GO_MOD : lockOf(toolkit).file;
+      const file = nuget ? 'one .csproj' : pub ? 'pubspec.yaml' : go ? GO_MOD : npm ? 'package.json' : lockOf(toolkit).file;
       throw new BodyshellError('E_TOOLKIT_MISSING', `No ${file} here: the items are written for ${toolkit.crate} ${toolkit.version}, and the version the project ${asks ? 'asks for' : 'locks'} decides`, {
         hint: nuget
           ? 'Run "add" in the folder of the project file (.csproj).'
@@ -236,6 +249,8 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
             ? 'Run "add" at the root of the Dart package, where its pubspec.yaml is.'
             : go
             ? 'Run "add" at the root of the Go module, where its go.mod is.'
+            : npm
+            ? 'Run "add" at the root of the Node package, where its package.json is.'
             : pip
             ? 'Run "uv lock" at the root of the project, then add again.'
             : 'Run "cargo generate-lockfile" (or build once) at the root of the project, then add again.',
@@ -244,7 +259,7 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
     }
     const locked = there.versions;
     if (!locked.length) {
-      const command = nuget ? `dotnet add package ${toolkit.crate}` : go ? `go get ${toolkit.crate}@${toolkit.version}` : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
+      const command = nuget ? `dotnet add package ${toolkit.crate}` : go ? `go get ${toolkit.crate}@${toolkit.version}` : npm ? `npm install "${toolkit.crate}@${toolkit.version}"` : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
       const key = environmentKey(toolkit.crate);
       throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
         hint: pub
@@ -253,7 +268,7 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
         details: { crate: toolkit.crate, accepts: toolkit.version },
       });
     }
-    const good = locked.find((v) => accepts(toolkit.version, v));
+    const good = locked.find((v) => toolkitAccepts(toolkit, v));
     if (!good) {
       throw new BodyshellError('E_TOOLKIT_VERSION', `The project ${asks ? 'asks for' : 'locks'} ${toolkit.crate} ${locked.join(', ')}; the items are written for ${toolkit.version}`, {
         hint: nuget
@@ -262,6 +277,8 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
             ? `Move the project to ${toolkit.crate} ${toolkit.version} (pubspec.yaml's environment, "${environmentKey(toolkit.crate)}"), or take the items of a release written for its version.`
             : go
             ? `Move the project to ${toolkit.crate} ${toolkit.version} or a later version of the same major version ("go get ${toolkit.crate}@${toolkit.version}"), or take the items of a release written for its version.`
+            : npm
+            ? `Move the project to ${toolkit.crate} ${toolkit.version} (npm install "${toolkit.crate}@${toolkit.version}"), or take the items of a release written for its version.`
             : pip
             ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
             : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
@@ -514,6 +531,7 @@ export async function addNativeItems(o: {
   const pipAdded: string[] = [];
   const nugetAdded: string[] = [];
   const goAdded: string[] = [];
+  const npmAdded: string[] = [];
   let texts = 0;
   const touched = new Set<string>();
   // `{slug}` in a target: the package's name, as Cargo.toml declares it (a gettext catalogue is named after it).
@@ -608,8 +626,36 @@ export async function addNativeItems(o: {
         changes.crates += done.added.length;
       }
     }
+    const npm = item.packages?.npm ?? [];
+    if (npm.length) {
+      const manifest = files.get('package.json');
+      const done = manifest === null ? null : addNpmPackages(manifest, npm);
+      if (!done) throw new BodyshellError('E_TOOLKIT_MISSING', 'No package.json here that can be read: run "add" at the root of the Node package');
+      if (done.added.length) {
+        files.set('package.json', done.text);
+        npmAdded.push(...done.added.filter((p) => !npmAdded.includes(p)));
+        changes.crates += done.added.length;
+      }
+    }
     for (const m of item.messages ?? []) {
       const target = place(m.target, from);
+      if (textsFormat(target) === 'ts') {
+        // A TypeScript catalogue is a module the base item brings: its texts go into the object it exports.
+        const there = files.get(target);
+        const merged = there === null ? null : mergeTsTexts(there, m.texts);
+        if (!merged) {
+          throw new BodyshellError('E_EXISTS', `${from}: its texts go into ${target}, which ${there === null ? 'the project lacks' : 'exports no object of texts (export const … = { … })'}`, {
+            hint: 'The base item brings this file: add it first, or restore the file it brought.',
+            details: { files: [target] },
+          });
+        }
+        if (merged.added) {
+          files.set(target, merged.text);
+          texts += merged.added;
+          changes.texts += merged.added;
+        }
+        continue;
+      }
       if (target.endsWith('.json')) {
         const there = files.get(target);
         const merged = mergeJson(there ?? '', m.texts, target, m.flat);
@@ -671,6 +717,7 @@ export async function addNativeItems(o: {
     pip: pipAdded,
     nuget: nugetAdded,
     go: goAdded,
+    npm: npmAdded,
     texts,
     toolkit,
     conflicts,
@@ -686,7 +733,7 @@ export async function addNativeItems(o: {
     const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
     const withWhat = [...base, ...others];
     o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
-    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${nugetAdded.length ? `; NuGet packages added: ${nugetAdded.join(', ')}` : ''}${goAdded.length ? `; modules added to go.mod: ${goAdded.join(', ')} (run "go mod tidy")` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${nugetAdded.length ? `; NuGet packages added: ${nugetAdded.join(', ')}` : ''}${goAdded.length ? `; modules added to go.mod: ${goAdded.join(', ')} (run "go mod tidy")` : ''}${npmAdded.length ? `; packages added to package.json: ${npmAdded.join(', ')} (install them)` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
   }
   return result;
 }

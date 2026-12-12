@@ -7,7 +7,8 @@ import { afterEach, describe, it } from 'node:test';
 import { cleanup } from 'ink-testing-library';
 import { en } from '../src/i18n/en.js';
 import { fr } from '../src/i18n/fr.js';
-import { CATALOGS, resolveLanguage, translator, type MessageKey } from '../src/i18n/index.js';
+import { CATALOGS, translator, type MessageKey } from '../src/i18n/index.js';
+import { resolveLanguage } from '../src/i18n/names.js';
 import { PAGES } from '../src/pages/index.js';
 import { systemLanguage } from '../src/terminal.js';
 import { ENV, KEY, lines, press, renderApp, ROOT } from './helpers.js';
@@ -17,12 +18,14 @@ afterEach(cleanup);
 const keys = Object.keys(en) as MessageKey[];
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
+const CATALOGUES = ['en.ts', 'fr.ts'].map((name) => join(ROOT, 'src', 'i18n', name));
+
 /** Every source file except the catalogues themselves. */
 function sources(dir = join(ROOT, 'src')): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const path = join(dir, e.name);
-    if (e.isDirectory()) return e.name === 'i18n' ? [join(path, 'index.ts')] : sources(path);
-    return /\.tsx?$/.test(e.name) ? [path] : [];
+    if (e.isDirectory()) return sources(path);
+    return /\.tsx?$/.test(e.name) && !CATALOGUES.includes(path) ? [path] : [];
   });
 }
 

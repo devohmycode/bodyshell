@@ -1,0 +1,338 @@
+{
+  "name": "bodyshell-ink",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "Ink base",
+      "description": "What every Ink component stands on: the palette in light and dark with its 256-colour, 16-colour and NO_COLOR fallbacks and the looks drawn with it, the Unicode and ASCII symbols with text cut to a width, the English and French catalogues with the function that reads them, and the context that gives them to the components, with a text in a colour of the palette and a framed box. It reads no setting of the template."
+    },
+    {
+      "name": "agent-demo",
+      "type": "registry:ui",
+      "title": "Agent demo",
+      "description": "An AgentSource that plays a sample exchange from a script on the clock (reasoning, a plan, tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "agent-model",
+      "type": "registry:ui",
+      "title": "Agent model",
+      "description": "What the agent components share: the conversation as plain data and applyEvent, the pure function that applies an event to it, the AgentSource a real agent implements and the session that joins it to the conversation on a clock, and the marks, lines and numbers the components draw with.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "approval",
+      "type": "registry:ui",
+      "title": "Approval",
+      "description": "Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium, high) and three choices, Allow once, Always allow and Deny.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button, shown as [ Label ]: Enter or Space presses it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox: Space or Enter ticks and unticks it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "Code block: code with the name of its language above it and line numbers.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "Composer: the field where a message is written, after its prompt mark \">\", with a placeholder while it is empty; it grows from one line to five: Enter sends, Ctrl+J or Alt+Enter adds a line, ↑ in an empty composer brings back the last message sent.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "title": "Conversation",
+      "description": "Conversation: the turns in a viewport that scrolls, which follows the latest line while the reader is at the bottom and marks \"↓ new\" when something arrives below; with the focus, ↑↓ choose a block that folds and Enter or Space folds or unfolds it.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model",
+        "message"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A dialog: a framed box over the screen with a title, a body and buttons. ← → or Tab move between the buttons, Enter or Space presses the chosen one, Esc cancels.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "diff",
+      "type": "registry:ui",
+      "title": "Diff",
+      "description": "Diff: a change to a file: its path and its counts (+2 -1), then the lines with their numbers, + for an added line and - for a removed one.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "Selectable list",
+      "description": "A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Message: one turn, who speaks on its own line (You, Assistant), then its blocks in the order they came, indented by two columns: text and code, reasoning, the plan, tool calls and their approvals.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model",
+        "approval",
+        "code-block",
+        "plan",
+        "reasoning",
+        "streaming",
+        "tool-call"
+      ]
+    },
+    {
+      "name": "plan",
+      "type": "registry:ui",
+      "title": "Plan",
+      "description": "Plan: the agent's task list with a count of what is done (Plan 1/3), each task with the mark of its state.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "A progress bar: a track of a width, filled in proportion to a value from 0 to 1, with the percentage after it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Radio buttons in a row, for a setting: ← → (or h l) choose the previous or next value, Enter or Space the next one.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "reasoning",
+      "type": "registry:ui",
+      "title": "Reasoning",
+      "description": "Reasoning: \"Thinking… 3 s\" and the thought as it grows while the model thinks, then folded as \"▸ Thought for 4 s\"; unfolded (\"▾\"), its text. The conversation unfolds it with Enter or Space.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Dropdown list",
+      "description": "A drop-down value for a setting with a few choices, shown as [ English ▾ ]: ← → (or h l) step through the values, Enter or Space go to the next one.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "radio-group"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "status-line",
+      "type": "registry:ui",
+      "title": "Status line",
+      "description": "Status line: the model's name, the context used over its limit with a percentage, and what the agent is doing. The meter turns to the warning colour from 80 % and to danger from 95 %.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "streaming",
+      "type": "registry:ui",
+      "title": "Streaming text",
+      "description": "Streaming text: text that arrives in pieces, with a ▍ mark at its end while it comes. It wraps at the width of its box.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A table: a header, a rule, then rows; ↑↓ (or k j), Home and End move the selected row, Enter or Space chooses it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs: ← → (or h l), Home and End change the open tab; the page shows what belongs to it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A one-line text field. With the focus it takes every printable key (so q and the digits type, they do not quit or change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification (a toast): a short message in a framed box that the shell shows over the bottom right of the content and takes away by itself after a few seconds (useToast).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool call",
+      "description": "Tool call: one line with the mark of its state, the tool's name, a summary of its arguments and, on the right, the answer its approval got and its duration.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model",
+        "code-block",
+        "diff"
+      ]
+    }
+  ]
+}

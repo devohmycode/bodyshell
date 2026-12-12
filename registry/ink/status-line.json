@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "Status line: the model's name, the context used over its limit with a percentage, and what the agent is doing. The meter turns to the warning colour from 80 % and to danger from 95 %.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.context": "{used} / {limit} ({percent}%)",
+        "agent.ready": "ready",
+        "agent.thinkingState": "thinking{ellipsis}",
+        "agent.writing": "writing{ellipsis}",
+        "agent.runningTool": "running a tool{ellipsis}",
+        "agent.waitingApproval": "waiting for approval",
+        "agent.stopped": "stopped",
+        "agent.error": "error"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.context": "{used} / {limit} ({percent} %)",
+        "agent.ready": "prêt",
+        "agent.thinkingState": "réflexion{ellipsis}",
+        "agent.writing": "écriture{ellipsis}",
+        "agent.runningTool": "outil en cours{ellipsis}",
+        "agent.waitingApproval": "attend votre accord",
+        "agent.stopped": "arrêté",
+        "agent.error": "erreur"
+      }
+    }
+  ],
+  "docs": "Status line is in src/agent/components/status-line.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/status-line.md",
+  "meta": {
+    "template": "ink",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/status-line.tsx",
+      "content": "// Status line: the model's name, the context used over its limit with a percentage, and what the agent is doing.\n// The meter turns to the warning colour from 80 % and to danger from 95 %.\n\nimport type { MessageKey } from '../../i18n/index.js';\nimport type { ColorName } from '../../theme/palette.js';\nimport { T, useUi } from '../../ui.js';\nimport type { AgentStatus } from '../events.js';\nimport { formatTokens } from '../lines.js';\n\nexport interface StatusLineProps {\n  model: string;\n  usage: { used: number; limit: number } | null;\n  status: AgentStatus;\n}\n\nexport const STATUS_NAME: Readonly<Record<AgentStatus, MessageKey>> = {\n  ready: 'agent.ready',\n  thinking: 'agent.thinkingState',\n  writing: 'agent.writing',\n  tool: 'agent.runningTool',\n  approval: 'agent.waitingApproval',\n  stopped: 'agent.stopped',\n  error: 'agent.error',\n};\n\nexport function StatusLine({ model, usage, status }: StatusLineProps) {\n  const { sym, t, language } = useUi();\n  const percent = usage && usage.limit > 0 ? Math.round((usage.used / usage.limit) * 100) : 0;\n  const meterTone: ColorName = percent >= 95 ? 'danger' : percent >= 80 ? 'warning' : 'text-muted';\n  const dot = ` ${sym.dot} `;\n  return (\n    <T tone=\"text-muted\" wrap=\"truncate-end\">\n      {model}\n      {usage ? (\n        <>\n          {dot}\n          <T tone={meterTone}>{t('agent.context', { used: formatTokens(language, usage.used), limit: formatTokens(language, usage.limit), percent })}</T>\n        </>\n      ) : null}\n      {dot}\n      <T tone={status === 'error' ? 'danger' : 'text-muted'}>{t(STATUS_NAME[status], { ellipsis: sym.ellipsis })}</T>\n    </T>\n  );\n}\n",
+      "target": "src/agent/components/status-line.tsx"
+    }
+  ]
+}

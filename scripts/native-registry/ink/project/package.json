@@ -1,0 +1,20 @@
+{
+  "name": "native-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "test": "tsc -p tsconfig.test.json && node --test --enable-source-maps \"dist/test-build/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "ink": "@INK@"
+  },
+  "devDependencies": {
+    "@types/node": "@TYPES_NODE@",
+    "@types/react": "@TYPES_REACT@",
+    "ink-testing-library": "@INK_TESTING_LIBRARY@",
+    "typescript": "@TYPESCRIPT@"
+  }
+}

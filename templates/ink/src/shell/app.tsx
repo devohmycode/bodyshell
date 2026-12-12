@@ -5,7 +5,8 @@ import { Box, useApp, useInput, useWindowSize } from 'ink';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/dialog.js';
 import { Toast, useToast } from '../components/toast.js';
-import { DEPTH_NAME, LANGUAGE_NAME, MODE_NAME, resolveLanguage, translator } from '../i18n/index.js';
+import { translator } from '../i18n/index.js';
+import { DEPTH_NAME, LANGUAGE_NAME, MODE_NAME, resolveLanguage } from '../i18n/names.js';
 import { PAGES } from '../pages/index.js';
 import { saveSettings, type Settings } from '../settings.js';
 import type { Environment } from '../terminal.js';
@@ -232,7 +233,9 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
       <StatusBar columns={columns} kind={focusKind} back={paneShown} hints={rules.hints} />
       {toast ? (
         <Box position="absolute" bottom={2} right={2}>
+          {/* @bodyshell-example toast */}
           <Toast message={toast.message} tone={toast.tone} maxWidth={toastMax} />
+          {/* @bodyshell-example-end */}
         </Box>
       ) : null}
       {help || dialog ? (
@@ -240,6 +243,7 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
           {help ? (
             <HelpDialog width={dialogWidth} onClose={() => setHelp(false)} />
           ) : dialog ? (
+            // @bodyshell-example dialog
             <Dialog
               title={dialog.title}
               width={Math.min(dialogWidth, 60)}
@@ -251,6 +255,7 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
             >
               <T>{dialog.message}</T>
             </Dialog>
+            // @bodyshell-example-end
           ) : null}
         </Box>
       ) : null}

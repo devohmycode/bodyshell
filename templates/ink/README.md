@@ -86,7 +86,7 @@ Environment variables that help while developing:
 | Coloured text (`T`), framed box with a title (`Frame`), rule | `src/ui.tsx` |
 | What the terminal can do and what the system prefers | `src/terminal.ts` |
 | Settings and their file (`settings.toml`) | `src/settings.ts` |
-| English and French | `src/i18n/en.ts`, `src/i18n/fr.ts`, `src/i18n/index.ts` |
+| English and French | `src/i18n/en.ts`, `src/i18n/fr.ts`, `src/i18n/index.ts`; the names of the settings' values, `src/i18n/names.ts` |
 | Base components | `src/components/` |
 | Rendering tests | `test/` |
 
@@ -199,8 +199,9 @@ Every text lives in `src/i18n/en.ts` (the reference) and `src/i18n/fr.ts` under 
 `t('key')`, or `t('key', { name })` when it holds a value (`{name}` in the text). `fr.ts` is typed from `en.ts`, so a
 missing French text does not compile; `test/i18n.test.tsx` also checks that both languages hold the same
 placeholders, that every key is named somewhere in `src/`, and that every `t('…')` names a key that exists. A key
-chosen from a value is written out in a table (`MODE_NAME`, `DEPTH_NAME` in `src/i18n/index.ts`) rather than built
-from a string, so that the test finds it.
+chosen from a value is written out in a table (`MODE_NAME`, `DEPTH_NAME` in `src/i18n/names.ts`) rather than built
+from a string, so that the test finds it. Each text is alone on its line, as `'key': 'text'`: `create-bodyshell add`
+reads and writes the catalogues that way.
 
 To add a language, add its catalogue beside `fr.ts`, list it in `CATALOGS` and in `LANGUAGES` (`src/settings.ts`),
 and give it a name (`language.xx`) and an option on the Appearance page.
@@ -228,6 +229,17 @@ The **Components** page shows them all, live.
 | Radio buttons, drop-down value, button (for settings) | `choice.tsx`, `select.tsx`, `button.tsx` | ← → / Enter, Space |
 
 `test/components.test.tsx` renders each one alone and drives it with the keyboard.
+
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group` and `select`, and the Agent page's
+`conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff`
+and `code-block`, with `agent-model` (the conversation's data and its session, which they share) and `agent-demo`
+(the demo). The base components come with every project. In a project without the Agent page, `npx create-bodyshell
+add conversation composer` brings those components, the ones they need and their texts in both catalogues, without
+the page. Another Ink 8 project in TypeScript takes them too (`npx create-bodyshell add list --stack ink`): see
+[Installing an ink component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-ink-component).
 
 <!-- @bodyshell:if agents -->
 ## Agent page
@@ -283,7 +295,7 @@ data in English only; the page's labels are in the catalogues.
 
 An agent is an `AgentSource` (`src/agent/source.ts`): its model's name, and `start(message, emit)`, which sends events
 through `emit` and returns a run you can `answer(id, decision)` and `stop()`. Give yours to the page by wrapping the
-app in `src/main.tsx`, or by changing the default in `src/agent/session.tsx`:
+app in `src/main.tsx`, or by changing the source the page gives its session (`DemoSession` in `src/pages/agent.tsx`):
 
 ```tsx
 import { AgentOptions } from './agent/session.js';

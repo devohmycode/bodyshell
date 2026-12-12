@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "conversation",
+  "type": "registry:ui",
+  "title": "Conversation",
+  "description": "Conversation: the turns in a viewport that scrolls, which follows the latest line while the reader is at the bottom and marks \"↓ new\" when something arrives below; with the focus, ↑↓ choose a block that folds and Enter or Space folds or unfolds it.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ink",
+    "version": "^8.0.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model",
+    "message"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.new": "new"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.new": "nouveau"
+      }
+    }
+  ],
+  "docs": "Conversation is in src/agent/components/conversation.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ink/docs/conversation.md",
+  "meta": {
+    "template": "ink",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "plan",
+      "reasoning",
+      "streaming",
+      "diff",
+      "tool-call",
+      "message"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/conversation.tsx",
+      "content": "// Conversation: the turns, in a viewport that scrolls. It follows the latest line while the reader is at the bottom;\n// PgUp lets go, and a \"↓ new\" mark shows in the bottom right corner when something arrives meanwhile; End (or PgDn\n// down to the bottom) follows again. With the focus, ↑↓ choose among the blocks that fold (reasoning, tool calls)\n// and Enter or Space fold or unfold the chosen one.\n\nimport { Box, measureElement, useBoxMetrics, useInput, type DOMElement } from 'ink';\nimport { useCallback, useEffect, useRef, useState } from 'react';\nimport { T, useUi } from '../../ui.js';\nimport type { Conversation as ConversationData, Decision } from '../events.js';\nimport { agentMarks } from '../marks.js';\nimport { RevealContext } from '../reveal.js';\nimport { blockKey, Message } from './message.js';\n\nexport interface ConversationProps {\n  conversation: ConversationData;\n  width: number;\n  height: number;\n  now?: number;\n  open?: ReadonlySet<string>;\n  onToggle?: (key: string) => void;\n  /** ↑↓ choose, Enter and Space fold, End follows again. */\n  focused: boolean;\n  /** PgUp and PgDn scroll (the conversation or the composer has the focus). */\n  scrolling?: boolean;\n  approvalFocused?: boolean;\n  onAnswer?: (id: string, decision: Decision) => void;\n}\n\n/** The keys of the blocks that fold, in order (an approval waiting for its answer is not one). */\nfunction foldingKeys(c: ConversationData): string[] {\n  return c.turns.flatMap((turn) =>\n    turn.blocks.flatMap((block) => {\n      const key = blockKey(turn, block);\n      if (!key) return [];\n      if (block.kind === 'reasoning' && block.seconds === null) return [];\n      if (block.kind === 'tool' && block.approval?.answer === null && c.pending === block.id) return [];\n      return [key];\n    }),\n  );\n}\n\nexport function Conversation({ conversation, width, height, now, open, onToggle, focused, scrolling = focused, approvalFocused = false, onAnswer }: ConversationProps) {\n  const { theme, sym, t } = useUi();\n  const content = useRef<DOMElement>(null);\n  const { height: contentHeight } = useBoxMetrics(content);\n  const [follow, setFollow] = useState(true);\n  const [requested, setRequested] = useState(0);\n  const [unseen, setUnseen] = useState(false);\n  const [chosen, setChosen] = useState<string | null>(null);\n  const max = Math.max(0, contentHeight - height);\n  const top = follow ? max : Math.min(requested, max);\n  const step = Math.max(1, height - 1);\n\n  const keys = foldingKeys(conversation);\n  const selected = chosen !== null && keys.includes(chosen) ? chosen : (keys.at(-1) ?? null);\n\n  // Something arrived while the reader looks back: say so in the corner.\n  const seen = useRef(conversation.version);\n  useEffect(() => {\n    if (conversation.version === seen.current) return;\n    seen.current = conversation.version;\n    if (!follow) setUnseen(true);\n  }, [conversation.version, follow]);\n\n  const followAgain = () => {\n    setFollow(true);\n    setUnseen(false);\n  };\n  const scrollTo = (next: number) => {\n    if (next >= max) followAgain();\n    else {\n      setFollow(false);\n      setRequested(Math.max(0, next));\n    }\n  };\n\n  useInput(\n    (input, key) => {\n      if (key.pageUp) scrollTo(top - step);\n      else if (key.pageDown) scrollTo(top + step);\n      else if (!focused) return;\n      else if (key.end) followAgain();\n      else if (key.upArrow || input === 'k') {\n        const at = selected === null ? -1 : keys.indexOf(selected);\n        if (at > 0) setChosen(keys[at - 1] ?? null);\n      } else if (key.downArrow || input === 'j') {\n        const at = selected === null ? -1 : keys.indexOf(selected);\n        if (at >= 0 && at < keys.length - 1) setChosen(keys[at + 1] ?? null);\n      } else if ((key.return || input === ' ') && selected) onToggle?.(selected);\n    },\n    { isActive: focused || scrolling },\n  );\n\n  // A chosen block comes into view: above, up to its top; below, down to its bottom.\n  const reveal = useCallback(\n    (node: DOMElement) => {\n      if (!content.current) return;\n      const box = measureElement(node);\n      const y = box.y - measureElement(content.current).y;\n      const bottom = y + box.height;\n      if (y < top) {\n        setFollow(false);\n        setRequested(y);\n      } else if (bottom > top + height) {\n        const next = Math.min(y, bottom - height);\n        if (next >= max) followAgain();\n        else {\n          setFollow(false);\n          setRequested(next);\n        }\n      }\n    },\n    [top, height, max],\n  );\n\n  return (\n    <Box width={width} height={height} flexDirection=\"column\" flexShrink={0}>\n      <RevealContext.Provider value={reveal}>\n        <Box height={height} overflow=\"hidden\" contentOffsetY={top} flexDirection=\"column\">\n          <Box ref={content} flexDirection=\"column\" flexShrink={0} width={width}>\n            {conversation.turns.map((turn, i) => (\n              <Box key={turn.id} marginTop={i ? 1 : 0}>\n                <Message\n                  turn={turn}\n                  width={width}\n                  now={now ?? 0}\n                  pending={conversation.pending}\n                  open={open ?? new Set()}\n                  selected={focused ? selected : null}\n                  approvalFocused={approvalFocused}\n                  onAnswer={onAnswer ?? (() => undefined)}\n                />\n              </Box>\n            ))}\n          </Box>\n        </Box>\n      </RevealContext.Provider>\n      {unseen && !follow ? (\n        <Box position=\"absolute\" bottom={0} right={0}>\n          <T look={{ ...theme.accent, bold: true }}>{` ${agentMarks(sym.ascii).more} ${t('agent.new')}`}</T>\n        </Box>\n      ) : null}\n    </Box>\n  );\n}\n",
+      "target": "src/agent/components/conversation.tsx"
+    }
+  ]
+}

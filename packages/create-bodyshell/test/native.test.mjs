@@ -1,6 +1,7 @@
 // Native components: blocks marked by component in shared files, the crates a component declares, the native
 // registry and its installer. The fixture template "kit" stands for a Rust toolkit (gpui-ce's shape), "pykit" for a
-// Python one (pyside's shape: pip packages, texts keyed by TOML tables, files in the project's package).
+// Python one (pyside's shape: pip packages, texts keyed by TOML tables, files in the project's package), "nodekit" for
+// one on npm (ink's shape: npm packages read from imports, texts in TypeScript catalogues).
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -914,6 +915,164 @@ test("a native registry of a Dart SDK: the version pubspec.yaml's environment as
   const test = join(src, 'templates/dartkit/test/chip_row_test.dart');
   writeFileSync(test, `${read(test)}// Dart Kit\n`);
   assert.throws(() => run(['registry', '--source', src]), (e) => /chip_row_test\.dart holds "Dart Kit", which a project names \{name\}: an item's file may name the app only by its package's name \(\{snake\}\)/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('npm: ranges, the lowest version a range takes, the packages files import, and those added to package.json', async () => {
+  const { addNpmPackages, importedPackages, npmAccepts, npmDependencies, npmLowest, npmRange } = await import('../dist/npm.js');
+  for (const [range, version] of [['^8.0.0', '8.4.1'], ['^0.2.3', '0.2.9'], ['~8.1.2', '8.1.9'], ['8.x', '8.9.0'], ['8', '8.0.0'], ['>=8.0.0 <9', '8.2.0'], ['>= 8.0.0', '9.1.0'], ['7.0.0 - 8.4.0', '8.4.0'], ['^7.0.0 || ^8.0.0', '8.0.3'], ['8.0.0', '8.0.0'], ['*', '1.2.3']]) {
+    assert.ok(npmAccepts(range, version), `${range} takes ${version}`);
+  }
+  for (const [range, version] of [['^8.0.0', '9.0.0'], ['^8.1.0', '8.0.9'], ['^0.2.3', '0.3.0'], ['^0.0.3', '0.0.4'], ['~8.1.2', '8.2.0'], ['8.0.0', '8.0.1'], ['>8.0.0', '8.0.0'], ['<8', '8.0.0'], ['latest', '8.0.0'], ['^8.0.0', 'next']]) {
+    assert.ok(!npmAccepts(range, version), `${range} refuses ${version}`);
+  }
+  assert.deepEqual(['^8.0.0', '~8.1', '>=8.0.0 <9', '8.2.1', '^7.1.0 || ^8.0.0', '8.x', '>8.0.0'].map(npmLowest), ['8.0.0', '8.1.0', '8.0.0', '8.2.1', '7.1.0', '8.0.0', '8.0.1']);
+  assert.deepEqual(['*', '<9', 'latest', 'workspace:*', 'github:vadimdemedes/ink'].map(npmLowest), [null, null, null, null, null]);
+
+  const pkg = '{\n\t"name": "app",\n\t"devDependencies": {\n\t\t"ink": "^8.1.0",\n\t\t"typescript": "~6.0.3"\n\t},\n\t"peerDependencies": {\n\t\t"react": ">=19"\n\t}\n}\n';
+  assert.deepEqual([npmRange(pkg, 'ink'), npmRange(pkg, 'react'), npmRange(pkg, 'chalk'), npmRange('not json', 'ink')], ['^8.1.0', '>=19', undefined, undefined]);
+  assert.deepEqual([...npmDependencies(pkg)], []);
+  // A package a list names already is left alone; the dependencies are made before the other lists, in npm's order,
+  // and the file keeps its tabs.
+  const added = addNpmPackages(pkg, [{ name: 'react', version: '^19.3.1' }, { name: 'figures', version: '^6.1.0' }, { name: 'chalk', version: '^5.6.0' }]);
+  assert.deepEqual(added.added, ['figures', 'chalk']);
+  assert.equal(added.text, '{\n\t"name": "app",\n\t"dependencies": {\n\t\t"chalk": "^5.6.0",\n\t\t"figures": "^6.1.0"\n\t},\n\t"devDependencies": {\n\t\t"ink": "^8.1.0",\n\t\t"typescript": "~6.0.3"\n\t},\n\t"peerDependencies": {\n\t\t"react": ">=19"\n\t}\n}\n');
+  assert.deepEqual(addNpmPackages(added.text, [{ name: 'chalk', version: '^6' }]), { text: added.text, added: [] });
+  // Line endings kept, the dependencies where they are.
+  assert.equal(addNpmPackages('{\r\n  "dependencies": {\r\n    "ink": "^8.0.0"\r\n  },\r\n  "name": "app"\r\n}', [{ name: 'a', version: '1.0.0' }]).text, '{\r\n  "dependencies": {\r\n    "a": "1.0.0",\r\n    "ink": "^8.0.0"\r\n  },\r\n  "name": "app"\r\n}');
+  assert.equal(addNpmPackages('[]', [{ name: 'a', version: '1.0.0' }]), null);
+
+  // The packages a component's files import: not the template's own files, nor Node's modules.
+  const template = join(fixture, 'templates', 'nodekit');
+  assert.deepEqual(importedPackages(template, ['src/components/badge.tsx', 'src/i18n/en.ts', 'package.json']), ['figures', 'ink']);
+  assert.deepEqual(importedPackages(template, ['src/ui.tsx', 'src/i18n/index.ts']), ['ink', 'react']);
+});
+
+test('a TypeScript catalogue: its texts read by key, and those it lacks added before the line that closes its object', async () => {
+  const { mergeTsTexts, quoteTs, tsTexts } = await import('../dist/native.js');
+  const en = "// The texts.\n\nexport const en = {\n  // The app\n  'app.title': 'Mine',\n  plain: \"It's here\", // a note\n  'app.path': 'C:\\\\temp \\u00e9',\n} satisfies Record<string, string>;\n\nexport type MessageKey = keyof typeof en;\n";
+  assert.deepEqual([...tsTexts(en)], [['app.title', 'Mine'], ['plain', "It's here"], ['app.path', 'C:\\temp é']]);
+  assert.deepEqual([quoteTs('plain'), quoteTs("it's"), quoteTs('say "it\'s"'), quoteTs('a\\b\nc')], ["'plain'", '"it\'s"', "'say \"it\\'s\"'", "'a\\\\b\\nc'"]);
+  const merged = mergeTsTexts(en, { 'app.title': 'Theirs', 'tag.remove': "Remove the tag's label", 'tag.empty': 'No tag' });
+  assert.equal(merged.added, 2);
+  assert.equal(merged.text, en.replace('} satisfies', "  'tag.remove': \"Remove the tag's label\",\n  'tag.empty': 'No tag',\n} satisfies"));
+  assert.deepEqual(mergeTsTexts(merged.text, { 'tag.empty': 'None' }), { text: merged.text, added: 0 });
+  // An empty object, as the base item brings it; line endings kept; no object to add to.
+  assert.equal(mergeTsTexts('export const fr: Messages = {\r\n};\r\n', { a: 'b' }).text, "export const fr: Messages = {\r\n  'a': 'b',\r\n};\r\n");
+  assert.equal(mergeTsTexts('export const fr = load();\n', { a: 'b' }), null);
+});
+
+test('check compares the npm packages a component declares with those its files import', () => {
+  const dir = copyFixture();
+  const manifestPath = join(dir, 'templates/nodekit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  const save = () => writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  // The fixture is too small for the whole checklist: only its E5 lines are read.
+  const e5 = () => {
+    let out;
+    try {
+      out = run(['check', '--source', dir, '--stack', 'nodekit']);
+    } catch (e) {
+      out = e.stdout;
+    }
+    return out.split('\n').filter((l) => l.includes(' E5 ')).map((l) => l.trim());
+  };
+  assert.deepEqual(e5(), []);
+  manifest.components.items.badge.packages.npm = [{ name: 'figures', version: '^6.0.0' }];
+  manifest.components.items['tag-row'].packages = { npm: [{ name: 'chalk', version: '^5.6.0' }] };
+  save();
+  assert.deepEqual(e5(), [
+    '✗ E5 component "badge": npm package "figures" is declared as ^6.0.0, the dependencies of package.json say ^6.1.0',
+    '✗ E5 component "tag-row": npm package "chalk" is declared but not in the dependencies of package.json',
+    '✗ E5 component "tag-row": npm package "chalk" is declared but none of its files imports it',
+  ]);
+  delete manifest.components.items.badge.packages;
+  delete manifest.components.items['tag-row'].packages;
+  delete manifest.components.registry.base.packages;
+  save();
+  assert.deepEqual(e5(), [
+    '✗ E5 the base item: its files import the npm package "react", which is not declared in components.registry.base.packages.npm',
+    '✗ E5 component "badge": its files import the npm package "figures", which is not declared in components.items.badge.packages.npm',
+  ]);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a native registry of an npm toolkit: TypeScript texts, a component found by the file it imports; add installs it into a Node project', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/nodekit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  assert.match(run(['registry', '--source', src]), /nodekit: 3 components and their pages written/);
+  const registry = join(src, 'registry', 'nodekit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'badge', 'tag-row']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  assert.deepEqual(item('base').toolkit, { crate: 'ink', version: '^8.0.0', ecosystem: 'npm' });
+  // The base: its catalogues as files, their objects holding the one text its code shows; its npm package.
+  const base = item('base');
+  assert.deepEqual(base.files.map((f) => f.target), ['src/ui.tsx', 'src/i18n/index.ts', 'src/i18n/en.ts', 'src/i18n/fr.ts']);
+  assert.equal(base.files[2].content, "// Every text in English, the reference.\n\nexport const en = {\n  'base.footer': 'Made with care',\n} satisfies Record<string, string>;\n\nexport type MessageKey = keyof typeof en;\nexport type Messages = Record<MessageKey, string>;\n");
+  assert.equal(base.files[3].content, "// Every text in French, with the keys of en.ts.\n\nimport type { Messages } from './en.js';\n\nexport const fr: Messages = {\n  'base.footer': 'Fait avec soin',\n};\n");
+  assert.deepEqual([base.packages, base.messages], [{ npm: [{ name: 'react', version: '^19.3.1' }] }, undefined]);
+  // A component: its texts by key in both catalogues, no line of registration, its npm package; one that imports
+  // another's file ("./badge.js", which is badge.tsx) needs it.
+  const badge = item('badge');
+  assert.deepEqual(badge.messages, [
+    { language: 'en', target: 'src/i18n/en.ts', texts: { 'badge.count': '{count} new' } },
+    { language: 'fr', target: 'src/i18n/fr.ts', texts: { 'badge.count': '{count} nouveaux' } },
+  ]);
+  assert.deepEqual([badge.packages, badge.register, badge.registryDependencies], [{ npm: [{ name: 'figures', version: '^6.1.0' }] }, undefined, ['base']]);
+  const row = item('tag-row');
+  assert.deepEqual([row.registryDependencies, row.files.map((f) => f.target)], [['base', 'badge'], ['src/components/tag-row.tsx']]);
+  assert.deepEqual(row.messages[1].texts, { 'tag.remove': "Retirer le libellé de l'étiquette", 'tag.empty': 'Aucune étiquette' });
+  assert.match(read(registry, 'docs', 'badge.md'), /the npm package `figures` \^6\.1\.0\n- 1 text in `src\/i18n\/en\.ts`/);
+
+  // Installed into a Node package: the toolkit by the lowest version the range of package.json takes.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  const pkg = (ink) => writeFileSync(join(project, 'package.json'), `{\n  "name": "other",\n  "type": "module"${ink ? `,\n  "dependencies": {\n    "ink": "${ink}"\n  }` : ''}\n}\n`);
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  pkg();
+  // A package.json alone does not make a native project: the registry must be named.
+  assert.equal(error(['add', 'tag-row']).code, 'E_NOT_A_PROJECT');
+  assert.match(error(['add', 'tag-row', '--registry', registry]).hint, /npm install "ink@\^8\.0\.0"/);
+  pkg('^7.2.0');
+  assert.equal(error(['add', 'tag-row', '--registry', registry]).code, 'E_TOOLKIT_VERSION');
+  pkg('^8.1.0');
+  const first = JSON.parse(run(['add', 'tag-row', '--registry', registry, '--json'], project));
+  assert.deepEqual(validate(first, 'add.schema.json'), []);
+  assert.deepEqual(first.added, { modules: [], components: ['tag-row'], brought: ['base', 'badge'] });
+  assert.deepEqual([first.native, first.reinstall], [{ toolkit: { crate: 'ink', version: '8.1.0' }, crates: [], npm: ['react', 'figures'], texts: 6 }, true]);
+  assert.deepEqual(first.files, ['package.json', 'src/components/badge.tsx', 'src/components/tag-row.tsx', 'src/i18n/en.ts', 'src/i18n/fr.ts', 'src/i18n/index.ts', 'src/ui.tsx']);
+  assert.equal(read(project, 'package.json'), '{\n  "name": "other",\n  "type": "module",\n  "dependencies": {\n    "figures": "^6.1.0",\n    "ink": "^8.1.0",\n    "react": "^19.3.1"\n  }\n}\n');
+  assert.equal(read(project, 'src', 'i18n', 'fr.ts'), "// Every text in French, with the keys of en.ts.\n\nimport type { Messages } from './en.js';\n\nexport const fr: Messages = {\n  'base.footer': 'Fait avec soin',\n  'badge.count': '{count} nouveaux',\n  'tag.remove': \"Retirer le libellé de l'étiquette\",\n  'tag.empty': 'Aucune étiquette',\n};\n");
+  // Again: nothing changes, though the project has its own texts among them; by --stack with --source too.
+  writeFileSync(join(project, 'src', 'i18n', 'en.ts'), read(project, 'src', 'i18n', 'en.ts').replace("  'badge.count'", "  'mine.title': 'Mine',\n  'badge.count'"));
+  const second = JSON.parse(run(['add', 'tag-row', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files, second.native.npm, second.reinstall], [['badge', 'tag-row'], [], undefined, false]);
+  assert.match(run(['add', 'badge', '--stack', 'nodekit', '--source', src], project), /badge is already in the project/);
+  // A catalogue the project took away comes back with the base item; one it rewrote without an object of texts stops
+  // the install, and nothing is written.
+  rmSync(join(project, 'src', 'i18n', 'fr.ts'));
+  assert.deepEqual(JSON.parse(run(['add', 'badge', '--registry', registry, '--json'], project)).files, ['src/i18n/fr.ts']);
+  assert.match(read(project, 'src', 'i18n', 'fr.ts'), /'base\.footer': 'Fait avec soin',\n  'badge\.count': '\{count\} nouveaux',\n\};/);
+  writeFileSync(join(project, 'src', 'i18n', 'fr.ts'), 'export const fr = {};\n');
+  assert.match(error(['add', 'badge', '--registry', registry]).message, /its texts go into src\/i18n\/fr\.ts, which exports no object of texts/);
+  assert.equal(read(project, 'src', 'i18n', 'fr.ts'), 'export const fr = {};\n');
+
+  // An item's file may not name the app: nothing fills its name in a Node project.
+  const badgeFile = join(src, 'templates/nodekit/src/components/badge.tsx');
+  writeFileSync(badgeFile, `${read(badgeFile)}// Node Kit\n`);
+  assert.throws(() => run(['registry', '--source', src]), (e) => /badge\.tsx holds "Node Kit", which a project names \{name\}: an item's file may not name the app/.test(e.stdout));
+  // The template must ask for the toolkit as the registry says.
+  writeFileSync(badgeFile, read(badgeFile).replace('// Node Kit\n', ''));
+  const manifestPath = join(src, 'templates/nodekit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.registry.toolkit.version = '^9.0.0';
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /package\.json asks for ink \^8\.0\.0, components\.registry\.toolkit says \^9\.0\.0/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });
 

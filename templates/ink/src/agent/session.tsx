@@ -1,17 +1,16 @@
-// The Agent page's state for the whole session: the conversation, the composer's draft, the messages sent, what is
-// unfolded, and the answer in progress. The shell keeps this provider around every page (PageDef.keep), so the
+// The state of a conversation with an agent for the whole session: the conversation, the composer's draft, the
+// messages sent, what is unfolded, and the answer in progress. The shell keeps this provider around every page (PageDef.keep), so the
 // conversation and Always allow last until the app closes, whatever page is open. Always allow is never saved.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { systemClock, type Clock } from './clock.js';
-import { createDemoSource } from './demo.js';
 import { applyEvent, emptyConversation, isBusy, type AgentEvent, type AnswerEvent, type Conversation, type Decision } from './events.js';
 import type { AgentRun, AgentSource } from './source.js';
 
 export interface AgentOptionsValue {
-  /** The clock the demo and the thinking time run on; tests give a ManualClock. */
+  /** The clock the source and the thinking time run on; tests give a ManualClock. */
   clock?: Clock;
-  /** Where the events come from; the demo when it is left out. */
+  /** Where the events come from; the session's own source when it is left out. */
   source?: AgentSource;
 }
 
@@ -84,10 +83,20 @@ interface Running {
   run: AgentRun | null;
 }
 
-export function AgentSession({ children }: { children?: ReactNode }) {
+export interface AgentSessionProps {
+  /** Makes the source on the session's clock when <AgentOptions> gives none: the demo, in the template. */
+  source?: (clock: Clock) => AgentSource;
+  children?: ReactNode;
+}
+
+export function AgentSession({ source: make, children }: AgentSessionProps) {
   const options = useContext(AgentOptions);
   const clock = options.clock ?? systemClock;
-  const source = useMemo(() => options.source ?? createDemoSource(clock), [options.source, clock]);
+  const source = useMemo(() => {
+    const given = options.source ?? make?.(clock);
+    if (!given) throw new Error('<AgentSession> has no source: give it one, or wrap it in <AgentOptions value={{ source }}>');
+    return given;
+  }, [options.source, make, clock]);
   const [state, dispatch] = useReducer(reduce, undefined, (): State => ({
     conversation: emptyConversation(),
     draft: '',
