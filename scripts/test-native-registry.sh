@@ -13,8 +13,10 @@
 # the app's window (scripts/native-registry/winui). flutter's are Dart: `flutter analyze` must find no issue, and the
 # tests the items bring must pass. avalonia's are C# and AXAML too: there the hand-written project gets a window of
 # every component and tests that drive it on Avalonia's headless platform (scripts/native-registry/avalonia).
+# textual's are Python on Textual: there both projects get a test that drives every component, in English and in
+# French, with Unicode and ASCII symbols, in truecolor and in 16 colours (scripts/native-registry/textual).
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|textual|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -196,6 +198,24 @@ RUST
     # The project made by create-bodyshell gets the same test, beside its own.
     made_tests() { # <folder>
       write_probe "$1" made
+    }
+    ;;
+  textual)
+    ecosystem=pip
+    # A Python package as `uv init --package` makes it, depending on the toolkit, with pytest for its tests.
+    fresh_project() { # <folder> <toolkit distribution> <toolkit version>
+      uv init --quiet --package --vcs none --name native-app "$1"
+      printf '.venv/\n__pycache__/\n.pytest_cache/\n' > "$1/.gitignore"
+      (cd "$1" && uv add --quiet "$2$3" && uv add --quiet --dev "pytest>=9.2,<10")
+    }
+    # Nothing calls the items: a test (scripts/native-registry/textual) sets the base up as its docs say and drives
+    # every component, in both languages, both symbol sets and both colour depths.
+    declare_modules() { # <folder>
+      write_textual_probe "$1" native_app
+    }
+    # The project made by create-bodyshell gets the same test, beside its own.
+    made_tests() { # <folder>
+      write_textual_probe "$1" made
     }
     ;;
   slint)
@@ -446,6 +466,12 @@ def test_the_style_lists_each_of_its_controls() -> None:
     listed = {line.split()[2] for line in lines if line.strip() and not line.startswith(("#", "module"))}
     assert listed == {path.name for path in folder.glob("*.qml")}
 EOF
+}
+
+# A test of a textual project (scripts/native-registry/textual), named after the project's package.
+write_textual_probe() { # <folder> <package>
+  mkdir -p "$1/tests"
+  sed "s/@PACKAGE@/$2/g" "$root/scripts/native-registry/textual/test_registry_items.py" > "$1/tests/test_registry_items.py"
 }
 
 case "$ecosystem" in
