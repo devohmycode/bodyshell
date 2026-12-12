@@ -1,11 +1,16 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- A version below also holds for a package another one brings: System.Text.Json. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
     <!-- The app. -->
     <PackageVersion Include="Terminal.Gui" Version="2.6.0" />
     <PackageVersion Include="Tomlyn" Version="2.11.1" />
+    <!-- Terminal.Gui 2.6.0 brings System.Text.Json 11.0.0, which two security advisories name (CVE-2026-128145,
+         CVE-2026-136570: a denial of service); 11.0.1 fixes them. -->
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <!-- The tests. -->
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

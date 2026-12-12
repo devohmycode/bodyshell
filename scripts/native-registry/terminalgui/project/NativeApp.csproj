@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <PackageReference Include="Terminal.Gui" Version="@TERMINALGUI@" />
+    <!-- Above the System.Text.Json that Terminal.Gui brings, which security advisories name. -->
+    <PackageReference Include="System.Text.Json" Version="@SYSTEMTEXTJSON@" />
   </ItemGroup>
 
   <ItemGroup>
