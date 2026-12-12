@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list in a box (SelectList): ↑ ↓ (k j), Home and End move the selected row, which stays in view, in the accent while the list has the focus.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod list;"
+    }
+  ],
+  "docs": "Selectable list is in src/components/list.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/list.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/list.rs",
+      "content": "//! A selectable list in a box: ↑ ↓ (k j), Home and End move the selected row, which stays in view.\n\nuse ratatui::buffer::Buffer;\nuse ratatui::crossterm::event::KeyEvent;\nuse ratatui::layout::Rect;\nuse ratatui::text::Line;\nuse ratatui::widgets::{Block, HighlightSpacing, List, ListState, StatefulWidget};\n\nuse super::move_in;\nuse crate::theme::Theme;\n\n#[derive(Clone, Debug)]\npub struct SelectList {\n    pub selected: usize,\n    pub len: usize,\n}\n\nimpl SelectList {\n    pub fn new(len: usize) -> Self {\n        Self { selected: 0, len }\n    }\n\n    /// Moves the selected row; returns whether the key was one of the list's.\n    pub fn handle(&mut self, key: &KeyEvent) -> bool {\n        match move_in(key, self.selected, self.len) {\n            Some(row) => {\n                self.selected = row;\n                true\n            }\n            None => false,\n        }\n    }\n\n    /// The rows it takes: its items and the box around them.\n    pub fn height(&self) -> u16 {\n        self.len as u16 + 2\n    }\n\n    /// Where each row is, in a box `width` columns wide (for the mouse).\n    pub fn rows(&self, width: u16) -> Vec<(Rect, usize)> {\n        (0..self.len).map(|i| (Rect::new(1, 1 + i as u16, width.saturating_sub(2), 1), i)).collect()\n    }\n\n    pub fn render(&self, area: Rect, buf: &mut Buffer, t: &Theme, focused: bool, title: &str, items: &[String]) {\n        let block = Block::bordered().border_set(t.sym.border).border_style(t.border(focused)).title(Line::styled(format!(\" {title} \"), t.bold()));\n        let list = List::new(items.iter().map(|i| Line::styled(i.clone(), t.text())))\n            .block(block)\n            .highlight_symbol(Line::raw(format!(\"{} \", t.sym.pointer)))\n            .highlight_style(t.selected(focused))\n            .highlight_spacing(HighlightSpacing::Always);\n        let mut state = ListState::default().with_selected(Some(self.selected));\n        StatefulWidget::render(list, area, buf, &mut state);\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::crossterm::event::KeyCode;\n\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n\n    fn items() -> Vec<String> {\n        [\"Inbox\", \"Drafts\", \"Sent\"].map(String::from).to_vec()\n    }\n\n    #[test]\n    fn the_selected_row_has_the_pointer_and_moves_with_the_keys() {\n        let t = theme();\n        let mut l = SelectList::new(3);\n        let rows = render(14, 5, |a, b| l.render(a, b, &t, true, \"Folders\", &items()));\n        assert_eq!(rows, [\"┌ Folders ───┐\", \"│▸ Inbox     │\", \"│  Drafts    │\", \"│  Sent      │\", \"└────────────┘\"]);\n        assert!(l.handle(&key(KeyCode::Down)));\n        assert!(l.handle(&key(KeyCode::Char('j'))));\n        assert!(l.handle(&key(KeyCode::Down)), \"the last row stays selected\");\n        assert_eq!(l.selected, 2);\n        assert!(l.handle(&key(KeyCode::Home)));\n        assert_eq!(l.selected, 0);\n        assert!(!l.handle(&key(KeyCode::Left)));\n        let mut buf = Buffer::empty(Rect::new(0, 0, 14, 5));\n        l.selected = 1;\n        l.render(buf.area, &mut buf, &t, true, \"Folders\", &items());\n        assert_eq!(buf[(3, 2)].bg, t.p.accent, \"the focused list's selected row is on the accent\");\n        assert_eq!(l.rows(14)[2], (Rect::new(1, 3, 12, 1), 2));\n    }\n}\n",
+      "target": "src/components/list.rs"
+    }
+  ]
+}

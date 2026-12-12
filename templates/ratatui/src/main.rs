@@ -1,7 +1,11 @@
 //! Bodyshell: a terminal app on Ratatui. This file takes the terminal, runs the event loop and gives the terminal back.
 //! The shell is in `app.rs`, the pages in `pages/`, the components in `components/`.
 
-// @bodyshell:if agents
+// @bodyshell:if !agents && component:agent-model
+// (the agent components added one by one: no page draws them yet)
+#[allow(dead_code)]
+// @bodyshell:end
+// @bodyshell:if agents || component:agent-model
 mod agent;
 // @bodyshell:end
 mod app;

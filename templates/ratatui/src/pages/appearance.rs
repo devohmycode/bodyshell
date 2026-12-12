@@ -52,15 +52,18 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
     let lw = label_width(&labels, width);
     let gap = if width >= 90 { 3 } else { 2 };
 
+    // @bodyshell-example radio-group
     let themes: Vec<&str> = ThemePref::ALL.iter().map(|p| p.label()).collect();
     let (line, places) = radio(&themes, index_of(&ThemePref::ALL, &app.settings.theme), app.focused(0), t, gap);
     let hint = tr("Light or dark colours; System follows the terminal's own background.");
     let origin = setting(&mut doc, t, width, lw, labels[0], app.focused(0), Some(0), (line.width() as u16, 1), Some(hint), move |a, b| line.render(a, b));
     doc.targets(origin, places.into_iter().enumerate().map(|(i, (s, e))| (Rect::new(s, 0, e - s, 1), i)));
+    // @bodyshell-example-end
     doc.blank();
 
     let options: Vec<String> = LangPref::ALL.iter().map(|l| lang_label(*l, app.env.lang)).collect();
     let selected = index_of(&LangPref::ALL, &app.settings.language);
+    // @bodyshell-example select
     let select = Select { open: app.appearance.select.open && app.focused(1), cursor: app.appearance.select.cursor };
     let rows = select.height(options.len());
     let focused = app.focused(1);
@@ -76,6 +79,7 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
         targets.extend((0..count).map(|i| (Rect::new(0, 1 + i as u16, SELECT_W, 1), i + 1)));
     }
     doc.targets(origin, targets);
+    // @bodyshell-example-end
     doc.blank();
 
     let sets: Vec<&str> = SymbolsPref::ALL.iter().map(|s| s.label()).collect();
@@ -104,10 +108,12 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
     text_setting(&mut doc, t, width, lw, labels[4], &settings_file(app), hint);
     doc.blank();
 
+    // @bodyshell-example button
     let line = button(tr("Restore the defaults"), app.focused(3), t);
     let w = line.width() as u16;
     doc.push(1, Some(3), move |a, b| line.render(a, b));
     doc.targets((0, 0), [(Rect::new(0, 0, w, 1), 0)]);
+    // @bodyshell-example-end
     doc
 }
 

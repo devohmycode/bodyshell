@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "{used} / {limit} ({percent}%)": "{used} / {limit} ({percent} %)",
+        "ready": "prêt",
+        "thinking": "réfléchit",
+        "writing": "écrit",
+        "running a tool": "lance un outil",
+        "waiting for approval": "attend votre accord",
+        "stopped": "arrêté",
+        "error": "erreur"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "// The components, one file each, and the demo.",
+      "line": "pub mod status_line;"
+    }
+  ],
+  "docs": "Status line is in src/agent/status_line.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/status-line.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/status_line.rs",
+      "content": "//! The status line under the composer: the model's name, the context used over its limit with a percentage, and what\n//! the agent is doing. The context meter is muted, in the warning colour from 80 % and the danger colour from 95 %.\n\nuse ratatui::text::{Line, Span};\n\nuse super::events::{Activity, Conversation};\nuse super::{gap, tokens};\nuse crate::i18n::{tr, tr_with};\nuse crate::theme::Theme;\n\n/// What the agent is doing, in words.\npub fn activity(activity: Activity, t: &Theme) -> String {\n    let going = |text: &str| format!(\"{text}{}\", t.sym.ellipsis);\n    match activity {\n        Activity::Ready => tr(\"ready\").to_string(),\n        Activity::Thinking => going(tr(\"thinking\")),\n        Activity::Writing => going(tr(\"writing\")),\n        Activity::RunningTool => going(tr(\"running a tool\")),\n        Activity::WaitingApproval => tr(\"waiting for approval\").to_string(),\n        Activity::Stopped => tr(\"stopped\").to_string(),\n        Activity::Error => tr(\"error\").to_string(),\n    }\n}\n\n/// How full the context is, in percent of its limit.\npub fn percent(used: u64, limit: u64) -> u64 {\n    (used * 100).checked_div(limit).unwrap_or(0)\n}\n\npub fn line(conversation: &Conversation, t: &Theme) -> Line<'static> {\n    let c = conversation;\n    let pct = percent(c.used, c.limit);\n    let meter = tr_with(\"{used} / {limit} ({percent}%)\", &[(\"used\", &tokens(c.used)), (\"limit\", &tokens(c.limit)), (\"percent\", &pct)]);\n    let meter_style = match pct {\n        95.. => t.danger(),\n        80.. => t.warning(),\n        _ => t.muted(),\n    };\n    let state_style = match c.activity {\n        Activity::WaitingApproval => t.warning(),\n        Activity::Error => t.danger(),\n        _ => t.muted(),\n    };\n    let dot = || Span::styled(format!(\" {} \", t.sym.dot), t.muted());\n    Line::from(vec![\n        gap(2),\n        Span::styled(c.model.clone(), t.muted()),\n        dot(),\n        Span::styled(meter, meter_style),\n        dot(),\n        Span::styled(activity(c.activity, t), state_style),\n    ])\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::testing::{ascii, unicode};\n\n    fn conversation(used: u64, activity: Activity) -> Conversation {\n        Conversation { used, activity, ..Conversation::new(\"demo-model\", 200_000) }\n    }\n\n    #[test]\n    fn the_line_names_the_model_the_context_and_the_state() {\n        let t = unicode();\n        assert_eq!(line(&conversation(12_400, Activity::WaitingApproval), &t).to_string(), \"  demo-model · 12.4k / 200k (6%) · waiting for approval\");\n        assert_eq!(line(&conversation(18_200, Activity::Writing), &t).to_string(), \"  demo-model · 18.2k / 200k (9%) · writing…\");\n        let t = ascii();\n        assert_eq!(line(&conversation(0, Activity::Ready), &t).to_string(), \"  demo-model - 0 / 200k (0%) - ready\");\n        assert_eq!(activity(Activity::RunningTool, &t), \"running a tool...\");\n    }\n\n    #[test]\n    fn the_meter_warns_from_80_and_alarms_from_95_percent() {\n        let t = unicode();\n        let style = |used| line(&conversation(used, Activity::Ready), &t).spans[3].style;\n        assert_eq!(style(100_000), t.muted());\n        assert_eq!(style(160_000), t.warning());\n        assert_eq!(style(190_000), t.danger());\n    }\n}\n",
+      "target": "src/agent/status_line.rs"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Dropdown list",
+  "description": "A dropdown list, `[ English  ▾ ]` (Select): ← → choose the value before or after, Enter opens the list under it, where ↑ ↓ move, Enter chooses and Esc closes.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod select;"
+    }
+  ],
+  "docs": "Dropdown list is in src/components/select.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/select.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/select.rs",
+      "content": "//! A dropdown list, `[ English              ▾ ]`: ← → choose the value before or after, Enter opens the list under it,\n//! where ↑ ↓ move, Enter chooses and Esc closes.\n\nuse ratatui::buffer::Buffer;\nuse ratatui::crossterm::event::{KeyCode, KeyEvent};\nuse ratatui::layout::Rect;\nuse ratatui::text::{Line, Span};\nuse ratatui::widgets::Widget;\n\nuse super::{is_down, is_press, is_up};\nuse crate::text::{pad, truncate};\nuse crate::theme::Theme;\n\n/// What a key did to the list.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub enum Outcome {\n    /// Not a key of the list.\n    Ignored,\n    /// Used: the list opened, closed or moved.\n    Used,\n    /// A value was chosen.\n    Chosen(usize),\n}\n\n#[derive(Clone, Debug, Default)]\npub struct Select {\n    /// Whether the list of values is open under the box.\n    pub open: bool,\n    /// The value under the pointer while the list is open.\n    pub cursor: usize,\n}\n\nimpl Select {\n    /// The rows it takes: the box, and the values while the list is open.\n    pub fn height(&self, len: usize) -> u16 {\n        1 + if self.open { len as u16 } else { 0 }\n    }\n\n    pub fn handle(&mut self, key: &KeyEvent, selected: usize, len: usize) -> Outcome {\n        let last = len.saturating_sub(1);\n        if !self.open {\n            return match key.code {\n                KeyCode::Left | KeyCode::Char('h') => Outcome::Chosen(selected.saturating_sub(1)),\n                KeyCode::Right | KeyCode::Char('l') => Outcome::Chosen((selected + 1).min(last)),\n                _ if is_press(key) => {\n                    self.open = true;\n                    self.cursor = selected;\n                    Outcome::Used\n                }\n                _ => Outcome::Ignored,\n            };\n        }\n        match key.code {\n            _ if is_up(key) => self.cursor = self.cursor.saturating_sub(1),\n            _ if is_down(key) => self.cursor = (self.cursor + 1).min(last),\n            _ if is_press(key) => {\n                self.open = false;\n                return Outcome::Chosen(self.cursor);\n            }\n            KeyCode::Esc => self.open = false,\n            KeyCode::Left | KeyCode::Right => {}\n            KeyCode::Tab | KeyCode::BackTab => {\n                // the focus leaves: the list closes behind it\n                self.open = false;\n                return Outcome::Ignored;\n            }\n            _ => return Outcome::Ignored,\n        }\n        Outcome::Used\n    }\n\n    /// Draws the box `box_width` columns wide showing `shown`, and the values under it while the list is open.\n    #[allow(clippy::too_many_arguments)]\n    pub fn render(&self, area: Rect, buf: &mut Buffer, t: &Theme, focused: bool, options: &[String], shown: &str, box_width: u16) {\n        let inner = box_width.saturating_sub(6) as usize;\n        let style = if focused { t.focus() } else { t.text() };\n        let text = pad(&truncate(shown, inner, t.sym.ellipsis), inner);\n        let line = Line::from(Span::styled(format!(\"[ {text} {} ]\", t.sym.dropdown), style));\n        line.render(Rect { height: 1, ..area }, buf);\n        if !self.open {\n            return;\n        }\n        for (i, option) in options.iter().enumerate() {\n            let y = area.y + 1 + i as u16;\n            if y >= area.bottom() {\n                break;\n            }\n            let here = i == self.cursor;\n            let mark = if here { t.sym.pointer } else { \" \" };\n            let row = pad(&format!(\"  {mark} {}\", truncate(option, inner, t.sym.ellipsis)), box_width as usize);\n            let style = if here { t.selected(true) } else { t.surface() };\n            Line::from(Span::styled(row, style)).render(Rect::new(area.x, y, box_width.min(area.width), 1), buf);\n        }\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n\n    fn options() -> Vec<String> {\n        vec![\"System\".into(), \"English\".into(), \"Français\".into()]\n    }\n\n    #[test]\n    fn the_box_shows_the_value_and_opens_on_enter() {\n        let t = theme();\n        let mut s = Select::default();\n        let rows = render(26, 4, |a, b| s.render(a, b, &t, true, &options(), \"English\", 26));\n        assert_eq!(rows[0], \"[ English              ▾ ]\");\n        assert_eq!(rows[1].trim(), \"\");\n        assert_eq!(s.handle(&key(KeyCode::Enter), 1, 3), Outcome::Used);\n        assert!(s.open);\n        let rows = render(26, 4, |a, b| s.render(a, b, &t, true, &options(), \"English\", 26));\n        assert_eq!(rows[2], \"  ▸ English               \");\n        assert_eq!(s.height(3), 4);\n    }\n\n    #[test]\n    fn the_keys_choose_a_value() {\n        let mut s = Select::default();\n        assert_eq!(s.handle(&key(KeyCode::Right), 1, 3), Outcome::Chosen(2));\n        assert_eq!(s.handle(&key(KeyCode::Left), 0, 3), Outcome::Chosen(0));\n        assert_eq!(s.handle(&key(KeyCode::Up), 1, 3), Outcome::Ignored);\n        s.handle(&key(KeyCode::Enter), 1, 3);\n        assert_eq!(s.handle(&key(KeyCode::Down), 1, 3), Outcome::Used);\n        assert_eq!(s.handle(&key(KeyCode::Enter), 1, 3), Outcome::Chosen(2));\n        assert!(!s.open);\n        s.handle(&key(KeyCode::Enter), 1, 3);\n        assert_eq!(s.handle(&key(KeyCode::Esc), 1, 3), Outcome::Used);\n        assert!(!s.open);\n    }\n}\n",
+      "target": "src/components/select.rs"
+    }
+  ]
+}

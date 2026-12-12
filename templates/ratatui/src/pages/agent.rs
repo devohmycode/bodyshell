@@ -69,9 +69,11 @@ pub struct AgentPage {
 
 impl AgentPage {
     /// The page, its events coming from the demo.
+    // @bodyshell-example agent-demo
     pub fn new(now: Instant) -> Self {
         Self::with_source(Box::new(Demo::default()), demo::MODEL, demo::LIMIT, now)
     }
+    // @bodyshell-example-end
 
     /// The page, its events coming from `source`: give it a real agent here. `model` and `limit` are the model's
     /// name and its context's size, for the status line.
@@ -166,6 +168,7 @@ fn stop(app: &mut App) {
 }
 
 /// Enter: the message goes, and the view follows the latest line again.
+// @bodyshell-example agent-model
 fn send(app: &mut App) {
     let at = app.agent.clock(app.now);
     let page = &mut app.agent;
@@ -177,6 +180,7 @@ fn send(app: &mut App) {
     page.source.send(&text, at);
     page.view.end();
 }
+// @bodyshell-example-end
 
 /// The page's keys; returns whether it used the key (the shell takes the others: Esc back to the pane, q, ?, 1 … 9).
 pub fn on_key(app: &mut App, key: &KeyEvent) -> bool {
@@ -301,6 +305,7 @@ pub fn draw(app: &mut App, area: Rect, buf: &mut Buffer, t: &Theme) {
     page.selected = page.selected.min(page.conversation.folds().saturating_sub(1));
     let field = page.composer.height(area.width).min(area.height.saturating_sub(3).max(1));
     let conversation = Rect { height: area.height.saturating_sub(field + 2), ..area };
+    // @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block
     let ctx = Ctx {
         t,
         width: area.width,
@@ -312,9 +317,11 @@ pub fn draw(app: &mut App, area: Rect, buf: &mut Buffer, t: &Theme) {
     let reveal =
         std::mem::take(&mut page.reveal).then(|| rows.iter().enumerate().filter(|(_, r)| r.fold.is_some()).nth(page.selected).map(|(i, _)| i)).flatten();
     page.view.render(conversation, buf, &rows, t, reveal);
+    // @bodyshell-example-end
     let rule = conversation.bottom();
     Line::styled(t.sym.rule.repeat(area.width as usize), t.border(false)).render(Rect::new(area.x, rule, area.width, 1), buf);
     let composer = Rect::new(area.x, rule + 1, area.width, field);
+    // @bodyshell-example composer
     let notice = match page.conversation.activity {
         Activity::WaitingApproval => Some(format!("{}{}", tr("Waiting for your answer"), t.sym.ellipsis)),
         activity if !activity.takes_text() => Some(String::new()),
@@ -322,7 +329,10 @@ pub fn draw(app: &mut App, area: Rect, buf: &mut Buffer, t: &Theme) {
     };
     let placeholder = tr("Write a message; the demo plays a sample exchange");
     page.composer.render(composer, buf, t, focused && page.part == Part::Composer, notice.as_deref(), placeholder);
+    // @bodyshell-example-end
+    // @bodyshell-example status-line
     status_line::line(&page.conversation, t).render(Rect::new(area.x, rule + 1 + field, area.width, 1), buf);
+    // @bodyshell-example-end
     page.hits = Hits { conversation, scroll: page.view.scroll, rows: rows.into_iter().map(|r| (r.fold, r.choices)).collect(), composer };
 }
 

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "approval",
+    "code-block",
+    "diff",
+    "plan"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "allowed once": "autorisé une fois",
+        "always allowed": "toujours autorisé",
+        "denied": "refusé",
+        "1 more line": "1 ligne de plus",
+        "{count} more lines": "{count} lignes de plus"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "pub mod plan;",
+      "line": "pub mod tool_call;"
+    }
+  ],
+  "docs": "Tool call is in src/agent/tool_call.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/tool-call.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "diff",
+      "plan"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/tool_call.rs",
+      "content": "//! A tool call: one line with its state mark, the tool's name, a summary of its arguments, and its duration on the\n//! right (after the note of its approval, `allowed once`). Unfolded, its arguments and its result: a text of twelve\n//! lines at most (then `… 8 more lines`), a diff or code. While it waits for an answer, it is drawn as its approval.\n\nuse ratatui::text::Span;\n\nuse super::events::{Answer, Code, Diff, Output, State, ToolCall};\nuse super::{Ctx, Row, approval, code_block, diff, fit, gap, plan, seconds, selected};\nuse crate::i18n::{tr, tr_with};\nuse crate::text::width;\n\n/// The most lines of a result an unfolded call shows.\npub const MAX_LINES: usize = 12;\n\n/// The note an answered approval leaves on the call's line.\npub fn note(answer: Answer) -> &'static str {\n    match answer {\n        Answer::Once => tr(\"allowed once\"),\n        Answer::Always => tr(\"always allowed\"),\n        Answer::Deny => tr(\"denied\"),\n    }\n}\n\n/// The call's rows, `indent` columns in; `fold` is its number among the blocks that fold, when it folds.\npub fn rows(call: &ToolCall, indent: u16, fold: Option<usize>, ctx: &Ctx) -> Vec<Row> {\n    if let Some(question) = &call.approval {\n        return approval::rows(&call.name, question, indent, ctx);\n    }\n    let t = ctx.t;\n    // on the right: the note of its approval and its duration (the time so far while it runs)\n    let time = match (call.state, call.duration) {\n        (State::Waiting | State::Cancelled, _) => None,\n        (_, Some(d)) => Some(seconds(d)),\n        (State::Running, None) => Some(seconds(ctx.now.saturating_sub(call.started))),\n        (_, None) => None,\n    };\n    let right: Vec<String> = call.answer.map(|a| note(a).to_string()).into_iter().chain(time).collect();\n    let right = right.join(&format!(\" {} \", t.sym.dot));\n    let right_w = width(&right);\n    // on the left: mark, name, summary, and the counts of a diff\n    let room = (ctx.width.saturating_sub(indent) as usize).saturating_sub(2 + if right_w > 0 { right_w + 1 } else { 0 });\n    let mut pieces = vec![(call.name.clone(), t.text())];\n    if !call.summary.is_empty() {\n        pieces.push((format!(\"  {}\", call.summary), t.text()));\n    }\n    let mut spans = vec![gap(indent), plan::mark(call.state, t), Span::raw(\" \")];\n    spans.extend(fit(pieces, room, t));\n    if let Some(Output::Diff(d)) = &call.output {\n        let counts = diff::counts(d, t);\n        let counts_w: usize = counts.iter().map(|s| s.width()).sum();\n        let used: usize = spans.iter().map(|s| s.width()).sum();\n        if used + 2 + counts_w + right_w < ctx.width as usize {\n            spans.push(Span::raw(\"  \"));\n            spans.extend(counts);\n        }\n    }\n    let used: usize = spans.iter().map(|s| s.width()).sum();\n    if right_w > 0 {\n        spans.push(Span::raw(\" \".repeat((ctx.width as usize).saturating_sub(used + right_w))));\n        spans.push(Span::styled(right, t.muted()));\n    }\n    let mut head = Row::new(spans);\n    head.fold = fold;\n    if fold.is_some() && fold == ctx.selected {\n        head = selected(head, indent as usize, ctx.width, t);\n    }\n    let mut rows = vec![head];\n    if !call.open {\n        return rows;\n    }\n    let inner = indent + 4;\n    let room = ctx.width.saturating_sub(inner) as usize;\n    for line in call.args.lines() {\n        let mut spans = vec![gap(inner)];\n        spans.extend(fit(vec![(line.to_string(), t.muted())], room, t));\n        rows.push(Row::new(spans));\n    }\n    let more = match &call.output {\n        Some(Output::Text(text)) => {\n            let lines: Vec<&str> = text.lines().collect();\n            for line in lines.iter().take(MAX_LINES) {\n                let mut spans = vec![gap(inner)];\n                spans.extend(fit(vec![(line.to_string(), t.text())], room, t));\n                rows.push(Row::new(spans));\n            }\n            lines.len().saturating_sub(MAX_LINES)\n        }\n        Some(Output::Diff(d)) => {\n            let shown = Diff { path: d.path.clone(), lines: d.lines.iter().take(MAX_LINES).cloned().collect() };\n            rows.extend(diff::rows(&shown, inner, false, ctx));\n            d.lines.len().saturating_sub(MAX_LINES)\n        }\n        Some(Output::Code(code)) => {\n            let shown = Code { language: code.language.clone(), lines: code.lines.iter().take(MAX_LINES).cloned().collect() };\n            rows.extend(code_block::rows(&shown, inner, false, ctx));\n            code.lines.len().saturating_sub(MAX_LINES)\n        }\n        None => 0,\n    };\n    if more > 0 {\n        let label = if more == 1 { tr(\"1 more line\").to_string() } else { tr_with(\"{count} more lines\", &[(\"count\", &more)]) };\n        rows.push(Row::new(vec![gap(inner), Span::styled(format!(\"{} {label}\", t.sym.ellipsis), t.muted())]));\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use std::time::Duration;\n\n    use super::*;\n    use crate::agent::events::{Approval, Change, DiffLine, Risk};\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    fn call(name: &str, summary: &str) -> ToolCall {\n        ToolCall {\n            id: \"t1\".into(),\n            name: name.into(),\n            summary: summary.into(),\n            args: String::new(),\n            state: State::Done,\n            started: Duration::from_secs(8),\n            duration: Some(Duration::from_millis(200)),\n            output: None,\n            approval: None,\n            answer: None,\n            open: false,\n        }\n    }\n\n    #[test]\n    fn the_line_has_the_mark_the_tool_its_summary_and_its_duration_on_the_right() {\n        let t = unicode();\n        let c = call(\"read_file\", \"src/settings.rs\");\n        assert_eq!(text(&rows(&c, 2, None, &ctx(&t, 56)), 56), [\"  ✓ read_file  src/settings.rs                     0.2 s\"]);\n        let t = ascii();\n        assert_eq!(text(&super::rows(&c, 2, None, &ctx(&t, 56)), 56), [\"  + read_file  src/settings.rs                     0.2 s\"]);\n        // running: the time so far\n        let running = ToolCall { state: State::Running, duration: None, ..c.clone() };\n        assert_eq!(text(&super::rows(&running, 2, None, &ctx(&t, 56)), 56)[0], \"  * read_file  src/settings.rs                     2.0 s\");\n    }\n\n    #[test]\n    fn an_answered_call_keeps_a_note_and_a_diff_its_counts() {\n        let t = unicode();\n        let line = |change, number, text: &str| DiffLine { change, number, text: text.into() };\n        let d = Diff { path: \"src/settings.rs\".into(), lines: vec![line(Change::Removed, 13, \"a\"), line(Change::Added, 13, \"b\")] };\n        let c = ToolCall {\n            answer: Some(Answer::Once),\n            output: Some(Output::Diff(d)),\n            duration: Some(Duration::from_millis(100)),\n            ..call(\"edit_file\", \"src/settings.rs\")\n        };\n        assert_eq!(\n            text(&rows(&c, 2, Some(1), &ctx(&t, 90)), 90),\n            [\"  ✓ edit_file  src/settings.rs  +1 -1                                 allowed once · 0.1 s\"]\n        );\n        let open = ToolCall { open: true, ..c };\n        let lines = text(&rows(&open, 2, Some(1), &ctx(&t, 90)), 90);\n        assert_eq!(&lines[1..], [\"      src/settings.rs\", \"      13 - a\", \"      13 + b\"]);\n        let t = ascii();\n        assert!(text(&super::rows(&open, 2, Some(1), &ctx(&t, 90)), 90)[0].ends_with(\"allowed once - 0.1 s\"));\n    }\n\n    #[test]\n    fn an_unfolded_text_result_stops_at_twelve_lines() {\n        let t = unicode();\n        let result: String = (1..=20).map(|i| format!(\"line {i}\\n\")).collect();\n        let c = ToolCall { args: \"path: src/settings.rs\".into(), output: Some(Output::Text(result)), open: true, ..call(\"read_file\", \"src/settings.rs\") };\n        let lines = text(&rows(&c, 2, Some(0), &ctx(&t, 56)), 56);\n        assert_eq!(lines[1], \"      path: src/settings.rs\");\n        assert_eq!(lines[2], \"      line 1\");\n        assert_eq!(lines[13], \"      line 12\");\n        assert_eq!(lines[14], \"      … 8 more lines\");\n        assert_eq!(lines.len(), 15);\n        let t = ascii();\n        assert_eq!(text(&super::rows(&c, 2, Some(0), &ctx(&t, 56)), 56)[14], \"      ... 8 more lines\");\n    }\n\n    #[test]\n    fn an_unfolded_code_result_shows_numbered_lines_and_stops_at_twelve_too() {\n        let t = unicode();\n        let code = Code { language: \"rust\".into(), lines: (1..=13).map(|i| format!(\"// line {i}\")).collect() };\n        let c = ToolCall { output: Some(Output::Code(code)), open: true, ..call(\"read_file\", \"src/settings.rs\") };\n        let lines = text(&rows(&c, 2, Some(0), &ctx(&t, 56)), 56);\n        assert_eq!((lines[1].as_str(), lines[2].as_str()), (\"      rust\", \"       1  // line 1\"));\n        assert_eq!(lines.last().map(String::as_str), Some(\"      … 1 more line\"));\n    }\n\n    #[test]\n    fn a_call_that_waits_for_an_answer_is_drawn_as_its_approval() {\n        let t = unicode();\n        let c = ToolCall {\n            state: State::Waiting,\n            duration: None,\n            approval: Some(Approval { touches: \"src/settings.rs\".into(), risk: Risk::Low }),\n            ..call(\"edit_file\", \"src/settings.rs\")\n        };\n        assert!(text(&rows(&c, 2, None, &ctx(&t, 56)), 56)[0].starts_with(\"  ┌ Allow edit_file? \"));\n    }\n}\n",
+      "target": "src/agent/tool_call.rs"
+    }
+  ]
+}

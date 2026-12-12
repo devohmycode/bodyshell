@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field in a box (TextField), with a placeholder while it is empty: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod text_field;"
+    }
+  ],
+  "docs": "Text field is in src/components/text_field.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/text-field.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/text_field.rs",
+      "content": "//! A one-line text field in a box: letters are typed in (q and ? too, while it has the focus), ← → Home End move the\n//! cursor, Backspace and Delete erase.\n\nuse ratatui::buffer::Buffer;\nuse ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};\nuse ratatui::layout::Rect;\nuse ratatui::style::Modifier;\nuse ratatui::text::{Line, Span};\nuse ratatui::widgets::{Block, Paragraph, Widget};\n\nuse crate::theme::Theme;\n\n#[derive(Clone, Debug, Default)]\npub struct TextField {\n    pub value: String,\n    /// The cursor, in characters from the start.\n    cursor: usize,\n}\n\nimpl TextField {\n    /// Edits the text; returns whether the key was one of the field's.\n    pub fn handle(&mut self, key: &KeyEvent) -> bool {\n        let len = self.value.chars().count();\n        match key.code {\n            KeyCode::Char(c) if !key.modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) => {\n                let at = self.byte(self.cursor);\n                self.value.insert(at, c);\n                self.cursor += 1;\n            }\n            KeyCode::Backspace if self.cursor > 0 => {\n                self.cursor -= 1;\n                let at = self.byte(self.cursor);\n                self.value.remove(at);\n            }\n            KeyCode::Delete if self.cursor < len => {\n                let at = self.byte(self.cursor);\n                self.value.remove(at);\n            }\n            KeyCode::Backspace | KeyCode::Delete => {}\n            KeyCode::Left => self.cursor = self.cursor.saturating_sub(1),\n            KeyCode::Right => self.cursor = (self.cursor + 1).min(len),\n            KeyCode::Home => self.cursor = 0,\n            KeyCode::End => self.cursor = len,\n            _ => return false,\n        }\n        true\n    }\n\n    /// Empties the field.\n    pub fn clear(&mut self) {\n        self.value.clear();\n        self.cursor = 0;\n    }\n\n    fn byte(&self, chars: usize) -> usize {\n        self.value.char_indices().nth(chars).map_or(self.value.len(), |(i, _)| i)\n    }\n\n    /// Draws the box, three rows high; the cursor is a cell in reverse video while the field has the focus.\n    pub fn render(&self, area: Rect, buf: &mut Buffer, t: &Theme, focused: bool, title: &str, placeholder: &str) {\n        let block = Block::bordered().border_set(t.sym.border).border_style(t.border(focused)).title(Line::styled(format!(\" {title} \"), t.bold()));\n        let inner = block.inner(area);\n        block.render(area, buf);\n        let cursor = t.text().add_modifier(Modifier::REVERSED);\n        let line = if self.value.is_empty() {\n            let mut chars = placeholder.chars();\n            match (focused, chars.next()) {\n                (true, Some(first)) => Line::from(vec![Span::styled(first.to_string(), cursor), Span::styled(chars.as_str().to_string(), t.muted())]),\n                _ => Line::styled(placeholder.to_string(), t.muted()),\n            }\n        } else {\n            // the text scrolls so that the cursor stays in the box\n            let chars: Vec<char> = self.value.chars().collect();\n            let room = inner.width.saturating_sub(1) as usize;\n            let start = self.cursor.saturating_sub(room);\n            let before: String = chars[start..self.cursor].iter().collect();\n            let under = chars.get(self.cursor).map_or(\" \".to_string(), |c| c.to_string());\n            let after: String = chars.get(self.cursor + 1..).map(|r| r.iter().collect()).unwrap_or_default();\n            let under_style = if focused { cursor } else { t.text() };\n            Line::from(vec![Span::styled(before, t.text()), Span::styled(under, under_style), Span::styled(after, t.text())])\n        };\n        Paragraph::new(line).render(inner, buf);\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n\n    fn typed(text: &str) -> TextField {\n        let mut f = TextField::default();\n        for c in text.chars() {\n            f.handle(&key(KeyCode::Char(c)));\n        }\n        f\n    }\n\n    #[test]\n    fn letters_are_typed_and_erased_where_the_cursor_is() {\n        let mut f = typed(\"Aa\");\n        assert_eq!(f.value, \"Aa\");\n        f.handle(&key(KeyCode::Left));\n        f.handle(&key(KeyCode::Char('d')));\n        assert_eq!(f.value, \"Ada\");\n        f.handle(&key(KeyCode::End));\n        f.handle(&key(KeyCode::Backspace));\n        assert_eq!(f.value, \"Ad\");\n        f.handle(&key(KeyCode::Home));\n        f.handle(&key(KeyCode::Delete));\n        assert_eq!(f.value, \"d\");\n        assert!(f.handle(&key(KeyCode::Char('q'))), \"q is typed into the field\");\n        assert!(!f.handle(&key(KeyCode::Tab)));\n        assert!(!f.handle(&KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)));\n        f.clear();\n        assert_eq!(f.value, \"\");\n    }\n\n    #[test]\n    fn the_box_shows_the_text_with_its_cursor_or_the_placeholder() {\n        let t = theme();\n        let f = typed(\"Ada\");\n        let rows = render(16, 3, |a, b| f.render(a, b, &t, true, \"Name\", \"Type a name\"));\n        assert_eq!(rows, [\"┌ Name ────────┐\", \"│Ada           │\", \"└──────────────┘\"]);\n        let mut buf = Buffer::empty(Rect::new(0, 0, 16, 3));\n        f.render(buf.area, &mut buf, &t, true, \"Name\", \"Type a name\");\n        assert!(buf[(4, 1)].modifier.contains(Modifier::REVERSED), \"the cursor follows the text\");\n        let empty = TextField::default();\n        let rows = render(16, 3, |a, b| empty.render(a, b, &t, false, \"Name\", \"Type a name\"));\n        assert_eq!(rows[1], \"│Type a name   │\");\n    }\n}\n",
+      "target": "src/components/text_field.rs"
+    }
+  ]
+}

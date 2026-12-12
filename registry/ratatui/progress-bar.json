@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progress bar, `████████░░░░  50%` (`########----` in ASCII), with its value (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod progress;"
+    }
+  ],
+  "docs": "Progress bar is in src/components/progress.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/progress-bar.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/progress.rs",
+      "content": "//! A progress bar, `████████░░░░░░░░  50%` (`########--------` in ASCII): ← → change it by a tenth, Enter fills it\n//! little by little, or stops it.\n\nuse std::time::{Duration, Instant};\n\nuse ratatui::crossterm::event::{KeyCode, KeyEvent};\nuse ratatui::style::Modifier;\nuse ratatui::text::{Line, Span};\n\nuse super::is_press;\nuse crate::theme::Theme;\n\n/// How often a running bar grows, by 2 %.\nconst STEP: Duration = Duration::from_millis(100);\n\n#[derive(Clone, Debug, Default)]\npub struct Progress {\n    /// From 0 to 100.\n    pub percent: u16,\n    /// Since when the bar fills by itself, if it does.\n    running: Option<Instant>,\n}\n\nimpl Progress {\n    /// Changes or starts the bar; returns whether the key was one of the bar's.\n    pub fn handle(&mut self, key: &KeyEvent, now: Instant) -> bool {\n        match key.code {\n            KeyCode::Left | KeyCode::Char('h') => self.percent = self.percent.saturating_sub(10),\n            KeyCode::Right | KeyCode::Char('l') => self.percent = (self.percent + 10).min(100),\n            _ if is_press(key) => {\n                if self.running.is_some() {\n                    self.running = None;\n                } else {\n                    if self.percent >= 100 {\n                        self.percent = 0;\n                    }\n                    self.running = Some(now);\n                }\n            }\n            _ => return false,\n        }\n        true\n    }\n\n    /// Whether the bar fills by itself.\n    pub fn running(&self) -> bool {\n        self.running.is_some()\n    }\n\n    /// Grows a running bar by 2 % for each tenth of a second gone by; it stops when full.\n    pub fn tick(&mut self, now: Instant) {\n        let Some(since) = self.running else { return };\n        let steps = (now.saturating_duration_since(since).as_millis() / STEP.as_millis()) as u16;\n        if steps == 0 {\n            return;\n        }\n        self.percent = (self.percent + steps * 2).min(100);\n        self.running = if self.percent >= 100 { None } else { Some(since + STEP * steps as u32) };\n    }\n\n    /// The bar, `width` columns wide with its percentage.\n    pub fn line(&self, width: u16, focused: bool, t: &Theme) -> Line<'static> {\n        let cells = width.saturating_sub(6) as usize;\n        let full = cells * self.percent as usize / 100;\n        let bar_style = if focused { t.accent().add_modifier(Modifier::BOLD) } else { t.accent() };\n        Line::from(vec![\n            Span::styled(t.sym.bar_full.repeat(full), bar_style),\n            Span::styled(t.sym.bar_empty.repeat(cells - full), t.muted()),\n            Span::styled(format!(\" {:>3}%\", self.percent), t.text()),\n        ])\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::widgets::Widget;\n\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n    use crate::theme::ColorDepth;\n\n    #[test]\n    fn the_arrows_change_the_bar_and_enter_fills_it_over_time() {\n        let t = theme();\n        let now = Instant::now();\n        let mut p = Progress::default();\n        assert!(p.handle(&key(KeyCode::Right), now));\n        assert!(p.handle(&key(KeyCode::Right), now));\n        assert_eq!(render(16, 1, |a, b| p.line(16, true, &t).render(a, b))[0], \"██░░░░░░░░  20% \");\n        let ascii = Theme::new(true, ColorDepth::TrueColor, true);\n        assert_eq!(render(16, 1, |a, b| p.line(16, false, &ascii).render(a, b))[0], \"##--------  20% \");\n        assert!(p.handle(&key(KeyCode::Enter), now));\n        assert!(p.running());\n        p.tick(now + Duration::from_millis(250));\n        assert_eq!(p.percent, 24);\n        p.tick(now + Duration::from_secs(10));\n        assert_eq!((p.percent, p.running()), (100, false), \"a full bar stops\");\n        assert!(!p.handle(&key(KeyCode::Up), now));\n    }\n}\n",
+      "target": "src/components/progress.rs"
+    }
+  ]
+}

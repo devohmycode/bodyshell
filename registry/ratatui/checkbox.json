@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Checkbox keeps whether it is ticked, Enter or Space ticks and unticks it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod checkbox;"
+    }
+  ],
+  "docs": "Checkbox is in src/components/checkbox.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/checkbox.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/checkbox.rs",
+      "content": "//! A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter or Space ticks and unticks it.\n\nuse ratatui::crossterm::event::KeyEvent;\nuse ratatui::text::{Line, Span};\n\nuse super::is_press;\nuse crate::theme::Theme;\n\n#[derive(Clone, Debug, Default)]\npub struct Checkbox {\n    pub checked: bool,\n}\n\nimpl Checkbox {\n    /// Ticks or unticks the box; returns whether the key was one of the box's.\n    pub fn handle(&mut self, key: &KeyEvent) -> bool {\n        if is_press(key) {\n            self.checked = !self.checked;\n        }\n        is_press(key)\n    }\n\n    pub fn line(&self, label: &str, focused: bool, t: &Theme) -> Line<'static> {\n        let (mark, mark_style) = if self.checked { (t.sym.check_on, t.accent()) } else { (t.sym.check_off, t.text()) };\n        let label_style = if focused { t.focus() } else { t.text() };\n        Line::from(vec![Span::styled(mark, mark_style), Span::raw(\" \"), Span::styled(label.to_string(), label_style)])\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::crossterm::event::KeyCode;\n    use ratatui::widgets::Widget;\n\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n    use crate::theme::ColorDepth;\n\n    #[test]\n    fn space_ticks_the_box() {\n        let t = theme();\n        let mut c = Checkbox::default();\n        assert_eq!(render(12, 1, |a, b| c.line(\"Summary\", true, &t).render(a, b))[0], \"[ ] Summary \");\n        assert!(c.handle(&key(KeyCode::Char(' '))));\n        assert_eq!(render(12, 1, |a, b| c.line(\"Summary\", true, &t).render(a, b))[0], \"[✓] Summary \");\n        let ascii = Theme::new(true, ColorDepth::TrueColor, true);\n        assert_eq!(render(12, 1, |a, b| c.line(\"Summary\", true, &ascii).render(a, b))[0], \"[x] Summary \");\n        assert!(c.handle(&key(KeyCode::Enter)));\n        assert!(!c.checked);\n        assert!(!c.handle(&key(KeyCode::Down)));\n    }\n}\n",
+      "target": "src/components/checkbox.rs"
+    }
+  ]
+}

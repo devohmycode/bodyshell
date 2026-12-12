@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Thinking": "Réflexion",
+        "Thought for {seconds} s": "A réfléchi {seconds} s"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "// The components, one file each, and the demo.",
+      "line": "pub mod reasoning;"
+    }
+  ],
+  "docs": "Reasoning is in src/agent/reasoning.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/reasoning.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/reasoning.rs",
+      "content": "//! The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded (`▾`), its\n//! text under it, in muted text.\n\nuse std::time::Duration;\n\nuse ratatui::text::Span;\n\nuse super::{Ctx, Row, gap, selected};\nuse crate::i18n::{tr, tr_with};\nuse crate::text::wrap;\n\n/// The reasoning's rows, `indent` columns in. `took` is how long it lasted, once it ended; `fold` its number among\n/// the blocks that fold, once it folds.\npub fn rows(text: &str, started: Duration, took: Option<Duration>, open: bool, indent: u16, fold: Option<usize>, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let Some(took) = took else {\n        let secs = ctx.now.saturating_sub(started).as_secs();\n        let label = format!(\"{}{} {secs} s\", tr(\"Thinking\"), t.sym.ellipsis);\n        return vec![Row::new(vec![gap(indent), Span::styled(label, t.muted())])];\n    };\n    let secs = took.as_secs_f64().round() as u64;\n    let mark = if open { t.sym.dropdown } else { t.sym.pointer };\n    let label = format!(\"{mark} {}\", tr_with(\"Thought for {seconds} s\", &[(\"seconds\", &secs)]));\n    let mut head = Row::new(vec![gap(indent), Span::styled(label, t.muted())]);\n    head.fold = fold;\n    if fold.is_some() && fold == ctx.selected {\n        head = selected(head, indent as usize, ctx.width, t);\n    }\n    let mut rows = vec![head];\n    if open {\n        for line in wrap(text, ctx.width.saturating_sub(indent + 2) as usize) {\n            rows.push(Row::new(vec![gap(indent + 2), Span::styled(line, t.muted())]));\n        }\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    const TEXT: &str = \"The field is read in two places, and one test names it.\";\n\n    #[test]\n    fn it_counts_the_seconds_while_the_model_thinks() {\n        let t = unicode();\n        let rows = rows(TEXT, Duration::from_secs(7), None, false, 2, None, &ctx(&t, 40));\n        assert_eq!(text(&rows, 40), [\"  Thinking… 3 s\"]);\n        let t = ascii();\n        assert_eq!(text(&super::rows(TEXT, Duration::from_secs(7), None, false, 2, None, &ctx(&t, 40)), 40), [\"  Thinking... 3 s\"]);\n    }\n\n    #[test]\n    fn it_folds_once_ended_and_unfolds_to_its_text() {\n        let t = unicode();\n        let took = Some(Duration::from_millis(4000));\n        let folded = rows(TEXT, Duration::ZERO, took, false, 2, Some(0), &ctx(&t, 40));\n        assert_eq!(text(&folded, 40), [\"  ▸ Thought for 4 s\"]);\n        assert_eq!(folded[0].fold, Some(0));\n        let open = rows(TEXT, Duration::ZERO, took, true, 2, Some(0), &ctx(&t, 40));\n        assert_eq!(text(&open, 40), [\"  ▾ Thought for 4 s\", \"    The field is read in two places, and\", \"    one test names it.\"]);\n        let t = ascii();\n        let open = super::rows(TEXT, Duration::ZERO, took, true, 2, Some(0), &ctx(&t, 40));\n        assert_eq!(text(&open, 40)[0], \"  v Thought for 4 s\");\n        let folded = super::rows(TEXT, Duration::ZERO, took, false, 2, Some(0), &ctx(&t, 40));\n        assert_eq!(text(&folded, 40)[0], \"  > Thought for 4 s\");\n    }\n\n    #[test]\n    fn the_focused_block_stands_out() {\n        let t = unicode();\n        let mut c = ctx(&t, 40);\n        c.selected = Some(0);\n        let rows = rows(TEXT, Duration::ZERO, Some(Duration::from_secs(4)), false, 2, Some(0), &c);\n        assert_eq!(rows[0].line.spans[1].style, t.muted().patch(t.selected(true)));\n    }\n}\n",
+      "target": "src/agent/reasoning.rs"
+    }
+  ]
+}

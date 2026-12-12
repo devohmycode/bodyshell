@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "plan",
+  "type": "registry:ui",
+  "title": "Plan",
+  "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "fr",
+      "target": "locales/fr.toml",
+      "texts": {
+        "Plan {done}/{total}": "Plan {done}/{total}"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "// The components, one file each, and the demo.",
+      "line": "pub mod plan;"
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "pub left_right: &'static str,",
+      "line": "    /// The state of a task or a tool call: waiting, running, done, failed, cancelled."
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "/// The state of a task or a tool call: waiting, running, done, failed, cancelled.",
+      "line": "    pub states: [&'static str; 5],",
+      "continues": true
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "left_right: \"←→\",",
+      "line": "    states: [\"○\", \"●\", \"✓\", \"✗\", \"–\"],"
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "left_right: \"Left/Right\",",
+      "line": "    states: [\"o\", \"*\", \"+\", \"x\", \"-\"],"
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.left_right,",
+      "line": "            ASCII.states[0],"
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.states[0],",
+      "line": "            ASCII.states[1],",
+      "continues": true
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.states[1],",
+      "line": "            ASCII.states[2],",
+      "continues": true
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.states[2],",
+      "line": "            ASCII.states[3],",
+      "continues": true
+    },
+    {
+      "file": "src/symbols.rs",
+      "anchor": "ASCII.states[3],",
+      "line": "            ASCII.states[4],",
+      "continues": true
+    }
+  ],
+  "docs": "Plan is in src/agent/plan.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/plan.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/plan.rs",
+      "content": "//! The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark. The marks are the\n//! same for a tool call: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).\n\nuse ratatui::text::Span;\n\nuse super::events::{State, Task};\nuse super::{Ctx, Row, fit, gap};\nuse crate::i18n::tr_with;\nuse crate::theme::Theme;\n\n/// The mark of a state, in its colour.\npub fn mark(state: State, t: &Theme) -> Span<'static> {\n    let (i, style) = match state {\n        State::Waiting => (0, t.muted()),\n        State::Running => (1, t.accent()),\n        State::Done => (2, t.success()),\n        State::Failed => (3, t.danger()),\n        State::Cancelled => (4, t.muted()),\n    };\n    Span::styled(t.sym.states[i], style)\n}\n\n/// The plan's rows, `indent` columns in; its tasks two columns further.\npub fn rows(tasks: &[Task], indent: u16, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let done = tasks.iter().filter(|task| task.state == State::Done).count();\n    let count = tr_with(\"Plan {done}/{total}\", &[(\"done\", &done), (\"total\", &tasks.len())]);\n    let mut rows = vec![Row::new(vec![gap(indent), Span::styled(count, t.text())])];\n    let room = ctx.width.saturating_sub(indent + 4) as usize;\n    for task in tasks {\n        let mut spans = vec![gap(indent + 2), mark(task.state, t), Span::raw(\" \")];\n        spans.extend(fit(vec![(task.title.clone(), t.text())], room, t));\n        rows.push(Row::new(spans));\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    fn tasks() -> Vec<Task> {\n        let task = |title: &str, state| Task { title: title.into(), state };\n        vec![\n            task(\"Read the module\", State::Done),\n            task(\"Rename it\", State::Running),\n            task(\"Run the tests\", State::Waiting),\n            task(\"Ship\", State::Failed),\n            task(\"Celebrate\", State::Cancelled),\n        ]\n    }\n\n    #[test]\n    fn the_plan_counts_its_tasks_and_marks_each_one() {\n        let t = unicode();\n        let rows = text(&rows(&tasks(), 2, &ctx(&t, 40)), 40);\n        assert_eq!(rows, [\"  Plan 1/5\", \"    ✓ Read the module\", \"    ● Rename it\", \"    ○ Run the tests\", \"    ✗ Ship\", \"    – Celebrate\"]);\n        let t = ascii();\n        let rows = text(&super::rows(&tasks(), 2, &ctx(&t, 40)), 40);\n        assert_eq!(rows, [\"  Plan 1/5\", \"    + Read the module\", \"    * Rename it\", \"    o Run the tests\", \"    x Ship\", \"    - Celebrate\"]);\n    }\n\n    #[test]\n    fn each_state_has_its_colour() {\n        let t = unicode();\n        assert_eq!(mark(State::Done, &t).style, t.success());\n        assert_eq!(mark(State::Running, &t).style, t.accent());\n        assert_eq!(mark(State::Failed, &t).style, t.danger());\n        assert_eq!(mark(State::Waiting, &t).style, t.muted());\n    }\n}\n",
+      "target": "src/agent/plan.rs"
+    }
+  ]
+}

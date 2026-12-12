@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "diff",
+  "type": "registry:ui",
+  "title": "Diff",
+  "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "register": [
+    {
+      "file": "src/agent/mod.rs",
+      "anchor": "// The components, one file each, and the demo.",
+      "line": "pub mod diff;"
+    }
+  ],
+  "docs": "Diff is in src/agent/diff.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/diff.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/diff.rs",
+      "content": "//! A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a\n//! removed one. The signs carry the meaning, so a diff reads the same without colours. What a tool call unfolds; it\n//! also works alone.\n\nuse ratatui::text::Span;\n\nuse super::events::{Change, Diff};\nuse super::{Ctx, Row, fit, gap};\nuse crate::theme::Theme;\n\n/// `+2 -1`: how many lines were added and removed, in their colours.\npub fn counts(diff: &Diff, t: &Theme) -> Vec<Span<'static>> {\n    let (added, removed) = diff.counts();\n    vec![Span::styled(format!(\"+{added}\"), t.success()), Span::raw(\" \"), Span::styled(format!(\"-{removed}\"), t.danger())]\n}\n\n/// The diff's rows, `indent` columns in. `with_counts` puts `+2 -1` after the path (a tool call shows them on its own\n/// line instead).\npub fn rows(diff: &Diff, indent: u16, with_counts: bool, ctx: &Ctx) -> Vec<Row> {\n    let t = ctx.t;\n    let room = ctx.width.saturating_sub(indent) as usize;\n    let mut head = vec![gap(indent)];\n    head.extend(fit(vec![(diff.path.clone(), t.text())], room, t));\n    if with_counts {\n        head.push(Span::raw(\"  \"));\n        head.extend(counts(diff, t));\n    }\n    let mut rows = vec![Row::new(head)];\n    let digits = diff.lines.iter().map(|l| l.number.to_string().len()).max().unwrap_or(1);\n    for line in &diff.lines {\n        let (sign, number_style, style) = match line.change {\n            Change::Same => (\" \", t.muted(), t.text()),\n            Change::Added => (\"+\", t.success(), t.success()),\n            Change::Removed => (\"-\", t.danger(), t.danger()),\n        };\n        let prefix = format!(\"{:>digits$} {sign} \", line.number);\n        let code_room = room.saturating_sub(prefix.len());\n        let mut spans = vec![gap(indent), Span::styled(prefix, number_style)];\n        spans.extend(fit(vec![(line.text.clone(), style)], code_room, t));\n        rows.push(Row::new(spans));\n    }\n    rows\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::agent::events::DiffLine;\n    use crate::agent::testing::{ascii, ctx, text, unicode};\n\n    fn diff() -> Diff {\n        let line = |change, number, text: &str| DiffLine { change, number, text: text.into() };\n        Diff {\n            path: \"src/settings.rs\".into(),\n            lines: vec![\n                line(Change::Same, 12, \"pub struct Settings {\"),\n                line(Change::Removed, 13, \"    pub theme: String,\"),\n                line(Change::Added, 13, \"    pub theme: Theme,\"),\n                line(Change::Same, 14, \"    pub language: String, // the language of the interface\"),\n            ],\n        }\n    }\n\n    #[test]\n    fn the_diff_shows_its_path_counts_and_numbered_lines() {\n        let t = unicode();\n        let rows = rows(&diff(), 4, true, &ctx(&t, 44));\n        assert_eq!(\n            text(&rows, 44),\n            [\n                \"    src/settings.rs  +1 -1\",\n                \"    12   pub struct Settings {\",\n                \"    13 -     pub theme: String,\",\n                \"    13 +     pub theme: Theme,\",\n                \"    14       pub language: String, // the l…\"\n            ]\n        );\n        assert_eq!(rows[3].line.spans[1].style, t.success());\n        assert_eq!(rows[2].line.spans[1].style, t.danger());\n        let t = ascii();\n        let rows = super::rows(&diff(), 4, false, &ctx(&t, 44));\n        assert_eq!(text(&rows, 44)[0], \"    src/settings.rs\");\n        assert_eq!(text(&rows, 44)[4], \"    14       pub language: String, // the...\");\n    }\n}\n",
+      "target": "src/agent/diff.rs"
+    }
+  ]
+}

@@ -93,6 +93,7 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
     let lr = t.sym.left_right;
 
     heading(&mut doc, t, width, tr("Selectable list"), &tr_with("{keys} move, Enter picks.", &[("keys", &ud)]));
+    // @bodyshell-example list
     let w = width.min(32);
     let focused = app.focused(0);
     let items: Vec<String> = FOLDERS.map(|f| tr(f).to_string()).to_vec();
@@ -106,8 +107,10 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
         picked.render(Rect::new(a.x, a.y + h, a.width, 1), b);
     });
     doc.targets((0, 0), g.list.rows(w));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Table"), &tr_with("{keys} move between the rows.", &[("keys", &ud)]));
+    // @bodyshell-example table
     let w = width.min(48);
     let focused = app.focused(1);
     let rows: Vec<Vec<String>> = FILES.iter().map(|r| r.iter().map(|c| c.to_string()).collect()).collect();
@@ -117,17 +120,23 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
         g.table.render(Rect { width: w, ..a }, b, t, focused, tr("Files"), &header, &rows, &widths);
     });
     doc.targets((0, 0), g.table.rows(w));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Text field"), tr("Type, then Enter. While it has the focus, q and ? are typed too; Esc leaves it."));
+    // @bodyshell-example text-field
     let w = width.min(40);
     let focused = app.focused(2);
     doc.push(3, Some(2), move |a, b| g.field.render(Rect { width: w, ..a }, b, t, focused, tr("Your name"), tr("Type your name")));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Checkbox"), tr("Space or Enter ticks it."));
+    // @bodyshell-example checkbox
     let line = g.check.line(tr("Send me a weekly summary"), app.focused(3), t);
     doc.push(1, Some(3), move |a, b| line.render(a, b));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Tabs"), &tr_with("{keys} open the tab before or after.", &[("keys", &lr)]));
+    // @bodyshell-example tabs
     let titles: Vec<String> = TABS.map(|s| tr(s).to_string()).to_vec();
     let places = TabBar::places(&titles);
     let open = Line::styled(tr_with("The {tab} tab is open.", &[("tab", &titles[g.tabs.selected])]), t.text());
@@ -137,6 +146,7 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
         open.render(Rect::new(a.x + 1, a.y + 1, a.width.saturating_sub(1), 1), b);
     });
     doc.targets((0, 0), places);
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Dialog"), tr("Enter opens a confirmation; Esc or Cancel keeps the draft."));
     let label = format!("{}{}", tr("Delete the draft"), t.sym.ellipsis);
@@ -154,13 +164,17 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
     doc.targets((0, 0), [(Rect::new(0, 0, bw, 1), 0)]);
 
     heading(&mut doc, t, width, tr("Progress bar"), &tr_with("{keys} change it, Enter fills it little by little.", &[("keys", &lr)]));
+    // @bodyshell-example progress-bar
     let line = g.progress.line(width.min(40), app.focused(6), t);
     doc.push(1, Some(6), move |a, b| line.render(a, b));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Spinner"), tr("Enter starts or stops it."));
+    // @bodyshell-example spinner
     let label = if g.spinner.turning() { format!("{}{}", tr("Working"), t.sym.ellipsis) } else { tr("Stopped").to_string() };
     let line = g.spinner.line(app.now, &label, app.focused(7), t);
     doc.push(1, Some(7), move |a, b| line.render(a, b));
+    // @bodyshell-example-end
 
     heading(&mut doc, t, width, tr("Notification"), tr("A toast at the bottom right that goes away by itself after three seconds."));
     let line = button(tr("Show a notification"), app.focused(8), t);
@@ -170,9 +184,11 @@ pub fn doc<'a>(app: &'a App, t: &'a Theme, width: u16) -> Doc<'a> {
     doc
 }
 
+// @bodyshell-example dialog
 fn delete_dialog() -> Dialog {
     Dialog::new(tr("Delete the draft?"), tr("The draft will be gone for good."), tr("Delete"), tr("Cancel"), true)
 }
+// @bodyshell-example-end
 
 /// The dialog's answer.
 pub fn answered(app: &mut App, deleted: bool) {

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, `[ Restore the defaults ]`, in the focus style while it has the focus (button): Enter or Space presses it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod button;"
+    }
+  ],
+  "docs": "Button is in src/components/button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/button.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/button.rs",
+      "content": "//! A button, `[ Restore the defaults ]`: Enter or Space presses it (see [`super::is_press`]).\n\nuse ratatui::text::{Line, Span};\n\nuse crate::theme::Theme;\n\n/// The button's line, in the selected style when it has the focus.\npub fn button(label: &str, focused: bool, t: &Theme) -> Line<'static> {\n    let style = if focused { t.selected(true) } else { t.text() };\n    Line::from(Span::styled(format!(\"[ {label} ]\"), style))\n}\n\n#[cfg(test)]\nmod tests {\n    use ratatui::widgets::Widget;\n\n    use super::*;\n    use crate::components::testing::{render, theme};\n\n    #[test]\n    fn a_button_is_drawn_between_brackets_and_stands_out_with_the_focus() {\n        let t = theme();\n        let rows = render(16, 1, |a, b| button(\"Restore\", true, &t).render(a, b));\n        assert_eq!(rows[0], \"[ Restore ]     \");\n        assert_eq!(button(\"Restore\", true, &t).spans[0].style, t.selected(true));\n        assert_eq!(button(\"Restore\", false, &t).spans[0].style, t.text());\n    }\n}\n",
+      "target": "src/components/button.rs"
+    }
+  ]
+}

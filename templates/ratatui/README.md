@@ -217,6 +217,17 @@ The **Components** page shows the nine base components live.
 A component that takes ↑ ↓ (a list, a table, an open dropdown) keeps them; elsewhere ↑ ↓ move between the controls
 of the page. A text field takes every printable key, `q` and `?` included, until Tab or Esc leaves it.
 
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group` and `select`, and the Agent page's
+`conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff`
+and `code-block`, with `agent-model` (the conversation's data, which they share) and `agent-demo` (the demo). The base
+components come with every project. In a project without the Agent page, `npx create-bodyshell add conversation
+composer` brings those components, the ones they need and their French texts, without the page. Another Ratatui 0.30
+project takes them too (`npx create-bodyshell add list --stack ratatui`): see [Installing a ratatui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-ratatui-component).
+
 <!-- @bodyshell:if agents -->
 ## Agent page
 

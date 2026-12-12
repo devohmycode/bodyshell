@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "A row of tabs (TabBar): ← → (h l) open the tab before or after; the open one stands out, the others are muted.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ratatui",
+    "version": "0.30.2"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/components/mod.rs",
+      "anchor": "// The components, one file each.",
+      "line": "pub mod tabs;"
+    }
+  ],
+  "docs": "Tabs is in src/components/tabs.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ratatui/docs/tabs.md",
+  "meta": {
+    "template": "ratatui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tabs.rs",
+      "content": "//! A row of tabs: ← → (h l) open the tab before or after; the open one stands out, the others are muted.\n\nuse ratatui::buffer::Buffer;\nuse ratatui::crossterm::event::{KeyCode, KeyEvent};\nuse ratatui::layout::Rect;\nuse ratatui::style::Modifier;\nuse ratatui::text::Line;\nuse ratatui::widgets::{Tabs, Widget};\n\nuse crate::text::width;\nuse crate::theme::Theme;\n\n#[derive(Clone, Debug)]\npub struct TabBar {\n    pub selected: usize,\n    pub len: usize,\n}\n\nimpl TabBar {\n    pub fn new(len: usize) -> Self {\n        Self { selected: 0, len }\n    }\n\n    /// Opens the tab before or after, round; returns whether the key was one of the bar's.\n    pub fn handle(&mut self, key: &KeyEvent) -> bool {\n        let len = self.len.max(1);\n        match key.code {\n            KeyCode::Left | KeyCode::Char('h') => self.selected = (self.selected + len - 1) % len,\n            KeyCode::Right | KeyCode::Char('l') => self.selected = (self.selected + 1) % len,\n            _ => return false,\n        }\n        true\n    }\n\n    /// Where each tab is on the bar (for the mouse): each one is \" title \", with a divider after it.\n    pub fn places(titles: &[String]) -> Vec<(Rect, usize)> {\n        let mut start = 0;\n        titles\n            .iter()\n            .enumerate()\n            .map(|(i, title)| {\n                let w = width(title) as u16 + 2;\n                let place = (Rect::new(start, 0, w, 1), i);\n                start += w + 1;\n                place\n            })\n            .collect()\n    }\n\n    pub fn render(&self, area: Rect, buf: &mut Buffer, t: &Theme, focused: bool, titles: &[String]) {\n        let highlight = if focused { t.selected(true) } else { t.accent().add_modifier(Modifier::BOLD) };\n        Tabs::new(titles.iter().map(|s| Line::raw(s.clone())))\n            .select(self.selected)\n            .style(t.muted())\n            .highlight_style(highlight)\n            .divider(t.sym.divider)\n            .render(area, buf);\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use crate::components::testing::{key, render, theme};\n\n    #[test]\n    fn the_arrows_open_the_next_tab_round() {\n        let t = theme();\n        let titles = [\"General\", \"Display\"].map(String::from).to_vec();\n        let mut tabs = TabBar::new(2);\n        assert_eq!(render(20, 1, |a, b| tabs.render(a, b, &t, true, &titles))[0], \" General │ Display  \");\n        let mut buf = Buffer::empty(Rect::new(0, 0, 20, 1));\n        tabs.render(buf.area, &mut buf, &t, true, &titles);\n        assert_eq!(buf[(2, 0)].bg, t.p.accent, \"the open tab stands out\");\n        assert_eq!(buf[(12, 0)].fg, t.p.text_muted, \"the others are muted\");\n        assert!(tabs.handle(&key(KeyCode::Right)));\n        assert_eq!(tabs.selected, 1);\n        assert!(tabs.handle(&key(KeyCode::Right)));\n        assert_eq!(tabs.selected, 0);\n        assert!(tabs.handle(&key(KeyCode::Left)));\n        assert_eq!(tabs.selected, 1);\n        assert!(!tabs.handle(&key(KeyCode::Down)));\n        assert_eq!(TabBar::places(&titles), [(Rect::new(0, 0, 9, 1), 0), (Rect::new(10, 0, 9, 1), 1)]);\n    }\n}\n",
+      "target": "src/components/tabs.rs"
+    }
+  ]
+}
