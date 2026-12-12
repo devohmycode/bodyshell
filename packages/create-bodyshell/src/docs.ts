@@ -18,11 +18,15 @@ const SHELL = { tauri: 'Tauri', electron: 'Electron' } as const;
 /** A table cell: one line, no pipe that would end it. */
 const cell = (text: string) => text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|');
 
-/** Whether components come one by one, and the registry that publishes them for other projects. */
+/**
+ * Whether components come one by one, and which other projects the registry publishes them for: a shadcn registry,
+ * any project of that CLI; a native one (Bodyshell's format), any project of the template's toolkit.
+ */
 function singles(m: Manifest): string {
   if (!m.components) return 'no';
   const registry = m.components.registry?.format;
-  return registry ? `yes, and in any ${registry} project` : 'yes';
+  if (!registry) return 'yes';
+  return registry === 'native' ? 'yes, and in any project of its toolkit' : `yes, and in any ${registry} project`;
 }
 
 /** The web templates, the desktop ones, then the terminal ones, each group in alphabetical order. */

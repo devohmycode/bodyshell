@@ -202,6 +202,8 @@ in [Installing an avalonia
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-avalonia-component); for
 flutter (a Flutter app on Dart 3.11, whose `pubspec.yaml` asks for it, the theme given to `MaterialApp`), in
 [Installing a flutter component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-flutter-component);
+for egui (eframe 0.38.0 exactly, a `Cargo.lock`, egui's harness for the tests), in [Installing an egui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-egui-component);
 for ratatui (Ratatui 0.30 with crossterm, a `Cargo.lock`, the `mod` lines of the base), in [Installing a ratatui
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-ratatui-component); for
 terminalgui (a C# project on Terminal.Gui 2.6, `add` run in the folder of its `.csproj`, the palettes and texts

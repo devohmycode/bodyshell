@@ -241,7 +241,8 @@ grepped for `bodyshell`.
 
 - `check --source ../..`: exit 0. L8 passes on the fifteen windowed templates; the `svelte` L5 note is gone.
   Components: vue 91, react 90, svelte 45, angular 33, solid 32, each native template 24. The E6 and L8 rows below
-  give these numbers; the other rows date from the comparison above.
+  give these numbers, and the K4 row the registries as of 2026-12-12; the other rows date from the comparison
+  above.
 - What the base components still miss in behaviour is listed in `docs/gui-components.md`, "Behaviour still short of
   this document".
 
@@ -272,7 +273,7 @@ grepped for `bodyshell`.
 | I1 icon | ✓ | ✓ | ✓ | ✓ | partial | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | J1 profiles in CI | partial | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | partial | partial | ✓ | partial | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | partial | ✓ | ✓ pytest | ✓ `-D warnings` |
-| K4 registry | ✗ in progress | ✗ in progress | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| K4 registry | ✓ shadcn-vue | ✓ shadcn | ✓ shadcn-svelte | n/a | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | n/a | ✓ native | ✓ native | ✓ native |
 | L3 tokens | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ (note) | ✓ | ✓ 6 of 9 | ✓ 6 of 9 | ✓ 6 of 9 | ✓ | ✓ | ✗ (note) | ✓ | ✓ |
 | L5 examples | ✓ | ✓ | note, in progress | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | n/a | n/a |
 | L6 descriptions | ✓ | ✓ | ✓ | ✓ | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | n/a | n/a |
