@@ -1,7 +1,7 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui and terminalgui templates, one by one, for projects that were not made by `create-bodyshell`:
+ratatui, terminalgui and textual templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ ratatui and terminalgui templates, one by one, for projects that were not made b
 | [`avalonia/`](avalonia/registry.json) | 24, and the base item | `npx create-bodyshell add` | an Avalonia project in C# on Avalonia 12.1 ([how](#installing-an-avalonia-component)) |
 | [`ratatui/`](ratatui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Rust terminal app that depends on Ratatui 0.30 ([how](#installing-a-ratatui-component)) |
 | [`terminalgui/`](terminalgui/registry.json) | 27, and the base item | `npx create-bodyshell add` | a C# terminal app on .NET 10 that depends on Terminal.Gui 2.6 ([how](#installing-a-terminalgui-component)) |
+| [`textual/`](textual/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Python terminal app, set up with uv, that depends on Textual 8.2 ([how](#installing-a-textual-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -30,7 +31,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's and terminalgui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's and textual's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -41,7 +42,8 @@ winui's, egui's, flutter's, avalonia's, ratatui's and terminalgui's items instal
 [Installing a flutter component](#installing-a-flutter-component),
 [Installing an avalonia component](#installing-an-avalonia-component),
 [Installing a ratatui component](#installing-a-ratatui-component) and
-[Installing a terminalgui component](#installing-a-terminalgui-component)).
+[Installing a terminalgui component](#installing-a-terminalgui-component) and
+[Installing a textual component](#installing-a-textual-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -190,10 +192,11 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 ## Native registries
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
-package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate, and terminalgui, on
-the Terminal.Gui NuGet package: see [A terminal template's items](#a-terminal-templates-items)), publishes its components
-in a format of Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in
-a project made by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
+package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate, terminalgui, on
+the Terminal.Gui NuGet package, and textual, on Textual's Python distribution: see [A terminal template's
+items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows only
+npm packages and CSS. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
+project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
 The fields shadcn has keep its names and meaning:
@@ -327,6 +330,21 @@ marks the agent components draw (states, folding, text still arriving) are in `a
 conversation's data, rather than in the base's symbols. Its tests are a project of their own, so the items carry none:
 the template's tests check them in a project it made, and a project written by hand
 (`scripts/native-registry/terminalgui`) draws them all on a simulated terminal.
+
+textual follows the same pattern in Python, with what Textual asks:
+
+- **A component's look** is TCSS: each one's rules, its ASCII boxes (`App.-ascii`) among them, sit in one block of the
+  components' stylesheet (`components/components.tcss`, `agents/agents.tcss`), after a comment line that names no
+  other: the item inserts its block after that line, which no project holds twice, where a `}` would not tell one rule
+  from another. A component that needs another comes before it in the file, so that its block follows that line too.
+- **Its texts are keyed** (`hint.move` is `move` under `[hint]`, in `locales/en.toml` and `fr.toml`): a base component
+  names the texts of the keys it answers (its `HINTS`, which the app's status bar shows), so its item brings them,
+  in a block shared by the components that name the same text (`component:list || component:table`). An agent
+  component that shows the shell's keys (help, quit) shows them under keys of its own (`agent.hint_help`), since the
+  shell's texts do not come with the base.
+- **The module's stylesheet in the app.** `src/<package>/app.py` loads `agents/agents.tcss` under
+  `agents || component:agent-model`, as ratatui declares its module: a project made by `create-bodyshell` without the
+  Agent page gets the agent components' look with them. The page's own rules are the app's (`app.tcss`).
 
 ### Installing a gpui-ce component
 
@@ -1044,11 +1062,76 @@ Terminal.Gui 2.6 (the items accept `[2.6.0,2.7.0)`: Terminal.Gui's 2.x versions 
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a textual component
+
+[`textual/`](textual/registry.json) holds the base item and 25 components, for a terminal app in Python on Textual 8.2:
+
+- **the 12 base components**, in `src/{snake}/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md)
+  (`list`, `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the
+  `button`, `radio-group` and `select` of the Appearance page;
+- **the 11 components of the Agent page**, in `src/{snake}/agents/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, the conversation as plain data with the pure function that applies an event to it, the
+  `AgentSource` a real agent implements, the session that joins them on a clock, and what the agent components draw
+  with, which they all need, and **`agent-demo`**, an `AgentSource` that plays a sample exchange.
+
+`npx create-bodyshell list --stack textual --components` lists them; each has a page in
+[`textual/docs/`](textual/docs/), which `npx create-bodyshell show <name> --stack textual` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 12 base components, which belong to
+the template's core: `add` reports them as present. The `minimal` profile lacks the agent components, which belong to
+its `agents` module: `npx create-bodyshell add conversation composer status-line` brings them, the components they need
+and their texts, without the Agent page, and loads their stylesheet in `app.py`.
+
+The items install into any other Python project set up with uv that depends on Textual 8.2 (the items accept 8.2.x
+from 8.2.8), on Python 3.12 or newer like the template. From a new one:
+
+1. **Make the project and lock the toolkit.** `add` reads Textual's version in `uv.lock` and stops when the project
+   does not lock it (`E_TOOLKIT_MISSING`) or locks another version (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   uv init --package my-app
+   cd my-app
+   uv add "textual>=8.2.8,<8.3"
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack textual                           # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/textual  # from a clone
+   ```
+
+   The files go into the project's package (`src/my_app/`). The base brings `theme.py` with the palettes
+   (`palette/light.json` and `dark.json`, with their 256-colour and 16-colour fallbacks), `symbols.py` (Unicode and
+   ASCII), `i18n.py` with `locales/en.toml` and `fr.toml`, and the `components` package with its stylesheet
+   (`components.tcss`) and the type of the keys the components tell a status bar (`hints.py`). A base component brings
+   its module in `components/`, its import in `components/__init__.py`, its rules in `components.tcss` and the texts of
+   its keys; an agent component brings its module in `agents/`, its import in `agents/__init__.py`, its rules in
+   `agents/agents.tcss` and its texts in both catalogues.
+
+3. **Wire the base into the app.** Register the themes (`for each in theme.all_themes(): self.register_theme(each)`)
+   and choose one with `theme.theme_name(mode, ansi)`: `dark` or `light`, and `ansi` for a 16-colour terminal or
+   `NO_COLOR` (then give `App.__init__` `ansi_color=True`). Load `components.STYLESHEET` in `CSS_PATH`, and
+   `agents.STYLESHEET` after it once an agent component is there. Give the app a `symbols` attribute, `symbols.UNICODE`
+   or `symbols.ASCII` for a terminal without Unicode, with the class `-ascii` on the app for ASCII boxes and
+   `symbols.use_scrollbar_symbols(...)`. In 256 colours, `theme.Xterm256()` among `get_line_filters()` draws the
+   palette's own xterm colours; in 16 colours, `theme.ReverseSelection()` first shows a selection in reverse video.
+   `i18n.set_language("fr")` shows the French texts. A component's `HINTS` name the keys of the texts a status bar
+   shows (`i18n.t(key)`); the agent components draw an `agents.events.Chat`, which `agents.events.apply` changes as an
+   agent's events arrive. The base item's `docs` say the same.
+
+4. **Test:** `uv run pytest`. The components draw in Textual's own test harness (`App.run_test`), as
+   `scripts/native-registry/textual/test_registry_items.py` shows.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual):
 
 ```bash
 cd packages/create-bodyshell
@@ -1064,9 +1147,10 @@ HTTP while shadcn-svelte installs the items, since it takes them only by URL.
 
 A native registry is installed by create-bodyshell itself (`scripts/test-native-registry.sh <stack>`), into two
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
-pyside, `flutter create` for flutter, a WinUI 3 project written by hand for winui, `scripts/native-registry/winui`,
-an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`, a Terminal.Gui project written by
-hand for terminalgui, `scripts/native-registry/terminalgui`) and set up as the base item says. Every item is added one by one (the base item first in the second
+pyside and textual, `flutter create` for flutter, a WinUI 3 project written by hand for winui,
+`scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
+a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`) and set up as the base
+item says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
@@ -1078,7 +1162,10 @@ component and tests that drive it on Avalonia's headless platform: it loads in E
 found, its table sorts, the dialogs open over it and a toast shows in it. terminalgui's second project gets a screen of
 every component and tests that drive it on a simulated terminal: it draws in English and in French with its texts
 found, in Unicode and in ASCII, its components take their keys, its dialog opens over it and the demo agent plays into
-the agent components. Run it before pushing a change to a native component:
+the agent components. textual's projects both get a test (`scripts/native-registry/textual`) that sets the base up as
+its docs say and drives every component, light and dark, in truecolor and in 16 colours, with Unicode and ASCII
+symbols, in English and in French, with no key shown in place of its text. Run it before pushing a change to a native
+component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

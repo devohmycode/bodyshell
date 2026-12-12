@@ -63,17 +63,17 @@ class ComposerInput(TextArea):
                 ("Esc", t("agent.hint_stop"), 9),
                 ("Tab", t("agent.hint_conversation"), 7),
                 ("PgUp PgDn", t("agent.hint_scroll"), 6),
-                ("Ctrl+B", t("hint.pane"), 1),
-                ("?", t("hint.help"), 8),
+                ("Ctrl+B", t("agent.hint_pane"), 1),
+                ("?", t("agent.hint_help"), 8),
             )
         hints = [("Enter", t("agent.hint_send"), 9), ("Ctrl+J", t("agent.hint_new_line"), 5)]
         if not self.text and composer.history:
             hints.append((mark(self, "up"), t("agent.hint_last"), 4))
         hints += [
             ("Tab", t("agent.hint_conversation"), 7),
-            ("Esc", t("hint.back"), 3),
-            ("Ctrl+B", t("hint.pane"), 1),
-            ("Ctrl+C", t("hint.quit"), 8),
+            ("Esc", t("agent.hint_back"), 3),
+            ("Ctrl+B", t("agent.hint_pane"), 1),
+            ("Ctrl+C", t("agent.hint_quit"), 8),
         ]
         return tuple(hints)
 

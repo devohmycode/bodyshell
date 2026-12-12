@@ -1,0 +1,168 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, `[✓] Send me a summary every week` (`[x]` in ASCII): CheckBox keeps whether it is ticked, Enter, Space or a click ticks and unticks it (Changed).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "hint.tick": "tick"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "hint.tick": "cocher"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .checkbox import CheckBox"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"CheckBox\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- checkbox */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- checkbox */",
+      "line": "CheckBox {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "CheckBox {",
+      "line": "    width: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: auto;",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: 1;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "CheckBox > .checkbox--box {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "CheckBox > .checkbox--box {",
+      "line": "    color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $accent;",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "CheckBox > .checkbox--label {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "CheckBox > .checkbox--label {",
+      "line": "    color: $text;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $text;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "CheckBox:focus > .checkbox--label {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "CheckBox:focus > .checkbox--label {",
+      "line": "    color: $block-cursor-foreground;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $block-cursor-foreground;",
+      "line": "    background: $block-cursor-background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $block-cursor-background;",
+      "line": "    text-style: $block-cursor-text-style;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: $block-cursor-text-style;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Checkbox is in src/{snake}/components/checkbox.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/checkbox.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/checkbox.py",
+      "content": "\"\"\"A box to tick.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual import events\nfrom textual.binding import Binding, BindingType\nfrom textual.content import Content\nfrom textual.message import Message\nfrom textual.reactive import reactive\nfrom textual.widget import Widget\n\nfrom ..symbols import symbols_of\nfrom .hints import Hints\n\n\nclass CheckBox(Widget, can_focus=True):\n    \"\"\"A box to tick, `[✓] Label` (`[x]` in ASCII). Enter, Space or a click ticks and unticks it.\"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [Binding(\"enter,space\", \"toggle\", show=False)]\n    COMPONENT_CLASSES: ClassVar[set[str]] = {\"checkbox--box\", \"checkbox--label\"}\n    HINTS: ClassVar[Hints] = ((\"enter\", \"hint.tick\"),)\n\n    value: reactive[bool] = reactive(False)\n\n    class Changed(Message):\n        def __init__(self, checkbox: CheckBox, value: bool) -> None:\n            super().__init__()\n            self.checkbox = checkbox\n            self.value = value\n\n        @property\n        def control(self) -> CheckBox:\n            return self.checkbox\n\n    def __init__(self, label: str, value: bool = False, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.label = label\n        self.set_reactive(CheckBox.value, value)\n\n    def render(self) -> Content:\n        s = symbols_of(self)\n        box = s.check_on if self.value else s.check_off\n        return Content.assemble(\n            (box, self.get_visual_style(\"checkbox--box\")),\n            \" \",\n            (self.label, self.get_visual_style(\"checkbox--label\")),\n        )\n\n    def action_toggle(self) -> None:\n        self.value = not self.value\n        self.post_message(self.Changed(self, self.value))\n\n    def on_click(self, event: events.Click) -> None:\n        event.stop()\n        self.focus()\n        self.action_toggle()\n",
+      "target": "src/{snake}/components/checkbox.py"
+    }
+  ]
+}

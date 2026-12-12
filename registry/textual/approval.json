@@ -1,0 +1,117 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny (y, a, n), in the warning colour (the danger colour for a high risk).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.allow": "Allow {tool}?",
+        "agent.risk_low": "low risk",
+        "agent.risk_medium": "medium risk",
+        "agent.risk_high": "high risk",
+        "agent.allow_once": "Allow once",
+        "agent.allow_always": "Always allow",
+        "agent.deny": "Deny",
+        "agent.hint_choose": "choose",
+        "agent.hint_answer": "answer",
+        "agent.hint_once": "once",
+        "agent.hint_always": "always",
+        "agent.hint_deny": "deny",
+        "agent.hint_help": "help"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.allow": "Autoriser {tool} ?",
+        "agent.risk_low": "risque faible",
+        "agent.risk_medium": "risque moyen",
+        "agent.risk_high": "risque élevé",
+        "agent.allow_once": "Une fois",
+        "agent.allow_always": "Toujours",
+        "agent.deny": "Refuser",
+        "agent.hint_choose": "choisir",
+        "agent.hint_answer": "répondre",
+        "agent.hint_once": "une fois",
+        "agent.hint_always": "toujours",
+        "agent.hint_deny": "refuser",
+        "agent.hint_help": "aide"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .approval import Approval"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Approval\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- approval */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- approval */",
+      "line": "Approval {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Approval {",
+      "line": "    width: 1fr;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "width: 1fr;",
+      "line": "    height: 4;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 4;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Approval is in src/{snake}/agents/approval.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/approval.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/approval.py",
+      "content": "\"\"\"Approval: a card where the agent asks before a tool runs, with three choices: Allow once, Always allow, Deny.\"\"\"\n\nfrom __future__ import annotations\n\nfrom rich.cells import cell_len\nfrom textual import events\nfrom textual.content import Content\nfrom textual.message import Message\nfrom textual.reactive import reactive\nfrom textual.widget import Widget\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .events import Answer\nfrom .marks import Part, cut, lines\n\nANSWERS: tuple[Answer, ...] = (\"once\", \"always\", \"deny\")\nCHOICE_KEYS = {\"once\": \"agent.allow_once\", \"always\": \"agent.allow_always\", \"deny\": \"agent.deny\"}\nLETTERS = {\"y\": \"once\", \"a\": \"always\", \"n\": \"deny\"}\nRISK_KEYS = {\"low\": \"agent.risk_low\", \"medium\": \"agent.risk_medium\", \"high\": \"agent.risk_high\"}\nRISK_STYLES = {\"low\": \"$text-muted\", \"medium\": \"$warning\", \"high\": \"bold $danger\"}\n\n\nclass Approval(Widget, can_focus=True):\n    \"\"\"The tool, what it would touch, the risk and three choices. ← → then Enter (or Space), or y, a, n, answer;\n    Esc stops the answer, and the tool call is cancelled. While the question is open, other letters and digits do\n    nothing (so that `q` does not quit by accident); `?` opens the help.\"\"\"\n\n    KIND = \"approval\"\n    MAX_WIDTH = 52\n\n    choice: reactive[int] = reactive(0)\n\n    class Answered(Message):\n        def __init__(self, approval: Approval, answer: Answer) -> None:\n            super().__init__()\n            self.approval = approval\n            self.answer = answer\n\n        @property\n        def control(self) -> Approval:\n            return self.approval\n\n    class Stopped(Message):\n        \"\"\"Esc on the card: the person stops the answer.\"\"\"\n\n    def __init__(self, tool_id: str, tool: str, touches: str, risk: str, *, id: str | None = None) -> None:\n        super().__init__(id=id)\n        self.tool_id = tool_id\n        self.tool = tool\n        self.touches = touches\n        self.risk = risk\n\n    def show(self, tool_id: str, tool: str, touches: str, risk: str) -> None:\n        if (tool_id, tool, touches, risk) != (self.tool_id, self.tool, self.touches, self.risk):\n            self.tool_id, self.tool, self.touches, self.risk = tool_id, tool, touches, risk\n            self.refresh()\n\n    # ------------------------------------------------------------------ drawing\n\n    def _choices(self) -> list[str]:\n        return [f\"[ {t(CHOICE_KEYS[answer])} ]\" for answer in ANSWERS]\n\n    def render(self) -> Content:\n        ascii = symbols_of(self).name == \"ascii\"\n        corner_tl, corner_tr, corner_bl, corner_br, across, down = (\"+\", \"+\", \"+\", \"+\", \"-\", \"|\") if ascii else (\"┌\", \"┐\", \"└\", \"┘\", \"─\", \"│\")\n        ellipsis = symbols_of(self).ellipsis\n        width = max(12, min(self.size.width, self.MAX_WIDTH))\n        inner = width - 4\n        border = \"$warning\"\n\n        title = t(\"agent.allow\", tool=self.tool)\n        risk = t(RISK_KEYS.get(self.risk, \"agent.risk_low\"))\n        fill = width - 7 - cell_len(title) - cell_len(risk)\n        if fill < 1:\n            title_parts = cut([(title, \"bold\")], width - 5, ellipsis)\n            used = sum(cell_len(text) for text, _ in title_parts)\n            top = Content.assemble((f\"{corner_tl} \", border), *title_parts, (\" \" + across * max(0, width - 4 - used) + corner_tr, border))\n        else:\n            top = Content.assemble(\n                (f\"{corner_tl} \", border),\n                (title, \"bold\"),\n                (f\" {across * fill} \", border),\n                (risk, RISK_STYLES.get(self.risk, \"\")),\n                (f\" {across}{corner_tr}\", border),\n            )\n\n        def boxed(parts: list[Part]) -> Content:\n            parts = cut(parts, inner, ellipsis)\n            used = sum(cell_len(text) for text, _ in parts)\n            return Content.assemble((f\"{down} \", border), *parts, \" \" * (inner - used), (f\" {down}\", border))\n\n        chosen = \"bold $block-cursor-foreground on $block-cursor-background\" if self.has_focus else \"bold\"\n        choice_parts: list[Part] = []\n        for index, label in enumerate(self._choices()):\n            if index:\n                choice_parts.append((\"  \", \"\"))\n            choice_parts.append((label, chosen if index == self.choice else \"\"))\n        bottom = Content.styled(corner_bl + across * (width - 2) + corner_br, border)\n        return lines(top, boxed([(self.touches, \"\")]), boxed(choice_parts), bottom)\n\n    def get_content_height(self, container: object, viewport: object, width: int) -> int:\n        return 4\n\n    def on_focus(self) -> None:\n        self.refresh()\n\n    def on_blur(self) -> None:\n        self.refresh()\n\n    def watch_choice(self) -> None:\n        self.refresh()\n\n    # ------------------------------------------------------------------ answering\n\n    def answer(self, answer: Answer) -> None:\n        self.post_message(self.Answered(self, answer))\n\n    async def _on_key(self, event: events.Key) -> None:\n        key = event.key\n        if key in (\"left\", \"right\"):\n            self.choice = max(0, min(len(ANSWERS) - 1, self.choice + (1 if key == \"right\" else -1)))\n        elif key in (\"enter\", \"space\"):\n            self.answer(ANSWERS[self.choice])\n        elif event.character in LETTERS:\n            self.answer(LETTERS[event.character])  # type: ignore[arg-type]\n        elif key == \"escape\":\n            self.post_message(self.Stopped())\n        elif not (event.is_printable and event.character != \"?\"):\n            return  # Tab, ?, Ctrl+C...: the shell's\n        event.stop()\n        event.prevent_default()\n\n    def on_click(self, event: events.Click) -> None:\n        event.stop()\n        self.focus()\n        if event.y != 2:\n            return\n        x = 2\n        for index, label in enumerate(self._choices()):\n            if x <= event.x < x + cell_len(label):\n                self.choice = index\n                self.answer(ANSWERS[index])\n                return\n            x += cell_len(label) + 2\n\n    def status_hints(self) -> tuple[tuple[str, str, int], ...]:\n        \"\"\"The keys of the card, as the shell's status bar shows them.\"\"\"\n        s = symbols_of(self)\n        return (\n            (s.left_right, t(\"agent.hint_choose\"), 9),\n            (\"Enter\", t(\"agent.hint_answer\"), 8),\n            (\"y\", t(\"agent.hint_once\"), 7),\n            (\"a\", t(\"agent.hint_always\"), 6),\n            (\"n\", t(\"agent.hint_deny\"), 5),\n            (\"?\", t(\"agent.hint_help\"), 4),\n        )\n",
+      "target": "src/{snake}/agents/approval.py"
+    }
+  ]
+}

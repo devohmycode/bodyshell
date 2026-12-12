@@ -2,9 +2,38 @@
    selected row of a focused list: $block-cursor-foreground on $block-cursor-background (background on accent; in
    16 colours and with NO_COLOR, reverse video). In ASCII mode the app carries -ascii and boxes use + - |. */
 
-/* ---------------------------------------------------------------- selectable list and table */
+/* The components, one block each, its ASCII boxes included. */
 
-SelectList, Table {
+/* @bodyshell:if component:list */
+/* ---------------------------------------------------------------- selectable list */
+
+SelectList {
+    height: auto;
+    max-height: 9;
+    border: solid $border-blurred;
+    background: $background;
+    padding: 0;
+    margin-bottom: 1;
+
+    &:focus {
+        border: solid $border;
+        background-tint: $background 0%;
+    }
+}
+
+App.-ascii SelectList {
+    border: ascii $border-blurred;
+
+    &:focus {
+        border: ascii $border;
+    }
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:table */
+/* ---------------------------------------------------------------- table */
+
+Table {
     height: auto;
     max-height: 9;
     border: solid $border-blurred;
@@ -24,6 +53,16 @@ Table > .datatable--header {
     text-style: bold;
 }
 
+App.-ascii Table {
+    border: ascii $border-blurred;
+
+    &:focus {
+        border: ascii $border;
+    }
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:text-field */
 /* ---------------------------------------------------------------- text field */
 
 TextField {
@@ -41,7 +80,17 @@ TextField {
     }
 }
 
-/* ---------------------------------------------------------------- checkbox and choices */
+App.-ascii TextField {
+    border: ascii $border-blurred;
+
+    &:focus {
+        border: ascii $border;
+    }
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:checkbox */
+/* ---------------------------------------------------------------- checkbox */
 
 CheckBox {
     width: auto;
@@ -63,6 +112,10 @@ CheckBox:focus > .checkbox--label {
     background: $block-cursor-background;
     text-style: $block-cursor-text-style;
 }
+/* @bodyshell:end */
+
+/* @bodyshell:if component:radio-group */
+/* ---------------------------------------------------------------- radio buttons */
 
 Choice {
     width: auto;
@@ -83,7 +136,9 @@ Choice:focus > .choice--selected {
     background: $block-cursor-background;
     text-style: $block-cursor-text-style;
 }
+/* @bodyshell:end */
 
+/* @bodyshell:if component:select */
 /* ---------------------------------------------------------------- dropdown */
 
 Dropdown {
@@ -122,6 +177,12 @@ Dropdown.-expanded > DropdownList {
     display: block;
 }
 
+App.-ascii Dropdown > DropdownList {
+    border: ascii $border;
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:tabs */
 /* ---------------------------------------------------------------- tabs */
 
 TabView {
@@ -158,39 +219,23 @@ TabView TabPane {
     padding: 1 0 0 0;
 }
 
-/* ---------------------------------------------------------------- buttons and dialog */
-
-ActionButton {
-    width: auto;
-    min-width: 0;
-    height: 1;
-    padding: 0;
-    border: none;
-    background: transparent;
-    color: $accent;
-    text-style: bold;
-
-    &.-error {
-        color: $danger;
-        background: transparent;
+App.-ascii {
+    TabView Underline {
+        display: none;
     }
 
-    &.-primary {
-        color: $accent;
-        background: transparent;
+    TabView Tabs {
+        height: 1;
     }
 
-    &:hover {
-        background: $surface;
-    }
-
-    &:focus, &.-error:focus, &.-primary:focus {
-        color: $block-cursor-foreground;
-        background: $block-cursor-background;
-        text-style: $block-cursor-text-style;
-        background-tint: $background 0%;
+    TabView Tab.-active {
+        text-style: bold underline;
     }
 }
+/* @bodyshell:end */
+
+/* @bodyshell:if component:dialog */
+/* ---------------------------------------------------------------- confirmation dialog */
 
 ConfirmDialog {
     align: center middle;
@@ -228,7 +273,49 @@ ConfirmDialog {
     }
 }
 
-/* ---------------------------------------------------------------- progress bar and spinner */
+App.-ascii .dialog {
+    border: ascii $border;
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:button */
+/* ---------------------------------------------------------------- button */
+
+ActionButton {
+    width: auto;
+    min-width: 0;
+    height: 1;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: $accent;
+    text-style: bold;
+
+    &.-error {
+        color: $danger;
+        background: transparent;
+    }
+
+    &.-primary {
+        color: $accent;
+        background: transparent;
+    }
+
+    &:hover {
+        background: $surface;
+    }
+
+    &:focus, &.-error:focus, &.-primary:focus {
+        color: $block-cursor-foreground;
+        background: $block-cursor-background;
+        text-style: $block-cursor-text-style;
+        background-tint: $background 0%;
+    }
+}
+/* @bodyshell:end */
+
+/* @bodyshell:if component:progress-bar */
+/* ---------------------------------------------------------------- progress bar */
 
 ProgressBar {
     width: 1fr;
@@ -246,6 +333,10 @@ ProgressBar > .progress--empty {
 ProgressBar > .progress--label {
     color: $text;
 }
+/* @bodyshell:end */
+
+/* @bodyshell:if component:spinner */
+/* ---------------------------------------------------------------- spinner */
 
 Spinner {
     width: auto;
@@ -256,7 +347,9 @@ Spinner > .spinner--frame {
     color: $accent;
     text-style: bold;
 }
+/* @bodyshell:end */
 
+/* @bodyshell:if component:toast */
 /* ---------------------------------------------------------------- notification */
 
 Toast {
@@ -277,42 +370,15 @@ Toast > .toast--title {
     text-style: bold;
 }
 
-/* ---------------------------------------------------------------- ASCII: boxes with + - | */
+App.-ascii Toast {
+    border-left: ascii $accent;
 
-App.-ascii {
-    SelectList, Table, TextField {
-        border: ascii $border-blurred;
-
-        &:focus {
-            border: ascii $border;
-        }
+    &.-warning {
+        border-left: ascii $warning;
     }
 
-    Dropdown > DropdownList, .dialog {
-        border: ascii $border;
-    }
-
-    TabView Underline {
-        display: none;
-    }
-
-    TabView Tabs {
-        height: 1;
-    }
-
-    TabView Tab.-active {
-        text-style: bold underline;
-    }
-
-    Toast {
-        border-left: ascii $accent;
-
-        &.-warning {
-            border-left: ascii $warning;
-        }
-
-        &.-error {
-            border-left: ascii $danger;
-        }
+    &.-error {
+        border-left: ascii $danger;
     }
 }
+/* @bodyshell:end */

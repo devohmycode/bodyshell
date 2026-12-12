@@ -1,0 +1,191 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "conversation",
+  "type": "registry:ui",
+  "title": "Conversation",
+  "description": "The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below; Enter folds and unfolds the selected block.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "message"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.new": "new",
+        "agent.hint_move": "move",
+        "agent.hint_fold": "fold",
+        "agent.hint_latest": "latest",
+        "agent.hint_composer": "composer",
+        "agent.hint_stop": "stop",
+        "agent.hint_scroll": "scroll",
+        "agent.hint_back": "back",
+        "agent.hint_pane": "pane",
+        "agent.hint_quit": "quit"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.new": "nouveau",
+        "agent.hint_move": "aller",
+        "agent.hint_fold": "replier",
+        "agent.hint_latest": "fin",
+        "agent.hint_composer": "saisie",
+        "agent.hint_stop": "arrêter",
+        "agent.hint_scroll": "défiler",
+        "agent.hint_back": "retour",
+        "agent.hint_pane": "volet",
+        "agent.hint_quit": "quitter"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "from .code_block import CodeBlock",
+      "line": "from .conversation import Conversation"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"CodeBlock\",",
+      "line": "    \"Conversation\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- conversation */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- conversation */",
+      "line": "Conversation {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Conversation {",
+      "line": "    height: 1fr;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 1fr;",
+      "line": "    background: $background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "background: $background;",
+      "line": "    scrollbar-size-vertical: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "scrollbar-size-vertical: 1;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "&:focus {",
+      "line": "        background-tint: $background 0%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "background-tint: $background 0%;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Conversation > .new-mark {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Conversation > .new-mark {",
+      "line": "    dock: bottom;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "dock: bottom;",
+      "line": "    display: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "display: none;",
+      "line": "    width: 100%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "width: 100%;",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 1;",
+      "line": "    text-align: right;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "text-align: right;",
+      "line": "    background: $background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "background: $background;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Conversation is in src/{snake}/agents/conversation.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/conversation.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block",
+      "plan",
+      "reasoning",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call",
+      "message"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/conversation.py",
+      "content": "\"\"\"Conversation: the turns, scrolling, following the latest line or letting go of it.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual.actions import SkipAction\nfrom textual.binding import Binding, BindingType\nfrom textual.containers import VerticalScroll\nfrom textual.content import Content\nfrom textual.message import Message as TextualMessage\nfrom textual.widgets import Static\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .events import Chat, foldable\nfrom .marks import mark\nfrom .message import Message\n\n\nclass NewMark(Static):\n    \"\"\"`↓ new`, in the bottom right corner, when something arrives while the reader has scrolled up.\"\"\"\n\n\nclass Conversation(VerticalScroll, can_focus=True):\n    \"\"\"The turns, which scroll. It follows the latest line while the reader is at the bottom; scrolling up lets go,\n    and a `↓ new` mark shows when something arrives; End comes back and follows again. With the focus, ↑ ↓ (or k j)\n    move between the blocks that fold (reasoning, tool calls) and Enter or Space folds or unfolds one; PgUp and PgDn\n    scroll; Tab goes to the composer; Esc stops the answer in progress, or goes back to the pane.\"\"\"\n\n    KIND = \"conversation\"\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"up,k\", \"select(-1)\", show=False),\n        Binding(\"down,j\", \"select(1)\", show=False),\n        Binding(\"enter,space\", \"fold\", show=False),\n        Binding(\"end\", \"latest\", show=False),\n        Binding(\"tab\", \"leave\", show=False),\n        Binding(\"escape\", \"escape\", show=False),\n    ]\n\n    class Folded(TextualMessage):\n        \"\"\"Enter or Space on a block that folds: its (turn, block) position.\"\"\"\n\n        def __init__(self, position: tuple[int, int]) -> None:\n            super().__init__()\n            self.position = position\n\n    class Left(TextualMessage):\n        \"\"\"Tab: the focus goes to the composer.\"\"\"\n\n    class Stopped(TextualMessage):\n        \"\"\"Esc while the agent answers.\"\"\"\n\n    def __init__(self, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.chat = Chat()\n        self.now = 0.0\n        self.following = True\n        self.selected: tuple[int, int] | None = None\n\n    def compose(self):\n        yield NewMark(Content(\"\"), classes=\"new-mark\")\n\n    # ------------------------------------------------------------------ drawing\n\n    def show(self, chat: Chat, now: float = 0.0) -> None:\n        \"\"\"Draws the conversation: the turns already there are updated, the new ones added.\"\"\"\n        changed = chat.turns != self.chat.turns\n        self.chat, self.now = chat, now\n        if self.has_focus and self.selected is None and foldable(chat):\n            self.selected = foldable(chat)[-1]\n        selected = self.selected if self.has_focus else None\n        messages = list(self.query_children(Message))\n        for position, turn in enumerate(chat.turns):\n            if position < len(messages):\n                messages[position].show(turn, now, selected)\n            else:\n                self.mount(Message(turn, position, now=now, selected=selected))\n        for extra in messages[len(chat.turns) :]:\n            extra.remove()\n        if not changed:\n            return\n        if self.following:\n            self.scroll_end(animate=False)\n        else:\n            self._mark(True)\n\n    def _mark(self, visible: bool) -> None:\n        new = self.query_one(NewMark)\n        if visible:\n            new.update(Content.assemble((f\"{mark(self, 'more')} {t('agent.new')}\", \"bold $accent\")))\n        new.display = visible\n\n    def watch_scroll_y(self, old_value: float, new_value: float) -> None:\n        super().watch_scroll_y(old_value, new_value)\n        self.following = new_value >= self.max_scroll_y\n        if self.following:\n            self._mark(False)\n\n    # ------------------------------------------------------------------ keys\n\n    def _blocks(self) -> list[tuple[int, int]]:\n        return foldable(self.chat)\n\n    def on_focus(self) -> None:\n        # ↑ ↓ start from the latest block that folds, where the agent was last busy.\n        blocks = self._blocks()\n        self.selected = blocks[-1] if blocks else None\n        self.show(self.chat, self.now)\n\n    def on_blur(self) -> None:\n        self.show(self.chat, self.now)\n\n    def action_select(self, step: int) -> None:\n        blocks = self._blocks()\n        if not blocks:\n            self.scroll_relative(y=step, animate=False)\n            return\n        index = blocks.index(self.selected) + step if self.selected in blocks else len(blocks) - 1\n        self.selected = blocks[max(0, min(len(blocks) - 1, index))]\n        self.show(self.chat, self.now)\n        widget = self.block_widget(self.selected)\n        if widget is not None:\n            self.scroll_to_widget(widget, animate=False)\n\n    def action_fold(self) -> None:\n        if self.selected in self._blocks():\n            self.post_message(self.Folded(self.selected))  # type: ignore[arg-type]\n\n    def action_latest(self) -> None:\n        self.following = True\n        self._mark(False)\n        self.scroll_end(animate=False)\n\n    def action_leave(self) -> None:\n        self.post_message(self.Left())\n\n    def action_escape(self) -> None:\n        if not self.chat.busy:\n            raise SkipAction()  # the shell's Esc: back to the pane\n        self.post_message(self.Stopped())\n\n    def block_widget(self, position: tuple[int, int]):\n        turn, block = position\n        messages = list(self.query_children(Message))\n        return messages[turn].block_widget(block) if turn < len(messages) else None\n\n    def status_hints(self) -> tuple[tuple[str, str, int], ...]:\n        \"\"\"The keys of the conversation, as the shell's status bar shows them.\"\"\"\n        s = symbols_of(self)\n        hints = [\n            (s.up_down, t(\"agent.hint_move\"), 7),\n            (\"Enter\", t(\"agent.hint_fold\"), 6),\n            (\"PgUp PgDn\", t(\"agent.hint_scroll\"), 5),\n            (\"End\", t(\"agent.hint_latest\"), 4),\n            (\"Tab\", t(\"agent.hint_composer\"), 3),\n            (\"Esc\", t(\"agent.hint_stop\") if self.chat.busy else t(\"agent.hint_back\"), 2),\n            (\"Ctrl+B\", t(\"agent.hint_pane\"), 1),\n            (\"?\", t(\"agent.hint_help\"), 9),\n            (\"q\", t(\"agent.hint_quit\"), 8),\n        ]\n        return tuple(hints)\n",
+      "target": "src/{snake}/agents/conversation.py"
+    }
+  ]
+}

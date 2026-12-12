@@ -1,0 +1,119 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.thinking": "Thinking{ellipsis} {seconds} s",
+        "agent.thought": "Thought for {seconds} s"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.thinking": "Réflexion{ellipsis} {seconds} s",
+        "agent.thought": "Réflexion de {seconds} s"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .reasoning import Reasoning"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Reasoning\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- reasoning */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- reasoning */",
+      "line": "Reasoning {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Reasoning {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Reasoning > .reasoning-text {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Reasoning > .reasoning-text {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    padding-left: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding-left: 2;",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Reasoning is in src/{snake}/agents/reasoning.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/reasoning.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/reasoning.py",
+      "content": "\"\"\"Reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.containers import Vertical\nfrom textual.content import Content\nfrom textual.widgets import Static\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .events import ReasoningBlock\nfrom .marks import Drawn, Part, line, mark\n\n\nclass ReasoningLine(Drawn):\n    \"\"\"The reasoning's one line; the selected block of the focused conversation draws it as a selected row.\"\"\"\n\n    def __init__(self, label: list[Part]) -> None:\n        super().__init__()\n        self.label = label\n\n    def rows(self, width: int) -> list[Content]:\n        return [line(self, self.label, width=width)]\n\n\nclass Reasoning(Vertical):\n    \"\"\"`Thinking… 3 s` (counted on the page's clock) while the model thinks; then `▸ Thought for 4 s`, folded, and\n    `▾ Thought for 4 s` with its text once unfolded (Enter or Space on the block).\"\"\"\n\n    KIND = \"reasoning\"\n\n    def __init__(self, block: ReasoningBlock, now: float = 0.0, selected: bool = False, *, id: str | None = None) -> None:\n        super().__init__(id=id)\n        self.block = block\n        self.now = now\n        self.selected = selected\n\n    def compose(self):\n        yield ReasoningLine(self._label())\n        yield Static(Content(self.block.text), classes=\"reasoning-text\")\n\n    def on_mount(self) -> None:\n        self._apply()\n\n    def show(self, block: ReasoningBlock, now: float = 0.0, selected: bool = False) -> None:\n        if (block, int(now), selected) == (self.block, int(self.now), self.selected):\n            return\n        self.block, self.now, self.selected = block, now, selected\n        if self.is_mounted:\n            self._apply()\n\n    def _label(self) -> list[Part]:\n        block = self.block\n        style = \"\" if self.selected else \"$text-muted\"\n        if block.running:\n            seconds = max(0, int(self.now - block.started))\n            text = t(\"agent.thinking\", ellipsis=symbols_of(self).ellipsis, seconds=seconds)\n            return [(f\"{mark(self, 'unfolded')} \", style), (text, style)] if not block.folded else [(text, style)]\n        sign = mark(self, \"folded\" if block.folded else \"unfolded\")\n        return [(f\"{sign} \", style), (t(\"agent.thought\", seconds=round(block.seconds or 0)), style)]\n\n    def _apply(self) -> None:\n        head = self.query_one(ReasoningLine)\n        head.label = self._label()\n        head.set_class(self.selected, \"-selected\")\n        head.refresh()\n        text = self.query_one(\".reasoning-text\", Static)\n        text.update(Content(self.block.text))\n        text.display = not self.block.folded and bool(self.block.text)\n",
+      "target": "src/{snake}/agents/reasoning.py"
+    }
+  ]
+}

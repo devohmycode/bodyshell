@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner beside a label, `⠋ Working` (`| Working` in ASCII), one frame every tenth of a second while spinning is true (Spinner).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .spinner import Spinner"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Spinner\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- spinner */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- spinner */",
+      "line": "Spinner {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Spinner {",
+      "line": "    width: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "width: auto;",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "Spinner > .spinner--frame {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "Spinner > .spinner--frame {",
+      "line": "    color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "color: $accent;",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "text-style: bold;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Spinner is in src/{snake}/components/spinner.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/spinner.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/spinner.py",
+      "content": "\"\"\"A sign that work goes on: a spinner.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual.content import Content\nfrom textual.reactive import reactive\nfrom textual.timer import Timer\nfrom textual.widget import Widget\n\nfrom ..symbols import symbols_of\n\n\nclass Spinner(Widget):\n    \"\"\"A turning sign and a label, `⠋ Working` (`| Working` in ASCII), while `spinning` is true.\"\"\"\n\n    COMPONENT_CLASSES: ClassVar[set[str]] = {\"spinner--frame\"}\n    INTERVAL = 0.1\n\n    spinning: reactive[bool] = reactive(False)\n    frame: reactive[int] = reactive(0)\n\n    def __init__(self, label: str = \"\", *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.label = label\n        self._timer: Timer | None = None\n\n    def on_mount(self) -> None:\n        self._timer = self.set_interval(self.INTERVAL, self._turn, pause=not self.spinning)\n\n    def _turn(self) -> None:\n        self.frame = (self.frame + 1) % len(symbols_of(self).spinner)\n\n    def watch_spinning(self, spinning: bool) -> None:\n        if self._timer is not None:\n            if spinning:\n                self._timer.resume()\n            else:\n                self._timer.pause()\n        self.frame = 0\n\n    def render(self) -> Content:\n        frames = symbols_of(self).spinner\n        sign = frames[self.frame % len(frames)] if self.spinning else \" \"\n        return Content.assemble((sign, self.get_visual_style(\"spinner--frame\")), \" \", self.label)\n\n    def get_content_height(self, container: object, viewport: object, width: int) -> int:\n        return 1\n",
+      "target": "src/{snake}/components/spinner.py"
+    }
+  ]
+}

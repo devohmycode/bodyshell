@@ -23,16 +23,32 @@ none = "sans couleur"
 from = "{depth} (d'après {source})"
 
 [hint]
-move = "aller"
 open = "ouvrir"
+# @bodyshell:if component:list || component:table || component:select
+move = "aller"
+# @bodyshell:end
+# @bodyshell:if component:radio-group || component:select
 change = "changer"
 choose = "choisir"
+# @bodyshell:end
+# @bodyshell:if component:select
 open_list = "ouvrir"
+# @bodyshell:end
+# @bodyshell:if component:checkbox
 tick = "cocher"
+# @bodyshell:end
+# @bodyshell:if component:list || component:table
 pick = "prendre"
+# @bodyshell:end
+# @bodyshell:if component:text-field
 submit = "valider"
+# @bodyshell:end
+# @bodyshell:if component:button
 press = "appuyer"
+# @bodyshell:end
+# @bodyshell:if component:tabs
 switch = "changer"
+# @bodyshell:end
 scroll = "défiler"
 focus = "focus"
 back = "retour"
@@ -98,16 +114,40 @@ settings_file = "Fichier de réglages"
 licences = "Licences"
 licences_text = "MIT (LICENSE). Textual et Rich, MIT aussi : THIRD_PARTY_NOTICES.md."
 
-# @bodyshell:if agents
+# @bodyshell:if agents || component:agent-model
 [agent]
+# @bodyshell:end
+# @bodyshell:if agents
 title = "Agent"
+# @bodyshell:end
+# @bodyshell:if component:agent-model
+seconds = "{value} s"
+# @bodyshell:end
+# @bodyshell:if component:message
 you = "Vous"
 assistant = "Assistant"
+# @bodyshell:end
+# @bodyshell:if component:reasoning
 thinking = "Réflexion{ellipsis} {seconds} s"
 thought = "Réflexion de {seconds} s"
+# @bodyshell:end
+# @bodyshell:if component:plan
 plan = "Plan {done}/{total}"
+# @bodyshell:end
+# @bodyshell:if component:tool-call
 more_lines = "{ellipsis} {count} lignes de plus"
+allowed_once = "autorisé une fois"
+always_allowed = "toujours autorisé"
+denied = "refusé"
+# @bodyshell:end
+# @bodyshell:if component:conversation
 new = "nouveau"
+hint_move = "aller"
+hint_fold = "replier"
+hint_latest = "fin"
+hint_composer = "saisie"
+# @bodyshell:end
+# @bodyshell:if component:approval
 allow = "Autoriser {tool} ?"
 risk_low = "risque faible"
 risk_medium = "risque moyen"
@@ -115,12 +155,32 @@ risk_high = "risque élevé"
 allow_once = "Une fois"
 allow_always = "Toujours"
 deny = "Refuser"
-allowed_once = "autorisé une fois"
-always_allowed = "toujours autorisé"
-denied = "refusé"
+hint_choose = "choisir"
+hint_answer = "répondre"
+hint_once = "une fois"
+hint_always = "toujours"
+hint_deny = "refuser"
+# @bodyshell:end
+# @bodyshell:if component:composer
 placeholder = "Écrivez un message"
 answering = "L'agent répond{ellipsis}"
 waiting = "En attente de votre réponse{ellipsis}"
+hint_send = "envoyer"
+hint_new_line = "nouvelle ligne"
+hint_last = "dernier message"
+hint_conversation = "conversation"
+# @bodyshell:end
+# @bodyshell:if component:composer || component:conversation
+hint_stop = "arrêter"
+hint_scroll = "défiler"
+hint_back = "retour"
+hint_pane = "volet"
+hint_quit = "quitter"
+# @bodyshell:end
+# @bodyshell:if component:approval || component:composer || component:conversation
+hint_help = "aide"
+# @bodyshell:end
+# @bodyshell:if component:status-line
 status_ready = "prêt"
 status_thinking = "réflexion{ellipsis}"
 status_writing = "écriture{ellipsis}"
@@ -128,22 +188,7 @@ status_tool = "outil en cours{ellipsis}"
 status_approval = "en attente d'accord"
 status_stopped = "arrêté"
 status_error = "erreur"
-seconds = "{value} s"
 context = "{used} / {limit} ({percent} %)"
-hint_send = "envoyer"
-hint_new_line = "nouvelle ligne"
-hint_last = "dernier message"
-hint_conversation = "conversation"
-hint_composer = "saisie"
-hint_stop = "arrêter"
-hint_scroll = "défiler"
-hint_fold = "replier"
-hint_latest = "fin"
-hint_choose = "choisir"
-hint_answer = "répondre"
-hint_once = "une fois"
-hint_always = "toujours"
-hint_deny = "refuser"
 # @bodyshell:end
 
 # @bodyshell:if gallery

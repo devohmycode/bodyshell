@@ -152,7 +152,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
-  declares a native one (Bodyshell's format: the native templates, ratatui and terminalgui): `registry --check` passes,
+  declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui and textual): `registry --check`
+  passes,
   and CI installs every item (`test-registry.sh`, `test-native-registry.sh`).
 
 ### L. For coding agents
@@ -320,7 +321,7 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | H4 sources in notices | not checked | ✓ | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | ✓ `tsc` only | ✓ pytest | ✓ `-D warnings` | ✓ `go vet` | ✓ `TreatWarningsAsErrors` | ✓ `tsc` only | ✓ `go vet` | ✓ `-Werror` |
 | A1, A3–A5, I1 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| K4, L5, L6 (components one by one) | n/a | n/a | ✓ native registry | n/a | ✓ native registry | n/a | n/a | n/a |
+| K4, L5, L6 (components one by one) | n/a | ✓ native registry | ✓ native registry | n/a | ✓ native registry | n/a | n/a | n/a |
 
 Notes on cells. T1: Ink drops the mouse reports (README "Where this template differs"); Bubble Tea's mouse opens a
 page of the pane and scrolls, a click on a control does nothing (README). T3: ink `src/main.tsx` restores on
@@ -330,8 +331,8 @@ Tea catching panics (`main.go` does not opt out), not run; textual leaves it to 
 crash while starting (checked on 2026-12-06, see "Fixed"). H4: textual takes no code from another project, and
 its notices name every package of `uv.lock` (checked on 2026-12-06). T5: textual also lets `TEXTUAL_COLOR_SYSTEM`
 win. T6: bubbletea sends `tea.RequestBackgroundColor` (`internal/ui/app.go:72`) and
-waits 300 ms. T9: ink `src/components/`, textual `components/` (`lists.py`, `fields.py`, `tabs.py`, `progress.py`,
-`dialog.py`), ratatui `src/components/`, bubbletea `internal/components/`.
+waits 300 ms. T9: ink `src/components/`, textual `components/` (one module each: `select_list.py`, `table.py`,
+`text_field.py`…), ratatui `src/components/`, bubbletea `internal/components/`.
 
 Notes on the four added on 2026-12-05. T1: all four read the mouse on the pane and the controls (tview
 `EnableMouse`, opentui `useMouse` with the wheel). T3: terminalgui `Program.cs:37-51` (`AppDomain.UnhandledException`

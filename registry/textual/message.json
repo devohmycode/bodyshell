@@ -1,0 +1,238 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text and code, reasoning, plan, tool calls), indented by two columns.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "code-block",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.you": "You",
+        "agent.assistant": "Assistant"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.you": "Vous",
+        "agent.assistant": "Assistant"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "from .diff import Diff",
+      "line": "from .message import Message"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"Diff\",",
+      "line": "    \"Message\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- message */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- message */",
+      "line": "Message {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Message {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Message > .message-who {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Message > .message-who {",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 1;",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "text-style: bold;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Message.-user > .message-who {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Message.-user > .message-who {",
+      "line": "    color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $accent;",
+      "line": "    text-style: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "text-style: none;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Message > .message-blocks {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Message > .message-blocks {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    padding-left: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding-left: 2;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Message CodeBlock {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Message CodeBlock {",
+      "line": "    padding-left: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding-left: 2;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Note {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Note {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "    &.-error {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "&.-error {",
+      "line": "        color: $danger;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $danger;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Message is in src/{snake}/agents/message.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/message.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block",
+      "plan",
+      "reasoning",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/message.py",
+      "content": "\"\"\"Message: one turn, who speaks (`You`, `Assistant`), then its blocks in the order they came.\"\"\"\n\nfrom __future__ import annotations\n\nfrom dataclasses import dataclass\n\nfrom textual.containers import Vertical\nfrom textual.content import Content\nfrom textual.widget import Widget\nfrom textual.widgets import Static\n\nfrom ..i18n import t\nfrom .code_block import CodeBlock\nfrom .events import NoteBlock, PlanBlock, ReasoningBlock, TextBlock, ToolBlock, Turn\nfrom .plan import Plan\nfrom .reasoning import Reasoning\nfrom .streaming_text import StreamingText\nfrom .tool_call import ToolCall\n\nWHO_KEYS = {\"user\": \"agent.you\", \"assistant\": \"agent.assistant\"}\n\nFENCE = \"```\"\n\n\ndef segments(text: str) -> list[tuple[str, str, str]]:\n    \"\"\"A text cut into its plain parts and its fenced code blocks: (`text`, \"\", body) or (`code`, language, body).\n    A block whose closing fence has not arrived yet runs to the end. Nothing else of Markdown is read.\"\"\"\n    out: list[tuple[str, str, str]] = []\n    plain: list[str] = []\n    code: list[str] | None = None\n    language = \"\"\n\n    def flush_plain() -> None:\n        body = \"\\n\".join(plain).strip(\"\\n\")\n        if body:\n            out.append((\"text\", \"\", body))\n        plain.clear()\n\n    for row in text.split(\"\\n\"):\n        if code is None and row.startswith(FENCE):\n            flush_plain()\n            code, language = [], row[len(FENCE) :].strip()\n        elif code is not None and row.strip() == FENCE:\n            out.append((\"code\", language, \"\\n\".join(code)))\n            code = None\n        elif code is not None:\n            code.append(row)\n        else:\n            plain.append(row)\n    if code is not None:\n        out.append((\"code\", language, \"\\n\".join(code)))\n    flush_plain()\n    return out\n\n\n@dataclass(frozen=True)\nclass Item:\n    \"\"\"What one widget of a message shows.\"\"\"\n\n    kind: str\n    block: int\n    data: object\n    streaming: bool = False\n\n\ndef items(turn: Turn) -> list[Item]:\n    out: list[Item] = []\n    for index, block in enumerate(turn.blocks):\n        if isinstance(block, TextBlock):\n            parts = segments(block.text)\n            if not parts and block.streaming:\n                parts = [(\"text\", \"\", \"\")]\n            for number, part in enumerate(parts):\n                last = block.streaming and number == len(parts) - 1\n                out.append(Item(part[0], index, part, last))\n        elif isinstance(block, ReasoningBlock):\n            out.append(Item(\"reasoning\", index, block))\n        elif isinstance(block, PlanBlock):\n            out.append(Item(\"plan\", index, block))\n        elif isinstance(block, ToolBlock):\n            out.append(Item(\"tool\", index, block))\n        elif isinstance(block, NoteBlock):\n            out.append(Item(\"note\", index, block))\n    return out\n\n\nclass Note(Static):\n    \"\"\"A line of the conversation that is neither text nor a block: an error, for instance.\"\"\"\n\n    KIND = \"note\"\n\n\nclass Message(Vertical):\n    \"\"\"A speaker's name on its own line, then its content indented by two columns: text that wraps, reasoning, a\n    plan, tool calls, code. `show` updates the widgets in place and adds the new ones, so that the focus and the\n    folds stay as they are while an answer arrives.\"\"\"\n\n    KIND = \"message\"\n\n    def __init__(self, turn: Turn, position: int, *, now: float = 0.0, selected: tuple[int, int] | None = None) -> None:\n        super().__init__(classes=f\"message -{turn.who}\")\n        self.turn = turn\n        self.position = position\n        self.now = now\n        self.selected = selected\n\n    def compose(self):\n        yield Static(Content(t(WHO_KEYS[self.turn.who])), classes=\"message-who\")\n        yield Vertical(*[self._widget(item) for item in items(self.turn)], classes=\"message-blocks\")\n\n    def _is_selected(self, item: Item) -> bool:\n        return self.selected == (self.position, item.block)\n\n    def _widget(self, item: Item) -> Widget:\n        if item.kind == \"text\":\n            return StreamingText(item.data[2], item.streaming)  # type: ignore[index]\n        if item.kind == \"code\":\n            return CodeBlock(item.data[1], item.data[2], item.streaming)  # type: ignore[index]\n        if item.kind == \"reasoning\":\n            return Reasoning(item.data, self.now, self._is_selected(item))  # type: ignore[arg-type]\n        if item.kind == \"plan\":\n            return Plan(item.data)  # type: ignore[arg-type]\n        if item.kind == \"tool\":\n            return ToolCall(item.data, self._is_selected(item))  # type: ignore[arg-type]\n        note = item.data\n        assert isinstance(note, NoteBlock)\n        return Note(Content(note.text), classes=f\"note -{note.kind}\")\n\n    def _update(self, widget: Widget, item: Item) -> None:\n        if isinstance(widget, StreamingText):\n            widget.show(item.data[2], item.streaming)  # type: ignore[index]\n        elif isinstance(widget, CodeBlock):\n            widget.show(item.data[1], item.data[2], item.streaming)  # type: ignore[index]\n        elif isinstance(widget, Reasoning):\n            widget.show(item.data, self.now, self._is_selected(item))  # type: ignore[arg-type]\n        elif isinstance(widget, Plan):\n            widget.show(item.data)  # type: ignore[arg-type]\n        elif isinstance(widget, ToolCall):\n            widget.show(item.data, self._is_selected(item))  # type: ignore[arg-type]\n\n    def show(self, turn: Turn, now: float = 0.0, selected: tuple[int, int] | None = None) -> None:\n        if (turn, int(now), selected) == (self.turn, int(self.now), self.selected):\n            return\n        self.turn, self.now, self.selected = turn, now, selected\n        if not self.is_mounted:\n            return\n        container = self.query_one(\".message-blocks\", Vertical)\n        children = list(container.children)\n        wanted = items(turn)\n        for index, item in enumerate(wanted):\n            if index < len(children) and getattr(children[index], \"KIND\", None) == item.kind:\n                self._update(children[index], item)\n                continue\n            for extra in children[index:]:\n                extra.remove()\n            container.mount_all([self._widget(rest) for rest in wanted[index:]])\n            return\n        for extra in children[len(wanted) :]:\n            extra.remove()\n\n    def block_widget(self, block: int) -> Widget | None:\n        \"\"\"The widget that shows the turn's block number `block` (the first one, for a text cut in parts).\"\"\"\n        container = self.query_one(\".message-blocks\", Vertical)\n        for child, item in zip(container.children, items(self.turn)):\n            if item.block == block:\n                return child\n        return None\n",
+      "target": "src/{snake}/agents/message.py"
+    }
+  ]
+}

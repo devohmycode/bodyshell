@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "plan",
+  "type": "registry:ui",
+  "title": "Plan",
+  "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.plan": "Plan {done}/{total}"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.plan": "Plan {done}/{total}"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .plan import Plan"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Plan\","
+    }
+  ],
+  "docs": "Plan is in src/{snake}/agents/plan.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/plan.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/plan.py",
+      "content": "\"\"\"Plan: the agent's task list with a count, `Plan 1/3`, each task with its state mark.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual.content import Content\n\nfrom ..i18n import t\nfrom .events import PlanBlock\nfrom .marks import Drawn, line, state_mark\n\n\nclass Plan(Drawn):\n    \"\"\"`Plan 1/3` (tasks done over tasks), then each task: `✓` done, `●` running, `○` waiting, `✗` failed,\n    `–` cancelled (`+ * o x -` in ASCII).\"\"\"\n\n    KIND = \"plan\"\n\n    def __init__(self, plan: PlanBlock, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.plan = plan\n\n    def show(self, plan: PlanBlock) -> None:\n        if plan != self.plan:\n            self.plan = plan\n            self.refresh(layout=True)\n\n    def rows(self, width: int) -> list[Content]:\n        title = t(\"agent.plan\", done=self.plan.done, total=len(self.plan.tasks))\n        rows = [line(self, [(title, \"bold\")], width=width)]\n        for task in self.plan.tasks:\n            rows.append(line(self, [(\"  \", \"\"), state_mark(self, task.state), (\" \", \"\"), (task.title, \"\")], width=width))\n        return rows\n",
+      "target": "src/{snake}/agents/plan.py"
+    }
+  ]
+}

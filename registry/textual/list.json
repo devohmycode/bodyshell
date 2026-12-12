@@ -1,0 +1,176 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list in a box (SelectList, on Textual's OptionList): ↑ ↓ (k j) move the highlighted row, Enter or Space picks it (OptionSelected); the row is in the accent while the list has the focus.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "hint.move": "move",
+        "hint.pick": "pick"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "hint.move": "aller",
+        "hint.pick": "prendre"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .select_list import SelectList"
+    },
+    {
+      "file": "src/{snake}/components/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"SelectList\","
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* The components, one block each, its ASCII boxes included. */",
+      "line": "/* ---------------------------------------------------------------- selectable list */"
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "/* ---------------------------------------------------------------- selectable list */",
+      "line": "SelectList {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "SelectList {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "height: auto;",
+      "line": "    max-height: 9;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "max-height: 9;",
+      "line": "    border: solid $border-blurred;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $border-blurred;",
+      "line": "    background: $background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background: $background;",
+      "line": "    padding: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "padding: 0;",
+      "line": "    margin-bottom: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "margin-bottom: 1;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:focus {",
+      "line": "        border: solid $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: solid $border;",
+      "line": "        background-tint: $background 0%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "background-tint: $background 0%;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "App.-ascii SelectList {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "App.-ascii SelectList {",
+      "line": "    border: ascii $border-blurred;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border-blurred;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "&:focus {",
+      "line": "        border: ascii $border;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "border: ascii $border;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/components/components.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Selectable list is in src/{snake}/components/select_list.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/list.md",
+  "meta": {
+    "template": "textual",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/components/select_list.py",
+      "content": "\"\"\"A selectable list.\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import ClassVar\n\nfrom textual.binding import Binding, BindingType\nfrom textual.widgets import OptionList\n\nfrom .hints import Hints\n\n\nclass SelectList(OptionList):\n    \"\"\"A list of rows with one highlighted: ↑ ↓ (or k j) move, Enter or Space picks the row (`OptionSelected`).\"\"\"\n\n    BINDINGS: ClassVar[list[BindingType]] = [\n        Binding(\"k\", \"cursor_up\", show=False),\n        Binding(\"j\", \"cursor_down\", show=False),\n        Binding(\"space\", \"select\", show=False),\n    ]\n    HINTS: ClassVar[Hints] = ((\"updown\", \"hint.move\"), (\"enter\", \"hint.pick\"))\n",
+      "target": "src/{snake}/components/select_list.py"
+    }
+  ]
+}

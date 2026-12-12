@@ -1,0 +1,237 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "composer",
+  "type": "registry:ui",
+  "title": "Composer",
+  "description": "The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added (Ctrl+J), and ↑ in an empty composer brings back the last message sent.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "textual",
+    "version": ">=8.2.8,<8.3",
+    "ecosystem": "pip"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/{snake}/locales/en.toml",
+      "texts": {
+        "agent.placeholder": "Write a message",
+        "agent.answering": "The agent is answering{ellipsis}",
+        "agent.waiting": "Waiting for your answer{ellipsis}",
+        "agent.hint_send": "send",
+        "agent.hint_new_line": "new line",
+        "agent.hint_last": "last message",
+        "agent.hint_conversation": "conversation",
+        "agent.hint_stop": "stop",
+        "agent.hint_scroll": "scroll",
+        "agent.hint_back": "back",
+        "agent.hint_pane": "pane",
+        "agent.hint_quit": "quit",
+        "agent.hint_help": "help"
+      },
+      "keyed": true
+    },
+    {
+      "language": "fr",
+      "target": "src/{snake}/locales/fr.toml",
+      "texts": {
+        "agent.placeholder": "Écrivez un message",
+        "agent.answering": "L'agent répond{ellipsis}",
+        "agent.waiting": "En attente de votre réponse{ellipsis}",
+        "agent.hint_send": "envoyer",
+        "agent.hint_new_line": "nouvelle ligne",
+        "agent.hint_last": "dernier message",
+        "agent.hint_conversation": "conversation",
+        "agent.hint_stop": "arrêter",
+        "agent.hint_scroll": "défiler",
+        "agent.hint_back": "retour",
+        "agent.hint_pane": "volet",
+        "agent.hint_quit": "quitter",
+        "agent.hint_help": "aide"
+      },
+      "keyed": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "# The components, one module each.",
+      "line": "from .composer import Composer"
+    },
+    {
+      "file": "src/{snake}/agents/__init__.py",
+      "anchor": "\"STYLESHEET\",",
+      "line": "    \"Composer\","
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* The components, one block each. */",
+      "line": "/* ---------------------------------------------------------------- composer */"
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "/* ---------------------------------------------------------------- composer */",
+      "line": "Composer {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Composer {",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "Composer > .composer-mark {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "Composer > .composer-mark {",
+      "line": "    width: 2;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "width: 2;",
+      "line": "    height: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: 1;",
+      "line": "    color: $accent;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $accent;",
+      "line": "    text-style: bold;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "text-style: bold;",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "ComposerInput {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "ComposerInput {",
+      "line": "    width: 1fr;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "width: 1fr;",
+      "line": "    height: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "height: auto;",
+      "line": "    max-height: 5;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "max-height: 5;",
+      "line": "    border: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "border: none;",
+      "line": "    padding: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "padding: 0;",
+      "line": "    background: $background;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "background: $background;",
+      "line": "    &:focus {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "&:focus {",
+      "line": "        border: none;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "border: none;",
+      "line": "        background-tint: $background 0%;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "background-tint: $background 0%;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "}",
+      "line": "ComposerInput .text-area--placeholder {",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "ComposerInput .text-area--placeholder {",
+      "line": "    color: $text-muted;",
+      "continues": true
+    },
+    {
+      "file": "src/{snake}/agents/agents.tcss",
+      "anchor": "color: $text-muted;",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Composer is in src/{snake}/agents/composer.py. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/textual/docs/composer.md",
+  "meta": {
+    "template": "textual",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/bodyshell/agents/composer.py",
+      "content": "\"\"\"Composer: the field where a message is written, with its prompt mark `>` and a placeholder.\"\"\"\n\nfrom __future__ import annotations\n\nfrom textual import events\nfrom textual.containers import Horizontal\nfrom textual.content import Content\nfrom textual.message import Message\nfrom textual.widgets import Static, TextArea\n\nfrom ..i18n import t\nfrom ..symbols import symbols_of\nfrom .marks import mark\n\nNEW_LINE_KEYS = (\"ctrl+j\", \"alt+enter\", \"shift+enter\")\n\"\"\"Keys that add a line (Alt+Enter and Shift+Enter where the terminal reports them).\"\"\"\n\n\nclass ComposerInput(TextArea):\n    \"\"\"The text of the composer: one line, growing to five. Every printable key goes into it, `q`, the digits and\n    `?` included, while it takes text; while the agent answers it takes none and says why, swallows letters and\n    digits, and leaves `?` to the help.\"\"\"\n\n    @property\n    def composer(self) -> Composer:\n        parent = self.parent\n        assert isinstance(parent, Composer)\n        return parent\n\n    async def _on_key(self, event: events.Key) -> None:\n        composer = self.composer\n        key = event.key\n        if key == \"tab\":\n            composer.post_message(Composer.Left())\n        elif key in (\"pageup\", \"pagedown\"):\n            composer.post_message(Composer.Scrolled(-1 if key == \"pageup\" else 1))\n        elif key == \"escape\":\n            if not composer.busy:\n                return  # the shell's: back to the pane\n            composer.post_message(Composer.Stopped())\n        elif self.read_only:\n            if not (event.is_printable and event.character != \"?\"):\n                return\n        elif key == \"enter\":\n            composer.post_message(Composer.Submitted(self.text))\n        elif key in NEW_LINE_KEYS:\n            start, end = self.selection\n            self.replace(\"\\n\", start, end, maintain_selection_offset=False)\n        elif key == \"up\" and not self.text and composer.history:\n            self.load_text(composer.history[-1])\n            self.move_cursor(self.document.end)\n        else:\n            await super()._on_key(event)\n            return\n        event.stop()\n        event.prevent_default()\n\n    def status_hints(self) -> tuple[tuple[str, str, int], ...]:\n        \"\"\"The keys of the composer, as the shell's status bar shows them.\"\"\"\n        composer = self.composer\n        if composer.busy:\n            return (\n                (\"Esc\", t(\"agent.hint_stop\"), 9),\n                (\"Tab\", t(\"agent.hint_conversation\"), 7),\n                (\"PgUp PgDn\", t(\"agent.hint_scroll\"), 6),\n                (\"Ctrl+B\", t(\"agent.hint_pane\"), 1),\n                (\"?\", t(\"agent.hint_help\"), 8),\n            )\n        hints = [(\"Enter\", t(\"agent.hint_send\"), 9), (\"Ctrl+J\", t(\"agent.hint_new_line\"), 5)]\n        if not self.text and composer.history:\n            hints.append((mark(self, \"up\"), t(\"agent.hint_last\"), 4))\n        hints += [\n            (\"Tab\", t(\"agent.hint_conversation\"), 7),\n            (\"Esc\", t(\"agent.hint_back\"), 3),\n            (\"Ctrl+B\", t(\"agent.hint_pane\"), 1),\n            (\"Ctrl+C\", t(\"agent.hint_quit\"), 8),\n        ]\n        return tuple(hints)\n\n\nclass Composer(Horizontal):\n    \"\"\"`> ` and the text of the message. Enter sends it, Ctrl+J (or Alt+Enter) adds a line, ↑ in an empty composer\n    brings back the last message sent, Tab goes to the conversation, PgUp and PgDn scroll it. While the agent answers\n    (`busy`), Esc stops it; otherwise Esc goes back to the pane.\"\"\"\n\n    KIND = \"composer\"\n\n    class Submitted(Message):\n        def __init__(self, text: str) -> None:\n            super().__init__()\n            self.text = text\n\n    class Stopped(Message):\n        \"\"\"Esc while the agent answers.\"\"\"\n\n    class Left(Message):\n        \"\"\"Tab: the focus goes to the conversation.\"\"\"\n\n    class Scrolled(Message):\n        def __init__(self, pages: int) -> None:\n            super().__init__()\n            self.pages = pages\n\n    def __init__(self, *, id: str | None = None, classes: str | None = None) -> None:\n        super().__init__(id=id, classes=classes)\n        self.busy = False\n        self.waiting = False\n        self.history: list[str] = []\n\n    def compose(self):\n        yield Static(Content(\">\"), classes=\"composer-mark\")\n        yield ComposerInput(\n            soft_wrap=True,\n            show_line_numbers=False,\n            tab_behavior=\"focus\",\n            compact=True,\n            highlight_cursor_line=False,\n            placeholder=t(\"agent.placeholder\"),\n        )\n\n    @property\n    def input(self) -> ComposerInput:\n        return self.query_one(ComposerInput)\n\n    def set_state(self, busy: bool, waiting: bool) -> None:\n        \"\"\"Whether the agent answers, and whether it waits for an approval: the composer then takes no text.\"\"\"\n        self.busy, self.waiting = busy, waiting\n        field = self.input\n        field.read_only = busy\n        ellipsis = symbols_of(self).ellipsis\n        if waiting:\n            field.placeholder = t(\"agent.waiting\", ellipsis=ellipsis)\n        elif busy:\n            field.placeholder = t(\"agent.answering\", ellipsis=ellipsis)\n        else:\n            field.placeholder = t(\"agent.placeholder\")\n\n    def clear(self) -> None:\n        self.input.clear()\n",
+      "target": "src/{snake}/agents/composer.py"
+    }
+  ]
+}

@@ -149,14 +149,14 @@ class Conversation(VerticalScroll, can_focus=True):
         """The keys of the conversation, as the shell's status bar shows them."""
         s = symbols_of(self)
         hints = [
-            (s.up_down, t("hint.move"), 7),
+            (s.up_down, t("agent.hint_move"), 7),
             ("Enter", t("agent.hint_fold"), 6),
             ("PgUp PgDn", t("agent.hint_scroll"), 5),
             ("End", t("agent.hint_latest"), 4),
             ("Tab", t("agent.hint_composer"), 3),
-            ("Esc", t("agent.hint_stop") if self.chat.busy else t("hint.back"), 2),
-            ("Ctrl+B", t("hint.pane"), 1),
-            ("?", t("hint.help"), 9),
-            ("q", t("hint.quit"), 8),
+            ("Esc", t("agent.hint_stop") if self.chat.busy else t("agent.hint_back"), 2),
+            ("Ctrl+B", t("agent.hint_pane"), 1),
+            ("?", t("agent.hint_help"), 9),
+            ("q", t("agent.hint_quit"), 8),
         ]
         return tuple(hints)
