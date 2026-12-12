@@ -1,7 +1,7 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter and avalonia
-templates, one by one, for projects that were not made by `create-bodyshell`:
+The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia and
+ratatui templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ templates, one by one, for projects that were not made by `create-bodyshell`:
 | [`egui/`](egui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on eframe 0.38.0 ([how](#installing-an-egui-component)) |
 | [`flutter/`](flutter/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Flutter app on Dart 3.11 or newer ([how](#installing-a-flutter-component)) |
 | [`avalonia/`](avalonia/registry.json) | 24, and the base item | `npx create-bodyshell add` | an Avalonia project in C# on Avalonia 12.1 ([how](#installing-an-avalonia-component)) |
+| [`ratatui/`](ratatui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Rust terminal app that depends on Ratatui 0.30 ([how](#installing-a-ratatui-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -28,7 +29,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's and avalonia's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's and ratatui's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -36,8 +37,9 @@ winui's, egui's, flutter's and avalonia's items install with create-bodyshell (s
 [Installing a dioxus component](#installing-a-dioxus-component),
 [Installing a winui component](#installing-a-winui-component),
 [Installing an egui component](#installing-an-egui-component),
-[Installing a flutter component](#installing-a-flutter-component) and
-[Installing an avalonia component](#installing-an-avalonia-component)).
+[Installing a flutter component](#installing-a-flutter-component),
+[Installing an avalonia component](#installing-an-avalonia-component) and
+[Installing a ratatui component](#installing-a-ratatui-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -186,7 +188,8 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 ## Native registries
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
-package, Dart and its SDK) publishes its components in a format of
+package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate: see [A terminal
+template's items](#a-terminal-templates-items)), publishes its components in a format of
 Bodyshell's own, since shadcn knows only npm packages and CSS. `create-bodyshell add` installs them, in a project made
 by `create-bodyshell` and in any other project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
@@ -285,6 +288,34 @@ has it. Of its translation files, the texts its own files show come as `messages
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
 base's code may read it. A template whose components belong to its core keeps them all in every project it makes; the
 registry still reads each item with its own components only, so their blocks tell them apart.
+
+### A terminal template's items
+
+ratatui is the first terminal template with a native registry, and the pattern the other terminal templates follow. Its
+items are native items like the others (Rust, with the toolkit Ratatui locked in `Cargo.lock`), with what a terminal
+interface asks:
+
+- **The base item** holds what every component draws with: the palette in light and dark with its fallbacks (256
+  colours, 16 colours, `NO_COLOR`) and the styles drawn with it, the Unicode and ASCII symbols, text measured in
+  terminal columns, the translation code with an empty catalogue, and the components' module with the keys they share
+  and the tests' helpers. It reads none of the template's settings: the app gives the theme its mode, its colour depth
+  and its symbols, from its own settings or the environment. The shell (header, pane, status bar), taking the terminal
+  (raw mode, alternate screen, panic hook) and the settings file stay the template's.
+- **A component** is one file that keeps its own state, takes the keys that concern it and draws itself with the theme
+  it is given. Its texts come from the caller, already translated, so a base component brings no text; its item adds
+  its `mod` line to the components' module.
+- **What a component adds to a shared file** sits in a block of its own: a symbol only it draws (the state marks of a
+  plan, the caret of a text still arriving), in the symbols' struct, in the Unicode set, in the ASCII set and in the
+  test that checks the ASCII set; its French texts, in a block of `locales/fr.toml` beside its module's, never inside
+  it, since a project that adds the component one by one does not have the module.
+- **The components of a page that a module brings** (the Agent page's) need the lines that the module's own blocks
+  would drop. In ratatui, `mod agent;` in `src/main.rs` is marked `agents || component:agent-model`, after a
+  `#[allow(dead_code)]` marked `!agents && component:agent-model`, since no page draws them yet; what they share
+  (`src/agent/mod.rs` and the conversation's data) is a component of its own, `agent-model`, which each of them needs,
+  and the page's demo is one too (`agent-demo`), so that the shared module declares no file a project lacks.
+- **Tests that hold in any project.** The base's tests pass in a project with none of the template's texts: they quote
+  no text of the catalogue (a text quoted in the code of a base file is carried as the base's), and the catalogue's
+  test takes an empty `locales/fr.toml`.
 
 ### Installing a gpui-ce component
 
@@ -849,11 +880,90 @@ with the Fluent theme. From such a project:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing a ratatui component
+
+[`ratatui/`](ratatui/registry.json) holds the base item and 25 components, for a terminal app on Ratatui 0.30 and
+crossterm:
+
+- **the 12 base components**, in `src/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md) (`list`,
+  `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the `button`,
+  `radio-group` and `select` of the Appearance page;
+- **the 11 components of the Agent page**, in `src/agent/`: `conversation`, `message`, `composer`, `status-line`,
+  `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, the conversation as plain data with the pure function that applies an event to it, the `Source` a
+  real agent implements and what the agent components draw with, which they all need, and **`agent-demo`**, a `Source`
+  that plays a sample exchange.
+
+`npx create-bodyshell list --stack ratatui --components` lists them; each has a page in [`ratatui/docs/`](ratatui/docs/),
+which `npx create-bodyshell show <name> --stack ratatui` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 12 base components, which belong to
+the template's core: `add` reports them as present. The `minimal` profile lacks the agent components, which belong to
+its `agents` module: `npx create-bodyshell add conversation composer status-line` brings them, the components they need
+and their French texts, without the Agent page, and declares `mod agent;` in `src/main.rs`.
+
+The items install into any other Rust project that depends on Ratatui 0.30 (the items accept 0.30.x from 0.30.2),
+edition 2024 and Rust 1.88 or newer like the template. From a new one:
+
+1. **Depend on the toolkit and lock it.** `add` reads Ratatui's version in `Cargo.lock` and stops when the project does
+   not lock it (`E_TOOLKIT_MISSING`) or locks another version (`E_TOOLKIT_VERSION`). The components read keys from
+   crossterm, which Ratatui's default features bring (`ratatui::crossterm`):
+
+   ```bash
+   cargo new my-app
+   cd my-app
+   cargo add ratatui@0.30.2
+   ```
+
+2. **Add the components**, at the root of the project. The base item comes first on its own, then the items each
+   component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack ratatui                           # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/ratatui  # from a clone
+   ```
+
+   The base brings `src/theme.rs` (the palette in light and dark, its 256-colour, 16-colour and `NO_COLOR` fallbacks,
+   the styles drawn with it), `src/symbols.rs` (Unicode and ASCII), `src/text.rs` (widths, wrapping and cutting in
+   terminal columns), `src/i18n.rs` with an empty `locales/fr.toml`, `src/components/mod.rs` (the keys the components
+   share and the tests' helpers), and the crate `toml`. A base component brings its file in `src/components/` and its
+   line in `src/components/mod.rs`; an agent component brings its file in `src/agent/`, its line in `src/agent/mod.rs`,
+   the symbols it draws in `src/symbols.rs` and its French texts in `locales/fr.toml`.
+
+3. **Declare the modules** in `src/main.rs` (`pub mod` in a library): `components`, the base's `i18n`, `symbols`,
+   `text` and `theme`, which an app uses only in part, and `agent` once an agent component is there:
+
+   ```rust
+   mod components;
+   #[allow(dead_code)]
+   mod i18n;
+   #[allow(dead_code)]
+   mod symbols;
+   #[allow(dead_code)]
+   mod text;
+   #[allow(dead_code)]
+   mod theme;
+   #[allow(dead_code)]
+   mod agent; // with an agent component (src/agent/mod.rs)
+   ```
+
+4. **Build:** `cargo build`, with no warning; `cargo test` draws the components on Ratatui's `TestBackend` and checks
+   that every text has its French.
+
+5. **Wire the base into the app.** Make the theme with `theme::Theme::new(dark, depth, ascii)`: light or dark, the
+   terminal's colour depth (`theme::ColorDepth`: `TrueColor` when `COLORTERM` is `truecolor` or `24bit`, `Ansi256` when
+   `TERM` holds `256`, `NoColor` when `NO_COLOR` is set, else `Ansi16`) and ASCII symbols for a terminal without
+   Unicode. Each component draws with that theme and takes the keys that concern it through `handle`.
+   `i18n::set(i18n::Lang::Fr)` shows the French texts. The agent components draw an `agent::events::Conversation`,
+   which `Conversation::apply` changes as an agent's events arrive. The base item's `docs` say the same.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui):
 
 ```bash
 cd packages/create-bodyshell
