@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII), on Terminal.Gui's CheckBox (Tick): Enter, Space or a click ticks and unticks it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Checkbox is in Components/Tick.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/checkbox.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Tick.cs",
+      "content": "using System.Text;\nusing {pascal}.Theming;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>A checkbox, <c>[✓] Send me a weekly summary</c>: Space or Enter ticks it, and so does a click.</summary>\npublic sealed class Tick : CheckBox, IControl\n{\n    private readonly Symbols? _symbols;\n\n    public Tick(Theme theme, string text, bool ticked = false)\n    {\n        _symbols = theme.Symbols;\n        // No hot key: an underscore in the text is an underscore.\n        HotKeySpecifier = new Rune(0xffff);\n        Text = text;\n        Value = ticked ? CheckState.Checked : CheckState.UnChecked;\n        UpdateTextFormatterText();\n    }\n\n    public ControlKind Kind => ControlKind.Check;\n\n    public bool Ticked => Value == CheckState.Checked;\n\n    // Terminal.Gui draws one glyph before the text; the shell's mark is a box: [✓] or [x].\n    protected override void UpdateTextFormatterText()\n    {\n        base.UpdateTextFormatterText();\n        if (_symbols is not null)\n        {\n            TextFormatter.Text = $\"{(Ticked ? _symbols.CheckOn : _symbols.CheckOff)} {Text}\";\n        }\n    }\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (key == Key.Enter)\n        {\n            AdvanceCheckState();\n            return true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n}\n",
+      "target": "Components/Tick.cs"
+    }
+  ]
+}

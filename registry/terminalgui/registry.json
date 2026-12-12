@@ -1,0 +1,361 @@
+{
+  "name": "bodyshell-terminalgui",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "Terminal.Gui base",
+      "description": "What every Terminal.Gui component stands on: the palette in light and dark with its 16-colour and NO_COLOR fallbacks and the attributes drawn with it, the Unicode and ASCII symbols, the translation code, and what the components share (boxes, wrapped text, text in terminal columns, the keys). It reads no setting of the template."
+    },
+    {
+      "name": "agent-demo",
+      "type": "registry:ui",
+      "title": "Agent demo",
+      "description": "An IAgentSource that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "agent-model",
+      "type": "registry:ui",
+      "title": "Agent model",
+      "description": "What the agent components share: the conversation as records and Events.Apply, the pure function that applies an event to it, the IAgentSource a real agent implements with the session around it, the clocks, the state marks and the styled lines the components draw.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "approval",
+      "type": "registry:ui",
+      "title": "Approval",
+      "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button, `[ Restore the defaults ]`, on Terminal.Gui's Button with no shadow and no hot key (AppButton): Enter, Space or a click presses it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A titled box on the theme's surface with a short text (Card), and CardRow, which sets cards side by side while each keeps 24 columns, else one under the other.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII), on Terminal.Gui's CheckBox (Tick): Enter, Space or a click ticks and unticks it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code block",
+      "description": "A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "conversation",
+      "type": "registry:ui",
+      "title": "Conversation",
+      "description": "The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "message"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Confirmation dialog",
+      "description": "A confirmation in the middle of the screen, on the theme's surface (ConfirmDialog, over Modal, a dialog that opens without a loop of its own): ← → or Tab choose a button, Enter presses it, Esc cancels; a dialog that deletes something starts on Cancel.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "button"
+      ]
+    },
+    {
+      "name": "diff",
+      "type": "registry:ui",
+      "title": "Diff",
+      "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "Selectable list",
+      "description": "A selectable list in a titled box, on Terminal.Gui's ListView (SelectList): ↑ ↓ (k j), Home and End move, Enter or Space picks the row, a click picks the row under it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, code, reasoning, plan, tool calls, an approval, a note), indented by two columns.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "approval",
+        "code-block",
+        "plan",
+        "reasoning",
+        "streaming",
+        "tool-call"
+      ]
+    },
+    {
+      "name": "plan",
+      "type": "registry:ui",
+      "title": "Plan",
+      "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "progress-bar",
+      "type": "registry:ui",
+      "title": "Progress bar",
+      "description": "A progress bar with its percentage, `████████  50%` (`########` in ASCII), on Terminal.Gui's ProgressBar (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light` (Choice): ← → (h l) choose the option before or after, Enter and Space the next one, a click the option under it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "reasoning",
+      "type": "registry:ui",
+      "title": "Reasoning",
+      "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Dropdown list",
+      "description": "A dropdown list, `[ English  ▾ ]` (Select): ← → choose the value before or after, Enter opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; the open list pushes the page down.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "setting-row",
+      "type": "registry:ui",
+      "title": "Setting row",
+      "description": "A row of a settings page (SettingRow): a label, the control or the value beside it, or under it when there is no room, and a hint under them; the label takes the accent while its control has the focus.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second on the app's timers while it turns (Spinner): Enter, Space or a click starts and stops it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "status-line",
+      "type": "registry:ui",
+      "title": "Status line",
+      "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "streaming",
+      "type": "registry:ui",
+      "title": "Streaming text",
+      "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes.",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "A table in a titled box with a header row, on Terminal.Gui's TableView (DataTable): ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs, each showing a text, on Terminal.Gui's Tabs (TabBar): ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text field",
+      "description": "A one-line text field in a titled box, on Terminal.Gui's TextField (TextBox): it takes every printable key while it has the focus, q and ? too; Enter sends its text, Tab or Esc leaves it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification: a small box on the theme's surface, its border in the success or the danger colour (Toast), which the app shows at the bottom right of its content for three seconds.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "Tool call",
+      "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code).",
+      "categories": [
+        "agents"
+      ],
+      "registryDependencies": [
+        "base",
+        "agent-model",
+        "code-block",
+        "diff"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second on the app's timers while it turns (Spinner): Enter, Space or a click starts and stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in Components/Spinner.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/spinner.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Spinner.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A spinner beside a label, <c>⠋ Working…</c> (<c>| Working...</c> in ASCII), one frame every tenth of a second while\n/// it turns: Enter or Space starts and stops it. It turns on the app's timers, so that a test can turn it.\n/// </summary>\npublic sealed class Spinner : View, IControl\n{\n    /// <summary>The time between two frames.</summary>\n    public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(100);\n\n    private readonly Theme _theme;\n    private readonly Func<bool, string> _label;\n    private int _frame;\n    private object? _timeout;\n\n    /// <param name=\"label\">The text beside the spinner, by whether it turns.</param>\n    public Spinner(Theme theme, Func<bool, string> label)\n    {\n        _theme = theme;\n        _label = label;\n        CanFocus = true;\n        Height = 1;\n        Width = Dim.Fill();\n    }\n\n    public ControlKind Kind => ControlKind.Toggle;\n\n    /// <summary>Whether the spinner turns.</summary>\n    public bool Turning { get; private set; }\n\n    /// <summary>Starts the spinner, or stops it.</summary>\n    public void Toggle()\n    {\n        Turning = !Turning;\n        if (Turning)\n        {\n            _timeout = App?.AddTimeout(Step, Turn);\n        }\n        else\n        {\n            Stop();\n            _frame = 0;\n        }\n\n        SetNeedsDraw();\n    }\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (TextTools.IsPress(key))\n        {\n            Toggle();\n            return true;\n        }\n\n        return base.OnKeyDown(key);\n    }\n\n    protected override bool OnMouseEvent(Mouse mouse)\n    {\n        if (mouse.Flags.HasFlag(MouseFlags.LeftButtonClicked))\n        {\n            SetFocus();\n            Toggle();\n            return true;\n        }\n\n        return base.OnMouseEvent(mouse);\n    }\n\n    protected override void OnHasFocusChanged(bool newHasFocus, View? previousFocusedView, View? focusedView)\n    {\n        base.OnHasFocusChanged(newHasFocus, previousFocusedView, focusedView);\n        SetNeedsDraw();\n    }\n\n    protected override bool OnDrawingContent(DrawContext? context)\n    {\n        Theme.Ground ground = _theme.Page;\n        IReadOnlyList<string> frames = _theme.Symbols.Spinner;\n        string frame = frames[_frame % frames.Count];\n        SetAttribute(Turning ? ground.Accent : ground.Muted);\n        Move(0, 0);\n        AddStr(frame);\n        SetAttribute(HasFocus ? ground.Focus : ground.Text);\n        Move(TextTools.Width(frame) + 1, 0);\n        AddStr(_label(Turning));\n        return true;\n    }\n\n    protected override void Dispose(bool disposing)\n    {\n        if (disposing)\n        {\n            Stop();\n        }\n\n        base.Dispose(disposing);\n    }\n\n    // One frame further; the timer goes on while the spinner turns.\n    private bool Turn()\n    {\n        if (!Turning)\n        {\n            return false;\n        }\n\n        _frame++;\n        SetNeedsDraw();\n        return true;\n    }\n\n    private void Stop()\n    {\n        if (_timeout is not null)\n        {\n            App?.RemoveTimeout(_timeout);\n            _timeout = null;\n        }\n    }\n}\n",
+      "target": "Components/Spinner.cs"
+    }
+  ]
+}

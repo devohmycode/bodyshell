@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, code, reasoning, plan, tool calls, an approval, a note), indented by two columns.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "approval",
+    "code-block",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Locales/agents.en.json",
+      "texts": {
+        "agent.you": "You",
+        "agent.assistant": "Assistant",
+        "agent.error-note": "Error: {message}",
+        "agent.stopped-note": "Stopped."
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Locales/agents.fr.json",
+      "texts": {
+        "agent.you": "Vous",
+        "agent.assistant": "Assistant",
+        "agent.error-note": "Erreur : {message}",
+        "agent.stopped-note": "Arrêté."
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Message is in Agents/Components/Message.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/message.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "plan",
+      "reasoning",
+      "streaming",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/Message.cs",
+      "content": "using {pascal}.Components;\nusing {pascal}.Localization;\nusing {pascal}.Theming;\nusing Terminal.Gui.ViewBase;\n\nnamespace {pascal}.Agents;\n\n/// <summary>\n/// Message: one turn: who speaks on a line of its own (<c>You</c>, <c>Assistant</c>), then its blocks in the order they\n/// came, indented by two columns: text (with the code blocks of an answer), reasoning, the plan, tool calls and their\n/// approvals, and the note that closes a turn that did not end well.\n/// </summary>\npublic sealed class Message : View, IFlowItem\n{\n    private readonly Theme _theme;\n    private readonly Paragraph _who;\n    private readonly List<Part> _parts = [];\n    private Turn _turn = new(Who.User, []);\n    private string? _asking;\n    private int _width;\n\n    /// <param name=\"answered\">Told the person's answer to the approval the turn shows, with the id of its tool call.</param>\n    public Message(Theme theme, Turn turn, Action<string, Decision>? answered = null)\n    {\n        _theme = theme;\n        Answered = answered;\n        CanFocus = false;\n        Width = 1;\n        Height = 1;\n        _who = turn.Who == Who.User\n            ? new Paragraph(I18n.T(\"agent.you\"), theme.Page, theme.Page.Accent)\n            : new Paragraph(I18n.T(\"agent.assistant\"), theme.Page, theme.Page.Bold);\n        Add(_who);\n        Show(turn);\n    }\n\n    private enum Kind\n    {\n        Text,\n        Code,\n        Reasoning,\n        Plan,\n        Tool,\n        Approval,\n        Note,\n    }\n\n    /// <summary>The turn shown.</summary>\n    public Turn Turn => _turn;\n\n    /// <summary>The card of the approval the turn waits for, if it shows one.</summary>\n    public Approval? Card => _parts.Select(part => part.View).OfType<Approval>().FirstOrDefault();\n\n    private Action<string, Decision>? Answered { get; }\n\n    /// <summary>Shows a turn.</summary>\n    /// <param name=\"now\">The clock's time, for how long the model has thought so far.</param>\n    /// <param name=\"selected\">The block chosen in the focused conversation, by its place in the turn.</param>\n    /// <param name=\"approvalFocused\">Whether the approval's card has the keys.</param>\n    public void Show(Turn turn, TimeSpan now = default, int? selected = null, bool approvalFocused = false)\n    {\n        _turn = turn;\n        int index = 0;\n        for (int b = 0; b < turn.Blocks.Count; b++)\n        {\n            bool chosen = selected == b;\n            switch (turn.Blocks[b])\n            {\n                case TextBlock text:\n                    IReadOnlyList<AgentText.Segment> segments = AgentText.SplitFences(text.Text);\n                    if (segments.Count == 0 && text.Streaming)\n                    {\n                        segments = [new AgentText.Segment(false, string.Empty)];\n                    }\n\n                    for (int s = 0; s < segments.Count; s++)\n                    {\n                        AgentText.Segment segment = segments[s];\n                        bool last = text.Streaming && s == segments.Count - 1;\n                        if (segment.Code)\n                        {\n                            CodeData code = new(segment.Language, segment.Text);\n                            Sync(index++, b, Kind.Code, 2, () => new CodeBlock(_theme, code, last && !segment.Closed), view => ((CodeBlock)view).Show(code, last && !segment.Closed));\n                        }\n                        else\n                        {\n                            Sync(index++, b, Kind.Text, 0, () => new StreamingText(_theme, segment.Text, last), view => ((StreamingText)view).Show(segment.Text, last));\n                        }\n                    }\n\n                    break;\n                case ReasoningBlock reasoning:\n                    int elapsed = (int)Math.Max(0, Math.Floor((now - reasoning.Started).TotalSeconds));\n                    Sync(index++, b, Kind.Reasoning, 0, () => new Reasoning(_theme, reasoning, elapsed, chosen), view => ((Reasoning)view).Show(reasoning, elapsed, chosen));\n                    break;\n                case PlanBlock plan:\n                    Sync(index++, b, Kind.Plan, 0, () => new Plan(_theme, plan.Tasks), view => ((Plan)view).Show(plan.Tasks));\n                    break;\n                case ToolBlock { Asking: true, Approval: { } request } tool:\n                    _asking = tool.Id;\n                    Sync(index++, b, Kind.Approval, 0, () => NewCard(request, approvalFocused), view => ((Approval)view).Show(request, approvalFocused));\n                    break;\n                case ToolBlock tool:\n                    Sync(index++, b, Kind.Tool, 0, () => new ToolCall(_theme, tool, chosen), view => ((ToolCall)view).Show(tool, chosen));\n                    break;\n                case NoteBlock note:\n                    string words = note.Kind == NoteKind.Error ? I18n.T(\"agent.error-note\", (\"message\", note.Message)) : I18n.T(\"agent.stopped-note\");\n                    Terminal.Gui.Drawing.Attribute look = note.Kind == NoteKind.Error ? _theme.Page.Danger : _theme.Page.Muted;\n                    Sync(index++, b, Kind.Note, 0, () => new Paragraph(words, _theme.Page, look), view =>\n                    {\n                        ((Paragraph)view).Content = words;\n                        ((Paragraph)view).Paint(look);\n                    });\n                    break;\n            }\n        }\n\n        while (_parts.Count > index)\n        {\n            Drop(_parts.Count - 1);\n        }\n\n        if (_width > 0)\n        {\n            Fit(_width);\n        }\n\n        SetNeedsLayout();\n        SetNeedsDraw();\n    }\n\n    /// <summary>The rows a block takes in the message, from its first row: where the conversation brings it into view.</summary>\n    public (int Y, int Height)? RowsOf(int block)\n    {\n        List<Part> parts = [.. _parts.Where(part => part.Block == block)];\n        if (parts.Count == 0)\n        {\n            return null;\n        }\n\n        int top = parts.Min(part => part.Y);\n        int bottom = parts.Max(part => part.Y + part.Height);\n        return (top, bottom - top);\n    }\n\n    public int Fit(int width)\n    {\n        _width = Math.Max(1, width);\n        _who.X = 0;\n        _who.Y = 0;\n        int y = _who.Fit(_width);\n        for (int i = 0; i < _parts.Count; i++)\n        {\n            Part part = _parts[i];\n            int indent = 2 + part.Indent;\n            part.View.X = indent;\n            part.View.Y = y;\n            int height = ((IFlowItem)part.View).Fit(Math.Max(1, _width - indent));\n            _parts[i] = part with { Y = y, Height = height };\n            y += height;\n        }\n\n        Width = _width;\n        Height = y;\n        return y;\n    }\n\n    private Approval NewCard(ApprovalRequest request, bool focused)\n    {\n        Approval card = new(_theme, request, focused);\n        card.Answered += decision =>\n        {\n            if (_asking is { } id)\n            {\n                Answered?.Invoke(id, decision);\n            }\n        };\n        return card;\n    }\n\n    // Keeps the view at `index` when it is of the same kind, updated; else puts a new one in its place.\n    private void Sync(int index, int block, Kind kind, int indent, Func<View> make, Action<View> update)\n    {\n        if (index < _parts.Count && _parts[index].Kind == kind)\n        {\n            _parts[index] = _parts[index] with { Block = block, Indent = indent };\n            update(_parts[index].View);\n            return;\n        }\n\n        while (_parts.Count > index)\n        {\n            Drop(_parts.Count - 1);\n        }\n\n        View view = make();\n        _parts.Add(new Part(block, kind, indent, view, 0, 0));\n        Add(view);\n    }\n\n    private void Drop(int index)\n    {\n        View view = _parts[index].View;\n        _parts.RemoveAt(index);\n        Remove(view);\n        view.Dispose();\n    }\n\n    protected override void Dispose(bool disposing)\n    {\n        if (disposing)\n        {\n            foreach (Part part in _parts)\n            {\n                Remove(part.View);\n                part.View.Dispose();\n            }\n\n            _parts.Clear();\n        }\n\n        base.Dispose(disposing);\n    }\n\n    private sealed record Part(int Block, Kind Kind, int Indent, View View, int Y, int Height);\n}\n",
+      "target": "Agents/Components/Message.cs"
+    }
+  ]
+}

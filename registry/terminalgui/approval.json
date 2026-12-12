@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "Locales/agents.en.json",
+      "texts": {
+        "agent.allow-title": "Allow {tool}?",
+        "agent.allow-once": "Allow once",
+        "agent.allow-always": "Always allow",
+        "agent.deny": "Deny",
+        "agent.risk.low": "low risk",
+        "agent.risk.medium": "medium risk",
+        "agent.risk.high": "high risk"
+      },
+      "flat": true
+    },
+    {
+      "language": "fr",
+      "target": "Locales/agents.fr.json",
+      "texts": {
+        "agent.allow-title": "Autoriser {tool} ?",
+        "agent.allow-once": "Autoriser une fois",
+        "agent.allow-always": "Toujours autoriser",
+        "agent.deny": "Refuser",
+        "agent.risk.low": "risque faible",
+        "agent.risk.medium": "risque moyen",
+        "agent.risk.high": "risque élevé"
+      },
+      "flat": true
+    }
+  ],
+  "docs": "Approval is in Agents/Components/Approval.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/approval.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Agents/Components/Approval.cs",
+      "content": "using {pascal}.Components;\nusing {pascal}.Localization;\nusing {pascal}.Theming;\nusing Terminal.Gui.Input;\nusing Attribute = Terminal.Gui.Drawing.Attribute;\n\nnamespace {pascal}.Agents;\n\n/// <summary>\n/// Approval: a card where the agent asks before a tool runs: the tool, what it would touch, the risk (low, medium,\n/// high) and three choices, Allow once, Always allow and Deny. ← → (or h l) then Enter answer, or y, a and n at once.\n/// Once answered, the card gives way to a note on the tool's line. In the conversation, the conversation passes it its\n/// keys (<see cref=\"Press\"/>); alone, it takes them itself when it can have the focus.\n/// </summary>\npublic sealed class Approval : LinesView\n{\n    /// <summary>The card is no wider than this, in a wide terminal.</summary>\n    public const int MostWidth = 52;\n\n    private static readonly Decision[] Choices = [Decision.Once, Decision.Always, Decision.Deny];\n\n    private ApprovalRequest _request;\n    private bool _focused;\n\n    public Approval(Theme theme, ApprovalRequest request, bool focused = false)\n        : base(theme)\n    {\n        _request = request;\n        _focused = focused;\n    }\n\n    /// <summary>The choice under the pointer: 0 Allow once, 1 Always allow, 2 Deny.</summary>\n    public int Choice { get; private set; }\n\n    /// <summary>The person answered.</summary>\n    public event Action<Decision>? Answered;\n\n    /// <summary>Shows the request; <paramref name=\"focused\"/> while the card has the keys (its choice is drawn as a selection).</summary>\n    public void Show(ApprovalRequest request, bool focused)\n    {\n        if (request == _request && focused == _focused)\n        {\n            return;\n        }\n\n        _request = request;\n        _focused = focused;\n        Changed();\n    }\n\n    /// <summary>A key for the card: true when it took it.</summary>\n    public bool Press(Key key)\n    {\n        if (key == Key.CursorLeft || TextTools.IsChar(key, 'h'))\n        {\n            Choose(Choice - 1);\n        }\n        else if (key == Key.CursorRight || TextTools.IsChar(key, 'l'))\n        {\n            Choose(Choice + 1);\n        }\n        else if (TextTools.IsPress(key))\n        {\n            Answered?.Invoke(Choices[Choice]);\n        }\n        else if (TextTools.IsChar(key, 'y'))\n        {\n            Answered?.Invoke(Decision.Once);\n        }\n        else if (TextTools.IsChar(key, 'a'))\n        {\n            Answered?.Invoke(Decision.Always);\n        }\n        else if (TextTools.IsChar(key, 'n'))\n        {\n            Answered?.Invoke(Decision.Deny);\n        }\n        else\n        {\n            return false;\n        }\n\n        return true;\n    }\n\n    protected override bool OnKeyDown(Key key) => Press(key) || base.OnKeyDown(key);\n\n    protected override void OnHasFocusChanged(bool newHasFocus, Terminal.Gui.ViewBase.View? previousFocusedView, Terminal.Gui.ViewBase.View? focusedView)\n    {\n        base.OnHasFocusChanged(newHasFocus, previousFocusedView, focusedView);\n        Show(_request, newHasFocus);\n    }\n\n    protected override IReadOnlyList<StyledLine> Render(int width)\n    {\n        Theme.Ground ground = Theme.Page;\n        Glyphs glyphs = new(Theme);\n        string ellipsis = Theme.Symbols.Ellipsis;\n        int card = Math.Max(8, Math.Min(MostWidth, width));\n        int inner = card - 4;\n        Attribute frame = ground.Warning;\n\n        // ┌ Allow edit_file? ───────── low risk ─┐\n        string risk = _request.Risk switch\n        {\n            Risk.High => I18n.T(\"agent.risk.high\"),\n            Risk.Medium => I18n.T(\"agent.risk.medium\"),\n            _ => I18n.T(\"agent.risk.low\"),\n        };\n        string title = TextTools.Truncate(I18n.T(\"agent.allow-title\", (\"tool\", _request.Tool)), Math.Max(1, card - TextTools.Width(risk) - 9), ellipsis);\n        int fill = Math.Max(1, card - TextTools.Width(title) - TextTools.Width(risk) - 7);\n        List<StyledLine> lines =\n        [\n            new StyledLine(\n                new Span(glyphs.TopLeft + \" \", frame),\n                new Span(title, ground.Bold),\n                new Span(\" \" + string.Concat(Enumerable.Repeat(glyphs.Line, fill)) + \" \", frame),\n                new Span(risk, _request.Risk == Risk.High ? ground.Danger : frame),\n                new Span(\" \" + glyphs.Line + glyphs.TopRight, frame)),\n            Row(glyphs, [new Span(TextTools.Truncate(_request.Touches, inner, ellipsis), ground.Text)], inner),\n        ];\n\n        // [ Allow once ]  [ Always allow ]  [ Deny ], on as many rows as they need.\n        string[] labels = [I18n.T(\"agent.allow-once\"), I18n.T(\"agent.allow-always\"), I18n.T(\"agent.deny\")];\n        List<Span> row = [];\n        for (int i = 0; i < labels.Length; i++)\n        {\n            string button = TextTools.Truncate($\"[ {labels[i]} ]\", inner, ellipsis);\n            int used = AgentText.Width(row);\n            if (used > 0 && used + 2 + TextTools.Width(button) > inner)\n            {\n                lines.Add(Row(glyphs, row, inner));\n                row = [];\n            }\n\n            if (row.Count > 0)\n            {\n                row.Add(new Span(\"  \", ground.Text));\n            }\n\n            Attribute look = i != Choice ? ground.Text : _focused ? ground.Selected(true) : ground.Accent;\n            row.Add(new Span(button, look));\n        }\n\n        lines.Add(Row(glyphs, row, inner));\n        lines.Add(new StyledLine(new Span(glyphs.BottomLeft + string.Concat(Enumerable.Repeat(glyphs.Line, card - 2)) + glyphs.BottomRight, frame)));\n        return lines;\n    }\n\n    // │ what it holds, then spaces up to the right side │\n    private StyledLine Row(Glyphs glyphs, List<Span> spans, int inner)\n    {\n        Attribute frame = Theme.Page.Warning;\n        return new StyledLine(\n        [\n            new Span(glyphs.Side + \" \", frame),\n            .. spans,\n            new Span(Wrapped.Pad(inner - AgentText.Width(spans)), Theme.Page.Text),\n            new Span(\" \" + glyphs.Side, frame),\n        ]);\n    }\n\n    private void Choose(int choice)\n    {\n        int next = Math.Clamp(choice, 0, Choices.Length - 1);\n        if (next != Choice)\n        {\n            Choice = next;\n            Changed();\n        }\n    }\n\n    // The box's characters, from the glyphs Terminal.Gui draws boxes with: single lines, or + - | in ASCII.\n    private readonly record struct Glyphs(string TopLeft, string TopRight, string BottomLeft, string BottomRight, string Line, string Side)\n    {\n        public Glyphs(Theme theme)\n            : this(\n                theme.Symbols.Glyphs.ULCorner.ToString(),\n                theme.Symbols.Glyphs.URCorner.ToString(),\n                theme.Symbols.Glyphs.LLCorner.ToString(),\n                theme.Symbols.Glyphs.LRCorner.ToString(),\n                theme.Symbols.Glyphs.HLine.ToString(),\n                theme.Symbols.Glyphs.VLine.ToString())\n        {\n        }\n    }\n}\n",
+      "target": "Agents/Components/Approval.cs"
+    }
+  ]
+}

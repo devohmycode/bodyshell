@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progress bar with its percentage, `████████  50%` (`########` in ASCII), on Terminal.Gui's ProgressBar (Progress): ← → change it by a tenth, Enter fills it little by little, or stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Progress bar is in Components/Progress.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/progress-bar.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/Progress.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.ViewBase;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// A progress bar with its percentage, <c>████████          50%</c> (<c>########</c> in ASCII), on Terminal.Gui's\n/// <see cref=\"ProgressBar\"/>: ← → change it by a tenth, Enter fills it little by little, or stops it.\n/// </summary>\npublic sealed class Progress : View, IControl, IFlowItem\n{\n    /// <summary>How often a running bar grows, by 2 %.</summary>\n    public static readonly TimeSpan Step = TimeSpan.FromMilliseconds(100);\n\n    private readonly Theme _theme;\n    private readonly ProgressBar _bar;\n    private readonly View _percent;\n    private object? _timeout;\n\n    public Progress(Theme theme, int percent = 0)\n    {\n        _theme = theme;\n        CanFocus = true;\n        Height = 1;\n        _bar = new ProgressBar\n        {\n            ProgressBarStyle = ProgressBarStyle.Continuous,\n            ProgressBarFormat = ProgressBarFormat.Simple,\n            Height = 1,\n        };\n        _bar.SetScheme(theme.Page.Only(theme.Page.Meter));\n        _percent = new View { CanFocus = false, Height = 1, Width = 5 };\n        _percent.TextFormatter.HotKeySpecifier = new System.Text.Rune(0xffff);\n        Add(_bar, _percent);\n        Percent = Math.Clamp(percent, 0, 100);\n        Show();\n    }\n\n    public ControlKind Kind => ControlKind.Progress;\n\n    /// <summary>From 0 to 100.</summary>\n    public int Percent { get; private set; }\n\n    /// <summary>Whether the bar fills by itself.</summary>\n    public bool Running => _timeout is not null;\n\n    public int Fit(int width)\n    {\n        int total = Math.Max(10, Math.Min(40, width));\n        Width = total;\n        _bar.Width = total - 6;\n        _percent.X = total - 5;\n        return 1;\n    }\n\n    /// <summary>Sets the bar, from 0 to 100.</summary>\n    public void Set(int percent)\n    {\n        Percent = Math.Clamp(percent, 0, 100);\n        Show();\n    }\n\n    /// <summary>Starts filling the bar little by little, or stops it; a full bar starts again from nothing.</summary>\n    public void Toggle()\n    {\n        if (Running)\n        {\n            Stop();\n            return;\n        }\n\n        if (Percent >= 100)\n        {\n            Set(0);\n        }\n\n        _timeout = App?.AddTimeout(Step, Grow);\n    }\n\n    protected override bool OnKeyDown(Key key)\n    {\n        if (key == Key.CursorLeft || TextTools.IsChar(key, 'h'))\n        {\n            Set(Percent - 10);\n        }\n        else if (key == Key.CursorRight || TextTools.IsChar(key, 'l'))\n        {\n            Set(Percent + 10);\n        }\n        else if (TextTools.IsPress(key))\n        {\n            Toggle();\n        }\n        else\n        {\n            return base.OnKeyDown(key);\n        }\n\n        return true;\n    }\n\n    protected override void OnHasFocusChanged(bool newHasFocus, View? previousFocusedView, View? focusedView)\n    {\n        base.OnHasFocusChanged(newHasFocus, previousFocusedView, focusedView);\n        Show();\n    }\n\n    protected override void Dispose(bool disposing)\n    {\n        if (disposing)\n        {\n            Stop();\n        }\n\n        base.Dispose(disposing);\n    }\n\n    // Two percent further; the timer goes on until the bar is full.\n    private bool Grow()\n    {\n        if (!Running)\n        {\n            return false;\n        }\n\n        Set(Percent + 2);\n        if (Percent < 100)\n        {\n            return true;\n        }\n\n        _timeout = null;\n        return false;\n    }\n\n    private void Stop()\n    {\n        if (_timeout is not null)\n        {\n            App?.RemoveTimeout(_timeout);\n            _timeout = null;\n        }\n    }\n\n    private void Show()\n    {\n        _bar.Fraction = Percent / 100f;\n        _percent.Text = $\"{Percent,3}%\";\n        _percent.SetScheme(_theme.Page.Only(HasFocus ? _theme.Page.Focus : _theme.Page.Text));\n        _bar.SetNeedsDraw();\n        _percent.SetNeedsDraw();\n    }\n}\n",
+      "target": "Components/Progress.cs"
+    }
+  ]
+}

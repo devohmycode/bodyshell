@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs, each showing a text, on Terminal.Gui's Tabs (TabBar): ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "Terminal.Gui",
+    "version": "[2.6.0,2.7.0)",
+    "ecosystem": "nuget"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs is in Components/TabBar.cs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/terminalgui/docs/tabs.md",
+  "meta": {
+    "template": "terminalgui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/Bodyshell/Components/TabBar.cs",
+      "content": "using {pascal}.Theming;\nusing Terminal.Gui.Drawing;\nusing Terminal.Gui.Input;\nusing Terminal.Gui.ViewBase;\nusing Terminal.Gui.Views;\n\nnamespace {pascal}.Components;\n\n/// <summary>\n/// Tabs, on Terminal.Gui's <see cref=\"Tabs\"/>: ← → (or h l) open the tab before or after, round; a click opens the\n/// tab under it. Each tab shows a text.\n/// </summary>\npublic sealed class TabBar : Tabs, IControl\n{\n    private readonly Theme _theme;\n    private readonly List<View> _tabs = [];\n\n    /// <param name=\"tabs\">Each tab's title and the text it shows.</param>\n    /// <param name=\"changed\">Called with the tab that opens.</param>\n    public TabBar(Theme theme, IReadOnlyList<(string Title, string Text)> tabs, Action<int>? changed = null)\n    {\n        _theme = theme;\n        TabLineStyle = LineStyle.Single;\n        Width = Dim.Fill();\n        // The tabs' row and its two lines, a row of text, the bottom line.\n        Height = 5;\n        foreach ((string title, string text) in tabs)\n        {\n            View tab = new() { Title = title, CanFocus = true };\n            tab.Add(new Paragraph(text, theme.Page, theme.Page.Text) { X = 1, Width = Dim.Fill(1) });\n            _tabs.Add(tab);\n            Add(tab);\n        }\n\n        Paint();\n        ValueChanged += (_, _) => changed?.Invoke(Selected);\n        HasFocusChanged += (_, _) => Paint();\n        // ↑ ↓ go to the control before or after, as everywhere on a page.\n        KeyBindings.Remove(Key.CursorUp);\n        KeyBindings.Remove(Key.CursorDown);\n        KeyBindings.Add(Key.H, Command.Left);\n        KeyBindings.Add(Key.L, Command.Right);\n    }\n\n    public ControlKind Kind => ControlKind.Tabs;\n\n    /// <summary>The tab that is open, from 0.</summary>\n    public int Selected => Value is { } tab ? Math.Max(0, _tabs.IndexOf(tab)) : 0;\n\n    // The open tab stands out: the selection's colours with the focus, the accent without; the others are muted.\n    private void Paint()\n    {\n        Theme.Ground ground = _theme.Page;\n        Scheme scheme = new(ground.Scheme)\n        {\n            Normal = ground.Muted,\n            Focus = HasFocus ? ground.Selected(true) : ground.Accent with { Style = ground.Accent.Style | TextStyle.Bold },\n        };\n        foreach (View tab in _tabs)\n        {\n            tab.SetScheme(scheme);\n            tab.SetNeedsDraw();\n        }\n\n        SetNeedsDraw();\n    }\n}\n",
+      "target": "Components/TabBar.cs"
+    }
+  ]
+}

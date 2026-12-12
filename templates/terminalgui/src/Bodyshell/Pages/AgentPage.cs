@@ -29,10 +29,16 @@ public sealed class AgentPage : Page
         : base(shell)
     {
         _session = SessionOf(shell);
+        // @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block
         _conversation = Append(new Conversation(Theme));
+        // @bodyshell-example-end
         Append(new Rule(Theme));
+        // @bodyshell-example composer
         _composer = Append(new Composer(Theme, I18n.T("agent.placeholder")) { Draft = _session.Draft });
+        // @bodyshell-example-end
+        // @bodyshell-example status-line
         _status = Append(new StatusLine(Theme, _session.Source.Model), indent: 2);
+        // @bodyshell-example-end
         Control(_composer);
         Control(_conversation);
 
@@ -50,12 +56,14 @@ public sealed class AgentPage : Page
         ShowSession();
     }
 
+    // @bodyshell-example agent-demo
     /// <summary>The session of the app: the conversation, and the agent that answers (the demo, on the app's timers).</summary>
     public static AgentSession SessionOf(AppShell shell) => Sessions.GetValue(shell, owner =>
     {
         AppClock clock = new(() => owner.App);
         return new AgentSession(new DemoAgent(clock), clock);
     });
+    // @bodyshell-example-end
 
     /// <summary>
     /// Gives the app another session before the page opens: your own agent, or, in the tests, the demo on a clock they
@@ -209,12 +217,14 @@ public sealed class AgentPage : Page
     // Draws the session as it stands; an approval takes the focus when it comes, and gives it back once answered.
     private void ShowSession()
     {
+        // @bodyshell-example agent-model
         Chat chat = _session.Chat;
         _conversation.Show(chat, _session.Clock.Now);
         _composer.Busy = chat.Busy;
         _composer.Notice = chat.Status == AgentStatus.Approval ? I18n.T("agent.waiting", ("ellipsis", Theme.Symbols.Ellipsis)) : null;
         _composer.Recall = _session.History.Count > 0 ? _session.History[^1] : null;
         _status.Show(_session.Source.Model, chat.Used, chat.Limit, chat.Status);
+        // @bodyshell-example-end
         bool asking = chat.Asking() is not null;
         bool here = Shell.Page == this && !Shell.DialogOpen;
         if (asking && !_asking)
