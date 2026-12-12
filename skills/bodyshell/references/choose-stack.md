@@ -50,25 +50,25 @@ needs that no template meets.
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
 | `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
-| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes, and in any native project | stable |
+| `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes, and in any project of its toolkit | stable |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
 | `svelte` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-svelte project | stable |
 | `vue` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any shadcn-vue project | stable |
-| `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes, and in any native project | stable |
-| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any native project | stable |
-| `egui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
-| `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
-| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any native project | stable |
-| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any native project | stable |
-| `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes, and in any native project | stable |
-| `winui` | Windows | C#, XAML | native | — | yes, and in any native project | stable |
-| `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes, and in any native project | stable |
+| `avalonia` | Windows, macOS, Linux | C#, XAML | native | — | yes, and in any project of its toolkit | stable |
+| `dioxus` | Windows, macOS, Linux | Rust | the system's web view | — | yes, and in any project of its toolkit | stable |
+| `egui` | Windows, macOS, Linux | Rust | native | — | yes, and in any project of its toolkit | stable |
+| `gpui` | Windows, macOS, Linux | Rust | native | — | yes, and in any project of its toolkit | stable |
+| `gpui-ce` | Windows, macOS, Linux | Rust | native | — | yes, and in any project of its toolkit | stable |
+| `pyside` | Windows, macOS, Linux | Python, QML | native | — | yes, and in any project of its toolkit | stable |
+| `slint` | Windows, macOS, Linux | Rust, Slint | native | — | yes, and in any project of its toolkit | stable |
+| `winui` | Windows | C#, XAML | native | — | yes, and in any project of its toolkit | stable |
+| `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes, and in any project of its toolkit | stable |
 | `bubbletea` | Windows, macOS, Linux | Go | terminal | — | no | stable |
 | `ftxui` | Windows, macOS, Linux | C++ | terminal | — | no | stable |
 | `ink` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
 | `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | no | stable |
-| `ratatui` | Windows, macOS, Linux | Rust | terminal | — | yes, and in any native project | stable |
+| `ratatui` | Windows, macOS, Linux | Rust | terminal | — | yes, and in any project of its toolkit | stable |
 | `terminalgui` | Windows, macOS, Linux | C# | terminal | — | no | stable |
 | `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | no | stable |
 | `tview` | Windows, macOS, Linux | Go | terminal | — | no | stable |
