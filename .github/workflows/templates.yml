@@ -233,10 +233,11 @@ jobs:
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev libxkbcommon-x11-dev
           libwayland-dev libfontconfig-dev libfreetype-dev libvulkan-dev libx11-xcb-dev libxcb1-dev
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/gpui-ce -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -264,10 +265,11 @@ jobs:
       # GPUI 0.3.15 needs Rust 1.100.
       - run: rustup update stable --no-self-update
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/gpui -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -295,10 +297,11 @@ jobs:
       # eframe 0.38 needs Rust 1.95.
       - run: rustup update stable --no-self-update
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/egui -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -357,10 +360,11 @@ jobs:
       # Slint 1.19 needs Rust 1.95.
       - run: rustup update stable --no-self-update
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/slint -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -385,10 +389,11 @@ jobs:
         with:
           node-version: 22
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/zgx -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -410,10 +415,11 @@ jobs:
         with:
           node-version: 22
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/dioxus -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'windows-latest' }}
       - name: Install every item into two projects
         shell: bash
@@ -509,10 +515,11 @@ jobs:
       # Ratatui 0.30 needs Rust 1.88.
       - run: rustup update stable --no-self-update
       # The compiled dependencies: saved by main's runs on the system a pull request builds on, read by every run.
-      # Both projects share the made one's target.
+      # The key follows the template's Cargo.lock, whose crates the items bring, so that main saves the cache again
+      # when they change. Both projects share the target beside them, which the script keeps.
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: out/native/made -> target
+          workspaces: templates/ratatui -> ../../out/native/target
           save-if: ${{ github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest' }}
       - name: Install every item into two projects
         shell: bash
