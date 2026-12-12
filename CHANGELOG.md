@@ -92,6 +92,19 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   translation code and the components' package; each component's TCSS rules and texts (the keys it answers among
   them) sit in blocks of their own. CI installs every item into a project the tool made and into one made by
   `uv init`, on Linux and macOS, and drives every component in both languages, symbol sets and colour depths.
+- **Ink's native registry, and npm packages in native items.** ink's 12 base components and the 11 components of its
+  Agent page install alone, with `create-bodyshell add`, into any Node package in TypeScript that asks for Ink 8
+  (`registry/ink/`, named with `--stack ink` or `--registry`), and the agent components into a `minimal` project,
+  without the page. The native format gains a fifth kind of package: a toolkit may be an npm package
+  (`"ecosystem": "npm"`, read from `package.json`), and an item's `packages.npm` go into the `dependencies` of
+  `package.json`; since that file holds no marker, `check` compares the packages a component declares with those its
+  own files import. Texts may be kept in TypeScript catalogues (`src/i18n/en.ts`: an object, one text a line), which
+  the base item brings and `add` merges into by key. The base item holds the palette with its colour fallbacks, the
+  Unicode and ASCII symbols, the catalogues and the context the components read; in the template, the types they
+  are written with moved to the theme and the catalogues, the names of the settings' values to `src/i18n/names.ts`,
+  and the session takes the demo from the Agent page instead of naming it. CI installs every item into a project
+  the tool made and into a Node package written by hand, on Linux and macOS, and drives a screen of every component
+  in both languages and both symbol sets.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

@@ -1,7 +1,7 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui and textual templates, one by one, for projects that were not made by `create-bodyshell`:
+ratatui, terminalgui, textual and ink templates, one by one, for projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ ratatui, terminalgui and textual templates, one by one, for projects that were n
 | [`ratatui/`](ratatui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Rust terminal app that depends on Ratatui 0.30 ([how](#installing-a-ratatui-component)) |
 | [`terminalgui/`](terminalgui/registry.json) | 27, and the base item | `npx create-bodyshell add` | a C# terminal app on .NET 10 that depends on Terminal.Gui 2.6 ([how](#installing-a-terminalgui-component)) |
 | [`textual/`](textual/registry.json) | 25, and the base item | `npx create-bodyshell add` | a Python terminal app, set up with uv, that depends on Textual 8.2 ([how](#installing-a-textual-component)) |
+| [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -31,7 +32,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's and textual's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's and ink's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -41,9 +42,10 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's and textual's i
 [Installing an egui component](#installing-an-egui-component),
 [Installing a flutter component](#installing-a-flutter-component),
 [Installing an avalonia component](#installing-an-avalonia-component),
-[Installing a ratatui component](#installing-a-ratatui-component) and
-[Installing a terminalgui component](#installing-a-terminalgui-component) and
-[Installing a textual component](#installing-a-textual-component)).
+[Installing a ratatui component](#installing-a-ratatui-component),
+[Installing a terminalgui component](#installing-a-terminalgui-component),
+[Installing a textual component](#installing-a-textual-component) and
+[Installing an ink component](#installing-an-ink-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -193,9 +195,9 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
 package, Dart and its SDK), and a terminal template on such a toolkit (ratatui, on the Ratatui crate, terminalgui, on
-the Terminal.Gui NuGet package, and textual, on Textual's Python distribution: see [A terminal template's
-items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows only
-npm packages and CSS. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
+the Terminal.Gui NuGet package, textual, on Textual's Python distribution, and ink, on the Ink npm package: see [A
+terminal template's items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own,
+since shadcn knows only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
@@ -219,11 +221,13 @@ Four fields are Bodyshell's own:
   the versions a NuGet range (`[2.7.0,3.0.0)`), and the version the one the project's `.csproj` asks for, or the
   `Directory.Packages.props` above it under central package management. With `"ecosystem": "pub"`, the crate is an SDK
   that `pubspec.yaml`'s `environment` asks for (`dart` for its `sdk`, or `flutter`), the versions a pub constraint
-  (`^3.11.4`), and the version the lowest one the project's constraint takes.
+  (`^3.11.4`), and the version the lowest one the project's constraint takes. With `"ecosystem": "npm"`, the crate is
+  an npm package, the versions an npm range (`^8.0.0`), and the version the lowest one that the range `package.json`
+  gives the package takes (in its `dependencies`, else its peer, development or optional ones).
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
   dependencies of `pyproject.toml` (name, specifier, extras), or the NuGet packages to reference in the `.csproj`
-  (name, version, which goes to `Directory.Packages.props` under central package management), by ecosystem, as the
-  template's manifest declares them.
+  (name, version, which goes to `Directory.Packages.props` under central package management), or the npm packages to
+  add to the `dependencies` of `package.json` (name, range), by ecosystem, as the template's manifest declares them.
 - **`messages`**: the item's texts, as the template's translation files hold them, and merged into the project's file
   in its own format: in a TOML file (gpui-ce's `locales/fr.toml`) or a gettext catalogue (slint's `.po`), its texts in
   another language keyed by their English text; with `"keyed": true`, keyed by their TOML table and key, as pyside's
@@ -231,7 +235,10 @@ Four fields are Bodyshell's own:
   JSON file (zgx's `ui/locales/en.json` and `fr.json`), its texts in that file's language, English too, keyed by their
   dotted path (`"ds.select.placeholder"`), each at the top under its whole key with `"flat": true` (avalonia's
   `Assets/i18n/en.json`, and `gallery.en.json` for a module's own texts: the language is the last part of the name); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
-  the language of the file's folder, English too, keyed by their name. A text already there is not written twice.
+  the language of the file's folder, English too, keyed by their name; in a TypeScript module that exports an object
+  of texts, one a line (ink's `src/i18n/en.ts` and `fr.ts`: `'home.title': 'Welcome',`), its texts in that file's
+  language, English too, keyed by their key, each on a line before the one that closes the object. A text already
+  there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line with `"continues": true` belongs to the block of the line before
@@ -275,7 +282,9 @@ files import the project's package as `package:{snake}/…`, which the installer
 The registry derives an item from the template itself. Whatever a component adds to a shared file sits in a block
 marked for it (`@bodyshell:if component:slider` … `@bodyshell:end`): the lines of that block become `register`
 insertions, those of a translation file become `messages`, and those of `Cargo.toml`, `pyproject.toml`, a `.csproj`
-or `Directory.Packages.props` are the packages its manifest declares (`check` makes sure they agree). An item never
+or `Directory.Packages.props` are the packages its manifest declares (`check` makes sure they agree). `package.json`
+holds no comment, so no marker: the npm packages an item declares are those its own files import, the toolkit's aside
+(and the base item's, for a component), which `check` compares too. An item never
 carries the base item's files: a component that is the toolkit's own control in the base's theme (most of winui's, a
 few of avalonia's) brings no file. A JSON translation file holds no comment, so no
 marker: the manifest lists the keys that hold each component's texts (`components.items.<name>.messageKeys`, and the
@@ -291,7 +300,9 @@ code that reads them. In a project not made
 by `create-bodyshell`, the installer puts it in first; in a project made by `create-bodyshell`, the project already
 has it. Of its translation files, the texts its own files show come as `messages`, merged into the project's own
 (the rest belong to the template's pages); a translation file the project lacks is made, even with no text, since the
-base's code may read it. A template whose components belong to its core keeps them all in every project it makes; the
+base's code may read it. A TypeScript translation file is a module the base's code imports: the base item brings it
+as a file, its object holding the texts the base's files show and nothing else, and the other items' texts are merged
+into it. A template whose components belong to its core keeps them all in every project it makes; the
 registry still reads each item with its own components only, so their blocks tell them apart.
 
 ### A terminal template's items
@@ -345,6 +356,24 @@ textual follows the same pattern in Python, with what Textual asks:
 - **The module's stylesheet in the app.** `src/<package>/app.py` loads `agents/agents.tcss` under
   `agents || component:agent-model`, as ratatui declares its module: a project made by `create-bodyshell` without the
   Agent page gets the agent components' look with them. The page's own rules are the app's (`app.tcss`).
+
+ink follows the same pattern in TypeScript on Ink and React, with what Node changes:
+
+- **Its toolkit is an npm package**, which `package.json` asks for. That file holds no comment, so a component marks
+  nothing in it: the packages an item declares are those its own files import (React, for the base item), and `add`
+  writes them into the `dependencies` of `package.json`.
+- **A component adds no line to a shared file.** A module imports what it uses, so an item is its files and its texts,
+  and a component whose file imports another's needs that component (`select` takes the type of its options from
+  `radio-group`; the text field and the composer both bring `text-editing.ts`, which is no component). An item's files
+  name the app in no way, since nothing fills a name in a Node project.
+- **Its texts are keys of TypeScript catalogues** (`src/i18n/en.ts` and `fr.ts`: an exported object, one text a line),
+  which the base's code imports. The base item brings them as files with no text of the template's pages; a
+  component's texts sit in a block of its own in both, never inside its module's, and are merged into the project's
+  catalogues by key.
+- **What only the template needs stays out of the base**: reading the terminal and the settings, and the texts that
+  name their values (`src/i18n/names.ts`). The types the theme and the catalogues are written with (the colour depth,
+  the mode, the language) are the base's, and the session of `agent-model` takes its source from the app: the Agent
+  page gives it the demo, so the model does not need `agent-demo`.
 
 ### Installing a gpui-ce component
 
@@ -1127,11 +1156,92 @@ from 8.2.8), on Python 3.12 or newer like the template. From a new one:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing an ink component
+
+[`ink/`](ink/registry.json) holds the base item and 25 components, for a terminal app in TypeScript on Ink 8 and
+React 19:
+
+- **the 12 base components**, in `src/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md)
+  (`list`, `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the
+  `button`, `radio-group` and `select` of the Appearance page;
+- **the 11 components of the Agent page**, in `src/agent/components/`: `conversation`, `message`, `composer`,
+  `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, in `src/agent/`: the conversation as plain data with the pure function that applies an event to
+  it, the `AgentSource` a real agent implements, the session that joins them on a clock, and what the agent components
+  draw with, which all of them but the composer need, and **`agent-demo`**, an `AgentSource` that plays a sample
+  exchange.
+
+`npx create-bodyshell list --stack ink --components` lists them; each has a page in
+[`ink/docs/`](ink/docs/), which `npx create-bodyshell show <name> --stack ink` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 12 base components, which belong to
+the template's core: `add` reports them as present. The `minimal` profile lacks the agent components, which belong to
+its `agents` module: `npx create-bodyshell add conversation composer status-line` brings them, the components they need
+and their texts in both catalogues, without the Agent page.
+
+The items install into any other Node package in TypeScript that depends on Ink 8 (the items accept `^8.0.0`), on
+Node.js 22.12 or newer like the template. From a new one:
+
+1. **Make the package and ask for the toolkit.** `add` reads the range `package.json` gives Ink, takes the lowest
+   version of that range, and stops when the package does not name Ink (`E_TOOLKIT_MISSING`) or asks for a version the
+   items do not accept (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   mkdir my-app && cd my-app
+   npm init -y
+   npm pkg set type=module
+   npm install "ink@^8.0.0"
+   npm install --save-dev typescript @types/node @types/react
+   ```
+
+   Give `tsconfig.json` what the components are written for: `"module": "nodenext"`, `"jsx": "react-jsx"` and
+   `"resolveJsonModule": true` (the theme imports its palettes, which are JSON files). The template's
+   [`tsconfig.json`](../templates/ink/tsconfig.json) is a good start: the components compile under its strict options.
+
+2. **Add the components**, at the root of the package. A `package.json` alone does not say that a Node project takes
+   native items (a web project takes its components with shadcn), so name the registry: `--stack ink`, or `--registry`
+   with a folder or an address. The base item comes first on its own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack ink                           # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/ink  # from a clone
+   npm install                                                                      # React, which the base item added
+   ```
+
+   The base brings `src/ui.tsx` (the context the components read, a text in a colour of the palette, a framed box),
+   `src/theme/palette.ts` with the palettes (`light.json` and `dark.json`, with their 256-colour values; the 16-colour
+   fallback is in the code), `src/theme/symbols.ts` (Unicode and ASCII) and `src/i18n/` (`index.ts`, and the
+   catalogues `en.ts` and `fr.ts`); it adds `react` to the `dependencies` of `package.json`, and `add` says so. A base
+   component brings its file in `src/components/`; an agent component brings its file in `src/agent/components/` and
+   its texts, one a line, in the objects of `en.ts` and `fr.ts`.
+
+3. **Wire the base into the app.** Around the app, give the components what they draw with:
+
+   ```tsx
+   <UiContext.Provider value={{ theme: makeTheme(mode, depth), sym: UNICODE, t: translator(language), language }}>
+     <App />
+   </UiContext.Provider>
+   ```
+
+   `mode` is `dark` or `light`; `depth` is `truecolor`, `256`, `16`, or `none` when `NO_COLOR` is set; `ASCII` stands
+   in for `UNICODE` in a terminal without Unicode; `language` is `en` or `fr`. A component takes the keys only while
+   its `focused` property is true: the app says which one has the focus. The app's own texts go into `en.ts` and
+   `fr.ts`, one a line, and `fr.ts` must have the keys of `en.ts`, which the compiler checks. The agent components
+   draw a `Conversation` (`src/agent/events.ts`), which `applyEvent` changes as an agent's events arrive;
+   `<AgentSession source={…}>` keeps one for the app and `useAgentSession()` reads it. The base item's `docs` say the
+   same.
+
+4. **Test:** `npm test`, with Ink's test terminal (`ink-testing-library`), as
+   `scripts/native-registry/ink/wired/test/showcase.test.tsx` does for every component.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
+`"reinstall": true` when `package.json` gained a package.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, ink):
 
 ```bash
 cd packages/create-bodyshell
@@ -1149,8 +1259,8 @@ A native registry is installed by create-bodyshell itself (`scripts/test-native-
 projects: one made by `create-bodyshell` with the profile `minimal`, and one made by `cargo new` (`uv init` for
 pyside and textual, `flutter create` for flutter, a WinUI 3 project written by hand for winui,
 `scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
-a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`) and set up as the base
-item says. Every item is added one by one (the base item first in the second
+a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`, a Node package written
+by hand for ink, `scripts/native-registry/ink`) and set up as the base item says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
@@ -1164,7 +1274,11 @@ every component and tests that drive it on a simulated terminal: it draws in Eng
 found, in Unicode and in ASCII, its components take their keys, its dialog opens over it and the demo agent plays into
 the agent components. textual's projects both get a test (`scripts/native-registry/textual`) that sets the base up as
 its docs say and drives every component, light and dark, in truecolor and in 16 colours, with Unicode and ASCII
-symbols, in English and in French, with no key shown in place of its text. Run it before pushing a change to a native
+symbols, in English and in French, with no key shown in place of its text. ink's projects both get a screen of every
+component and tests that drive it on Ink's test terminal (`scripts/native-registry/ink`): it draws light and dark at
+every colour depth, with Unicode and ASCII symbols, its base components take their keys only with the focus, and the
+demo agent plays an exchange into the agent components, in English and in French with no key shown in place of its
+text; the second project's `package.json` gets React from the base item. Run it before pushing a change to a native
 component:
 
 ```bash

@@ -3,9 +3,9 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3, an Avalonia or a
-#     Terminal.Gui project written by hand, set up as the registry's base item says), to which the base item, then
-#     every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3, an Avalonia, a
+#     Terminal.Gui or an Ink project written by hand, set up as the registry's base item says), to which the base
+#     item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
@@ -16,9 +16,11 @@
 # terminalgui's are C#: there the hand-written project gets a screen of every component and tests that drive it on a
 # simulated terminal (scripts/native-registry/terminalgui). textual's are Python on Textual: there both projects get a
 # test that drives every component, in English and in French, with Unicode and ASCII symbols, in truecolor and in 16
-# colours (scripts/native-registry/textual).
+# colours (scripts/native-registry/textual). ink's are TypeScript on Ink and React: there both projects get a screen of
+# every component and tests that drive it on Ink's test terminal, with Unicode and ASCII symbols, in English and in
+# French, the demo agent playing into the agent components (scripts/native-registry/ink).
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|ink|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -375,6 +377,42 @@ smoke.log
       sed "s/@XUNIT@/$xunit/" "$project/wired/Tests/NativeApp.Tests.csproj" > "$1/$dotnet_tests"
     }
     ;;
+  ink)
+    ecosystem=npm
+    project="$root/scripts/native-registry/ink"
+    template="$root/templates/ink"
+    # A Node package written by hand, as one starts an Ink app in TypeScript: Ink at the version the items are written
+    # for, and the template's versions of TypeScript, of the types and of Ink's test library, with its compiler options.
+    # React is not there: the base item adds it.
+    fresh_project() { # <folder> <toolkit package> <toolkit versions>
+      mkdir -p "$1/src"
+      cp "$project/project/src/main.tsx" "$1/src/"
+      cp "$template/tsconfig.json" "$template/tsconfig.test.json" "$1/"
+      node -e '
+        const fs = require("fs");
+        const [from, to, template, ink] = process.argv.slice(1);
+        const dev = JSON.parse(fs.readFileSync(template, "utf8")).devDependencies;
+        const fill = { INK: ink, TYPES_NODE: dev["@types/node"], TYPES_REACT: dev["@types/react"], INK_TESTING_LIBRARY: dev["ink-testing-library"], TYPESCRIPT: dev.typescript };
+        fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/@([A-Z_]+)@/g, (_, name) => fill[name]));
+      ' "$project/project/package.json" "$1/package.json" "$template/package.json" "$3"
+      printf 'node_modules/\ndist/\n' > "$1/.gitignore"
+    }
+    # The base item alone: the package builds before any component brings a text to the catalogues.
+    base_alone() { # <folder>
+      (cd "$1" && npm install --no-audit --no-fund && npm run build)
+    }
+    # The app set up as the base item's docs say, around a screen of every component, and the tests that drive it.
+    declare_modules() { # <folder>
+      mkdir -p "$1/test"
+      cp "$project/wired/src/main.tsx" "$project/wired/src/showcase.tsx" "$1/src/"
+      cp "$project/wired/test/showcase.test.tsx" "$1/test/"
+    }
+    # The project made by create-bodyshell gets the same screen and its tests, beside its own.
+    made_tests() { # <folder>
+      cp "$project/wired/src/showcase.tsx" "$1/src/"
+      cp "$project/wired/test/showcase.test.tsx" "$1/test/"
+    }
+    ;;
   flutter)
     ecosystem=pub
     # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
@@ -582,6 +620,27 @@ case "$ecosystem" in
     # Where the analyzer or a test names a file: `lib\widgets\toast.dart:12:5`, `test/toast_test.dart:40:7`.
     fault='([^\s:"'"'"']+\.dart):\d+'
     ;;
+  npm)
+    # package.json asks for the toolkit's version: nothing to lock before adding.
+    lock() { :; }
+    # The packages, those the items added to package.json among them, then the build, where the compiler's strict
+    # options make an unused name an error, and the tests.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        if [ -f package-lock.json ]; then
+          npm ci --no-audit --no-fund 2>&1 | tee "$2" || exit 1
+        else
+          npm install --no-audit --no-fund 2>&1 | tee "$2" || exit 1
+        fi
+        npm run build 2>&1 | tee -a "$2" || exit 1
+        npm test 2>&1 | tee -a "$2" || exit 1
+      )
+    }
+    # Where the compiler or a test names a file: `src/components/table.tsx(12,5): error TS…`, `src/ui.tsx:40:7`.
+    fault='([^\s(:"'"'"']+\.tsx?)[(:]\d+'
+    ;;
   nuget)
     # NuGet asks the project file for the toolkit's version: nothing to lock.
     lock() { :; }
@@ -713,7 +772,13 @@ echo "registry/$stack: every item adds to $what, which builds and passes its tes
 what="a project not made by create-bodyshell"
 fresh_project "$fresh" "$toolkit_crate" "$toolkit_version"
 lock "$fresh"
-for item in "${items[@]}"; do add "$fresh" "$what" "$item"; done
+for item in "${items[@]}"; do
+  add "$fresh" "$what" "$item"
+  # Where a stack says how, the base item alone must build already.
+  if [ "$item" = "${base[0]}" ] && declare -F base_alone > /dev/null; then
+    base_alone "$fresh" || fail "$what does not build with the base item alone"
+  fi
+done
 declare_modules "$fresh"
 check_project "$fresh" "$what"
 add_again "$fresh" "$what" "${items[@]}"
