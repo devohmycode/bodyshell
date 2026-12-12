@@ -3,9 +3,9 @@
 # from this repository, into two projects:
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
-#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, a WinUI 3, an Avalonia or a
-#     Terminal.Gui project written by hand, set up as the registry's base item says), to which the base item, then
-#     every item, is added one by one.
+#   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, `go mod init`, a WinUI 3, an
+#     Avalonia or a Terminal.Gui project written by hand, set up as the registry's base item says), to which the base
+#     item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
 # zgx's items are Luau: there the tests are zgx's lint and a page of every component built headless
@@ -16,9 +16,10 @@
 # terminalgui's are C#: there the hand-written project gets a screen of every component and tests that drive it on a
 # simulated terminal (scripts/native-registry/terminalgui). textual's are Python on Textual: there both projects get a
 # test that drives every component, in English and in French, with Unicode and ASCII symbols, in truecolor and in 16
-# colours (scripts/native-registry/textual).
+# colours (scripts/native-registry/textual). bubbletea's are Go: Go has no warning, so `go vet` must find nothing and
+# gofmt nothing to reformat, and the tests the items bring must pass.
 #
-#   scripts/test-native-registry.sh avalonia|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `made/target` in the work folder.
@@ -141,6 +142,45 @@ case "$stack" in
         echo
         echo 'fn main() {}'
       } > "$1/src/main.rs"
+    }
+    ;;
+  bubbletea)
+    ecosystem=go
+    # A Go module as `go mod init` makes it, its path in several parts as a real one's, requiring Bubble Tea as the
+    # base item's docs ask.
+    fresh_project() { # <folder> <toolkit module> <toolkit version>
+      mkdir -p "$1"
+      (
+        cd "$1"
+        go mod init example.com/native/app
+        printf 'package main\n\nfunc main() {}\n' > main.go
+        go get "$2@$3"
+      )
+    }
+    # The modules the new ones require and go.sum, as the base item's docs say, and a main that draws with the base:
+    # the theme at the terminal's depth, a frame, and a text of a component's catalogue in French.
+    declare_modules() { # <folder>
+      cat > "$1/main.go" <<'EOF'
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"example.com/native/app/internal/components"
+	"example.com/native/app/internal/i18n"
+	"example.com/native/app/internal/theme"
+)
+
+func main() {
+	depth, _ := theme.DetectDepth(os.LookupEnv)
+	t := theme.New(true, depth, theme.SymbolsFor(false))
+	box := components.Frame{Title: i18n.For(i18n.FR).T("agent.assistant"), Border: t.Border, Header: t.Bold}
+	fmt.Println(strings.Join(box.Render(t.Sym, []string{" native app"}, 24, 0), "\n"))
+}
+EOF
+      (cd "$1" && go mod tidy)
     }
     ;;
   zgx)
@@ -581,6 +621,28 @@ case "$ecosystem" in
     }
     # Where the analyzer or a test names a file: `lib\widgets\toast.dart:12:5`, `test/toast_test.dart:40:7`.
     fault='([^\s:"'"'"']+\.dart):\d+'
+    ;;
+  go)
+    # go.mod asks for the toolkit's version: nothing to lock before adding.
+    lock() { :; }
+    # In a project it made, the tool adds with `git apply`, which writes CRLF where git's core.autocrlf is on (a
+    # Windows machine): gofmt would report every file it wrote. The lines stay as the template has them.
+    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
+    # Go's compiler has no warning: gofmt must find nothing to reformat and `go vet` nothing to report, then the tests
+    # run, those the items brought among them.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        unformatted=$(gofmt -l . 2>&1 | tee "$2")
+        [ -z "$unformatted" ] || { echo "gofmt would reformat: $unformatted" | tee -a "$2"; exit 1; }
+        go build ./... 2>&1 | tee -a "$2" || exit 1
+        go vet ./... 2>&1 | tee -a "$2" || exit 1
+        go test -count=1 ./... 2>&1 | tee -a "$2" || exit 1
+      )
+    }
+    # Where gofmt, the compiler, vet or a test names a file: `internal/components/list.go:12:5: …`, `list_test.go:20: …`.
+    fault='([^\s:"]+\.go):\d+'
     ;;
   nuget)
     # NuGet asks the project file for the toolkit's version: nothing to lock.

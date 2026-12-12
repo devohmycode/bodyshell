@@ -2,9 +2,10 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, dioxus, egui, flutter,
-# gpui, gpui-ce, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a project it made
-# and into one made by `cargo new`, `uv init`, `flutter create` or by hand (`scripts/test-native-registry.sh`).
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, bubbletea, dioxus, egui,
+# flutter, gpui, gpui-ce, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a project
+# it made and into one made by `cargo new`, `uv init`, `flutter create`, `go mod init` or by hand
+# (`scripts/test-native-registry.sh`).
 #
 # A pull request builds only the templates it changes: the `changes` job lists the stacks whose `templates/<stack>/`
 # or `registry/<stack>/` it touches, and every template job runs only when its stack is in that list. Every template
@@ -128,7 +129,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\ngpui\ngpui-ce\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -569,6 +570,33 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh textual out/native
+
+  # Every item of bubbletea's native registry, the first in Go, added by create-bodyshell one by one to a project it
+  # made (minimal), whose dialog and notification belong to the template's core, so that it gets the other base
+  # components and the agent ones, and to a module made by `go mod init`: gofmt and `go vet` find nothing, the tests
+  # the items bring pass, and adding the items again changes nothing. On the systems that build bubbletea.
+  registry-bubbletea:
+    name: registry bubbletea (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'bubbletea')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Bubble Tea 2.2 needs Go 1.26.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: templates/bubbletea/go.sum
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh bubbletea out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1537,6 +1565,7 @@ jobs:
       - registry-textual
       - registry-winui
       - registry-avalonia
+      - registry-bubbletea
       - registry-zgx
       - format-react
       - format-vue

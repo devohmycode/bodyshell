@@ -87,8 +87,10 @@ apply to terminal apps. Section T applies to terminal apps only.
 - E4. **[check]** Every file rule, JSON key or item of every module, and every `components.messages` glob, matches
   something; every profile generates. A module's `requires` are modules that exist.
 - E5. **[check]** npm packages, scripts and package fields only a module uses are declared on it (`npm`, `scripts`,
-  `packageFields`), and what is declared exists; Cargo or NuGet dependencies of a module are behind markers. The crates
-  of a component's block in `Cargo.toml` are those its `packages.cargo` declares. Check by hand that nothing is
+  `packageFields`), and what is declared exists; Cargo, NuGet or Go dependencies of a module are behind markers. The
+  crates of a component's block in `Cargo.toml` are those its `packages.cargo` declares, and the same holds for its
+  `packages.pip` (`pyproject.toml`), `packages.nuget` (the `.csproj` and `Directory.Packages.props`) and `packages.go`
+  (`go.mod`, where the components that share a module share its block). Check by hand that nothing is
   missing: generate `minimal` and build it.
 - E6. **[check]** `install.command` and `next` give the commands to start; `components` is declared when single
   components can be added (`add <name>`), and `check` loads their catalogue.
@@ -152,7 +154,7 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
-  declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui and textual): `registry --check`
+  declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui, textual and bubbletea): `registry --check`
   passes,
   and CI installs every item (`test-registry.sh`, `test-native-registry.sh`).
 
@@ -321,7 +323,7 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | H4 sources in notices | not checked | ✓ | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | ✓ `tsc` only | ✓ pytest | ✓ `-D warnings` | ✓ `go vet` | ✓ `TreatWarningsAsErrors` | ✓ `tsc` only | ✓ `go vet` | ✓ `-Werror` |
 | A1, A3–A5, I1 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| K4, L5, L6 (components one by one) | n/a | ✓ native registry | ✓ native registry | n/a | ✓ native registry | n/a | n/a | n/a |
+| K4, L5, L6 (components one by one) | n/a | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | n/a | n/a | n/a |
 
 Notes on cells. T1: Ink drops the mouse reports (README "Where this template differs"); Bubble Tea's mouse opens a
 page of the pane and scrolls, a click on a control does nothing (README). T3: ink `src/main.tsx` restores on
