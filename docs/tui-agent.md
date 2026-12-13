@@ -1,8 +1,9 @@
 # The Agent page of a terminal app
 
-What the `agent` profile adds to the four terminal templates (`ink`, `textual`, `ratatui`, `bubbletea`): one page
-where a person talks with an AI agent and follows what it does, and the components that page is made of. It builds
-on the shell of [tui-shell.md](tui-shell.md): same layout, keys, palette, symbols and settings.
+What the `agent` profile adds to the eight terminal templates (`ink`, `textual`, `ratatui`, `bubbletea`,
+`terminalgui`, `opentui`, `tview`, `ftxui`): one page where a person talks with an AI agent and follows what it does,
+and the components that page is made of. It builds on the shell of [tui-shell.md](tui-shell.md): same layout, keys,
+palette, symbols and settings.
 
 Status: validated on 2026-12-04.
 
