@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "A row of tabs, ` General │ Display │ Advanced `: ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted. It is FTXUI's Menu, laid out in a row.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/tabs.cpp"
+    }
+  ],
+  "docs": "Tabs is in src/components/tabs.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/tabs.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tabs.cpp",
+      "content": "#include \"components/tabs.hpp\"\n\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n\nnamespace app::components {\n\nTabBar::TabBar(const Theme& theme) : theme_(theme) {\n  ftxui::MenuOption option;\n  option.entries = &titles;\n  option.selected = &selected;\n  option.direction = ftxui::Direction::Right;\n  option.elements_infix = [this] { return styled(theme_.sym->divider, theme_.muted()); };\n  option.entries_option.transform = [this](const ftxui::EntryState& state) {\n    const Style style = !state.active ? theme_.muted()\n                        : Focused()   ? theme_.selected(true)\n                                      : theme_.accent().with_bold();\n    return styled(\" \" + state.label + \" \", style);\n  };\n  menu_ = ftxui::Menu(std::move(option));\n  Add(menu_);\n}\n\nbool TabBar::OnEvent(ftxui::Event event) {\n  const int count = static_cast<int>(titles.size());\n  if (count == 0) {\n    return false;\n  }\n  if (event.is_mouse()) {\n    return menu_->OnEvent(event);\n  }\n  if (keys::left(event)) {\n    selected = (selected + count - 1) % count;\n  } else if (keys::right(event)) {\n    selected = (selected + 1) % count;\n  } else {\n    return false;\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/tabs.cpp"
+    },
+    {
+      "path": "src/components/tabs.hpp",
+      "content": "// A row of tabs, ` General │ Display │ Advanced `: ← → (h l) open the tab before or after, round; a click opens\n// the tab under it. The open one stands out, the others are muted. It is FTXUI's Menu, laid out in a row and\n// drawn in the theme.\n#pragma once\n\n#include <string>\n#include <vector>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass TabBar : public ftxui::ComponentBase {\n public:\n  explicit TabBar(const Theme& theme);\n\n  /// The tabs' titles: the page sets them, and sets them again when the language changes.\n  std::vector<std::string> titles;\n  /// The open tab.\n  int selected = 0;\n\n private:\n  bool OnEvent(ftxui::Event event) override;\n\n  const Theme& theme_;\n  ftxui::Component menu_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/tabs.hpp"
+    }
+  ]
+}

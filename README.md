@@ -104,7 +104,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `winui` | Windows | C#, XAML | native | — | yes, and in any project of its toolkit | stable |
 | `zgx` | Windows, macOS, Linux | Rust, Luau | native | — | yes, and in any project of its toolkit | stable |
 | `bubbletea` | Windows, macOS, Linux | Go | terminal | — | yes, and in any project of its toolkit | stable |
-| `ftxui` | Windows, macOS, Linux | C++ | terminal | — | no | stable |
+| `ftxui` | Windows, macOS, Linux | C++ | terminal | — | yes, and in any project of its toolkit | stable |
 | `ink` | Windows, macOS, Linux | TypeScript | terminal | — | yes, and in any project of its toolkit | stable |
 | `opentui` | Windows, macOS, Linux | TypeScript | terminal | — | yes, and in any project of its toolkit | stable |
 | `ratatui` | Windows, macOS, Linux | Rust | terminal | — | yes, and in any project of its toolkit | stable |

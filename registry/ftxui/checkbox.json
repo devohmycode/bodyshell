@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter or Space ticks and unticks it, and so does a click. It is FTXUI's Checkbox, drawn in the theme.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/checkbox.cpp"
+    }
+  ],
+  "docs": "Checkbox is in src/components/checkbox.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/checkbox.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/checkbox.cpp",
+      "content": "#include \"components/checkbox.hpp\"\n\n#include <utility>\n\n#include \"elements.hpp\"\n\nnamespace app::components {\n\nCheckbox::Checkbox(const Theme& theme) : theme_(theme) {\n  ftxui::CheckboxOption option;\n  option.label = &label;\n  option.checked = &checked;\n  option.transform = [this](const ftxui::EntryState& state) {\n    const bool ticked = state.state;\n    return ftxui::hbox({\n        styled(ticked ? theme_.sym->check_on : theme_.sym->check_off, ticked ? theme_.accent() : theme_.text()),\n        ftxui::text(\" \"),\n        styled(state.label, Focused() ? theme_.focus() : theme_.text()),\n    });\n  };\n  Add(ftxui::Checkbox(std::move(option)));\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/checkbox.cpp"
+    },
+    {
+      "path": "src/components/checkbox.hpp",
+      "content": "// A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter or Space ticks and unticks it, and so does\n// a click. It is FTXUI's Checkbox, drawn in the theme.\n#pragma once\n\n#include <string>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Checkbox : public ftxui::ComponentBase {\n public:\n  explicit Checkbox(const Theme& theme);\n\n  /// What the box says: the page sets it, and sets it again when the language changes.\n  std::string label;\n  bool checked = false;\n\n private:\n  const Theme& theme_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/checkbox.hpp"
+    }
+  ]
+}

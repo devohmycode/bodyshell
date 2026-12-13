@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.thinking": "Thinking",
+        "agent.thought": "Thought for {seconds} s"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.thinking": "Réflexion",
+        "agent.thought": "A réfléchi {seconds} s"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/reasoning.cpp"
+    }
+  ],
+  "docs": "Reasoning is in src/agent/reasoning.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/reasoning.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/reasoning.cpp",
+      "content": "#include \"agent/reasoning.hpp\"\n\n#include <algorithm>\n#include <string>\n\n#include \"text.hpp\"\n\nnamespace app::agent::reasoning {\n\nRows rows(const ReasoningBlock& reasoning, int indent, std::optional<int> fold, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  if (!reasoning.took) {\n    const auto secs = std::max<std::int64_t>(0, (ctx.now - reasoning.started).count()) / 1000;\n    const std::string label = std::string(i18n::tr(ctx.lang, \"agent.thinking\")) + std::string(t.sym->ellipsis) + \" \" +\n                              std::to_string(secs) + \" s\";\n    return {{.spans = {gap(indent), {label, t.muted()}}}};\n  }\n  const auto secs = (std::max<std::int64_t>(0, reasoning.took->count()) + 500) / 1000;\n  const std::string mark(reasoning.open ? t.sym->dropdown : t.sym->pointer);\n  const std::string label = mark + \" \" + i18n::tr(ctx.lang, \"agent.thought\", {{\"seconds\", std::to_string(secs)}});\n  Row head{.spans = {gap(indent), {label, t.muted()}}, .fold = fold};\n  if (fold && fold == ctx.selected) {\n    head = selected(std::move(head), indent, ctx.width, t);\n  }\n  Rows out{std::move(head)};\n  if (reasoning.open) {\n    for (const std::string& line : text::wrap(reasoning.text, ctx.width - indent - 2)) {\n      out.push_back({.spans = {gap(indent + 2), {line, t.muted()}}});\n    }\n  }\n  return out;\n}\n\n}  // namespace app::agent::reasoning\n",
+      "target": "src/agent/reasoning.cpp"
+    },
+    {
+      "path": "src/agent/reasoning.hpp",
+      "content": "// The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded (`▾`), its\n// text under it, in muted text.\n#pragma once\n\n#include <optional>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::reasoning {\n\n/// The reasoning's rows, `indent` columns in. `fold` is its number among the blocks that fold, once it folds.\n[[nodiscard]] Rows rows(const ReasoningBlock& reasoning, int indent, std::optional<int> fold, const Ctx& ctx);\n\n}  // namespace app::agent::reasoning\n",
+      "target": "src/agent/reasoning.hpp"
+    }
+  ]
+}

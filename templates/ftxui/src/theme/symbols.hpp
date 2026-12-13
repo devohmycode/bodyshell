@@ -1,5 +1,5 @@
-// The characters the interface draws with: Unicode by default, ASCII for terminals without it (a setting,
-// `BODYSHELL_ASCII=1`, or a locale that is not UTF-8; see terminal.hpp).
+// The characters the interface draws with: Unicode by default, ASCII for terminals without it, as the app decides
+// (from its settings, or a locale that is not UTF-8) and tells `Theme`.
 #pragma once
 
 #include <string_view>
@@ -48,15 +48,19 @@ struct Symbols {
   /// The arrow keys, as the status bar and the hints name them.
   std::string_view up_down;
   std::string_view left_right;
-  // @bodyshell:if agents
-  /// The state of a task or a tool call, on the Agent page.
+  // @bodyshell:if component:plan
+  /// The state of a task or a tool call, in a plan.
   std::string_view waiting;
   std::string_view running;
   std::string_view done;
   std::string_view failed;
   std::string_view cancelled;
+  // @bodyshell:end
+  // @bodyshell:if component:code-block
   /// The end of a text still arriving.
   std::string_view caret;
+  // @bodyshell:end
+  // @bodyshell:if component:conversation
   /// Something new below, in the conversation.
   std::string_view below;
   // @bodyshell:end
@@ -87,13 +91,17 @@ inline constexpr Symbols kUnicode{
     .spinner = 15,  // ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏
     .up_down = "↑↓",
     .left_right = "←→",
-    // @bodyshell:if agents
+    // @bodyshell:if component:plan
     .waiting = "○",
     .running = "●",
     .done = "✓",
     .failed = "✗",
     .cancelled = "–",
+    // @bodyshell:end
+    // @bodyshell:if component:code-block
     .caret = "▍",
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
     .below = "↓",
     // @bodyshell:end
 };
@@ -123,13 +131,17 @@ inline constexpr Symbols kAscii{
     .spinner = 2,  // | / - and a backslash
     .up_down = "Up/Down",
     .left_right = "Left/Right",
-    // @bodyshell:if agents
+    // @bodyshell:if component:plan
     .waiting = "o",
     .running = "*",
     .done = "+",
     .failed = "x",
     .cancelled = "-",
+    // @bodyshell:end
+    // @bodyshell:if component:code-block
     .caret = "_",
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
     .below = "v",
     // @bodyshell:end
 };

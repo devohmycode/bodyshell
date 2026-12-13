@@ -68,17 +68,23 @@ class AppearancePage : public Page {
 };
 
 AppearancePage::AppearancePage(Shell& shell) : Page(shell, PageId::Appearance) {
+  // @bodyshell-example radio-group
   theme_ = std::make_shared<components::RadioRow>(shell.theme(), [this](int option) {
     shell_.change([option](Settings& s) { s.theme = value_at(kThemes, option); });
   });
+  // @bodyshell-example-end
+  // @bodyshell-example select
   language_ = std::make_shared<components::Select>(shell.theme(), [this](int option) {
     shell_.change([option](Settings& s) { s.language = value_at(kLanguages, option); });
     language_->selected = index_of(kLanguages, shell_.settings().language);
   });
+  // @bodyshell-example-end
   symbols_ = std::make_shared<components::RadioRow>(shell.theme(), [this](int option) {
     shell_.change([option](Settings& s) { s.symbols = value_at(kSymbols, option); });
   });
+  // @bodyshell-example button
   restore_ = std::make_shared<components::Button>(shell.theme(), [this] { restore(); });
+  // @bodyshell-example-end
   add(ControlKind::Choice, theme_);
   add(ControlKind::Select, language_);
   add(ControlKind::Choice, symbols_);

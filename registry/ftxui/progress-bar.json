@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progress bar, `████████░░░░░░░░  50%` (`########--------` in ASCII), with its value: ← → change it by a tenth, Enter or Space fills it little by little, or stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/progress.cpp"
+    }
+  ],
+  "docs": "Progress bar is in src/components/progress.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/progress-bar.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/progress.cpp",
+      "content": "#include \"components/progress.hpp\"\n\n#include <algorithm>\n#include <string>\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nnamespace {\n\n/// How often a running bar grows, by 2 %.\nconstexpr std::chrono::milliseconds kStep{100};\n\n}  // namespace\n\nProgress::Progress(const Theme& theme, std::function<Clock::time_point()> now)\n    : theme_(theme), now_(std::move(now)) {}\n\nvoid Progress::tick() {\n  if (!since_) {\n    return;\n  }\n  const auto steps = static_cast<int>((now_() - *since_) / kStep);\n  if (steps <= 0) {\n    return;\n  }\n  percent = std::min(100, percent + 2 * steps);\n  if (percent >= 100) {\n    since_.reset();\n  } else {\n    *since_ += steps * kStep;\n  }\n}\n\nftxui::Element Progress::OnRender() {\n  const Symbols& sym = *theme_.sym;\n  const int cells = std::max(0, width - 6);\n  const int full = cells * std::clamp(percent, 0, 100) / 100;\n  std::string label = std::to_string(percent) + \"%\";\n  label.insert(0, static_cast<std::size_t>(std::max(0, 5 - text::width(label))), ' ');\n  return ftxui::hbox({\n      styled(text::repeat(sym.bar_full, full), Focused() ? theme_.accent().with_bold() : theme_.accent()),\n      styled(text::repeat(sym.bar_empty, cells - full), theme_.muted()),\n      styled(label, theme_.text()),\n  });\n}\n\nbool Progress::OnEvent(ftxui::Event event) {\n  if (keys::left(event)) {\n    percent = std::max(0, percent - 10);\n  } else if (keys::right(event)) {\n    percent = std::min(100, percent + 10);\n  } else if (keys::press(event)) {\n    if (since_) {\n      since_.reset();\n    } else {\n      if (percent >= 100) {\n        percent = 0;\n      }\n      since_ = now_();\n    }\n  } else {\n    return false;\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/progress.cpp"
+    },
+    {
+      "path": "src/components/progress.hpp",
+      "content": "// A progress bar, `████████░░░░░░░░  50%` (`########--------` in ASCII): ← → change it by a tenth, Enter or\n// Space fills it little by little, or stops it. It is drawn cell by cell rather than with FTXUI's `gauge`, whose\n// characters have no ASCII form and whose empty part is blank: the bar must still read without colours.\n#pragma once\n\n#include <chrono>\n#include <functional>\n#include <optional>\n\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Progress : public ftxui::ComponentBase {\n public:\n  using Clock = std::chrono::steady_clock;\n\n  /// A bar that reads the time from `now` (the shell's clock, which the tests move by hand).\n  Progress(const Theme& theme, std::function<Clock::time_point()> now);\n\n  /// From 0 to 100.\n  int percent = 0;\n  /// The columns the bar takes, its percentage included.\n  int width = 40;\n\n  /// Whether the bar fills by itself.\n  [[nodiscard]] bool running() const { return since_.has_value(); }\n\n  /// Grows a running bar by 2 % for each tenth of a second gone by; it stops when full.\n  void tick();\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n  bool Focusable() const override { return true; }\n\n  const Theme& theme_;\n  std::function<Clock::time_point()> now_;\n  /// Since when the bar fills by itself, if it does.\n  std::optional<Clock::time_point> since_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/progress.hpp"
+    }
+  ]
+}

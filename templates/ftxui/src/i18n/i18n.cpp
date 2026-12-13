@@ -38,13 +38,7 @@ char lower(char c) {
 }  // namespace
 
 std::string_view name(Lang lang) {
-  switch (lang) {
-    case Lang::Fr:
-      return "Français";
-    case Lang::En:
-      break;
-  }
-  return "English";
+  return tr(lang, "lang.name");
 }
 
 Lang from_locale(std::string_view locale) {

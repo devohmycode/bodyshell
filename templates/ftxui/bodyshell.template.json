@@ -18,7 +18,7 @@
     "cons": [
       "Built and tested in CI with GCC and Clang on Linux, MSVC on Windows and Apple Clang on macOS.",
       "A terminal interface: text in the terminal's cells, no window of its own. The first configure needs the network and builds FTXUI from source.",
-      "Components come with modules, not one by one."
+      "Its base components come with every project of the template; one by one, they and its agent components install only into a CMake project that fetches FTXUI 7, from a registry in Bodyshell's own format."
     ]
   },
   "requirements": [
@@ -147,6 +147,161 @@
     "cmake --build build --config Release --parallel 4",
     "ctest --test-dir build -C Release --output-on-failure"
   ],
+  "components": {
+    "messages": ["src/i18n/en.hpp", "src/i18n/fr.hpp"],
+    "examples": ["src/pages/components.cpp", "src/pages/appearance.cpp", "src/pages/agent.cpp", "src/shell.cpp"],
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-ftxui",
+      "toolkit": { "crate": "ftxui", "version": "7.0.3", "ecosystem": "cmake" },
+      "base": {
+        "title": "FTXUI base",
+        "description": "What every FTXUI component stands on: the palette in light and dark with its 256-colour, 16-colour and NO_COLOR fallbacks and the styles drawn with it, the Unicode and ASCII symbols, text measured in terminal columns, the boxes and the scrolled area the components draw with, the keys they share, the translation code with its English and French catalogues, and cmake/Components.cmake, which builds them into a target. It reads no setting of the template.",
+        "files": [
+          "cmake/Components.cmake",
+          "cmake/Palette.cmake",
+          "src/theme/theme.hpp",
+          "src/theme/theme.cpp",
+          "src/theme/symbols.hpp",
+          "src/theme/light.json",
+          "src/theme/dark.json",
+          "src/text.hpp",
+          "src/text.cpp",
+          "src/elements.hpp",
+          "src/elements.cpp",
+          "src/components/keys.hpp",
+          "src/i18n/text.hpp",
+          "src/i18n/i18n.hpp",
+          "src/i18n/i18n.cpp",
+          "src/i18n/en.hpp",
+          "src/i18n/fr.hpp"
+        ],
+        "docs": "Fetch FTXUI 7.0.3 or a later 7.x in CMakeLists.txt, as FetchContent_Declare(ftxui URL https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz) then FetchContent_MakeAvailable(ftxui) (add reads the version from its URL or its GIT_TAG), then include(cmake/Components.cmake) and use_components(<target>) for the target that draws them: it gets the sources of the base and of every component added (each item adds its own lines to cmake/Components.cmake), src as an include folder, the palette's header written from src/theme/light.json and src/theme/dark.json, C++20, /utf-8 with MSVC, and FTXUI's component, dom and screen libraries. Draw with app::Theme(dark, depth, ascii): dark or light, the terminal's colour depth (app::ColorDepth: TrueColor when COLORTERM is truecolor or 24bit or WT_SESSION is set, Ansi256 when TERM holds 256, NoColor when NO_COLOR is set, else Ansi16) and ASCII symbols for a terminal without Unicode; every component draws with that theme. app::i18n::tr(lang, \"key\") gives a text of src/i18n/en.hpp or fr.hpp, where each item adds its own; a key the English catalogue lacks stops the build."
+      }
+    },
+    "items": {
+      "list": {
+        "title": "Selectable list",
+        "description": "A selectable list in a box: ↑ ↓ (k j), Home, End, Page Up and Page Down move the selected row, Enter or Space picks it, a click selects and picks the row under it. It is FTXUI's Menu, in a box and in the theme.",
+        "files": ["src/components/list.hpp", "src/components/list.cpp"]
+      },
+      "table": {
+        "description": "A table in a box, with a header row: ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it. Its columns are laid out by FTXUI's Table.",
+        "files": ["src/components/table.hpp", "src/components/table.cpp"]
+      },
+      "text-field": {
+        "description": "A one-line text field in a box: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase, Enter sends the text. It is FTXUI's Input, in a box and in the theme.",
+        "files": ["src/components/text_field.hpp", "src/components/text_field.cpp"]
+      },
+      "checkbox": {
+        "description": "A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter or Space ticks and unticks it, and so does a click. It is FTXUI's Checkbox, drawn in the theme.",
+        "files": ["src/components/checkbox.hpp", "src/components/checkbox.cpp"]
+      },
+      "tabs": {
+        "description": "A row of tabs, ` General │ Display │ Advanced `: ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted. It is FTXUI's Menu, laid out in a row.",
+        "files": ["src/components/tabs.hpp", "src/components/tabs.cpp"]
+      },
+      "dialog": {
+        "title": "Confirmation dialog",
+        "description": "A confirmation dialog with a title, a message and two buttons: ← → or Tab choose a button, Enter or Space presses it, Esc cancels; a dialog that deletes something starts on Cancel. The app shows it in the middle of the screen.",
+        "files": ["src/components/dialog.hpp", "src/components/dialog.cpp"],
+        "aliases": ["confirm-dialog"]
+      },
+      "progress-bar": {
+        "description": "A progress bar, `████████░░░░░░░░  50%` (`########--------` in ASCII), with its value: ← → change it by a tenth, Enter or Space fills it little by little, or stops it.",
+        "files": ["src/components/progress.hpp", "src/components/progress.cpp"],
+        "aliases": ["progress"]
+      },
+      "spinner": {
+        "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second while it turns: Enter or Space starts and stops it.",
+        "files": ["src/components/spinner.hpp", "src/components/spinner.cpp"]
+      },
+      "toast": {
+        "description": "A notification: a toast in a small box, in the colour of its kind, which the app shows at the bottom right of the content and takes away by itself after three seconds.",
+        "files": ["src/components/toast.hpp", "src/components/toast.cpp"],
+        "aliases": ["notification"]
+      },
+      "button": {
+        "description": "A button, `[ Restore the defaults ]`, in the focus style while it has the focus: Enter or Space presses it, and so does a click. It is FTXUI's Button, drawn in the theme.",
+        "files": ["src/components/button.hpp", "src/components/button.cpp"]
+      },
+      "radio-group": {
+        "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light`: ← → choose the option before or after, Enter and Space the next one, a click the option under it.",
+        "files": ["src/components/radio.hpp", "src/components/radio.cpp"],
+        "aliases": ["radio"]
+      },
+      "select": {
+        "title": "Dropdown list",
+        "description": "A dropdown list, `[ English  ▾ ]`: ← → choose the value before or after, Enter or Space opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; it closes by itself when the focus leaves.",
+        "files": ["src/components/select.hpp", "src/components/select.cpp"]
+      },
+      "agent-model": {
+        "description": "What the agent components share: the conversation as plain data and Conversation::apply, the pure function that applies an event to it, the Source a real agent implements, and the rows and context the components draw with.",
+        "files": ["src/agent/events.hpp", "src/agent/events.cpp", "src/agent/rows.hpp", "src/agent/rows.cpp", "src/agent/source.hpp"]
+      },
+      "agent-demo": {
+        "description": "A Source that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only.",
+        "files": ["src/agent/demo.hpp", "src/agent/demo.cpp"],
+        "requires": ["agent-model"]
+      },
+      "approval": {
+        "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+        "files": ["src/agent/approval.hpp", "src/agent/approval.cpp"],
+        "requires": ["agent-model"]
+      },
+      "code-block": {
+        "description": "A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways.",
+        "files": ["src/agent/code_block.hpp", "src/agent/code_block.cpp"],
+        "requires": ["agent-model"]
+      },
+      "composer": {
+        "description": "The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent.",
+        "files": ["src/agent/composer.hpp", "src/agent/composer.cpp"],
+        "requires": ["agent-model"]
+      },
+      "conversation": {
+        "description": "The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below.",
+        "files": ["src/agent/conversation.hpp", "src/agent/conversation.cpp"],
+        "requires": ["message"]
+      },
+      "diff": {
+        "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+        "files": ["src/agent/diff.hpp", "src/agent/diff.cpp"],
+        "requires": ["agent-model"]
+      },
+      "message": {
+        "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, reasoning, plan, tool calls), indented by two columns.",
+        "files": ["src/agent/message.hpp", "src/agent/message.cpp"],
+        "requires": ["plan", "reasoning", "streaming", "tool-call"]
+      },
+      "plan": {
+        "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+        "files": ["src/agent/plan.hpp", "src/agent/plan.cpp"],
+        "requires": ["agent-model"]
+      },
+      "reasoning": {
+        "description": "The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text.",
+        "files": ["src/agent/reasoning.hpp", "src/agent/reasoning.cpp"],
+        "requires": ["agent-model"]
+      },
+      "status-line": {
+        "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+        "files": ["src/agent/status_line.hpp", "src/agent/status_line.cpp"],
+        "requires": ["agent-model"]
+      },
+      "streaming": {
+        "title": "Streaming text",
+        "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block.",
+        "files": ["src/agent/streaming.hpp", "src/agent/streaming.cpp"],
+        "requires": ["code-block"]
+      },
+      "tool-call": {
+        "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code). While it waits for an answer, it is drawn as its approval.",
+        "files": ["src/agent/tool_call.hpp", "src/agent/tool_call.cpp"],
+        "requires": ["approval", "code-block", "diff", "plan"]
+      }
+    }
+  },
   "tokens": {
     "format": "json",
     "files": {

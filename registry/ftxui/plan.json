@@ -1,0 +1,155 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "plan",
+  "type": "registry:ui",
+  "title": "Plan",
+  "description": "The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.plan": "Plan {done}/{total}"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.plan": "Plan {done}/{total}"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/plan.cpp"
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "std::string_view left_right;",
+      "line": "  /// The state of a task or a tool call, in a plan."
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "/// The state of a task or a tool call, in a plan.",
+      "line": "  std::string_view waiting;",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "std::string_view waiting;",
+      "line": "  std::string_view running;",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "std::string_view running;",
+      "line": "  std::string_view done;",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "std::string_view done;",
+      "line": "  std::string_view failed;",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": "std::string_view failed;",
+      "line": "  std::string_view cancelled;",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".left_right = \"←→\",",
+      "line": "    .waiting = \"○\","
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".waiting = \"○\",",
+      "line": "    .running = \"●\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".running = \"●\",",
+      "line": "    .done = \"✓\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".done = \"✓\",",
+      "line": "    .failed = \"✗\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".failed = \"✗\",",
+      "line": "    .cancelled = \"–\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".left_right = \"Left/Right\",",
+      "line": "    .waiting = \"o\","
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".waiting = \"o\",",
+      "line": "    .running = \"*\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".running = \"*\",",
+      "line": "    .done = \"+\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".done = \"+\",",
+      "line": "    .failed = \"x\",",
+      "continues": true
+    },
+    {
+      "file": "src/theme/symbols.hpp",
+      "anchor": ".failed = \"x\",",
+      "line": "    .cancelled = \"-\",",
+      "continues": true
+    }
+  ],
+  "docs": "Plan is in src/agent/plan.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/plan.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/plan.cpp",
+      "content": "#include \"agent/plan.hpp\"\n\n#include <algorithm>\n#include <string>\n\nnamespace app::agent::plan {\n\nSpan mark(State state, const Theme& t) {\n  const Symbols& s = *t.sym;\n  switch (state) {\n    case State::Waiting:\n      return {std::string(s.waiting), t.muted()};\n    case State::Running:\n      return {std::string(s.running), t.accent()};\n    case State::Done:\n      return {std::string(s.done), t.success()};\n    case State::Failed:\n      return {std::string(s.failed), t.danger()};\n    case State::Cancelled:\n      break;\n  }\n  return {std::string(s.cancelled), t.muted()};\n}\n\nRows rows(const std::vector<Task>& tasks, int indent, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  const auto done = std::count_if(tasks.begin(), tasks.end(), [](const Task& task) { return task.state == State::Done; });\n  const std::string count = i18n::tr(ctx.lang, \"agent.plan\",\n                                     {{\"done\", std::to_string(done)}, {\"total\", std::to_string(tasks.size())}});\n  Rows out;\n  out.push_back({.spans = {gap(indent), {count, t.text()}}});\n  const int room = ctx.width - indent - 4;\n  for (const Task& task : tasks) {\n    Row row{.spans = {gap(indent + 2), mark(task.state, t), gap(1)}};\n    for (Span& span : fit({{task.title, t.text()}}, room, t)) {\n      row.spans.push_back(std::move(span));\n    }\n    out.push_back(std::move(row));\n  }\n  return out;\n}\n\n}  // namespace app::agent::plan\n",
+      "target": "src/agent/plan.cpp"
+    },
+    {
+      "path": "src/agent/plan.hpp",
+      "content": "// The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark. The marks are the\n// same for a tool call: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII).\n#pragma once\n\n#include <vector>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::plan {\n\n/// The mark of a state, in its colour.\n[[nodiscard]] Span mark(State state, const Theme& t);\n\n/// The plan's rows, `indent` columns in; its tasks two columns further.\n[[nodiscard]] Rows rows(const std::vector<Task>& tasks, int indent, const Ctx& ctx);\n\n}  // namespace app::agent::plan\n",
+      "target": "src/agent/plan.hpp"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Confirmation dialog",
+  "description": "A confirmation dialog with a title, a message and two buttons: ← → or Tab choose a button, Enter or Space presses it, Esc cancels; a dialog that deletes something starts on Cancel. The app shows it in the middle of the screen.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/dialog.cpp"
+    }
+  ],
+  "docs": "Confirmation dialog is in src/components/dialog.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/dialog.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/dialog.cpp",
+      "content": "#include \"components/dialog.hpp\"\n\n#include <memory>\n#include <utility>\n\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nnamespace {\n\n/// What a dialog and its buttons share: the answer is given once, and FTXUI may press a button after the dialog\n/// has gone (it runs a button's action after the key that pressed it).\nstruct Answer {\n  std::function<void(bool)> on_answer;\n  bool given = false;\n};\n\nvoid give(const std::shared_ptr<Answer>& answer, bool confirmed) {\n  if (!std::exchange(answer->given, true)) {\n    answer->on_answer(confirmed);\n  }\n}\n\n}  // namespace\n\nDialog::Dialog(const Theme& theme, Texts texts, bool danger, std::function<void(bool confirmed)> on_answer)\n    : theme_(theme), texts_(std::move(texts)), danger_(danger), selected_(danger ? 1 : 0) {\n  const auto answer = std::make_shared<Answer>(Answer{std::move(on_answer)});\n  on_answer_ = [answer](bool confirmed) { give(answer, confirmed); };\n  confirm_ = button(0);\n  cancel_ = button(1);\n  buttons_ = ftxui::Container::Horizontal({confirm_, cancel_}, &selected_);\n  Add(buttons_);\n}\n\nftxui::Component Dialog::button(int index) {\n  ftxui::ButtonOption option;\n  option.label = index == 0 ? &texts_.confirm : &texts_.cancel;\n  // a copy of the answer, not `this`: see `Answer`\n  option.on_click = [answer = on_answer_, index] { answer(index == 0); };\n  option.transform = [this, index](const ftxui::EntryState& state) {\n    const Style style = selected_ == index       ? theme_.selected(true)\n                        : danger_ && index == 0 ? theme_.danger()\n                                                : theme_.text();\n    return styled(\"[ \" + state.label + \" ]\", style);\n  };\n  return ftxui::Button(std::move(option));\n}\n\nftxui::Element Dialog::OnRender() {\n  ftxui::Elements rows;\n  for (const std::string& line : text::wrap(texts_.message, width - 4)) {\n    rows.push_back(styled(line, theme_.text()));\n  }\n  rows.push_back(ftxui::text(\"\"));\n  rows.push_back(ftxui::hbox({\n      ftxui::filler(),\n      confirm_->Render(),\n      ftxui::text(\"  \"),\n      cancel_->Render(),\n      ftxui::filler(),\n  }));\n  return boxed(ftxui::vbox(std::move(rows)), *theme_.sym,\n               {.border = theme_.border(true),\n                .title = texts_.title,\n                .title_style = theme_.bold(),\n                .padding = {.left = 1, .right = 1, .top = 1, .bottom = 1},\n                .fill = theme_.surface()}) |\n         fixed_width(width);\n}\n\nbool Dialog::OnEvent(ftxui::Event event) {\n  if (event == ftxui::Event::Escape) {\n    const auto answer = on_answer_;  // the answer may be the end of the dialog\n    answer(false);\n    return true;\n  }\n  if (event == ftxui::Event::Character(' ')) {\n    return buttons_->OnEvent(ftxui::Event::Return);\n  }\n  return buttons_->OnEvent(std::move(event));\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/dialog.cpp"
+    },
+    {
+      "path": "src/components/dialog.hpp",
+      "content": "// A confirmation dialog, which the shell shows in the middle of the screen: ← → or Tab choose a button, Enter\n// or Space presses it, Esc cancels, a click presses the button under it. A dialog that deletes something starts\n// on \"Cancel\". Its two buttons are FTXUI's Button in one of FTXUI's containers, in a box and in the theme.\n#pragma once\n\n#include <functional>\n#include <string>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Dialog : public ftxui::ComponentBase {\n public:\n  /// What a dialog says, already in the language of the interface.\n  struct Texts {\n    std::string title;\n    std::string message;\n    std::string confirm;\n    std::string cancel;\n  };\n\n  /// A dialog that calls `on_answer` once, with whether its confirmation was pressed. `danger` says that the\n  /// confirmation deletes or loses something: it is drawn in the danger colour, and not chosen at first.\n  Dialog(const Theme& theme, Texts texts, bool danger, std::function<void(bool confirmed)> on_answer);\n\n  /// The columns the dialog takes: the shell sets it from the screen's width.\n  int width = 56;\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n  ftxui::Component button(int index);\n\n  const Theme& theme_;\n  Texts texts_;\n  bool danger_;\n  std::function<void(bool)> on_answer_;\n  /// The button chosen: 0 for the confirmation, 1 for \"Cancel\".\n  int selected_;\n  ftxui::Component confirm_;\n  ftxui::Component cancel_;\n  ftxui::Component buttons_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/dialog.hpp"
+    }
+  ]
+}
