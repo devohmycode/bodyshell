@@ -99,6 +99,34 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
+// `git apply` writes lines as git's settings ask: where core.autocrlf is true (Git for Windows sets it), every file it
+// touches would end its lines in CRLF, beside the line feeds the project was made with. With `input`, it reads CRLF as
+// line feeds and writes line feeds, as the template has them; a file whose lines all ended in CRLF gets them back.
+const APPLY = ['-c', 'core.autocrlf=input', 'apply'];
+
+/** Whether every line of a text ends in CRLF. Read as latin1, which keeps every byte. */
+const crlfOnly = (text: string) => text.includes('\r\n') && !/(^|[^\r])\n/.test(text);
+
+/** The files of a project, among those named, whose lines all end in CRLF. */
+function crlfFiles(projectDir: string, files: string[]): string[] {
+  return files.filter((f) => {
+    const path = join(projectDir, f);
+    if (!existsSync(path)) return false;
+    const text = readFileSync(path, 'latin1');
+    return !text.includes('\0') && crlfOnly(text);
+  });
+}
+
+/** Gives back CRLF to the files that had them before the patch. */
+function restoreCrlf(projectDir: string, files: string[]): void {
+  for (const f of files) {
+    const path = join(projectDir, f);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, 'latin1');
+    if (!crlfOnly(text)) writeFileSync(path, text.replace(/\r?\n/g, '\r\n'), 'latin1');
+  }
+}
+
 /** Whether the repository has a first commit (a project made where git had no name to commit with has none). */
 function hasCommit(cwd: string): boolean {
   try {
@@ -359,7 +387,7 @@ export async function addToProject(o: {
       // Whether the patch applies as the files stand; the files it fails on would need a three-way merge.
       let conflicts: string[] = [];
       try {
-        git(o.projectDir, 'apply', '--check', '--whitespace=nowarn', patchPath);
+        git(o.projectDir, ...APPLY, '--check', '--whitespace=nowarn', patchPath);
       } catch (e) {
         const stderr = (e as { stderr?: string }).stderr ?? '';
         conflicts = [...new Set([...stderr.matchAll(/^error: (?:patch failed: )?(.+?)(?::\d+)?(?:: .*)?$/gm)].map((x) => x[1]!))].filter((f) => changed.includes(f));
@@ -387,9 +415,12 @@ export async function addToProject(o: {
     }
 
     const added = [...addedModules, ...addedComponents];
+    const crlf = crlfFiles(o.projectDir, changed);
     try {
-      git(o.projectDir, 'apply', ...(isRepo ? ['--3way'] : []), '--whitespace=nowarn', patchPath);
+      git(o.projectDir, ...APPLY, ...(isRepo ? ['--3way'] : []), '--whitespace=nowarn', patchPath);
+      restoreCrlf(o.projectDir, crlf);
     } catch (e) {
+      restoreCrlf(o.projectDir, crlf);
       const kept = join(o.projectDir, `bodyshell-add-${added.join('-')}.patch`);
       writeFileSync(kept, patch);
       const reason = (e as { stderr?: string }).stderr?.trim() ?? 'unknown error';

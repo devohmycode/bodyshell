@@ -698,8 +698,9 @@ case "$ecosystem" in
     build_and_test() { # <folder> <log>
       (
         cd "$1"
-        cargo build --all-targets 2>&1 | tee "$2"
-        cargo test 2>&1 | tee -a "$2"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        cargo build --all-targets 2>&1 | tee "$2" || exit 1
+        cargo test 2>&1 | tee -a "$2" || exit 1
       ) || return 1
       # The warnings RUSTFLAGS does not deny fail too: a build script's, such as Slint's compiler. Cargo's report
       # that a dependency will be rejected by a future Rust (`block` on macOS) is about the dependency, not the
@@ -715,9 +716,10 @@ case "$ecosystem" in
     build_and_test() { # <folder> <log>
       (
         cd "$1"
-        uv sync --quiet 2>&1 | tee "$2"
-        uv run python -W error -m compileall -q src 2>&1 | tee -a "$2"
-        uv run pytest -q -p no:cacheprovider 2>&1 | tee -a "$2"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        uv sync --quiet 2>&1 | tee "$2" || exit 1
+        uv run python -W error -m compileall -q src 2>&1 | tee -a "$2" || exit 1
+        uv run pytest -q -p no:cacheprovider 2>&1 | tee -a "$2" || exit 1
       )
     }
     # Where Python or Qt names a file: `File "src/app/theme.py", line 3`, `file:///…/Toast.qml:12:5: …`.
@@ -733,11 +735,12 @@ case "$ecosystem" in
     build_and_test() { # <folder> <log>
       (
         cd "$1"
-        cp "$tests/showcase.luau" ui/
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        cp "$tests/showcase.luau" ui/ || exit 1
         mkdir -p ui/tests
-        cp "$tests/showcase.test.luau" ui/tests/
-        cargo build --all-targets 2>&1 | tee "$2"
-        cargo build -p zgx-script --bin zgx 2>&1 | tee -a "$2"
+        cp "$tests/showcase.test.luau" ui/tests/ || exit 1
+        cargo build --all-targets 2>&1 | tee "$2" || exit 1
+        cargo build -p zgx-script --bin zgx 2>&1 | tee -a "$2" || exit 1
         zgx="$CARGO_TARGET_DIR/debug/zgx"
         [ -f "$zgx.exe" ] && zgx="$zgx.exe"
         summary=$("$zgx" lint ui 2>&1 | tee -a "$2" | tail -n 1) || true
@@ -745,7 +748,7 @@ case "$ecosystem" in
           "0 errors,"*) ;;
           *) echo "zgx lint: $summary" | tee -a "$2"; exit 1 ;;
         esac
-        "$zgx" test ui 2>&1 | tee -a "$2"
+        "$zgx" test ui 2>&1 | tee -a "$2" || exit 1
       )
     }
     ;;
@@ -756,9 +759,10 @@ case "$ecosystem" in
     build_and_test() { # <folder> <log>
       (
         cd "$1"
-        flutter pub get 2>&1 | tee "$2"
-        flutter analyze 2>&1 | tee -a "$2"
-        flutter test 2>&1 | tee -a "$2"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        flutter pub get 2>&1 | tee "$2" || exit 1
+        flutter analyze 2>&1 | tee -a "$2" || exit 1
+        flutter test 2>&1 | tee -a "$2" || exit 1
       )
     }
     # Where the analyzer or a test names a file: `lib\widgets\toast.dart:12:5`, `test/toast_test.dart:40:7`.
@@ -795,9 +799,6 @@ case "$ecosystem" in
   go)
     # go.mod asks for the toolkit's version: nothing to lock before adding.
     lock() { :; }
-    # In a project it made, the tool adds with `git apply`, which writes CRLF where git's core.autocrlf is on (a
-    # Windows machine): gofmt would report every file it wrote. The lines stay as the template has them.
-    export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
     # Go's compiler has no warning: gofmt must find nothing to reformat and `go vet` nothing to report, then the tests
     # run, those the items brought among them.
     build_and_test() { # <folder> <log>

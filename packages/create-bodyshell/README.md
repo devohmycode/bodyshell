@@ -389,8 +389,8 @@ standard error. The codes are stable (this table is written from `src/errors.ts`
 | `E_MISSING_ANCHOR` | `new`: a file, or a marked line, that it writes to is missing | Follow the recipe of the project's AGENTS.md instead. |
 | `E_UNKNOWN_ITEM` | `add`: no native registry item at that name, file or address | Check the name against the registry's registry.json, or the file or address. |
 | `E_INVALID_ITEM` | `add`: the file is not a native registry item, or writes outside the project | Take the item from a registry that create-bodyshell wrote (registry/<stack>/). |
-| `E_TOOLKIT_MISSING` | `add`: the project does not lock the toolkit a native item is written for (no Cargo.lock, or not that crate) | Add the toolkit's crate to the project and build it once, so that Cargo.lock names it. |
-| `E_TOOLKIT_VERSION` | `add`: the project locks a version of the toolkit that the native item does not accept | Move the project to the version the item is written for, or take the items of a release written for its version. |
+| `E_TOOLKIT_MISSING` | `add`: the project does not name the toolkit a native item is written for (in its Cargo.lock, uv.lock, .csproj, pubspec.yaml, go.mod or package.json), or has no such file | Run "add" at the root of the project, and give it the toolkit as its ecosystem does (a Rust crate: build once, so that Cargo.lock names it). |
+| `E_TOOLKIT_VERSION` | `add`: the project locks or asks for a version of the toolkit that the native item does not accept | Move the project to the version the item is written for, or take the items of a release written for its version. |
 | `E_CHECK_FAILED` | `verify`: a check failed (the answer also has the steps) | Read the output of the failed checks (steps[].output with --json), fix the project and run verify again. |
 | `E_AUTH` | GitHub refused: a private repository needs a token | A private repository needs GITHUB_TOKEN (or GH_TOKEN) in the environment, or "gh auth login". |
 | `E_RATE_LIMIT` | GitHub's rate limit is reached | Wait for the limit to reset, or set GITHUB_TOKEN, which raises it. |

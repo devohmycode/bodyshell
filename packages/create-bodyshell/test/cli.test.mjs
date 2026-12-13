@@ -165,6 +165,29 @@ test('add a component to a generated project', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("add keeps each file's line endings where git's core.autocrlf is on, as Git for Windows sets it", () => {
+  for (const repository of [false, true]) {
+    const dir = tmp();
+    const target = join(dir, 'lines');
+    run(['lines', '-s', 'demo', '-p', 'minimal', '--source', fixture, ...(repository ? [] : ['--no-git']), '-y'], dir);
+    // A file of the user's in CRLF, which the patch changes: it keeps them.
+    const main = join(target, 'src/main.ts');
+    writeFileSync(main, readFileSync(main, 'utf8').replace(/\n/g, '\r\n'));
+    const env = { ...process.env, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.autocrlf', GIT_CONFIG_VALUE_0: 'true' };
+    // As a clone where core.autocrlf is on: git sees no change, the index knowing the file as it is.
+    if (repository) execFileSync('git', ['add', '-A'], { cwd: target, env });
+    execFileSync(process.execPath, [cli, 'add', 'agents', '--source', fixture], { cwd: target, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const changed = readFileSync(main, 'utf8');
+    assert.match(changed, /import \{ chat \}/);
+    assert.doesNotMatch(changed, /(^|[^\r])\n/, `${repository ? 'repository' : 'no repository'}: src/main.ts keeps CRLF`);
+    // The template's files, new or changed, keep their line feeds.
+    for (const file of ['src/agents/chat.ts', 'src/locales/en.json']) {
+      assert.doesNotMatch(readFileSync(join(target, file), 'utf8'), /\r/, `${repository ? 'repository' : 'no repository'}: ${file} keeps LF`);
+    }
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('add writes into a project without a repository of its own that sits inside another repository', () => {
   const dir = tmp();
   execFileSync('git', ['init', '-q'], { cwd: dir });

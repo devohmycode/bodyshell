@@ -145,7 +145,8 @@ export interface PackageDef {
 
 export const ECOSYSTEMS = ['cargo', 'go', 'npm', 'nuget', 'pip', 'pub'] as const;
 export type Ecosystem = (typeof ECOSYSTEMS)[number];
-export type ComponentPackages = Partial<Record<Ecosystem, PackageDef[]>>;
+/** By ecosystem. pub is a toolkit's ecosystem only (an SDK): `check` and `add` read no Dart package of a component. */
+export type ComponentPackages = Partial<Record<Exclude<Ecosystem, 'pub'>, PackageDef[]>>;
 
 export interface ComponentsDef {
   /** Folder where each file matching `pattern` is a component (web templates), e.g. "src/components/ui". */
