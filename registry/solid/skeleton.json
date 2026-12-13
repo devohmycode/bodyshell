@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "A grey shape where content will stand, pulsing while it loads. After the Skeleton of affectUI (MIT) and of shadcn/ui.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Skeleton is in src/components/ui/skeleton.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/skeleton.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "content": "// A grey shape where content will stand, pulsing while it loads. After the\n// Skeleton of affectUI (MIT) and of shadcn/ui.\nimport { cn } from \"cn\";\nimport { type JSX, splitProps } from \"solid-js\";\n\nfunction Skeleton(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"skeleton\"\n      aria-hidden=\"true\"\n      class={cn(\"animate-pulse rounded-md bg-muted\", local.class)}\n      {...others}\n    />\n  );\n}\n\nexport { Skeleton };\n",
+      "target": "src/components/ui/skeleton.tsx"
+    }
+  ]
+}

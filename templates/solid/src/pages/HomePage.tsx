@@ -16,7 +16,7 @@ import { PaletteSample } from "../settings/ThemePreview.tsx";
 import { shownPalette, themeName } from "../theme/theme.ts";
 
 const CHART = [1, 2, 3, 4, 5, 6, 7] as const;
-/** A chart colour's token, as index.css names it. */
+/** A chart colour's token, as components/ui/theme.css names it. */
 const chartToken = (index: number) => `chart-${index}`;
 // @bodyshell:if gallery
 /** Where the components live, as the reader finds it in the project. */

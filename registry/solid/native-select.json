@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "native-select",
+  "type": "registry:ui",
+  "title": "Native select",
+  "description": "The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide-solid",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "docs": "Native select is in src/components/ui/native-select.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/native-select.md",
+  "meta": {
+    "template": "solid",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/native-select.tsx",
+      "content": "// The system's own select, styled like the fields: a box with a chevron, as\n// wide as its longest option, in two sizes, and a `ghost` look with no\n// border until hovered. Its options are a list of values and labels.\nimport { cn } from \"cn\";\nimport ChevronDownIcon from \"lucide-solid/icons/chevron-down\";\nimport { For, type JSX, splitProps } from \"solid-js\";\n\ninterface NativeSelectOption {\n  readonly value: string;\n  readonly label: string;\n  /** The option's language, when it differs from the page's (a language's own name). */\n  readonly lang?: string | undefined;\n  readonly disabled?: boolean | undefined;\n}\n\ntype NativeSelectProps = Omit<\n  JSX.SelectHTMLAttributes<HTMLSelectElement>,\n  \"value\" | \"onChange\" | \"onInput\" | \"children\" | \"size\"\n> & {\n  readonly value: string;\n  readonly options: ReadonlyArray<NativeSelectOption>;\n  /** An option was chosen. */\n  readonly onValueChange: (value: string) => void;\n  readonly size?: \"sm\" | \"default\";\n  /** `ghost`: no border nor background until hovered, for a row of choices inside a box. */\n  readonly variant?: \"default\" | \"ghost\";\n};\n\nfunction NativeSelect(props: NativeSelectProps) {\n  const [local, others] = splitProps(props, [\n    \"class\",\n    \"value\",\n    \"options\",\n    \"onValueChange\",\n    \"size\",\n    \"variant\",\n  ]);\n  return (\n    <div\n      class={cn(\"group/native-select relative w-fit has-[select:disabled]:opacity-50\", local.class)}\n      data-slot=\"native-select-wrapper\"\n      data-size={local.size ?? \"default\"}\n    >\n      <select\n        data-slot=\"native-select\"\n        data-size={local.size ?? \"default\"}\n        data-variant={local.variant ?? \"default\"}\n        class=\"h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-[variant=ghost]:border-transparent data-[variant=ghost]:bg-transparent data-[variant=ghost]:text-muted-foreground data-[variant=ghost]:hover:bg-muted data-[variant=ghost]:hover:text-foreground dark:data-[variant=ghost]:bg-transparent dark:data-[variant=ghost]:hover:bg-muted\"\n        value={local.value}\n        onChange={(event) => local.onValueChange(event.currentTarget.value)}\n        {...others}\n      >\n        <For each={local.options}>\n          {(option) => (\n            // The system's colours, for the system's own list. Where the browser draws\n            // the list in the page (`appearance: base-select`), theme.css gives the\n            // options the menus' colours instead.\n            <option\n              data-slot=\"native-select-option\"\n              class=\"bg-[Canvas] text-[CanvasText]\"\n              value={option.value}\n              lang={option.lang}\n              disabled={option.disabled}\n              selected={option.value === local.value}\n            >\n              {option.label}\n            </option>\n          )}\n        </For>\n      </select>\n      {/*\n       * As wide as the longest option, as the system's select is: a select\n       * the browser draws in the page (`base-select`, theme.css) is as wide\n       * as the option chosen, and what stands beside it would move.\n       */}\n      <span\n        aria-hidden=\"true\"\n        data-slot=\"native-select-sizer\"\n        class=\"pointer-events-none invisible block h-0 overflow-hidden border-x border-transparent pr-8 pl-2.5 text-sm whitespace-pre\"\n      >\n        {local.options.map((option) => option.label).join(\"\\n\")}\n      </span>\n      <ChevronDownIcon\n        class=\"pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none\"\n        aria-hidden=\"true\"\n        data-slot=\"native-select-icon\"\n      />\n    </div>\n  );\n}\n\nexport { NativeSelect, type NativeSelectOption };\n",
+      "target": "src/components/ui/native-select.tsx"
+    }
+  ]
+}

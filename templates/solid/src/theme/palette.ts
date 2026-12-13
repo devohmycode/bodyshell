@@ -1,6 +1,6 @@
 // Themes: the look beyond light and dark. A theme is a palette, one colour
-// for each variable of index.css, for its appearance and, when it has one,
-// for the other. The built-in theme is the one index.css holds; the others
+// for each variable of components/ui/theme.css, for its appearance and, when it has one,
+// for the other. The built-in theme is the one components/ui/theme.css holds; the others
 // are bundledThemes.ts. theme.ts paints the chosen one on <html>.
 //
 // Taken from Decurion (packages/contracts/src/themes.ts), without its server:
@@ -21,7 +21,7 @@ import {
   toHex,
 } from "./color.ts";
 
-/** The colours of a palette, in the order of index.css. */
+/** The colours of a palette, in the order of components/ui/theme.css. */
 export const THEME_ROLES = [
   "background",
   "foreground",
@@ -76,7 +76,7 @@ export const THEME_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0
 export const THEME_APPEARANCES = ["light", "dark"] as const;
 export type ThemeAppearance = (typeof THEME_APPEARANCES)[number];
 
-/** The built-in theme, which index.css holds. */
+/** The built-in theme, which components/ui/theme.css holds. */
 export const BUILTIN_THEME_ID = "bodyshell";
 
 /** A whole palette: every role, each a hex colour. */
@@ -112,9 +112,9 @@ export const appearancesOf = (
 // --- Palettes ---
 
 /**
- * The built-in palettes: the colours of index.css in hex, for the previews,
+ * The built-in palettes: the colours of components/ui/theme.css in hex, for the previews,
  * for the desktop window, and as the base `derivePalette` completes.
- * Change them together with index.css.
+ * Change them together with components/ui/theme.css.
  */
 export const BUILTIN_PALETTES: Readonly<Record<ThemeAppearance, ThemePalette>> = {
   light: {

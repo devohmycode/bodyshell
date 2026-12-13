@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action that changes things for good, and closes once the action succeeds.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "dialog"
+  ],
+  "docs": "Confirm dialog is in src/components/ui/confirm-dialog.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/confirm-dialog.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": [
+      "button",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/confirm-dialog.tsx",
+      "content": "// A dialog that asks before an action that changes things for good, and\n// closes once the action succeeds.\nimport { createSignal, type JSX, Show } from \"solid-js\";\n\nimport { Button, buttonVariants } from \"./button.tsx\";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"./dialog.tsx\";\n\n/** Asks before an action that changes things for good; closes once the action succeeds. */\nfunction ConfirmDialog(props: {\n  /** What the button that opens the dialog says; without one, `open` says. */\n  readonly trigger?: JSX.Element;\n  readonly open?: boolean;\n  readonly onOpenChange?: (open: boolean) => void;\n  readonly title: JSX.Element;\n  readonly description: JSX.Element;\n  readonly children?: JSX.Element;\n  /** The label of the button that does it. */\n  readonly confirm: JSX.Element;\n  /** It cannot be undone: the buttons say so by their colour. */\n  readonly destructive?: boolean;\n  /** Resolves to whether it worked. */\n  readonly onConfirm: () => Promise<boolean>;\n  readonly pending: boolean;\n  /** Why the action failed, in the reader's language. */\n  readonly error: string | undefined;\n  readonly labels: { readonly cancel: string; readonly close: string };\n}) {\n  const [own, setOwn] = createSignal(false);\n  const open = () => props.open ?? own();\n  const setOpen = (next: boolean) => {\n    setOwn(next);\n    props.onOpenChange?.(next);\n  };\n  return (\n    <Dialog open={open()} onOpenChange={setOpen}>\n      <Show when={props.trigger !== undefined}>\n        <DialogTrigger\n          class={buttonVariants({\n            variant: props.destructive === true ? \"destructive\" : \"outline\",\n          })}\n        >\n          {props.trigger}\n        </DialogTrigger>\n      </Show>\n      <DialogContent labels={{ close: props.labels.close }}>\n        <DialogHeader>\n          <DialogTitle>{props.title}</DialogTitle>\n          <DialogDescription>{props.description}</DialogDescription>\n        </DialogHeader>\n        {props.children}\n        <Show when={props.error !== undefined}>\n          <p role=\"alert\" class=\"text-xs text-destructive\">\n            {props.error}\n          </p>\n        </Show>\n        <DialogFooter>\n          <DialogClose class={buttonVariants({ variant: \"outline\" })}>\n            {props.labels.cancel}\n          </DialogClose>\n          <Button\n            variant={props.destructive === true ? \"destructive\" : \"default\"}\n            disabled={props.pending}\n            onClick={async () => {\n              if (await props.onConfirm()) setOpen(false);\n            }}\n          >\n            {props.confirm}\n          </Button>\n        </DialogFooter>\n      </DialogContent>\n    </Dialog>\n  );\n}\n\nexport { ConfirmDialog };\n",
+      "target": "src/components/ui/confirm-dialog.tsx"
+    }
+  ]
+}

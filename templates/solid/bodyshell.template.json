@@ -16,7 +16,7 @@
     ],
     "cons": [
       "The fewest components of the web templates, and none for AI agents.",
-      "No registry for projects made otherwise. The desktop shell needs Rust and Tauri's prerequisites to build."
+      "Its registry installs with create-bodyshell, not with a shadcn-style CLI. The desktop shell needs Rust and Tauri's prerequisites to build."
     ]
   },
   "requirements": [
@@ -212,7 +212,7 @@
   ],
   "tokens": {
     "format": "css",
-    "file": "src/index.css",
+    "file": "src/components/ui/theme.css",
     "light": ":root",
     "dark": ".dark",
     "common": {
@@ -281,10 +281,440 @@
   "components": {
     "dir": "src/components/ui",
     "pattern": "*.tsx",
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-solid",
+      "toolkit": {
+        "crate": "solid-js",
+        "version": "1.9.20",
+        "ecosystem": "npm"
+      },
+      "base": {
+        "title": "Solid base",
+        "description": "What every Solid component draws with: the colour tokens in light and dark and their Tailwind names, the radii, a text size below text-xs, the native select's list in the page, the animations the components move with, and one instant step for every animation under reduced motion.",
+        "files": [
+          "src/components/ui/theme.css"
+        ],
+        "docs": "A Vite project in TypeScript on SolidJS 1.9.20 (vite-plugin-solid), with Tailwind CSS 4 (@tailwindcss/vite) and tw-animate-css, and \"allowImportingTsExtensions\": true in tsconfig.json (the components import each other as ./button.tsx). The app's stylesheet imports them, then the base: @import \"tailwindcss\"; @import \"tw-animate-css\"; @import \"./components/ui/theme.css\";. The class dark on <html> switches to the dark theme. A component takes its texts in its labels property, already in the app's language: { close: \"Close\" } for a dialog, { loading: \"Loading\" } for a spinner."
+      }
+    },
     "items": {
-      "form-field": { "aliases": ["text-field"] },
-      "native-select": { "aliases": ["select"] },
-      "progress": { "aliases": ["progress-bar"] }
+      "alert": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "avatar": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "badge": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "button": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "card": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "checkbox": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "collapsible": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "confirm-dialog": {},
+      "dialog": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "dropdown-menu": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "empty-state": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "form-field": {
+        "aliases": ["text-field"],
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-accordion": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-accordion-tiles": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-action-button": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-badge": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-button": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-button-group": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-card": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-checkbox": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-dialog": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-dropdown-menu": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-input": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-menu": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-popover": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-search": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-select": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-slide-to-confirm": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-slider": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-stage": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-swap": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-sweep": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-switch": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-tabs": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-toast": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "input": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "kbd": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "label": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "list": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "native-select": {
+        "aliases": ["select"],
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "popover": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "progress": {
+        "aliases": ["progress-bar"],
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "radio-group": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "scroll-area": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "separator": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "skeleton": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "slider": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "sliding-marker": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "spinner": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "switch": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "table": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "tabs": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "textarea": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "toast": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide-solid", "version": "1.87.0" }
+          ]
+        }
+      },
+      "tooltip": {
+        "packages": {
+          "npm": [
+            { "name": "@kobalte/core", "version": "0.13.15" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      }
     },
     "messages": [
       "src/i18n/en.ts",

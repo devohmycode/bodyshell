@@ -53,7 +53,7 @@ function NativeSelect(props: NativeSelectProps) {
         <For each={local.options}>
           {(option) => (
             // The system's colours, for the system's own list. Where the browser draws
-            // the list in the page (`appearance: base-select`), index.css gives the
+            // the list in the page (`appearance: base-select`), theme.css gives the
             // options the menus' colours instead.
             <option
               data-slot="native-select-option"
@@ -70,7 +70,7 @@ function NativeSelect(props: NativeSelectProps) {
       </select>
       {/*
        * As wide as the longest option, as the system's select is: a select
-       * the browser draws in the page (`base-select`, index.css) is as wide
+       * the browser draws in the page (`base-select`, theme.css) is as wide
        * as the option chosen, and what stands beside it would move.
        */}
       <span

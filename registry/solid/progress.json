@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "How far something is: a bar, which runs from side to side while the end is unknown (`indeterminate`), and a ring for a small place.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Progress is in src/components/ui/progress.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/progress.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/progress.tsx",
+      "content": "// How far something is: a bar, which runs from side to side while the end\n// is unknown (`indeterminate`), and a ring for a small place. After the\n// progress marks of affectUI and beUI (MIT), the bar on Kobalte's Progress.\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport * as ProgressPrimitive from \"@kobalte/core/progress\";\nimport { cn } from \"cn\";\nimport { type JSX, splitProps, type ValidComponent } from \"solid-js\";\n\nexport interface ProgressLabels {\n  /** The share done, from 0 to 100, as the reader's language writes it. */\n  readonly value: (percent: number) => string;\n}\n\ntype ProgressProps<T extends ValidComponent = \"div\"> = ProgressPrimitive.ProgressRootProps<T> & {\n  readonly class?: string | undefined;\n  readonly children?: JSX.Element;\n  readonly labels: ProgressLabels;\n};\n\nfunction Progress<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, ProgressProps<T>>) {\n  const [local, others] = splitProps(props as ProgressProps, [\"class\", \"children\", \"labels\"]);\n  return (\n    <ProgressPrimitive.Root\n      data-slot=\"progress\"\n      class={cn(\"group/progress grid gap-1.5\", local.class)}\n      getValueLabel={({ value, min, max }) =>\n        local.labels.value(Math.round(((value - min) / (max - min || 1)) * 100))\n      }\n      {...others}\n    >\n      {local.children}\n      <ProgressPrimitive.Track\n        data-slot=\"progress-track\"\n        class=\"relative h-1.5 w-full overflow-hidden rounded-full bg-muted\"\n      >\n        <ProgressPrimitive.Fill\n          data-slot=\"progress-indicator\"\n          class=\"h-full w-(--kb-progress-fill-width) rounded-full bg-primary transition-[width] duration-300 ease-out group-data-indeterminate/progress:w-2/5 group-data-indeterminate/progress:animate-indeterminate\"\n        />\n      </ProgressPrimitive.Track>\n    </ProgressPrimitive.Root>\n  );\n}\n\nfunction ProgressLabel(props: { readonly class?: string; readonly children: JSX.Element }) {\n  return (\n    <ProgressPrimitive.Label\n      data-slot=\"progress-label\"\n      class={cn(\"text-sm font-medium\", props.class)}\n    >\n      {props.children}\n    </ProgressPrimitive.Label>\n  );\n}\n\nfunction ProgressValue(props: { readonly class?: string }) {\n  return (\n    <ProgressPrimitive.ValueLabel\n      data-slot=\"progress-value\"\n      class={cn(\"text-sm text-muted-foreground tabular-nums\", props.class)}\n    />\n  );\n}\n\n/**\n * A ring that fills with `value`, from 0 to 100; with `value` null, an arc\n * that turns. Drawn for the eye unless it is given a `label`: the text\n * beside it usually says the same.\n */\nfunction ProgressRing(props: {\n  readonly value: number | null;\n  readonly size?: number;\n  readonly strokeWidth?: number;\n  readonly label?: string;\n  readonly class?: string;\n}) {\n  const size = () => props.size ?? 16;\n  const stroke = () => props.strokeWidth ?? 2;\n  const radius = () => (size() - stroke()) / 2;\n  const share = () => (props.value === null ? 0.28 : Math.min(Math.max(props.value, 0), 100) / 100);\n  return (\n    <svg\n      data-slot=\"progress-ring\"\n      width={size()}\n      height={size()}\n      viewBox={`0 0 ${size()} ${size()}`}\n      fill=\"none\"\n      aria-hidden={props.label === undefined ? \"true\" : undefined}\n      role={props.label === undefined ? undefined : \"progressbar\"}\n      aria-label={props.label}\n      aria-valuemin={props.label === undefined ? undefined : 0}\n      aria-valuemax={props.label === undefined ? undefined : 100}\n      aria-valuenow={\n        props.label === undefined || props.value === null ? undefined : Math.round(share() * 100)\n      }\n      class={cn(\"shrink-0 -rotate-90\", props.value === null && \"animate-spin\", props.class)}\n    >\n      <circle\n        cx={size() / 2}\n        cy={size() / 2}\n        r={radius()}\n        stroke=\"currentColor\"\n        stroke-width={stroke()}\n        class=\"opacity-20\"\n      />\n      <circle\n        cx={size() / 2}\n        cy={size() / 2}\n        r={radius()}\n        stroke=\"currentColor\"\n        stroke-width={stroke()}\n        stroke-linecap=\"round\"\n        pathLength={1}\n        stroke-dasharray=\"1\"\n        stroke-dashoffset={1 - share()}\n        class=\"transition-[stroke-dashoffset] duration-500 ease-out\"\n      />\n    </svg>\n  );\n}\n\nexport { Progress, ProgressLabel, ProgressRing, ProgressValue };\n",
+      "target": "src/components/ui/progress.tsx"
+    }
+  ]
+}

@@ -165,7 +165,7 @@ export function oklchToRgb(color: Oklch): Rgb {
   };
 }
 
-/** `oklch(L C h)` or `oklch(L C h / A%)`, as index.css writes its colours; undefined otherwise. */
+/** `oklch(L C h)` or `oklch(L C h / A%)`, as components/ui/theme.css writes its colours; undefined otherwise. */
 export function parseOklch(value: string): Rgba | undefined {
   const match = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(
     value.trim(),
