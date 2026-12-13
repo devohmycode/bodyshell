@@ -917,6 +917,14 @@ items_at_fault() { # <log>
   ' "$1" "$registry" "$fault"
 }
 
+# A project in a repository of its own, as a project is, before it builds: a work folder inside this repository's out/,
+# which its .gitignore leaves out, would otherwise hide every file from the tools that read the ignore rules (oxlint
+# finds nothing to lint, Tailwind CSS no class to make). Made after the items are added: `add` wants a clean tree in a
+# repository.
+own_repository() { # <project>
+  (cd "$1" && git init -q)
+}
+
 # Builds and tests a project, or fails naming the items whose files the compiler or the tests point at.
 check_project() { # <project> <description>
   local log="$work/build.log" culprits
@@ -983,6 +991,7 @@ for item in "${items[@]}"; do
 done
 for item in "${others[@]}"; do add "$made" "$what" "$item"; done
 if declare -F made_tests > /dev/null; then made_tests "$made"; fi
+own_repository "$made"
 check_project "$made" "$what"
 (cd "$made" && node "$cli" verify) || fail "$what fails verify, every item added"
 add_again "$made" "$what" "${others[@]}"
@@ -1000,6 +1009,7 @@ for item in "${items[@]}"; do
   fi
 done
 declare_modules "$fresh"
+own_repository "$fresh"
 check_project "$fresh" "$what"
 add_again "$fresh" "$what" "${items[@]}"
 echo "registry/$stack: every item adds to $what, which builds and passes its tests"
