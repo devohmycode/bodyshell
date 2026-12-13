@@ -8,7 +8,7 @@
 //
 // The language is a setting (Appearance > Language): English, French, or the system's (`LC_ALL`, `LC_MESSAGES`,
 // then `LANG`, and the user's language on Windows; English when it is not French). To add one: a value in `Lang`,
-// its name in `name()`, its catalogue beside fr.hpp and its line in `catalogue()` (i18n.cpp).
+// its catalogue beside fr.hpp, with its name under `lang.name`, and its lines in `tr()` and `catalogue()` (i18n.cpp).
 #pragma once
 
 #include <cstddef>

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "diff",
+  "type": "registry:ui",
+  "title": "Diff",
+  "description": "A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/diff.cpp"
+    }
+  ],
+  "docs": "Diff is in src/agent/diff.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/diff.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/diff.cpp",
+      "content": "#include \"agent/diff.hpp\"\n\n#include <algorithm>\n#include <string>\n\n#include \"text.hpp\"\n\nnamespace app::agent::diff {\n\nstd::vector<Span> counts(const Diff& diff, const Theme& t) {\n  const auto [added, removed] = diff.counts();\n  return {{\"+\" + std::to_string(added), t.success()}, gap(1), {\"-\" + std::to_string(removed), t.danger()}};\n}\n\nRows rows(const Diff& diff, int indent, bool with_counts, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  const int room = ctx.width - indent;\n  Row head{.spans = {gap(indent)}};\n  for (Span& span : fit({{diff.path, t.text()}}, room, t)) {\n    head.spans.push_back(std::move(span));\n  }\n  if (with_counts) {\n    head.spans.push_back(gap(2));\n    for (Span& span : counts(diff, t)) {\n      head.spans.push_back(std::move(span));\n    }\n  }\n  Rows out{std::move(head)};\n  std::size_t digits = 1;\n  for (const DiffLine& line : diff.lines) {\n    digits = std::max(digits, std::to_string(line.number).size());\n  }\n  for (const DiffLine& line : diff.lines) {\n    const char* sign = \" \";\n    Style number_style = t.muted();\n    Style style = t.text();\n    if (line.change == Change::Added) {\n      sign = \"+\";\n      number_style = style = t.success();\n    } else if (line.change == Change::Removed) {\n      sign = \"-\";\n      number_style = style = t.danger();\n    }\n    const std::string number = std::to_string(line.number);\n    const std::string prefix = std::string(digits - number.size(), ' ') + number + \" \" + sign + \" \";\n    Row row{.spans = {gap(indent), {prefix, number_style}}};\n    for (Span& span : fit({{line.text, style}}, room - text::width(prefix), t)) {\n      row.spans.push_back(std::move(span));\n    }\n    out.push_back(std::move(row));\n  }\n  return out;\n}\n\n}  // namespace app::agent::diff\n",
+      "target": "src/agent/diff.cpp"
+    },
+    {
+      "path": "src/agent/diff.hpp",
+      "content": "// A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a\n// removed one. The signs carry the meaning, so a diff reads the same without colours. What a tool call unfolds; it\n// also works alone: `element(diff::rows(d, 0, true, ctx))`.\n#pragma once\n\n#include <vector>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::diff {\n\n/// `+2 -1`: how many lines were added and removed, in their colours.\n[[nodiscard]] std::vector<Span> counts(const Diff& diff, const Theme& t);\n\n/// The diff's rows, `indent` columns in. `with_counts` puts `+2 -1` after the path (a tool call shows them on its own\n/// line instead).\n[[nodiscard]] Rows rows(const Diff& diff, int indent, bool with_counts, const Ctx& ctx);\n\n}  // namespace app::agent::diff\n",
+      "target": "src/agent/diff.hpp"
+    }
+  ]
+}

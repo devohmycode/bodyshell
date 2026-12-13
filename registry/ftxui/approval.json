@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "approval",
+  "type": "registry:ui",
+  "title": "Approval",
+  "description": "An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk).",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.allow": "Allow {tool}?",
+        "agent.risk.low": "low risk",
+        "agent.risk.medium": "medium risk",
+        "agent.risk.high": "high risk",
+        "agent.choice.once": "Allow once",
+        "agent.choice.always": "Always allow",
+        "agent.choice.deny": "Deny"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.allow": "Autoriser {tool} ?",
+        "agent.risk.low": "risque faible",
+        "agent.risk.medium": "risque moyen",
+        "agent.risk.high": "risque élevé",
+        "agent.choice.once": "Autoriser une fois",
+        "agent.choice.always": "Toujours autoriser",
+        "agent.choice.deny": "Refuser"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/approval.cpp"
+    }
+  ],
+  "docs": "Approval is in src/agent/approval.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/approval.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/approval.cpp",
+      "content": "#include \"agent/approval.hpp\"\n\n#include <algorithm>\n#include <utility>\n#include <vector>\n\n#include \"text.hpp\"\n\nnamespace app::agent::approval {\n\nstd::string label(Answer answer, i18n::Lang lang) {\n  switch (answer) {\n    case Answer::Once:\n      return std::string(i18n::tr(lang, \"agent.choice.once\"));\n    case Answer::Always:\n      return std::string(i18n::tr(lang, \"agent.choice.always\"));\n    case Answer::Deny:\n      break;\n  }\n  return std::string(i18n::tr(lang, \"agent.choice.deny\"));\n}\n\nRows rows(std::string_view tool, const Approval& approval, int indent, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  const BorderChars& b = t.sym->border;\n  const Style line = t.warning();\n  const auto border = [&](std::string_view piece, int count = 1) { return Span{text::repeat(piece, count), line}; };\n  // the card, and what fits between its borders with a column of margin on each side\n  const int card = std::max(ctx.width - indent - 2, 12);\n  const int inside = card - 4;\n  const auto side = [&](std::vector<Span> content, std::vector<Choice> choices = {}) {\n    int used = 0;\n    for (const Span& span : content) {\n      used += text::width(span.text);\n    }\n    Row row{.spans = {gap(indent), border(b.vertical), gap(1)}, .choices = std::move(choices)};\n    for (Span& span : content) {\n      row.spans.push_back(std::move(span));\n    }\n    row.spans.push_back(gap(std::max(0, inside - used) + 1));\n    row.spans.push_back(border(b.vertical));\n    return row;\n  };\n\n  // ┌ Allow edit_file? ──────── low risk ─┐\n  std::string risk;\n  Style risk_style = line;\n  switch (approval.risk) {\n    case Risk::Low:\n      risk = i18n::tr(ctx.lang, \"agent.risk.low\");\n      break;\n    case Risk::Medium:\n      risk = i18n::tr(ctx.lang, \"agent.risk.medium\");\n      break;\n    case Risk::High:\n      risk = i18n::tr(ctx.lang, \"agent.risk.high\");\n      risk_style = t.danger();\n      break;\n  }\n  risk = \" \" + risk + \" \";\n  const std::string title = \" \" + i18n::tr(ctx.lang, \"agent.allow\", {{\"tool\", tool}}) + \" \";\n  const int room = card - 2;\n  Row top{.spans = {gap(indent), border(b.top_left)}};\n  int title_width = 0;\n  for (Span& span : fit({{title, t.bold()}}, room - 1, t)) {\n    title_width += text::width(span.text);\n    top.spans.push_back(std::move(span));\n  }\n  const int fill = room - title_width;\n  const int risk_width = text::width(risk);\n  if (fill > risk_width + 1) {\n    top.spans.push_back(border(b.horizontal, fill - risk_width - 1));\n    top.spans.push_back({risk, risk_style});\n    top.spans.push_back(border(b.horizontal));\n  } else {\n    top.spans.push_back(border(b.horizontal, fill));\n  }\n  top.spans.push_back(border(b.top_right));\n  Rows out{std::move(top)};\n\n  // │ src/settings.rs  +1 -1 │\n  out.push_back(side(fit({{approval.touches, t.text()}}, inside, t)));\n\n  // │ [ Allow once ]  [ Always allow ]  [ Deny ] │, on as many rows as the width needs\n  const int first = indent + 2;\n  std::vector<Span> choices_row;\n  std::vector<Choice> places;\n  int used = 0;\n  for (std::size_t i = 0; i < kChoices.size(); ++i) {\n    const std::string choice = \"[ \" + label(kChoices[i], ctx.lang) + \" ]\";\n    const int w = text::width(choice);\n    if (used > 0 && used + 2 + w > inside) {\n      out.push_back(side(std::exchange(choices_row, {}), std::exchange(places, {})));\n      used = 0;\n    }\n    if (used > 0) {\n      choices_row.push_back(gap(2));\n      used += 2;\n    }\n    const bool focused = ctx.choice == static_cast<int>(i);\n    places.push_back({first + used, first + used + w, static_cast<int>(i)});\n    choices_row.push_back({choice, focused ? over(t.text(), Style{.inverted = true}) : t.text()});\n    used += w;\n  }\n  out.push_back(side(std::move(choices_row), std::move(places)));\n\n  // └────┘\n  out.push_back({.spans = {gap(indent), border(b.bottom_left), border(b.horizontal, room), border(b.bottom_right)}});\n  return out;\n}\n\n}  // namespace app::agent::approval\n",
+      "target": "src/agent/approval.cpp"
+    },
+    {
+      "path": "src/agent/approval.hpp",
+      "content": "// An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three\n// choices, Allow once, Always allow and Deny. Its border is in the warning colour, a high risk in the danger colour,\n// and the focused choice in reverse video. Once answered, it shrinks to a note on the tool's line (tool_call.hpp).\n#pragma once\n\n#include <array>\n#include <string>\n#include <string_view>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::approval {\n\n/// The choices, in their order on the card.\ninline constexpr std::array<Answer, 3> kChoices{Answer::Once, Answer::Always, Answer::Deny};\n\n/// The label of a choice.\n[[nodiscard]] std::string label(Answer answer, i18n::Lang lang);\n\n/// The card's rows, `indent` columns in, two columns short of the right edge. The rows of the choices say where\n/// each choice is.\n[[nodiscard]] Rows rows(std::string_view tool, const Approval& approval, int indent, const Ctx& ctx);\n\n}  // namespace app::agent::approval\n",
+      "target": "src/agent/approval.hpp"
+    }
+  ]
+}

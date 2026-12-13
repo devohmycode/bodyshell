@@ -31,10 +31,12 @@ bool is_tab(const ftxui::Event& event) {
 
 }  // namespace
 
+// @bodyshell-example agent-demo
 AgentPage::AgentPage(Shell& shell)
     : Page(shell, PageId::Agent),
       conversation(std::string(agent::demo::kModel), agent::demo::kLimit),
       source_(std::make_unique<agent::demo::Demo>()) {}
+// @bodyshell-example-end
 
 void AgentPage::connect(std::unique_ptr<agent::Source> source, std::string model, std::uint64_t limit) {
   source_ = std::move(source);
@@ -77,6 +79,7 @@ bool AgentPage::take_focus() {
   return std::exchange(asks_focus_, false);
 }
 
+// @bodyshell-example agent-model
 /// An event arrives: the conversation takes it; an approval takes the focus, unless Always allow answers it.
 void AgentPage::receive(agent::Event event, agent::Time at) {
   std::optional<std::pair<std::string, std::string>> asks;
@@ -98,6 +101,7 @@ void AgentPage::receive(agent::Event event, agent::Time at) {
     part = Part::Composer;
   }
 }
+// @bodyshell-example-end
 
 /// The answer to the approval of the call `id`: it goes to the source, and the focus back to the composer.
 void AgentPage::answer(const std::string& id, Answer choice_made, agent::Time at) {
@@ -298,6 +302,7 @@ ftxui::Element AgentPage::draw(int width, int height) {
   if (has_focus && part == Part::Approval) {
     c.choice = choice;
   }
+  // @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block
   agent::Rows rows = agent::conversation::rows(conversation, c);
   std::optional<int> reveal;
   if (std::exchange(reveal_, false)) {
@@ -309,6 +314,8 @@ ftxui::Element AgentPage::draw(int width, int height) {
     }
   }
   ftxui::Element talk = view.element(rows, height - field - 2, c, reveal) | ftxui::reflect(conversation_box_);
+  // @bodyshell-example-end
+  // @bodyshell-example composer
   std::optional<std::string> notice;
   if (conversation.activity == Activity::WaitingApproval) {
     notice = tr("agent.waiting") + std::string(t.sym->ellipsis);
@@ -318,13 +325,16 @@ ftxui::Element AgentPage::draw(int width, int height) {
   ftxui::Element field_element =
       composer.element(t, width, field, has_focus && part == Part::Composer, notice, tr("agent.placeholder")) |
       ftxui::reflect(composer_box_);
+  // @bodyshell-example-end
   scroll_ = view.scroll;
   drawn_ = std::move(rows);
   return ftxui::vbox({
       std::move(talk),
       styled(text::repeat(t.sym->rule, width), t.border(false)),
       std::move(field_element),
+      // @bodyshell-example status-line
       agent::element(agent::status_line::line(conversation, t, shell_.lang())),
+      // @bodyshell-example-end
   });
 }
 

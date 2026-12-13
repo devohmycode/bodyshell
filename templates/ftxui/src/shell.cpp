@@ -573,6 +573,7 @@ ftxui::Element Shell::draw_content(int box_width) {
   ftxui::Elements layers;
   layers.push_back(scrolled(std::move(doc).element(), scroll_));
   if (toast_) {
+    // @bodyshell-example toast
     // at the bottom right, a column away from the edge
     layers.push_back(ftxui::vbox({
         ftxui::filler(),
@@ -582,6 +583,7 @@ ftxui::Element Shell::draw_content(int box_width) {
             ftxui::emptyElement() | fixed_width(1),
         }),
     }));
+    // @bodyshell-example-end
   }
   ftxui::Element box = boxed(ftxui::dbox(std::move(layers)), *t.sym,
                              {.border = t.border(focused), .padding = {.left = 1, .right = 1, .top = 1}});

@@ -9,6 +9,8 @@
 namespace app::i18n {
 
 inline constexpr auto en = std::to_array<Text>({
+    // The language's name, in itself
+    {"lang.name", "English"},
     // The shell: pages, header, status bar
     {"page.home", "Home"},
     // @bodyshell:if agents
@@ -181,34 +183,8 @@ inline constexpr auto en = std::to_array<Text>({
     // @bodyshell:if agents
 
     // Agent (a conversation with an AI agent)
-    {"agent.you", "You"},
-    {"agent.assistant", "Assistant"},
-    {"agent.thinking", "Thinking"},
-    {"agent.thought", "Thought for {seconds} s"},
-    {"agent.plan", "Plan {done}/{total}"},
-    {"agent.allow", "Allow {tool}?"},
-    {"agent.risk.low", "low risk"},
-    {"agent.risk.medium", "medium risk"},
-    {"agent.risk.high", "high risk"},
-    {"agent.choice.once", "Allow once"},
-    {"agent.choice.always", "Always allow"},
-    {"agent.choice.deny", "Deny"},
-    {"agent.note.once", "allowed once"},
-    {"agent.note.always", "always allowed"},
-    {"agent.note.denied", "denied"},
-    {"agent.more.one", "1 more line"},
-    {"agent.more", "{count} more lines"},
-    {"agent.new", "new"},
     {"agent.waiting", "Waiting for your answer"},
     {"agent.placeholder", "Write a message; the demo plays a sample exchange"},
-    {"agent.meter", "{used} / {limit} ({percent}%)"},
-    {"agent.state.ready", "ready"},
-    {"agent.state.thinking", "thinking"},
-    {"agent.state.writing", "writing"},
-    {"agent.state.tool", "running a tool"},
-    {"agent.state.approval", "waiting for approval"},
-    {"agent.state.stopped", "stopped"},
-    {"agent.state.error", "error"},
     {"key.page_up_down", "PgUp PgDn"},
     {"key.end", "End"},
     {"hint.answer", "answer"},
@@ -222,6 +198,46 @@ inline constexpr auto en = std::to_array<Text>({
     {"hint.fold", "fold"},
     {"hint.unfold", "unfold"},
     {"hint.follow", "follow"},
+    // @bodyshell:end
+    // @bodyshell:if component:message
+    {"agent.you", "You"},
+    {"agent.assistant", "Assistant"},
+    // @bodyshell:end
+    // @bodyshell:if component:reasoning
+    {"agent.thinking", "Thinking"},
+    {"agent.thought", "Thought for {seconds} s"},
+    // @bodyshell:end
+    // @bodyshell:if component:plan
+    {"agent.plan", "Plan {done}/{total}"},
+    // @bodyshell:end
+    // @bodyshell:if component:approval
+    {"agent.allow", "Allow {tool}?"},
+    {"agent.risk.low", "low risk"},
+    {"agent.risk.medium", "medium risk"},
+    {"agent.risk.high", "high risk"},
+    {"agent.choice.once", "Allow once"},
+    {"agent.choice.always", "Always allow"},
+    {"agent.choice.deny", "Deny"},
+    // @bodyshell:end
+    // @bodyshell:if component:tool-call
+    {"agent.note.once", "allowed once"},
+    {"agent.note.always", "always allowed"},
+    {"agent.note.denied", "denied"},
+    {"agent.more.one", "1 more line"},
+    {"agent.more", "{count} more lines"},
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
+    {"agent.new", "new"},
+    // @bodyshell:end
+    // @bodyshell:if component:status-line
+    {"agent.meter", "{used} / {limit} ({percent}%)"},
+    {"agent.state.ready", "ready"},
+    {"agent.state.thinking", "thinking"},
+    {"agent.state.writing", "writing"},
+    {"agent.state.tool", "running a tool"},
+    {"agent.state.approval", "waiting for approval"},
+    {"agent.state.stopped", "stopped"},
+    {"agent.state.error", "error"},
     // @bodyshell:end
 });
 

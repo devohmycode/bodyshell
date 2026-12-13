@@ -915,6 +915,36 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `toast` | core | A notification (Toast): a short message in a box on the theme's surface, its border in the colour of its kind, that goes away by itself after three seconds; a new one replaces the one on screen. |
 | `tool-call` | agents | A tool call (ToolCallView): one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code); while it waits, its approval. |
 
+### ftxui
+
+| Component | Module | What it is |
+| --- | --- | --- |
+| `agent-demo` | agents | A Source that plays a sample exchange from a script (reasoning, a plan, three tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only. |
+| `agent-model` | agents | What the agent components share: the conversation as plain data and Conversation::apply, the pure function that applies an event to it, the Source a real agent implements, and the rows and context the components draw with. |
+| `approval` | agents | An approval: a card where the agent asks before a tool runs, with the tool, what it would touch, the risk and three choices, Allow once, Always allow and Deny, in the warning colour (the danger colour for a high risk). |
+| `button` | core | A button, `[ Restore the defaults ]`, in the focus style while it has the focus: Enter or Space presses it, and so does a click. It is FTXUI's Button, drawn in the theme. |
+| `checkbox` | core | A checkbox, `[✓] Send me a weekly summary` (`[x]` in ASCII): Enter or Space ticks and unticks it, and so does a click. It is FTXUI's Checkbox, drawn in the theme. |
+| `code-block` | agents | A code block: the name of its language above it, then its lines with their numbers; a line too long for the area is cut with an ellipsis, and nothing scrolls sideways. |
+| `composer` | agents | The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent. |
+| `conversation` | agents | The conversation: the turns one under the other in a view that scrolls, which follows the latest line while the reader is at the bottom and marks `↓ new` when something arrives below. |
+| `dialog` | core | A confirmation dialog with a title, a message and two buttons: ← → or Tab choose a button, Enter or Space presses it, Esc cancels; a dialog that deletes something starts on Cancel. The app shows it in the middle of the screen. |
+| `diff` | agents | A change to a file: its path, `+2 -1`, then its lines with their numbers, `+` before an added line and `-` before a removed one, so that it reads the same without colours. |
+| `list` | core | A selectable list in a box: ↑ ↓ (k j), Home, End, Page Up and Page Down move the selected row, Enter or Space picks it, a click selects and picks the row under it. It is FTXUI's Menu, in a box and in the theme. |
+| `message` | agents | A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, reasoning, plan, tool calls), indented by two columns. |
+| `plan` | agents | The plan: the agent's task list with a count, `Plan 1/3`, then each task with its state mark: waiting `○`, running `●`, done `✓`, failed `✗`, cancelled `–` (`o * + x -` in ASCII). |
+| `progress-bar` | core | A progress bar, `████████░░░░░░░░  50%` (`########--------` in ASCII), with its value: ← → change it by a tenth, Enter or Space fills it little by little, or stops it. |
+| `radio-group` | core | Radio buttons on one row, `( ) System   (•) Dark   ( ) Light`: ← → choose the option before or after, Enter and Space the next one, a click the option under it. |
+| `reasoning` | agents | The reasoning: `Thinking… 3 s` while the model thinks, then folded as `▸ Thought for 4 s`; unfolded, its text under it, in muted text. |
+| `select` | core | A dropdown list, `[ English  ▾ ]`: ← → choose the value before or after, Enter or Space opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; it closes by itself when the focus leaves. |
+| `spinner` | core | A spinner beside a label, `⠋ Working…` (`\| Working...` in ASCII), one frame every tenth of a second while it turns: Enter or Space starts and stops it. |
+| `status-line` | agents | The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing. |
+| `streaming` | agents | Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block. |
+| `table` | core | A table in a box, with a header row: ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it. Its columns are laid out by FTXUI's Table. |
+| `tabs` | core | A row of tabs, ` General │ Display │ Advanced `: ← → (h l) open the tab before or after, a click the tab under it; the open one stands out, the others are muted. It is FTXUI's Menu, laid out in a row. |
+| `text-field` | core | A one-line text field in a box: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase, Enter sends the text. It is FTXUI's Input, in a box and in the theme. |
+| `toast` | core | A notification: a toast in a small box, in the colour of its kind, which the app shows at the bottom right of the content and takes away by itself after three seconds. |
+| `tool-call` | agents | A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code). While it waits for an answer, it is drawn as its approval. |
+
 ### ink
 
 | Component | Module | What it is |

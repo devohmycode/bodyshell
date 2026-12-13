@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "composer",
+  "type": "registry:ui",
+  "title": "Composer",
+  "description": "The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is empty; one row, growing to five as lines are added, and ↑ in an empty composer brings back the last message sent.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/composer.cpp"
+    }
+  ],
+  "docs": "Composer is in src/agent/composer.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/composer.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/composer.cpp",
+      "content": "#include \"agent/composer.hpp\"\n\n#include <algorithm>\n#include <utility>\n\n#include \"agent/rows.hpp\"\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::agent {\n\nnamespace {\n\n/// A text cut into its characters (code points, each kept in UTF-8).\nstd::vector<std::string> characters(std::string_view text) {\n  std::vector<std::string> out;\n  for (const char c : text) {\n    const bool continuation = (static_cast<unsigned char>(c) & 0xC0U) == 0x80U;\n    if (continuation && !out.empty()) {\n      out.back() += c;\n    } else {\n      out.emplace_back(1, c);\n    }\n  }\n  return out;\n}\n\n/// The byte where character `index` starts.\nstd::size_t byte_of(std::string_view text, int index) {\n  std::size_t at = 0;\n  for (const std::string& character : characters(text)) {\n    if (index-- <= 0) {\n      break;\n    }\n    at += character.size();\n  }\n  return at;\n}\n\n}  // namespace\n\nbool Composer::handle(const ftxui::Event& event) {\n  const auto chars = characters(text);\n  const int length = static_cast<int>(chars.size());\n  if (event.is_character()) {\n    insert(event.character());\n  } else if (event == ftxui::Event::Backspace) {\n    if (cursor_ > 0) {\n      --cursor_;\n      text.erase(byte_of(text, cursor_), chars[static_cast<std::size_t>(cursor_)].size());\n    }\n  } else if (event == ftxui::Event::Delete) {\n    if (cursor_ < length) {\n      text.erase(byte_of(text, cursor_), chars[static_cast<std::size_t>(cursor_)].size());\n    }\n  } else if (event == ftxui::Event::ArrowLeft) {\n    cursor_ = std::max(0, cursor_ - 1);\n  } else if (event == ftxui::Event::ArrowRight) {\n    cursor_ = std::min(length, cursor_ + 1);\n  } else if (event == ftxui::Event::Home) {\n    cursor_ = 0;\n  } else if (event == ftxui::Event::End) {\n    cursor_ = length;\n  } else {\n    return false;\n  }\n  return true;\n}\n\nvoid Composer::new_line() {\n  insert(\"\\n\");\n}\n\nvoid Composer::insert(std::string_view glyphs) {\n  text.insert(byte_of(text, cursor_), glyphs);\n  cursor_ += static_cast<int>(characters(glyphs).size());\n}\n\nstd::string Composer::take() {\n  std::string message = std::exchange(text, {});\n  cursor_ = 0;\n  last_ = message;\n  return message;\n}\n\nvoid Composer::recall() {\n  if (last_) {\n    text = *last_;\n    cursor_ = static_cast<int>(characters(text).size());\n  }\n}\n\nComposer::Layout Composer::layout(int room) const {\n  room = std::max(room, 1);\n  Layout out{.rows = {std::string()}};\n  const auto chars = characters(text);\n  for (std::size_t i = 0; i < chars.size(); ++i) {\n    if (static_cast<int>(i) == cursor_) {\n      out.row = static_cast<int>(out.rows.size()) - 1;\n      out.column = text::width(out.rows.back());\n    }\n    if (chars[i] == \"\\n\") {\n      out.rows.emplace_back();\n    } else if (text::width(out.rows.back()) + text::width(chars[i]) > room) {\n      out.rows.push_back(chars[i]);\n    } else {\n      out.rows.back() += chars[i];\n    }\n  }\n  if (cursor_ >= static_cast<int>(chars.size())) {\n    out.row = static_cast<int>(out.rows.size()) - 1;\n    out.column = text::width(out.rows.back());\n    // a full row puts the cursor at the start of the next one\n    if (out.column >= room) {\n      out.rows.emplace_back();\n      out.row = static_cast<int>(out.rows.size()) - 1;\n      out.column = 0;\n    }\n  }\n  return out;\n}\n\nint Composer::height(int width) const {\n  return std::clamp(static_cast<int>(layout(width - 2).rows.size()), 1, kMaxRows);\n}\n\nftxui::Element Composer::element(const Theme& t, int width, int lines, bool focused,\n                                 const std::optional<std::string>& notice, std::string_view placeholder) const {\n  const Span prompt{\"> \", focused ? t.accent() : t.muted()};\n  const Style cursor = over(t.text(), Style{.inverted = true});\n  const int shown = std::clamp(lines, 1, kMaxRows);\n  Rows rows;\n  if (notice) {\n    rows.push_back({.spans = {prompt, {*notice, t.muted()}}});\n  } else if (text.empty()) {\n    const auto chars = characters(placeholder);\n    if (focused && !chars.empty()) {\n      const std::string rest(placeholder.substr(chars.front().size()));\n      rows.push_back({.spans = {prompt, {chars.front(), cursor}, {rest, t.muted()}}});\n    } else {\n      rows.push_back({.spans = {prompt, {std::string(placeholder), t.muted()}}});\n    }\n  } else {\n    const Layout at = layout(width - 2);\n    const int first = std::max(0, at.row + 1 - shown);\n    for (int i = first; i < std::min(first + shown, static_cast<int>(at.rows.size())); ++i) {\n      const std::string& line = at.rows[static_cast<std::size_t>(i)];\n      Row row{.spans = {i == 0 ? prompt : gap(2)}};\n      if (focused && i == at.row) {\n        // the character under the cursor, in reverse video\n        std::string before;\n        std::string under = \" \";\n        std::string after;\n        bool placed = false;\n        int column = 0;\n        for (const std::string& character : characters(line)) {\n          if (column < at.column) {\n            before += character;\n          } else if (!placed) {\n            under = character;\n            placed = true;\n          } else {\n            after += character;\n          }\n          column += text::width(character);\n        }\n        row.spans.push_back({before, t.text()});\n        row.spans.push_back({under, cursor});\n        row.spans.push_back({after, t.text()});\n      } else {\n        row.spans.push_back({line, t.text()});\n      }\n      rows.push_back(std::move(row));\n    }\n  }\n  while (static_cast<int>(rows.size()) < shown) {\n    rows.push_back({});\n  }\n  return agent::element(rows);\n}\n\n}  // namespace app::agent\n",
+      "target": "src/agent/composer.cpp"
+    },
+    {
+      "path": "src/agent/composer.hpp",
+      "content": "// The composer: the field where a message is written, after its prompt mark `>`, with a placeholder while it is\n// empty. One row, growing to five as lines are added (Ctrl+O, or Alt+Enter where the terminal reports it); ↑ in an\n// empty composer brings back the last message sent. While the agent answers, the page gives it a notice to show\n// instead (`Waiting for your answer…`). Its cursor is drawn in reverse video, not the terminal's own.\n#pragma once\n\n#include <optional>\n#include <string>\n#include <string_view>\n#include <vector>\n\n#include <ftxui/component/event.hpp>\n#include <ftxui/dom/elements.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::agent {\n\nclass Composer {\n public:\n  /// The most rows the composer grows to.\n  static constexpr int kMaxRows = 5;\n\n  /// What is written.\n  std::string text;\n\n  /// Edits the text: letters, Backspace, Delete, ← →, Home, End. Returns whether the key was one of the field's.\n  bool handle(const ftxui::Event& event);\n  /// Adds a line at the cursor.\n  void new_line();\n  [[nodiscard]] bool empty() const { return text.empty(); }\n  /// The message to send: the text, which the composer forgets and keeps for ↑.\n  std::string take();\n  /// ↑ in an empty composer: the last message sent comes back.\n  void recall();\n\n  /// The rows it takes in an area `width` columns wide: one, growing to five.\n  [[nodiscard]] int height(int width) const;\n  /// The field, `lines` rows of an area `width` columns wide. `notice` stands in its place while it takes no text;\n  /// `placeholder` shows while it is empty.\n  [[nodiscard]] ftxui::Element element(const Theme& t, int width, int lines, bool focused,\n                                       const std::optional<std::string>& notice, std::string_view placeholder) const;\n\n private:\n  /// The text cut into rows `room` columns wide, and the row and the column of the cursor.\n  struct Layout {\n    std::vector<std::string> rows;\n    int row = 0;\n    int column = 0;\n  };\n  [[nodiscard]] Layout layout(int room) const;\n  void insert(std::string_view glyphs);\n\n  /// The cursor, in characters from the start.\n  int cursor_ = 0;\n  /// The last message sent, for ↑.\n  std::optional<std::string> last_;\n};\n\n}  // namespace app::agent\n",
+      "target": "src/agent/composer.hpp"
+    }
+  ]
+}

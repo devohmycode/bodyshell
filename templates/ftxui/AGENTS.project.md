@@ -55,8 +55,10 @@ event it waits for has come (`run_until` in `tests/agent_page_test.cpp`); `shell
 - The Components page, which shows the nine base components: `src/pages/components.cpp`, tested in
   `tests/gallery_test.cpp`.
 <!-- @bodyshell:end -->
-- The build: `CMakeLists.txt` (FTXUI and doctest pinned by `FetchContent`, the sources of `app_core`, the test
-  suites). The tests: `tests/`, one file per suite, each suite a CTest test.
+- The build: `CMakeLists.txt` (FTXUI and doctest pinned by `FetchContent`, the sources of the pages and the shell
+  in `app_core`, the test suites) and `cmake/Components.cmake` (the sources of the components, the theme, text,
+  elements and translations, which `use_components(app_core)` adds). The tests: `tests/`, one file per suite, each
+  suite a CTest test.
 - What this project started from (template, version, modules, checks): `bodyshell.json`.
 
 ## Rules
@@ -70,7 +72,8 @@ event it waits for has come (`run_until` in `tests/agent_page_test.cpp`); `shell
 3. The shell must fit in 80 × 24 and stay usable down to 60 × 20: the tests of `tests/shell_test.cpp` check both.
 4. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 5. Keep the template's shape: one page per file in `src/pages/`, one component per file in `src/components/`, every
-   new `.cpp` listed in `CMakeLists.txt`, the state kept by the page or the component, never in a global.
+   new `.cpp` listed (a page's in `CMakeLists.txt`, a component's in `cmake/Components.cmake`), the state kept by the
+   page or the component, never in a global.
 6. Standard C++20 only: the app must build with MSVC, GCC and Clang, warnings as errors.
 7. Run `npx create-bodyshell verify` before saying a change is done.
 <!-- @bodyshell:if agents -->

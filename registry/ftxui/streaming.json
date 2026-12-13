@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "streaming",
+  "type": "registry:ui",
+  "title": "Streaming text",
+  "description": "Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end while it comes; the code between two ``` fences is drawn as a code block.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "code-block"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/code_block.cpp",
+      "line": "  src/agent/streaming.cpp"
+    }
+  ],
+  "docs": "Streaming text is in src/agent/streaming.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/streaming.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "code-block"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/streaming.cpp",
+      "content": "#include \"agent/streaming.hpp\"\n\n#include <optional>\n#include <utility>\n\n#include \"agent/code_block.hpp\"\n#include \"text.hpp\"\n\nnamespace app::agent::streaming {\n\nnamespace {\n\n/// A text without the characters `drop` at its two ends.\nstd::string_view trim(std::string_view text, std::string_view drop) {\n  const std::size_t first = text.find_first_not_of(drop);\n  if (first == std::string_view::npos) {\n    return {};\n  }\n  return text.substr(first, text.find_last_not_of(drop) - first + 1);\n}\n\n}  // namespace\n\nstd::vector<Piece> pieces(std::string_view text) {\n  std::vector<Piece> out;\n  std::string paragraph;\n  bool in_paragraph = false;\n  std::optional<Code> code;\n  const auto flush = [&] {\n    const std::string_view kept = trim(paragraph, \"\\n\");\n    if (!kept.empty()) {\n      out.emplace_back(std::string(kept));\n    }\n    paragraph.clear();\n    in_paragraph = false;\n  };\n  std::size_t start = 0;\n  while (true) {\n    const std::size_t end = text.find('\\n', start);\n    const std::string_view line = text.substr(start, end == std::string_view::npos ? end : end - start);\n    const std::size_t indent = line.find_first_not_of(' ');\n    const bool fence = indent != std::string_view::npos && line.substr(indent).starts_with(\"```\");\n    if (!code && fence) {\n      flush();\n      code = Code{std::string(trim(line.substr(indent + 3), \" \\t\")), {}};\n    } else if (code && fence) {\n      out.emplace_back(std::move(*code));\n      code.reset();\n    } else if (code) {\n      code->lines.emplace_back(line);\n    } else {\n      if (in_paragraph) {\n        paragraph += '\\n';\n      }\n      paragraph += line;\n      in_paragraph = true;\n    }\n    if (end == std::string_view::npos) {\n      break;\n    }\n    start = end + 1;\n  }\n  if (code) {\n    // a fence just opened has no line yet, not an empty one\n    if (!code->lines.empty() && code->lines.back().empty() && text.ends_with('\\n')) {\n      code->lines.pop_back();\n    }\n    out.emplace_back(std::move(*code));\n  } else {\n    flush();\n  }\n  return out;\n}\n\nRows rows(std::string_view text, bool streaming, int indent, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  const std::vector<Piece> all = pieces(text);\n  Rows out;\n  for (std::size_t i = 0; i < all.size(); ++i) {\n    const bool last = i + 1 == all.size();\n    if (const auto* paragraph = std::get_if<std::string>(&all[i])) {\n      for (const std::string& line : app::text::wrap(*paragraph, ctx.width - indent)) {\n        out.push_back({.spans = {gap(indent), {line, t.text()}}});\n      }\n    } else {\n      for (Row& row : code_block::rows(std::get<Code>(all[i]), indent + 2, streaming && last, ctx)) {\n        out.push_back(std::move(row));\n      }\n    }\n  }\n  const bool ends_in_code = !all.empty() && std::holds_alternative<Code>(all.back());\n  if (streaming && !ends_in_code) {\n    // the mark goes after the last word, or on a row of its own when the row is full\n    const Span caret{std::string(t.sym->caret), t.accent()};\n    if (!out.empty() && out.back().width() + app::text::width(caret.text) <= ctx.width) {\n      out.back().spans.push_back(caret);\n    } else {\n      out.push_back({.spans = {gap(indent), caret}});\n    }\n  }\n  return out;\n}\n\n}  // namespace app::agent::streaming\n",
+      "target": "src/agent/streaming.cpp"
+    },
+    {
+      "path": "src/agent/streaming.hpp",
+      "content": "// Streaming text: an answer that arrives in pieces, wrapped at the width of the area, with a `▍` mark at its end\n// while it comes. The code between two ``` fences is drawn as a code block; nothing else is read as Markdown.\n#pragma once\n\n#include <string>\n#include <string_view>\n#include <variant>\n#include <vector>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::streaming {\n\n/// A piece of a text: a paragraph, or the code between two fences (the last one may still be open).\nusing Piece = std::variant<std::string, Code>;\n\n/// A text cut into its paragraphs and its code blocks.\n[[nodiscard]] std::vector<Piece> pieces(std::string_view text);\n\n/// The text's rows, `indent` columns in; its code blocks two columns further.\n[[nodiscard]] Rows rows(std::string_view text, bool streaming, int indent, const Ctx& ctx);\n\n}  // namespace app::agent::streaming\n",
+      "target": "src/agent/streaming.hpp"
+    }
+  ]
+}
