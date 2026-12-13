@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "stack": "cppkit",
+  "title": "Cppkit",
+  "description": "A tiny native template of a CMake toolkit for the CLI's tests",
+  "facets": {
+    "platforms": ["windows"],
+    "languages": ["C++"],
+    "rendering": ["terminal"],
+    "desktopShell": null,
+    "maturity": "experimental",
+    "pros": ["Tiny.", "Quick to generate."],
+    "cons": ["Does nothing.", "Only for the tool's tests."]
+  },
+  "requirements": ["CMake"],
+  "modules": {
+    "core": { "title": "Core", "description": "The texts and the components", "required": true }
+  },
+  "profiles": {
+    "minimal": { "title": "Minimal", "description": "Everything", "modules": ["core"] }
+  },
+  "defaultProfile": "minimal",
+  "identity": {
+    "tokens": [
+      { "find": "Cpp Kit", "replace": "{name}" },
+      { "find": "cpp_kit", "replace": "{snake}" }
+    ],
+    "include": ["CMakeLists.txt", "cmake/**", "src/**"]
+  },
+  "install": { "command": "cmake -S . -B build" },
+  "next": ["cmake --build build"],
+  "components": {
+    "messages": ["src/i18n/en.hpp", "src/i18n/fr.hpp"],
+    "items": {
+      "badge": {
+        "title": "Badge",
+        "description": "A small count beside a mark.",
+        "files": ["src/components/badge.hpp", "src/components/badge.cpp"]
+      },
+      "tag-row": {
+        "title": "Tag row",
+        "description": "A row of tags that can be removed.",
+        "files": ["src/components/tag_row.hpp", "src/components/tag_row.cpp"],
+        "requires": ["badge"]
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-cppkit",
+      "toolkit": { "crate": "ftxui", "version": "7.0.3", "ecosystem": "cmake" },
+      "base": {
+        "title": "Cppkit base",
+        "description": "The texts every component reads, and the file of the sources.",
+        "files": ["cmake/Components.cmake", "src/ui.hpp", "src/ui.cpp", "src/i18n/text.hpp", "src/i18n/en.hpp", "src/i18n/fr.hpp"],
+        "docs": "include(cmake/Components.cmake), then use_components(<target>)."
+      }
+    }
+  }
+}
