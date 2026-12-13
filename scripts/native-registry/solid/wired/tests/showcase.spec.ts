@@ -37,10 +37,9 @@ for (const theme of ["light", "dark"] as const) {
       theme === "dark" ? /\bdark\b/ : /^(?!.*\bdark\b)/,
     );
     expect(ITEMS.length).toBeGreaterThan(50);
-    for (const name of ITEMS) {
-      await sample(page, name).scrollIntoViewIfNeeded();
-      await expect(sample(page, name), name).toBeVisible();
-    }
+    // Visible, not scrolled to: a glass stage keeps moving while its picture is taken, and on a software renderer the
+    // wait for it to stand still outlasts the test.
+    for (const name of ITEMS) await expect(sample(page, name), name).toBeVisible();
     expect(errors).toEqual([]);
   });
 
