@@ -177,7 +177,11 @@ std::string agent_components(const Theme& t, Lang lang) {
   add(agent::plan::rows({{"Find it", agent::State::Done}, {"Rename it", agent::State::Cancelled}}, 0, ctx));
   add(agent::reasoning::rows(agent::ReasoningBlock{"Where is it used?", 0ms, 4000ms, false}, 0, 0, ctx));
   add(agent::streaming::rows("It is renamed", true, 0, ctx));
-  agent::ToolCall call{.id = "t3", .name = "shell", .summary = "run the tests", .state = agent::State::Done};
+  agent::ToolCall call;
+  call.id = "t3";
+  call.name = "shell";
+  call.summary = "run the tests";
+  call.state = agent::State::Done;
   call.duration = 1200ms;
   call.output = agent::Output{std::string("12 passed")};
   call.answer = agent::Answer::Once;
