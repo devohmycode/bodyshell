@@ -670,16 +670,41 @@ export const en = {
     // @bodyshell:end
   },
   // @bodyshell:end
-  // @bodyshell:if controls
+  // @bodyshell:if component:confirm-dialog || component:dialog || component:form-field || component:progress || component:spinner || component:toast
   ui: {
-    dialog: { close: "Close" },
-    confirm: { cancel: "Cancel", close: "Close" },
-    spinner: { loading: "Loading" },
-    field: { optional: "(optional)" },
-    progress: {
-      value: (value: number) => `${value}%`,
+    // @bodyshell:if component:dialog
+    dialog: {
+      close: "Close",
     },
-    toast: { region: "Notifications", close: "Close" },
+    // @bodyshell:end
+    // @bodyshell:if component:confirm-dialog
+    confirm: {
+      cancel: "Cancel",
+      close: "Close",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:spinner
+    spinner: {
+      loading: "Loading",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:form-field
+    field: {
+      optional: "(optional)",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:progress
+    progress: {
+      // The share done, from 0 to 100, in place of {value}.
+      value: "{value}%",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:toast
+    toast: {
+      region: "Notifications",
+      close: "Close",
+    },
+    // @bodyshell:end
   },
   // @bodyshell:end
 };

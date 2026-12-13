@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "The card a screen is built from: a header with a title, a quiet line and an action, the content and a footer. After the Card of affectUI (MIT) and of shadcn/ui.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Card is in src/components/ui/card.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/card.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/card.ts",
+      "content": "// The card a screen is built from: a header with a title, a quiet line and\n// an action, the content and a footer. After the Card of affectUI (MIT) and\n// of shadcn/ui. Directives on the elements of the page: `<div appCard>`,\n// `<h3 appCardTitle>`…\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"[appCard]\",\n  host: {\n    \"data-slot\": \"card\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Card {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"group/card flex flex-col gap-4 overflow-hidden rounded-xl bg-card py-4 text-sm text-card-foreground ring-1 ring-foreground/10\",\n      this.userClass(),\n    ),\n  );\n}\n\n@Directive({\n  selector: \"[appCardHeader]\",\n  host: {\n    \"data-slot\": \"card-header\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardHeader {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"grid auto-rows-min items-start gap-1 px-4 has-data-[slot=card-action]:grid-cols-[1fr_auto]\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** On a heading of the page's own level: `<h3 appCardTitle>`. */\n@Directive({\n  selector: \"[appCardTitle]\",\n  host: {\n    \"data-slot\": \"card-title\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardTitle {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"text-base leading-snug font-medium\", this.userClass()),\n  );\n}\n\n@Directive({\n  selector: \"[appCardDescription]\",\n  host: {\n    \"data-slot\": \"card-description\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardDescription {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"text-sm text-muted-foreground\", this.userClass()),\n  );\n}\n\n/** Stands at the header's end, beside the title and its line. */\n@Directive({\n  selector: \"[appCardAction]\",\n  host: {\n    \"data-slot\": \"card-action\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardAction {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"col-start-2 row-span-2 row-start-1 self-start justify-self-end\", this.userClass()),\n  );\n}\n\n@Directive({\n  selector: \"[appCardContent]\",\n  host: {\n    \"data-slot\": \"card-content\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardContent {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(\"px-4\", this.userClass()));\n}\n\n@Directive({\n  selector: \"[appCardFooter]\",\n  host: {\n    \"data-slot\": \"card-footer\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass CardFooter {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"-mb-4 flex items-center gap-2 border-t bg-muted/40 px-4 pt-4 pb-4\", this.userClass()),\n  );\n}\n\nexport { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };\n",
+      "target": "src/components/ui/card.ts"
+    }
+  ]
+}

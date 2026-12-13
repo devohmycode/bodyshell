@@ -17,8 +17,8 @@ import { cn } from "cn";
 import { uniqueId } from "./lib/id";
 
 export interface ProgressLabels {
-  /** The share done, from 0 to 100, as the reader's language writes it. */
-  readonly value: (percent: number) => string;
+  /** The share done as the reader's language writes it, `{value}` standing for it, from 0 to 100: "{value}%". */
+  readonly value: string;
 }
 
 /** The bar; what stands inside it (a label, the value) is drawn over the track. */
@@ -64,7 +64,9 @@ class Progress {
     return Math.min(100, Math.max(0, share));
   });
   /** The share done, as the reader's language writes it: "35%". */
-  readonly valueLabel = computed(() => this.labels().value(Math.round(this.percent())));
+  readonly valueLabel = computed(() =>
+    this.labels().value.replace("{value}", String(Math.round(this.percent()))),
+  );
 
   protected readonly classes = computed(() =>
     cn("group/progress grid gap-1.5", this.userClass()),

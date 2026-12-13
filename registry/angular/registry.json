@@ -1,0 +1,732 @@
+{
+  "name": "bodyshell-angular",
+  "homepage": "https://github.com/devohmycode/bodyshell",
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "items": [
+    {
+      "name": "base",
+      "type": "registry:style",
+      "title": "Angular base",
+      "description": "What every Angular component stands on: the colour tokens in light and dark with the Tailwind CSS 4 theme that names them, the borders, animations and reduced motion the components take for granted, the ids that tie a label to what it names, and the English and French catalogues the components' texts go into."
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A notice set apart in the page: an icon, a title, a description and room for an action in its corner.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label in a pill for a status, a count or a tag: filled with the accent, quiet (neutral), outlined, bare until hovered, or tinted with the success, warning or danger colour.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A button in six looks (filled, outlined, quiet, bare, danger, link) and four sizes, each with a square version for an icon alone. It sinks by a pixel when pressed, unless it opens a popup.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "The card a screen is built from: a header with a title, a quiet line and an action, the content and a footer. After the Card of affectUI (MIT) and of shadcn/ui.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A checkbox whose check draws itself, with a state for \"some of them\", and its label beside it.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "A block that folds: a trigger and a panel whose height opens and shuts. After the Collapsible of beUI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "Confirm dialog",
+      "description": "A dialog that asks before an action that changes things for good, and closes once the action succeeds.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "dialog"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A window over the dimmed and blurred page: a title, a description, the content and a footer for the actions, with a close button in the corner.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "icon"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown menu",
+      "description": "A menu that drops from a button: items, check boxes and radio choices, groups under a label, separators and shortcuts. The highlight glides from item to item as the pointer or the arrow keys move.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "icon"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty state",
+      "description": "What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "registry:ui",
+      "title": "Form field",
+      "description": "A field of a form: its label or legend, \"(optional)\" when it may stay empty, a description, and what is wrong with its answer.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "input",
+        "textarea"
+      ]
+    },
+    {
+      "name": "glass-accordion",
+      "type": "registry:ui",
+      "title": "Glass accordion",
+      "description": "An accordion of liquid glass on a GlassStage: glass pills that each grow into a card, width and height together over 0.45 s, while the others make room.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-accordion-tiles",
+      "type": "registry:ui",
+      "title": "Glass accordion tiles",
+      "description": "An accordion of liquid glass tiles on a GlassStage: a block of tiles that part.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-action-button",
+      "type": "registry:ui",
+      "title": "Glass action button",
+      "description": "A glass button that runs an action: its arrow floats apart as a droplet, melts back in while held or while the action runs, and splits off again once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-badge",
+      "type": "registry:ui",
+      "title": "Glass badge",
+      "description": "A small glass badge whose word flows through the lens, looping leftwards with a dot between each pass.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-button",
+      "type": "registry:ui",
+      "title": "Glass button",
+      "description": "A button of liquid glass on a GlassStage: it swells under the pointer, grows when pressed, follows a held pointer a little and swings back.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-button-group",
+      "type": "registry:ui",
+      "title": "Glass button group",
+      "description": "A toolbar of glass buttons: related actions share one body of glass that swells as a whole under the pointer, and an icon opens into its word while pointed at or focused.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-card",
+      "type": "registry:ui",
+      "title": "Glass card",
+      "description": "A card of frosted liquid glass that content sits on: it blurs, saturates and tints what lies behind it, and its rim pulls the picture towards the centre.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-checkbox",
+      "type": "registry:ui",
+      "title": "Glass checkbox",
+      "description": "A checkbox under a cap of clear glass: the cap swells while pressed and lights where it was pressed, and the check draws itself in from its short arm to its tip. Space toggles it, square or round.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-dialog",
+      "type": "registry:ui",
+      "title": "Glass dialog",
+      "description": "A dialog of liquid glass on a GlassStage: a glass button opens a pane of frosted glass over the stage.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-dropdown-menu",
+      "type": "registry:ui",
+      "title": "Glass dropdown menu",
+      "description": "A dropdown menu of liquid glass on a GlassStage: the menu grows over its button from the button's own glass.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-input",
+      "type": "registry:ui",
+      "title": "Glass input",
+      "description": "A text field of liquid glass on a GlassStage. Type and its clear button pinches off its end as a droplet; clear it and the droplet melts back.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-menu",
+      "type": "registry:ui",
+      "title": "Glass menu",
+      "description": "A menu of liquid glass on a GlassStage: the button's own glass pours down into the menu, the side facing it first, and runs back when it closes.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-popover",
+      "type": "registry:ui",
+      "title": "Glass popover",
+      "description": "A popover of liquid glass on a GlassStage: its button lets go of its label and its glass grows up into the popover, then folds back.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-search",
+      "type": "registry:ui",
+      "title": "Glass search",
+      "description": "A search field of liquid glass on a GlassStage.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-select",
+      "type": "registry:ui",
+      "title": "Glass select",
+      "description": "A select of liquid glass on a GlassStage: its list swells out of its button as one body of glass, held by a neck that stretches and snaps; closing plays the same motion backwards.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "icon"
+      ]
+    },
+    {
+      "name": "glass-slide-to-confirm",
+      "type": "registry:ui",
+      "title": "Glass slide to confirm",
+      "description": "Slide to confirm: a glass thumb dragged to the end of its track runs an action, then the track draws in to the thumb while it runs and the thumb takes the accent colour once it is done.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage",
+        "glass-swap"
+      ]
+    },
+    {
+      "name": "glass-slider",
+      "type": "registry:ui",
+      "title": "Glass slider",
+      "description": "A slider whose thumb is liquid glass: a small pill at rest that opens into a wide lens while held and stretches as it moves.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-stage",
+      "type": "registry:ui",
+      "title": "Glass stage",
+      "description": "A stage for liquid glass: its content is what the glass lies over, and the glass components inside it draw on one canvas over a picture of it in WebGL2. The glass bends, magnifies and frosts it.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "glass-swap",
+      "type": "registry:ui",
+      "title": "Glass swap",
+      "description": "A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-sweep",
+      "type": "registry:ui",
+      "title": "Glass sweep",
+      "description": "A glass button that turns its GlassStage behind a wave of colour.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-switch",
+      "type": "registry:ui",
+      "title": "Glass switch",
+      "description": "A switch whose knob is liquid glass: a pill at rest that swells into a clear lens while it crosses the track, then frosts back over where it lands.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-tabs",
+      "type": "registry:ui",
+      "title": "Glass tabs",
+      "description": "A segmented control whose selection travels as a glass lens: at rest the lens is a flat highlight under the chosen option, it clears while it travels or is held and frosts back over where it lands.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "glass-toast",
+      "type": "registry:ui",
+      "title": "Glass toast",
+      "description": "Toasts of liquid glass on a GlassStage: news that arrives on the stage.",
+      "categories": [
+        "glass"
+      ],
+      "registryDependencies": [
+        "base",
+        "glass-stage"
+      ]
+    },
+    {
+      "name": "icon",
+      "type": "registry:ui",
+      "title": "Icon",
+      "description": "An icon of Lucide, drawn inside an `<svg>` that takes the colour of the text around it and the size its classes give it.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. A directive on a native `<input>`.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "The name of a field, on one line with an icon or a control when it holds one, dimmed when its field or group is disabled. A directive on a native `<label>`.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A list of items to choose from: one, or several with `multiple`, the chosen ones in the theme's accent.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native select",
+      "description": "The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered.",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base",
+        "icon"
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A floating card that opens beside its trigger, for more than a hint: a short form, details or a list.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "How far something is: a bar, which runs from side to side while the end is unknown (`indeterminate`), and a ring for a small place. After the progress marks of affectUI and beUI (MIT).",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio group",
+      "description": "One choice among a few, all in sight: round buttons in a group, each with its label and an optional line under it.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll area",
+      "description": "A region that scrolls under thin bars of the theme, reached by the Tab key and scrolled by the arrows as by the wheel; name it with `aria-label`.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "A thin line between two parts of a screen, across or down (`orientation`). A directive on an `<hr>` or a `<div>`, which a screen reader hears as a separator.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A grey shape where content will stand, pulsing while it loads. After the Skeleton of affectUI (MIT) and of shadcn/ui. A directive on a `<div>` that its classes size.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A value within a range: its name, the value beside it and a track that fills up to the thumb, in steps.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "sliding-marker",
+      "type": "registry:ui",
+      "title": "Sliding marker",
+      "description": "A marker under the chosen option of a row of tabs or of a switch, an underline or a fill behind the label, which slides to the new option when the choice changes.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A turning circle that says something is loading; a screen reader hears the word given in `labels`.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "icon"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A switch for a setting that applies at once, with its label before it.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows and columns under a header that stays in sight while the rows scroll. A column's header sorts by it, and a row is chosen with the pointer or the arrow keys.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "icon"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Tabs over panels, with a marker that slides to the chosen one: a line under it, or a fill behind it.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A field for several lines of text, styled like the one-line field. It grows with what is written up to about nine lines (`max-h-48`), then scrolls; a `class` with another `max-h-*` moves that limit.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "A notification that goes away by itself: a title, a line, an action, in an info, success, warning or error look, in a corner of the window.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base",
+        "button",
+        "icon"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A short hint beside what the pointer or the focus is on.",
+      "categories": [
+        "controls"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    }
+  ]
+}

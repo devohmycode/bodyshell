@@ -1,0 +1,521 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "native-select",
+  "type": "registry:ui",
+  "title": "Native select",
+  "description": "The system's own select, styled like the fields: a box with a chevron, as wide as its longest option, in two sizes, and a `ghost` look with no border until hovered.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "icon"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "register": [
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* What a component adds to the theme: its rules and its animations, one block each. */",
+      "line": "/*"
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/*",
+      "line": " * `NativeSelect` (native-select.ts) as a customisable select, where the browser",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* `NativeSelect` (native-select.ts) as a customisable select, where the browser",
+      "line": " * has one (`appearance: base-select`: Chromium 135, so Chrome, Edge and WebView2): its list is",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* has one (`appearance: base-select`: Chromium 135, so Chrome, Edge and WebView2): its list is",
+      "line": " * then a popover of the page, drawn like the menus (dropdown-menu.ts), instead of the",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* then a popover of the page, drawn like the menus (dropdown-menu.ts), instead of the",
+      "line": " * system's own list, which no CSS reaches. Still a `<select>`: its keys, its form, its screen",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* system's own list, which no CSS reaches. Still a `<select>`: its keys, its form, its screen",
+      "line": " * readers. Elsewhere the system's list stays. Outside the layers, so that it wins over the",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* readers. Elsewhere the system's list stays. Outside the layers, so that it wins over the",
+      "line": " * options' own colours, meant for that list.",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "* options' own colours, meant for that list.",
+      "line": " */",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "*/",
+      "line": "@supports (appearance: base-select) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@supports (appearance: base-select) {",
+      "line": "  [data-slot=\"native-select\"],",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"],",
+      "line": "  [data-slot=\"native-select\"]::picker(select) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"]::picker(select) {",
+      "line": "    appearance: base-select;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "appearance: base-select;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  /* The component draws its own chevron. */",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* The component draws its own chevron. */",
+      "line": "  [data-slot=\"native-select\"]::picker-icon {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"]::picker-icon {",
+      "line": "    display: none;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "display: none;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  [data-slot=\"native-select\"]::picker(select) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"]::picker(select) {",
+      "line": "    min-width: anchor-size(width);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "min-width: anchor-size(width);",
+      "line": "    max-height: min(24rem, 70dvh);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "max-height: min(24rem, 70dvh);",
+      "line": "    margin-block: 0.25rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "margin-block: 0.25rem;",
+      "line": "    padding: 0.25rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "padding: 0.25rem;",
+      "line": "    border: none;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "border: none;",
+      "line": "    border-radius: var(--radius-lg);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "border-radius: var(--radius-lg);",
+      "line": "    background-color: var(--popover);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "background-color: var(--popover);",
+      "line": "    color: var(--popover-foreground);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "color: var(--popover-foreground);",
+      "line": "    box-shadow:",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "box-shadow:",
+      "line": "      0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),",
+      "line": "      0 4px 6px -1px rgb(0 0 0 / 0.1),",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "0 4px 6px -1px rgb(0 0 0 / 0.1),",
+      "line": "      0 2px 4px -2px rgb(0 0 0 / 0.1);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "0 2px 4px -2px rgb(0 0 0 / 0.1);",
+      "line": "    opacity: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "opacity: 0;",
+      "line": "    transform: scale(0.95);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform: scale(0.95);",
+      "line": "    transition:",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transition:",
+      "line": "      opacity 100ms ease-out,",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "opacity 100ms ease-out,",
+      "line": "      transform 100ms ease-out,",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform 100ms ease-out,",
+      "line": "      display 100ms allow-discrete,",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "display 100ms allow-discrete,",
+      "line": "      overlay 100ms allow-discrete;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "overlay 100ms allow-discrete;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  /* Open: the select is `:open` (a state after the pseudo-element is not read by the minifier). */",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* Open: the select is `:open` (a state after the pseudo-element is not read by the minifier). */",
+      "line": "  [data-slot=\"native-select\"]:open::picker(select) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"]:open::picker(select) {",
+      "line": "    opacity: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "opacity: 1;",
+      "line": "    transform: scale(1);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform: scale(1);",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  @starting-style {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@starting-style {",
+      "line": "    [data-slot=\"native-select\"]:open::picker(select) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"]:open::picker(select) {",
+      "line": "      opacity: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "opacity: 0;",
+      "line": "      transform: scale(0.95);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform: scale(0.95);",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  [data-slot=\"native-select\"] :is(option, optgroup) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"] :is(option, optgroup) {",
+      "line": "    background-color: transparent;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "background-color: transparent;",
+      "line": "    color: inherit;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "color: inherit;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  [data-slot=\"native-select\"] option {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"] option {",
+      "line": "    display: flex;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "display: flex;",
+      "line": "    align-items: center;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "align-items: center;",
+      "line": "    gap: 0.375rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "gap: 0.375rem;",
+      "line": "    min-height: 1.75rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "min-height: 1.75rem;",
+      "line": "    padding: 0.25rem 0.375rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "padding: 0.25rem 0.375rem;",
+      "line": "    border-radius: var(--radius-md);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "border-radius: var(--radius-md);",
+      "line": "    font-size: var(--text-sm);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "font-size: var(--text-sm);",
+      "line": "    line-height: var(--text-sm--line-height);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "line-height: var(--text-sm--line-height);",
+      "line": "    cursor: default;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "cursor: default;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  [data-slot=\"native-select\"] option:is(:hover, :focus-visible) {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"] option:is(:hover, :focus-visible) {",
+      "line": "    outline: none;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "outline: none;",
+      "line": "    background-color: var(--accent);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "background-color: var(--accent);",
+      "line": "    color: var(--accent-foreground);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "color: var(--accent-foreground);",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  [data-slot=\"native-select\"] option:disabled {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"] option:disabled {",
+      "line": "    opacity: 0.5;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "opacity: 0.5;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  /* The chosen option's check, at its end, as the menus' checked items have it. */",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* The chosen option's check, at its end, as the menus' checked items have it. */",
+      "line": "  [data-slot=\"native-select\"] option::checkmark {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "[data-slot=\"native-select\"] option::checkmark {",
+      "line": "    order: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "order: 1;",
+      "line": "    margin-inline-start: auto;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "margin-inline-start: auto;",
+      "line": "    padding-inline-start: 1rem;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "padding-inline-start: 1rem;",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Native select is in src/components/ui/native-select.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/native-select.md",
+  "meta": {
+    "template": "angular",
+    "module": "core",
+    "components": [
+      "icon"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/native-select.ts",
+      "content": "// The system's own select, styled like the fields: a box with a chevron, as\n// wide as its longest option, in two sizes, and a `ghost` look with no\n// border until hovered. Its options are a list of values and labels.\nimport { booleanAttribute, Component, computed, input, model } from \"@angular/core\";\nimport { cn } from \"cn\";\nimport { ChevronDown } from \"lucide\";\n\nimport { Icon } from \"./icon\";\n\ninterface NativeSelectOption {\n  readonly value: string;\n  readonly label: string;\n  /** The option's language, when it differs from the page's (a language's own name). */\n  readonly lang?: string | undefined;\n  readonly disabled?: boolean | undefined;\n}\n\n@Component({\n  selector: \"app-native-select\",\n  imports: [Icon],\n  host: {\n    \"data-slot\": \"native-select-wrapper\",\n    \"[attr.data-size]\": \"size()\",\n    \"[class]\": \"classes()\",\n    // These name the select inside, not the box around it.\n    \"[attr.id]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n    \"[attr.aria-labelledby]\": \"null\",\n    \"[attr.aria-describedby]\": \"null\",\n  },\n  template: `\n    <select\n      data-slot=\"native-select\"\n      [attr.data-size]=\"size()\"\n      [attr.data-variant]=\"variant()\"\n      class=\"h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-[variant=ghost]:border-transparent data-[variant=ghost]:bg-transparent data-[variant=ghost]:text-muted-foreground data-[variant=ghost]:hover:bg-muted data-[variant=ghost]:hover:text-foreground dark:data-[variant=ghost]:bg-transparent dark:data-[variant=ghost]:hover:bg-muted\"\n      [attr.id]=\"id()\"\n      [attr.name]=\"name()\"\n      [attr.aria-label]=\"ariaLabel()\"\n      [attr.aria-labelledby]=\"ariaLabelledby()\"\n      [attr.aria-describedby]=\"ariaDescribedby()\"\n      [attr.aria-invalid]=\"invalid() ? 'true' : null\"\n      [disabled]=\"disabled()\"\n      (change)=\"choose($event)\"\n    >\n      <!--\n        The system's colours, for the system's own list. Where the browser draws the\n        list in the page (appearance: base-select), styles.css gives the options the\n        menus' colours instead.\n      -->\n      @for (option of options(); track option.value) {\n        <option\n          data-slot=\"native-select-option\"\n          class=\"bg-[Canvas] text-[CanvasText]\"\n          [value]=\"option.value\"\n          [attr.lang]=\"option.lang\"\n          [disabled]=\"option.disabled === true\"\n          [selected]=\"option.value === value()\"\n          >{{ option.label }}</option\n        >\n      }\n    </select>\n    <!--\n      As wide as the longest option, as the system's select is: a select the\n      browser draws in the page (base-select, theme.css) is as wide as the\n      option chosen, and what stands beside it would move.\n    -->\n    <span\n      aria-hidden=\"true\"\n      data-slot=\"native-select-sizer\"\n      class=\"pointer-events-none invisible block h-0 overflow-hidden border-x border-transparent pr-8 pl-2.5 text-sm whitespace-pre\"\n      >{{ widest() }}</span\n    >\n    <svg\n      [appIcon]=\"chevron\"\n      class=\"pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground select-none\"\n      data-slot=\"native-select-icon\"\n    ></svg>\n  `,\n})\nclass NativeSelect {\n  /** The value chosen: `[value]` and `(valueChange)`, or `[(value)]`. */\n  readonly value = model.required<string>();\n  readonly options = input.required<ReadonlyArray<NativeSelectOption>>();\n  readonly size = input<\"sm\" | \"default\">(\"default\");\n  /** `ghost`: no border nor background until hovered, for a row of choices inside a box. */\n  readonly variant = input<\"default\" | \"ghost\">(\"default\");\n  /** The select's id, which a `<label for>` names. */\n  readonly id = input<string>();\n  readonly name = input<string>();\n  readonly disabled = input(false, { transform: booleanAttribute });\n  /** Its value is wrong: it is edged in red (`aria-invalid`). */\n  readonly invalid = input(false, { transform: booleanAttribute });\n  readonly ariaLabel = input<string>(undefined, { alias: \"aria-label\" });\n  readonly ariaLabelledby = input<string>(undefined, { alias: \"aria-labelledby\" });\n  readonly ariaDescribedby = input<string>(undefined, { alias: \"aria-describedby\" });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly chevron = ChevronDown;\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"group/native-select relative block w-fit has-[select:disabled]:opacity-50\",\n      this.userClass(),\n    ),\n  );\n\n  /** Every label, one a line: the sizer is as wide as the longest. */\n  protected readonly widest = computed(() =>\n    this.options()\n      .map((option) => option.label)\n      .join(\"\\n\"),\n  );\n\n  protected choose(event: Event): void {\n    this.value.set((event.target as HTMLSelectElement).value);\n  }\n}\n\nexport { NativeSelect, type NativeSelectOption };\n",
+      "target": "src/components/ui/native-select.ts"
+    }
+  ]
+}

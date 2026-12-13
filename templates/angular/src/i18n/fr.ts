@@ -1,8 +1,8 @@
 // French messages: the same as en.ts, which the compiler checks through their
 // type and scripts/check-messages.mjs through their keys.
-import type { Messages } from "./index";
+import type { en } from "./en";
 
-export const fr: Messages = {
+export const fr: typeof en = {
   pages: {
     home: "Accueil",
     // @bodyshell:if gallery
@@ -671,17 +671,41 @@ export const fr: Messages = {
     // @bodyshell:end
   },
   // @bodyshell:end
-  // @bodyshell:if controls
+  // @bodyshell:if component:confirm-dialog || component:dialog || component:form-field || component:progress || component:spinner || component:toast
   ui: {
-    dialog: { close: "Fermer" },
-    confirm: { cancel: "Annuler", close: "Fermer" },
-    spinner: { loading: "Chargement" },
-    field: { optional: "(facultatif)" },
+    // @bodyshell:if component:dialog
+    dialog: {
+      close: "Fermer",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:confirm-dialog
+    confirm: {
+      cancel: "Annuler",
+      close: "Fermer",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:spinner
+    spinner: {
+      loading: "Chargement",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:form-field
+    field: {
+      optional: "(facultatif)",
+    },
+    // @bodyshell:end
+    // @bodyshell:if component:progress
     progress: {
       // A share as French writes it: "36 %", with a narrow no-break space.
-      value: (value: number) => `${value} %`,
+      value: "{value} %",
     },
-    toast: { region: "Notifications", close: "Fermer" },
+    // @bodyshell:end
+    // @bodyshell:if component:toast
+    toast: {
+      region: "Notifications",
+      close: "Fermer",
+    },
+    // @bodyshell:end
   },
   // @bodyshell:end
 };

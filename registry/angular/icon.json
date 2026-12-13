@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "icon",
+  "type": "registry:ui",
+  "title": "Icon",
+  "description": "An icon of Lucide, drawn inside an `<svg>` that takes the colour of the text around it and the size its classes give it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "docs": "Icon is in src/components/ui/icon.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/icon.md",
+  "meta": {
+    "template": "angular",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/icon.ts",
+      "content": "// An icon of Lucide, drawn inside an `<svg>` that takes the colour of the\n// text around it and the size its classes give it. The icon is its data from\n// the `lucide` package: `import { House } from \"lucide\"`, then\n// `<svg [appIcon]=\"house\" class=\"size-4\">`. It is decoration, hidden from a\n// screen reader, unless it is given a `label`.\nimport { Directive, effect, ElementRef, inject, input } from \"@angular/core\";\nimport type { IconNode } from \"lucide\";\n\nconst SVG = \"http://www.w3.org/2000/svg\";\n\n@Directive({\n  selector: \"svg[appIcon]\",\n  host: {\n    viewBox: \"0 0 24 24\",\n    width: \"24\",\n    height: \"24\",\n    fill: \"none\",\n    stroke: \"currentColor\",\n    \"stroke-width\": \"2\",\n    \"stroke-linecap\": \"round\",\n    \"stroke-linejoin\": \"round\",\n    \"[attr.aria-hidden]\": \"label() === undefined ? 'true' : null\",\n    \"[attr.role]\": \"label() === undefined ? null : 'img'\",\n    \"[attr.aria-label]\": \"label()\",\n  },\n})\nclass Icon {\n  /** The icon's shapes, as `lucide` exports them. */\n  readonly icon = input.required<IconNode>({ alias: \"appIcon\" });\n  /** What a screen reader says for it; without one, the icon is decoration. */\n  readonly label = input<string>();\n\n  constructor() {\n    const svg = inject<ElementRef<SVGSVGElement>>(ElementRef).nativeElement;\n    // The shapes are elements of any SVG kind (path, circle, rect…): built here, not in a template.\n    effect(() => {\n      svg.replaceChildren(\n        ...this.icon().map(([tag, attributes]) => {\n          const shape = document.createElementNS(SVG, tag);\n          for (const [name, value] of Object.entries(attributes)) {\n            if (value !== undefined) shape.setAttribute(name, String(value));\n          }\n          return shape;\n        }),\n      );\n    });\n  }\n}\n\nexport { Icon, type IconNode };\n",
+      "target": "src/components/ui/icon.ts"
+    }
+  ]
+}

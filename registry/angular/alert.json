@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A notice set apart in the page: an icon, a title, a description and room for an action in its corner.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Alert is in src/components/ui/alert.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/alert.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/alert.ts",
+      "content": "// A notice set apart in the page: an icon, a title, a description and room\n// for an action in its corner. Four looks: information (`default`),\n// `success` and `warning`, tinted with their colour, and `destructive`, in\n// the danger colour, for an error. A warning or an error interrupts a screen\n// reader; the others wait their turn. Directives on the elements of the\n// page: `<div appAlert>`, `<div appAlertTitle>`…\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\n\nconst alertVariants = cva(\n  \"group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-card text-card-foreground *:[svg]:text-current\",\n        // The title and the text keep the card's colours, which read on the\n        // tint; the icon takes the status colour, drawn toward the text so it\n        // stands out of the canvas in both themes.\n        success:\n          \"border-success/40 bg-success/10 text-card-foreground *:[svg]:text-[color-mix(in_oklch,var(--color-success)_75%,var(--color-foreground))]\",\n        warning:\n          \"border-warning/45 bg-warning/10 text-card-foreground *:[svg]:text-[color-mix(in_oklch,var(--color-warning)_75%,var(--color-foreground))]\",\n        destructive:\n          \"bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\ntype AlertVariant = NonNullable<VariantProps<typeof alertVariants>[\"variant\"]>;\n\n@Directive({\n  selector: \"[appAlert]\",\n  host: {\n    \"data-slot\": \"alert\",\n    \"[attr.role]\": \"role()\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Alert {\n  readonly variant = input<AlertVariant>(\"default\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  /** A warning or an error interrupts a screen reader; the rest is a status. */\n  protected readonly role = computed(() =>\n    this.variant() === \"warning\" || this.variant() === \"destructive\" ? \"alert\" : \"status\",\n  );\n\n  protected readonly classes = computed(() =>\n    cn(alertVariants({ variant: this.variant() }), this.userClass()),\n  );\n}\n\n@Directive({\n  selector: \"[appAlertTitle]\",\n  host: {\n    \"data-slot\": \"alert-title\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AlertTitle {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground\",\n      this.userClass(),\n    ),\n  );\n}\n\n@Directive({\n  selector: \"[appAlertDescription]\",\n  host: {\n    \"data-slot\": \"alert-description\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AlertDescription {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** Stands in the alert's corner: a button that answers it. */\n@Directive({\n  selector: \"[appAlertAction]\",\n  host: {\n    \"data-slot\": \"alert-action\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AlertAction {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(\"absolute top-2 right-2\", this.userClass()));\n}\n\nexport { Alert, AlertAction, AlertDescription, AlertTitle };\n",
+      "target": "src/components/ui/alert.ts"
+    }
+  ]
+}

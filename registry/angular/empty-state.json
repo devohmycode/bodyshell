@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT).",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Empty state is in src/components/ui/empty-state.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/empty-state.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/empty-state.ts",
+      "content": "// What a list, a search or a page says while it has nothing to show: a sign,\n// a title, a line and what to do next. After the Empty State of affectUI\n// (MIT). Directives on the elements of the page: `<div appEmpty>`,\n// `<h3 appEmptyTitle>`…\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"[appEmpty]\",\n  host: {\n    \"data-slot\": \"empty\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Empty {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center text-balance\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** The sign over the title: an icon, drawn for the eye. */\n@Directive({\n  selector: \"[appEmptyIcon]\",\n  host: {\n    \"data-slot\": \"empty-icon\",\n    \"aria-hidden\": \"true\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass EmptyIcon {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground [&_svg:not([class*='size-'])]:size-5\",\n      this.userClass(),\n    ),\n  );\n}\n\n@Directive({\n  selector: \"[appEmptyTitle]\",\n  host: {\n    \"data-slot\": \"empty-title\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass EmptyTitle {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(\"text-sm font-medium\", this.userClass()));\n}\n\n@Directive({\n  selector: \"[appEmptyDescription]\",\n  host: {\n    \"data-slot\": \"empty-description\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass EmptyDescription {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"max-w-sm text-sm text-muted-foreground\", this.userClass()),\n  );\n}\n\n@Directive({\n  selector: \"[appEmptyActions]\",\n  host: {\n    \"data-slot\": \"empty-actions\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass EmptyActions {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"mt-1 flex flex-wrap items-center justify-center gap-2\", this.userClass()),\n  );\n}\n\nexport { Empty, EmptyActions, EmptyDescription, EmptyIcon, EmptyTitle };\n",
+      "target": "src/components/ui/empty-state.ts"
+    }
+  ]
+}

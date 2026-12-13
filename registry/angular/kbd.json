@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Kbd is in src/components/ui/kbd.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/kbd.md",
+  "meta": {
+    "template": "angular",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/kbd.ts",
+      "content": "// A key of the keyboard, as a list's foot or a line names it; hidden on a\n// small screen, which has no keyboard to speak of. And the sign that stands\n// for a name where there is no mark for it: its initial, in a small box.\nimport { booleanAttribute, Component, computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"kbd[appKbd]\",\n  host: { \"[class]\": \"classes()\" },\n})\nclass Kbd {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** A name's initial in a small box, drawn for the eye: the name is written beside it. */\n@Component({\n  selector: \"app-glyph\",\n  host: {\n    \"aria-hidden\": \"true\",\n    \"[class]\": \"classes()\",\n  },\n  template: `{{ text() }}`,\n})\nclass Glyph {\n  readonly text = input.required<string>();\n  readonly dim = input(false, { transform: booleanAttribute });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"grid size-5 shrink-0 place-items-center rounded-md border bg-muted text-[0.7rem] leading-none font-semibold\",\n      this.dim() && \"opacity-55\",\n    ),\n  );\n}\n\nexport { Glyph, Kbd };\n",
+      "target": "src/components/ui/kbd.ts"
+    }
+  ]
+}

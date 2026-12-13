@@ -1,0 +1,130 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "How far something is: a bar, which runs from side to side while the end is unknown (`indeterminate`), and a ring for a small place. After the progress marks of affectUI and beUI (MIT).",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.progress.value": "{value}%"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.progress.value": "{value} %"
+      },
+      "nested": true
+    }
+  ],
+  "register": [
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* What a component adds to the theme: its rules and its animations, one block each. */",
+      "line": "/* The bar that runs while the end is unknown (progress.ts). */"
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* The bar that runs while the end is unknown (progress.ts). */",
+      "line": "@theme {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@theme {",
+      "line": "  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "--animate-indeterminate: indeterminate 1.4s ease-in-out infinite;",
+      "line": "  @keyframes indeterminate {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@keyframes indeterminate {",
+      "line": "    from {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "from {",
+      "line": "      transform: translateX(-100%);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform: translateX(-100%);",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "    to {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "to {",
+      "line": "      transform: translateX(250%);",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "transform: translateX(250%);",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Progress is in src/components/ui/progress.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/progress.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/progress.ts",
+      "content": "// How far something is: a bar, which runs from side to side while the end\n// is unknown (`indeterminate`), and a ring for a small place. After the\n// progress marks of affectUI and beUI (MIT). A screen reader hears the bar as\n// a progress bar, with its share as the reader's language writes it.\nimport {\n  booleanAttribute,\n  Component,\n  computed,\n  DestroyRef,\n  Directive,\n  inject,\n  input,\n  signal,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\n\nimport { uniqueId } from \"./lib/id\";\n\nexport interface ProgressLabels {\n  /** The share done as the reader's language writes it, `{value}` standing for it, from 0 to 100: \"{value}%\". */\n  readonly value: string;\n}\n\n/** The bar; what stands inside it (a label, the value) is drawn over the track. */\n@Component({\n  selector: \"app-progress\",\n  host: {\n    \"data-slot\": \"progress\",\n    role: \"progressbar\",\n    \"[attr.aria-valuemin]\": \"indeterminate() ? null : min()\",\n    \"[attr.aria-valuemax]\": \"indeterminate() ? null : max()\",\n    \"[attr.aria-valuenow]\": \"indeterminate() ? null : value()\",\n    \"[attr.aria-valuetext]\": \"indeterminate() ? null : valueLabel()\",\n    \"[attr.aria-labelledby]\": \"labelId()\",\n    \"[attr.data-indeterminate]\": \"indeterminate() ? '' : null\",\n    \"[class]\": \"classes()\",\n  },\n  template: `\n    <ng-content />\n    <div data-slot=\"progress-track\" class=\"relative h-1.5 w-full overflow-hidden rounded-full bg-muted\">\n      <div\n        data-slot=\"progress-indicator\"\n        class=\"h-full rounded-full bg-primary transition-[width] duration-300 ease-out group-data-indeterminate/progress:w-2/5 group-data-indeterminate/progress:animate-indeterminate\"\n        [style.width]=\"indeterminate() ? null : percent() + '%'\"\n      ></div>\n    </div>\n  `,\n})\nclass Progress {\n  readonly value = input(0);\n  readonly min = input(0);\n  readonly max = input(100);\n  /** The end is unknown: the bar runs from side to side. */\n  readonly indeterminate = input(false, { transform: booleanAttribute });\n  readonly labels = input.required<ProgressLabels>();\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  /** The id of the label inside, which names the bar. */\n  readonly labelId = signal<string | undefined>(undefined);\n\n  /** The share done, from 0 to 100. */\n  protected readonly percent = computed(() => {\n    const share = ((this.value() - this.min()) / (this.max() - this.min() || 1)) * 100;\n    return Math.min(100, Math.max(0, share));\n  });\n  /** The share done, as the reader's language writes it: \"35%\". */\n  readonly valueLabel = computed(() =>\n    this.labels().value.replace(\"{value}\", String(Math.round(this.percent()))),\n  );\n\n  protected readonly classes = computed(() =>\n    cn(\"group/progress grid gap-1.5\", this.userClass()),\n  );\n}\n\n/** The bar's name, inside it: `<span appProgressLabel>`. */\n@Directive({\n  selector: \"[appProgressLabel]\",\n  host: {\n    \"data-slot\": \"progress-label\",\n    \"[id]\": \"id\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass ProgressLabel {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly id = uniqueId(\"progress-label\");\n  protected readonly classes = computed(() => cn(\"text-sm font-medium\", this.userClass()));\n\n  constructor() {\n    const progress = inject(Progress);\n    progress.labelId.set(this.id);\n    inject(DestroyRef).onDestroy(() => progress.labelId.set(undefined));\n  }\n}\n\n/** The share done, written inside the bar: \"35%\". */\n@Component({\n  selector: \"app-progress-value\",\n  host: {\n    \"data-slot\": \"progress-value\",\n    \"[class]\": \"classes()\",\n  },\n  template: `{{ progress.valueLabel() }}`,\n})\nclass ProgressValue {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly progress = inject(Progress);\n  protected readonly classes = computed(() =>\n    cn(\"text-sm text-muted-foreground tabular-nums\", this.userClass()),\n  );\n}\n\n/**\n * A ring that fills with `value`, from 0 to 100; with `value` null, an arc\n * that turns. Drawn for the eye unless it is given a `label`: the text\n * beside it usually says the same.\n */\n@Component({\n  selector: \"svg[appProgressRing]\",\n  host: {\n    \"data-slot\": \"progress-ring\",\n    fill: \"none\",\n    \"[attr.width]\": \"size()\",\n    \"[attr.height]\": \"size()\",\n    \"[attr.viewBox]\": \"'0 0 ' + size() + ' ' + size()\",\n    \"[attr.aria-hidden]\": \"label() === undefined ? 'true' : null\",\n    \"[attr.role]\": \"label() === undefined ? null : 'progressbar'\",\n    \"[attr.aria-label]\": \"label()\",\n    \"[attr.aria-valuemin]\": \"label() === undefined ? null : 0\",\n    \"[attr.aria-valuemax]\": \"label() === undefined ? null : 100\",\n    \"[attr.aria-valuenow]\": \"label() === undefined || value() === null ? null : percent()\",\n    \"[class]\": \"classes()\",\n  },\n  template: `\n    <svg:circle\n      [attr.cx]=\"size() / 2\"\n      [attr.cy]=\"size() / 2\"\n      [attr.r]=\"radius()\"\n      stroke=\"currentColor\"\n      [attr.stroke-width]=\"strokeWidth()\"\n      class=\"opacity-20\"\n    />\n    <svg:circle\n      [attr.cx]=\"size() / 2\"\n      [attr.cy]=\"size() / 2\"\n      [attr.r]=\"radius()\"\n      stroke=\"currentColor\"\n      [attr.stroke-width]=\"strokeWidth()\"\n      stroke-linecap=\"round\"\n      pathLength=\"1\"\n      stroke-dasharray=\"1\"\n      [attr.stroke-dashoffset]=\"1 - share()\"\n      class=\"transition-[stroke-dashoffset] duration-500 ease-out\"\n    />\n  `,\n})\nclass ProgressRing {\n  /** From 0 to 100, or null while the end is unknown. */\n  readonly value = input.required<number | null>();\n  readonly size = input(16);\n  readonly strokeWidth = input(2);\n  /** What a screen reader says for it; without one, the ring is decoration. */\n  readonly label = input<string>();\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly radius = computed(() => (this.size() - this.strokeWidth()) / 2);\n  /** The part of the ring drawn, from 0 to 1. */\n  protected readonly share = computed(() => {\n    const value = this.value();\n    return value === null ? 0.28 : Math.min(Math.max(value, 0), 100) / 100;\n  });\n  protected readonly percent = computed(() => Math.round(this.share() * 100));\n\n  protected readonly classes = computed(() =>\n    cn(\"shrink-0 -rotate-90\", this.value() === null && \"animate-spin\", this.userClass()),\n  );\n}\n\nexport { Progress, ProgressLabel, ProgressRing, ProgressValue };\n",
+      "target": "src/components/ui/progress.ts"
+    }
+  ]
+}

@@ -88,7 +88,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 <!-- create-bodyshell docs: stacks -->
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
-| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
+| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any project of its toolkit | stable |
 | `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes, and in any project of its toolkit | stable |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |

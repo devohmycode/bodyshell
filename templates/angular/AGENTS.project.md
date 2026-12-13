@@ -27,7 +27,7 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 
 ## Where things are
 
-- Colour tokens, light under `:root` and dark under `.dark`: `src/styles.css`. `docs/tokens.md` lists each one with
+- Colour tokens, light under `:root` and dark under `.dark`: `src/components/ui/theme.css`. `docs/tokens.md` lists each one with
   its role, its values and the pairs that must stay readable; `tokens.json` holds the same for tools.
 - The other bundled themes: `src/theme/`.
 - Every text, in English and French: `src/i18n/en.ts` and `src/i18n/fr.ts`, typed after `en.ts`.

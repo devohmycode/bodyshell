@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "A short hint beside what the pointer or the focus is on.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@angular/cdk",
+        "version": "22.3.2"
+      },
+      {
+        "name": "@angular/common",
+        "version": "22.3.2"
+      }
+    ]
+  },
+  "docs": "Tooltip is in src/components/ui/tooltip.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/tooltip.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/lib/placement.ts",
+      "content": "// Where a floating part (a menu, a popover, a tooltip) stands beside what it\n// hangs from: a side, and an end of that side when it is not centred\n// (\"bottom-start\"). Given to the Angular CDK's connected overlay as the\n// places to try in order: the one asked for, then the other side where it\n// would not fit.\nimport type { ConnectedPosition } from \"@angular/cdk/overlay\";\n\ntype Side = \"top\" | \"bottom\" | \"left\" | \"right\";\ntype End = \"start\" | \"end\";\n\nexport type Placement = Side | `${Side}-${End}`;\n\nconst OTHER_SIDE: Readonly<Record<Side, Side>> = {\n  top: \"bottom\",\n  bottom: \"top\",\n  left: \"right\",\n  right: \"left\",\n};\n\n/** One place: on `side`, at one `end` of it or centred, `gutter` pixels away. */\nfunction place(side: Side, end: End | undefined, gutter: number): ConnectedPosition {\n  const across = end ?? \"center\";\n  const along = end === undefined ? \"center\" : end === \"start\" ? \"top\" : \"bottom\";\n  switch (side) {\n    case \"top\":\n      return { originX: across, originY: \"top\", overlayX: across, overlayY: \"bottom\", offsetY: -gutter };\n    case \"bottom\":\n      return { originX: across, originY: \"bottom\", overlayX: across, overlayY: \"top\", offsetY: gutter };\n    case \"left\":\n      return { originX: \"start\", originY: along, overlayX: \"end\", overlayY: along, offsetX: -gutter };\n    case \"right\":\n      return { originX: \"end\", originY: along, overlayX: \"start\", overlayY: along, offsetX: gutter };\n  }\n}\n\n/** The places to try, in order, for a placement and the space kept from the trigger. */\nexport function positionsOf(placement: Placement, gutter: number): ConnectedPosition[] {\n  const [side, end] = placement.split(\"-\") as [Side, End | undefined];\n  const places = [place(side, end, gutter), place(OTHER_SIDE[side], end, gutter)];\n  if (end !== undefined) {\n    const otherEnd = end === \"start\" ? \"end\" : \"start\";\n    places.push(place(side, otherEnd, gutter), place(OTHER_SIDE[side], otherEnd, gutter));\n  }\n  return places;\n}\n",
+      "target": "src/components/ui/lib/placement.ts"
+    },
+    {
+      "path": "src/components/ui/tooltip.ts",
+      "content": "// A short hint beside what the pointer or the focus is on. After the Tooltip\n// of affectUI and of beUI (MIT), on the Angular CDK's overlay and focus\n// monitor: it opens on hover and on keyboard focus, Escape closes it, and a\n// screen reader hears it as the description of what it hangs from.\nimport { addAriaReferencedId, FocusMonitor, removeAriaReferencedId } from \"@angular/cdk/a11y\";\nimport {\n  createFlexibleConnectedPositionStrategy,\n  createOverlayRef,\n  createRepositionScrollStrategy,\n  type OverlayRef,\n} from \"@angular/cdk/overlay\";\nimport { ComponentPortal } from \"@angular/cdk/portal\";\nimport { NgTemplateOutlet } from \"@angular/common\";\nimport {\n  Component,\n  computed,\n  DestroyRef,\n  Directive,\n  ElementRef,\n  inject,\n  Injector,\n  input,\n  TemplateRef,\n} from \"@angular/core\";\n\nimport { uniqueId } from \"./lib/id\";\nimport { type Placement, positionsOf } from \"./lib/placement\";\n\n/** The space between the trigger and its hint, in pixels. */\nconst GUTTER = 6;\n/** How long the pointer rests on the trigger before the hint opens, in milliseconds. */\nconst OPEN_DELAY = 300;\n\n/** The hint itself, which the directive below opens in an overlay. */\n@Component({\n  selector: \"app-tooltip-content\",\n  imports: [NgTemplateOutlet],\n  host: {\n    \"data-slot\": \"tooltip-content\",\n    role: \"tooltip\",\n    \"[id]\": \"id()\",\n    class:\n      \"pointer-events-none flex w-fit max-w-64 animate-in items-center gap-1.5 rounded-md bg-foreground px-2 py-1 text-xs text-balance text-background duration-100 fade-in-0 zoom-in-95\",\n  },\n  template: `\n    @if (template(); as content) {\n      <ng-container [ngTemplateOutlet]=\"content\" />\n    } @else {\n      {{ content() }}\n    }\n  `,\n})\nclass TooltipContent {\n  readonly content = input.required<string | TemplateRef<unknown>>();\n  readonly id = input.required<string>();\n\n  protected readonly template = computed(() => {\n    const content = this.content();\n    return typeof content === \"string\" ? undefined : content;\n  });\n}\n\n/**\n * On what the hint is about: `<button appButton [appTooltip]=\"t().save\">`,\n * or a template for a hint that holds more than words.\n */\n@Directive({\n  selector: \"[appTooltip]\",\n  host: {\n    \"(pointerenter)\": \"rest($event)\",\n    \"(pointerleave)\": \"hide()\",\n    \"(pointerdown)\": \"hide()\",\n  },\n})\nclass Tooltip {\n  /** The hint: words, or a template (`<ng-template #hint>`). */\n  readonly content = input.required<string | TemplateRef<unknown>>({ alias: \"appTooltip\" });\n  /** Where it opens: over the trigger unless said; it flips where it would not fit. */\n  readonly placement = input<Placement>(\"top\");\n\n  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n  private readonly injector = inject(Injector);\n  private readonly id = uniqueId(\"tooltip\");\n  private overlay: OverlayRef | undefined;\n  private timer: ReturnType<typeof setTimeout> | undefined;\n\n  constructor() {\n    // The keyboard's focus opens it at once; a click's focus does not.\n    const focus = inject(FocusMonitor);\n    const watched = focus.monitor(this.element).subscribe((origin) => {\n      if (origin === \"keyboard\") this.show();\n      else if (origin === null) this.hide();\n    });\n    inject(DestroyRef).onDestroy(() => {\n      watched.unsubscribe();\n      focus.stopMonitoring(this.element);\n      clearTimeout(this.timer);\n      this.overlay?.dispose();\n    });\n  }\n\n  protected rest(event: PointerEvent): void {\n    if (event.pointerType === \"touch\") return;\n    clearTimeout(this.timer);\n    this.timer = setTimeout(() => this.show(), OPEN_DELAY);\n  }\n\n  protected hide(): void {\n    clearTimeout(this.timer);\n    if (this.overlay?.hasAttached() === true) {\n      this.overlay.detach();\n      removeAriaReferencedId(this.element, \"aria-describedby\", this.id);\n    }\n  }\n\n  private show(): void {\n    const overlay = (this.overlay ??= this.create());\n    if (overlay.hasAttached()) return;\n    const hint = overlay.attach(new ComponentPortal(TooltipContent));\n    hint.setInput(\"content\", this.content());\n    hint.setInput(\"id\", this.id);\n    // Beside what already describes the trigger, if anything does.\n    addAriaReferencedId(this.element, \"aria-describedby\", this.id);\n  }\n\n  private create(): OverlayRef {\n    const overlay = createOverlayRef(this.injector, {\n      positionStrategy: createFlexibleConnectedPositionStrategy(this.injector, this.element)\n        .withPositions(positionsOf(this.placement(), GUTTER))\n        .withTransformOriginOn('[data-slot=\"tooltip-content\"]')\n        .withViewportMargin(4),\n      scrollStrategy: createRepositionScrollStrategy(this.injector),\n      // The hint never takes the pointer: what it covers can still be clicked.\n      panelClass: \"pointer-events-none!\",\n    });\n    overlay.keydownEvents().subscribe((event) => {\n      if (event.key === \"Escape\") this.hide();\n    });\n    return overlay;\n  }\n}\n\nexport { Tooltip, TooltipContent };\n",
+      "target": "src/components/ui/tooltip.ts"
+    }
+  ]
+}

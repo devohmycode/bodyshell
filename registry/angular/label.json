@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "The name of a field, on one line with an icon or a control when it holds one, dimmed when its field or group is disabled. A directive on a native `<label>`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Label is in src/components/ui/label.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/label.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/label.ts",
+      "content": "// The name of a field, on one line with an icon or a control when it holds\n// one, dimmed when its field or group is disabled. A directive on a native\n// `<label>`.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"label[appLabel]\",\n  host: {\n    \"data-slot\": \"label\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Label {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport { Label };\n",
+      "target": "src/components/ui/label.ts"
+    }
+  ]
+}

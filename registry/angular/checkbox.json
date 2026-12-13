@@ -1,0 +1,112 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox whose check draws itself, with a state for \"some of them\", and its label beside it.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "register": [
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* What a component adds to the theme: its rules and its animations, one block each. */",
+      "line": "/* The check that draws itself (checkbox.ts). */"
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "/* The check that draws itself (checkbox.ts). */",
+      "line": "@theme {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@theme {",
+      "line": "  --animate-check: check 200ms ease-out both;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "--animate-check: check 200ms ease-out both;",
+      "line": "  @keyframes check {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "@keyframes check {",
+      "line": "    from {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "from {",
+      "line": "      stroke-dashoffset: 1;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "stroke-dashoffset: 1;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "    to {",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "to {",
+      "line": "      stroke-dashoffset: 0;",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "stroke-dashoffset: 0;",
+      "line": "    }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "  }",
+      "continues": true
+    },
+    {
+      "file": "src/components/ui/theme.css",
+      "anchor": "}",
+      "line": "}",
+      "continues": true
+    }
+  ],
+  "docs": "Checkbox is in src/components/ui/checkbox.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/checkbox.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/checkbox.ts",
+      "content": "// A checkbox whose check draws itself, with a state for \"some of them\", and\n// its label beside it. After the Checkbox of affectUI (MIT), on a native\n// checkbox hidden under the drawn box: Space ticks it, a click on its label\n// too, and a form or a screen reader sees a checkbox.\nimport { booleanAttribute, Component, computed, input, model } from \"@angular/core\";\nimport { cn } from \"cn\";\n\nimport { uniqueId } from \"./lib/id\";\n\n@Component({\n  selector: \"app-checkbox\",\n  host: {\n    \"data-slot\": \"checkbox\",\n    \"[class]\": \"classes()\",\n    \"[attr.data-checked]\": \"checked() ? '' : null\",\n    \"[attr.data-indeterminate]\": \"indeterminate() ? '' : null\",\n    \"[attr.data-disabled]\": \"disabled() ? '' : null\",\n    // This names the checkbox inside, not the element around it.\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <input\n      type=\"checkbox\"\n      class=\"peer sr-only\"\n      [id]=\"id\"\n      [attr.name]=\"name()\"\n      [attr.aria-label]=\"ariaLabel()\"\n      [attr.aria-invalid]=\"invalid() ? 'true' : null\"\n      [checked]=\"checked()\"\n      [indeterminate]=\"indeterminate()\"\n      [disabled]=\"disabled()\"\n      (change)=\"toggle($event)\"\n    />\n    <label\n      data-slot=\"checkbox-control\"\n      [attr.for]=\"id\"\n      [attr.data-checked]=\"checked() ? '' : null\"\n      [attr.data-indeterminate]=\"indeterminate() ? '' : null\"\n      [attr.data-disabled]=\"disabled() ? '' : null\"\n      [attr.data-invalid]=\"invalid() ? '' : null\"\n      class=\"relative inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-input bg-background transition-colors peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 after:absolute after:-inset-2 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-invalid:border-destructive dark:bg-input/30 dark:data-checked:bg-primary dark:data-indeterminate:bg-primary\"\n    >\n      @if (checked() || indeterminate()) {\n        <span data-slot=\"checkbox-indicator\" class=\"grid place-items-center\">\n          <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" class=\"size-3.5\">\n            @if (indeterminate()) {\n              <path d=\"M4 8h8\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" />\n            } @else {\n              <path\n                d=\"M3.5 8.4l3 3 6-6.8\"\n                pathLength=\"1\"\n                stroke=\"currentColor\"\n                stroke-width=\"2\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                class=\"animate-check [stroke-dasharray:1]\"\n              />\n            }\n          </svg>\n        </span>\n      }\n    </label>\n    <label [attr.for]=\"id\" class=\"empty:hidden group-data-disabled/checkbox:opacity-50\">\n      <ng-content />\n    </label>\n  `,\n})\nclass Checkbox {\n  /** Whether it is ticked: `[checked]` and `(checkedChange)`, or `[(checked)]`. */\n  readonly checked = model(false);\n  /** Some of what it stands for is ticked: it shows a dash. */\n  readonly indeterminate = input(false, { transform: booleanAttribute });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  /** Its value is wrong: it is edged in red (`aria-invalid`). */\n  readonly invalid = input(false, { transform: booleanAttribute });\n  readonly name = input<string>();\n  /** What a screen reader says for a box that has no label beside it. */\n  readonly ariaLabel = input<string>(undefined, { alias: \"aria-label\" });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly id = uniqueId(\"checkbox\");\n  protected readonly classes = computed(() =>\n    cn(\"group/checkbox relative flex items-center gap-2 text-sm\", this.userClass()),\n  );\n\n  protected toggle(event: Event): void {\n    this.checked.set((event.target as HTMLInputElement).checked);\n  }\n}\n\nexport { Checkbox };\n",
+      "target": "src/components/ui/checkbox.ts"
+    }
+  ]
+}
