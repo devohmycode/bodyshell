@@ -294,6 +294,8 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
       if (item.description) existing.description = item.description;
       existing.aliases.push(...(item.aliases ?? []));
       for (const r of item.requires ?? []) if (!existing.requires.includes(r)) existing.requires.push(r);
+      // A native registry on an npm toolkit publishes a scanned component with the packages it declares.
+      if (item.packages) existing.packages = item.packages;
       continue;
     }
     if (!item.files?.length) fail(`"${name}" lists no files`);

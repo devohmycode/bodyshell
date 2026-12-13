@@ -1215,3 +1215,24 @@ test("a native registry of a Go module: the version go.mod requires, the module'
   assert.throws(() => run(['registry', '--source', src]), (e) => /meter\.go holds "Go Kit", which a project names \{name\}: an item's file may name the app only by its module's path \(\{slug\}\)/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });
+
+test('a native registry of an npm toolkit whose components are a scanned folder: each item carries the packages it declares', () => {
+  const src = copyFixture();
+  const manifestPath = join(src, 'templates/nodekit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  // The folder's files are the components (solid's shape): the manifest adds only their packages.
+  manifest.components.dir = 'src/components';
+  manifest.components.pattern = '*.tsx';
+  for (const item of Object.values(manifest.components.items)) {
+    delete item.files;
+    delete item.title;
+    delete item.description;
+  }
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.match(run(['registry', '--source', src]), /nodekit: 3 components and their pages written/);
+  const item = (name) => JSON.parse(read(src, 'registry', 'nodekit', `${name}.json`));
+  assert.deepEqual(item('badge').packages, { npm: [{ name: 'figures', version: '^6.1.0' }] });
+  assert.equal(item('tag-row').packages, undefined);
+  assert.deepEqual(item('tag-row').registryDependencies, ['base', 'badge']);
+  rmSync(src, { recursive: true, force: true });
+});
