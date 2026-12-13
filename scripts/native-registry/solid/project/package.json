@@ -1,0 +1,27 @@
+{
+  "name": "native-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "test": "playwright install --only-shell chromium && playwright test"
+  },
+  "dependencies": {
+    "solid-js": "@SOLID@"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "@AXE_CORE_PLAYWRIGHT@",
+    "@playwright/test": "@PLAYWRIGHT_TEST@",
+    "@tailwindcss/vite": "@TAILWINDCSS_VITE@",
+    "@types/node": "@TYPES_NODE@",
+    "playwright-core": "@PLAYWRIGHT_TEST@",
+    "tailwindcss": "@TAILWINDCSS@",
+    "tw-animate-css": "@TW_ANIMATE_CSS@",
+    "typescript": "@TYPESCRIPT@",
+    "vite": "@VITE@",
+    "vite-plugin-solid": "@VITE_PLUGIN_SOLID@"
+  }
+}

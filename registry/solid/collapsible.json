@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A block that folds: a trigger and a panel whose height opens and shuts. After the Collapsible of beUI (MIT), on Kobalte's Collapsible: the trigger is a button, Enter and Space fold it.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Collapsible is in src/components/ui/collapsible.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/collapsible.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/collapsible.tsx",
+      "content": "// A block that folds: a trigger and a panel whose height opens and shuts.\n// After the Collapsible of beUI (MIT), on Kobalte's Collapsible: the trigger\n// is a button, Enter and Space fold it.\nimport * as CollapsiblePrimitive from \"@kobalte/core/collapsible\";\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport { cn } from \"cn\";\nimport { splitProps, type ValidComponent } from \"solid-js\";\n\nconst Collapsible = CollapsiblePrimitive.Root;\n\n/** Its `data-expanded` turns a chevron inside it (`group-data-expanded:rotate-180`). */\nconst CollapsibleTrigger = CollapsiblePrimitive.Trigger;\n\ntype ContentProps<T extends ValidComponent = \"div\"> =\n  CollapsiblePrimitive.CollapsibleContentProps<T> & { readonly class?: string | undefined };\n\nfunction CollapsibleContent<T extends ValidComponent = \"div\">(\n  props: PolymorphicProps<T, ContentProps<T>>,\n) {\n  const [local, others] = splitProps(props as ContentProps, [\"class\"]);\n  return (\n    <CollapsiblePrimitive.Content\n      data-slot=\"collapsible-content\"\n      class={cn(\n        \"overflow-hidden data-closed:animate-collapsible-up data-expanded:animate-collapsible-down\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger };\n",
+      "target": "src/components/ui/collapsible.tsx"
+    }
+  ]
+}

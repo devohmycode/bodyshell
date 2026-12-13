@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll area",
+  "description": "A region that scrolls under thin bars of the theme, reached by the Tab key and scrolled by the arrows as by the wheel; name it with `aria-label`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Scroll area is in src/components/ui/scroll-area.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/scroll-area.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/scroll-area.tsx",
+      "content": "// A region that scrolls under thin bars of the theme, reached by the Tab key\n// and scrolled by the arrows as by the wheel; name it with `aria-label`.\n// After the Scroll Area of affectUI (MIT), on the browser's own scrolling.\nimport { cn } from \"cn\";\nimport { type JSX, splitProps } from \"solid-js\";\n\nfunction ScrollArea(\n  props: JSX.HTMLAttributes<HTMLDivElement> & {\n    /** For the box that scrolls: a padding. */\n    readonly viewportClass?: string;\n  },\n) {\n  const [local, others] = splitProps(props, [\"class\", \"viewportClass\", \"children\"]);\n  return (\n    <div data-slot=\"scroll-area\" class={cn(\"relative overflow-hidden\", local.class)}>\n      <div\n        data-slot=\"scroll-area-viewport\"\n        role=\"region\"\n        tabIndex={0}\n        class={cn(\n          \"size-full overflow-auto overscroll-contain rounded-[inherit] outline-none [scrollbar-color:transparent_transparent] hover:[scrollbar-color:color-mix(in_oklab,var(--foreground)_28%,transparent)_transparent] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:[scrollbar-color:color-mix(in_oklab,var(--foreground)_28%,transparent)_transparent]\",\n          local.viewportClass,\n        )}\n        {...others}\n      >\n        {local.children}\n      </div>\n    </div>\n  );\n}\n\nexport { ScrollArea };\n",
+      "target": "src/components/ui/scroll-area.tsx"
+    }
+  ]
+}

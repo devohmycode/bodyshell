@@ -3,7 +3,7 @@
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
 # shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, bubbletea, dioxus, egui,
-# flutter, ftxui, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, terminalgui, textual, tview, winui, zgx) by
+# flutter, ftxui, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, solid, terminalgui, textual, tview, winui, zgx) by
 # create-bodyshell into a project it made and into one made by `cargo new`, `uv init`, `flutter create`,
 # `go mod init` or by hand
 # (`scripts/test-native-registry.sh`).
@@ -130,7 +130,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\nftxui\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\nftxui\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nsolid\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -628,6 +628,37 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh opentui out/native
+
+  # Every item of solid's native registry (its 55 components: the 24 base ones, the others on Kobalte, the liquid
+  # glass), added by create-bodyshell one by one to a project it made (minimal), which builds and passes verify, and to
+  # a Vite app on SolidJS and Tailwind CSS written by hand (scripts/native-registry/solid), where the base item brings
+  # the tokens and the items add Kobalte and their other packages to package.json: there a page of every component and
+  # tests that drive it in Chromium (keyboard, words in English and in French, an accessibility audit in both themes);
+  # tsc is strict, the tests pass, and adding the items again changes nothing. On the systems that build solid's web
+  # app.
+  registry-solid:
+    name: registry solid (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'solid')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          check-latest: true
+      # On Linux, the libraries Chromium needs, at the template's Playwright; the tests install the browser itself.
+      - name: Libraries for Chromium
+        if: runner.os == 'Linux'
+        shell: bash
+        run: npx --yes "playwright@$(node -p "require('./templates/solid/package.json').devDependencies['@playwright/test']")" install-deps chromium
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh solid out/native
 
   # Every item of bubbletea's native registry, the first in Go, added by create-bodyshell one by one to a project it
   # made (minimal), whose dialog and notification belong to the template's core, so that it gets the other base
@@ -1670,6 +1701,7 @@ jobs:
       - registry-egui
       - registry-ink
       - registry-opentui
+      - registry-solid
       - registry-pyside
       - registry-ratatui
       - registry-slint

@@ -1,8 +1,8 @@
 // The look of the page: light or dark (`.dark` on <html>), from the
 // preference or from the system while it is "system"; and the theme of that
-// appearance, the built-in one (index.css) or a bundled one, chosen for light
+// appearance, the built-in one (components/ui/theme.css) or a bundled one, chosen for light
 // and for dark in this browser. A theme's colours go on <html> as the CSS
-// variables of index.css. Nothing reloads.
+// variables of components/ui/theme.css. Nothing reloads.
 //
 // index.html applies the appearance and the colours kept here from last time
 // before the first paint; this keeps them up to date afterwards.

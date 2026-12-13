@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "A key of the keyboard, as a list's foot or a line names it; hidden on a small screen, which has no keyboard to speak of.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Kbd is in src/components/ui/kbd.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/kbd.md",
+  "meta": {
+    "template": "solid",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/kbd.tsx",
+      "content": "// A key of the keyboard, as a list's foot or a line names it; hidden on a\n// small screen, which has no keyboard to speak of. And the sign that stands\n// for a name where there is no mark for it: its initial, in a small box.\nimport { cn } from \"cn\";\nimport type { JSX } from \"solid-js\";\n\nfunction Kbd(props: { readonly children: JSX.Element; readonly class?: string }) {\n  return (\n    <kbd\n      class={cn(\n        \"rounded border bg-muted px-1 font-sans text-[0.65rem] leading-4 max-sm:hidden\",\n        props.class,\n      )}\n    >\n      {props.children}\n    </kbd>\n  );\n}\n\n/** A name's initial in a small box, drawn for the eye: the name is written beside it. */\nfunction Glyph(props: { readonly text: string; readonly dim?: boolean }) {\n  return (\n    <span\n      aria-hidden=\"true\"\n      class={cn(\n        \"grid size-5 shrink-0 place-items-center rounded-md border bg-muted text-[0.7rem] leading-none font-semibold\",\n        props.dim === true && \"opacity-55\",\n      )}\n    >\n      {props.text}\n    </span>\n  );\n}\n\nexport { Glyph, Kbd };\n",
+      "target": "src/components/ui/kbd.tsx"
+    }
+  ]
+}

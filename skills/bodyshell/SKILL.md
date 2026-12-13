@@ -21,13 +21,13 @@ object when given `--json`.
    after every change.
 4. **Take components.** `list --stack <stack> --components --json`, `show <component> --json`, `add <name> --json`.
    gpui's, gpui-ce's, dioxus's, slint's, egui's, pyside's, zgx's, winui's, flutter's, avalonia's, ratatui's,
-   terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's and ftxui's components also install into a Rust,
-   Python, WinUI 3, Flutter, Avalonia, Terminal.Gui, Textual, Go, Ink, OpenTUI or CMake project not made by
-   create-bodyshell: `add <name> --stack gpui-ce --json` (or `--stack gpui`, `--stack dioxus`, `--stack slint`,
+   terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's, ftxui's and solid's components also install into a
+   Rust, Python, WinUI 3, Flutter, Avalonia, Terminal.Gui, Textual, Go, Ink, OpenTUI, CMake or Vite and SolidJS
+   project not made by create-bodyshell: `add <name> --stack gpui-ce --json` (or `--stack gpui`, `--stack dioxus`, `--stack slint`,
    `--stack egui`, `--stack pyside`, `--stack zgx`, `--stack winui`, `--stack flutter`, `--stack avalonia`,
    `--stack ratatui`, `--stack terminalgui`, `--stack textual`, `--stack bubbletea`, `--stack ink`,
-   `--stack opentui`, `--stack tview`, `--stack ftxui`) at its root (winui, avalonia and terminalgui: in the folder
-   of its `.csproj`; bubbletea and tview: where `go.mod` is, then `go mod tidy`; ink and opentui: where its
+   `--stack opentui`, `--stack tview`, `--stack ftxui`, `--stack solid`) at its root (winui, avalonia and terminalgui: in the folder
+   of its `.csproj`; bubbletea and tview: where `go.mod` is, then `go mod tidy`; ink, opentui and solid: where its
    `package.json` is, which takes native items only when `--stack` or `--registry` names the registry, then
    `npm install` or, for opentui, `bun install`; ftxui: where the `CMakeLists.txt` that fetches FTXUI is, then
    `include(cmake/Components.cmake)` and `use_components(<target>)` in it) brings the base item first.

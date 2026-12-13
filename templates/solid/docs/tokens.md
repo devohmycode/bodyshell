@@ -1,6 +1,6 @@
 # Design tokens
 
-The colours of this app, in light and in dark, as `src/index.css` sets them. Change them there; `tokens.json`
+The colours of this app, in light and in dark, as `src/components/ui/theme.css` sets them. Change them there; `tokens.json`
 holds the same in the Design Tokens Community Group format. `npx create-bodyshell verify` reads the theme again
 and checks the pairs below: a text below 3:1 on what it stands on fails, below 4.5:1 it warns.
 
@@ -22,7 +22,7 @@ The names all the templates share, and the token each one is here.
 
 ## Tokens
 
-As `src/index.css` sets them, light then dark: find a token there by its name, and change both values.
+As `src/components/ui/theme.css` sets them, light then dark: find a token there by its name, and change both values.
 
 | Token | Role | Light | Dark |
 | --- | --- | --- | --- |

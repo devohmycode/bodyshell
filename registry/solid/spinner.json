@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A turning circle that says something is loading; a screen reader hears the word given in `labels`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide-solid",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "docs": "Spinner is in src/components/ui/spinner.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/spinner.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/spinner.tsx",
+      "content": "// A turning circle that says something is loading; a screen reader hears the\n// word given in `labels`.\nimport { cn } from \"cn\";\nimport LoaderCircleIcon from \"lucide-solid/icons/loader-circle\";\n\nfunction Spinner(props: {\n  readonly class?: string;\n  /** What a screen reader says while it turns. */\n  readonly labels: { readonly loading: string };\n  /** `inline-start` or `inline-end` inside a button, which then pads its side less. */\n  readonly \"data-icon\"?: \"inline-start\" | \"inline-end\";\n}) {\n  return (\n    <LoaderCircleIcon\n      data-slot=\"spinner\"\n      data-icon={props[\"data-icon\"]}\n      role=\"status\"\n      aria-label={props.labels.loading}\n      class={cn(\"size-4 animate-spin\", props.class)}\n    />\n  );\n}\n\nexport { Spinner };\n",
+      "target": "src/components/ui/spinner.tsx"
+    }
+  ]
+}

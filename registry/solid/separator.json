@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A thin line between two parts of a screen, across or down (`orientation`). On Kobalte's Separator.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Separator is in src/components/ui/separator.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/separator.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/separator.tsx",
+      "content": "// A thin line between two parts of a screen, across or down\n// (`orientation`). On Kobalte's Separator.\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport * as SeparatorPrimitive from \"@kobalte/core/separator\";\nimport { cn } from \"cn\";\nimport { splitProps, type ValidComponent } from \"solid-js\";\n\ntype SeparatorProps<T extends ValidComponent = \"hr\"> = SeparatorPrimitive.SeparatorRootProps<T> & {\n  readonly class?: string | undefined;\n};\n\nfunction Separator<T extends ValidComponent = \"hr\">(props: PolymorphicProps<T, SeparatorProps<T>>) {\n  const [local, others] = splitProps(props as SeparatorProps, [\"class\"]);\n  return (\n    <SeparatorPrimitive.Root\n      data-slot=\"separator\"\n      class={cn(\n        \"shrink-0 border-none bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nexport { Separator };\n",
+      "target": "src/components/ui/separator.tsx"
+    }
+  ]
+}

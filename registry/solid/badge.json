@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label in a pill for a status, a count or a tag: filled, quiet, outlined, bare until hovered, or in the success, warning or danger colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Badge is in src/components/ui/badge.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/badge.md",
+  "meta": {
+    "template": "solid",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/badge.tsx",
+      "content": "// A small label in a pill for a status, a count or a tag: filled, quiet,\n// outlined, bare until hovered, or in the success, warning or danger colour.\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\nimport { type JSX, splitProps } from \"solid-js\";\n\nconst badgeVariants = cva(\n  \"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground\",\n        secondary: \"bg-secondary text-secondary-foreground\",\n        destructive: \"bg-destructive/10 text-destructive dark:bg-destructive/20\",\n        // The status colour drawn toward the text, so that it reads (4.5:1)\n        // on its own tint in both themes.\n        success:\n          \"bg-success/10 text-[color:color-mix(in_oklab,var(--color-success)_70%,var(--color-foreground))] dark:bg-success/20\",\n        warning:\n          \"bg-warning/10 text-[color:color-mix(in_oklab,var(--color-warning)_70%,var(--color-foreground))] dark:bg-warning/20\",\n        outline: \"border-border text-foreground\",\n        ghost: \"hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\nfunction Badge(props: JSX.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {\n  const [local, others] = splitProps(props, [\"class\", \"variant\"]);\n  return (\n    <span\n      data-slot=\"badge\"\n      class={cn(badgeVariants({ variant: local.variant }), local.class)}\n      {...others}\n    />\n  );\n}\n\nexport { Badge, badgeVariants };\n",
+      "target": "src/components/ui/badge.tsx"
+    }
+  ]
+}

@@ -76,7 +76,7 @@ buttons.
 | Pages: Home, Settings, About | `src/pages/` |
 | The app's name, its mark and its storage prefix | `src/app.ts` |
 | Preferences, kept in `localStorage` | `src/preferences.ts` |
-| Theme tokens, light and dark | `src/index.css` |
+| Theme tokens, light and dark | `src/components/ui/theme.css` |
 | Themes: built-in palettes, the 31 bundled themes, colour maths, the theme in use | `src/theme/` |
 | Veil: its settings and the layer that draws it | `src/visualEffects.ts`, `src/VisualEffects.tsx`, `src/visualEffects.css` |
 | Settings sections | `src/settings/` |
@@ -124,8 +124,8 @@ the maintained 1.9 line (`v1-latest`), with the versions of Kobalte (0.13) and o
 `docs/tokens.md` lists every colour with its light and dark values, its role and the texts that must stay readable
 on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change.
 
-The colours are CSS variables in `src/index.css`, under `:root` for light and under `.dark` for dark. Tailwind
-exposes them as classes: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/85`.
+The colours are CSS variables in `src/components/ui/theme.css`, under `:root` for light and under `.dark` for dark.
+Tailwind exposes them as classes: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/85`.
 
 | Variable | Role |
 | --- | --- |
@@ -140,12 +140,12 @@ exposes them as classes: `bg-background`, `text-muted-foreground`, `border-borde
 | `--chart-1` to `--chart-7` | chart series |
 | `--radius` | base radius, 0.625 rem |
 
-A theme replaces these variables on `<html>`. The built-in theme is the one in `src/index.css`; the 31 others are in
-`src/theme/bundledThemes.ts` (Ayu, Catppuccin, Solarized, GitHub, One, Gruvbox, Rosé Pine, Tokyo Night,
+A theme replaces these variables on `<html>`. The built-in theme is the one in `src/components/ui/theme.css`; the 31
+others are in `src/theme/bundledThemes.ts` (Ayu, Catppuccin, Solarized, GitHub, One, Gruvbox, Rosé Pine, Tokyo Night,
 Everforest, Dracula, Nord, Monokai, Kanagawa, Night Owl).
 
-To change the built-in theme, edit together `src/index.css` and `BUILTIN_PALETTES` in `src/theme/palette.ts` (the
-same colours in hexadecimal, for the previews).
+To change the built-in theme, edit together `src/components/ui/theme.css` and `BUILTIN_PALETTES` in
+`src/theme/palette.ts` (the same colours in hexadecimal, for the previews).
 <!-- @bodyshell:if desktop -->
 In the desktop shell, also edit `backgroundColor` in `src-tauri/tauri.conf.json` (the window's background before
 the first paint; the page sets it to the theme's own afterwards).
@@ -242,12 +242,14 @@ How to use them:
   takes an `aria-label`.
 - Texts a screen reader hears come in `labels`: `<DialogContent labels={t().ui.dialog}>`,
   `<Progress labels={t().ui.progress}>`.
+- Every component is also an item of Bodyshell's registry for Solid (`registry/solid` in the Bodyshell repository),
+  which `npx create-bodyshell add <component> --stack solid` installs into a Vite project on SolidJS made otherwise,
+  with `src/components/ui/theme.css`, the tokens they draw with.
 <!-- @bodyshell:if gallery -->
 
 The Components page shows every component in the current theme, every text in the language in use; each example is
-marked with `@bodyshell-example <component>`, which `npx create-bodyshell check` looks for. The Solid template has no
-registry, so `npx create-bodyshell show <component>` prints a component's description, files and packages, not its
-example: the example is in the gallery file.
+marked with `@bodyshell-example <component>`, which `npx create-bodyshell check` looks for, and which gives the
+component's page in the registry its example: `npx create-bodyshell show <component>` prints it.
 Its families are tabs, and the address keeps the one in view (`#/components?family=interface`).
 <!-- @bodyshell:if glass -->
 The Glass tab (`#/components?family=glass`) is mounted only while it is open: its stages watch what they show and

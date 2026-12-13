@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "One choice among a few, all in sight: a label over radio buttons, each with a line under it if need be, in a column or in a row, then a hint and what is wrong with the answer.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Radio group is in src/components/ui/radio-group.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/radio-group.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/radio-group.tsx",
+      "content": "// One choice among a few, all in sight: a label over radio buttons, each\n// with a line under it if need be, in a column or in a row, then a hint and\n// what is wrong with the answer. On Kobalte's RadioGroup: the group is one\n// stop for Tab, the arrow keys move and choose, a click on a label too.\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport * as RadioGroupPrimitive from \"@kobalte/core/radio-group\";\nimport { cn } from \"cn\";\nimport { For, Show, splitProps, type ValidComponent } from \"solid-js\";\n\nexport interface RadioOption {\n  readonly value: string;\n  readonly label: string;\n  readonly description?: string | undefined;\n  readonly disabled?: boolean | undefined;\n}\n\ntype RadioGroupProps<T extends ValidComponent = \"div\"> =\n  RadioGroupPrimitive.RadioGroupRootProps<T> & {\n    /** Names the group, over its buttons. */\n    readonly label: string;\n    readonly options: ReadonlyArray<RadioOption>;\n    /** A hint under the buttons. */\n    readonly description?: string | undefined;\n    /** What is wrong with the answer, in the reader's language. */\n    readonly error?: string | undefined;\n    readonly class?: string | undefined;\n  };\n\n/** Radio buttons: `value` is the chosen option's, `onChange` gives the new one. */\nfunction RadioGroup<T extends ValidComponent = \"div\">(\n  props: PolymorphicProps<T, RadioGroupProps<T>>,\n) {\n  const [local, others] = splitProps(props as RadioGroupProps, [\n    \"label\",\n    \"options\",\n    \"description\",\n    \"error\",\n    \"orientation\",\n    \"class\",\n  ]);\n  const across = () => local.orientation === \"horizontal\";\n  return (\n    <RadioGroupPrimitive.Root\n      data-slot=\"radio-group\"\n      orientation={local.orientation ?? \"vertical\"}\n      validationState={local.error === undefined ? \"valid\" : \"invalid\"}\n      class={cn(\"grid gap-2\", local.class)}\n      {...others}\n    >\n      <RadioGroupPrimitive.Label class=\"text-sm font-medium wrap-anywhere data-disabled:opacity-50\">\n        {local.label}\n      </RadioGroupPrimitive.Label>\n      <div class={cn(\"flex gap-2.5\", across() ? \"flex-row flex-wrap gap-x-5\" : \"flex-col\")}>\n        <For each={local.options}>\n          {(option) => (\n            <RadioGroupPrimitive.Item\n              value={option.value}\n              disabled={option.disabled === true}\n              class=\"flex items-start gap-2\"\n            >\n              <RadioGroupPrimitive.ItemInput class=\"peer\" />\n              <RadioGroupPrimitive.ItemControl\n                data-slot=\"radio-group-control\"\n                class=\"relative mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-input bg-background transition-colors after:absolute after:-inset-2 peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 data-checked:border-primary data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive dark:bg-input/30\"\n              >\n                <RadioGroupPrimitive.ItemIndicator class=\"size-2 rounded-full bg-primary\" />\n              </RadioGroupPrimitive.ItemControl>\n              <div class=\"grid gap-0.5\">\n                <RadioGroupPrimitive.ItemLabel class=\"text-sm wrap-anywhere data-disabled:opacity-50\">\n                  {option.label}\n                </RadioGroupPrimitive.ItemLabel>\n                <Show when={option.description}>\n                  {(description) => (\n                    <RadioGroupPrimitive.ItemDescription class=\"text-xs wrap-anywhere text-muted-foreground data-disabled:opacity-50\">\n                      {description()}\n                    </RadioGroupPrimitive.ItemDescription>\n                  )}\n                </Show>\n              </div>\n            </RadioGroupPrimitive.Item>\n          )}\n        </For>\n      </div>\n      <Show when={local.description}>\n        {(description) => (\n          <RadioGroupPrimitive.Description class=\"text-xs wrap-anywhere text-muted-foreground\">\n            {description()}\n          </RadioGroupPrimitive.Description>\n        )}\n      </Show>\n      <RadioGroupPrimitive.ErrorMessage class=\"text-xs text-destructive\">\n        {local.error}\n      </RadioGroupPrimitive.ErrorMessage>\n    </RadioGroupPrimitive.Root>\n  );\n}\n\nexport { RadioGroup };\n",
+      "target": "src/components/ui/radio-group.tsx"
+    }
+  ]
+}
