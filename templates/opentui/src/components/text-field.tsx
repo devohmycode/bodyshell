@@ -1,4 +1,4 @@
-// A one-line text field, on OpenTUI's own input: with the focus it takes every printable key (so q and the digits
+// A one-line text field, on OpenTUI's own input. With the focus it takes every printable key (so q and the digits
 // type, they do not quit or change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits,
 // and a paste goes in whole. In truecolor and 256 colours the cursor is the terminal's own, in the accent colour.
 // OpenTUI always gives that cursor a colour, so in 16 colours and without colour, where the app keeps to the

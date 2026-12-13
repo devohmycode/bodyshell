@@ -3,7 +3,7 @@
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
 # shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, bubbletea, dioxus, egui,
-# flutter, gpui, gpui-ce, ink, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a
+# flutter, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, terminalgui, textual, winui, zgx) by create-bodyshell into a
 # project it made and into one made by `cargo new`, `uv init`, `flutter create`, `go mod init` or by hand
 # (`scripts/test-native-registry.sh`).
 #
@@ -129,7 +129,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\ngpui\ngpui-ce\nink\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nterminalgui\ntextual\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -600,6 +600,33 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh ink out/native
+
+  # Every item of opentui's native registry, added by create-bodyshell one by one to a project it made (minimal) and
+  # to a Bun package written by hand (scripts/native-registry/opentui), where the base item adds React and OpenTUI's
+  # React renderer to package.json: both get a screen of every component and tests that drive it on OpenTUI's test
+  # renderer, in both languages and both symbol sets, the demo agent playing into the agent components; Bun installs,
+  # tsc is strict, the tests pass, and adding the items again changes nothing. On the systems that build opentui.
+  registry-opentui:
+    name: registry opentui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'opentui')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # OpenTUI's native core is called through Bun, which also installs the packages and runs the tests.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh opentui out/native
 
   # Every item of bubbletea's native registry, the first in Go, added by create-bodyshell one by one to a project it
   # made (minimal), whose dialog and notification belong to the template's core, so that it gets the other base
@@ -1589,6 +1616,7 @@ jobs:
       - registry-gpui
       - registry-egui
       - registry-ink
+      - registry-opentui
       - registry-pyside
       - registry-ratatui
       - registry-slint

@@ -48,6 +48,29 @@ export function npmDependencies(text: string): Map<string, string> {
   return new Map(pkg ? Object.entries(section(pkg, 'dependencies')).filter(([, range]) => typeof range === 'string') : []);
 }
 
+// ------------------------------------------------------------------------------------------- package manager
+
+/** The tool that installs a Node project's packages. */
+export type NodeInstaller = 'npm' | 'bun';
+
+/**
+ * Bun when the project runs on it: a bun.lock (bun.lockb before Bun 1.2) beside its package.json, a packageManager
+ * "bun@…", or an engines.bun; npm otherwise. Both read the same package.json, so only the commands told differ.
+ */
+export function nodeInstaller(projectDir: string): NodeInstaller {
+  if (existsSync(join(projectDir, 'bun.lock')) || existsSync(join(projectDir, 'bun.lockb'))) return 'bun';
+  const path = join(projectDir, 'package.json');
+  const pkg = existsSync(path) ? parse(readFileSync(path, 'utf8')) : null;
+  if (!pkg) return 'npm';
+  if (typeof pkg['packageManager'] === 'string' && pkg['packageManager'].startsWith('bun@')) return 'bun';
+  return typeof section(pkg, 'engines')['bun'] === 'string' ? 'bun' : 'npm';
+}
+
+/** The command that adds a package at a range to the dependencies: `npm install "ink@^8.0.0"`, `bun add "…"`. */
+export function addPackageCommand(installer: NodeInstaller, name: string, range: string): string {
+  return `${installer === 'bun' ? 'bun add' : 'npm install'} "${name}@${range}"`;
+}
+
 // ------------------------------------------------------------------------------------------- ranges
 
 type Version = [number, number, number];

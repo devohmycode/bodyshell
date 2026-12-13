@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "Message: one turn, who speaks on its own line (You, Assistant), then its blocks in the order they came, indented by two columns: text and code, reasoning, the plan, tool calls and their approvals.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model",
+    "approval",
+    "code-block",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.you": "You",
+        "agent.assistant": "Assistant",
+        "agent.stoppedNote": "Stopped.",
+        "agent.errorNote": "Error: {message}"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.you": "Vous",
+        "agent.assistant": "Assistant",
+        "agent.stoppedNote": "Arrêté.",
+        "agent.errorNote": "Erreur : {message}"
+      }
+    }
+  ],
+  "docs": "Message is in src/agent/components/message.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/message.md",
+  "meta": {
+    "template": "opentui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "plan",
+      "reasoning",
+      "streaming",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/message.tsx",
+      "content": "// Message: one turn: who speaks on its own line (You, Assistant), then its blocks in the order they came, indented\n// by two columns: text (with the code blocks of an answer), reasoning, the plan, tool calls and their approvals.\n\nimport { T, useUi } from '../../ui.tsx';\nimport type { Block, Decision, Turn } from '../events.ts';\nimport { splitFences } from '../lines.ts';\nimport { Revealed } from '../reveal.tsx';\nimport { Approval } from './approval.tsx';\nimport { CodeBlock } from './code-block.tsx';\nimport { Plan } from './plan.tsx';\nimport { Reasoning } from './reasoning.tsx';\nimport { StreamingText } from './streaming-text.tsx';\nimport { ToolCall } from './tool-call.tsx';\n\nexport interface MessageProps {\n  turn: Turn;\n  width: number;\n  /** The clock's time, for the thinking time. */\n  now?: number;\n  /** The tool call whose approval waits for an answer. */\n  pending?: string | null;\n  /** The unfolded blocks, by \"turn:block\" key. */\n  open?: ReadonlySet<string>;\n  /** The block chosen in the focused conversation, by key. */\n  selected?: string | null;\n  approvalFocused?: boolean;\n  onAnswer?: (id: string, decision: Decision) => void;\n}\n\n/** The key of a block that folds (reasoning, tool call), unique in the conversation. */\nexport const blockKey = (turn: Turn, block: Block): string | null =>\n  block.kind === 'reasoning' || block.kind === 'tool' ? `${turn.id}:${block.id}` : null;\n\nfunction TextBlock({ text, streaming, width }: { text: string; streaming: boolean; width: number }) {\n  const segments = splitFences(text);\n  return (\n    <box flexDirection=\"column\" width={width}>\n      {segments.map((segment, i) => {\n        const last = streaming && i === segments.length - 1;\n        return segment.kind === 'text' ? (\n          <StreamingText key={i} text={segment.text} streaming={last} width={width} />\n        ) : (\n          <box key={i} paddingLeft={2}>\n            <CodeBlock language={segment.language} code={segment.text} width={Math.max(1, width - 2)} streaming={last && !segment.closed} />\n          </box>\n        );\n      })}\n      {streaming && segments.length === 0 ? <StreamingText text=\"\" streaming width={width} /> : null}\n    </box>\n  );\n}\n\nexport function Message({ turn, width, now = 0, pending = null, open, selected = null, approvalFocused = false, onAnswer }: MessageProps) {\n  const { t } = useUi();\n  const inner = Math.max(1, width - 2);\n  return (\n    <box flexDirection=\"column\" width={width}>\n      {turn.who === 'user' ? (\n        <T tone=\"accent\" wrap=\"none\">\n          {t('agent.you')}\n        </T>\n      ) : (\n        <T bold wrap=\"none\">\n          {t('agent.assistant')}\n        </T>\n      )}\n      <box flexDirection=\"column\" paddingLeft={2} width={width}>\n        {turn.blocks.map((block, i) => {\n          const key = blockKey(turn, block);\n          const chosen = key !== null && key === selected;\n          switch (block.kind) {\n            case 'text':\n              return <TextBlock key={i} text={block.text} streaming={block.streaming} width={inner} />;\n            case 'reasoning':\n              return (\n                <Revealed key={i} active={chosen}>\n                  <Reasoning\n                    text={block.text}\n                    seconds={block.seconds}\n                    elapsed={Math.max(0, Math.floor((now - block.startedAt) / 1000))}\n                    open={key !== null && (open?.has(key) ?? false)}\n                    selected={chosen}\n                    width={inner}\n                  />\n                </Revealed>\n              );\n            case 'plan':\n              return <Plan key={i} tasks={block.tasks} width={inner} />;\n            case 'tool':\n              if (block.approval && block.approval.answer === null && pending === block.id) {\n                return (\n                  <Approval\n                    key={i}\n                    tool={block.name}\n                    touches={block.approval.touches}\n                    risk={block.approval.risk}\n                    width={inner}\n                    focused={approvalFocused}\n                    onAnswer={(decision) => onAnswer?.(block.id, decision)}\n                  />\n                );\n              }\n              return (\n                <Revealed key={i} active={chosen}>\n                  <ToolCall\n                    name={block.name}\n                    summary={block.summary}\n                    state={block.state}\n                    seconds={block.seconds}\n                    answer={block.approval?.answer}\n                    args={block.args}\n                    result={block.result}\n                    open={key !== null && (open?.has(key) ?? false)}\n                    selected={chosen}\n                    width={inner}\n                  />\n                </Revealed>\n              );\n            case 'note':\n              return block.note === 'error' ? (\n                <T key={i} tone=\"danger\" width={inner}>\n                  {t('agent.errorNote', { message: block.message })}\n                </T>\n              ) : (\n                <T key={i} tone=\"text-muted\" wrap=\"none\">\n                  {t('agent.stoppedNote')}\n                </T>\n              );\n          }\n        })}\n      </box>\n    </box>\n  );\n}\n",
+      "target": "src/agent/components/message.tsx"
+    }
+  ]
+}

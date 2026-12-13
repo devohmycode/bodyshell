@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "diff",
+  "type": "registry:ui",
+  "title": "Diff",
+  "description": "Diff: a change to a file: its path and its counts (+2 -1), then the lines with their numbers, + for an added line and - for a removed one.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "docs": "Diff is in src/agent/components/diff.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/diff.md",
+  "meta": {
+    "template": "opentui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/diff.tsx",
+      "content": "// Diff: a change to a file: its path and its counts (+2 -1), then the lines with their numbers, + for an added line\n// and - for a removed one. The signs carry the meaning, so it reads the same without colour. A line longer than the\n// width is cut with an ellipsis.\n\nimport type { ColorName } from '../../theme/palette.ts';\nimport { fit, widthOf } from '../../theme/symbols.ts';\nimport { T, useUi } from '../../ui.tsx';\nimport { diffCounts, type DiffData, type DiffLine } from '../events.ts';\nimport { firstLines, moreLines } from '../lines.ts';\n\nexport interface DiffProps {\n  diff: DiffData;\n  width: number;\n  /** Whether the header carries the counts; a tool call shows them on its own line instead. */\n  counts?: boolean;\n  maxLines?: number | undefined;\n}\n\nconst SIGN: Readonly<Record<DiffLine['kind'], string>> = { context: ' ', add: '+', remove: '-' };\nconst TONE: Readonly<Record<DiffLine['kind'], ColorName>> = { context: 'text', add: 'success', remove: 'danger' };\n\nexport function Diff({ diff, width, counts = true, maxLines }: DiffProps) {\n  const { sym, t } = useUi();\n  const { added, removed, text } = diffCounts(diff);\n  const { shown, hidden } = firstLines(diff.lines, maxLines);\n  const numberWidth = Math.max(1, ...shown.map((l) => String(l.number).length));\n  const room = Math.max(1, width - numberWidth - 3);\n  const tail = counts ? `  ${text}` : '';\n  return (\n    <box flexDirection=\"column\" width={width}>\n      <T wrap=\"none\">\n        {fit(diff.path, Math.max(1, width - widthOf(tail)), sym.ellipsis)}\n        {counts ? (\n          <>\n            {'  '}\n            <T tone=\"success\">{`+${added}`}</T> <T tone=\"danger\">{`-${removed}`}</T>\n          </>\n        ) : null}\n      </T>\n      {shown.map((line, i) => (\n        <T key={i} tone={TONE[line.kind]} wrap=\"none\">\n          <T tone=\"text-muted\">{String(line.number).padStart(numberWidth)}</T>\n          {` ${SIGN[line.kind]} ${fit(line.text, room, sym.ellipsis)}`}\n        </T>\n      ))}\n      {hidden ? (\n        <T tone=\"text-muted\" wrap=\"none\">\n          {moreLines(t, sym.ellipsis, hidden)}\n        </T>\n      ) : null}\n    </box>\n  );\n}\n",
+      "target": "src/agent/components/diff.tsx"
+    }
+  ]
+}
