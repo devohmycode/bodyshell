@@ -157,7 +157,7 @@ apply to terminal apps. Section T applies to terminal apps only.
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
   declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui, textual, bubbletea, ink,
-  opentui and tview): `registry --check` passes, and CI installs every item (`test-registry.sh`,
+  opentui, tview and angular): `registry --check` passes, and CI installs every item (`test-registry.sh`,
   `test-native-registry.sh`).
 
 ### L. For coding agents

@@ -1,8 +1,8 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one by one, for projects that were not made by
-`create-bodyshell`:
+ratatui, terminalgui, textual, bubbletea, ink, opentui, tview and angular templates, one by one, for projects that were
+not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one 
 | [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
 | [`opentui/`](opentui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Bun that depends on OpenTUI 0.9.13 ([how](#installing-an-opentui-component)) |
 | [`tview/`](tview/registry.json) | 27, and the base item | `npx create-bodyshell add` | a Go terminal app that requires tview 0.42 ([how](#installing-a-tview-component)) |
+| [`angular/`](angular/registry.json) | 56, and the base item | `npx create-bodyshell add` | an Angular 22 app with Tailwind CSS 4 ([how](#installing-an-angular-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -36,7 +37,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's and tview's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's and angular's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -51,8 +52,9 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bub
 [Installing a textual component](#installing-a-textual-component),
 [Installing a bubbletea component](#installing-a-bubbletea-component),
 [Installing an ink component](#installing-an-ink-component),
-[Installing an opentui component](#installing-an-opentui-component) and
-[Installing a tview component](#installing-a-tview-component)).
+[Installing an opentui component](#installing-an-opentui-component),
+[Installing a tview component](#installing-a-tview-component) and
+[Installing an angular component](#installing-an-angular-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -205,7 +207,8 @@ package, Dart and its SDK, Go and its toolkit's module), and a terminal template
 Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textual's Python distribution, bubbletea,
 on Bubble Tea's Go module, tview, on tview's Go module, ink, on the Ink npm package, and opentui, on OpenTUI's npm packages, run by Bun: see [A terminal template's
 items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
-only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
+only the npm packages and the CSS of a web project. So does angular, a web template on Angular's npm packages, whose
+components are Angular's own standalone components and not shadcn's (see [angular's items](#angulars-items)). `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
@@ -432,6 +435,37 @@ tview follows bubbletea's pattern in Go, with what tview's widgets change:
   `Wide`), so that a setting or a button does not need the column.
 - **Only tview's own modules.** No component needs a module that the toolkit and the base do not require, so
   `go.mod` marks no block for a component.
+
+### angular's items
+
+angular is the first web template with a native registry: its components are standalone Angular components, which
+shadcn does not know how to install, on Angular's npm packages. Its items are native items on the npm toolkit
+`@angular/core`, as ink's, with what a web page asks:
+
+- **A component is one file**, `src/components/ui/<name>.ts`, a standalone component or a set of directives, with its
+  template inline and its look in Tailwind CSS classes. It adds no line to a shared file of the code: the component
+  that uses it imports it, and the services it needs (the CDK's dialogs, overlays, announcer) are provided in the root.
+  A component whose file imports another's needs that component (the dialog brings the button and the icon); a file
+  that is no component, such as where a menu, a popover or a tooltip stands (`lib/placement.ts`), comes with each
+  component that imports it.
+- **The base item is the theme and the catalogues.** `src/components/ui/theme.css` holds the colour tokens in light
+  and dark (`.dark` on `<html>`), the Tailwind CSS 4 theme that names them, the borders, the animations of
+  `tw-animate-css` and reduced motion; `src/components/ui/lib/id.ts` gives the ids that tie a label to what it names;
+  `src/i18n/en.ts` and `fr.ts` are the catalogues, empty. The app imports the theme after Tailwind CSS in its own
+  style sheet: the template's `src/styles.css` does, with what is the app's alone (its fonts, its page, its view
+  transitions). The base item adds `tw-animate-css` to `package.json`.
+- **What a component adds to the theme** sits in a block of its own in `theme.css`, after a comment line that names no
+  other (`/* What a component adds to the theme: … */`): the native select's rules, the checkbox's check that draws
+  itself, the progress bar that runs while its end is unknown. Its item inserts its block after that line.
+- **Its texts are keys of TypeScript catalogues in groups** (`ui: { dialog: { close: "Close" } }`), as the template's
+  `src/i18n/en.ts` and `fr.ts` write them. A component shows no text of its own: the app gives it its words in its
+  `labels` input (`[labels]="t().ui.dialog"`), so its item brings them in both catalogues, keyed by their path
+  (`ui.dialog.close`), and `add` puts each into its group, making the groups the file lacks. A catalogue's group of a
+  component sits in a block marked for it; a text is a string, not a function (the progress bar's value is
+  `"{value}%"`, the share standing for `{value}`).
+- **Its toolkit is the version the template pins**, which the items' range takes (`^22.3.0`): `add` reads the lowest
+  version of the range the project's `package.json` gives `@angular/core`, as for ink. Each item declares the packages
+  its own files import (`cn`, `class-variance-authority`, `lucide`, `@angular/cdk`), at the template's versions.
 
 ### Installing a gpui-ce component
 
@@ -1525,6 +1559,88 @@ on Go 1.26 or newer like the template. From a new one:
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
 
+### Installing an angular component
+
+[`angular/`](angular/registry.json) holds the base item and 56 components, in `src/components/ui/`:
+
+- **the 24 base components** of [docs/gui-components.md](../docs/gui-components.md), under their names or as
+  `form-field` (`text-field`, and the choices of a form), `native-select` (`select`) and `progress` (`progress-bar`);
+- **the other components on the Angular CDK** (`avatar`, `kbd`, `label`, `popover`, `scroll-area`, `skeleton`,
+  `sliding-marker`…) and `icon`, which draws a Lucide icon;
+- **the 23 components of liquid glass**, `glass-*`, drawn in WebGL2 over a picture of what lies under them, with a CSS
+  fallback, on their `glass-stage`.
+
+`npx create-bodyshell list --stack angular --components` lists them; each has a page in
+[`angular/docs/`](angular/docs/), which `npx create-bodyshell show <name> --stack angular` prints, with an example from
+the gallery.
+
+In a project made by create-bodyshell, every profile has the base, and the six components of its core (`button`,
+`badge`, `dropdown-menu`, `icon`, `kbd`, `native-select`); the `minimal` profile lacks the others, which belong to its
+`controls` and `glass` modules: `npx create-bodyshell add dialog toast` brings them, the components they need, their
+rules in `theme.css` and their texts in both catalogues, without the gallery.
+
+The items install into any other Angular 22 app (the items accept `^22.3.0`). From a new one:
+
+1. **Make the app and set up Tailwind CSS 4**, as Angular's guide does it:
+
+   ```bash
+   npx @angular/cli@22 new my-app --style css
+   cd my-app
+   npm install tailwindcss @tailwindcss/postcss postcss
+   ```
+
+   with a `.postcssrc.json` that names the plugin (`{ "plugins": { "@tailwindcss/postcss": {} } }`) and
+   `@import "tailwindcss";` in `src/styles.css`. The components compile under `ng new`'s strict options.
+
+2. **Add the components**, at the root of the app. A `package.json` alone does not say that a project takes native
+   items (a web project takes its components with shadcn), so name the registry: `--stack angular`, or `--registry`
+   with a folder or an address. The base item comes first on its own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add dialog table --stack angular                               # from the registry on GitHub
+   npx create-bodyshell add dialog table --registry ../bodyshell/registry/angular      # from a clone
+   npm install                                                                         # the packages the items added
+   ```
+
+   The base brings `src/components/ui/theme.css`, `src/components/ui/lib/id.ts` and the catalogues `src/i18n/en.ts`
+   and `fr.ts`, and adds `tw-animate-css` to the `dependencies` of `package.json`. A component brings its file in
+   `src/components/ui/`, its rules in `theme.css` if it has some, its texts in the groups of `en.ts` and `fr.ts`, and
+   its packages in `package.json` (`add` says which; install them).
+
+3. **Wire the base into the app.** Import the theme in `src/styles.css`, after Tailwind CSS:
+
+   ```css
+   @import "tailwindcss";
+   @import "./components/ui/theme.css";
+   ```
+
+   Put `class="dark"` on `<html>` for the dark theme. Import a component in the component whose template uses it, and
+   give it its words from the catalogue of the reader's language:
+
+   ```ts
+   import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./components/ui/dialog";
+   import { en } from "./i18n/en";
+
+   @Component({
+     imports: [Dialog, DialogContent, DialogTitle, DialogTrigger],
+     template: `<ng-template appDialog #rename="appDialog">
+       <app-dialog-content [labels]="texts.ui.dialog"><h2 appDialogTitle>…</h2></app-dialog-content>
+     </ng-template>`,
+   })
+   export class Page {
+     protected readonly texts = en;
+   }
+   ```
+
+   `fr.ts` is typed after `en.ts` (`typeof en`), so the compiler finds a text one language lacks; the app's own texts
+   go into both. The base item's `docs` say the same, and each component's page shows it at work.
+
+4. **Build and test:** `ng build`, then `ng test`, as `scripts/native-registry/angular` does for a page of every base
+   component, rendered in jsdom in English and in French.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
+`"reinstall": true` when `package.json` gained a package.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
@@ -1572,8 +1688,11 @@ the focus, and the demo agent plays an exchange into the agent components, in En
 shown in place of its text; the second project's `package.json` gets React from the base item. opentui's projects
 get the same screen and tests, drawn by OpenTUI's test renderer on a clock the tests move
 (`scripts/native-registry/opentui`), with Bun installing, type-checking and testing; the second project's
-`package.json` gets React and OpenTUI's React renderer from the base item. Run it before pushing
-a change to a native component:
+`package.json` gets React and OpenTUI's React renderer from the base item. angular's second project is an app written
+as `ng new` makes it, with Tailwind CSS 4 (`scripts/native-registry/angular`): with the base item alone it builds and
+passes its test, and with every item it gets a page of every base component and tests that render it in jsdom, in
+English and in French with the texts the items brought, its dialog opening and closing and a notification showing;
+in both projects a warning of Angular's builder fails the run. Run it before pushing a change to a native component:
 
 ```bash
 scripts/test-native-registry.sh gpui-ce /tmp/native   # builds the tool in /tmp/native/tool, then both projects

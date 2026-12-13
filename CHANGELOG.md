@@ -69,6 +69,18 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
   colours, the rules the components share, the icons and the translation code, which now takes its language from
   the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Angular's native registry.** angular, the first web template with one, publishes its 24 base components, the
+  rest of its components on the Angular CDK and its 23 liquid glass components in Bodyshell's native format
+  (`registry/angular/`, named with `--stack angular` or `--registry`): each standalone component installs alone, with
+  `create-bodyshell add`, into a `minimal` project or into any Angular 22 app with Tailwind CSS 4. The base item holds
+  the theme, now in `src/components/ui/theme.css` (colour tokens, Tailwind theme, the rules every component takes for
+  granted), which `src/styles.css` imports, and the English and French catalogues. A component's rules sit in a block
+  of the theme, its texts in a group of the catalogues, both marked for it; the progress bar's value text is now
+  `"{value}%"` rather than a function, and `tw-animate-css` is a dependency of the app, no longer a development one.
+  The tool reads TypeScript catalogues whose texts sit in groups (`ui.dialog.close`, carried with `"nested": true`
+  and put into their groups by `add`), the packages a style sheet imports, and a toolkit the template pins at a
+  version the items' range takes. CI installs every item into a project the tool made and into an app written as
+  `ng new` makes it (`registry angular`).
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
