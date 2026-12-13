@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone. It turns on the renderer's animation clock, which draws a frame only when a mark is due.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Spinner is in src/components/spinner.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/spinner.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/spinner.tsx",
+      "content": "// A spinner: a turning mark before a label while something runs. Stopped, it shows the label alone. It turns on the\n// renderer's animation clock, which draws a frame only when a mark is due.\n\nimport { useAnimationTick } from '@opentui/react';\nimport { useState } from 'react';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface SpinnerProps {\n  label: string;\n  active?: boolean;\n  /** Marks shown in a second. */\n  fps?: number;\n}\n\nexport function Spinner({ label, active = true, fps = 12 }: SpinnerProps) {\n  const { sym } = useUi();\n  const [frame, setFrame] = useState(0);\n  useAnimationTick(active ? fps : undefined, () => setFrame((f) => f + 1));\n  return (\n    <T wrap=\"none\">\n      <T tone=\"accent\">{active ? sym.spinner[frame % sym.spinner.length] : ' '}</T>\n      {` ${label}`}\n    </T>\n  );\n}\n",
+      "target": "src/components/spinner.tsx"
+    }
+  ]
+}

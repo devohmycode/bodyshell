@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A dialog: a framed box over the screen with a title, a body and buttons. ← → or Tab move between the buttons, Enter or Space presses the chosen one, Esc cancels; a click presses a button.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Dialog is in src/components/dialog.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/dialog.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/dialog.tsx",
+      "content": "// A dialog: a framed box over the screen with a title, a body and buttons. ← → or Tab move between the buttons,\n// Enter or Space presses the chosen one, Esc cancels; a click presses a button. The shell places it and gives it the\n// keyboard while it is open.\n\nimport { useState, type ReactNode } from 'react';\nimport { isKey, isLeft, isPress, isRight, useKeys } from '../keys.ts';\nimport { Frame, T, useUi } from '../ui.tsx';\n\nexport interface DialogProps {\n  title: string;\n  width: number;\n  /** The buttons, left to right; none closes on Enter as on Esc. */\n  actions?: readonly string[];\n  /** The button chosen when the dialog opens. */\n  initial?: number;\n  /** A button drawn in the danger colour (deleting). */\n  danger?: number | undefined;\n  onChoose?: (index: number) => void;\n  onCancel: () => void;\n  children?: ReactNode;\n}\n\nexport function Dialog({ title, width, actions = [], initial = 0, danger, onChoose, onCancel, children }: DialogProps) {\n  const { theme } = useUi();\n  const [chosen, setChosen] = useState(Math.min(initial, Math.max(0, actions.length - 1)));\n  const last = actions.length - 1;\n  useKeys(true, (key) => {\n    if (isKey(key, 'escape')) onCancel();\n    else if (isPress(key)) {\n      if (actions.length) onChoose?.(chosen);\n      else onCancel();\n    } else if (isLeft(key) || (key.name === 'tab' && key.shift)) setChosen(chosen === 0 ? last : chosen - 1);\n    else if (isRight(key) || key.name === 'tab') setChosen(chosen === last ? 0 : chosen + 1);\n  });\n  return (\n    <Frame width={width} title={title} tone=\"accent\" background={theme.color.surface}>\n      <box flexDirection=\"column\" paddingY={1}>\n        {children}\n      </box>\n      {actions.length ? (\n        <box flexDirection=\"row\" justifyContent=\"flex-end\" columnGap={2} marginBottom={1}>\n          {actions.map((action, index) => (\n            <T key={index} tone={index === danger ? 'danger' : 'text'} look={index === chosen ? theme.selected : undefined} wrap=\"none\" onMouseDown={() => onChoose?.(index)}>\n              {`[ ${action} ]`}\n            </T>\n          ))}\n        </box>\n      ) : null}\n    </Frame>\n  );\n}\n",
+      "target": "src/components/dialog.tsx"
+    }
+  ]
+}

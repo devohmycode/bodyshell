@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field, on OpenTUI's own input.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Text field is in src/components/text-field.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/text-field.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/text-field.tsx",
+      "content": "// A one-line text field, on OpenTUI's own input. With the focus it takes every printable key (so q and the digits\n// type, they do not quit or change page); ← → Home End move the cursor, Backspace and Delete erase, Enter submits,\n// and a paste goes in whole. In truecolor and 256 colours the cursor is the terminal's own, in the accent colour.\n// OpenTUI always gives that cursor a colour, so in 16 colours and without colour, where the app keeps to the\n// terminal's own, the field draws its cursor itself: the cell under it in reverse video.\n\nimport type { InputRenderable } from '@opentui/core';\nimport { useCallback, useEffect, useRef, useState } from 'react';\nimport { INVERSE, UNDERLINE } from '../theme/palette.ts';\nimport { useUi } from '../ui.tsx';\n\nexport interface TextFieldProps {\n  value: string;\n  onChange: (value: string) => void;\n  onSubmit?: (value: string) => void;\n  placeholder?: string;\n  focused: boolean;\n  width: number;\n}\n\nexport function TextField({ value, onChange, onSubmit, placeholder = '', focused, width }: TextFieldProps) {\n  const { theme } = useUi();\n  // On surface where the terminal has the colours for it, underlined otherwise.\n  const rich = theme.depth === 'truecolor' || theme.depth === '256';\n  const background = rich ? theme.color.surface : theme.color.background;\n  const input = useRef<InputRenderable>(null);\n\n  // Where the cursor is in the field, and the character under it, for the cursor the field draws itself.\n  const [cursor, setCursor] = useState({ column: 0, under: ' ' });\n  const follow = useCallback(() => {\n    const field = input.current;\n    if (!field || field.isDestroyed) return;\n    const { visualCol, logicalCol } = field.visualCursor;\n    const under = [...field.value][logicalCol] ?? ' ';\n    setCursor((now) => (now.column === visualCol && now.under === under ? now : { column: visualCol, under }));\n  }, []);\n  useEffect(follow, [follow, value, focused]);\n\n  return (\n    <box flexDirection=\"row\" width={width} paddingX={1} backgroundColor={background}>\n      <input\n        ref={input}\n        width={Math.max(1, width - 2)}\n        value={value}\n        placeholder={placeholder}\n        focused={focused}\n        onInput={onChange}\n        onSubmit={(submitted) => onSubmit?.(submitted)}\n        onCursorChange={follow}\n        showCursor={rich}\n        textColor={theme.color.text}\n        focusedTextColor={theme.color.text}\n        backgroundColor={background}\n        focusedBackgroundColor={background}\n        placeholderColor={theme.color['text-muted']}\n        cursorColor={theme.color.accent}\n        attributes={rich ? 0 : UNDERLINE}\n      />\n      {focused && !rich ? (\n        <box position=\"absolute\" left={1 + cursor.column} top={0}>\n          <text fg={theme.color.text} bg={background} attributes={INVERSE}>\n            {cursor.under}\n          </text>\n        </box>\n      ) : null}\n    </box>\n  );\n}\n",
+      "target": "src/components/text-field.tsx"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 import { Button } from '../components/button.tsx';
 import { Choice, type Option } from '../components/choice.tsx';
 import { Select } from '../components/select.tsx';
-import { DEPTH_NAME, LANGUAGE_NAME } from '../i18n/index.ts';
+import { DEPTH_NAME, LANGUAGE_NAME } from '../i18n/names.ts';
 import { isDown, isUp, useKeys } from '../keys.ts';
 import type { LanguageSetting, SymbolSetting, ThemeSetting } from '../settings.ts';
 import { usePageControls, useShell, type ControlKind } from '../shell/context.tsx';
@@ -54,11 +54,14 @@ export function AppearancePage() {
       <box flexDirection="column" marginTop={1} rowGap={1}>
         <Focusable index={0}>
           <LabelRow label={t('appearance.theme')} labelWidth={labelWidth} width={textWidth} focused={isFocused(0)} hint={t('appearance.themeHint')}>
+            {/* @bodyshell-example radio-group */}
             <Choice options={themes} value={settings.theme} onChange={(theme) => update({ theme })} focused={isFocused(0)} />
+            {/* @bodyshell-example-end */}
           </LabelRow>
         </Focusable>
         <Focusable index={1}>
           <LabelRow label={t('appearance.language')} labelWidth={labelWidth} width={textWidth} focused={isFocused(1)} hint={t('appearance.languageHint')}>
+            {/* @bodyshell-example select */}
             <Select
               options={languages}
               value={settings.language}
@@ -66,6 +69,7 @@ export function AppearancePage() {
               focused={isFocused(1)}
               width={Math.max(8, Math.min(20, valueWidth - 6))}
             />
+            {/* @bodyshell-example-end */}
           </LabelRow>
         </Focusable>
         <Focusable index={2}>
@@ -90,7 +94,9 @@ export function AppearancePage() {
           </LabelRow>
         </box>
         <Focusable index={3}>
+          {/* @bodyshell-example button */}
           <Button label={t('appearance.restore')} onPress={restore} focused={isFocused(3)} />
+          {/* @bodyshell-example-end */}
         </Focusable>
       </box>
     </box>

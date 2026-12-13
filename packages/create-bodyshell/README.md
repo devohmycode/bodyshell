@@ -179,8 +179,9 @@ components and `messageKeys` for the texts of its agent components; bubbletea it
 agent ones, with `messageKeys` and, for those drawn on Bubbles, the Go module they require (`packages.go`); ink the
 same as ratatui, each component found by its file's imports, with its texts marked in the TypeScript catalogues and
 the npm packages its files import (`packages.npm`: `package.json` holds no marker, so `check` compares them with
-those imports); tview its 14 base components, each a tview primitive, and the same agent ones, with `messageKeys`.
-The other terminal templates keep their design system in the core, so their pieces come with modules.
+those imports); opentui the same as ink, on Bun; tview its 14 base components, each a tview primitive, and the
+same agent ones, with `messageKeys`. The other terminal templates keep their design system in the core, so their
+pieces come with modules.
 
 For a React, Vue or Svelte project not made by create-bodyshell, the same components install with shadcn, shadcn-vue
 or shadcn-svelte: see
@@ -225,6 +226,9 @@ component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md
 ink (a Node package in TypeScript whose `package.json` asks for Ink 8, the registry named with `--stack ink`, the
 theme, the symbols and the texts given through `UiContext`), in [Installing an ink
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-ink-component); for
+opentui (a Bun package in TypeScript whose `package.json` asks for OpenTUI 0.9.13, the registry named with
+`--stack opentui`, the theme, the symbols and the texts given through `UiContext`), in [Installing an opentui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-opentui-component); for
 tview (a Go module whose `go.mod` requires tview 0.42, then `go mod tidy` once the items are in), in [Installing a
 tview component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-tview-component).
 
@@ -460,7 +464,7 @@ The manifest's `components` section says where a template's components are: a fo
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
 for React, Vue and Svelte, Bodyshell's native format for avalonia, bubbletea, dioxus, egui, flutter, gpui, gpui-ce,
-ink, pyside, ratatui, slint, terminalgui, textual, tview, winui and zgx).
+ink, opentui, pyside, ratatui, slint, terminalgui, textual, tview, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
 characters.

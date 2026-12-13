@@ -118,37 +118,8 @@ export const fr: Messages = {
   // @bodyshell:if agents
 
   // The Agent page
-  'agent.you': 'Vous',
-  'agent.assistant': 'Assistant',
-  'agent.thinking': 'Réflexion{ellipsis} {seconds} s',
-  'agent.thought': 'Réflexion de {seconds} s',
-  'agent.plan': 'Plan {done}/{total}',
-  'agent.allowedOnce': 'autorisé une fois',
-  'agent.alwaysAllowed': 'toujours autorisé',
-  'agent.denied': 'refusé',
-  'agent.moreLine': '{ellipsis} 1 ligne de plus',
-  'agent.moreLines': '{ellipsis} {count} lignes de plus',
-  'agent.seconds': '{n} s',
-  'agent.allowTitle': 'Autoriser {tool} ?',
-  'agent.riskLow': 'risque faible',
-  'agent.riskMedium': 'risque moyen',
-  'agent.riskHigh': 'risque élevé',
-  'agent.allowOnce': 'Autoriser une fois',
-  'agent.allowAlways': 'Toujours autoriser',
-  'agent.deny': 'Refuser',
   'agent.placeholder': 'Écrivez un message',
   'agent.waiting': 'En attente de votre réponse{ellipsis}',
-  'agent.context': '{used} / {limit} ({percent} %)',
-  'agent.ready': 'prêt',
-  'agent.thinkingState': 'réflexion{ellipsis}',
-  'agent.writing': 'écriture{ellipsis}',
-  'agent.runningTool': 'outil en cours{ellipsis}',
-  'agent.waitingApproval': 'attend votre accord',
-  'agent.stopped': 'arrêté',
-  'agent.error': 'erreur',
-  'agent.new': 'nouveau',
-  'agent.stoppedNote': 'Arrêté.',
-  'agent.errorNote': 'Erreur : {message}',
   'key.ctrlJ': 'Ctrl+J',
   'key.end': 'Fin',
   'hint.send': 'envoyer',
@@ -162,6 +133,53 @@ export const fr: Messages = {
   'hint.once': 'une fois',
   'hint.always': 'toujours',
   'hint.deny': 'refuser',
+  // @bodyshell:end
+  // @bodyshell:if component:agent-model
+
+  // The agent components
+  'agent.moreLine': '{ellipsis} 1 ligne de plus',
+  'agent.moreLines': '{ellipsis} {count} lignes de plus',
+  'agent.seconds': '{n} s',
+  // @bodyshell:end
+  // @bodyshell:if component:approval
+  'agent.allowTitle': 'Autoriser {tool} ?',
+  'agent.riskLow': 'risque faible',
+  'agent.riskMedium': 'risque moyen',
+  'agent.riskHigh': 'risque élevé',
+  'agent.allowOnce': 'Autoriser une fois',
+  'agent.allowAlways': 'Toujours autoriser',
+  'agent.deny': 'Refuser',
+  // @bodyshell:end
+  // @bodyshell:if component:conversation
+  'agent.new': 'nouveau',
+  // @bodyshell:end
+  // @bodyshell:if component:message
+  'agent.you': 'Vous',
+  'agent.assistant': 'Assistant',
+  'agent.stoppedNote': 'Arrêté.',
+  'agent.errorNote': 'Erreur : {message}',
+  // @bodyshell:end
+  // @bodyshell:if component:plan
+  'agent.plan': 'Plan {done}/{total}',
+  // @bodyshell:end
+  // @bodyshell:if component:reasoning
+  'agent.thinking': 'Réflexion{ellipsis} {seconds} s',
+  'agent.thought': 'Réflexion de {seconds} s',
+  // @bodyshell:end
+  // @bodyshell:if component:status-line
+  'agent.context': '{used} / {limit} ({percent} %)',
+  'agent.ready': 'prêt',
+  'agent.thinkingState': 'réflexion{ellipsis}',
+  'agent.writing': 'écriture{ellipsis}',
+  'agent.runningTool': 'outil en cours{ellipsis}',
+  'agent.waitingApproval': 'attend votre accord',
+  'agent.stopped': 'arrêté',
+  'agent.error': 'erreur',
+  // @bodyshell:end
+  // @bodyshell:if component:tool-call
+  'agent.allowedOnce': 'autorisé une fois',
+  'agent.alwaysAllowed': 'toujours autorisé',
+  'agent.denied': 'refusé',
   // @bodyshell:end
   // @bodyshell:if gallery
 
