@@ -182,11 +182,11 @@ export function npmLowest(range: string): string | null {
 
 // ------------------------------------------------------------------------------------------- imports
 
-const SOURCE = /\.(?:[cm]?[jt]sx?)$/;
+const SOURCE = /\.(?:[cm]?[jt]sx?|css)$/;
 
 /**
  * The npm packages these files of a template import, sorted: every specifier that names neither a file of the
- * template nor one of Node's own modules (`node:fs`, `fs`). Only scripts are read (.ts, .tsx, .js…).
+ * template nor one of Node's own modules (`node:fs`, `fs`). Scripts are read (.ts, .tsx, .js…) and style sheets (`@import "tw-animate-css"`).
  */
 export function importedPackages(templateDir: string, files: string[], aliases: Record<string, string> = {}): string[] {
   const found = new Set<string>();

@@ -57,6 +57,8 @@ export interface NativeMessages {
   keyed?: boolean;
   /** The JSON file keeps each text under its whole dotted key (`"common.on": "On"`), not in groups. */
   flat?: boolean;
+  /** The TypeScript catalogue sorts its texts in groups: `ui.dialog.close` is `close` in `dialog` in `ui`. */
+  nested?: boolean;
 }
 
 export interface Insertion {
@@ -307,9 +309,13 @@ function unescapeTs(quoted: string): string {
   });
 }
 
-/** A text as a TypeScript string: in single quotes, in double quotes when it holds an apostrophe and no double quote. */
-export function quoteTs(s: string): string {
-  const quote = s.includes("'") && !s.includes('"') ? '"' : "'";
+/**
+ * A text as a TypeScript string: in the quotes given (single by default), in the other ones when it holds the given
+ * quote and not the other.
+ */
+export function quoteTs(s: string, prefer: "'" | '"' = "'"): string {
+  const other = prefer === "'" ? '"' : "'";
+  const quote = s.includes(prefer) && !s.includes(other) ? other : prefer;
   const body = s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r').split(quote).join(`\\${quote}`);
   return `${quote}${body}${quote}`;
 }
@@ -320,13 +326,65 @@ export function tsText(line: string): [string, string] | null {
   return m ? [/^['"]/.test(m[1]!) ? unescapeTs(m[1]!) : m[1]!, unescapeTs(m[2]!)] : null;
 }
 
-/** Every text of a TypeScript catalogue, by its key. */
+/** A line that opens a group of texts, alone on its line: `ui: {` (the key may be quoted). */
+const TS_GROUP = new RegExp(`^\\s*(${TS_STRING}|[A-Za-z_$][\\w$]*)\\s*:\\s*\\{\\s*(?://.*)?$`);
+
+/** What a line of a TypeScript catalogue is, and the groups of texts it stands in (`['ui', 'dialog']`). */
+export interface TsLine {
+  kind: 'open' | 'close' | 'text' | 'other';
+  /** The groups around the line; for a line that opens a group, those around that group. */
+  path: string[];
+  /** A text's key, or the name of the group a line opens. */
+  key?: string;
+  text?: string;
+}
+
+/**
+ * Reads a TypeScript catalogue line by line, its groups of texts (`ui: {` … `},`) followed: a line that ends with `{`
+ * opens a block, one that starts with `}` closes the last one. A group is a block opened by a key alone on its line; a
+ * text counts only outside any other block but the object that holds them all (not in a function's body).
+ */
+export function tsLines(lines: string[]): TsLine[] {
+  // Each open block: the group's name, or null for another block (the catalogue's object, a function's body).
+  const stack: (string | null)[] = [];
+  const named = () => stack.filter((s): s is string => s !== null);
+  const inTexts = () => stack.slice(1).every((s) => s !== null);
+  return lines.map((line) => {
+    const code = line.replace(/\s*\/\/.*$/, '').trim();
+    const out: TsLine = { kind: 'other', path: named() };
+    const closes = code.startsWith('}');
+    if (closes) {
+      stack.pop();
+      out.kind = 'close';
+      out.path = named();
+    }
+    const group = TS_GROUP.exec(line);
+    if (group && inTexts()) {
+      out.kind = 'open';
+      out.path = named();
+      out.key = /^['"]/.test(group[1]!) ? unescapeTs(group[1]!) : group[1]!;
+      stack.push(out.key);
+      return out;
+    }
+    if (code.endsWith('{')) {
+      stack.push(null);
+      return out;
+    }
+    const pair = closes ? null : tsText(line);
+    if (pair && inTexts()) Object.assign(out, { kind: 'text', key: [...named(), pair[0]].join('.'), text: pair[1] });
+    return out;
+  });
+}
+
+/** Whether a TypeScript catalogue sorts its texts in groups (`ui: { dialog: { close: "Close" } }`). */
+export function isNestedTs(text: string): boolean {
+  return tsLines(text.split(/\r?\n/)).some((l) => l.kind === 'open');
+}
+
+/** Every text of a TypeScript catalogue, by its key: in a group, the dotted path of its groups and its own key. */
 export function tsTexts(text: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const line of text.split(/\r?\n/)) {
-    const pair = tsText(line);
-    if (pair) out.set(pair[0], pair[1]);
-  }
+  for (const l of tsLines(text.split(/\r?\n/))) if (l.kind === 'text') out.set(l.key!, l.text!);
   return out;
 }
 
@@ -344,7 +402,7 @@ export function tsCatalogue(lines: string[]): { open: number; close: number } | 
  * A TypeScript catalogue with the texts it lacks, each on a line before the one that closes its object, those it has
  * left alone. Returns the text and how many were added; null when it has no object of texts.
  */
-export function mergeTsTexts(text: string, texts: Record<string, string>): { text: string; added: number } | null {
+export function mergeTsTexts(text: string, texts: Record<string, string>, nested = false): { text: string; added: number } | null {
   const have = tsTexts(text);
   const missing = Object.entries(texts).filter(([key]) => !have.has(key));
   if (!missing.length) return { text, added: 0 };
@@ -352,9 +410,47 @@ export function mergeTsTexts(text: string, texts: Record<string, string>): { tex
   const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
   const at = tsCatalogue(lines);
   if (!at) return null;
+  if (nested) return { text: mergeNestedTs(lines, at, missing).join(eol) + eol, added: missing.length };
   const indent = /^([ \t]+)\S/.exec(lines.slice(at.open + 1, at.close).find((l) => tsText(l)) ?? '')?.[1] ?? '  ';
   lines.splice(at.close, 0, ...missing.map(([key, value]) => `${indent}${quoteTs(key)}: ${quoteTs(value)},`));
   return { text: lines.join(eol) + eol, added: missing.length };
+}
+
+/**
+ * The lines of a catalogue whose texts sit in groups, with these texts added by their dotted keys: each before the line
+ * that closes its group, after the groups it lacks are opened there. The file's indentation and quotes are kept.
+ */
+function mergeNestedTs(lines: string[], at: { open: number; close: number }, missing: [string, string][]): string[] {
+  const body = lines.slice(at.open + 1, at.close);
+  const unit = /^([ \t]+)\S/.exec(body.find((l) => l.trim()) ?? '')?.[1] ?? '  ';
+  const base = /^([ \t]*)/.exec(lines[at.open]!)![1]!;
+  // The quotes the file writes its texts in, double ones when it has none yet (as Prettier writes them).
+  const prefer = (lines.map((l) => TS_PAIR.exec(l)?.[2]![0]).find(Boolean) ?? '"') as "'" | '"';
+  const name = (k: string) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : quoteTs(k, prefer));
+  for (const [key, value] of missing) {
+    const parts = key.split('.');
+    const info = tsLines(lines);
+    // Down the groups the file has: the line that closes the deepest one found, and how deep it is.
+    let close = lines.findIndex((l, i) => i > at.open && /^\}/.test(l));
+    let depth = 0;
+    let from = at.open;
+    while (depth < parts.length - 1) {
+      const path = parts.slice(0, depth);
+      const open = info.findIndex((l, i) => i > from && i < close && l.kind === 'open' && l.key === parts[depth] && l.path.join('.') === path.join('.'));
+      if (open < 0) break;
+      // Its closing line: the first after it that closes a block back to the path around the group.
+      close = info.findIndex((l, i) => i > open && l.kind === 'close' && l.path.join('.') === path.join('.'));
+      from = open;
+      depth++;
+    }
+    const pad = (d: number) => base + unit.repeat(d + 1);
+    const added: string[] = [];
+    for (let d = depth; d < parts.length - 1; d++) added.push(`${pad(d)}${name(parts[d]!)}: {`);
+    added.push(`${pad(parts.length - 1)}${name(parts.at(-1)!)}: ${quoteTs(value, prefer)},`);
+    for (let d = parts.length - 2; d >= depth; d--) added.push(`${pad(d)}},`);
+    lines.splice(close, 0, ...added);
+  }
+  return lines;
 }
 
 /**
@@ -736,9 +832,11 @@ class NativeRegistryBuilder {
       const lines = content.split('\n');
       const at = tsCatalogue(lines);
       if (!at) this.fail(`base: ${path} exports no object of texts (export const … = { … }, closed by a } that starts a line)`);
-      const kept = lines.slice(at.open + 1, at.close).filter((l) => {
-        const pair = tsText(l);
-        return !!pair && shown(pair[0], true);
+      // In a catalogue of groups, only the texts outside any group: a group is the template's or a component's.
+      const info = tsLines(lines);
+      const kept = lines.slice(at.open + 1, at.close).filter((l, i) => {
+        const line = info[at.open + 1 + i]!;
+        return line.kind === 'text' && line.path.length < 1 && shown(line.key!, true);
       });
       files.push({ path, content: this.carried(path, [...lines.slice(0, at.open + 1), ...kept, ...lines.slice(at.close)].join('\n')), target: this.target(path) });
     }
@@ -792,6 +890,12 @@ class NativeRegistryBuilder {
       const was = keptLines(text, before, file);
       const is = keptLines(text, after, file);
       const keyed = this.isMessages(file) && textsFormat(file) === 'toml' && isKeyedToml(text);
+      // A TypeScript catalogue read as the component has it, so that a text knows the groups it stands in.
+      const tsInfo = new Map<number, TsLine>();
+      if (this.isMessages(file) && textsFormat(file) === 'ts') {
+        const kept = lines.map((_, i) => i).filter((i) => is[i]);
+        tsLines(kept.map((i) => lines[i]!)).forEach((l, k) => tsInfo.set(kept[k]!, l));
+      }
       let anchor: string | null = null;
       // Whether the lines added since the last line kept in both states (or a marker) hold an insertion already.
       let inBlock = false;
@@ -807,9 +911,10 @@ class NativeRegistryBuilder {
             if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po), .resw and TypeScript ('key': 'text') translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
             if (format === 'po' || format === 'resw') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
             else if (format === 'ts') {
-              const pair = tsText(line);
-              if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
-              else if (line.trim() && !line.trim().startsWith('//')) this.fail(`${where}: "${line.trim()}" is not a 'key': 'text' line, alone on its line`);
+              // A text, or a line that opens or closes a group of texts (`dialog: {`, `},`).
+              const l = tsInfo.get(i)!;
+              if (l.kind === 'text') messages.set(file, { ...(messages.get(file) ?? {}), [l.key!]: l.text! });
+              else if (l.kind === 'other' && line.trim() && !line.trim().startsWith('//')) this.fail(`${where}: "${line.trim()}" is not a 'key': 'text' line alone on its line, nor a group of them (a function cannot be carried)`);
             } else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });
@@ -857,6 +962,7 @@ class NativeRegistryBuilder {
       target: this.target(file),
       texts: t,
       ...(textsFormat(file) === 'toml' && isKeyedToml(this.read(file)) ? { keyed: true } : {}),
+      ...(textsFormat(file) === 'ts' && isNestedTs(this.read(file)) ? { nested: true } : {}),
     }));
     // The texts under its keys of the JSON translation files, but for those of the components it needs.
     const keysOf = (name: string) => this.manifest.components?.items?.[name]?.messageKeys ?? [];

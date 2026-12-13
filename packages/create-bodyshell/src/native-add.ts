@@ -644,7 +644,7 @@ export async function addNativeItems(o: {
       if (textsFormat(target) === 'ts') {
         // A TypeScript catalogue is a module the base item brings: its texts go into the object it exports.
         const there = files.get(target);
-        const merged = there === null ? null : mergeTsTexts(there, m.texts);
+        const merged = there === null ? null : mergeTsTexts(there, m.texts, m.nested);
         if (!merged) {
           throw new BodyshellError('E_EXISTS', `${from}: its texts go into ${target}, which ${there === null ? 'the project lacks' : 'exports no object of texts (export const … = { … })'}`, {
             hint: 'The base item brings this file: add it first, or restore the file it brought.',
