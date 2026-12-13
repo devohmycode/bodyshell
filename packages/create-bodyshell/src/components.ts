@@ -294,6 +294,8 @@ export function loadCatalog(manifest: Manifest, templateDir: string): Catalog {
       if (item.description) existing.description = item.description;
       existing.aliases.push(...(item.aliases ?? []));
       for (const r of item.requires ?? []) if (!existing.requires.includes(r)) existing.requires.push(r);
+      // The packages a native item declares (angular's npm packages), which its file's imports cannot say alone.
+      if (item.packages) existing.packages = item.packages;
       continue;
     }
     if (!item.files?.length) fail(`"${name}" lists no files`);

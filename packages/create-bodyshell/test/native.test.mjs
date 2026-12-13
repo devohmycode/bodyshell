@@ -1010,6 +1010,29 @@ test('a TypeScript catalogue in groups: texts keyed by their dotted path, and ad
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("an npm toolkit: the template's package.json gives the items' range, or pins a version that range takes", () => {
+  const src = copyFixture();
+  const pkgPath = join(src, 'templates', 'nodekit', 'package.json');
+  const pin = (range) => writeFileSync(pkgPath, read(pkgPath).replace(/"ink": "[^"]*"/, `"ink": "${range}"`));
+  pin('8.2.1');
+  assert.match(run(['registry', '--source', src]), /nodekit: 3 components and their pages written/);
+  for (const range of ['9.0.0', '^8.1.0']) {
+    pin(range);
+    assert.throws(() => run(['registry', '--source', src]), (e) => `${e.stderr}${e.stdout}`.includes(`package.json asks for ink ${range}, components.registry.toolkit says ^8.0.0`));
+  }
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('a component found in its folder keeps the packages its manifest declares, which its native item carries', async () => {
+  const { loadCatalog } = await import('../dist/components.js');
+  const dir = join(here, '..', '..', '..', 'templates', 'angular');
+  const manifest = JSON.parse(read(dir, 'bodyshell.template.json'));
+  const declared = manifest.components.items.button.packages;
+  assert.ok(declared.npm.some((p) => p.name === 'cn'));
+  assert.deepEqual(loadCatalog(manifest, dir).components.get('button').packages, declared);
+  assert.deepEqual(JSON.parse(read(here, '..', '..', '..', 'registry', 'angular', 'button.json')).packages, declared);
+});
+
 test('a Node project on Bun is told Bun\'s commands', async () => {
   const { addPackageCommand, nodeInstaller } = await import('../dist/npm.js');
   const dir = mkdtempSync(join(tmpdir(), 'bodyshell-bun-'));

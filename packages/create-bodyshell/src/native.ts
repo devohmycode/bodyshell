@@ -751,7 +751,9 @@ class NativeRegistryBuilder {
       if (!this.files.includes('package.json')) this.fail('no package.json at the root of the template');
       const asked = npmDependencies(this.read('package.json')).get(crate);
       if (asked === undefined) this.fail(`package.json's dependencies do not name the toolkit "${crate}" that components.registry.toolkit names`);
-      if (asked !== version) this.fail(`package.json asks for ${crate} ${asked}, components.registry.toolkit says ${version}`);
+      // The range as written, or a version the template pins that the items' range takes (`22.3.2` in `^22.3.0`).
+      const pinned = /^=?\d+\.\d+\.\d+$/.test(asked.trim()) && npmAccepts(version, asked.trim().replace(/^=/, ''));
+      if (asked !== version && !pinned) this.fail(`package.json asks for ${crate} ${asked}, components.registry.toolkit says ${version}`);
       return;
     }
     if (ecosystem === 'go') {
