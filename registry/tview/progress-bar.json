@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "progress-bar",
+  "type": "registry:ui",
+  "title": "Progress bar",
+  "description": "A progress bar with its percentage (Progress), `████████░░░░  40%` (`####----` in ASCII): ← → change it by a tenth, Enter or Space runs it to the end as a task would, its owner moving it on at regular times.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Progress bar is in internal/components/progress.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/progress-bar.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/progress.go",
+      "content": "package components\n\nimport (\n\t\"fmt\"\n\t\"math\"\n\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// The width of a progress bar with its percentage, and of the percentage alone (\" 100%\").\nconst (\n\tprogressWidth = 40\n\tpercentWidth  = 5\n)\n\n// Progress is a progress bar with its percentage: ← → change it by a tenth, Enter or Space runs it to the end as\n// a task would. The owner moves a running bar on by calling Advance at regular times. tview has no progress bar;\n// this is written as tview writes its own primitives.\ntype Progress struct {\n\t*tview.Box\n\tth      *theme.Theme\n\tpercent float64\n\trunning bool\n\trun     func(running bool)\n}\n\n// NewProgress makes a bar at a value between 0 and 1.\nfunc NewProgress(th *theme.Theme, percent float64) *Progress {\n\treturn &Progress{Box: tview.NewBox(), th: th, percent: percent}\n}\n\n// Percent is the value of the bar, between 0 and 1.\nfunc (p *Progress) Percent() float64 { return p.percent }\n\n// Running tells whether the bar is moving on by itself.\nfunc (p *Progress) Running() bool { return p.running }\n\n// SetRunFunc sets the function called when the bar starts or stops moving on by itself: the owner starts or stops\n// the timer that calls Advance.\nfunc (p *Progress) SetRunFunc(run func(running bool)) *Progress {\n\tp.run = run\n\treturn p\n}\n\nfunc (p *Progress) setRunning(running bool) {\n\tif p.running == running {\n\t\treturn\n\t}\n\tp.running = running\n\tif p.run != nil {\n\t\tp.run(running)\n\t}\n}\n\n// Advance moves a running bar on by five hundredths, and stops it at the end.\nfunc (p *Progress) Advance() {\n\tif !p.running {\n\t\treturn\n\t}\n\tp.percent = min(1, p.percent+0.05)\n\tif p.percent >= 1 {\n\t\tp.setRunning(false)\n\t}\n}\n\n// Width is the width of the bar with its percentage.\nfunc (p *Progress) Width() int { return progressWidth }\n\n// Draw draws the bar and its percentage.\nfunc (p *Progress) Draw(screen tcell.Screen) {\n\tx, y, w, h := p.GetRect()\n\tif w <= percentWidth || h <= 0 {\n\t\treturn\n\t}\n\tth := *p.th\n\tFill(screen, x, y, w, h, plain(th.Text))\n\tbar := w - percentWidth\n\tfull := int(math.Round(p.percent * float64(bar)))\n\tfor i := range bar {\n\t\tch, style := th.Sym.Empty, th.Border\n\t\tif i < full {\n\t\t\tch, style = th.Sym.Full, th.Mark\n\t\t}\n\t\tscreen.SetContent(x+i, y, ch, nil, style)\n\t}\n\tPrint(screen, x+bar, y, percentWidth, fmt.Sprintf(\"%4d%%\", int(math.Round(p.percent*100))), th.Text)\n}\n\n// InputHandler takes ← →, Enter and Space.\nfunc (p *Progress) InputHandler() func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\tstart := func() {\n\t\tif p.percent >= 1 {\n\t\t\tp.percent = 0\n\t\t}\n\t\tp.setRunning(true)\n\t}\n\treturn p.WrapInputHandler(func(event *tcell.EventKey, setFocus func(p tview.Primitive)) {\n\t\tswitch event.Key() {\n\t\tcase tcell.KeyLeft:\n\t\t\tp.setRunning(false)\n\t\t\tp.percent = max(0, p.percent-0.1)\n\t\tcase tcell.KeyRight:\n\t\t\tp.setRunning(false)\n\t\t\tp.percent = min(1, p.percent+0.1)\n\t\tcase tcell.KeyEnter:\n\t\t\tstart()\n\t\tcase tcell.KeyRune:\n\t\t\tif event.Rune() == ' ' {\n\t\t\t\tstart()\n\t\t\t}\n\t\t}\n\t})\n}\n",
+      "target": "internal/components/progress.go"
+    },
+    {
+      "path": "internal/components/progress_test.go",
+      "content": "package components\n\nimport (\n\t\"math\"\n\t\"testing\"\n)\n\nfunc TestAProgressBarChangesWithTheArrowsAndRunsToTheEnd(t *testing.T) {\n\tth := dark()\n\tvar runs []bool\n\tbar := NewProgress(th, 0.4).SetRunFunc(func(running bool) { runs = append(runs, running) })\n\tif bar.Width() != 40 {\n\t\tt.Fatalf(\"Width() = %d, want 40\", bar.Width())\n\t}\n\ts := newStage(t, 40, 1).draw(bar).want(\"██████████████░░░░░░░░░░░░░░░░░░░░░  40%\")\n\tif fg, _, _ := s.style(0, 0); fg != accent {\n\t\tt.Errorf(\"the full part is in the accent colour, got %v\", fg)\n\t}\n\tif fg, _, _ := s.style(20, 0); fg == accent {\n\t\tt.Error(\"the empty part is not\")\n\t}\n\n\tnear := func(want float64) bool { return math.Abs(bar.Percent()-want) < 0.001 }\n\ts.focus(bar)\n\ts.press(bar, \"right\").draw(bar)\n\tif !near(0.5) {\n\t\tt.Fatalf(\"→ adds a tenth, got %v\", bar.Percent())\n\t}\n\ts.contains(\" 50%\")\n\ts.press(bar, \"left\", \"left\", \"left\", \"left\", \"left\", \"left\")\n\tif !near(0) {\n\t\tt.Fatalf(\"← takes a tenth off, down to nothing: %v\", bar.Percent())\n\t}\n\ts.draw(bar).want(\"░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0%\")\n\n\t// Enter runs the bar: the owner calls Advance at regular times, until the bar stops at the end.\n\tbar.Advance()\n\tif !near(0) {\n\t\tt.Fatal(\"a bar that does not run does not move on\")\n\t}\n\ts.press(bar, \"enter\")\n\tif !bar.Running() || len(runs) != 1 || !runs[0] {\n\t\tt.Fatal(\"Enter runs the bar and tells its owner\")\n\t}\n\tfor range 19 {\n\t\tbar.Advance()\n\t}\n\tif !near(0.95) || !bar.Running() {\n\t\tt.Fatalf(\"each step adds five hundredths: %v\", bar.Percent())\n\t}\n\tbar.Advance()\n\tif !near(1) || bar.Running() || len(runs) != 2 || runs[1] {\n\t\tt.Fatalf(\"the bar stops at the end and tells its owner: %v, %v\", bar.Percent(), runs)\n\t}\n\ts.draw(bar).want(\"███████████████████████████████████ 100%\")\n\ts.press(bar, \"space\")\n\tif !near(0) || !bar.Running() {\n\t\tt.Fatal(\"Space at the end runs the bar again from nothing\")\n\t}\n\ts.press(bar, \"right\")\n\tif bar.Running() || !near(0.1) {\n\t\tt.Fatal(\"changing the bar by hand stops it\")\n\t}\n\n\t*th = *ascii()\n\ts.draw(bar).want(\"####-------------------------------  10%\")\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/progress_test.go"
+    }
+  ]
+}

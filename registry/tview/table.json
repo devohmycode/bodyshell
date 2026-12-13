@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table with a header that stays in place and a cursor row, tview's Table in the app's look (Table): ↑ ↓ (k j), Home and End move the cursor, a click takes a row; its titles and cells are given by the page, so that they follow the language.",
+  "categories": [
+    "gallery"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Table is in internal/components/table.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/table.md",
+  "meta": {
+    "template": "tview",
+    "module": "gallery",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/table.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Table is tview's Table in the app's look: a header that stays in place and rows with a cursor. ↑ ↓ (or k j,\n// Home, End) move the cursor; a click takes a row. The cursor's row is drawn on the accent colour while the table\n// has the focus, on the surface colour otherwise.\ntype Table struct {\n\t*tview.Table\n\tth     *theme.Theme\n\theader []string\n\trows   [][]string\n}\n\n// NewTable makes an empty table.\nfunc NewTable(th *theme.Theme) *Table {\n\tt := &Table{Table: tview.NewTable(), th: th}\n\tt.SetFixed(1, 0).SetSelectable(true, false).SetEvaluateAllRows(true)\n\tt.Select(1, 0)\n\treturn t\n}\n\n// SetData sets the titles of the columns and the rows, one text per column; the cursor stays inside the rows.\nfunc (t *Table) SetData(header []string, rows [][]string) *Table {\n\tt.header, t.rows = header, rows\n\trow, _ := t.GetSelection()\n\tt.Clear()\n\tt.fill()\n\tt.Select(max(1, min(row, len(rows))), 0)\n\treturn t\n}\n\n// Cursor is the row under the cursor, counted from 0 under the header.\nfunc (t *Table) Cursor() int {\n\trow, _ := t.GetSelection()\n\treturn row - 1\n}\n\n// UsesUpDown tells that ↑ ↓ move in the table, rather than between the controls of the page.\nfunc (t *Table) UsesUpDown() bool { return true }\n\n// cell makes a cell in a style. tview reads style tags in a cell's text and falls back on the cell's colours when\n// its style is the default one, so the text is escaped and the colours are set as well.\nfunc cell(text string, style tcell.Style) *tview.TableCell {\n\tfg, bg, attributes := style.Decompose()\n\treturn &tview.TableCell{\n\t\tText: tview.Escape(\" \" + text + \" \"), Style: style, Color: fg, BackgroundColor: bg, Attributes: attributes,\n\t}\n}\n\n// fill writes the cells with the theme of the moment.\nfunc (t *Table) fill() {\n\tth := *t.th\n\tfor column, title := range t.header {\n\t\tc := cell(title, th.Muted.Bold(true))\n\t\tc.NotSelectable = true\n\t\tt.SetCell(0, column, c)\n\t}\n\tfor row, texts := range t.rows {\n\t\tfor column, text := range texts {\n\t\t\tt.SetCell(row+1, column, cell(text, th.Text))\n\t\t}\n\t}\n}\n\n// Draw gives the table the theme of the moment, then lets tview draw it.\nfunc (t *Table) Draw(screen tcell.Screen) {\n\tth := *t.th\n\tt.SetBackgroundColor(th.Color(theme.Background))\n\tt.SetBordersColor(th.Color(theme.Border)) // the colour of the cells between two columns\n\tif t.HasFocus() {\n\t\tt.SetSelectedStyle(th.Selected)\n\t} else {\n\t\tt.SetSelectedStyle(th.SelectedBlur)\n\t}\n\tt.fill()\n\tt.Table.Draw(screen)\n}\n",
+      "target": "internal/components/table.go"
+    },
+    {
+      "path": "internal/components/table_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc tableData() ([]string, [][]string) {\n\treturn []string{\"Name\", \"Size\", \"Modified\"}, [][]string{\n\t\t{\"notes.md\", \"4 KB\", \"today\"},\n\t\t{\"report.pdf\", \"1.2 MB\", \"yesterday\"},\n\t\t{\"photo.png\", \"860 KB\", \"3 days ago\"},\n\t\t{\"[x] tags.txt\", \"2 KB\", \"5 days ago\"},\n\t}\n}\n\nfunc TestATableKeepsItsHeaderAndMovesItsCursor(t *testing.T) {\n\tth := dark()\n\theader, rows := tableData()\n\ttable := NewTable(th).SetData(header, rows)\n\tif table.Cursor() != 0 || !table.UsesUpDown() {\n\t\tt.Fatal(\"the cursor starts on the first row, and ↑ ↓ are the table's\")\n\t}\n\ts := newStage(t, 44, 3).draw(table).want(\n\t\t\" Name           Size     Modified\",\n\t\t\" notes.md       4 KB     today\",\n\t\t\" report.pdf     1.2 MB   yesterday\",\n\t)\n\tif fg, _, attributes := s.style(1, 0); fg != muted || attributes&tcell.AttrBold == 0 {\n\t\tt.Errorf(\"the header is muted and bold: %v\", fg)\n\t}\n\tif fg, bg, _ := s.style(1, 1); fg != tcell.GetColor(\"#d5d7db\") || bg != surface {\n\t\tt.Errorf(\"the cursor's row of an inactive table is text on surface: %v on %v\", fg, bg)\n\t}\n\n\ts.focus(table)\n\ts.press(table, \"down\", \"j\").draw(table)\n\tif table.Cursor() != 2 {\n\t\tt.Fatalf(\"↓ and j move the cursor, got %d\", table.Cursor())\n\t}\n\t// The table scrolled under its header, which stays in place.\n\ts.want(\" Name           Size     Modified\", \" report.pdf     1.2 MB   yesterday\", \" photo.png      860 KB   3 days ago\")\n\tif fg, bg, _ := s.style(1, 2); fg != background || bg != accent {\n\t\tt.Errorf(\"the cursor's row of the focused table is background on accent: %v on %v\", fg, bg)\n\t}\n\ts.press(table, \"down\", \"down\", \"down\").draw(table)\n\tif table.Cursor() != 3 {\n\t\tt.Fatalf(\"the cursor stops on the last row, got %d\", table.Cursor())\n\t}\n\ts.contains(\" [x] tags.txt\") // a text that looks like a style tag is shown as it is\n\ts.press(table, \"home\", \"k\", \"up\")\n\tif table.Cursor() != 0 {\n\t\tt.Fatalf(\"Home goes to the first row, which the header is not, got %d\", table.Cursor())\n\t}\n\ts.press(table, \"end\")\n\tif table.Cursor() != 3 {\n\t\tt.Fatalf(\"End goes to the last row, got %d\", table.Cursor())\n\t}\n\ts.press(table, \"home\").draw(table).click(table, 3, 2)\n\tif table.Cursor() != 1 {\n\t\tt.Fatalf(\"a click takes the row under it, got %d\", table.Cursor())\n\t}\n\n\t// Other texts (another language) keep the cursor.\n\ttable.SetData([]string{\"Nom\", \"Taille\", \"Modifié\"}, rows)\n\tif table.Cursor() != 1 {\n\t\tt.Errorf(\"SetData keeps the cursor, got %d\", table.Cursor())\n\t}\n\ts.draw(table).contains(\" Nom \", \" Modifié\")\n\n\t*th = *ascii()\n\ttable.SetData(header, rows)\n\ts.draw(table).want(\" Name           Size     Modified\", \" notes.md       4 KB     today\", \" report.pdf     1.2 MB   yesterday\")\n\tif _, _, attributes := s.style(1, 2); attributes&tcell.AttrReverse == 0 {\n\t\tt.Error(\"without colours the cursor's row is in reverse video\")\n\t}\n\tif _, _, attributes := s.style(1, 1); attributes&tcell.AttrReverse != 0 {\n\t\tt.Error(\"the other rows are not\")\n\t}\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/table_test.go"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, tview's Button in the app's look (Button), `[ Label ]`, on the accent while it has the focus (in reverse video without colours): Enter, Space or a click presses it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "github.com/rivo/tview",
+    "version": "v0.42.0",
+    "ecosystem": "go"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Button is in internal/components/button.go. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/tview/docs/button.md",
+  "meta": {
+    "template": "tview",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "internal/components/button.go",
+      "content": "package components\n\nimport (\n\t\"github.com/gdamore/tcell/v2\"\n\t\"github.com/rivo/tview\"\n\n\t\"{slug}/internal/theme\"\n)\n\n// Button is tview's Button in the app's look: \"[ Label ]\", on the accent colour while it has the focus (in reverse\n// video where the terminal keeps its own colours). Enter presses it, as in tview, and so does Space; a click too.\ntype Button struct {\n\t*tview.Button\n\tth      *theme.Theme\n\ttext    string\n\tsurface bool // it stands on the surface colour: in a dialog\n\tdanger  bool // it deletes something: its label takes the danger colour\n}\n\n// NewButton makes a button.\nfunc NewButton(th *theme.Theme, text string) *Button {\n\tb := &Button{Button: tview.NewButton(\"\"), th: th}\n\tb.SetInputCapture(spaceIsEnter)\n\treturn b.SetText(text)\n}\n\n// spaceIsEnter is an input capture that turns Space into Enter, for the tview primitives that only take Enter.\nfunc spaceIsEnter(event *tcell.EventKey) *tcell.EventKey {\n\tif event.Key() == tcell.KeyRune && event.Rune() == ' ' {\n\t\treturn tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)\n\t}\n\treturn event\n}\n\n// SetText sets the label, written between brackets.\nfunc (b *Button) SetText(text string) *Button {\n\tb.text = \"[ \" + text + \" ]\"\n\tb.SetLabel(tview.Escape(b.text)) // tview reads style tags in a label: the brackets must not look like one\n\treturn b\n}\n\n// OnSurface makes the button stand on the surface colour, inside a dialog.\nfunc (b *Button) OnSurface() *Button {\n\tb.surface = true\n\treturn b\n}\n\n// Danger marks a button that deletes something.\nfunc (b *Button) Danger() *Button {\n\tb.danger = true\n\treturn b\n}\n\n// Width is the width of the label with its brackets.\nfunc (b *Button) Width() int { return Width(b.text) }\n\n// Draw gives the button the theme of the moment, then lets tview draw it.\nfunc (b *Button) Draw(screen tcell.Screen) {\n\tth := *b.th\n\tstyle := th.Text\n\tif b.danger {\n\t\tstyle = th.Danger\n\t}\n\tif b.surface {\n\t\tstyle = th.OnSurface(style)\n\t}\n\tb.SetStyle(style).SetActivatedStyle(th.Selected)\n\tb.Button.Draw(screen)\n}\n",
+      "target": "internal/components/button.go"
+    },
+    {
+      "path": "internal/components/button_test.go",
+      "content": "package components\n\nimport (\n\t\"testing\"\n\n\t\"github.com/gdamore/tcell/v2\"\n)\n\nfunc TestAButtonIsPressedWithEnterSpaceOrAClick(t *testing.T) {\n\tth := dark()\n\tpressed := 0\n\tbutton := NewButton(th, \"Restore the defaults\")\n\tbutton.SetSelectedFunc(func() { pressed++ })\n\tif button.Width() != 24 {\n\t\tt.Fatalf(\"Width() = %d, want 24\", button.Width())\n\t}\n\ts := newStage(t, 24, 1).draw(button).want(\"[ Restore the defaults ]\")\n\tif fg, bg, _ := s.style(2, 0); fg != tcell.GetColor(\"#d5d7db\") || bg != background {\n\t\tt.Errorf(\"a button is in the text colour until it has the focus: %v on %v\", fg, bg)\n\t}\n\ts.focus(button)\n\ts.draw(button)\n\tfor _, x := range []int{0, 2, 23} {\n\t\tif fg, bg, _ := s.style(x, 0); fg != background || bg != accent {\n\t\t\tt.Errorf(\"the focused button is background on accent, cell %d is %v on %v\", x, fg, bg)\n\t\t}\n\t}\n\ts.press(button, \"enter\", \"space\", \"x\").click(button, 3, 0)\n\tif pressed != 3 {\n\t\tt.Errorf(\"Enter, Space and a click press the button: %d\", pressed)\n\t}\n\n\t*th = *ascii()\n\ts.draw(button).want(\"[ Restore the defaults ]\")\n\tif _, _, attributes := s.style(0, 0); attributes&tcell.AttrReverse == 0 {\n\t\tt.Error(\"without colours the focused button is in reverse video\")\n\t}\n\ts.plainASCII()\n}\n",
+      "target": "internal/components/button_test.go"
+    }
+  ]
+}

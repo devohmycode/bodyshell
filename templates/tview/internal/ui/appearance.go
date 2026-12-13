@@ -60,12 +60,14 @@ func newAppearance(c *Context) *appearance {
 		saveError:   components.NewText(th, theme.RoleDanger, "").SetIndent(2),
 		restoreHint: components.NewText(th, theme.RoleMuted, "").SetIndent(2),
 	}
+	// @bodyshell-example setting-row
 	column := labelColumn(func() []string { return a.labels })
 	for _, body := range []tview.Primitive{a.theme, a.language, a.symbols, a.colours, a.file} {
 		a.fields = append(a.fields, components.NewField(th, body, column))
 		a.hints = append(a.hints, components.NewText(th, theme.RoleMuted, "").SetIndent(2))
 	}
 	a.fields[4].SetNeed(10) // a path is cut on its left rather than wrapped
+	// @bodyshell-example-end
 
 	// Each setting is a group: the column shows it whole, with its hint, when its control takes the focus.
 	b := components.NewScroll(th).Add(a.title)
@@ -79,15 +81,20 @@ func newAppearance(c *Context) *appearance {
 	b.Group().Space().Group().Add(a.restore).Add(a.restoreHint)
 	a.body = b
 
+	// @bodyshell-example radio-group
 	a.theme.SetChangedFunc(func(i int) {
 		c.Change(func(s *settings.Settings) { s.Theme = themeChoices[i][0] })
 	})
+	// @bodyshell-example-end
+	// @bodyshell-example select
 	a.language.SetChangedFunc(func(i int) {
 		c.Change(func(s *settings.Settings) { s.Language = languageChoices[i][0] })
 	})
+	// @bodyshell-example-end
 	a.symbols.SetChangedFunc(func(i int) {
 		c.Change(func(s *settings.Settings) { s.Symbols = symbolChoices[i][0] })
 	})
+	// @bodyshell-example button
 	a.restore.SetSelectedFunc(func() {
 		c.Change(func(s *settings.Settings) {
 			d := settings.Defaults()
@@ -95,6 +102,7 @@ func newAppearance(c *Context) *appearance {
 		})
 		c.Notify(c.T("appearance.restored"), components.Success)
 	})
+	// @bodyshell-example-end
 	return a
 }
 

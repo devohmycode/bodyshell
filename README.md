@@ -110,7 +110,7 @@ npx create-bodyshell recommend --needs desktop,agent-ui,rust
 | `ratatui` | Windows, macOS, Linux | Rust | terminal | — | yes, and in any project of its toolkit | stable |
 | `terminalgui` | Windows, macOS, Linux | C# | terminal | — | yes, and in any project of its toolkit | stable |
 | `textual` | Windows, macOS, Linux | Python, TCSS | terminal | — | yes, and in any project of its toolkit | stable |
-| `tview` | Windows, macOS, Linux | Go | terminal | — | no | stable |
+| `tview` | Windows, macOS, Linux | Go | terminal | — | yes, and in any project of its toolkit | stable |
 <!-- /create-bodyshell docs: stacks -->
 
 ## Single components

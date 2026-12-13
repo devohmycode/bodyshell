@@ -125,6 +125,16 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   key. The base item holds the palette with its colour fallbacks, the Unicode and ASCII symbols, the translation code,
   text in terminal cells and the frame; each item brings its test. CI installs every item into a project the tool made
   and into one made by `go mod init`, on Linux and macOS, where gofmt and `go vet` must find nothing.
+- **tview's native registry.** tview's nine base components, the button, radio group, dropdown, setting row and
+  scrolling column its pages are built with, and the 11 components of its Agent page install alone, with
+  `create-bodyshell add`, into any Go module that requires tview 0.42 (`registry/tview/`), and into a project the tool
+  made without their module. Each is a tview primitive in its own file, with its test beside it. As bubbletea's, the
+  template's texts moved from Go maps to JSON catalogues built into the app (`internal/i18n/locales`), the variable
+  that asks for ASCII left the symbols for `internal/theme/env.go`, and the `Source` a real agent implements left the
+  demo for `internal/agent/source.go`. The base item holds the palette with its colour fallbacks, the Unicode and
+  ASCII symbols, the translation code, text drawn in terminal cells, the text, line and rule, and the frame and cards.
+  CI installs every item into a project the tool made and into one made by `go mod init`, on Linux and macOS, where
+  gofmt and `go vet` must find nothing.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
