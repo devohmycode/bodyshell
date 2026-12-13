@@ -1,6 +1,6 @@
 // The native registry: the components of a native template (Rust and its toolkit crate, Python and its toolkit's
 // distribution, .NET and its toolkit's NuGet package, Dart and its SDK, Go and its toolkit's module, Node and its
-// toolkit's npm package) in Bodyshell's own item
+// toolkit's npm package, C++ and the toolkit CMake fetches) in Bodyshell's own item
 // format (schema/registry-item.native.schema.json), for `create-bodyshell add` to install in any project of the
 // same toolkit.
 //
@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { projectPath } from './add.js';
 import { declaredCrates, lockedVersions, parseDependency } from './cargo.js';
+import { CMAKE_LISTS, cmakeVersions } from './cmake.js';
 import { componentFlag, loadCatalog, ownersOf, type Catalog, type Component } from './components.js';
 import { TemplateError } from './errors.js';
 import { readExamples, type Example } from './examples.js';
@@ -453,19 +454,107 @@ function mergeNestedTs(lines: string[], at: { open: number; close: number }, mis
   return lines;
 }
 
-/**
- * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`), a .resw file
- * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name, or a TypeScript module that exports an object of texts by
- * key (`src/i18n/fr.ts`).
- */
-export function textsFormat(path: string): 'toml' | 'po' | 'resw' | 'ts' | null {
-  return path.endsWith('.toml') ? 'toml' : path.endsWith('.po') ? 'po' : path.endsWith('.resw') ? 'resw' : /\.[cm]?[jt]s$/.test(path) ? 'ts' : null;
+// ------------------------------------------------------------------------------------------- C++ texts
+
+const CPP_STRING = `"(?:[^"\\\\]|\\\\.)*"`;
+/** A text of a C++ catalogue, alone on its line: `{"home.title", "Welcome"},`. */
+const CPP_PAIR = new RegExp(`^\\s*\\{\\s*(${CPP_STRING})\\s*,\\s*(${CPP_STRING})\\s*\\}\\s*,?\\s*(?://.*)?$`);
+
+function unescapeCpp(quoted: string): string {
+  return quoted.slice(1, -1).replace(/\\(u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}|x[0-9a-fA-F]{1,2}|[\s\S])/g, (_, e: string) => {
+    if ((e[0] === 'u' || e[0] === 'U' || e[0] === 'x') && e.length > 1) return String.fromCodePoint(parseInt(e.slice(1), 16));
+    return ({ n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', f: '\f', v: '\v', '0': '\0' } as Record<string, string>)[e] ?? e;
+  });
 }
 
-/** The texts of a translation file, by their English text (by their name in a .resw file, by their key in a TypeScript one). */
+/** A text as a C++ string literal, in UTF-8 as it is. */
+export function quoteCpp(s: string): string {
+  return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/\r/g, '\\r')}"`;
+}
+
+/** The key and the text of a line of a C++ catalogue; null when the line is not a text. */
+export function cppText(line: string): [string, string] | null {
+  const m = CPP_PAIR.exec(line);
+  return m ? [unescapeCpp(m[1]!), unescapeCpp(m[2]!)] : null;
+}
+
+/** Every text of a C++ catalogue, by its key. */
+export function cppTexts(text: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const line of text.split(/\r?\n/)) {
+    const pair = cppText(line);
+    if (pair) out.set(pair[0], pair[1]);
+  }
+  return out;
+}
+
+/**
+ * Where the texts of a C++ catalogue are: the line that opens the list of its texts, a declaration that ends with a
+ * brace (`inline constexpr auto en = std::to_array<Text>({`), and the line that closes it (`});`, a `}` at the start of
+ * a line); null when the header declares no such list.
+ */
+export function cppCatalogue(lines: string[]): { open: number; close: number } | null {
+  const open = lines.findIndex((l) => !/^\s*\/\//.test(l) && /=.*\{\s*$/.test(l));
+  const close = open < 0 ? -1 : lines.findIndex((l, i) => i > open && /^\}/.test(l));
+  return close < 0 ? null : { open, close };
+}
+
+/**
+ * A C++ catalogue with the texts it lacks, each on a line before the one that closes its list, those it has left
+ * alone. Returns the text and how many were added; null when it has no list of texts.
+ */
+export function mergeCppTexts(text: string, texts: Record<string, string>): { text: string; added: number } | null {
+  const have = cppTexts(text);
+  const missing = Object.entries(texts).filter(([key]) => !have.has(key));
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
+  const at = cppCatalogue(lines);
+  if (!at) return null;
+  if (!missing.length) return { text, added: 0 };
+  const indent = /^([ \t]+)\S/.exec(lines.slice(at.open + 1, at.close).find((l) => cppText(l)) ?? '')?.[1] ?? '    ';
+  lines.splice(at.close, 0, ...missing.map(([key, value]) => `${indent}{${quoteCpp(key)}, ${quoteCpp(value)}},`));
+  return { text: lines.join(eol) + eol, added: missing.length };
+}
+
+/**
+ * How a translation file holds its texts: TOML pairs (`locales/fr.toml`), a gettext catalogue (`.po`), a .resw file
+ * of WinUI (`Strings/fr-FR/Resources.resw`), keyed by name, a TypeScript module that exports an object of texts by
+ * key (`src/i18n/fr.ts`), or a C++ header that declares a list of texts by key (`src/i18n/fr.hpp`).
+ */
+export function textsFormat(path: string): 'toml' | 'po' | 'resw' | 'ts' | 'cpp' | null {
+  return path.endsWith('.toml')
+    ? 'toml'
+    : path.endsWith('.po')
+      ? 'po'
+      : path.endsWith('.resw')
+        ? 'resw'
+        : /\.[cm]?[jt]s$/.test(path)
+          ? 'ts'
+          : /\.(?:h|hh|hpp|hxx)$/.test(path)
+            ? 'cpp'
+            : null;
+}
+
+/** A catalogue that is a module of code (TypeScript, C++): the base item brings it as a file, and texts go into it by key. */
+export function isCodeCatalogue(path: string): boolean {
+  const format = textsFormat(path);
+  return format === 'ts' || format === 'cpp';
+}
+
+/** The text and the line, then the place of the texts, of a catalogue that is a module of code. */
+function codeCatalogue(path: string): { text: (line: string) => [string, string] | null; find: (lines: string[]) => { open: number; close: number } | null } {
+  return textsFormat(path) === 'cpp' ? { text: cppText, find: cppCatalogue } : { text: tsText, find: tsCatalogue };
+}
+
+/** A catalogue of code with the texts it lacks (see mergeTsTexts, mergeCppTexts); null when it holds no list of texts. */
+export function mergeCodeTexts(path: string, text: string, texts: Record<string, string>, nested = false): { text: string; added: number } | null {
+  return textsFormat(path) === 'cpp' ? mergeCppTexts(text, texts) : mergeTsTexts(text, texts, nested);
+}
+
+/** The texts of a translation file, by their English text (by their name in a .resw file, by their key in a TypeScript or C++ one). */
 export function textsOf(path: string, text: string): Map<string, string> {
   const format = textsFormat(path);
-  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : format === 'ts' ? tsTexts(text) : tomlTexts(text);
+  return format === 'po' ? poTexts(text) : format === 'resw' ? reswTexts(text) : format === 'ts' ? tsTexts(text) : format === 'cpp' ? cppTexts(text) : tomlTexts(text);
 }
 
 /**
@@ -571,7 +660,7 @@ const PLACEHOLDERS: AppNames = { name: '{name}', slug: '{slug}', snake: '{snake}
 /** The language of a code block in a page, from the file the code comes from. */
 function fence(file: string): string {
   const ext = posix.extname(file).slice(1);
-  return ({ rs: 'rust', luau: 'lua', py: 'python', cs: 'csharp' } as Record<string, string>)[ext] ?? ext;
+  return ({ rs: 'rust', luau: 'lua', py: 'python', cs: 'csharp', hpp: 'cpp', h: 'cpp' } as Record<string, string>)[ext] ?? ext;
 }
 
 /** A style sheet (textual's TCSS), whose blocks of rules a page shows whole rather than line by line. */
@@ -672,8 +761,8 @@ class NativeRegistryBuilder {
    * hold it; an npm item's file holds none at all.
    */
   private carried(file: string, text: string): string {
-    if (this.def.toolkit.ecosystem === 'npm') {
-      // npm: a Node project has no name the installer fills, so an item's file names the app in no way.
+    if (this.def.toolkit.ecosystem === 'npm' || this.def.toolkit.ecosystem === 'cmake') {
+      // npm, CMake: a Node or a C++ project has no name the installer fills, so an item's file names the app in no way.
       return withIdentity(this.manifest, PLACEHOLDERS, file, text, (find, replacement) => {
         if (replacement !== find) this.fail(`${file} holds "${find}", which a project names ${replacement}: an item's file may not name the app, which nothing fills in a project made otherwise`);
       });
@@ -747,6 +836,14 @@ class NativeRegistryBuilder {
   /** The template's Cargo.toml (pyproject.toml, .csproj, pubspec.yaml, go.mod, package.json) asks for the toolkit the registry names. */
   private checkToolkit(): void {
     const { crate, version, ecosystem } = this.def.toolkit;
+    if (ecosystem === 'cmake') {
+      // The toolkit is what CMakeLists.txt fetches, at the version the registry names: its GIT_TAG's, or its URL's.
+      if (!this.files.includes(CMAKE_LISTS)) this.fail('no CMakeLists.txt at the root of the template');
+      const found = cmakeVersions(this.read(CMAKE_LISTS), crate);
+      if (!found.length) this.fail(`CMakeLists.txt fetches no "${crate}" (FetchContent_Declare(${crate} …) with a GIT_TAG or a URL that names its version), the toolkit components.registry.toolkit names`);
+      if (!found.includes(version)) this.fail(`CMakeLists.txt fetches ${crate} ${found.join(', ')}, components.registry.toolkit says ${version}`);
+      return;
+    }
     if (ecosystem === 'npm') {
       if (!this.files.includes('package.json')) this.fail('no package.json at the root of the template');
       const asked = npmDependencies(this.read('package.json')).get(crate);
@@ -828,21 +925,33 @@ class NativeRegistryBuilder {
         .join('\n'),
     );
     const shown = (en: string, byName = false) => code.some((c) => c.includes(`"${escapeToml(en)}"`) || (byName && c.includes(`'${en}'`)));
-    // A TypeScript catalogue is a module the base's code imports: it comes as a file, its object holding the texts the
-    // base's files show and nothing else of the template's (other texts, the comments that sort them).
-    for (const { path, content } of translations.filter((t) => textsFormat(t.path) === 'ts')) {
+    // A TypeScript or C++ catalogue is a module the base's code imports: it comes as a file, its object (its list)
+    // holding the texts the base's files show and nothing else of the template's (other texts, the comments that sort
+    // them).
+    for (const { path, content } of translations.filter((t) => isCodeCatalogue(t.path))) {
       const lines = content.split('\n');
-      const at = tsCatalogue(lines);
-      if (!at) this.fail(`base: ${path} exports no object of texts (export const … = { … }, closed by a } that starts a line)`);
-      // In a catalogue of groups, only the texts outside any group: a group is the template's or a component's.
-      const info = tsLines(lines);
+      const catalogue = codeCatalogue(path);
+      const at = catalogue.find(lines);
+      if (!at) {
+        this.fail(
+          textsFormat(path) === 'cpp'
+            ? `base: ${path} declares no list of texts (… = std::to_array<Text>({, closed by a } that starts a line)`
+            : `base: ${path} exports no object of texts (export const … = { … }, closed by a } that starts a line)`,
+        );
+      }
+      // In a TypeScript catalogue of groups, only the texts outside any group: a group is the template's or a component's.
+      const info = textsFormat(path) === 'ts' ? tsLines(lines) : null;
       const kept = lines.slice(at.open + 1, at.close).filter((l, i) => {
-        const line = info[at.open + 1 + i]!;
-        return line.kind === 'text' && line.path.length < 1 && shown(line.key!, true);
+        if (info) {
+          const line = info[at.open + 1 + i]!;
+          return line.kind === 'text' && line.path.length < 1 && shown(line.key!, true);
+        }
+        const pair = catalogue.text(l);
+        return !!pair && shown(pair[0], true);
       });
       files.push({ path, content: this.carried(path, [...lines.slice(0, at.open + 1), ...kept, ...lines.slice(at.close)].join('\n')), target: this.target(path) });
     }
-    const messages: NativeMessages[] = translations.filter((t) => textsFormat(t.path) !== 'ts').map(({ path, content }) => {
+    const messages: NativeMessages[] = translations.filter((t) => !isCodeCatalogue(t.path)).map(({ path, content }) => {
       const keyed = textsFormat(path) === 'toml' && isKeyedToml(this.read(path));
       return {
         language: languageOf(path),
@@ -910,13 +1019,17 @@ class NativeRegistryBuilder {
           const where = `${c.name}: ${file}:${i + 1}`;
           if (this.isMessages(file)) {
             const format = textsFormat(file);
-            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po), .resw and TypeScript ('key': 'text') translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
+            if (!format) this.fail(`${where}: only TOML ("text" = "translation", or keyed by tables), gettext (.po), .resw, TypeScript ('key': 'text') and C++ ({"key", "text"},) translation files hold markers; list the keys of a JSON one in components.items.${c.name}.messageKeys`);
             if (format === 'po' || format === 'resw') catalogues.set(file, [...(catalogues.get(file) ?? []), line]);
             else if (format === 'ts') {
               // A text, or a line that opens or closes a group of texts (`dialog: {`, `},`).
               const l = tsInfo.get(i)!;
               if (l.kind === 'text') messages.set(file, { ...(messages.get(file) ?? {}), [l.key!]: l.text! });
               else if (l.kind === 'other' && line.trim() && !line.trim().startsWith('//')) this.fail(`${where}: "${line.trim()}" is not a 'key': 'text' line alone on its line, nor a group of them (a function cannot be carried)`);
+            } else if (format === 'cpp') {
+              const pair = cppText(line);
+              if (pair) messages.set(file, { ...(messages.get(file) ?? {}), [pair[0]]: pair[1] });
+              else if (line.trim() && !line.trim().startsWith('//')) this.fail(`${where}: "${line.trim()}" is not a {"key", "text"}, line, alone on its line`);
             } else if (keyed) {
               const m = KEYED_PAIR.exec(line);
               if (m) messages.set(file, { ...(messages.get(file) ?? {}), [table ? `${table}.${keyOf(m[1]!)}` : keyOf(m[1]!)]: unescapeToml(m[2]!) });

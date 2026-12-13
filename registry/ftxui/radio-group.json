@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio group",
+  "description": "Radio buttons on one row, `( ) System   (•) Dark   ( ) Light`: ← → choose the option before or after, Enter and Space the next one, a click the option under it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/radio.cpp"
+    }
+  ],
+  "docs": "Radio group is in src/components/radio.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/radio-group.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/radio.cpp",
+      "content": "#include \"components/radio.hpp\"\n\n#include <algorithm>\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nRadioRow::RadioRow(const Theme& theme, std::function<void(int)> on_change)\n    : theme_(theme), on_change_(std::move(on_change)) {\n  ftxui::MenuOption option;\n  option.entries = &options;\n  option.selected = &selected;\n  option.direction = ftxui::Direction::Right;\n  option.elements_infix = [this] { return ftxui::text(text::repeat(\" \", gap)); };\n  option.entries_option.transform = [this](const ftxui::EntryState& state) {\n    const bool chosen = state.active;\n    const Style style = !chosen ? theme_.text() : Focused() ? theme_.accent().with_bold() : theme_.accent();\n    const std::string mark(chosen ? theme_.sym->radio_on : theme_.sym->radio_off);\n    return styled(mark + \" \" + state.label, style);\n  };\n  menu_ = ftxui::Menu(std::move(option));\n  Add(menu_);\n}\n\nint RadioRow::width() const {\n  int columns = 0;\n  for (const std::string& option : options) {\n    columns += text::width(theme_.sym->radio_off) + 1 + text::width(option);\n  }\n  return columns + gap * std::max(0, static_cast<int>(options.size()) - 1);\n}\n\nvoid RadioRow::choose(int option) {\n  if (option != selected) {\n    selected = option;\n    on_change_(option);\n  }\n}\n\nbool RadioRow::OnEvent(ftxui::Event event) {\n  const int count = static_cast<int>(options.size());\n  if (count == 0) {\n    return false;\n  }\n  if (event.is_mouse()) {\n    const int before = selected;\n    const bool used = menu_->OnEvent(event);\n    if (selected != before) {\n      on_change_(selected);\n    }\n    return used;\n  }\n  if (keys::left(event)) {\n    choose(std::max(0, selected - 1));\n  } else if (keys::right(event)) {\n    choose(std::min(count - 1, selected + 1));\n  } else if (keys::press(event)) {\n    choose((selected + 1) % count);\n  } else {\n    return false;\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/radio.cpp"
+    },
+    {
+      "path": "src/components/radio.hpp",
+      "content": "// Radio buttons on one row, `( ) System   (•) Dark   ( ) Light`: ← → choose the option before or after, Enter\n// and Space the next one, a click the option under it. It is FTXUI's Menu, laid out in a row and drawn in the\n// theme.\n#pragma once\n\n#include <functional>\n#include <string>\n#include <vector>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass RadioRow : public ftxui::ComponentBase {\n public:\n  /// A row of options that calls `on_change` with the option chosen.\n  RadioRow(const Theme& theme, std::function<void(int)> on_change);\n\n  /// The options, as the row shows them: the page sets them, and sets them again when the language changes.\n  std::vector<std::string> options;\n  /// The option chosen: the page sets it from what it stands for.\n  int selected = 0;\n  /// The columns between two options.\n  int gap = 3;\n\n  /// The columns the row takes.\n  [[nodiscard]] int width() const;\n\n private:\n  bool OnEvent(ftxui::Event event) override;\n  void choose(int option);\n\n  const Theme& theme_;\n  std::function<void(int)> on_change_;\n  ftxui::Component menu_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/radio.hpp"
+    }
+  ]
+}

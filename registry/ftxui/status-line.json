@@ -1,0 +1,76 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "status-line",
+  "type": "registry:ui",
+  "title": "Status line",
+  "description": "The status line under the composer: the model's name, the context used over its limit with a percentage (in the warning colour from 80 %, the danger colour from 95 %), and what the agent is doing.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.meter": "{used} / {limit} ({percent}%)",
+        "agent.state.ready": "ready",
+        "agent.state.thinking": "thinking",
+        "agent.state.writing": "writing",
+        "agent.state.tool": "running a tool",
+        "agent.state.approval": "waiting for approval",
+        "agent.state.stopped": "stopped",
+        "agent.state.error": "error"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.meter": "{used} / {limit} ({percent} %)",
+        "agent.state.ready": "prêt",
+        "agent.state.thinking": "réfléchit",
+        "agent.state.writing": "écrit",
+        "agent.state.tool": "lance un outil",
+        "agent.state.approval": "attend votre accord",
+        "agent.state.stopped": "arrêté",
+        "agent.state.error": "erreur"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/rows.cpp",
+      "line": "  src/agent/status_line.cpp"
+    }
+  ],
+  "docs": "Status line is in src/agent/status_line.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/status-line.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/status_line.cpp",
+      "content": "#include \"agent/status_line.hpp\"\n\nnamespace app::agent::status_line {\n\nstd::string activity(Activity state, const Theme& t, i18n::Lang lang) {\n  const auto going = [&](i18n::Key key) { return std::string(i18n::tr(lang, key)) + std::string(t.sym->ellipsis); };\n  switch (state) {\n    case Activity::Ready:\n      return std::string(i18n::tr(lang, \"agent.state.ready\"));\n    case Activity::Thinking:\n      return going(\"agent.state.thinking\");\n    case Activity::Writing:\n      return going(\"agent.state.writing\");\n    case Activity::RunningTool:\n      return going(\"agent.state.tool\");\n    case Activity::WaitingApproval:\n      return std::string(i18n::tr(lang, \"agent.state.approval\"));\n    case Activity::Stopped:\n      return std::string(i18n::tr(lang, \"agent.state.stopped\"));\n    case Activity::Error:\n      break;\n  }\n  return std::string(i18n::tr(lang, \"agent.state.error\"));\n}\n\nstd::uint64_t percent(std::uint64_t used, std::uint64_t limit) {\n  return limit == 0 ? 0 : used * 100 / limit;\n}\n\nRow line(const Conversation& conversation, const Theme& t, i18n::Lang lang) {\n  const Conversation& c = conversation;\n  const std::uint64_t pct = percent(c.used, c.limit);\n  const std::string meter = i18n::tr(\n      lang, \"agent.meter\",\n      {{\"used\", tokens(c.used, lang)}, {\"limit\", tokens(c.limit, lang)}, {\"percent\", std::to_string(pct)}});\n  const Style meter_style = pct >= 95 ? t.danger() : pct >= 80 ? t.warning() : t.muted();\n  const Style state_style = c.activity == Activity::WaitingApproval ? t.warning()\n                            : c.activity == Activity::Error         ? t.danger()\n                                                                    : t.muted();\n  const Span dot{\" \" + std::string(t.sym->dot) + \" \", t.muted()};\n  return {.spans = {gap(2), {c.model, t.muted()}, dot, {meter, meter_style}, dot,\n                    {activity(c.activity, t, lang), state_style}}};\n}\n\n}  // namespace app::agent::status_line\n",
+      "target": "src/agent/status_line.cpp"
+    },
+    {
+      "path": "src/agent/status_line.hpp",
+      "content": "// The status line under the composer: the model's name, the context used over its limit with a percentage, and what\n// the agent is doing. The context meter is muted, in the warning colour from 80 % and the danger colour from 95 %.\n#pragma once\n\n#include <cstdint>\n#include <string>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::status_line {\n\n/// What the agent is doing, in words.\n[[nodiscard]] std::string activity(Activity state, const Theme& t, i18n::Lang lang);\n\n/// How full the context is, in percent of its limit.\n[[nodiscard]] std::uint64_t percent(std::uint64_t used, std::uint64_t limit);\n\n/// The line, two columns in.\n[[nodiscard]] Row line(const Conversation& conversation, const Theme& t, i18n::Lang lang);\n\n}  // namespace app::agent::status_line\n",
+      "target": "src/agent/status_line.hpp"
+    }
+  ]
+}

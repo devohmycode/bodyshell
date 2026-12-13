@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification: a toast in a small box, in the colour of its kind, which the app shows at the bottom right of the content and takes away by itself after three seconds.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/toast.cpp"
+    }
+  ],
+  "docs": "Toast is in src/components/toast.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/toast.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/toast.cpp",
+      "content": "#include \"components/toast.hpp\"\n\n#include <algorithm>\n\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nftxui::Element toast(const Toast& notice, const Theme& theme, int max_width) {\n  const int widest = std::clamp(max_width, 5, 48);\n  ftxui::Elements lines;\n  int columns = 0;\n  for (const std::string& line : text::wrap(notice.text, widest - 4)) {\n    columns = std::max(columns, text::width(line));\n    lines.push_back(styled(line, theme.text()));\n  }\n  return boxed(ftxui::vbox(std::move(lines)), *theme.sym,\n               {.border = notice.kind == ToastKind::Success ? theme.success() : theme.danger(),\n                .padding = {.left = 1, .right = 1},\n                .fill = theme.surface()}) |\n         fixed_width(columns + 4);\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/toast.cpp"
+    },
+    {
+      "path": "src/components/toast.hpp",
+      "content": "// A notification: a toast in a small box, which the shell shows at the bottom right of the content and takes\n// away by itself after three seconds.\n#pragma once\n\n#include <chrono>\n#include <string>\n\n#include <ftxui/dom/elements.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\n/// What a notification tells.\nenum class ToastKind {\n  /// Something was done.\n  Success,\n  /// Something failed.\n  Danger,\n};\n\nstruct Toast {\n  using Clock = std::chrono::steady_clock;\n\n  /// How long a toast stays.\n  static constexpr std::chrono::seconds kLife{3};\n\n  std::string text;\n  ToastKind kind = ToastKind::Success;\n  /// When it was shown.\n  Clock::time_point shown = {};\n\n  /// Whether it has gone away at `now`.\n  [[nodiscard]] bool expired(Clock::time_point now) const { return now - shown >= kLife; }\n};\n\n/// The toast's box, at most `max_width` columns wide: its text wrapped, its border in the colour of its kind.\n[[nodiscard]] ftxui::Element toast(const Toast& notice, const Theme& theme, int max_width);\n\n}  // namespace app::components\n",
+      "target": "src/components/toast.hpp"
+    }
+  ]
+}

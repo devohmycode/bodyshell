@@ -69,6 +69,18 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
   colours, the rules the components share, the icons and the translation code, which now takes its language from
   the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
+- **FTXUI's native registry, and CMake toolkits.** ftxui's 12 base components and the 11 components of its Agent page
+  install alone, with `create-bodyshell add`, into any CMake project that fetches FTXUI 7 (`registry/ftxui/`), and the
+  agent components into a `minimal` project, without the page; every native terminal template now has a registry. The
+  native format gains a C++ toolkit: `"ecosystem": "cmake"` names what `CMakeLists.txt` fetches, by the version its
+  `FetchContent_Declare` gives in its `GIT_TAG` or its `URL` (or a `find_package` asks for), and a component declares
+  no package. Texts may be kept in C++ catalogues (`src/i18n/en.hpp`: a list of `{"key", "text"},` lines), which the
+  base item brings and `add` merges into by key. In the template, the sources of the base and of each component moved
+  from `CMakeLists.txt` to `cmake/Components.cmake`, a file of the base item, one block per component, which
+  `use_components(<target>)` builds into a target; the agent components' marks and texts sit in blocks of their own,
+  and the language's name is a text of each catalogue (`lang.name`), so that the base's lists are never empty. CI
+  installs every item into a project the tool made and into a CMake project written by hand, on Linux, Windows and
+  macOS, with warnings as errors, and draws every component in both languages and both symbol sets.
 - **Angular's native registry.** angular, the first web template with one, publishes its 24 base components, the
   rest of its components on the Angular CDK and its 23 liquid glass components in Bodyshell's native format
   (`registry/angular/`, named with `--stack angular` or `--registry`): each standalone component installs alone, with

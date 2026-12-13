@@ -3,7 +3,7 @@
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
 # shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (angular, avalonia, bubbletea, dioxus,
-# egui, flutter, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, terminalgui, textual, tview, winui, zgx) by
+# egui, flutter, ftxui, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, terminalgui, textual, tview, winui, zgx) by
 # create-bodyshell into a project it made and into one made by `cargo new`, `uv init`, `flutter create`,
 # `go mod init` or by hand
 # (`scripts/test-native-registry.sh`).
@@ -130,7 +130,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\nangular\navalonia\nbubbletea\ndioxus\negui\nflutter\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\nangular\navalonia\nbubbletea\ndioxus\negui\nflutter\nftxui\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -707,6 +707,30 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh tview out/native
+
+  # Every item of ftxui's native registry, in C++ on FTXUI, added by create-bodyshell one by one to a project it made
+  # (minimal), whose base components belong to the template's core, so that it gets the agent ones, and to a CMake
+  # project written by hand (scripts/native-registry/ftxui), set up as the base item says, with a test that draws every
+  # component: both build with warnings as errors in their own code (GCC on Linux, MSVC on Windows, Apple Clang on
+  # macOS) and pass their tests under CTest, and adding the items again changes nothing. CMake is on the runners;
+  # FetchContent downloads FTXUI and doctest, pinned by hash.
+  registry-ftxui:
+    name: registry ftxui (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'ftxui')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.all_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh ftxui out/native
 
   # The web templates' own sources, every module kept: formatted by Oxfmt and clean for Oxlint. A generated project
   # is linted by verify, not format-checked: dropping a module's lines can leave a few the formatter would join.
@@ -1680,6 +1704,7 @@ jobs:
       - registry-avalonia
       - registry-bubbletea
       - registry-tview
+      - registry-ftxui
       - registry-zgx
       - format-react
       - format-vue

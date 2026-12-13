@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, `[ Restore the defaults ]`, in the focus style while it has the focus: Enter or Space presses it, and so does a click. It is FTXUI's Button, drawn in the theme.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/button.cpp"
+    }
+  ],
+  "docs": "Button is in src/components/button.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/button.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/button.cpp",
+      "content": "#include \"components/button.hpp\"\n\n#include <utility>\n\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nButton::Button(const Theme& theme, std::function<void()> on_press) : theme_(theme) {\n  ftxui::ButtonOption option;\n  option.label = &label;\n  option.on_click = std::move(on_press);\n  // The focus is the button's own: FTXUI also calls a button under the mouse focused.\n  option.transform = [this](const ftxui::EntryState& state) {\n    return styled(\"[ \" + state.label + \" ]\", Focused() ? theme_.selected(true) : theme_.text());\n  };\n  button_ = ftxui::Button(std::move(option));\n  Add(button_);\n}\n\nint Button::width() const {\n  return text::width(label) + 4;\n}\n\nbool Button::OnEvent(ftxui::Event event) {\n  if (event == ftxui::Event::Character(' ')) {\n    return button_->OnEvent(ftxui::Event::Return);\n  }\n  return button_->OnEvent(std::move(event));\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/button.cpp"
+    },
+    {
+      "path": "src/components/button.hpp",
+      "content": "// A button, `[ Restore the defaults ]`: Enter or Space presses it, and so does a click. It is FTXUI's Button,\n// drawn in the theme.\n#pragma once\n\n#include <functional>\n#include <string>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Button : public ftxui::ComponentBase {\n public:\n  /// A button that calls `on_press`; `theme` is the theme of the moment, which outlives the button.\n  Button(const Theme& theme, std::function<void()> on_press);\n\n  /// What the button says: the page sets it, and sets it again when the language changes.\n  std::string label;\n\n  /// The columns the button takes.\n  [[nodiscard]] int width() const;\n\n private:\n  bool OnEvent(ftxui::Event event) override;\n\n  const Theme& theme_;\n  ftxui::Component button_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/button.hpp"
+    }
+  ]
+}

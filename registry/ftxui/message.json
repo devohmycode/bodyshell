@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "A message: one turn, the speaker's name on its own line, then its blocks in the order they came (text, reasoning, plan, tool calls), indented by two columns.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "plan",
+    "reasoning",
+    "streaming",
+    "tool-call"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.you": "You",
+        "agent.assistant": "Assistant"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.you": "Vous",
+        "agent.assistant": "Assistant"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/tool_call.cpp",
+      "line": "  src/agent/message.cpp"
+    }
+  ],
+  "docs": "Message is in src/agent/message.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/message.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "plan",
+      "reasoning",
+      "code-block",
+      "streaming",
+      "approval",
+      "diff",
+      "tool-call"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/message.cpp",
+      "content": "#include \"agent/message.hpp\"\n\n#include <optional>\n#include <string>\n#include <utility>\n\n#include \"agent/plan.hpp\"\n#include \"agent/reasoning.hpp\"\n#include \"agent/streaming.hpp\"\n#include \"agent/tool_call.hpp\"\n#include \"text.hpp\"\n\nnamespace app::agent::message {\n\nRows rows(const Turn& turn, int& fold, const Ctx& ctx) {\n  const Theme& t = ctx.t;\n  const Span who = turn.who == Who::You ? Span{std::string(i18n::tr(ctx.lang, \"agent.you\")), t.accent()}\n                                        : Span{std::string(i18n::tr(ctx.lang, \"agent.assistant\")), t.bold()};\n  Rows out{{.spans = {who}}};\n  const auto add = [&out](Rows more) {\n    for (Row& row : more) {\n      out.push_back(std::move(row));\n    }\n  };\n  for (const Block& block : turn.blocks) {\n    std::optional<int> number;\n    if (foldable(block)) {\n      number = fold++;\n    }\n    if (const auto* answer = std::get_if<TextBlock>(&block)) {\n      add(streaming::rows(answer->text, answer->streaming, 2, ctx));\n    } else if (const auto* thought = std::get_if<ReasoningBlock>(&block)) {\n      add(reasoning::rows(*thought, 2, number, ctx));\n    } else if (const auto* tasks = std::get_if<PlanBlock>(&block)) {\n      add(plan::rows(tasks->tasks, 2, ctx));\n    } else if (const auto* call = std::get_if<ToolCall>(&block)) {\n      add(tool_call::rows(*call, 2, number, ctx));\n    } else if (const auto* error = std::get_if<ErrorBlock>(&block)) {\n      bool first = true;\n      for (const std::string& line : app::text::wrap(error->message, ctx.width - 4)) {\n        const Span mark = first ? plan::mark(State::Failed, t) : gap(1);\n        out.push_back({.spans = {gap(2), mark, gap(1), {line, t.danger()}}});\n        first = false;\n      }\n    }\n  }\n  return out;\n}\n\n}  // namespace app::agent::message\n",
+      "target": "src/agent/message.cpp"
+    },
+    {
+      "path": "src/agent/message.hpp",
+      "content": "// A message: one turn, the speaker's name on its own line (`You` in the accent colour, `Assistant` in bold), then its\n// blocks in the order they came, indented by two columns.\n#pragma once\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::message {\n\n/// The turn's rows. `fold` counts the blocks that fold before this turn, and is moved past this turn's.\n[[nodiscard]] Rows rows(const Turn& turn, int& fold, const Ctx& ctx);\n\n}  // namespace app::agent::message\n",
+      "target": "src/agent/message.hpp"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "text-field",
+  "type": "registry:ui",
+  "title": "Text field",
+  "description": "A one-line text field in a box: letters are typed in (q and ? too, while it has the focus), ← → Home End move the cursor, Backspace and Delete erase, Enter sends the text. It is FTXUI's Input, in a box and in the theme.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/text_field.cpp"
+    }
+  ],
+  "docs": "Text field is in src/components/text_field.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/text-field.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/text_field.cpp",
+      "content": "#include \"components/text_field.hpp\"\n\n#include <utility>\n\n#include \"elements.hpp\"\n\nnamespace app::components {\n\nTextField::TextField(const Theme& theme, std::function<void()> on_submit)\n    : theme_(theme), on_submit_(std::move(on_submit)) {\n  ftxui::InputOption option;\n  option.content = &value;\n  option.placeholder = &placeholder;\n  option.multiline = false;\n  option.cursor_position = &cursor_;\n  option.transform = [this](ftxui::InputState state) {\n    return std::move(state.element) | (state.is_placeholder ? theme_.muted() : theme_.text());\n  };\n  input_ = ftxui::Input(std::move(option));\n  Add(input_);\n}\n\nvoid TextField::clear() {\n  value.clear();\n  cursor_ = 0;\n}\n\nftxui::Element TextField::OnRender() {\n  return boxed(input_->Render(), *theme_.sym,\n               {.border = theme_.border(Focused()), .title = title, .title_style = theme_.bold()}) |\n         fixed_width(width);\n}\n\nbool TextField::OnEvent(ftxui::Event event) {\n  if (event == ftxui::Event::Return) {\n    on_submit_();\n    return true;\n  }\n  // ↑ ↓ are not the field's: they move between the controls of the page.\n  if (event == ftxui::Event::ArrowUp || event == ftxui::Event::ArrowDown) {\n    return false;\n  }\n  return input_->OnEvent(std::move(event));\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/text_field.cpp"
+    },
+    {
+      "path": "src/components/text_field.hpp",
+      "content": "// A one-line text field in a box: letters are typed in (q and ? too, while it has the focus), ← → Home End move\n// the cursor, Backspace and Delete erase, Enter sends the text, a click puts the cursor where it lands. It is\n// FTXUI's Input, in a box and in the theme; its cursor is the terminal's own.\n#pragma once\n\n#include <functional>\n#include <string>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass TextField : public ftxui::ComponentBase {\n public:\n  /// A field that calls `on_submit` when Enter is pressed.\n  TextField(const Theme& theme, std::function<void()> on_submit);\n\n  /// What was typed.\n  std::string value;\n  /// The title on the box, and what an empty field shows: the page sets them, and sets them again when the\n  /// language changes.\n  std::string title;\n  std::string placeholder;\n  /// The columns the box takes.\n  int width = 40;\n\n  /// Empties the field.\n  void clear();\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n\n  const Theme& theme_;\n  std::function<void()> on_submit_;\n  /// The cursor, in bytes from the start of `value`.\n  int cursor_ = 0;\n  ftxui::Component input_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/text_field.hpp"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
   "title": "Bodyshell native registry item",
-  "description": "One component of a native template (a Rust, .NET, Python or Dart toolkit), as `create-bodyshell add <name|url|file>` installs it. The field names are shadcn's where they mean the same thing (name, type, title, description, files, registryDependencies, docs); toolkit, packages, messages and register are Bodyshell's own, for what a native project needs beyond copied files.",
+  "description": "One component of a native template (a Rust, .NET, Python, Dart, Go, Node or C++ toolkit), as `create-bodyshell add <name|url|file>` installs it. The field names are shadcn's where they mean the same thing (name, type, title, description, files, registryDependencies, docs); toolkit, packages, messages and register are Bodyshell's own, for what a native project needs beyond copied files.",
   "type": "object",
   "required": ["name", "type", "title", "description", "toolkit", "files"],
   "additionalProperties": false,
@@ -17,14 +17,14 @@
     "description": { "type": "string", "minLength": 1 },
     "categories": { "description": "The template module the component comes from.", "type": "array", "items": { "type": "string" } },
     "toolkit": {
-      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props; pub: pubspec.yaml's environment; Go: go.mod; npm: package.json), and refuses one that `version` does not accept.",
+      "description": "The toolkit the item is written for. The installer reads the version the project is locked to (Cargo.lock, or uv.lock for pip), or asks for (NuGet: its .csproj, or Directory.Packages.props; pub: pubspec.yaml's environment; Go: go.mod; npm: package.json; CMake: the FetchContent_Declare of CMakeLists.txt), and refuses one that `version` does not accept.",
       "type": "object",
       "required": ["crate", "version"],
       "additionalProperties": false,
       "properties": {
-        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution; for npm, its package; for pub, the SDK (`dart`, `flutter`); for go, the module's path (`charm.land/bubbletea/v2`).", "type": "string", "minLength": 1 },
-        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range), \"^3.11.4\" (pub), \"v2.2.0\" accepts v2.x from v2.2.0 on (Go), \"^8.0.0\" (an npm range).", "type": "string", "minLength": 1 },
-        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), go (a Go module that go.mod requires), or npm (a package that package.json asks for, by the lowest version its range takes).", "enum": ["cargo", "pip", "nuget", "pub", "go", "npm"] }
+        "crate": { "description": "The toolkit's crate, by its own name (not the key a Cargo.toml may give it); for pip, its distribution; for npm, its package; for pub, the SDK (`dart`, `flutter`); for go, the module's path (`charm.land/bubbletea/v2`); for cmake, the name FetchContent declares it under (`ftxui`).", "type": "string", "minLength": 1 },
+        "version": { "description": "The versions it accepts, as its ecosystem writes a requirement: \"0.3.0\" accepts 0.3.x from 0.3.0 on (Cargo), \">=6.12.1,<6.13\" (pip), \"[2.7.0,3.0.0)\" (a NuGet range), \"^3.11.4\" (pub), \"v2.2.0\" accepts v2.x from v2.2.0 on (Go), \"^8.0.0\" (an npm range), \"7.0.3\" accepts 7.x from 7.0.3 on (CMake, as Cargo reads it).", "type": "string", "minLength": 1 },
+        "ecosystem": { "description": "cargo (Cargo.toml, Cargo.lock) when not given, pip (pyproject.toml, uv.lock), nuget (the .csproj, and Directory.Packages.props under central package management), pub (an SDK that pubspec.yaml's environment asks for, by the lowest version its constraint takes: `dart` for `sdk`, or `flutter`), go (a Go module that go.mod requires), npm (a package that package.json asks for, by the lowest version its range takes), or cmake (what CMakeLists.txt fetches with FetchContent_Declare, by the version its GIT_TAG or its URL names, or the least version a find_package asks for).", "enum": ["cargo", "pip", "nuget", "pub", "go", "npm", "cmake"] }
       }
     },
     "registryDependencies": {

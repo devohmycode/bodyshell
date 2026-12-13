@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second while it turns: Enter or Space starts and stops it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/spinner.cpp"
+    }
+  ],
+  "docs": "Spinner is in src/components/spinner.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/spinner.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/spinner.cpp",
+      "content": "#include \"components/spinner.hpp\"\n\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n\nnamespace app::components {\n\nnamespace {\n\nconstexpr std::chrono::milliseconds kFrame{100};\n\n}  // namespace\n\nSpinner::Spinner(const Theme& theme, std::function<Clock::time_point()> now) : theme_(theme), now_(std::move(now)) {}\n\nstd::size_t Spinner::frame() const {\n  if (!since_) {\n    return 0;\n  }\n  const auto frames = (now_() - *since_) / kFrame;\n  return frames > 0 ? static_cast<std::size_t>(frames) : 0;\n}\n\nftxui::Element Spinner::OnRender() {\n  return ftxui::hbox({\n      ftxui::spinner(theme_.sym->spinner, frame()) | (turning() ? theme_.accent() : theme_.muted()),\n      ftxui::text(\" \"),\n      styled(label, Focused() ? theme_.focus() : theme_.text()),\n  });\n}\n\nbool Spinner::OnEvent(ftxui::Event event) {\n  if (!keys::press(event)) {\n    return false;\n  }\n  if (since_) {\n    since_.reset();\n  } else {\n    since_ = now_();\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/spinner.cpp"
+    },
+    {
+      "path": "src/components/spinner.hpp",
+      "content": "// A spinner beside a label, `⠋ Working…` (`| Working...` in ASCII), one frame every tenth of a second while it\n// turns: Enter or Space starts and stops it. Its frames are FTXUI's `spinner` element, in the theme.\n#pragma once\n\n#include <chrono>\n#include <cstddef>\n#include <functional>\n#include <optional>\n#include <string>\n\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Spinner : public ftxui::ComponentBase {\n public:\n  using Clock = std::chrono::steady_clock;\n\n  /// A spinner that reads the time from `now` (the shell's clock, which the tests move by hand).\n  Spinner(const Theme& theme, std::function<Clock::time_point()> now);\n\n  /// What is written beside it: the page sets it, and sets it again when the language changes.\n  std::string label;\n\n  [[nodiscard]] bool turning() const { return since_.has_value(); }\n\n  /// The number of the frame shown now: one more every tenth of a second since it started.\n  [[nodiscard]] std::size_t frame() const;\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n  bool Focusable() const override { return true; }\n\n  const Theme& theme_;\n  std::function<Clock::time_point()> now_;\n  /// Since when it turns, if it does.\n  std::optional<Clock::time_point> since_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/spinner.hpp"
+    }
+  ]
+}

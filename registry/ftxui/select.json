@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Dropdown list",
+  "description": "A dropdown list, `[ English  ▾ ]`: ← → choose the value before or after, Enter or Space opens the list under the box, where ↑ ↓ move, Enter chooses and Esc closes; it closes by itself when the focus leaves.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/select.cpp"
+    }
+  ],
+  "docs": "Dropdown list is in src/components/select.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/select.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/select.cpp",
+      "content": "#include \"components/select.hpp\"\n\n#include <algorithm>\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nSelect::Select(const Theme& theme, std::function<void(int)> on_choose)\n    : theme_(theme), on_choose_(std::move(on_choose)) {\n  ftxui::MenuOption option;\n  option.entries = &options;\n  option.selected = &cursor_;\n  option.entries_option.transform = [this](const ftxui::EntryState& state) {\n    const Symbols& sym = *theme_.sym;\n    const std::string mark(state.active ? sym.pointer : \" \");\n    const std::string value = text::truncate(state.label, width - 6, sym.ellipsis);\n    return styled(text::pad(\"  \" + mark + \" \" + value, width), state.active ? theme_.selected(true) : theme_.surface());\n  };\n  menu_ = ftxui::Menu(std::move(option));\n  Add(menu_);\n}\n\nvoid Select::toggle() {\n  open_ = !open_;\n  cursor_ = selected;\n}\n\nftxui::Element Select::OnRender() {\n  const bool focused = Focused();\n  if (!focused) {\n    open_ = false;  // the focus left: the list closes behind it\n  }\n  const Symbols& sym = *theme_.sym;\n  const int inside = width - 6;\n  const bool known = selected >= 0 && selected < static_cast<int>(options.size());\n  const std::string shown = known ? options[static_cast<std::size_t>(selected)] : std::string();\n  const std::string line =\n      \"[ \" + text::pad(text::truncate(shown, inside, sym.ellipsis), inside) + \" \" + std::string(sym.dropdown) + \" ]\";\n  ftxui::Element box = styled(line, focused ? theme_.focus() : theme_.text()) | ftxui::reflect(box_);\n  if (!open_) {\n    return box;\n  }\n  return ftxui::vbox({std::move(box), menu_->Render()});\n}\n\nbool Select::OnEvent(ftxui::Event event) {\n  const int count = static_cast<int>(options.size());\n  if (count == 0) {\n    return false;\n  }\n  if (event.is_mouse()) {\n    if (!keys::click(event)) {\n      return false;\n    }\n    if (box_.Contain(event.mouse().x, event.mouse().y)) {\n      toggle();\n      return true;\n    }\n    if (open_ && menu_->OnEvent(event)) {\n      open_ = false;\n      on_choose_(cursor_);\n      return true;\n    }\n    return false;\n  }\n  if (!open_) {\n    if (keys::left(event)) {\n      on_choose_(std::max(0, selected - 1));\n    } else if (keys::right(event)) {\n      on_choose_(std::min(count - 1, selected + 1));\n    } else if (keys::press(event)) {\n      toggle();\n    } else {\n      return false;\n    }\n    return true;\n  }\n  if (keys::up(event)) {\n    cursor_ = std::max(0, cursor_ - 1);\n  } else if (keys::down(event)) {\n    cursor_ = std::min(count - 1, cursor_ + 1);\n  } else if (keys::press(event)) {\n    open_ = false;\n    on_choose_(cursor_);\n  } else if (event == ftxui::Event::Escape) {\n    open_ = false;\n  } else if (!keys::left(event) && !keys::right(event)) {\n    return false;  // ← → do nothing while the list is open\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/select.cpp"
+    },
+    {
+      "path": "src/components/select.hpp",
+      "content": "// A dropdown list, `[ English              ▾ ]`: ← → choose the value before or after, Enter or Space opens the\n// list under the box, where ↑ ↓ move, Enter chooses and Esc closes. A click on the box opens or closes the\n// list, a click on a value chooses it. The open list is FTXUI's Menu, drawn in the theme; it closes by itself\n// when the focus leaves.\n#pragma once\n\n#include <functional>\n#include <string>\n#include <vector>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n#include <ftxui/screen/box.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass Select : public ftxui::ComponentBase {\n public:\n  /// A list that calls `on_choose` with the value chosen.\n  Select(const Theme& theme, std::function<void(int)> on_choose);\n\n  /// The values, as the list shows them: the page sets them, and sets them again when the language changes.\n  std::vector<std::string> options;\n  /// The value the box shows: the page sets it from what it stands for.\n  int selected = 0;\n  /// The columns the box takes.\n  int width = 26;\n\n  /// Whether the list of values is open under the box.\n  [[nodiscard]] bool open() const { return open_; }\n  void close() { open_ = false; }\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n  bool Focusable() const override { return true; }\n  void toggle();\n\n  const Theme& theme_;\n  std::function<void(int)> on_choose_;\n  bool open_ = false;\n  /// The value under the pointer while the list is open.\n  int cursor_ = 0;\n  ftxui::Component menu_;\n  /// Where the box was last drawn (for the mouse).\n  ftxui::Box box_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/select.hpp"
+    }
+  ]
+}

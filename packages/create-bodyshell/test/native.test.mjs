@@ -1,7 +1,8 @@
 // Native components: blocks marked by component in shared files, the crates a component declares, the native
 // registry and its installer. The fixture template "kit" stands for a Rust toolkit (gpui-ce's shape), "pykit" for a
 // Python one (pyside's shape: pip packages, texts keyed by TOML tables, files in the project's package), "nodekit" for
-// one on npm (ink's shape: npm packages read from imports, texts in TypeScript catalogues).
+// one on npm (ink's shape: npm packages read from imports, texts in TypeScript catalogues), "cppkit" for one that
+// CMake fetches (ftxui's shape: texts in C++ catalogues, each component's sources a line of cmake/Components.cmake).
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -1284,5 +1285,117 @@ test("a native registry of a Go module: the version go.mod requires, the module'
   const file = join(template, 'internal/widgets/meter.go');
   writeFileSync(file, `${read(file)}// Go Kit\n`);
   assert.throws(() => run(['registry', '--source', src]), (e) => /meter\.go holds "Go Kit", which a project names \{name\}: an item's file may name the app only by its module's path \(\{slug\}\)/.test(e.stdout));
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('CMake: the version of a toolkit that CMakeLists.txt fetches or finds', async () => {
+  const { cmakeVersions, uncommented, versionIn } = await import('../dist/cmake.js');
+  assert.equal(uncommented('set(A 1) # a comment\n#[[ a\nblock ]]set(B "#2")\n#[==[ ]] ]==]x'), 'set(A 1) \nset(B "#2")\nx');
+  assert.deepEqual(['v7.0.3', 'https://host/archive/refs/tags/v7.0.3.tar.gz', 'https://host/download/v6.1.9/ftxui-6.1.9.zip', '5f1c2a3', 'main'].map(versionIn), ['7.0.3', '7.0.3', '6.1.9', null, null]);
+  // An archive's address, its variable set before it; any case; another package's declaration aside.
+  const byUrl = 'set(FTXUI_VERSION 7.0.3) # pinned\nFetchContent_Declare(other URL "https://x/v1.2.3.tar.gz")\nfetchcontent_declare(FTXUI\n  URL "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v${FTXUI_VERSION}.tar.gz"\n  URL_HASH SHA256=00)\n';
+  assert.deepEqual(cmakeVersions(byUrl, 'ftxui'), ['7.0.3']);
+  assert.deepEqual(cmakeVersions(byUrl, 'other'), ['1.2.3']);
+  // A tag; a commit, which names no version, is given as it is; a find_package's least version.
+  assert.deepEqual(cmakeVersions('FetchContent_Declare(ftxui GIT_REPOSITORY https://x/FTXUI GIT_TAG v6.1.9)', 'ftxui'), ['6.1.9']);
+  assert.deepEqual(cmakeVersions('FetchContent_Declare(ftxui GIT_REPOSITORY https://x GIT_TAG 5f1c2a3)', 'ftxui'), ['5f1c2a3']);
+  assert.deepEqual(cmakeVersions('find_package(ftxui 7.0 REQUIRED)\nfind_package(Threads REQUIRED)', 'ftxui'), ['7.0']);
+  // None: a commented declaration, a find_package without a version, another name.
+  assert.deepEqual(cmakeVersions('# FetchContent_Declare(ftxui GIT_TAG v7.0.3)\nfind_package(ftxui CONFIG REQUIRED)', 'ftxui'), []);
+});
+
+test('a C++ catalogue: its texts read by key, and those it lacks added before the line that closes its list', async () => {
+  const { cppCatalogue, cppTexts, mergeCppTexts, quoteCpp, textsFormat } = await import('../dist/native.js');
+  const en = '// The texts.\n#pragma once\n\nnamespace app {\n\ninline constexpr auto en = std::to_array<Text>({\n    // The app\n    {"app.title", "Mine"},\n    {"app.path", "C:\\\\temp \\"x\\""},  // a note\n});\n\n}  // namespace app\n';
+  assert.deepEqual([...cppTexts(en)], [['app.title', 'Mine'], ['app.path', 'C:\\temp "x"']]);
+  assert.deepEqual(cppCatalogue(en.split('\n')), { open: 5, close: 9 });
+  assert.deepEqual([quoteCpp('plain'), quoteCpp('say "it\'s"'), quoteCpp('a\\b\nc')], ['"plain"', '"say \\"it\'s\\""', '"a\\\\b\\nc"']);
+  assert.deepEqual(['src/i18n/fr.hpp', 'fr.h', 'src/fr.ts', 'fr.toml'].map(textsFormat), ['cpp', 'cpp', 'ts', 'toml']);
+  const merged = mergeCppTexts(en, { 'app.title': 'Theirs', 'tag.remove': 'Retirer l\'« étiquette »', 'tag.empty': 'No tag' });
+  assert.equal(merged.added, 2);
+  assert.equal(merged.text, en.replace('});', '    {"tag.remove", "Retirer l\'« étiquette »"},\n    {"tag.empty", "No tag"},\n});'));
+  assert.deepEqual(mergeCppTexts(merged.text, { 'tag.empty': 'None' }), { text: merged.text, added: 0 });
+  // A list with no text yet; line endings kept; no list to add to.
+  assert.equal(mergeCppTexts('inline constexpr auto fr = std::to_array<Text>({\r\n});\r\n', { a: 'b' }).text, 'inline constexpr auto fr = std::to_array<Text>({\r\n    {"a", "b"},\r\n});\r\n');
+  assert.equal(mergeCppTexts('namespace app {\n}\n', { a: 'b' }), null);
+});
+
+test('a native registry of a CMake toolkit: C++ texts, the sources a line of cmake/Components.cmake; add installs it into a CMake project', () => {
+  const validate = validator(join(here, '..', 'schema'));
+  assert.deepEqual(validate(JSON.parse(read(fixture, 'templates/cppkit/bodyshell.template.json')), 'bodyshell.template.schema.json'), []);
+  const src = copyFixture();
+  assert.match(run(['registry', '--source', src]), /cppkit: 3 components and their pages written/);
+  const registry = join(src, 'registry', 'cppkit');
+  const item = (name) => JSON.parse(read(registry, `${name}.json`));
+  for (const name of ['base', 'badge', 'tag-row']) assert.deepEqual(validate(item(name), 'registry-item.native.schema.json'), [], name);
+  // The base: the file of the sources with no component's line, its catalogues as files holding the one text its code
+  // shows.
+  const base = item('base');
+  assert.deepEqual(base.toolkit, { crate: 'ftxui', version: '7.0.3', ecosystem: 'cmake' });
+  assert.deepEqual(base.files.map((f) => f.target), ['cmake/Components.cmake', 'src/ui.hpp', 'src/ui.cpp', 'src/i18n/text.hpp', 'src/i18n/en.hpp', 'src/i18n/fr.hpp']);
+  assert.match(base.files[0].content, /set\(component_sources\n {2}src\/ui\.cpp\n {2}# The components, one line each\.\n\)\n/);
+  assert.match(base.files[5].content, /to_array<Text>\(\{\n {4}\{"base\.footer", "Fait avec soin"\},\n\}\);/);
+  assert.equal(base.messages, undefined);
+  // A component: its texts by key in both catalogues, its sources after the line every project of the base has; one
+  // that needs another, after that one's.
+  const badge = item('badge');
+  assert.deepEqual(badge.messages, [
+    { language: 'en', target: 'src/i18n/en.hpp', texts: { 'badge.count': '{count} new' } },
+    { language: 'fr', target: 'src/i18n/fr.hpp', texts: { 'badge.count': '{count} nouveaux' } },
+  ]);
+  assert.deepEqual(badge.register, [{ file: 'cmake/Components.cmake', anchor: '# The components, one line each.', line: '  src/components/badge.cpp' }]);
+  const row = item('tag-row');
+  assert.deepEqual([row.registryDependencies, row.register], [['base', 'badge'], [{ file: 'cmake/Components.cmake', anchor: 'src/components/badge.cpp', line: '  src/components/tag_row.cpp' }]]);
+  assert.deepEqual(row.messages[0].texts, { 'tag.remove': 'Remove the "tag"', 'tag.empty': 'No tag' });
+  assert.match(read(registry, 'docs', 'tag-row.md'), /- `src\/components\/tag_row\.cpp` in `cmake\/Components\.cmake`/);
+
+  // Installed into a CMake project: the toolkit by the version its FetchContent_Declare names.
+  const project = join(src, 'other');
+  mkdirSync(project);
+  const lists = (fetch) => writeFileSync(join(project, 'CMakeLists.txt'), `cmake_minimum_required(VERSION 3.25)\nproject(other LANGUAGES CXX)\ninclude(FetchContent)\n${fetch}add_executable(other main.cpp)\n`);
+  const error = (args) => {
+    let out;
+    assert.throws(() => run([...args, '--json'], project), (e) => ((out = JSON.parse(e.stdout)), true));
+    return out.error;
+  };
+  lists('');
+  const missing = error(['add', 'tag-row', '--registry', registry]);
+  assert.deepEqual([missing.code, missing.message], ['E_TOOLKIT_MISSING', 'The project does not use ftxui, which the items are written for']);
+  assert.match(missing.hint, /FetchContent_Declare\(ftxui GIT_REPOSITORY … GIT_TAG v7\.0\.3\)/);
+  lists('FetchContent_Declare(ftxui GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI GIT_TAG v6.1.9)\n');
+  const old = error(['add', 'tag-row', '--registry', registry]);
+  assert.deepEqual([old.code, old.message], ['E_TOOLKIT_VERSION', 'The project asks for ftxui 6.1.9; the items are written for 7.0.3']);
+  lists('FetchContent_Declare(ftxui GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI GIT_TAG v7.1.0)\nFetchContent_MakeAvailable(ftxui)\n');
+  // By name, with --stack and --source: the one template whose toolkit the project fetches.
+  const first = JSON.parse(run(['add', 'tag-row', '--stack', 'cppkit', '--source', src, '--json'], project));
+  assert.deepEqual(validate(first, 'add.schema.json'), []);
+  assert.deepEqual(first.added, { modules: [], components: ['tag-row'], brought: ['base', 'badge'] });
+  assert.deepEqual(first.native, { toolkit: { crate: 'ftxui', version: '7.1.0' }, crates: [], texts: 6 });
+  assert.deepEqual(first.files, ['cmake/Components.cmake', 'src/components/badge.cpp', 'src/components/badge.hpp', 'src/components/tag_row.cpp', 'src/components/tag_row.hpp', 'src/i18n/en.hpp', 'src/i18n/fr.hpp', 'src/i18n/text.hpp', 'src/ui.cpp', 'src/ui.hpp']);
+  assert.match(read(project, 'cmake', 'Components.cmake'), /# The components, one line each\.\n {2}src\/components\/badge\.cpp\n {2}src\/components\/tag_row\.cpp\n\)\n/);
+  assert.match(read(project, 'src', 'i18n', 'fr.hpp'), /\{"base\.footer", "Fait avec soin"\},\n {4}\{"badge\.count", "\{count\} nouveaux"\},\n {4}\{"tag\.remove", "Retirer l'« étiquette »"\},\n {4}\{"tag\.empty", "Aucune étiquette"\},\n\}\);/);
+  assert.match(read(project, 'src', 'i18n', 'en.hpp'), /\{"tag\.remove", "Remove the \\"tag\\""\},/);
+  // Again: nothing changes, though the project has its own texts and sources among them.
+  writeFileSync(join(project, 'src', 'i18n', 'en.hpp'), read(project, 'src', 'i18n', 'en.hpp').replace('    {"badge.count"', '    {"mine.title", "Mine"},\n    {"badge.count"'));
+  writeFileSync(join(project, 'cmake', 'Components.cmake'), read(project, 'cmake', 'Components.cmake').replace('  src/components/badge.cpp', '  src/mine.cpp\n  src/components/badge.cpp'));
+  const second = JSON.parse(run(['add', 'tag-row', 'badge', '--registry', registry, '--json'], project));
+  assert.deepEqual([second.present, second.files], [['badge', 'tag-row'], []]);
+  // A catalogue rewritten without a list of texts stops the install, and nothing is written.
+  writeFileSync(join(project, 'src', 'i18n', 'fr.hpp'), 'namespace kit {}\n');
+  rmSync(join(project, 'src', 'components', 'tag_row.cpp'));
+  assert.match(error(['add', 'tag-row', '--registry', registry]).message, /its texts go into src\/i18n\/fr\.hpp, which declares no list of texts/);
+  assert.equal(existsSync(join(project, 'src', 'components', 'tag_row.cpp')), false);
+
+  // An item's file may not name the app: nothing fills its name in a C++ project.
+  const badgeFile = join(src, 'templates/cppkit/src/components/badge.cpp');
+  writeFileSync(badgeFile, `${read(badgeFile)}// Cpp Kit\n`);
+  assert.throws(() => run(['registry', '--source', src]), (e) => /badge\.cpp holds "Cpp Kit", which a project names \{name\}: an item's file may not name the app/.test(e.stdout));
+  // The template must fetch the toolkit as the registry says.
+  writeFileSync(badgeFile, read(badgeFile).replace('// Cpp Kit\n', ''));
+  const manifestPath = join(src, 'templates/cppkit/bodyshell.template.json');
+  const manifest = JSON.parse(read(manifestPath));
+  manifest.components.registry.toolkit.version = '7.1.0';
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  assert.throws(() => run(['registry', '--source', src]), (e) => /CMakeLists\.txt fetches ftxui 7\.0\.3, components\.registry\.toolkit says 7\.1\.0/.test(e.stdout));
   rmSync(src, { recursive: true, force: true });
 });

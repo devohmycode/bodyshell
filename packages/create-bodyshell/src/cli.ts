@@ -14,6 +14,7 @@ import { parseArgs } from 'node:util';
 import { addToProject, readRecord } from './add.js';
 import { loadApiParser } from './api.js';
 import { checkTemplates } from './check.js';
+import { CMAKE_LISTS } from './cmake.js';
 import { loadCatalog, modulesOf } from './components.js';
 import { buildDocs } from './docs.js';
 import { asBodyshellError, BodyshellError, type ErrorCode, type ErrorExtra } from './errors.js';
@@ -47,7 +48,8 @@ Usage
                                              without a terminal (create and add write only in its roots)
   npx create-bodyshell add <name...>           add modules or components to a project made by create-bodyshell
   npx create-bodyshell add <name|file|url...>  in a native project made otherwise (Cargo.lock, uv.lock, a .csproj,
-                                             pubspec.yaml, go.mod, or package.json with --stack or --registry),
+                                             pubspec.yaml, go.mod, CMakeLists.txt, or package.json with --stack
+                                             or --registry),
                                              install native registry items, the base item first
   npx create-bodyshell verify                  run the checks of a project made by create-bodyshell (types, build, texts)
   npx create-bodyshell show <component> [--stack <stack>]
@@ -417,7 +419,7 @@ async function main(): Promise<void> {
     // A project not made by create-bodyshell takes native registry items: by file, by address, or by name from a registry.
     // A package.json alone does not say so (a web project takes its components with shadcn): the registry must be named.
     const node = existsSync(join(projectDir, 'package.json')) && (o.registry !== undefined || o.stack !== undefined);
-    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || node || existsSync(join(projectDir, 'Cargo.toml')) || existsSync(join(projectDir, 'pyproject.toml')) || existsSync(join(projectDir, 'pubspec.yaml')) || existsSync(join(projectDir, GO_MOD)) || csprojIn(projectDir) !== null)) {
+    if (!existsSync(join(projectDir, RECORD_FILE)) && (names.some(isItemReference) || node || existsSync(join(projectDir, 'Cargo.toml')) || existsSync(join(projectDir, 'pyproject.toml')) || existsSync(join(projectDir, 'pubspec.yaml')) || existsSync(join(projectDir, GO_MOD)) || existsSync(join(projectDir, CMAKE_LISTS)) || csprojIn(projectDir) !== null)) {
       const registry = nativeRegistryOf({ projectDir, registry: o.registry, stack: o.stack, source, repo, ref: o.ref, version: o.version });
       const done = await addNativeItems({ projectDir, refs: names, registry, log, dryRun });
       if (json) {

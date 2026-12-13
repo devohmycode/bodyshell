@@ -157,7 +157,7 @@ apply to terminal apps. Section T applies to terminal apps only.
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
   declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui, textual, bubbletea, ink,
-  opentui, tview and angular): `registry --check` passes, and CI installs every item (`test-registry.sh`,
+  opentui, tview, ftxui and angular): `registry --check` passes, and CI installs every item (`test-registry.sh`,
   `test-native-registry.sh`).
 
 ### L. For coding agents
@@ -325,7 +325,7 @@ pyside `tests/test_i18n.py`, egui `every_text_of_the_interface_has_its_french` (
 | H4 sources in notices | not checked | ✓ | not checked | not checked | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | ✓ `tsc` only | ✓ pytest | ✓ `-D warnings` | ✓ `go vet` | ✓ `TreatWarningsAsErrors` | ✓ `tsc` only | ✓ `go vet` | ✓ `-Werror` |
 | A1, A3–A5, I1 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| K4, L5, L6 (components one by one) | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | n/a |
+| K4, L5, L6 (components one by one) | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry | ✓ native registry |
 
 Notes on cells. T1: Ink drops the mouse reports (README "Where this template differs"); Bubble Tea's mouse opens a
 page of the pane and scrolls, a click on a control does nothing (README). T3: ink `src/main.tsx` restores on
