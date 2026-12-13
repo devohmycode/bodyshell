@@ -122,6 +122,7 @@ The Agent page has keys of its own; [Agent page](#agent-page) lists them.
 | Text width, wrapping and cutting | `src/text.hpp`, `src/text.cpp` |
 | The app's name and version | `src/app_info.hpp`, `project()` in `CMakeLists.txt` |
 | The build: FTXUI and doctest pinned, warnings as errors, the palette's JSON turned into a header | `CMakeLists.txt`, `cmake/Palette.cmake` |
+| The sources of the components and of what they stand on (theme, text, elements, translations), one block per component, which `use_components()` builds into `app_core` | `cmake/Components.cmake` |
 | Tests: one doctest file per suite, each suite a CTest test | `tests/` |
 
 <!-- @bodyshell:if agents -->
@@ -248,6 +249,18 @@ The **Components** page shows the nine base components live.
 A component that takes ↑ ↓ (a list, a table, an open dropdown) keeps them; elsewhere ↑ ↓ move between the controls
 of the page. A text field takes every printable key, `q` and `?` included, until Tab or Esc leaves it. The mouse going
 by changes nothing: only the focus makes a control stand out.
+
+### Components one by one
+
+Each component is also an item of the template's registry, by its name: `list`, `table`, `text-field`, `checkbox`,
+`tabs`, `dialog`, `progress-bar`, `spinner`, `toast`, `button`, `radio-group` and `select`, and the Agent page's
+`conversation`, `message`, `composer`, `status-line`, `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff`
+and `code-block`, with `agent-model` (the conversation's data, which they share) and `agent-demo` (the demo). The base
+components come with every project. In a project without the Agent page, `npx create-bodyshell add conversation
+composer` brings those components, the ones they need, their texts and their lines in `cmake/Components.cmake`,
+without the page. Another CMake project that fetches FTXUI 7 takes them too (`npx create-bodyshell add list --stack
+ftxui`): see [Installing an ftxui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-ftxui-component).
 <!-- @bodyshell:if agents -->
 
 ## Agent page

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tool-call",
+  "type": "registry:ui",
+  "title": "Tool call",
+  "description": "A tool call: one line with its state mark, the tool's name, a summary of its arguments and its duration; unfolded, its arguments and its result (a text of twelve lines at most, a diff or code). While it waits for an answer, it is drawn as its approval.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base",
+    "approval",
+    "code-block",
+    "diff",
+    "plan"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.hpp",
+      "texts": {
+        "agent.note.once": "allowed once",
+        "agent.note.always": "always allowed",
+        "agent.note.denied": "denied",
+        "agent.more.one": "1 more line",
+        "agent.more": "{count} more lines"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.hpp",
+      "texts": {
+        "agent.note.once": "autorisé une fois",
+        "agent.note.always": "toujours autorisé",
+        "agent.note.denied": "refusé",
+        "agent.more.one": "1 ligne de plus",
+        "agent.more": "{count} lignes de plus"
+      }
+    }
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "src/agent/plan.cpp",
+      "line": "  src/agent/tool_call.cpp"
+    }
+  ],
+  "docs": "Tool call is in src/agent/tool_call.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/tool-call.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "agents",
+    "components": [
+      "agent-model",
+      "approval",
+      "code-block",
+      "diff",
+      "plan"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/tool_call.cpp",
+      "content": "#include \"agent/tool_call.hpp\"\n\n#include <algorithm>\n#include <utility>\n#include <vector>\n\n#include \"agent/approval.hpp\"\n#include \"agent/code_block.hpp\"\n#include \"agent/diff.hpp\"\n#include \"agent/plan.hpp\"\n#include \"text.hpp\"\n\nnamespace app::agent::tool_call {\n\nnamespace {\n\nvoid add(Row& row, std::vector<Span> spans) {\n  for (Span& span : spans) {\n    row.spans.push_back(std::move(span));\n  }\n}\n\n/// A line of an unfolded call, cut at the edge.\nRow cut(const std::string& line, const Style& style, int indent, const Ctx& ctx) {\n  Row row{.spans = {gap(indent)}};\n  add(row, fit({{line, style}}, ctx.width - indent, ctx.t));\n  return row;\n}\n\n}  // namespace\n\nstd::string note(Answer answer, i18n::Lang lang) {\n  switch (answer) {\n    case Answer::Once:\n      return std::string(i18n::tr(lang, \"agent.note.once\"));\n    case Answer::Always:\n      return std::string(i18n::tr(lang, \"agent.note.always\"));\n    case Answer::Deny:\n      break;\n  }\n  return std::string(i18n::tr(lang, \"agent.note.denied\"));\n}\n\nRows rows(const ToolCall& call, int indent, std::optional<int> fold, const Ctx& ctx) {\n  if (call.approval) {\n    return approval::rows(call.name, *call.approval, indent, ctx);\n  }\n  const Theme& t = ctx.t;\n  // on the right: the note of its approval and its duration (the time so far while it runs)\n  std::vector<std::string> right_parts;\n  if (call.answer) {\n    right_parts.push_back(note(*call.answer, ctx.lang));\n  }\n  if (call.state != State::Waiting && call.state != State::Cancelled) {\n    if (call.duration) {\n      right_parts.push_back(seconds(*call.duration, ctx.lang));\n    } else if (call.state == State::Running) {\n      right_parts.push_back(seconds(ctx.now - call.started, ctx.lang));\n    }\n  }\n  std::string right;\n  for (const std::string& part : right_parts) {\n    if (!right.empty()) {\n      right += \" \" + std::string(t.sym->dot) + \" \";\n    }\n    right += part;\n  }\n  const int right_width = text::width(right);\n\n  // on the left: mark, name, summary, and the counts of a diff\n  const int room = ctx.width - indent - 2 - (right_width > 0 ? right_width + 1 : 0);\n  std::vector<Span> pieces{{call.name, t.text()}};\n  if (!call.summary.empty()) {\n    pieces.push_back({\"  \" + call.summary, t.text()});\n  }\n  Row head{.spans = {gap(indent), plan::mark(call.state, t), gap(1)}, .fold = fold};\n  add(head, fit(pieces, room, t));\n  if (call.output) {\n    if (const auto* d = std::get_if<Diff>(&*call.output)) {\n      std::vector<Span> counts = diff::counts(*d, t);\n      int counts_width = 0;\n      for (const Span& span : counts) {\n        counts_width += text::width(span.text);\n      }\n      if (head.width() + 2 + counts_width + right_width < ctx.width) {\n        head.spans.push_back(gap(2));\n        add(head, std::move(counts));\n      }\n    }\n  }\n  if (right_width > 0) {\n    head.spans.push_back(gap(ctx.width - head.width() - right_width));\n    head.spans.push_back({right, t.muted()});\n  }\n  if (fold && fold == ctx.selected) {\n    head = selected(std::move(head), indent, ctx.width, t);\n  }\n  Rows out{std::move(head)};\n  if (!call.open) {\n    return out;\n  }\n\n  const int inner = indent + 4;\n  for (const std::string& line : lines_of(call.args)) {\n    out.push_back(cut(line, t.muted(), inner, ctx));\n  }\n  std::size_t more = 0;\n  const auto take = [](const auto& lines) {\n    return std::vector(lines.begin(), lines.begin() + static_cast<std::ptrdiff_t>(\n                                                         std::min(lines.size(), static_cast<std::size_t>(kMaxLines))));\n  };\n  if (call.output) {\n    if (const auto* result = std::get_if<std::string>(&*call.output)) {\n      const std::vector<std::string> lines = lines_of(*result);\n      for (const std::string& line : take(lines)) {\n        out.push_back(cut(line, t.text(), inner, ctx));\n      }\n      more = lines.size() - take(lines).size();\n    } else if (const auto* d = std::get_if<Diff>(&*call.output)) {\n      for (Row& row : diff::rows(Diff{d->path, take(d->lines)}, inner, false, ctx)) {\n        out.push_back(std::move(row));\n      }\n      more = d->lines.size() - take(d->lines).size();\n    } else if (const auto* code = std::get_if<Code>(&*call.output)) {\n      for (Row& row : code_block::rows(Code{code->language, take(code->lines)}, inner, false, ctx)) {\n        out.push_back(std::move(row));\n      }\n      more = code->lines.size() - take(code->lines).size();\n    }\n  }\n  if (more > 0) {\n    const std::string label = more == 1 ? std::string(i18n::tr(ctx.lang, \"agent.more.one\"))\n                                        : i18n::tr(ctx.lang, \"agent.more\", {{\"count\", std::to_string(more)}});\n    out.push_back({.spans = {gap(inner), {std::string(t.sym->ellipsis) + \" \" + label, t.muted()}}});\n  }\n  return out;\n}\n\n}  // namespace app::agent::tool_call\n",
+      "target": "src/agent/tool_call.cpp"
+    },
+    {
+      "path": "src/agent/tool_call.hpp",
+      "content": "// A tool call: one line with its state mark, the tool's name, a summary of its arguments, and its duration on the\n// right (after the note of its approval, `allowed once`). Unfolded, its arguments and its result: a text of twelve\n// lines at most (then `… 8 more lines`), a diff or code. While it waits for an answer, it is drawn as its approval.\n#pragma once\n\n#include <optional>\n#include <string>\n\n#include \"agent/events.hpp\"\n#include \"agent/rows.hpp\"\n\nnamespace app::agent::tool_call {\n\n/// The most lines of a result an unfolded call shows.\ninline constexpr int kMaxLines = 12;\n\n/// The note an answered approval leaves on the call's line.\n[[nodiscard]] std::string note(Answer answer, i18n::Lang lang);\n\n/// The call's rows, `indent` columns in; `fold` is its number among the blocks that fold, when it folds.\n[[nodiscard]] Rows rows(const ToolCall& call, int indent, std::optional<int> fold, const Ctx& ctx);\n\n}  // namespace app::agent::tool_call\n",
+      "target": "src/agent/tool_call.hpp"
+    }
+  ]
+}

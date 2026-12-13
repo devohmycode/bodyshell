@@ -115,6 +115,7 @@ void ComponentsPage::greet() {
 }
 
 void ComponentsPage::ask_to_delete() {
+  // @bodyshell-example dialog
   shell_.confirm({.title = tr("gallery.dialog.title"),
                   .message = tr("gallery.dialog.text"),
                   .confirm = tr("gallery.dialog.confirm"),
@@ -125,6 +126,7 @@ void ComponentsPage::ask_to_delete() {
                      shell_.notify(tr("gallery.dialog.done"), components::ToastKind::Success);
                    }
                  });
+  // @bodyshell-example-end
 }
 
 void ComponentsPage::section(Doc& doc, int width, std::string_view title, std::string_view hint) const {
@@ -142,6 +144,7 @@ Doc ComponentsPage::body(int width) {
   doc.add(layout::paragraph(tr("gallery.intro"), t.text(), width));
 
   section(doc, width, tr("gallery.list"), tr("gallery.list.hint", {{"keys", sym.up_down}}));
+  // @bodyshell-example list
   list_->title = tr("gallery.list.title");
   list_->items.clear();
   for (const i18n::Key folder : kFolders) {
@@ -156,24 +159,32 @@ Doc ComponentsPage::body(int width) {
                       : styled(tr("gallery.list.none"), t.muted()),
           }),
           kList);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.table"), tr("gallery.table.hint", {{"keys", sym.up_down}}));
+  // @bodyshell-example table
   table_->title = tr("gallery.table.title");
   table_->header = {tr("gallery.table.file"), tr("gallery.table.lines"), tr("gallery.table.kind")};
   table_->width = std::min(width, 48);
   doc.add(table_->Render(), kTable);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.field"), tr("gallery.field.hint"));
+  // @bodyshell-example text-field
   field_->title = tr("gallery.field.title");
   field_->placeholder = tr("gallery.field.placeholder");
   field_->width = std::min(width, 40);
   doc.add(field_->Render(), kField);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.checkbox"), tr("gallery.checkbox.hint"));
+  // @bodyshell-example checkbox
   check_->label = tr("gallery.checkbox.label");
   doc.add(check_->Render(), kCheck);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.tabs"), tr("gallery.tabs.hint", {{"keys", sym.left_right}}));
+  // @bodyshell-example tabs
   tabs_->titles.clear();
   for (const i18n::Key tab : kTabs) {
     tabs_->titles.push_back(tr(tab));
@@ -184,6 +195,7 @@ Doc ComponentsPage::body(int width) {
               ftxui::hbox({ftxui::text(" "), styled(tr("gallery.tabs.open", {{"tab", open}}), t.text())}),
           }),
           kTabBar);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.dialog"), tr("gallery.dialog.hint"));
   delete_->label = tr("gallery.dialog.button") + std::string(sym.ellipsis);
@@ -196,13 +208,17 @@ Doc ComponentsPage::body(int width) {
           kDelete);
 
   section(doc, width, tr("gallery.progress"), tr("gallery.progress.hint", {{"keys", sym.left_right}}));
+  // @bodyshell-example progress-bar
   progress_->width = std::min(width, 40);
   doc.add(progress_->Render(), kProgress);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.spinner"), tr("gallery.spinner.hint"));
+  // @bodyshell-example spinner
   spinner_->label = spinner_->turning() ? tr("gallery.spinner.working") + std::string(sym.ellipsis)
                                         : tr("gallery.spinner.stopped");
   doc.add(spinner_->Render(), kSpinner);
+  // @bodyshell-example-end
 
   section(doc, width, tr("gallery.toast"), tr("gallery.toast.hint"));
   notify_->label = tr("gallery.toast.button");

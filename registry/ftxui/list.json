@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list in a box: ↑ ↓ (k j), Home, End, Page Up and Page Down move the selected row, Enter or Space picks it, a click selects and picks the row under it. It is FTXUI's Menu, in a box and in the theme.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/list.cpp"
+    }
+  ],
+  "docs": "Selectable list is in src/components/list.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/list.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/list.cpp",
+      "content": "#include \"components/list.hpp\"\n\n#include <utility>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n#include \"text.hpp\"\n\nnamespace app::components {\n\nSelectList::SelectList(const Theme& theme, std::function<void(int)> on_pick)\n    : theme_(theme), on_pick_(std::move(on_pick)) {\n  ftxui::MenuOption option;\n  option.entries = &items;\n  option.selected = &selected;\n  option.entries_option.transform = [this](const ftxui::EntryState& state) {\n    const Symbols& sym = *theme_.sym;\n    const std::string mark = state.active ? std::string(sym.pointer) + \" \" : \"  \";\n    const int inside = width - 2;\n    const std::string row = text::pad(text::truncate(mark + state.label, inside, sym.ellipsis), inside);\n    return styled(row, state.active ? theme_.selected(Focused()) : theme_.text());\n  };\n  menu_ = ftxui::Menu(std::move(option));\n  Add(menu_);\n}\n\nftxui::Element SelectList::OnRender() {\n  return boxed(menu_->Render(), *theme_.sym,\n               {.border = theme_.border(Focused()), .title = title, .title_style = theme_.bold()}) |\n         fixed_width(width);\n}\n\nbool SelectList::OnEvent(ftxui::Event event) {\n  if (event.is_mouse()) {\n    const bool used = menu_->OnEvent(event);\n    if (used && keys::click(event)) {\n      on_pick_(selected);\n    }\n    return used;\n  }\n  if (keys::press(event)) {\n    on_pick_(selected);\n    return true;\n  }\n  // The list keeps the keys that move in it, also on its first and last rows.\n  const bool moves = keys::up(event) || keys::down(event) || event == ftxui::Event::Home ||\n                     event == ftxui::Event::End || event == ftxui::Event::PageUp ||\n                     event == ftxui::Event::PageDown;\n  if (!moves) {\n    return false;\n  }\n  menu_->OnEvent(std::move(event));\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/list.cpp"
+    },
+    {
+      "path": "src/components/list.hpp",
+      "content": "// A selectable list in a box: ↑ ↓ (k j), Home, End, Page Up and Page Down move the selected row, Enter or\n// Space picks it, a click selects and picks the row under it. It is FTXUI's Menu, in a box and in the theme.\n#pragma once\n\n#include <functional>\n#include <string>\n#include <vector>\n\n#include <ftxui/component/component.hpp>\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass SelectList : public ftxui::ComponentBase {\n public:\n  /// A list that calls `on_pick` with the row picked.\n  SelectList(const Theme& theme, std::function<void(int)> on_pick);\n\n  /// The title on the box and the rows: the page sets them, and sets them again when the language changes.\n  std::string title;\n  std::vector<std::string> items;\n  /// The selected row.\n  int selected = 0;\n  /// The columns the box takes.\n  int width = 32;\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n\n  const Theme& theme_;\n  std::function<void(int)> on_pick_;\n  ftxui::Component menu_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/list.hpp"
+    }
+  ]
+}

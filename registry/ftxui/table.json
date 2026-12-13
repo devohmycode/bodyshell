@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "A table in a box, with a header row: ↑ ↓ (k j), Home and End move the selected row, a click selects the row under it. Its columns are laid out by FTXUI's Table.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "ftxui",
+    "version": "7.0.3",
+    "ecosystem": "cmake"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "register": [
+    {
+      "file": "cmake/Components.cmake",
+      "anchor": "# The components, one line each.",
+      "line": "  src/components/table.cpp"
+    }
+  ],
+  "docs": "Table is in src/components/table.hpp. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/ftxui/docs/table.md",
+  "meta": {
+    "template": "ftxui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/table.cpp",
+      "content": "#include \"components/table.hpp\"\n\n#include <algorithm>\n#include <cstddef>\n#include <string_view>\n#include <utility>\n\n#include <ftxui/dom/elements.hpp>\n#include <ftxui/dom/table.hpp>\n\n#include \"components/keys.hpp\"\n#include \"elements.hpp\"\n\nnamespace app::components {\n\nnamespace {\n\n/// A style as FTXUI's Table takes it.\nftxui::Decorator in(const Style& style) {\n  return [style](ftxui::Element element) { return in_style(std::move(element), style); };\n}\n\n}  // namespace\n\nDataTable::DataTable(const Theme& theme) : theme_(theme) {}\n\nftxui::Element DataTable::OnRender() {\n  const bool focused = Focused();\n  const Symbols& sym = *theme_.sym;\n  const BoxStyle box{.border = theme_.border(focused), .title = title, .title_style = theme_.bold()};\n  if (header.empty()) {\n    return boxed(ftxui::emptyElement(), sym, box) | fixed_width(width);\n  }\n  selected = std::clamp(selected, 0, std::max(0, static_cast<int>(rows.size()) - 1));\n  row_boxes_.resize(rows.size());\n\n  // A row's cells: the mark of the selected row before the first one, two blank columns between two cells.\n  const auto cells_of = [&](const std::vector<std::string>& row, std::string_view mark) {\n    std::vector<ftxui::Element> cells;\n    for (std::size_t column = 0; column < header.size(); ++column) {\n      std::string cell = column == 0 ? std::string(mark) : std::string();\n      if (column < row.size()) {\n        cell += row[column];\n      }\n      if (column + 1 < header.size()) {\n        cell += \"  \";\n      }\n      cells.push_back(ftxui::text(cell));\n    }\n    return cells;\n  };\n\n  const std::string pointer = std::string(sym.pointer) + \" \";\n  std::vector<std::vector<ftxui::Element>> cells;\n  cells.push_back(cells_of(header, \"  \"));\n  for (std::size_t i = 0; i < rows.size(); ++i) {\n    auto row = cells_of(rows[i], static_cast<int>(i) == selected ? std::string_view(pointer) : \"  \");\n    row.front() = std::move(row.front()) | ftxui::reflect(row_boxes_[i]);\n    cells.push_back(std::move(row));\n  }\n\n  ftxui::Table table(std::move(cells));\n  table.SelectColumn(0).DecorateCells(ftxui::xflex_grow);\n  table.SelectRow(0).Decorate(in(theme_.bold()));\n  for (int i = 0; i < static_cast<int>(rows.size()); ++i) {\n    table.SelectRow(i + 1).Decorate(in(i == selected ? theme_.selected(focused) : theme_.text()));\n  }\n  return boxed(table.Render(), sym, box) | fixed_width(width);\n}\n\nbool DataTable::OnEvent(ftxui::Event event) {\n  const int last = static_cast<int>(rows.size()) - 1;\n  if (last < 0) {\n    return false;\n  }\n  if (event.is_mouse()) {\n    if (!keys::click(event)) {\n      return false;\n    }\n    for (std::size_t i = 0; i < row_boxes_.size(); ++i) {\n      // the first cell says where the row is (nowhere when it is scrolled out of view); the row goes across the box\n      const ftxui::Box& first = row_boxes_[i];\n      const int x = event.mouse().x;\n      if (!first.IsEmpty() && event.mouse().y == first.y_min && x >= first.x_min && x < first.x_min + width - 2) {\n        selected = static_cast<int>(i);\n        return true;\n      }\n    }\n    return false;\n  }\n  if (keys::up(event)) {\n    selected = std::max(0, selected - 1);\n  } else if (keys::down(event)) {\n    selected = std::min(last, selected + 1);\n  } else if (event == ftxui::Event::Home) {\n    selected = 0;\n  } else if (event == ftxui::Event::End) {\n    selected = last;\n  } else {\n    return false;\n  }\n  return true;\n}\n\n}  // namespace app::components\n",
+      "target": "src/components/table.cpp"
+    },
+    {
+      "path": "src/components/table.hpp",
+      "content": "// A table in a box, with a header row: ↑ ↓ (k j), Home and End move the selected row, a click selects the row\n// under it. Its columns are laid out by FTXUI's Table: each as wide as what it holds, the first one taking the\n// room that is left.\n#pragma once\n\n#include <string>\n#include <vector>\n\n#include <ftxui/component/component_base.hpp>\n#include <ftxui/component/event.hpp>\n#include <ftxui/screen/box.hpp>\n\n#include \"theme/theme.hpp\"\n\nnamespace app::components {\n\nclass DataTable : public ftxui::ComponentBase {\n public:\n  explicit DataTable(const Theme& theme);\n\n  /// The title on the box and the header row: the page sets them, and sets them again when the language changes.\n  std::string title;\n  std::vector<std::string> header;\n  /// The rows, each with a cell per column.\n  std::vector<std::vector<std::string>> rows;\n  /// The selected row.\n  int selected = 0;\n  /// The columns the box takes.\n  int width = 48;\n\n private:\n  ftxui::Element OnRender() override;\n  bool OnEvent(ftxui::Event event) override;\n  bool Focusable() const override { return true; }\n\n  const Theme& theme_;\n  /// Where each row was last drawn (for the mouse).\n  std::vector<ftxui::Box> row_boxes_;\n};\n\n}  // namespace app::components\n",
+      "target": "src/components/table.hpp"
+    }
+  ]
+}

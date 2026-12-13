@@ -4,7 +4,7 @@
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
 #   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, `go mod init`, a WinUI 3, an
-#     Avalonia, a Terminal.Gui, an Ink, an OpenTUI or a Vite and Solid project written by hand, set up as the registry's base item says), to which
+#     Avalonia, a Terminal.Gui, an Ink, an OpenTUI, a CMake or a Vite and Solid project written by hand, set up as the registry's base item says), to which
 #     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
@@ -21,12 +21,15 @@
 # both projects get a screen of every component and tests that drive it on Ink's test terminal, with Unicode and ASCII
 # symbols, in English and in French, the demo agent playing into the agent components (scripts/native-registry/ink).
 # opentui's are TypeScript on OpenTUI and React, run by Bun: the same screen and tests, drawn by OpenTUI's test
-# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui). solid's are TypeScript on
-# SolidJS and Tailwind CSS: there the Vite app written by hand gets a page of every component and tests that drive it
-# in Chromium, keyboard, words in English and in French and an accessibility audit in both themes
-# (scripts/native-registry/solid); the project made by create-bodyshell has its build and verify.
+# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui). ftxui's are C++ on FTXUI,
+# built with CMake: both projects build with warnings as errors in their own code and pass their tests under CTest; the
+# hand-written project (scripts/native-registry/ftxui) gets a test that draws every component on FTXUI's screen in
+# memory, with Unicode and ASCII symbols, in English and in French, the demo agent playing into a conversation.
+# solid's are TypeScript on SolidJS and Tailwind CSS: there the Vite app written by hand gets a page of every
+# component and tests that drive it in Chromium, keyboard, words in English and in French and an accessibility audit
+# in both themes (scripts/native-registry/solid); the project made by create-bodyshell has its build and verify.
 #
-#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|solid|terminalgui|textual|tview|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|ftxui|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|solid|terminalgui|textual|tview|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
@@ -600,6 +603,36 @@ smoke.log
       cp "$project/wired/tests/showcase.spec.ts" "$1/tests/"
     }
     ;;
+  ftxui)
+    ecosystem=cmake
+    project="$root/scripts/native-registry/ftxui"
+    template="$root/templates/ftxui"
+    # The template's pins: FTXUI's version and the hash of its archive, doctest's (the first and the second URL_HASH).
+    pins() { # <file>
+      local ftxui ftxui_hash doctest doctest_hash
+      ftxui=$(sed -n 's/^set(FTXUI_VERSION \([^)]*\))$/\1/p' "$template/CMakeLists.txt")
+      ftxui_hash=$(sed -n 's/.*URL_HASH SHA256=\([0-9a-f]*\).*/\1/p' "$template/CMakeLists.txt" | sed -n 1p)
+      doctest=$(sed -n 's/^ *set(DOCTEST_VERSION \([^)]*\))$/\1/p' "$template/CMakeLists.txt")
+      doctest_hash=$(sed -n 's/.*URL_HASH SHA256=\([0-9a-f]*\).*/\1/p' "$template/CMakeLists.txt" | sed -n 2p)
+      sed -e "s/@FTXUI_VERSION@/$ftxui/g" -e "s/@FTXUI_SHA256@/$ftxui_hash/" \
+        -e "s/@DOCTEST_VERSION@/$doctest/g" -e "s/@DOCTEST_SHA256@/$doctest_hash/" "$1"
+    }
+    # A CMake project written by hand that fetches FTXUI at the template's version, and an app that does nothing yet.
+    fresh_project() { # <folder> <toolkit name> <toolkit version>
+      mkdir -p "$1/src"
+      pins "$project/project/CMakeLists.txt" > "$1/CMakeLists.txt"
+      cp "$project/project/src/main.cpp" "$1/src/"
+      printf 'build/\n' > "$1/.gitignore"
+    }
+    # The components built into a library as the base item's docs say (include(cmake/Components.cmake),
+    # use_components), which the app and a test of every component link, with doctest at the template's version.
+    declare_modules() { # <folder>
+      mkdir -p "$1/tests"
+      pins "$project/wired/CMakeLists.txt" > "$1/CMakeLists.txt"
+      cp "$project/wired/src/main.cpp" "$1/src/"
+      cp "$project/wired/tests/showcase_test.cpp" "$1/tests/"
+    }
+    ;;
   flutter)
     ecosystem=pub
     # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
@@ -841,6 +874,23 @@ case "$ecosystem" in
     }
     # Where the compiler or a test names a file: `src/components/table.tsx(12,5): error TS…`, `src/ui.tsx:40:7`.
     fault='([^\s(:"'"'"']+\.tsx?)[(:]\d+'
+    ;;
+  cmake)
+    # CMakeLists.txt fetches the toolkit at its version: nothing to lock before adding.
+    lock() { :; }
+    # Configured (FetchContent downloads FTXUI), built with warnings as errors in the project's own targets, then the
+    # tests under CTest.
+    build_and_test() { # <folder> <log>
+      (
+        cd "$1"
+        # (Called in a test, a failing command does not end the function: each one says so itself.)
+        cmake -S . -B build 2>&1 | tee "$2" || exit 1
+        cmake --build build --config Release --parallel 4 2>&1 | tee -a "$2" || exit 1
+        ctest --test-dir build -C Release --output-on-failure 2>&1 | tee -a "$2" || exit 1
+      )
+    }
+    # Where the compiler names a file: `src/agent/plan.cpp:12:5: error: …`, `D:\app\src\agent\plan.cpp(12,5): error C…`.
+    fault='([^\s(:"]+\.(?:cpp|hpp))[(:]\d+'
     ;;
   go)
     # go.mod asks for the toolkit's version: nothing to lock before adding.

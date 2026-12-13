@@ -177,9 +177,10 @@ export interface NativeToolkit {
   /**
    * cargo (Cargo.toml, Cargo.lock) when not given; pip (pyproject.toml, uv.lock); nuget (the .csproj,
    * Directory.Packages.props); pub (an SDK that pubspec.yaml's environment asks for: `dart` for `sdk`, `flutter`);
-   * go (a Go module that go.mod requires, by its path); npm (package.json).
+   * go (a Go module that go.mod requires, by its path); npm (package.json); cmake (what CMakeLists.txt fetches with
+   * FetchContent, by the version its GIT_TAG or its URL names, or finds with find_package).
    */
-  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub' | 'go' | 'npm';
+  ecosystem?: 'cargo' | 'pip' | 'nuget' | 'pub' | 'go' | 'npm' | 'cmake';
 }
 
 export interface RegistryDef {
@@ -216,7 +217,8 @@ export interface RegistryDef {
    * native: the toolkit's crate (pip: its distribution; nuget and npm: its package; pub: its SDK; go: its module
    * path) and the versions the items accept, as its ecosystem writes a requirement ("0.3.0" for Cargo,
    * ">=6.12.1,<6.13" for pip, "[2.7.0,3.0.0)" for NuGet, "^3.11.4" for pub, "v2.2.0" for Go: that version or a later
-   * one of the same major version, "^8.0.0" for npm). The ecosystem is Cargo when not given.
+   * one of the same major version, "^8.0.0" for npm, "7.0.3" for CMake: 7.x from 7.0.3 on, as Cargo reads it). The
+   * ecosystem is Cargo when not given.
    */
   toolkit?: NativeToolkit;
   /** native: the base item every other item needs (theme, fonts, translations). */

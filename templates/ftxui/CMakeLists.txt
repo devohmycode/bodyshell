@@ -59,51 +59,17 @@ function(strict target)
   set_target_properties(${target} PROPERTIES COMPILE_WARNING_AS_ERROR ON CXX_EXTENSIONS OFF)
 endfunction()
 
-# The palette: src/theme/light.json and src/theme/dark.json, written as a header for src/theme/theme.cpp.
-include(cmake/Palette.cmake)
-set(generated "${CMAKE_CURRENT_BINARY_DIR}/generated")
-generate_palette("${generated}/palette_data.hpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/theme/light.json"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/theme/dark.json")
+# The components and what they stand on (cmake/Components.cmake): the palette, written as a header from
+# src/theme/light.json and src/theme/dark.json, the theme, text in terminal columns, the translations, and the sources
+# of each component.
+include(cmake/Components.cmake)
 
 # Everything but main(), so that the tests link the same code as the app.
 add_library(app_core STATIC
-  src/elements.cpp
   src/env.cpp
   src/settings.cpp
   src/shell.cpp
   src/terminal.cpp
-  src/text.cpp
-  src/i18n/i18n.cpp
-  src/theme/theme.cpp
-  # @bodyshell:if agents
-  src/agent/approval.cpp
-  src/agent/code_block.cpp
-  src/agent/composer.cpp
-  src/agent/conversation.cpp
-  src/agent/demo.cpp
-  src/agent/diff.cpp
-  src/agent/events.cpp
-  src/agent/message.cpp
-  src/agent/plan.cpp
-  src/agent/reasoning.cpp
-  src/agent/rows.cpp
-  src/agent/status_line.cpp
-  src/agent/streaming.cpp
-  src/agent/tool_call.cpp
-  # @bodyshell:end
-  src/components/button.cpp
-  src/components/checkbox.cpp
-  src/components/dialog.cpp
-  src/components/list.cpp
-  src/components/progress.cpp
-  src/components/radio.cpp
-  src/components/select.cpp
-  src/components/spinner.cpp
-  src/components/table.cpp
-  src/components/tabs.cpp
-  src/components/text_field.cpp
-  src/components/toast.cpp
   src/pages/about.cpp
   # @bodyshell:if agents
   src/pages/agent.cpp
@@ -114,12 +80,10 @@ add_library(app_core STATIC
   # @bodyshell:end
   src/pages/home.cpp
   src/pages/page.cpp)
-target_include_directories(app_core PUBLIC src "${generated}")
-target_compile_features(app_core PUBLIC cxx_std_20)
+use_components(app_core)
 target_compile_definitions(app_core PUBLIC
   BODYSHELL_VERSION="${PROJECT_VERSION}"
   BODYSHELL_FTXUI_VERSION="${FTXUI_VERSION}")
-target_link_libraries(app_core PUBLIC ftxui::component ftxui::dom ftxui::screen)
 strict(app_core)
 
 # The app, at build/bodyshell whatever the generator and the configuration.

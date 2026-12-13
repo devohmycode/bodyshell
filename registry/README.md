@@ -1,7 +1,7 @@
 # Bodyshell registries
 
 The components of the React, Vue, Svelte, Solid, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
-ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one by one, for projects that were not made by
+ratatui, terminalgui, textual, bubbletea, ink, opentui, tview and ftxui templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
@@ -27,6 +27,7 @@ ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one 
 | [`opentui/`](opentui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Bun that depends on OpenTUI 0.9.13 ([how](#installing-an-opentui-component)) |
 | [`tview/`](tview/registry.json) | 27, and the base item | `npx create-bodyshell add` | a Go terminal app that requires tview 0.42 ([how](#installing-a-tview-component)) |
 | [`solid/`](solid/registry.json) | 55, and the base item | `npx create-bodyshell add` | a Vite app in TypeScript on SolidJS 1.9.20 and Tailwind CSS 4 ([how](#installing-a-solid-component)) |
+| [`ftxui/`](ftxui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a C++ terminal app whose `CMakeLists.txt` fetches FTXUI 7 ([how](#installing-an-ftxui-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -37,7 +38,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's and solid's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's, ftxui's and solid's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -53,7 +54,8 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bub
 [Installing a bubbletea component](#installing-a-bubbletea-component),
 [Installing an ink component](#installing-an-ink-component),
 [Installing an opentui component](#installing-an-opentui-component),
-[Installing a tview component](#installing-a-tview-component) and
+[Installing a tview component](#installing-a-tview-component),
+[Installing an ftxui component](#installing-an-ftxui-component) and
 [Installing a solid component](#installing-a-solid-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
@@ -205,7 +207,7 @@ The toast host comes with `notify()` in `shared/toasts.svelte.ts`; mount `<Toast
 A native template (Rust and its toolkit crate, Python and its toolkit's distribution, .NET and its toolkit's NuGet
 package, Dart and its SDK, Go and its toolkit's module), and a terminal template on such a toolkit (ratatui, on the
 Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textual's Python distribution, bubbletea,
-on Bubble Tea's Go module, tview, on tview's Go module, ink, on the Ink npm package, and opentui, on OpenTUI's npm packages, run by Bun: see [A terminal template's
+on Bubble Tea's Go module, tview, on tview's Go module, ink, on the Ink npm package, opentui, on OpenTUI's npm packages, run by Bun, and ftxui, on FTXUI, which CMake fetches: see [A terminal template's
 items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
 only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
 project of the same toolkit. So does solid, a web template on SolidJS, whose components install with
@@ -238,7 +240,11 @@ Four fields are Bodyshell's own:
   (`v2.2.0` accepts v2.x from v2.2.0 on), and the version the one the project's `go.mod` requires. With
   `"ecosystem": "npm"`, the crate is an npm package, the versions an npm range (`^8.0.0`), and the version the lowest
   one that the range `package.json` gives the package takes (in its `dependencies`, else its peer, development or
-  optional ones).
+  optional ones). With `"ecosystem": "cmake"`, the crate is the name a `FetchContent_Declare` of the project's
+  `CMakeLists.txt` gives the toolkit (`ftxui`, in any case), the versions read as Cargo reads them (`7.0.3` accepts
+  7.x from 7.0.3 on), and the version the one its `GIT_TAG` or its `URL` names (`v7.0.3`,
+  `…/tags/v${FTXUI_VERSION}.tar.gz`, a variable `set()` before it filled in), or the least one a
+  `find_package(ftxui 7.0 …)` asks for. A C++ project has no package manager: a CMake item declares no package.
 - **`packages`**: the crates to add to `Cargo.toml` (name, version, features), or the Python packages to add to the
   dependencies of `pyproject.toml` (name, specifier, extras), or the NuGet packages to reference in the `.csproj`
   (name, version, which goes to `Directory.Packages.props` under central package management), or the Go modules to
@@ -253,8 +259,9 @@ Four fields are Bodyshell's own:
   `Assets/i18n/en.json`, and `gallery.en.json` for a module's own texts: the language is the last part of the name); in a `.resw` file (winui's `Strings/fr-FR/Resources.resw`), its texts in
   the language of the file's folder, English too, keyed by their name; in a TypeScript module that exports an object
   of texts, one a line (ink's `src/i18n/en.ts` and `fr.ts`: `'home.title': 'Welcome',`), its texts in that file's
-  language, English too, keyed by their key, each on a line before the one that closes the object. A text already
-  there is not written twice.
+  language, English too, keyed by their key, each on a line before the one that closes the object; in a C++ header
+  that declares a list of texts, one a line (ftxui's `src/i18n/en.hpp` and `fr.hpp`: `{"home.title", "Welcome"},`),
+  the same, before the line that closes the list (`});`). A text already there is not written twice.
 - **`register`**: the lines the component adds to files the project already has, such as its `pub mod` line. Each has
   a `file`, an `anchor` (the line it goes after; null for the start of the file, and the end of the file when the
   anchor is not there) and the `line` itself. A line with `"continues": true` belongs to the block of the line before
@@ -268,7 +275,8 @@ A NuGet item's paths start from the folder of the project file, and its C# and X
 `{pascal}`, which the installer fills from the `.csproj` (`RootNamespace`, else the file's name). A pub item's Dart
 files import the project's package as `package:{snake}/…`, which the installer fills from `pubspec.yaml`'s `name`. A
 Go item's files import the module's own packages by its path, `{slug}/internal/theme`, which the installer fills from
-`go.mod`'s `module` line.
+`go.mod`'s `module` line. An npm or a CMake item's files name the app in no way, since nothing in a Node or a C++
+project gives a name to fill.
 
 ```json
 {
@@ -436,6 +444,27 @@ tview follows bubbletea's pattern in Go, with what tview's widgets change:
   `Wide`), so that a setting or a button does not need the column.
 - **Only tview's own modules.** No component needs a module that the toolkit and the base do not require, so
   `go.mod` marks no block for a component.
+
+ftxui follows the same pattern in C++ on FTXUI, the first registry of a CMake toolkit:
+
+- **Its toolkit is what `CMakeLists.txt` fetches.** A C++ project has no lock file and no package manager: `add`
+  reads FTXUI's version from the `FetchContent_Declare` that names it (its `GIT_TAG`, or the release its `URL`
+  points at), and no component needs a library that FTXUI does not bring.
+- **A component's sources are lines of `cmake/Components.cmake`**, a file of the base item: its list of sources holds
+  the base's, then one block per component after a comment line every project of the base has
+  (`# The components, one line each.`), and `use_components(<target>)` builds them into a target of the app. An item
+  inserts its lines after that comment, or after those of a component it needs; the app's `CMakeLists.txt` names no
+  component. A component is a header and a source, the base components FTXUI's own (a `Menu`, an `Input`, a
+  `Button`) drawn in the theme, or written as FTXUI writes its own.
+- **Its texts are keys of C++ catalogues** (`src/i18n/en.hpp` and `fr.hpp`: a `constexpr` list of
+  `{"key", "text"},` lines), which the translation code checks when it compiles: a key the English list lacks stops
+  the build. The base item brings them as files holding only the language's name (`lang.name`, which the
+  translation code shows), so that a list is never empty; a component's texts sit in a block of their own in both,
+  merged by key.
+- **The marks only an agent component draws** (a plan's states, the caret of a text still arriving, the mark of
+  something new below) sit in `src/theme/symbols.hpp`, in a block of that component in the struct, in the Unicode set
+  and in the ASCII set, as ratatui's. What reads the app's settings and the environment (`src/terminal.hpp`,
+  `src/env.hpp`) stays the template's.
 
 ### Installing a gpui-ce component
 
@@ -1607,11 +1636,95 @@ template pins it), with Tailwind CSS 4. From a new one:
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
 `"reinstall": true` when `package.json` gained a package.
 
+### Installing an ftxui component
+
+[`ftxui/`](ftxui/registry.json) holds the base item and 25 components, for a terminal app in C++20 on FTXUI 7, built
+with CMake:
+
+- **the 12 base components**, in `src/components/`: the nine of [docs/tui-shell.md](../docs/tui-shell.md) (`list`,
+  `table`, `text-field`, `checkbox`, `tabs`, `dialog`, `progress-bar`, `spinner` and `toast`) and the `button`,
+  `radio-group` and `select` of the Appearance page;
+- **the 11 components of the Agent page**, in `src/agent/`: `conversation`, `message`, `composer`, `status-line`,
+  `approval`, `tool-call`, `plan`, `reasoning`, `streaming`, `diff` and `code-block`;
+- **`agent-model`**, the conversation as plain data with `Conversation::apply`, the pure function that applies an
+  event to it, the `Source` a real agent implements, and the rows and context the agent components draw with, which
+  they all need, and **`agent-demo`**, a `Source` that plays a sample exchange.
+
+`npx create-bodyshell list --stack ftxui --components` lists them; each has a page in [`ftxui/docs/`](ftxui/docs/),
+which `npx create-bodyshell show <name> --stack ftxui` prints.
+
+In a project made by create-bodyshell, every profile already has the base and the 12 base components, which belong to
+the template's core: `add` reports them as present. The agent components belong to its `agents` module:
+`npx create-bodyshell add conversation composer status-line` brings them into a `minimal` project, with the
+components they need, their texts and their lines in `cmake/Components.cmake`, without the Agent page.
+
+The items install into any other CMake project that fetches FTXUI (the items accept 7.x from 7.0.3 on), with CMake
+3.25 and a C++20 compiler (Visual Studio 2022, GCC 13 or Clang 17, or newer) like the template. From a new one:
+
+1. **Fetch the toolkit in `CMakeLists.txt`.** `add` reads FTXUI's version from the `FetchContent_Declare` that names
+   it, in its `GIT_TAG` or in its `URL` (a variable `set()` before it is filled in), or from the least version a
+   `find_package(ftxui …)` asks for, and stops when the project takes no FTXUI (`E_TOOLKIT_MISSING`) or one the items
+   do not accept (`E_TOOLKIT_VERSION`):
+
+   ```cmake
+   cmake_minimum_required(VERSION 3.25)
+   project(my_app LANGUAGES CXX)
+
+   include(FetchContent)
+   FetchContent_Declare(ftxui
+     URL "https://github.com/ArthurSonzogni/FTXUI/archive/refs/tags/v7.0.3.tar.gz")
+   FetchContent_MakeAvailable(ftxui)
+   ```
+
+2. **Add the components**, at the root of the project, where `CMakeLists.txt` is. The base item comes first on its
+   own, then the items each component needs:
+
+   ```bash
+   npx create-bodyshell add list conversation --stack ftxui                       # from the registry on GitHub
+   npx create-bodyshell add list conversation --registry ../bodyshell/registry/ftxui  # from a clone
+   ```
+
+   The base brings `src/theme/` (the palette in light and dark from `light.json` and `dark.json`, its 256-colour,
+   16-colour and `NO_COLOR` fallbacks, the styles drawn with it, the Unicode and ASCII symbols), text measured in
+   terminal columns (`src/text.hpp`), the boxes and the scrolled area the components draw with
+   (`src/elements.hpp`), the keys they share (`src/components/keys.hpp`), the translation code with its catalogues
+   (`src/i18n/en.hpp` and `fr.hpp`, which hold only the language's name), and `cmake/Palette.cmake` and
+   `cmake/Components.cmake`. A component brings its header and its source, its line in the list of sources of
+   `cmake/Components.cmake`, and its texts in the catalogues; the agent components bring their marks in
+   `src/theme/symbols.hpp` too (a plan's states, the caret of a text still arriving, the mark of something new
+   below).
+
+3. **Build the components into a target**, as the base item's docs say: after the app's target,
+
+   ```cmake
+   include(cmake/Components.cmake)
+   add_executable(my_app src/main.cpp)
+   use_components(my_app)
+   ```
+
+   `use_components` gives the target the sources of the base and of every component added, `src` as an include
+   folder, the palette's header that `cmake/Palette.cmake` writes from `src/theme/light.json` and `dark.json` when
+   CMake configures, C++20, `/utf-8` with MSVC (the texts and the symbols are UTF-8), and FTXUI's `component`, `dom`
+   and `screen` libraries. Then `cmake -S . -B build` and `cmake --build build`.
+
+4. **Wire the base into the app.** Make the theme with `app::Theme(dark, depth, ascii)`: light or dark, the
+   terminal's colour depth (`app::ColorDepth`: `NoColor` when `NO_COLOR` is set, `TrueColor` when `COLORTERM` is
+   `truecolor` or `24bit` or `WT_SESSION` is set, `Ansi256` when `TERM` holds `256`, else `Ansi16`) and ASCII
+   symbols for a terminal without Unicode; every component takes that theme, which must outlive it. A base component
+   is an FTXUI component (`std::make_shared<app::components::SelectList>(theme, on_pick)`): put it in FTXUI's
+   containers, and it takes its keys and clicks while it has the focus. Its texts come from its owner, already
+   translated. `app::i18n::tr(lang, "key")` gives a text of the catalogues, where each item adds its own; a key the
+   English catalogue lacks stops the build at the line that names it. The agent components turn an
+   `app::agent::Conversation` into rows, with a `Ctx` that holds the theme, the language, the width and the time;
+   `Conversation::apply` changes the conversation as an agent's events arrive.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
 ## Updating
 
 The registries follow the templates. After changing a component, its imports, the translations or the theme of
 the React, Vue or Svelte template, or a component or its marked blocks in a native template (gpui, gpui-ce, pyside,
-slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink, opentui, tview):
+slint, zgx, dioxus, winui, egui, flutter, avalonia, ratatui, terminalgui, textual, bubbletea, ink, opentui, tview, ftxui):
 
 ```bash
 cd packages/create-bodyshell
@@ -1631,7 +1744,8 @@ pyside and textual, `flutter create` for flutter, `go mod init` for bubbletea an
 `scripts/native-registry/winui`, an Avalonia project written by hand for avalonia, `scripts/native-registry/avalonia`,
 a Terminal.Gui project written by hand for terminalgui, `scripts/native-registry/terminalgui`, a Node package written
 by hand for ink, `scripts/native-registry/ink`, a Bun package written by hand for opentui,
-`scripts/native-registry/opentui`) and set up as the base item says. Every item is added one by one (the base item first in the second
+`scripts/native-registry/opentui`, a CMake project written by hand for ftxui, `scripts/native-registry/ftxui`) and set
+up as the base item says. Every item is added one by one (the base item first in the second
 project). Both projects must build without a warning and pass their tests (for pyside, a test the script writes
 loads every QML file of the items), and adding every item again must change nothing. When an item breaks, the
 script names it. zgx's items are Luau, which no build checks: there zgx's lint must find no error in the scripts,
@@ -1654,7 +1768,10 @@ the focus, and the demo agent plays an exchange into the agent components, in En
 shown in place of its text; the second project's `package.json` gets React from the base item. opentui's projects
 get the same screen and tests, drawn by OpenTUI's test renderer on a clock the tests move
 (`scripts/native-registry/opentui`), with Bun installing, type-checking and testing; the second project's
-`package.json` gets React and OpenTUI's React renderer from the base item. Run it before pushing
+`package.json` gets React and OpenTUI's React renderer from the base item. ftxui's projects build with warnings as
+errors in their own code and pass their tests under CTest; the second gets a test that draws every component on
+FTXUI's screen in memory, with Unicode and ASCII symbols, in English and in French, the demo agent playing into a
+conversation (`scripts/native-registry/ftxui`). Run it before pushing
 a change to a native component:
 
 ```bash

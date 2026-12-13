@@ -9,6 +9,8 @@
 namespace app::i18n {
 
 inline constexpr auto fr = std::to_array<Text>({
+    // The language's name, in itself
+    {"lang.name", "Français"},
     // The shell: pages, header, status bar
     {"page.home", "Accueil"},
     // @bodyshell:if agents
@@ -183,34 +185,8 @@ inline constexpr auto fr = std::to_array<Text>({
     // @bodyshell:if agents
 
     // Agent (une conversation avec un agent d'IA)
-    {"agent.you", "Vous"},
-    {"agent.assistant", "Assistant"},
-    {"agent.thinking", "Réflexion"},
-    {"agent.thought", "A réfléchi {seconds} s"},
-    {"agent.plan", "Plan {done}/{total}"},
-    {"agent.allow", "Autoriser {tool} ?"},
-    {"agent.risk.low", "risque faible"},
-    {"agent.risk.medium", "risque moyen"},
-    {"agent.risk.high", "risque élevé"},
-    {"agent.choice.once", "Autoriser une fois"},
-    {"agent.choice.always", "Toujours autoriser"},
-    {"agent.choice.deny", "Refuser"},
-    {"agent.note.once", "autorisé une fois"},
-    {"agent.note.always", "toujours autorisé"},
-    {"agent.note.denied", "refusé"},
-    {"agent.more.one", "1 ligne de plus"},
-    {"agent.more", "{count} lignes de plus"},
-    {"agent.new", "nouveau"},
     {"agent.waiting", "En attente de votre réponse"},
     {"agent.placeholder", "Écrivez un message ; la démo joue un échange d'exemple"},
-    {"agent.meter", "{used} / {limit} ({percent} %)"},
-    {"agent.state.ready", "prêt"},
-    {"agent.state.thinking", "réfléchit"},
-    {"agent.state.writing", "écrit"},
-    {"agent.state.tool", "lance un outil"},
-    {"agent.state.approval", "attend votre accord"},
-    {"agent.state.stopped", "arrêté"},
-    {"agent.state.error", "erreur"},
     {"key.page_up_down", "PgPréc PgSuiv"},
     {"key.end", "Fin"},
     {"hint.answer", "répondre"},
@@ -224,6 +200,46 @@ inline constexpr auto fr = std::to_array<Text>({
     {"hint.fold", "replier"},
     {"hint.unfold", "déplier"},
     {"hint.follow", "suivre"},
+    // @bodyshell:end
+    // @bodyshell:if component:message
+    {"agent.you", "Vous"},
+    {"agent.assistant", "Assistant"},
+    // @bodyshell:end
+    // @bodyshell:if component:reasoning
+    {"agent.thinking", "Réflexion"},
+    {"agent.thought", "A réfléchi {seconds} s"},
+    // @bodyshell:end
+    // @bodyshell:if component:plan
+    {"agent.plan", "Plan {done}/{total}"},
+    // @bodyshell:end
+    // @bodyshell:if component:approval
+    {"agent.allow", "Autoriser {tool} ?"},
+    {"agent.risk.low", "risque faible"},
+    {"agent.risk.medium", "risque moyen"},
+    {"agent.risk.high", "risque élevé"},
+    {"agent.choice.once", "Autoriser une fois"},
+    {"agent.choice.always", "Toujours autoriser"},
+    {"agent.choice.deny", "Refuser"},
+    // @bodyshell:end
+    // @bodyshell:if component:tool-call
+    {"agent.note.once", "autorisé une fois"},
+    {"agent.note.always", "toujours autorisé"},
+    {"agent.note.denied", "refusé"},
+    {"agent.more.one", "1 ligne de plus"},
+    {"agent.more", "{count} lignes de plus"},
+    // @bodyshell:end
+    // @bodyshell:if component:conversation
+    {"agent.new", "nouveau"},
+    // @bodyshell:end
+    // @bodyshell:if component:status-line
+    {"agent.meter", "{used} / {limit} ({percent} %)"},
+    {"agent.state.ready", "prêt"},
+    {"agent.state.thinking", "réfléchit"},
+    {"agent.state.writing", "écrit"},
+    {"agent.state.tool", "lance un outil"},
+    {"agent.state.approval", "attend votre accord"},
+    {"agent.state.stopped", "arrêté"},
+    {"agent.state.error", "erreur"},
     // @bodyshell:end
 });
 

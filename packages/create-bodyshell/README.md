@@ -180,8 +180,8 @@ agent ones, with `messageKeys` and, for those drawn on Bubbles, the Go module th
 same as ratatui, each component found by its file's imports, with its texts marked in the TypeScript catalogues and
 the npm packages its files import (`packages.npm`: `package.json` holds no marker, so `check` compares them with
 those imports); opentui the same as ink, on Bun; tview its 14 base components, each a tview primitive, and the
-same agent ones, with `messageKeys`. The other terminal templates keep their design system in the core, so their
-pieces come with modules.
+same agent ones, with `messageKeys`; ftxui its 12 base components and the same agent ones, each component's sources a
+line of `cmake/Components.cmake` and its texts marked in the C++ catalogues.
 
 solid finds its components by reading `src/components/ui`, as the React template does, and lists only the npm
 packages each one's file imports (`packages.npm`), which its native registry publishes.
@@ -234,6 +234,9 @@ opentui (a Bun package in TypeScript whose `package.json` asks for OpenTUI 0.9.1
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-opentui-component); for
 tview (a Go module whose `go.mod` requires tview 0.42, then `go mod tidy` once the items are in), in [Installing a
 tview component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-tview-component);
+for ftxui (a CMake project whose `CMakeLists.txt` fetches FTXUI 7, then `include(cmake/Components.cmake)` and
+`use_components(<target>)`), in [Installing an ftxui
+component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-an-ftxui-component);
 for solid (a Vite app in TypeScript whose `package.json` asks for SolidJS 1.9.20, with Tailwind CSS 4, the registry
 named with `--stack solid`, the base's tokens imported by the app's stylesheet), in [Installing a solid
 component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md#installing-a-solid-component).
@@ -469,7 +472,7 @@ lines and without a word of the template's identity left; it notes a template th
 The manifest's `components` section says where a template's components are: a folder whose files are each a
 component (`dir` and `pattern`, with import `aliases`), components listed by hand with their files (`items`), the
 translation files a component takes along (`messages`), and how they are published (`registry`: shadcn's format
-for React, Vue and Svelte, Bodyshell's native format for avalonia, bubbletea, dioxus, egui, flutter, gpui, gpui-ce,
+for React, Vue and Svelte, Bodyshell's native format for avalonia, bubbletea, dioxus, egui, flutter, ftxui, gpui, gpui-ce,
 ink, opentui, pyside, ratatui, slint, solid, terminalgui, textual, tview, winui and zgx).
 A component's description, which `list --components` shows and the registry publishes, is the comment its file opens
 with (in a `.vue` or `.svelte` file, the comment that opens its `<script>`); its first sentence ends within 200
