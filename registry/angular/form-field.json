@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "form-field",
+  "type": "registry:ui",
+  "title": "Form field",
+  "description": "A field of a form: its label or legend, \"(optional)\" when it may stay empty, a description, and what is wrong with its answer.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "input",
+    "textarea"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.field.optional": "(optional)"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.field.optional": "(facultatif)"
+      },
+      "nested": true
+    }
+  ],
+  "docs": "Form field is in src/components/ui/form-field.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/form-field.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "input",
+      "textarea"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/form-field.ts",
+      "content": "// A field of a form: its label or legend, \"(optional)\" when it may stay\n// empty, a description, and what is wrong with its answer. Both notes are\n// tied to the field by `aria-describedby`, the error by `aria-invalid` too.\n// A text in a native field, or several lines in a text area; choices, one or\n// several, as radio buttons or boxes.\nimport { booleanAttribute, Component, computed, input, model, output } from \"@angular/core\";\nimport { cn } from \"cn\";\n\nimport { inputClass } from \"./input\";\nimport { textareaClass } from \"./textarea\";\nimport { uniqueId } from \"./lib/id\";\n\nexport interface FieldLabels {\n  /** After the label of a field that may stay empty. */\n  readonly optional: string;\n}\n\n/**\n * A text: its label, its field (an area that grows with several lines, with\n * `multiline`) and its notes. `[(value)]` holds the text.\n */\n@Component({\n  selector: \"app-text-field\",\n  host: { class: \"grid gap-1\" },\n  template: `\n    <label\n      [attr.for]=\"id\"\n      class=\"text-sm font-medium wrap-anywhere\"\n      [class.opacity-50]=\"disabled()\"\n      [class.cursor-not-allowed]=\"disabled()\"\n    >\n      {{ label() }}\n      @if (optional()) {\n        <span class=\"font-normal text-muted-foreground\">{{ labels().optional }}</span>\n      }\n    </label>\n    @if (multiline()) {\n      <textarea\n        [id]=\"id\"\n        [class]=\"area()\"\n        [attr.name]=\"name()\"\n        [attr.placeholder]=\"placeholder()\"\n        [value]=\"value()\"\n        [required]=\"!optional()\"\n        [disabled]=\"disabled()\"\n        [attr.aria-invalid]=\"error() === undefined ? null : 'true'\"\n        [attr.aria-describedby]=\"about()\"\n        (input)=\"write($event)\"\n      ></textarea>\n    } @else {\n      <input\n        [id]=\"id\"\n        [class]=\"field()\"\n        autocomplete=\"off\"\n        [attr.name]=\"name()\"\n        [attr.placeholder]=\"placeholder()\"\n        [type]=\"type()\"\n        [value]=\"value()\"\n        [required]=\"!optional()\"\n        [disabled]=\"disabled()\"\n        [attr.aria-invalid]=\"error() === undefined ? null : 'true'\"\n        [attr.aria-describedby]=\"about()\"\n        (input)=\"write($event)\"\n      />\n    }\n    @if (description(); as note) {\n      <p [id]=\"id + '-description'\" class=\"text-xs wrap-anywhere text-muted-foreground\">\n        {{ note }}\n      </p>\n    }\n    @if (error(); as problem) {\n      <p [id]=\"id + '-problem'\" class=\"text-xs text-destructive\">{{ problem }}</p>\n    }\n  `,\n})\nclass TextField {\n  readonly label = input.required<string>();\n  /** The text written: `[value]` and `(valueChange)`, or `[(value)]`. */\n  readonly value = model(\"\");\n  readonly optional = input(false, { transform: booleanAttribute });\n  readonly description = input<string>();\n  /** What is wrong with the answer, in the reader's language. */\n  readonly error = input<string>();\n  readonly size = input<\"xs\" | \"sm\">(\"sm\");\n  readonly placeholder = input<string>();\n  readonly type = input(\"text\");\n  readonly name = input<string>();\n  readonly disabled = input(false, { transform: booleanAttribute });\n  /** Several lines, in an area that grows with them up to a height. */\n  readonly multiline = input(false, { transform: booleanAttribute });\n  readonly labels = input.required<FieldLabels>();\n  /** For the field itself. */\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly id = uniqueId(\"field\");\n\n  protected readonly field = computed(() =>\n    cn(inputClass, this.size() === \"xs\" ? \"h-7 text-xs\" : \"h-8 text-sm\", this.userClass()),\n  );\n\n  protected readonly area = computed(() => cn(textareaClass, this.userClass()));\n\n  /** The notes that describe the field, by their ids. */\n  protected readonly about = computed(() => {\n    const notes = [\n      this.description() === undefined ? undefined : `${this.id}-description`,\n      this.error() === undefined ? undefined : `${this.id}-problem`,\n    ].filter((note) => note !== undefined);\n    return notes.length === 0 ? null : notes.join(\" \");\n  });\n\n  protected write(event: Event): void {\n    this.value.set((event.target as HTMLInputElement | HTMLTextAreaElement).value);\n  }\n}\n\nexport interface ChoiceOption {\n  readonly id: string;\n  readonly label: string;\n  readonly description?: string | undefined;\n  readonly checked: boolean;\n}\n\n/** Choices, one (radio buttons) or several (boxes), then what it holds, such as a text of the reader's own. */\n@Component({\n  selector: \"app-choice-field\",\n  host: { class: \"contents\" },\n  template: `\n    <fieldset\n      class=\"grid gap-1\"\n      [attr.aria-invalid]=\"error() !== undefined\"\n      [attr.aria-describedby]=\"about()\"\n    >\n      <legend class=\"mb-1 text-sm font-medium wrap-anywhere\">\n        {{ legend() }}\n        @if (optional()) {\n          <span class=\"font-normal text-muted-foreground\">{{ labels().optional }}</span>\n        }\n      </legend>\n      @for (option of options(); track option.id) {\n        <label class=\"flex items-start gap-2 text-sm\">\n          <input\n            [type]=\"multiple() ? 'checkbox' : 'radio'\"\n            [name]=\"id\"\n            class=\"mt-0.5 size-4 shrink-0 accent-primary\"\n            [checked]=\"option.checked\"\n            [disabled]=\"disabled()\"\n            (change)=\"choose.emit(option.id)\"\n          />\n          <span class=\"grid gap-0.5\">\n            <span class=\"wrap-anywhere\">{{ option.label }}</span>\n            @if (option.description; as note) {\n              <span class=\"text-xs wrap-anywhere text-muted-foreground\">{{ note }}</span>\n            }\n          </span>\n        </label>\n      }\n      <ng-content />\n      @if (description(); as note) {\n        <p [id]=\"id + '-description'\" class=\"text-xs wrap-anywhere text-muted-foreground\">\n          {{ note }}\n        </p>\n      }\n      @if (error(); as problem) {\n        <p [id]=\"id + '-problem'\" class=\"text-xs text-destructive\">{{ problem }}</p>\n      }\n    </fieldset>\n  `,\n})\nclass ChoiceField {\n  readonly legend = input.required<string>();\n  readonly options = input.required<ReadonlyArray<ChoiceOption>>();\n  readonly optional = input(false, { transform: booleanAttribute });\n  readonly description = input<string>();\n  readonly error = input<string>();\n  /** Several may be ticked: boxes, in place of radio buttons. */\n  readonly multiple = input(false, { transform: booleanAttribute });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly labels = input.required<FieldLabels>();\n  /** An option was ticked or unticked: its id. */\n  readonly choose = output<string>();\n\n  protected readonly id = uniqueId(\"choice\");\n\n  protected readonly about = computed(() => {\n    const notes = [\n      this.description() === undefined ? undefined : `${this.id}-description`,\n      this.error() === undefined ? undefined : `${this.id}-problem`,\n    ].filter((note) => note !== undefined);\n    return notes.length === 0 ? null : notes.join(\" \");\n  });\n}\n\nexport { ChoiceField, TextField };\n",
+      "target": "src/components/ui/form-field.ts"
+    }
+  ]
+}

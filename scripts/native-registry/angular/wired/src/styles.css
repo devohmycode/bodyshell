@@ -1,0 +1,4 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+/* The registry's theme, after Tailwind, as the base item's docs say. */
+@import "./components/ui/theme.css";

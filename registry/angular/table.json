@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Rows and columns under a header that stays in sight while the rows scroll. A column's header sorts by it, and a row is chosen with the pointer or the arrow keys.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "icon"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@angular/cdk",
+        "version": "22.3.2"
+      },
+      {
+        "name": "@angular/common",
+        "version": "22.3.2"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "docs": "Table is in src/components/ui/table.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/table.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "icon"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/table.ts",
+      "content": "// Rows and columns under a header that stays in sight while the rows\n// scroll. A column's header sorts by it, and a row is chosen with the\n// pointer or the arrow keys. On a native table, with the Angular CDK's focus\n// key manager over the rows: they are one stop for the Tab key, the arrow\n// keys move the choice, Home and End go to the first and the last row.\nimport { FocusKeyManager, type FocusableOption } from \"@angular/cdk/a11y\";\nimport { NgTemplateOutlet } from \"@angular/common\";\nimport {\n  afterRenderEffect,\n  Component,\n  computed,\n  contentChildren,\n  Directive,\n  ElementRef,\n  inject,\n  Injector,\n  input,\n  model,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\nimport { ArrowDown, ArrowUp, ChevronsUpDown } from \"lucide\";\n\nimport { Icon } from \"./icon\";\n\n/** The column the rows are sorted by, and which way. */\nexport interface TableSort {\n  readonly key: string;\n  readonly direction: \"ascending\" | \"descending\";\n}\n\n/**\n * The rows sorted as `sort` says, each one's value in the column read by\n * `valueOf`: numbers by size, texts as the reader's language orders them.\n */\nexport function sortRows<T>(\n  rows: ReadonlyArray<T>,\n  sort: TableSort | undefined,\n  valueOf: (row: T, key: string) => string | number,\n): ReadonlyArray<T> {\n  if (sort === undefined) return rows;\n  const collator = new Intl.Collator(document.documentElement.lang || undefined, {\n    numeric: true,\n    sensitivity: \"base\",\n  });\n  const way = sort.direction === \"ascending\" ? 1 : -1;\n  return [...rows].sort((a, b) => {\n    const left = valueOf(a, sort.key);\n    const right = valueOf(b, sort.key);\n    const order =\n      typeof left === \"number\" && typeof right === \"number\"\n        ? left - right\n        : collator.compare(String(left), String(right));\n    return order * way;\n  });\n}\n\n/**\n * The table in its scrolling box, its `<thead>` and `<tbody>` inside, named\n * with `aria-label`: `<app-table [(sort)]=\"sort\" [(selected)]=\"chosen\" class=\"h-60\">`.\n */\n@Component({\n  selector: \"app-table\",\n  host: {\n    \"data-slot\": \"table\",\n    \"[class]\": \"classes()\",\n    // This names the table inside, not the box around it.\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <table\n      role=\"grid\"\n      [attr.aria-label]=\"ariaLabel()\"\n      class=\"w-full border-separate border-spacing-0 text-sm\"\n      (keydown)=\"move($event)\"\n    >\n      <ng-content />\n    </table>\n  `,\n})\nclass Table {\n  /** The column the rows are sorted by: `[(sort)]`. The page sorts its rows (`sortRows`). */\n  readonly sort = model<TableSort>();\n  /** The value of the chosen row: `[(selected)]`. */\n  readonly selected = model<string>();\n  /** What a screen reader calls the table. */\n  readonly ariaLabel = input<string>(undefined, { alias: \"aria-label\" });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  private readonly rows = contentChildren(TableRow, { descendants: true });\n  readonly keys = new FocusKeyManager(this.rows, inject(Injector))\n    .withVerticalOrientation()\n    .withHomeAndEnd()\n    .withPageUpDown();\n\n  /** The row the Tab key stops at: the chosen one, else the first. */\n  readonly tabStop = computed((): TableRow | undefined => {\n    const rows = this.rows();\n    return rows.find((row) => row.value() === this.selected()) ?? rows[0];\n  });\n\n  protected readonly classes = computed(() =>\n    cn(\"block overflow-auto rounded-lg border bg-card\", this.userClass()),\n  );\n\n  constructor() {\n    // The arrow keys start from the chosen row, wherever the rows have moved to.\n    afterRenderEffect(() => {\n      const chosen = this.rows().find((row) => row.value() === this.selected());\n      if (chosen !== undefined) this.keys.updateActiveItem(chosen);\n    });\n  }\n\n  /** A header was pressed: its column sorts the rows, the other way round when it already did. */\n  sortBy(key: string): void {\n    const now = this.sort();\n    this.sort.set({\n      key,\n      direction: now?.key === key && now.direction === \"ascending\" ? \"descending\" : \"ascending\",\n    });\n  }\n\n  protected move(event: KeyboardEvent): void {\n    const row = this.rows().find((each) => each.contains(event.target));\n    if (row === undefined) return;\n    this.keys.updateActiveItem(row);\n    // The key manager moves the focus, and the row that takes it is chosen.\n    this.keys.onKeydown(event);\n  }\n}\n\n/** A row of the body, with the value that identifies it: `<tr [appTableRow]=\"file.id\">`. */\n@Directive({\n  selector: \"tr[appTableRow]\",\n  host: {\n    \"data-slot\": \"table-row\",\n    \"[attr.aria-selected]\": \"selected()\",\n    \"[attr.tabindex]\": \"tabStop() ? 0 : -1\",\n    \"[class]\": \"classes()\",\n    \"(click)\": \"choose()\",\n    \"(focus)\": \"choose()\",\n  },\n})\nclass TableRow implements FocusableOption {\n  /** Not required: the table reads every row's value as soon as the rows are there, before their inputs. */\n  readonly value = input(\"\", { alias: \"appTableRow\" });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly table = inject(Table);\n  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n\n  protected readonly selected = computed(() => this.table.selected() === this.value());\n  protected readonly tabStop = computed((): boolean => this.table.tabStop() === this);\n  protected readonly classes = computed(() =>\n    cn(\n      \"scroll-mt-9 cursor-default outline-none select-none hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:hover:bg-primary/90 dark:aria-selected:hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)]\",\n      this.userClass(),\n    ),\n  );\n\n  focus(): void {\n    this.element.focus();\n  }\n\n  contains(target: EventTarget | null): boolean {\n    return target instanceof Node && this.element.contains(target);\n  }\n\n  protected choose(): void {\n    this.table.selected.set(this.value());\n  }\n}\n\n/**\n * A column's header, sticky at the top: `<th appTableHead>`, or\n * `<th appTableHead=\"size\">` for a column the rows can be sorted by.\n */\n@Component({\n  selector: \"th[appTableHead]\",\n  imports: [Icon, NgTemplateOutlet],\n  host: {\n    \"data-slot\": \"table-head\",\n    scope: \"col\",\n    \"[attr.aria-sort]\": \"ariaSort()\",\n    \"[class]\": \"classes()\",\n  },\n  template: `\n    <ng-template #label><ng-content /></ng-template>\n    @if (key()) {\n      <button\n        type=\"button\"\n        class=\"-mx-2 inline-flex h-7 items-center gap-1 rounded-md px-2 font-medium outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50\"\n        (click)=\"table.sortBy(key())\"\n      >\n        <ng-container [ngTemplateOutlet]=\"label\" />\n        <svg [appIcon]=\"arrow()\" class=\"size-3.5\" [class.opacity-40]=\"ariaSort() === 'none'\"></svg>\n      </button>\n    } @else {\n      <ng-container [ngTemplateOutlet]=\"label\" />\n    }\n  `,\n})\nclass TableHead {\n  /** The column's key, when the rows can be sorted by it. */\n  readonly key = input(\"\", { alias: \"appTableHead\" });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly table = inject(Table);\n\n  protected readonly ariaSort = computed(() => {\n    const sort = this.table.sort();\n    if (this.key() === \"\") return null;\n    return sort?.key === this.key() ? sort.direction : \"none\";\n  });\n  protected readonly arrow = computed(() => {\n    const sort = this.ariaSort();\n    return sort === \"ascending\" ? ArrowUp : sort === \"descending\" ? ArrowDown : ChevronsUpDown;\n  });\n  protected readonly classes = computed(() =>\n    cn(\n      \"sticky top-0 z-10 h-9 bg-card px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** A cell of the body: `<td appTableCell>`; `class=\"text-right\"` for figures. */\n@Directive({\n  selector: \"td[appTableCell]\",\n  host: {\n    \"data-slot\": \"table-cell\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass TableCell {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"border-b px-3 py-2 align-middle whitespace-nowrap tabular-nums [tr:last-child>&]:border-b-0\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport { Table, TableCell, TableHead, TableRow };\n",
+      "target": "src/components/ui/table.ts"
+    }
+  ]
+}

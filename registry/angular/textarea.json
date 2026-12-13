@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "A field for several lines of text, styled like the one-line field. It grows with what is written up to about nine lines (`max-h-48`), then scrolls; a `class` with another `max-h-*` moves that limit.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Textarea is in src/components/ui/textarea.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/textarea.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/textarea.ts",
+      "content": "// A field for several lines of text, styled like the one-line field. It\n// grows with what is written up to about nine lines (`max-h-48`), then\n// scrolls; a `class` with another `max-h-*` moves that limit. A directive on\n// a native `<textarea>`.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n/** The area's look, which the labelled field of form-field.ts shares. */\nconst textareaClass =\n  \"flex field-sizing-content max-h-48 min-h-16 w-full overflow-y-auto rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40\";\n\n@Directive({\n  selector: \"textarea[appTextarea]\",\n  host: {\n    \"data-slot\": \"textarea\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Textarea {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(textareaClass, this.userClass()));\n}\n\nexport { Textarea, textareaClass };\n",
+      "target": "src/components/ui/textarea.ts"
+    }
+  ]
+}

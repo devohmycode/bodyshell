@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "glass-swap",
+  "type": "registry:ui",
+  "title": "Glass swap",
+  "description": "A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur.",
+  "categories": [
+    "glass"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "glass-stage"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Glass swap is in src/components/ui/glass-swap.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/glass-swap.md",
+  "meta": {
+    "template": "angular",
+    "module": "glass",
+    "components": [
+      "glass-stage"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/glass-swap.ts",
+      "content": "// A label that changes as the liquid-glass kit's GlassSwap does: text comes in letter by letter, an icon\n// rises in as one piece. Each letter comes out of a blur and the dark, an icon out of a soft blur. Nothing\n// plays for what is there from the start; under reduced motion the new label fades in.\n//\n// Text through `text` (`<app-glass-swap [text]=\"label\" />`); anything else as content, with a `swapKey`\n// that tells one label from the next (`<app-glass-swap [swapKey]=\"icon\">…</app-glass-swap>`).\nimport {\n  afterRenderEffect,\n  booleanAttribute,\n  Component,\n  computed,\n  ElementRef,\n  inject,\n  input,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\n\nimport { injectGlassConfig } from \"./glass-stage\";\nimport { enterLabel, type SwapTempo } from \"./lib/glass/motion\";\n\n@Component({\n  selector: \"app-glass-swap\",\n  host: {\n    \"data-slot\": \"glass-swap\",\n    \"[class]\": \"classes()\",\n  },\n  template: `\n    @if (letters(); as list) {\n      <span aria-hidden=\"true\">\n        @for (letter of list; track $index) {\n          <span data-glass-letter=\"\" class=\"inline-block whitespace-pre\">{{ letter }}</span>\n        }\n      </span>\n      <span class=\"sr-only\">{{ text() }}</span>\n    } @else if (text() !== undefined) {\n      {{ text() }}\n    } @else {\n      <ng-content />\n    }\n  `,\n})\nclass GlassSwap {\n  /** The label as text: it comes in letter by letter. Leave it out to put anything else in the content. */\n  readonly text = input<string>();\n  /** What tells one label from the next when it is not text (an icon's name). */\n  readonly swapKey = input<string>();\n  /** The tempo of the change: the GlassConfig's around, else default; quick plays it in 250 ms. */\n  readonly tempo = input<SwapTempo>();\n  /** Text rises in as one piece too, as an icon does. */\n  readonly whole = input(false, { transform: booleanAttribute });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  private readonly config = injectGlassConfig();\n  private readonly key = computed(() => this.swapKey() ?? this.text() ?? \"\");\n  private readonly pace = computed<SwapTempo>(() => this.tempo() ?? this.config?.tempo() ?? \"default\");\n  protected readonly letters = computed(() => {\n    const text = this.text();\n    return this.whole() || text === undefined ? null : Array.from(text);\n  });\n  protected readonly classes = computed(() => cn(\"inline-flex items-center\", this.userClass()));\n\n  constructor() {\n    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;\n    let shown: string | null = null;\n    // Once the new label is on the page, before it is painted, it plays its entrance.\n    afterRenderEffect(() => {\n      const key = this.key();\n      const pace = this.pace();\n      const before = shown;\n      shown = key;\n      if (before !== null && before !== key) enterLabel(element, pace);\n    });\n  }\n}\n\nexport { GlassSwap };\n",
+      "target": "src/components/ui/glass-swap.ts"
+    }
+  ]
+}

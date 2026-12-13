@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "base",
+  "type": "registry:style",
+  "title": "Angular base",
+  "description": "What every Angular component stands on: the colour tokens in light and dark with the Tailwind CSS 4 theme that names them, the borders, animations and reduced motion the components take for granted, the ids that tie a label to what it names, and the English and French catalogues the components' texts go into.",
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "packages": {
+    "npm": [
+      {
+        "name": "tw-animate-css",
+        "version": "1.4.0"
+      }
+    ]
+  },
+  "docs": "An Angular 22.3 app (@angular/core ^22.3.0) with Tailwind CSS 4 (tailwindcss, @tailwindcss/postcss and postcss, with a .postcssrc.json that names @tailwindcss/postcss), and in tsconfig.json \"strict\": true. Import the theme in src/styles.css after Tailwind: @import \"tailwindcss\"; then @import \"./components/ui/theme.css\";. Put class=\"dark\" on <html> for the dark theme. A component is standalone: import it in the component whose template uses it, and give it its texts in its labels input, from src/i18n/en.ts or fr.ts (en.ui.dialog for a dialog), where each item puts them and the app adds its own.",
+  "meta": {
+    "template": "angular"
+  },
+  "files": [
+    {
+      "path": "src/components/ui/theme.css",
+      "content": "/*\n * The theme the components of components/ui draw with: the colour tokens in\n * light and dark, the Tailwind theme that names them, what every component\n * takes for granted (its borders, the animations of tw-animate-css, motion\n * cut under reduced motion), then each component's own rules. Imported by\n * styles.css after Tailwind CSS.\n */\n@import \"tw-animate-css\";\n\n/* `.dark` on <html> switches the theme. */\n@custom-variant dark (&:is(.dark *));\n\n/*\n * Cool greys with one blue-violet accent. The dark theme is nearly black,\n * its borders faint. A theme of the app's own sets the same variables on\n * <html>; where the app also writes them in hex (a theme picker's previews),\n * change them together.\n */\n:root {\n  --radius: 0.625rem;\n  --background: oklch(0.995 0.001 270);\n  --foreground: oklch(0.17 0.01 270);\n  --card: oklch(1 0 0);\n  --card-foreground: oklch(0.17 0.01 270);\n  --popover: oklch(1 0 0);\n  --popover-foreground: oklch(0.17 0.01 270);\n  --primary: oklch(0.53 0.2 270);\n  --primary-foreground: oklch(0.99 0 0);\n  --secondary: oklch(0.965 0.003 270);\n  --secondary-foreground: oklch(0.2 0.01 270);\n  --muted: oklch(0.965 0.003 270);\n  --muted-foreground: oklch(0.52 0.012 270);\n  --accent: oklch(0.955 0.004 270);\n  --accent-foreground: oklch(0.2 0.01 270);\n  --destructive: oklch(0.577 0.245 27.325);\n  /* Amber and emerald 700, not 600: both are written as text on the page,\n   * where the 600 steps read at 3.2 and 3.6:1 only (5 and 5.3:1 now). */\n  --warning: oklch(0.555 0.163 48.998);\n  --success: oklch(0.508 0.118 165.612);\n  --border: oklch(0.92 0.004 270);\n  --input: oklch(0.9 0.005 270);\n  --ring: oklch(0.53 0.2 270);\n  --sidebar: oklch(0.975 0.003 270);\n  --sidebar-foreground: oklch(0.17 0.01 270);\n  --sidebar-accent: oklch(0.93 0.005 270);\n  --sidebar-accent-foreground: oklch(0.17 0.01 270);\n  --sidebar-border: oklch(0.92 0.004 270);\n  /*\n   * A chart's series, in a fixed order. Each theme has its own steps of the\n   * same seven hues; three of the light ones are faint on white, so a name\n   * always stands beside the colour.\n   */\n  --chart-1: #2a78d6;\n  --chart-2: #eb6834;\n  --chart-3: #1baf7a;\n  --chart-4: #eda100;\n  --chart-5: #e87ba4;\n  --chart-6: #008300;\n  --chart-7: #7a5ad1;\n}\n\n.dark {\n  --background: oklch(0.13 0.004 270);\n  --foreground: oklch(0.96 0.003 270);\n  --card: oklch(0.17 0.005 270);\n  --card-foreground: oklch(0.96 0.003 270);\n  --popover: oklch(0.19 0.005 270);\n  --popover-foreground: oklch(0.96 0.003 270);\n  --primary: oklch(0.62 0.19 270);\n  /* Dark ink, not white: white reads at 3.7:1 only on this lighter accent. */\n  --primary-foreground: oklch(0.16 0.03 270);\n  --secondary: oklch(0.22 0.006 270);\n  --secondary-foreground: oklch(0.96 0.003 270);\n  --muted: oklch(0.21 0.005 270);\n  --muted-foreground: oklch(0.68 0.01 270);\n  --accent: oklch(0.23 0.006 270);\n  --accent-foreground: oklch(0.96 0.003 270);\n  --destructive: oklch(0.704 0.191 22.216);\n  --warning: oklch(0.769 0.188 70.08);\n  --success: oklch(0.696 0.17 162.48);\n  --border: oklch(1 0 0 / 7%);\n  --input: oklch(1 0 0 / 11%);\n  --ring: oklch(0.62 0.19 270);\n  --sidebar: oklch(0.105 0.004 270);\n  --sidebar-foreground: oklch(0.96 0.003 270);\n  --sidebar-accent: oklch(0.2 0.006 270);\n  --sidebar-accent-foreground: oklch(0.96 0.003 270);\n  --sidebar-border: oklch(1 0 0 / 6%);\n  --chart-1: #3987e5;\n  --chart-2: #d95926;\n  --chart-3: #199e70;\n  --chart-4: #c98500;\n  --chart-5: #d55181;\n  --chart-6: #0ca30c;\n  --chart-7: #9278e6;\n}\n\n@theme inline {\n  --color-background: var(--background);\n  --color-foreground: var(--foreground);\n  --color-card: var(--card);\n  --color-card-foreground: var(--card-foreground);\n  --color-popover: var(--popover);\n  --color-popover-foreground: var(--popover-foreground);\n  --color-primary: var(--primary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-secondary: var(--secondary);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-muted: var(--muted);\n  --color-muted-foreground: var(--muted-foreground);\n  --color-accent: var(--accent);\n  --color-accent-foreground: var(--accent-foreground);\n  --color-destructive: var(--destructive);\n  --color-warning: var(--warning);\n  --color-success: var(--success);\n  --color-border: var(--border);\n  --color-input: var(--input);\n  --color-ring: var(--ring);\n  --color-sidebar: var(--sidebar);\n  --color-sidebar-foreground: var(--sidebar-foreground);\n  --color-sidebar-accent: var(--sidebar-accent);\n  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);\n  --color-sidebar-border: var(--sidebar-border);\n  --color-chart-1: var(--chart-1);\n  --color-chart-2: var(--chart-2);\n  --color-chart-3: var(--chart-3);\n  --color-chart-4: var(--chart-4);\n  --color-chart-5: var(--chart-5);\n  --color-chart-6: var(--chart-6);\n  --color-chart-7: var(--chart-7);\n  --radius-sm: calc(var(--radius) - 4px);\n  --radius-md: calc(var(--radius) - 2px);\n  --radius-lg: var(--radius);\n  --radius-xl: calc(var(--radius) + 4px);\n  /* Below text-xs (12px), for metadata and counters. */\n  --text-2xs: 0.6875rem;\n  --text-2xs--line-height: calc(1 / 0.6875);\n}\n\n@layer base {\n  * {\n    @apply border-border outline-ring/50;\n  }\n}\n\n/*\n * Motion respects the system's choice: under reduced motion every animation\n * and transition is one instant step, so a state still shows and nothing loops.\n */\n@media (prefers-reduced-motion: reduce) {\n  *,\n  ::before,\n  ::after,\n  ::details-content {\n    animation-duration: 0.01ms !important;\n    animation-iteration-count: 1 !important;\n    transition-duration: 0.01ms !important;\n    scroll-behavior: auto !important;\n  }\n}\n\n/* What a component adds to the theme: its rules and its animations, one block each. */\n",
+      "target": "src/components/ui/theme.css"
+    },
+    {
+      "path": "src/components/ui/lib/id.ts",
+      "content": "// Ids that tie a label or a note to what it names (`for`, `aria-labelledby`,\n// `aria-describedby`, `aria-controls`): each one unique in the page.\n\nlet last = 0;\n\n/** A new id that starts with `prefix`: `field-3`. */\nexport const uniqueId = (prefix: string): string => `${prefix}-${++last}`;\n",
+      "target": "src/components/ui/lib/id.ts"
+    },
+    {
+      "path": "src/i18n/en.ts",
+      "content": "// English messages: the reference. A message is a string, or a function when it\n// holds a value. fr.ts must give the same messages (its type is this object's),\n// and scripts/check-messages.mjs checks that each one is used and that no text\n// is written in a component instead. `ui` holds what the components of\n// components/ui say: each one takes these texts in its `labels` property.\n\nexport const en = {\n};\n",
+      "target": "src/i18n/en.ts"
+    },
+    {
+      "path": "src/i18n/fr.ts",
+      "content": "// French messages: the same as en.ts, which the compiler checks through their\n// type and scripts/check-messages.mjs through their keys.\nimport type { en } from \"./en\";\n\nexport const fr: typeof en = {\n};\n",
+      "target": "src/i18n/fr.ts"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "A grey shape where content will stand, pulsing while it loads. After the Skeleton of affectUI (MIT) and of shadcn/ui. A directive on a `<div>` that its classes size.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Skeleton is in src/components/ui/skeleton.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/skeleton.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/skeleton.ts",
+      "content": "// A grey shape where content will stand, pulsing while it loads. After the\n// Skeleton of affectUI (MIT) and of shadcn/ui. A directive on a `<div>` that\n// its classes size.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"[appSkeleton]\",\n  host: {\n    \"data-slot\": \"skeleton\",\n    \"aria-hidden\": \"true\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Skeleton {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"animate-pulse rounded-md bg-muted\", this.userClass()),\n  );\n}\n\nexport { Skeleton };\n",
+      "target": "src/components/ui/skeleton.ts"
+    }
+  ]
+}

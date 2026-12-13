@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A thin line between two parts of a screen, across or down (`orientation`). A directive on an `<hr>` or a `<div>`, which a screen reader hears as a separator.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Separator is in src/components/ui/separator.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/separator.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/separator.ts",
+      "content": "// A thin line between two parts of a screen, across or down\n// (`orientation`). A directive on an `<hr>` or a `<div>`, which a screen\n// reader hears as a separator.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Directive({\n  selector: \"[appSeparator]\",\n  host: {\n    \"data-slot\": \"separator\",\n    role: \"separator\",\n    \"[attr.aria-orientation]\": \"orientation() === 'vertical' ? 'vertical' : null\",\n    \"[attr.data-orientation]\": \"orientation()\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Separator {\n  readonly orientation = input<\"horizontal\" | \"vertical\">(\"horizontal\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"shrink-0 border-none bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-auto data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport { Separator };\n",
+      "target": "src/components/ui/separator.ts"
+    }
+  ]
+}

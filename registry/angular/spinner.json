@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "A turning circle that says something is loading; a screen reader hears the word given in `labels`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "icon"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.spinner.loading": "Loading"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.spinner.loading": "Chargement"
+      },
+      "nested": true
+    }
+  ],
+  "docs": "Spinner is in src/components/ui/spinner.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/spinner.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "icon"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/spinner.ts",
+      "content": "// A turning circle that says something is loading; a screen reader hears the\n// word given in `labels`.\nimport { Component, computed, input } from \"@angular/core\";\nimport { cn } from \"cn\";\nimport { LoaderCircle } from \"lucide\";\n\nimport { Icon } from \"./icon\";\n\n@Component({\n  selector: \"app-spinner\",\n  imports: [Icon],\n  host: {\n    \"data-slot\": \"spinner\",\n    role: \"status\",\n    \"[attr.aria-label]\": \"labels().loading\",\n    class: \"inline-flex shrink-0\",\n  },\n  template: `<svg [appIcon]=\"circle\" [class]=\"classes()\"></svg>`,\n})\nclass Spinner {\n  /** What a screen reader says while it turns. */\n  readonly labels = input.required<{ readonly loading: string }>();\n  /** For the circle: its size, its colour. */\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly circle = LoaderCircle;\n  protected readonly classes = computed(() => cn(\"size-4 animate-spin\", this.userClass()));\n}\n\nexport { Spinner };\n",
+      "target": "src/components/ui/spinner.ts"
+    }
+  ]
+}

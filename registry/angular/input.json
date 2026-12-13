@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "input",
+  "type": "registry:ui",
+  "title": "Input",
+  "description": "A one-line text field: outlined, ringed while it has the focus, and edged in red when `aria-invalid` says its value is wrong. A directive on a native `<input>`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Input is in src/components/ui/input.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/input.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/input.ts",
+      "content": "// A one-line text field: outlined, ringed while it has the focus, and edged\n// in red when `aria-invalid` says its value is wrong. A directive on a native\n// `<input>`.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n/** The field's look, which the labelled field of form-field.ts shares. */\nconst inputClass =\n  \"h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40\";\n\n@Directive({\n  selector: \"input[appInput]\",\n  host: {\n    \"data-slot\": \"input\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Input {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(inputClass, this.userClass()));\n}\n\nexport { Input, inputClass };\n",
+      "target": "src/components/ui/input.ts"
+    }
+  ]
+}

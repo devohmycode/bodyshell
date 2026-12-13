@@ -662,7 +662,7 @@ export async function addNativeItems(o: {
         // A TypeScript or C++ catalogue is a module the base item brings: its texts go into the object it exports (the
         // list it declares).
         const there = files.get(target);
-        const merged = there === null ? null : mergeCodeTexts(target, there, m.texts);
+        const merged = there === null ? null : mergeCodeTexts(target, there, m.texts, m.nested);
         if (!merged) {
           const none = textsFormat(target) === 'cpp' ? 'declares no list of texts (… = std::to_array<Text>({ … });)' : 'exports no object of texts (export const … = { … })';
           throw new BodyshellError('E_EXISTS', `${from}: its texts go into ${target}, which ${there === null ? 'the project lacks' : none}`, {

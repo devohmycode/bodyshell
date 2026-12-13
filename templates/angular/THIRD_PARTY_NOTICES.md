@@ -10,7 +10,7 @@ installed by npm or Cargo with their own licence files; none of their code is co
 
 ## Decurion
 
-Files: the whole template, through the React and Solid templates. The tokens of `src/styles.css`, the preferences,
+Files: the whole template, through the React and Solid templates. The tokens of `src/components/ui/theme.css`, the preferences,
 the theme tracking, the veil, the bundled themes' palette roles and the shell come from Decurion (`apps/web`,
 `packages/ui`, `packages/contracts`, `packages/shared`), without its server or its translations.
 
@@ -21,7 +21,7 @@ Copyright (c) 2026 DevOhMyCode. MIT licence.
 Files: in `src/components/ui/`, `alert.ts`, `badge.ts`, `button.ts`, `confirm-dialog.ts`, `dialog.ts`,
 `dropdown-menu.ts`, `form-field.ts`, `input.ts`, `kbd.ts`, `label.ts`, `native-select.ts`, `popover.ts`,
 `separator.ts`, `sliding-marker.ts`, `spinner.ts` and `textarea.ts`, and the neutral theme colours in
-`src/styles.css`.
+`src/components/ui/theme.css`.
 
 Source: the shadcn/ui registry, "base-nova" style (components on Base UI), as Decurion and the React template adapted
 it: Lucide icons, texts passed through a `labels` property. Here the classes are kept and the components rewritten
@@ -33,7 +33,7 @@ Copyright (c) 2023 shadcn. MIT licence.
 
 Files: in `src/components/ui/`, `avatar.ts`, `card.ts`, `checkbox.ts`, `switch.ts`, `tooltip.ts`, `tabs.ts`,
 `collapsible.ts`, `progress.ts`, `scroll-area.ts`, `skeleton.ts` and `empty-state.ts`, with the animations they
-use in `src/styles.css`.
+use in `src/components/ui/theme.css`.
 
 These components were written for the React template, which takes from these two libraries the list of components,
 the shape of their properties and their behaviour, not their files; this template ports them to Angular and the

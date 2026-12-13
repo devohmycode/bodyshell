@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "Avatar",
+  "description": "A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Avatar is in src/components/ui/avatar.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/avatar.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/avatar.ts",
+      "content": "// A person or an agent as a small picture: the image, or the initials on a\n// quiet fill while it loads and where there is none. A dot in its corner says\n// a status, and a group overlaps its avatars and ends with a count. After the\n// Avatar of affectUI (MIT). Directives on the elements of the page:\n// `<span appAvatar>`, `<img appAvatarImage>`, `<span appAvatarFallback>`…\nimport { computed, Directive, inject, input, signal } from \"@angular/core\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\n\nconst avatarVariants = cva(\n  \"relative inline-flex shrink-0 align-middle font-medium text-muted-foreground select-none\",\n  {\n    variants: {\n      size: {\n        xs: \"size-5 text-[0.6rem]\",\n        sm: \"size-6 text-[0.65rem]\",\n        default: \"size-8 text-xs\",\n        lg: \"size-10 text-sm\",\n      },\n      shape: {\n        circle: \"rounded-full\",\n        square: \"rounded-[30%]\",\n      },\n    },\n    defaultVariants: { size: \"default\", shape: \"circle\" },\n  },\n);\n\ntype AvatarLook = VariantProps<typeof avatarVariants>;\n\n/** The first letters of the first and last words of a name, at most two. */\nfunction initialsOf(name: string): string {\n  const words = name.trim().split(/\\s+/).filter(Boolean);\n  const first = words[0]?.[0] ?? \"\";\n  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? \"\") : \"\";\n  return (first + last).toUpperCase();\n}\n\n@Directive({\n  selector: \"[appAvatar]\",\n  host: {\n    \"data-slot\": \"avatar\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Avatar {\n  readonly size = input<AvatarLook[\"size\"]>(\"default\");\n  readonly shape = input<AvatarLook[\"shape\"]>(\"circle\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  /** The picture inside has loaded: until then, and where there is none, the fallback shows. */\n  readonly loaded = signal(false);\n\n  protected readonly classes = computed(() =>\n    cn(avatarVariants({ size: this.size(), shape: this.shape() }), this.userClass()),\n  );\n}\n\n/** The picture: an `<img>` inside the avatar, shown once it has loaded. */\n@Directive({\n  selector: \"img[appAvatarImage]\",\n  host: {\n    \"data-slot\": \"avatar-image\",\n    \"[class]\": \"classes()\",\n    \"[hidden]\": \"!avatar.loaded()\",\n    \"(load)\": \"avatar.loaded.set(true)\",\n    \"(error)\": \"avatar.loaded.set(false)\",\n  },\n})\nclass AvatarImage {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly avatar = inject(Avatar);\n  protected readonly classes = computed(() =>\n    cn(\"size-full rounded-[inherit] object-cover\", this.userClass()),\n  );\n}\n\n/** What shows while there is no picture: initials, or an icon. */\n@Directive({\n  selector: \"[appAvatarFallback]\",\n  host: {\n    \"data-slot\": \"avatar-fallback\",\n    \"[class]\": \"classes()\",\n    \"[hidden]\": \"avatar.loaded()\",\n  },\n})\nclass AvatarFallback {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly avatar = inject(Avatar);\n  protected readonly classes = computed(() =>\n    cn(\n      \"flex size-full items-center justify-center rounded-[inherit] bg-muted [&_svg:not([class*='size-'])]:size-[55%]\",\n      this.userClass(),\n    ),\n  );\n}\n\nconst statusVariants = cva(\n  \"absolute -right-px -bottom-px size-[30%] min-h-2 min-w-2 rounded-full ring-2 ring-background\",\n  {\n    variants: {\n      status: {\n        online: \"bg-success\",\n        busy: \"bg-destructive\",\n        away: \"bg-warning\",\n        offline: \"bg-muted-foreground\",\n      },\n    },\n    defaultVariants: { status: \"online\" },\n  },\n);\n\n/** A dot in the avatar's corner; `label` is what a screen reader says for it. */\n@Directive({\n  selector: \"[appAvatarStatus]\",\n  host: {\n    \"data-slot\": \"avatar-status\",\n    role: \"img\",\n    \"[attr.aria-label]\": \"label()\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AvatarStatus {\n  readonly status = input<VariantProps<typeof statusVariants>[\"status\"]>(\"online\");\n  readonly label = input.required<string>();\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(statusVariants({ status: this.status() }), this.userClass()),\n  );\n}\n\n@Directive({\n  selector: \"[appAvatarGroup]\",\n  host: {\n    \"data-slot\": \"avatar-group\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AvatarGroup {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"flex items-center -space-x-1.5 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** The avatars a group leaves out, as a count: `+3`. */\n@Directive({\n  selector: \"[appAvatarGroupCount]\",\n  host: {\n    \"data-slot\": \"avatar\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass AvatarGroupCount {\n  readonly size = input<AvatarLook[\"size\"]>(\"default\");\n  readonly shape = input<AvatarLook[\"shape\"]>(\"circle\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      avatarVariants({ size: this.size(), shape: this.shape() }),\n      \"items-center justify-center bg-muted tabular-nums\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport {\n  Avatar,\n  AvatarFallback,\n  AvatarGroup,\n  AvatarGroupCount,\n  AvatarImage,\n  AvatarStatus,\n  initialsOf,\n};\n",
+      "target": "src/components/ui/avatar.ts"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "A small label in a pill for a status, a count or a tag: filled with the accent, quiet (neutral), outlined, bare until hovered, or tinted with the success, warning or danger colour.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Badge is in src/components/ui/badge.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/badge.md",
+  "meta": {
+    "template": "angular",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/badge.ts",
+      "content": "// A small label in a pill for a status, a count or a tag: filled with the\n// accent, quiet (neutral), outlined, bare until hovered, or tinted with the\n// success, warning or danger colour. A directive on a `<span>` or a link.\nimport { computed, Directive, input } from \"@angular/core\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\n\nconst badgeVariants = cva(\n  \"group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:pointer-events-none [&>svg]:size-3!\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground\",\n        secondary: \"bg-secondary text-secondary-foreground\",\n        // The status colours are drawn toward the text: on their tint they\n        // read in both themes, where the bare colour would not on a light\n        // canvas.\n        success:\n          \"bg-success/15 text-[color-mix(in_oklch,var(--color-success)_60%,var(--color-foreground))] dark:bg-success/20\",\n        warning:\n          \"bg-warning/15 text-[color-mix(in_oklch,var(--color-warning)_60%,var(--color-foreground))] dark:bg-warning/20\",\n        destructive:\n          \"bg-destructive/10 text-[color-mix(in_oklch,var(--color-destructive)_80%,var(--color-foreground))] dark:bg-destructive/20\",\n        outline: \"border-border text-foreground\",\n        ghost: \"hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\n@Directive({\n  selector: \"[appBadge]\",\n  host: {\n    \"data-slot\": \"badge\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass Badge {\n  readonly variant = input<VariantProps<typeof badgeVariants>[\"variant\"]>(\"default\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(badgeVariants({ variant: this.variant() }), this.userClass()),\n  );\n}\n\nexport { Badge, badgeVariants };\n",
+      "target": "src/components/ui/badge.ts"
+    }
+  ]
+}

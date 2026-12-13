@@ -1,0 +1,32 @@
+{
+  "name": "native-app",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/common": "@ANGULAR@",
+    "@angular/compiler": "@ANGULAR@",
+    "@angular/core": "@ANGULAR_CORE@",
+    "@angular/forms": "@ANGULAR@",
+    "@angular/platform-browser": "@ANGULAR@",
+    "@angular/router": "@ANGULAR@",
+    "rxjs": "@RXJS@",
+    "tslib": "@TSLIB@"
+  },
+  "devDependencies": {
+    "@angular/build": "@ANGULAR_BUILD@",
+    "@angular/cli": "@ANGULAR_CLI@",
+    "@angular/compiler-cli": "@ANGULAR_COMPILER_CLI@",
+    "@tailwindcss/postcss": "@TAILWINDCSS_POSTCSS@",
+    "jsdom": "31.3.0",
+    "postcss": "@POSTCSS@",
+    "tailwindcss": "@TAILWINDCSS@",
+    "typescript": "@TYPESCRIPT@",
+    "vitest": "5.1.2"
+  }
+}

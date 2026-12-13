@@ -4,7 +4,8 @@
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
 #   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, `go mod init`, a WinUI 3, an
-#     Avalonia, a Terminal.Gui, an Ink, an OpenTUI, a CMake or a Vite and Solid project written by hand, set up as the registry's base item says), to which
+#     Avalonia, a Terminal.Gui, an Ink, an OpenTUI, a CMake, a Vite and Solid or an Angular project written by hand, set
+#     up as the registry's base item says), to which
 #     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
@@ -21,7 +22,10 @@
 # both projects get a screen of every component and tests that drive it on Ink's test terminal, with Unicode and ASCII
 # symbols, in English and in French, the demo agent playing into the agent components (scripts/native-registry/ink).
 # opentui's are TypeScript on OpenTUI and React, run by Bun: the same screen and tests, drawn by OpenTUI's test
-# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui). ftxui's are C++ on FTXUI,
+# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui). angular's are standalone
+# Angular components: there the hand-written app (as `ng new` makes it) gets a page of every base component and tests
+# that render it in jsdom, in English and in French, and the builder's warnings fail the build
+# (scripts/native-registry/angular). ftxui's are C++ on FTXUI,
 # built with CMake: both projects build with warnings as errors in their own code and pass their tests under CTest; the
 # hand-written project (scripts/native-registry/ftxui) gets a test that draws every component on FTXUI's screen in
 # memory, with Unicode and ASCII symbols, in English and in French, the demo agent playing into a conversation.
@@ -29,7 +33,7 @@
 # component and tests that drive it in Chromium, keyboard, words in English and in French and an accessibility audit
 # in both themes (scripts/native-registry/solid); the project made by create-bodyshell has its build and verify.
 #
-#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|ftxui|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|solid|terminalgui|textual|tview|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh angular|avalonia|bubbletea|dioxus|egui|flutter|ftxui|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|solid|terminalgui|textual|tview|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
@@ -563,6 +567,43 @@ smoke.log
       cp "$project/wired/test/showcase.test.tsx" "$1/test/"
     }
     ;;
+  angular)
+    ecosystem=npm
+    # The Angular builder reports what it lets through (a budget passed, a template's diagnostic) as warnings.
+    build_warning='\[WARNING\]'
+    project="$root/scripts/native-registry/angular"
+    template="$root/templates/angular"
+    # An Angular app as `ng new` makes it (zoneless, strict, tested by Vitest in jsdom), with Tailwind CSS 4 as the base
+    # item's docs ask: Angular and its tools at the template's versions, which the items' range takes.
+    fresh_project() { # <folder> <toolkit package> <toolkit version>
+      cp -R "$project/project/." "$1/"
+      node -e '
+        const fs = require("fs");
+        const [from, to, template] = process.argv.slice(1);
+        const pkg = JSON.parse(fs.readFileSync(template, "utf8"));
+        const deps = pkg.dependencies, dev = pkg.devDependencies;
+        const fill = {
+          ANGULAR: deps["@angular/common"], ANGULAR_CORE: deps["@angular/core"], RXJS: deps.rxjs, TSLIB: deps.tslib,
+          ANGULAR_BUILD: dev["@angular/build"], ANGULAR_CLI: dev["@angular/cli"], ANGULAR_COMPILER_CLI: dev["@angular/compiler-cli"],
+          TAILWINDCSS: dev.tailwindcss, TAILWINDCSS_POSTCSS: dev["@tailwindcss/postcss"], POSTCSS: dev.postcss, TYPESCRIPT: dev.typescript,
+        };
+        fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/@([A-Z_]+)@/g, (_, name) => fill[name]));
+      ' "$project/project/package.json" "$1/package.json" "$template/package.json"
+      printf 'node_modules/\ndist/\n.angular/\nout-tsc/\n' > "$1/.gitignore"
+    }
+    # The base item alone: the app builds and passes its test before any component brings a text to the catalogues.
+    base_alone() { # <folder>
+      (cd "$1" && npm install --no-audit --no-fund && npm run build && npm test)
+    }
+    # The app set up as the base item's docs say (the packages the items added installed, the theme after Tailwind),
+    # around a page of every base component, and the tests that render it. The page of all 24 needs more than the
+    # 500 kB `ng new` warns over: the app's budget warns at 1 MB, where it fails.
+    declare_modules() { # <folder>
+      (cd "$1" && npm install --no-audit --no-fund)
+      cp "$project/wired/src/styles.css" "$1/src/"
+      cp "$project/wired/src/app/app.ts" "$project/wired/src/app/showcase.ts" "$project/wired/src/app/app.spec.ts" "$1/src/app/"
+    }
+    ;;
   solid)
     ecosystem=npm
     project="$root/scripts/native-registry/solid"
@@ -866,11 +907,14 @@ case "$ecosystem" in
           npm install --no-audit --no-fund 2>&1 | tee "$2" || exit 1
         fi
         npm run build 2>&1 | tee -a "$2" || exit 1
-        # A project with no test script (solid's, made with the profile minimal) has its build, and verify after it.
+        # A project with no test script (angular's and solid's, made with the profile minimal) has its build, and
+        # verify after it.
         if node -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)'; then
           npm test 2>&1 | tee -a "$2" || exit 1
         fi
-      )
+      ) || return 1
+      # A warning the build lets through fails too, where the stack says how it is written (angular).
+      [ -z "${build_warning:-}" ] || ! grep -E "$build_warning" "$2"
     }
     # Where the compiler or a test names a file: `src/components/table.tsx(12,5): error TS…`, `src/ui.tsx:40:7`.
     fault='([^\s(:"'"'"']+\.tsx?)[(:]\d+'

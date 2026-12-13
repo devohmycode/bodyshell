@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-dialog",
+  "type": "registry:ui",
+  "title": "Confirm dialog",
+  "description": "A dialog that asks before an action that changes things for good, and closes once the action succeeds.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "dialog"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.confirm.cancel": "Cancel",
+        "ui.confirm.close": "Close"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.confirm.cancel": "Annuler",
+        "ui.confirm.close": "Fermer"
+      },
+      "nested": true
+    }
+  ],
+  "docs": "Confirm dialog is in src/components/ui/confirm-dialog.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/confirm-dialog.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "button",
+      "icon",
+      "dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/confirm-dialog.ts",
+      "content": "// A dialog that asks before an action that changes things for good, and\n// closes once the action succeeds.\nimport { booleanAttribute, Component, input, model } from \"@angular/core\";\n\nimport { Button } from \"./button\";\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"./dialog\";\n\n/** Asks before an action that changes things for good; closes once the action succeeds. */\n@Component({\n  selector: \"app-confirm-dialog\",\n  imports: [\n    Button,\n    Dialog,\n    DialogClose,\n    DialogContent,\n    DialogDescription,\n    DialogFooter,\n    DialogHeader,\n    DialogTitle,\n    DialogTrigger,\n  ],\n  host: {\n    class: \"contents\",\n    // The title is the dialog's, not a tooltip of the element around the trigger.\n    \"[attr.title]\": \"null\",\n  },\n  template: `\n    @if (trigger(); as label) {\n      <button\n        appButton\n        [variant]=\"destructive() ? 'destructive' : 'outline'\"\n        [appDialogTrigger]=\"dialog\"\n      >\n        {{ label }}\n      </button>\n    }\n    <ng-template appDialog #dialog=\"appDialog\" [(open)]=\"open\">\n      <app-dialog-content [labels]=\"{ close: labels().close }\">\n        <div appDialogHeader>\n          <h2 appDialogTitle>{{ title() }}</h2>\n          <p appDialogDescription>{{ description() }}</p>\n        </div>\n        <ng-content />\n        @if (error(); as problem) {\n          <p role=\"alert\" class=\"text-xs text-destructive\">{{ problem }}</p>\n        }\n        <div appDialogFooter>\n          <button appButton variant=\"outline\" appDialogClose>{{ labels().cancel }}</button>\n          <button\n            appButton\n            [variant]=\"destructive() ? 'destructive' : 'default'\"\n            [attr.aria-disabled]=\"pending() || null\"\n            (click)=\"run()\"\n          >\n            {{ confirm() }}\n          </button>\n        </div>\n      </app-dialog-content>\n    </ng-template>\n  `,\n})\nclass ConfirmDialog {\n  /** What the button that opens the dialog says; without one, `open` says. */\n  readonly trigger = input<string>();\n  /** Whether the dialog is open: `[(open)]`. */\n  readonly open = model(false);\n  readonly title = input.required<string>();\n  readonly description = input.required<string>();\n  /** The label of the button that does it. */\n  readonly confirm = input.required<string>();\n  /** It cannot be undone: the buttons say so by their colour. */\n  readonly destructive = input(false, { transform: booleanAttribute });\n  /** Does it, and resolves to whether it worked. */\n  readonly action = input.required<() => Promise<boolean>>();\n  /**\n   * The action runs: the button that does it waits. It stays focusable\n   * (`aria-disabled`, not `disabled`, which would drop the focus out of the dialog).\n   */\n  readonly pending = input(false, { transform: booleanAttribute });\n  /** Why the action failed, in the reader's language. */\n  readonly error = input<string>();\n  readonly labels = input.required<{ readonly cancel: string; readonly close: string }>();\n\n  protected async run(): Promise<void> {\n    if (this.pending()) return;\n    if (await this.action()()) this.open.set(false);\n  }\n}\n\nexport { ConfirmDialog };\n",
+      "target": "src/components/ui/confirm-dialog.ts"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ import { preferences } from "../preferences";
 import { PaletteSample } from "../settings/theme-preview";
 import { shownPalette, themeName } from "../theme/theme";
 
-/** A chart colour's token, as styles.css names it, and the colour itself. */
+/** A chart colour's token, as components/ui/theme.css names it, and the colour itself. */
 const CHART = [1, 2, 3, 4, 5, 6, 7].map((index) => ({
   token: `chart-${index}`,
   color: `var(--chart-${index})`,

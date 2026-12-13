@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "A list of items to choose from: one, or several with `multiple`, the chosen ones in the theme's accent.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@angular/cdk",
+        "version": "22.3.2"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "List is in src/components/ui/list.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/list.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/list.ts",
+      "content": "// A list of items to choose from: one, or several with `multiple`, the\n// chosen ones in the theme's accent. On the Angular CDK's listbox: one stop\n// for the Tab key, the arrow keys move, Home and End go to the ends, typing\n// the first letters finds an item, a click or Space chooses; Enter or a\n// double click opens the item.\nimport { CdkListbox, CdkOption } from \"@angular/cdk/listbox\";\nimport {\n  computed,\n  DestroyRef,\n  Directive,\n  effect,\n  inject,\n  input,\n  model,\n  output,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\n\n/**\n * The list, named with `aria-label`: `<div appList [(value)]=\"chosen\" (open)=\"show($event)\">`.\n * Alone, choosing follows the arrow keys; with `multiple`, Space or a click\n * adds an item or takes it out, and Shift with the arrows chooses a run.\n */\n@Directive({\n  selector: \"[appList]\",\n  hostDirectives: [\n    {\n      directive: CdkListbox,\n      inputs: [\"cdkListboxMultiple: multiple\", \"cdkListboxDisabled: disabled\"],\n    },\n  ],\n  host: {\n    \"data-slot\": \"list\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass List {\n  /** The values of the chosen items: `[(value)]`, or `[value]` and `(valueChange)`. */\n  readonly value = model<ReadonlyArray<string>>([]);\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** An item was opened, by Enter or a double click: its value. */\n  readonly open = output<string>();\n\n  readonly listbox = inject<CdkListbox<string>>(CdkListbox);\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"flex flex-col gap-0.5 overflow-y-auto rounded-lg border p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:opacity-50\",\n      this.userClass(),\n    ),\n  );\n\n  constructor() {\n    // The list shows the value it is given, and gives back the one the reader makes.\n    effect(() => {\n      this.listbox.value = this.value();\n    });\n    const changes = this.listbox.valueChange.subscribe(({ value }) => this.value.set(value));\n    inject(DestroyRef).onDestroy(() => changes.unsubscribe());\n  }\n}\n\n/**\n * One item, with its value: `<div appListItem=\"report\">`. What it holds is\n * its label; `label` gives the text that typing finds, when it differs.\n */\n@Directive({\n  selector: \"[appListItem]\",\n  hostDirectives: [\n    {\n      directive: CdkOption,\n      inputs: [\n        \"cdkOption: appListItem\",\n        \"cdkOptionDisabled: disabled\",\n        \"cdkOptionTypeaheadLabel: label\",\n      ],\n    },\n  ],\n  host: {\n    \"data-slot\": \"list-item\",\n    \"[class]\": \"classes()\",\n    \"(focus)\": \"follow()\",\n    \"(keydown.enter)\": \"openByKey($event)\",\n    \"(dblclick)\": \"openItem()\",\n  },\n})\nclass ListItem {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  private readonly list = inject(List);\n  private readonly option = inject<CdkOption<string>>(CdkOption);\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"group/list-item flex min-h-8 shrink-0 cursor-default items-center gap-2 rounded-md px-2 py-1 text-sm outline-none select-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:hover:bg-primary/90 dark:aria-selected:hover:bg-[color-mix(in_oklch,var(--primary),var(--foreground)_10%)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n      this.userClass(),\n    ),\n  );\n\n  /** Alone, the item the arrow keys or the pointer bring the focus to is chosen. */\n  protected follow(): void {\n    if (this.list.listbox.multiple || this.option.disabled || this.option.isSelected()) return;\n    this.list.value.set([this.option.value]);\n  }\n\n  protected openByKey(event: Event): void {\n    const key = event as KeyboardEvent;\n    // Shift+Enter is the listbox's own: it chooses a run of items.\n    if (key.shiftKey || key.altKey || key.ctrlKey || key.metaKey) return;\n    // Before the listbox, which would take Enter for a choice.\n    event.preventDefault();\n    event.stopPropagation();\n    this.openItem();\n  }\n\n  protected openItem(): void {\n    if (!this.option.disabled) this.list.open.emit(this.option.value);\n  }\n}\n\n/** What stands at the end of an item, quieter: a size, a date, a count. */\n@Directive({\n  selector: \"[appListItemMeta]\",\n  host: {\n    \"data-slot\": \"list-item-meta\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass ListItemMeta {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"ml-auto shrink-0 text-xs text-muted-foreground tabular-nums group-aria-selected/list-item:text-primary-foreground/90\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport { List, ListItem, ListItemMeta };\n",
+      "target": "src/components/ui/list.ts"
+    }
+  ]
+}

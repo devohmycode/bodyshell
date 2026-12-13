@@ -49,7 +49,7 @@ needs that no template meets.
 <!-- create-bodyshell docs: stacks -->
 | Stack | Runs on | Code | Drawn by | Desktop shell | Components one by one | Maturity |
 | --- | --- | --- | --- | --- | --- | --- |
-| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes | stable |
+| `angular` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any project of its toolkit | stable |
 | `flutter` | web, Windows, macOS, Linux | Dart | native, browser | — | yes, and in any project of its toolkit | stable |
 | `react` | web, Windows, macOS, Linux | TypeScript | browser | Electron | yes, and in any shadcn project | stable |
 | `solid` | web, Windows, macOS, Linux | TypeScript | browser, the system's web view | Tauri | yes, and in any project of its toolkit | stable |
@@ -77,7 +77,7 @@ needs that no template meets.
 ## For and against
 
 <!-- create-bodyshell docs: pros-and-cons -->
-- `angular`. For: Angular's standalone components and signals, without zone.js; components on the Angular CDK. The Solid template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri. Against: A first load of about 570 kB before compression in the full profile (main bundle and styles); no components for AI agents, no registry. The desktop shell needs Rust and Tauri's prerequisites to build.
+- `angular`. For: Angular's standalone components and signals, without zone.js; components on the Angular CDK. The Solid template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri. Against: A first load of about 570 kB before compression in the full profile (main bundle and styles); no components for AI agents. The desktop shell needs Rust and Tauri's prerequisites to build.
 - `flutter`. For: One Dart code base for Windows, macOS, Linux and the web, drawn by Flutter's own engine. Material 3 components in a colour scheme drawn from one accent colour, with widget tests that drive them by mouse and by keyboard. No plugin: nothing to link on Windows, and no Developer Mode needed to build. Against: Built and tested in CI for Windows and the web; its macOS and Linux folders were never built. Its colour contract (tokens.json) is the scheme of the default accent: Material computes any other accent while the app runs, so only a test of the project checks its contrast. The title bar is the system's.
 - `react`. For: A large set of components on Base UI and Tailwind CSS 4, the AI agent ones included, also installable in any shadcn project. OKLCH themes, and an Electron shell with Windows 11's Mica and Acrylic materials. Against: Electron ships Chromium: large installers, more memory. The window materials show only on Windows 11 22H2 or newer.
 - `solid`. For: SolidJS's fine-grained reactivity, components on Kobalte. The React template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri. Against: The fewest components of the web templates, and none for AI agents. Its registry installs with create-bodyshell, not with a shadcn-style CLI. The desktop shell needs Rust and Tauri's prerequisites to build.

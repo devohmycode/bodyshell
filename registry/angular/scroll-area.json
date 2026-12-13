@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll area",
+  "description": "A region that scrolls under thin bars of the theme, reached by the Tab key and scrolled by the arrows as by the wheel; name it with `aria-label`.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Scroll area is in src/components/ui/scroll-area.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/scroll-area.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/scroll-area.ts",
+      "content": "// A region that scrolls under thin bars of the theme, reached by the Tab key\n// and scrolled by the arrows as by the wheel; name it with `aria-label`.\n// After the Scroll Area of affectUI (MIT), on the browser's own scrolling.\nimport { Component, computed, input } from \"@angular/core\";\nimport { cn } from \"cn\";\n\n@Component({\n  selector: \"app-scroll-area\",\n  host: {\n    \"data-slot\": \"scroll-area\",\n    \"[class]\": \"classes()\",\n    // This names the box that scrolls, inside.\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div\n      data-slot=\"scroll-area-viewport\"\n      role=\"region\"\n      tabindex=\"0\"\n      [attr.aria-label]=\"ariaLabel()\"\n      [class]=\"viewport()\"\n    >\n      <ng-content />\n    </div>\n  `,\n})\nclass ScrollArea {\n  /** What a screen reader calls the region. */\n  readonly ariaLabel = input<string>(undefined, { alias: \"aria-label\" });\n  /** For the box that scrolls: a padding. */\n  readonly viewportClass = input(\"\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\"relative block overflow-hidden\", this.userClass()),\n  );\n\n  protected readonly viewport = computed(() =>\n    cn(\n      \"size-full overflow-auto overscroll-contain rounded-[inherit] outline-none [scrollbar-color:transparent_transparent] hover:[scrollbar-color:color-mix(in_oklab,var(--foreground)_28%,transparent)_transparent] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:[scrollbar-color:color-mix(in_oklab,var(--foreground)_28%,transparent)_transparent]\",\n      this.viewportClass(),\n    ),\n  );\n}\n\nexport { ScrollArea };\n",
+      "target": "src/components/ui/scroll-area.ts"
+    }
+  ]
+}

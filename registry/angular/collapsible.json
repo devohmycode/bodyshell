@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "A block that folds: a trigger and a panel whose height opens and shuts. After the Collapsible of beUI (MIT).",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Collapsible is in src/components/ui/collapsible.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/collapsible.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/collapsible.ts",
+      "content": "// A block that folds: a trigger and a panel whose height opens and shuts.\n// After the Collapsible of beUI (MIT). The trigger is a native button that\n// says whether the panel is open (`aria-expanded`): Enter and Space fold it.\nimport {\n  booleanAttribute,\n  Component,\n  computed,\n  Directive,\n  inject,\n  input,\n  model,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\n\nimport { uniqueId } from \"./lib/id\";\n\n/** Around the trigger and the panel: `<div appCollapsible>`, with `[(open)]` to follow or set it. */\n@Directive({\n  selector: \"[appCollapsible]\",\n  exportAs: \"appCollapsible\",\n  host: {\n    \"data-slot\": \"collapsible\",\n    \"[attr.data-expanded]\": \"open() ? '' : null\",\n    \"[attr.data-closed]\": \"open() ? null : ''\",\n    \"[attr.data-disabled]\": \"disabled() ? '' : null\",\n  },\n})\nclass Collapsible {\n  readonly open = model(false);\n  readonly disabled = input(false, { transform: booleanAttribute });\n\n  /** The panel's id, which the trigger names. */\n  readonly panelId = uniqueId(\"collapsible\");\n\n  toggle(): void {\n    if (!this.disabled()) this.open.update((open) => !open);\n  }\n}\n\n/** Its `data-expanded` turns a chevron inside it (`group-data-expanded:rotate-180`). */\n@Directive({\n  selector: \"button[appCollapsibleTrigger]\",\n  host: {\n    \"data-slot\": \"collapsible-trigger\",\n    type: \"button\",\n    \"[attr.aria-expanded]\": \"collapsible.open()\",\n    \"[attr.aria-controls]\": \"collapsible.panelId\",\n    \"[attr.data-expanded]\": \"collapsible.open() ? '' : null\",\n    \"[attr.data-closed]\": \"collapsible.open() ? null : ''\",\n    \"[disabled]\": \"collapsible.disabled()\",\n    \"(click)\": \"collapsible.toggle()\",\n  },\n})\nclass CollapsibleTrigger {\n  protected readonly collapsible = inject(Collapsible);\n}\n\n/**\n * The panel. Its height opens and shuts with its grid row, and what it holds\n * leaves the page (the Tab key, a screen reader) once it is shut.\n */\n@Component({\n  selector: \"[appCollapsibleContent]\",\n  host: {\n    \"data-slot\": \"collapsible-content\",\n    \"[id]\": \"collapsible.panelId\",\n    \"[attr.data-expanded]\": \"collapsible.open() ? '' : null\",\n    \"[attr.data-closed]\": \"collapsible.open() ? null : ''\",\n    \"[class]\": \"classes()\",\n  },\n  template: `<div class=\"min-h-0 overflow-hidden\"><ng-content /></div>`,\n})\nclass CollapsibleContent {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly collapsible = inject(Collapsible);\n  protected readonly classes = computed(() =>\n    cn(\n      \"grid transition-[grid-template-rows,visibility] duration-200 ease-out data-closed:invisible data-closed:grid-rows-[0fr] data-expanded:grid-rows-[1fr]\",\n      this.userClass(),\n    ),\n  );\n}\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger };\n",
+      "target": "src/components/ui/collapsible.ts"
+    }
+  ]
+}

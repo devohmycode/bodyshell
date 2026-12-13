@@ -156,8 +156,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
-  declares a native one (Bodyshell's format: the native templates, solid, ratatui, terminalgui, textual, bubbletea, ink,
-  opentui, tview and ftxui): `registry --check` passes, and CI installs every item (`test-registry.sh`,
+  declares a native one (Bodyshell's format: the native templates, solid, angular, ratatui, terminalgui, textual,
+  bubbletea, ink, opentui, tview and ftxui): `registry --check` passes, and CI installs every item (`test-registry.sh`,
   `test-native-registry.sh`).
 
 ### L. For coding agents

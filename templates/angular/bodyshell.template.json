@@ -15,7 +15,7 @@
       "The Solid template's OKLCH themes with Tailwind CSS 4, in a browser or in Tauri."
     ],
     "cons": [
-      "A first load of about 570 kB before compression in the full profile (main bundle and styles); no components for AI agents, no registry.",
+      "A first load of about 570 kB before compression in the full profile (main bundle and styles); no components for AI agents.",
       "The desktop shell needs Rust and Tauri's prerequisites to build."
     ]
   },
@@ -213,7 +213,7 @@
   ],
   "tokens": {
     "format": "css",
-    "file": "src/styles.css",
+    "file": "src/components/ui/theme.css",
     "light": ":root",
     "dark": ".dark",
     "common": {
@@ -291,14 +291,444 @@
       "src/pages/gallery/*.ts"
     ],
     "items": {
+      "alert": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "avatar": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "badge": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "button": {
+        "packages": {
+          "npm": [
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "card": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "checkbox": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "collapsible": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "dialog": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "dropdown-menu": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "empty-state": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
       "form-field": {
-        "aliases": ["text-field"]
+        "aliases": ["text-field"],
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-accordion": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-accordion-tiles": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-action-button": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-badge": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-button": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-button-group": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-card": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-checkbox": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-dialog": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-dropdown-menu": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-input": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-menu": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/common", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-popover": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-search": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-select": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "glass-slide-to-confirm": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-slider": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-stage": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-swap": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-sweep": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-switch": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-tabs": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "glass-toast": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "icon": {
+        "packages": {
+          "npm": [
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "input": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "kbd": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "label": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "list": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
       },
       "native-select": {
-        "aliases": ["select"]
+        "aliases": ["select"],
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "popover": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
       },
       "progress": {
-        "aliases": ["progress-bar"]
+        "aliases": ["progress-bar"],
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "radio-group": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "scroll-area": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "separator": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "skeleton": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "slider": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "sliding-marker": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "spinner": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "switch": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "table": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "@angular/common", "version": "22.3.2" },
+            { "name": "cn", "version": "0.5.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "tabs": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "class-variance-authority", "version": "0.7.1" },
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "textarea": {
+        "packages": {
+          "npm": [
+            { "name": "cn", "version": "0.5.2" }
+          ]
+        }
+      },
+      "toast": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "lucide", "version": "1.87.0" }
+          ]
+        }
+      },
+      "tooltip": {
+        "packages": {
+          "npm": [
+            { "name": "@angular/cdk", "version": "22.3.2" },
+            { "name": "@angular/common", "version": "22.3.2" }
+          ]
+        }
+      }
+    },
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-angular",
+      "toolkit": {
+        "crate": "@angular/core",
+        "version": "^22.3.0",
+        "ecosystem": "npm"
+      },
+      "base": {
+        "title": "Angular base",
+        "description": "What every Angular component stands on: the colour tokens in light and dark with the Tailwind CSS 4 theme that names them, the borders, animations and reduced motion the components take for granted, the ids that tie a label to what it names, and the English and French catalogues the components' texts go into.",
+        "files": [
+          "src/components/ui/theme.css",
+          "src/components/ui/lib/id.ts",
+          "src/i18n/en.ts",
+          "src/i18n/fr.ts"
+        ],
+        "packages": {
+          "npm": [
+            { "name": "tw-animate-css", "version": "1.4.0" }
+          ]
+        },
+        "docs": "An Angular 22.3 app (@angular/core ^22.3.0) with Tailwind CSS 4 (tailwindcss, @tailwindcss/postcss and postcss, with a .postcssrc.json that names @tailwindcss/postcss), and in tsconfig.json \"strict\": true. Import the theme in src/styles.css after Tailwind: @import \"tailwindcss\"; then @import \"./components/ui/theme.css\";. Put class=\"dark\" on <html> for the dark theme. A component is standalone: import it in the component whose template uses it, and give it its texts in its labels input, from src/i18n/en.ts or fr.ts (en.ui.dialog for a dialog), where each item puts them and the app adds its own."
       }
     }
   }

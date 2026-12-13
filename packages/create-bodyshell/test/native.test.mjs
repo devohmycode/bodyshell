@@ -963,6 +963,77 @@ test('a TypeScript catalogue: its texts read by key, and those it lacks added be
   assert.equal(mergeTsTexts('export const fr = load();\n', { a: 'b' }), null);
 });
 
+test('a TypeScript catalogue in groups: texts keyed by their dotted path, and added into their groups, made when missing', async () => {
+  const { isNestedTs, mergeTsTexts, tsTexts } = await import('../dist/native.js');
+  const en = [
+    'export const en = {',
+    '  pages: {',
+    '    home: "Home",',
+    '    count: (n: number) => `${n} pages`,',
+    '    sum: (a: number) => {',
+    '      return `${a}`;',
+    '    },',
+    '  },',
+    '  // What the components say',
+    '  ui: {',
+    '    dialog: {',
+    '      close: "Close",',
+    '    },',
+    '  },',
+    '};',
+    '',
+  ].join('\n');
+  assert.ok(isNestedTs(en));
+  assert.ok(!isNestedTs("export const en = {\n  'a.b': 'c',\n};\n"));
+  // A function's body holds no text, and its closing line does not close the group around it.
+  assert.deepEqual([...tsTexts(en)], [['pages.home', 'Home'], ['ui.dialog.close', 'Close']]);
+  const merged = mergeTsTexts(en, { 'ui.dialog.close': 'Shut', 'ui.confirm.cancel': "Don't", 'ui.dialog.title': 'Title', 'pages.about': 'About', top: 'Top' }, true);
+  assert.equal(merged.added, 4);
+  assert.equal(
+    merged.text,
+    en
+      .replace('    },\n  },\n  // What', '    },\n    about: "About",\n  },\n  // What')
+      .replace('      close: "Close",\n    },\n  },\n};', '      close: "Close",\n      title: "Title",\n    },\n    confirm: {\n      cancel: "Don\'t",\n    },\n  },\n  top: "Top",\n};'),
+  );
+  assert.deepEqual(mergeTsTexts(merged.text, { 'ui.confirm.cancel': 'No' }, true), { text: merged.text, added: 0 });
+  // An empty object, as the base item brings it: the groups are made, in double quotes, a key that is no name quoted.
+  assert.equal(
+    mergeTsTexts('import type { en } from "./en";\r\n\r\nexport const fr: typeof en = {\r\n};\r\n', {'ui.toast.close': 'Fermer', 'ui.x-y.z': 'a' }, true).text,
+    'import type { en } from "./en";\r\n\r\nexport const fr: typeof en = {\r\n  ui: {\r\n    toast: {\r\n      close: "Fermer",\r\n    },\r\n    "x-y": {\r\n      z: "a",\r\n    },\r\n  },\r\n};\r\n',
+  );
+
+  // A style sheet's imports name packages too.
+  const { importedPackages } = await import('../dist/npm.js');
+  const dir = tmp();
+  writeFileSync(join(dir, 'theme.css'), '@import "tw-animate-css";\n@import "./other.css";\n@import url("@fontsource/inter/400.css");\n');
+  writeFileSync(join(dir, 'other.css'), '');
+  assert.deepEqual(importedPackages(dir, ['theme.css']), ['@fontsource/inter', 'tw-animate-css']);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("an npm toolkit: the template's package.json gives the items' range, or pins a version that range takes", () => {
+  const src = copyFixture();
+  const pkgPath = join(src, 'templates', 'nodekit', 'package.json');
+  const pin = (range) => writeFileSync(pkgPath, read(pkgPath).replace(/"ink": "[^"]*"/, `"ink": "${range}"`));
+  pin('8.2.1');
+  assert.match(run(['registry', '--source', src]), /nodekit: 3 components and their pages written/);
+  for (const range of ['9.0.0', '^8.1.0']) {
+    pin(range);
+    assert.throws(() => run(['registry', '--source', src]), (e) => `${e.stderr}${e.stdout}`.includes(`package.json asks for ink ${range}, components.registry.toolkit says ^8.0.0`));
+  }
+  rmSync(src, { recursive: true, force: true });
+});
+
+test('a component found in its folder keeps the packages its manifest declares, which its native item carries', async () => {
+  const { loadCatalog } = await import('../dist/components.js');
+  const dir = join(here, '..', '..', '..', 'templates', 'angular');
+  const manifest = JSON.parse(read(dir, 'bodyshell.template.json'));
+  const declared = manifest.components.items.button.packages;
+  assert.ok(declared.npm.some((p) => p.name === 'cn'));
+  assert.deepEqual(loadCatalog(manifest, dir).components.get('button').packages, declared);
+  assert.deepEqual(JSON.parse(read(here, '..', '..', '..', 'registry', 'angular', 'button.json')).packages, declared);
+});
+
 test('a Node project on Bun is told Bun\'s commands', async () => {
   const { addPackageCommand, nodeInstaller } = await import('../dist/npm.js');
   const dir = mkdtempSync(join(tmpdir(), 'bodyshell-bun-'));

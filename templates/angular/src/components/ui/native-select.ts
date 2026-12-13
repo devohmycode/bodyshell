@@ -62,7 +62,7 @@ interface NativeSelectOption {
     </select>
     <!--
       As wide as the longest option, as the system's select is: a select the
-      browser draws in the page (base-select, styles.css) is as wide as the
+      browser draws in the page (base-select, theme.css) is as wide as the
       option chosen, and what stands beside it would move.
     -->
     <span

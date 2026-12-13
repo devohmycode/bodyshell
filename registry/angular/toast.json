@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "A notification that goes away by itself: a title, a line, an action, in an info, success, warning or error look, in a corner of the window.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "icon"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@angular/cdk",
+        "version": "22.3.2"
+      },
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.toast.region": "Notifications",
+        "ui.toast.close": "Close"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.toast.region": "Notifications",
+        "ui.toast.close": "Fermer"
+      },
+      "nested": true
+    }
+  ],
+  "docs": "Toast is in src/components/ui/toast.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/toast.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "button",
+      "icon"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/toast.ts",
+      "content": "// A notification that goes away by itself: a title, a line, an action, in\n// an info, success, warning or error look, in a corner of the window. It\n// stays while the pointer or the focus is on the notifications, and never\n// takes the focus. On the Angular CDK: its overlay holds the notifications\n// over the page, and its live announcer reads each one to a screen reader as\n// it comes.\nimport { LiveAnnouncer } from \"@angular/cdk/a11y\";\nimport {\n  createGlobalPositionStrategy,\n  createNoopScrollStrategy,\n  createOverlayRef,\n  type OverlayRef,\n} from \"@angular/cdk/overlay\";\nimport { TemplatePortal } from \"@angular/cdk/portal\";\nimport {\n  afterNextRender,\n  Component,\n  DestroyRef,\n  effect,\n  inject,\n  Injector,\n  input,\n  signal,\n  type TemplateRef,\n  untracked,\n  viewChild,\n  ViewContainerRef,\n} from \"@angular/core\";\nimport { CircleCheck, CircleX, Info, TriangleExclamationPoint, X } from \"lucide\";\n\nimport { Button } from \"./button\";\nimport { Icon } from \"./icon\";\n\nexport type ToastVariant = \"info\" | \"success\" | \"warning\" | \"error\";\n\nexport interface ToastOptions {\n  readonly title: string;\n  readonly description?: string;\n  readonly variant?: ToastVariant;\n  /** A button in the notification; pressing it closes the notification too. */\n  readonly action?: { readonly label: string; readonly run: () => void };\n  /** How long it stays, in milliseconds: 5 seconds unless said; `Infinity` until it is closed. */\n  readonly duration?: number;\n}\n\nexport interface ToastLabels {\n  /** What a screen reader calls the notifications. */\n  readonly region: string;\n  /** The close button of a notification. */\n  readonly close: string;\n}\n\ninterface Toast extends ToastOptions {\n  readonly id: number;\n  readonly variant: ToastVariant;\n  readonly duration: number;\n}\n\n/** The notifications in sight at most; a new one pushes the oldest out. */\nconst MOST = 4;\nconst DURATION = 5000;\nconst ICONS = {\n  info: Info,\n  success: CircleCheck,\n  warning: TriangleExclamationPoint,\n  error: CircleX,\n} as const;\nconst TONES = {\n  info: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  error: \"text-destructive\",\n} as const;\n\nlet last = 0;\nconst shown = signal<ReadonlyArray<Toast>>([]);\n\n/** Shows a notification from anywhere in the app; `<app-toaster>` draws them. Returns its id. */\nexport function toast(options: ToastOptions): number {\n  const id = ++last;\n  const next: Toast = {\n    ...options,\n    id,\n    variant: options.variant ?? \"info\",\n    duration: options.duration ?? DURATION,\n  };\n  shown.update((now) => [...now, next].slice(-MOST));\n  return id;\n}\n\n/** Closes a notification before its time. */\nexport function dismissToast(id: number): void {\n  shown.update((now) => now.filter((each) => each.id !== id));\n}\n\n/** How long a notification has left, and the timer counting it down while it runs. */\ninterface Clock {\n  left: number;\n  since: number;\n  timer: number | undefined;\n}\n\n/**\n * Where the notifications show, in the bottom right corner: put one\n * `<app-toaster [labels]=\"t().ui.toast\" />` in the layout, then call `toast()`.\n */\n@Component({\n  selector: \"app-toaster\",\n  imports: [Button, Icon],\n  host: { \"data-slot\": \"toaster\", class: \"contents\" },\n  template: `\n    <ng-template #stack>\n      <section\n        data-slot=\"toaster-region\"\n        [attr.aria-label]=\"labels().region\"\n        class=\"flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 empty:hidden\"\n        (pointerenter)=\"hold('pointer', true)\"\n        (pointerleave)=\"hold('pointer', false)\"\n        (focusin)=\"enter($event)\"\n        (focusout)=\"leave($event)\"\n      >\n        @for (item of toasts(); track item.id) {\n          <div\n            data-slot=\"toast\"\n            [attr.data-variant]=\"item.variant\"\n            class=\"grid animate-in grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-2 rounded-lg bg-popover p-3 pr-2 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-200 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none\"\n          >\n            <svg [appIcon]=\"icons[item.variant]\" class=\"mt-0.5 size-4\" [class]=\"tones[item.variant]\"></svg>\n            <div class=\"grid gap-0.5\">\n              <p data-slot=\"toast-title\" class=\"font-medium wrap-anywhere\">{{ item.title }}</p>\n              @if (item.description; as line) {\n                <p data-slot=\"toast-description\" class=\"wrap-anywhere text-muted-foreground\">\n                  {{ line }}\n                </p>\n              }\n            </div>\n            <button\n              appButton\n              variant=\"ghost\"\n              size=\"icon-xs\"\n              [aria-label]=\"labels().close\"\n              [title]=\"labels().close\"\n              (click)=\"close(item.id)\"\n            >\n              <svg [appIcon]=\"icons.close\"></svg>\n            </button>\n            @if (item.action; as action) {\n              <button\n                appButton\n                variant=\"outline\"\n                size=\"xs\"\n                class=\"col-start-2 w-fit\"\n                (click)=\"act(item.id, action.run)\"\n              >\n                {{ action.label }}\n              </button>\n            }\n          </div>\n        }\n      </section>\n    </ng-template>\n  `,\n})\nclass Toaster {\n  readonly labels = input.required<ToastLabels>();\n\n  protected readonly toasts = shown.asReadonly();\n  protected readonly icons = { ...ICONS, close: X };\n  protected readonly tones = TONES;\n\n  private readonly stack = viewChild.required<TemplateRef<unknown>>(\"stack\");\n  private readonly announcer = inject(LiveAnnouncer);\n  private readonly clocks = new Map<number, Clock>();\n  /** Why the notifications wait: the pointer is over them, or the focus is in them. */\n  private readonly holds = new Set<\"pointer\" | \"focus\">();\n  private overlay: OverlayRef | undefined;\n  /** Where the focus was before it came into the notifications, to give it back there. */\n  private returnTo: HTMLElement | undefined;\n\n  constructor() {\n    const injector = inject(Injector);\n    const viewContainer = inject(ViewContainerRef);\n    // Over the page, outside the layout: nothing in the page clips the notifications or covers them.\n    afterNextRender(() => {\n      this.overlay = createOverlayRef(injector, {\n        positionStrategy: createGlobalPositionStrategy(injector).bottom(\"1rem\").right(\"1rem\"),\n        scrollStrategy: createNoopScrollStrategy(),\n      });\n      this.overlay.attach(new TemplatePortal(this.stack(), viewContainer));\n    });\n    effect(() => {\n      const toasts = this.toasts();\n      untracked(() => this.follow(toasts));\n    });\n    inject(DestroyRef).onDestroy(() => {\n      for (const clock of this.clocks.values()) window.clearTimeout(clock.timer);\n      this.overlay?.dispose();\n    });\n  }\n\n  /** A new notification is read out and starts its countdown; a gone one stops its own. */\n  private follow(toasts: ReadonlyArray<Toast>): void {\n    // With none left, nothing holds them: the pointer may not have left an emptied corner.\n    if (toasts.length === 0) this.holds.clear();\n    for (const item of toasts) {\n      if (this.clocks.has(item.id)) continue;\n      const clock: Clock = { left: item.duration, since: Date.now(), timer: undefined };\n      this.clocks.set(item.id, clock);\n      if (this.holds.size === 0) this.run(item.id, clock);\n      const words = item.description === undefined ? item.title : `${item.title} ${item.description}`;\n      void this.announcer.announce(words, item.variant === \"error\" ? \"assertive\" : \"polite\");\n    }\n    for (const [id, clock] of this.clocks) {\n      if (toasts.some((item) => item.id === id)) continue;\n      window.clearTimeout(clock.timer);\n      this.clocks.delete(id);\n    }\n  }\n\n  private run(id: number, clock: Clock): void {\n    if (!Number.isFinite(clock.left)) return;\n    clock.since = Date.now();\n    clock.timer = window.setTimeout(() => dismissToast(id), clock.left);\n  }\n\n  protected hold(reason: \"pointer\" | \"focus\", on: boolean): void {\n    const waiting = this.holds.size > 0;\n    if (on) this.holds.add(reason);\n    else this.holds.delete(reason);\n    if (!waiting && this.holds.size > 0) {\n      // Every countdown stops where it is…\n      for (const clock of this.clocks.values()) {\n        if (clock.timer === undefined) continue;\n        window.clearTimeout(clock.timer);\n        clock.timer = undefined;\n        clock.left -= Date.now() - clock.since;\n      }\n    } else if (waiting && this.holds.size === 0) {\n      // …and starts again from there.\n      for (const [id, clock] of this.clocks) this.run(id, clock);\n    }\n  }\n\n  protected enter(event: FocusEvent): void {\n    const region = event.currentTarget as HTMLElement;\n    const from = event.relatedTarget;\n    if (from instanceof HTMLElement && !region.contains(from)) this.returnTo = from;\n    this.hold(\"focus\", true);\n  }\n\n  protected leave(event: FocusEvent): void {\n    const region = event.currentTarget as HTMLElement;\n    if (!(event.relatedTarget instanceof Node) || !region.contains(event.relatedTarget)) {\n      this.hold(\"focus\", false);\n    }\n  }\n\n  protected close(id: number): void {\n    const overlay = this.overlay?.overlayElement;\n    const focused = document.activeElement;\n    const held = focused instanceof Node && overlay?.contains(focused) === true;\n    dismissToast(id);\n    window.setTimeout(() => {\n      // The focus was on the notification that went: it goes back where it came from…\n      if (held && !overlay?.contains(document.activeElement) && this.returnTo?.isConnected) {\n        this.returnTo.focus();\n      }\n      // …and once it is out of the notifications, the countdowns go on.\n      if (!overlay?.contains(document.activeElement)) this.hold(\"focus\", false);\n    });\n  }\n\n  protected act(id: number, run: () => void): void {\n    run();\n    this.close(id);\n  }\n}\n\nexport { Toaster };\n",
+      "target": "src/components/ui/toast.ts"
+    }
+  ]
+}

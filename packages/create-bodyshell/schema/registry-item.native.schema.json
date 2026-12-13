@@ -45,7 +45,8 @@
           "target": { "description": "The translation file, relative to the project, e.g. \"locales/fr.toml\", \"ui/locales/fr.json\", \"src/i18n/fr.ts\" or \"locales/fr/LC_MESSAGES/{slug}.po\"; {slug} stands for the package's name (Cargo.toml's or pyproject.toml's), {snake} for the Python package.", "type": "string", "minLength": 1 },
           "texts": { "description": "English text to translated text; with `keyed`, or in a JSON or TypeScript file, dotted key (\"ds.select.placeholder\") to text.", "type": "object", "additionalProperties": { "type": "string" } },
           "keyed": { "description": "The file keys its texts by TOML tables (`control.on` is `on` under `[control]`) instead of by their English text: each text goes into its table.", "type": "boolean" },
-          "flat": { "description": "The JSON file keeps each text at its top under its whole dotted key (`\"common.on\": \"On\"`) instead of in groups.", "type": "boolean" }
+          "flat": { "description": "The JSON file keeps each text at its top under its whole dotted key (`\"common.on\": \"On\"`) instead of in groups.", "type": "boolean" },
+          "nested": { "description": "The TypeScript catalogue sorts its texts in groups (`ui: { dialog: { close: \"Close\" } }`): each text goes into the groups its dotted key names (`ui.dialog.close`), made when the file lacks them.", "type": "boolean" }
         }
       }
     },

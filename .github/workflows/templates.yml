@@ -2,8 +2,9 @@
 # `check` run first; then each generated project builds with its own toolchain.
 #
 # The registries are installed too, each with its stack: the React, Vue and Svelte ones by shadcn, shadcn-vue and
-# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (avalonia, bubbletea, dioxus, egui,
-# flutter, ftxui, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, solid, terminalgui, textual, tview, winui, zgx) by
+# shadcn-svelte into new projects (`scripts/test-registry.sh`), the native ones (angular, avalonia, bubbletea, dioxus,
+# egui, flutter, ftxui, gpui, gpui-ce, ink, opentui, pyside, ratatui, slint, solid, terminalgui, textual, tview, winui,
+# zgx) by
 # create-bodyshell into a project it made and into one made by `cargo new`, `uv init`, `flutter create`,
 # `go mod init` or by hand
 # (`scripts/test-native-registry.sh`).
@@ -130,7 +131,7 @@ jobs:
                 stacks=$(printf '%s\nreact\nvue\nsvelte' "$stacks")
               fi
               if grep -qx 'scripts/test-native-registry.sh' <<< "$changed"; then
-                stacks=$(printf '%s\navalonia\nbubbletea\ndioxus\negui\nflutter\nftxui\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nsolid\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
+                stacks=$(printf '%s\nangular\navalonia\nbubbletea\ndioxus\negui\nflutter\nftxui\ngpui\ngpui-ce\nink\nopentui\npyside\nratatui\nslint\nsolid\nterminalgui\ntextual\ntview\nwinui\nzgx' "$stacks")
               fi
               # A stack's own files for the native registry's test.
               stacks=$(printf '%s\n%s' "$stacks" "$(sed -nE 's#^scripts/native-registry/([^/]+)/.*#\1#p' <<< "$changed")")
@@ -659,6 +660,30 @@ jobs:
       - name: Install every item into two projects
         shell: bash
         run: scripts/test-native-registry.sh solid out/native
+
+  # Every item of angular's native registry, added by create-bodyshell one by one to a project it made (minimal) and
+  # to an Angular app written as `ng new` makes it, with Tailwind CSS 4 (scripts/native-registry/angular), where the
+  # base item brings the theme and the catalogues the components' texts go into: both build without a warning of
+  # Angular's builder, the app written by hand passes tests that render a page of every base component in English and
+  # in French, the one made passes verify, and adding the items again changes nothing. On the systems that build
+  # angular's web pages.
+  registry-angular:
+    name: registry angular (${{ matrix.os }})
+    needs: [cli, changes]
+    if: contains(fromJSON(needs.changes.outputs.stacks), 'angular')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.changes.outputs.unix_os) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install every item into two projects
+        shell: bash
+        run: scripts/test-native-registry.sh angular out/native
 
   # Every item of bubbletea's native registry, the first in Go, added by create-bodyshell one by one to a project it
   # made (minimal), whose dialog and notification belong to the template's core, so that it gets the other base
@@ -1694,6 +1719,7 @@ jobs:
       - registry-react
       - registry-vue
       - registry-svelte
+      - registry-angular
       - registry-dioxus
       - registry-flutter
       - registry-gpui-ce

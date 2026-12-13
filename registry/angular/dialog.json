@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "A window over the dimmed and blurred page: a title, a description, the content and a footer for the actions, with a close button in the corner.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "@angular/core",
+    "version": "^22.3.0",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "icon"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@angular/cdk",
+        "version": "22.3.2"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      },
+      {
+        "name": "lucide",
+        "version": "1.87.0"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "ui.dialog.close": "Close"
+      },
+      "nested": true
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "ui.dialog.close": "Fermer"
+      },
+      "nested": true
+    }
+  ],
+  "docs": "Dialog is in src/components/ui/dialog.ts. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/angular/docs/dialog.md",
+  "meta": {
+    "template": "angular",
+    "module": "controls",
+    "components": [
+      "button",
+      "icon"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/components/ui/dialog.ts",
+      "content": "// A window over the dimmed and blurred page: a title, a description, the\n// content and a footer for the actions, with a close button in the corner.\n// On the Angular CDK's dialog: the focus stays inside while it is open,\n// Escape closes it and the focus goes back to its trigger. The close buttons\n// take their words from `labels`.\nimport { type CdkDialogContainer, Dialog as CdkDialog, DialogRef } from \"@angular/cdk/dialog\";\nimport {\n  booleanAttribute,\n  Component,\n  computed,\n  DestroyRef,\n  Directive,\n  effect,\n  inject,\n  input,\n  model,\n  TemplateRef,\n  untracked,\n} from \"@angular/core\";\nimport { cn } from \"cn\";\nimport { X } from \"lucide\";\n\nimport { Button } from \"./button\";\nimport { Icon } from \"./icon\";\nimport { uniqueId } from \"./lib/id\";\n\n/** The page behind the dialog, dimmed and blurred: the CDK draws it and fades it in and out. */\nconst BACKDROP = [\"bg-black/10\", \"duration-100\", \"supports-backdrop-filter:backdrop-blur-xs\"];\n\n/**\n * The dialog, on the `<ng-template>` that holds its content:\n * `<ng-template appDialog #rename=\"appDialog\">`. A trigger opens it\n * (`[appDialogTrigger]=\"rename\"`), or `[(open)]` does.\n */\n@Directive({\n  selector: \"ng-template[appDialog]\",\n  exportAs: \"appDialog\",\n})\nclass Dialog {\n  readonly open = model(false);\n\n  private readonly content = inject<TemplateRef<unknown>>(TemplateRef);\n  private readonly dialogs = inject(CdkDialog);\n  private ref: DialogRef | undefined;\n\n  constructor() {\n    effect(() => {\n      const open = this.open();\n      untracked(() => (open ? this.show() : this.ref?.close()));\n    });\n    inject(DestroyRef).onDestroy(() => this.ref?.close());\n  }\n\n  private show(): void {\n    if (this.ref !== undefined) return;\n    const ref = this.dialogs.open(this.content, { backdropClass: BACKDROP });\n    this.ref = ref;\n    // Closed by Escape, by a click beside it or by one of its buttons.\n    ref.closed.subscribe(() => {\n      this.ref = undefined;\n      this.open.set(false);\n    });\n  }\n}\n\n/** On the button that opens a dialog: `<button appButton [appDialogTrigger]=\"rename\">`. */\n@Directive({\n  selector: \"[appDialogTrigger]\",\n  host: {\n    \"aria-haspopup\": \"dialog\",\n    \"[attr.aria-expanded]\": \"dialog().open()\",\n    \"(click)\": \"dialog().open.set(true)\",\n  },\n})\nclass DialogTrigger {\n  readonly dialog = input.required<Dialog>({ alias: \"appDialogTrigger\" });\n}\n\n/** On a button inside the dialog, which a click then closes: `<button appButton appDialogClose>`. */\n@Directive({\n  selector: \"[appDialogClose]\",\n  host: { \"(click)\": \"ref.close()\" },\n})\nclass DialogClose {\n  protected readonly ref = inject(DialogRef);\n}\n\n/** The dialog's box, inside its template: what it holds, and the close button in its corner. */\n@Component({\n  selector: \"app-dialog-content\",\n  imports: [Button, Icon],\n  host: {\n    \"data-slot\": \"dialog-content\",\n    \"[class]\": \"classes()\",\n  },\n  template: `\n    <ng-content />\n    @if (showCloseButton()) {\n      <button\n        appButton\n        variant=\"ghost\"\n        size=\"icon-sm\"\n        class=\"absolute top-2 right-2\"\n        data-slot=\"dialog-close\"\n        (click)=\"ref.close()\"\n      >\n        <svg [appIcon]=\"cross\"></svg>\n        <span class=\"sr-only\">{{ labels().close }}</span>\n      </button>\n    }\n  `,\n})\nclass DialogContent {\n  /** What the close button says to a screen reader. */\n  readonly labels = input.required<{ readonly close: string }>();\n  readonly showCloseButton = input(true, { transform: booleanAttribute });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly ref = inject(DialogRef);\n  protected readonly cross = X;\n  protected readonly classes = computed(() =>\n    cn(\n      \"relative grid w-[calc(100vw-2rem)] animate-in gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none duration-100 fade-in-0 zoom-in-95 sm:w-96\",\n      this.userClass(),\n    ),\n  );\n}\n\n@Directive({\n  selector: \"[appDialogHeader]\",\n  host: {\n    \"data-slot\": \"dialog-header\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass DialogHeader {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() => cn(\"flex flex-col gap-2\", this.userClass()));\n}\n\n@Directive({\n  selector: \"[appDialogFooter]\",\n  host: {\n    \"data-slot\": \"dialog-footer\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass DialogFooter {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly classes = computed(() =>\n    cn(\n      \"-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end\",\n      this.userClass(),\n    ),\n  );\n}\n\n/** The dialog's name, on a heading: `<h2 appDialogTitle>`. A screen reader says it as the dialog opens. */\n@Directive({\n  selector: \"[appDialogTitle]\",\n  host: {\n    \"data-slot\": \"dialog-title\",\n    \"[id]\": \"id\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass DialogTitle {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly id = uniqueId(\"dialog-title\");\n  protected readonly classes = computed(() =>\n    cn(\"text-base leading-none font-medium\", this.userClass()),\n  );\n\n  constructor() {\n    // The CDK's own box carries the dialog role: it is named by this title.\n    const box = inject(DialogRef).containerInstance as CdkDialogContainer;\n    box._addAriaLabelledBy(this.id);\n    inject(DestroyRef).onDestroy(() => box._removeAriaLabelledBy(this.id));\n  }\n}\n\n/** What the dialog is about, under its title: `<p appDialogDescription>`. */\n@Directive({\n  selector: \"[appDialogDescription]\",\n  host: {\n    \"data-slot\": \"dialog-description\",\n    \"[id]\": \"id\",\n    \"[class]\": \"classes()\",\n  },\n})\nclass DialogDescription {\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly id = uniqueId(\"dialog-description\");\n  protected readonly classes = computed(() =>\n    cn(\n      \"text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground\",\n      this.userClass(),\n    ),\n  );\n\n  constructor() {\n    inject(DialogRef).config.ariaDescribedBy = this.id;\n  }\n}\n\nexport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n};\n",
+      "target": "src/components/ui/dialog.ts"
+    }
+  ]
+}

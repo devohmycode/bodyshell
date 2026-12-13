@@ -77,7 +77,7 @@ buttons.
 | Pages: Home, Settings, About | `src/pages/` |
 | The app's name, its mark, its version and its storage prefix | `src/app.ts` |
 | Preferences, kept in `localStorage` | `src/preferences.ts` |
-| Theme tokens, light and dark | `src/styles.css` |
+| Theme tokens, light and dark, and what the components' look shares | `src/components/ui/theme.css` |
 | Themes: built-in palettes, the 31 bundled themes, colour maths, the theme in use | `src/theme/` |
 | Veil: its settings and its style (the layout draws it) | `src/visual-effects.ts`, `src/visual-effects.css` |
 | Settings sections | `src/settings/` |
@@ -138,8 +138,8 @@ How Angular is used:
 `docs/tokens.md` lists every colour with its light and dark values, its role and the texts that must stay readable
 on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change.
 
-The colours are CSS variables in `src/styles.css`, under `:root` for light and under `.dark` for dark. Tailwind
-exposes them as classes: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/85`.
+The colours are CSS variables in `src/components/ui/theme.css`, under `:root` for light and under `.dark` for dark,
+which `src/styles.css` imports after Tailwind. Tailwind exposes them as classes: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/85`.
 
 | Variable | Role |
 | --- | --- |
@@ -154,11 +154,11 @@ exposes them as classes: `bg-background`, `text-muted-foreground`, `border-borde
 | `--chart-1` to `--chart-7` | chart series |
 | `--radius` | base radius, 0.625 rem |
 
-A theme replaces these variables on `<html>`. The built-in theme is the one in `src/styles.css`; the 31 others are
+A theme replaces these variables on `<html>`. The built-in theme is the one in `src/components/ui/theme.css`; the 31 others are
 in `src/theme/bundled-themes.ts` (Ayu, Catppuccin, Solarized, GitHub, One, Gruvbox, Rosé Pine, Tokyo Night,
 Everforest, Dracula, Nord, Monokai, Kanagawa, Night Owl).
 
-To change the built-in theme, edit together `src/styles.css` and `BUILTIN_PALETTES` in `src/theme/palette.ts` (the
+To change the built-in theme, edit together `src/components/ui/theme.css` and `BUILTIN_PALETTES` in `src/theme/palette.ts` (the
 same colours in hexadecimal, for the previews).
 <!-- @bodyshell:if desktop -->
 In the desktop shell, also edit `backgroundColor` in `src-tauri/tauri.conf.json` (the window's background before
@@ -221,6 +221,11 @@ them keep the name they had and answer to the common one too: `form-field` (the 
 to `text-field`, `native-select` to `select`, `progress` to `progress-bar` (`npx create-bodyshell show text-field`
 finds `form-field`).
 <!-- @bodyshell:end -->
+
+`npx create-bodyshell add <component>` brings a component this project lacks, with the components it needs, its
+rules in `src/components/ui/theme.css` (each component's in a block of its own, after the line that opens them) and
+its texts in a group of `ui` in both catalogues. The same components install into an Angular app not made from this
+template, from Bodyshell's registry: see "Installing an angular component" in the registry's README.
 
 ### The Angular CDK, in place of Kobalte
 
