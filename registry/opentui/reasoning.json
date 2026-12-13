@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "reasoning",
+  "type": "registry:ui",
+  "title": "Reasoning",
+  "description": "Reasoning: \"Thinking… 3 s\" and the thought as it grows while the model thinks, then folded as \"▸ Thought for 4 s\"; unfolded (\"▾\"), its text. The conversation unfolds it with Enter or Space.",
+  "categories": [
+    "agents"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base",
+    "agent-model"
+  ],
+  "messages": [
+    {
+      "language": "en",
+      "target": "src/i18n/en.ts",
+      "texts": {
+        "agent.thinking": "Thinking{ellipsis} {seconds} s",
+        "agent.thought": "Thought for {seconds} s"
+      }
+    },
+    {
+      "language": "fr",
+      "target": "src/i18n/fr.ts",
+      "texts": {
+        "agent.thinking": "Réflexion{ellipsis} {seconds} s",
+        "agent.thought": "Réflexion de {seconds} s"
+      }
+    }
+  ],
+  "docs": "Reasoning is in src/agent/components/reasoning.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/reasoning.md",
+  "meta": {
+    "template": "opentui",
+    "module": "agents",
+    "components": [
+      "agent-model"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/agent/components/reasoning.tsx",
+      "content": "// Reasoning: \"Thinking… 3 s\" and the thought as it grows while the model thinks, then folded as \"▸ Thought for\n// 4 s\"; unfolded (\"▾\"), its text. The conversation unfolds it with Enter or Space.\n\nimport { fit } from '../../theme/symbols.ts';\nimport { T, useUi } from '../../ui.tsx';\nimport { agentMarks } from '../marks.ts';\n\nexport interface ReasoningProps {\n  text: string;\n  /** How long the model thought, or null while it still thinks. */\n  seconds: number | null;\n  /** While it thinks: how long it has thought so far. */\n  elapsed?: number;\n  open?: boolean;\n  /** Chosen in the focused conversation: its header is highlighted. */\n  selected?: boolean;\n  width: number;\n}\n\nexport function Reasoning({ text, seconds, elapsed = 0, open = false, selected = false, width }: ReasoningProps) {\n  const { theme, sym, t } = useUi();\n  const marks = agentMarks(sym.ascii);\n  const thinking = seconds === null;\n  const header = thinking\n    ? t('agent.thinking', { ellipsis: sym.ellipsis, seconds: elapsed })\n    : `${open ? marks.unfolded : marks.folded} ${t('agent.thought', { seconds })}`;\n  return (\n    <box flexDirection=\"column\" width={width}>\n      <T tone=\"text-muted\" look={selected ? theme.selected : undefined} wrap=\"none\">\n        {selected ? fit(header, width, sym.ellipsis).padEnd(width) : fit(header, width, sym.ellipsis)}\n      </T>\n      {(thinking || open) && text ? (\n        <box paddingLeft={2}>\n          <T tone=\"text-muted\" width={Math.max(1, width - 2)}>\n            {text}\n          </T>\n        </box>\n      ) : null}\n    </box>\n  );\n}\n",
+      "target": "src/agent/components/reasoning.tsx"
+    }
+  ]
+}

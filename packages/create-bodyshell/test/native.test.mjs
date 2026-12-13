@@ -962,6 +962,32 @@ test('a TypeScript catalogue: its texts read by key, and those it lacks added be
   assert.equal(mergeTsTexts('export const fr = load();\n', { a: 'b' }), null);
 });
 
+test('a Node project on Bun is told Bun\'s commands', async () => {
+  const { addPackageCommand, nodeInstaller } = await import('../dist/npm.js');
+  const dir = mkdtempSync(join(tmpdir(), 'bodyshell-bun-'));
+  const pkg = (fields) => writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'app', ...fields }));
+  try {
+    assert.equal(nodeInstaller(dir), 'npm');
+    pkg({});
+    assert.equal(nodeInstaller(dir), 'npm');
+    pkg({ engines: { bun: '>=1.3.14' } });
+    assert.equal(nodeInstaller(dir), 'bun');
+    pkg({ packageManager: 'bun@1.4.5' });
+    assert.equal(nodeInstaller(dir), 'bun');
+    pkg({ packageManager: 'npm@11.0.0' });
+    assert.equal(nodeInstaller(dir), 'npm');
+    for (const lock of ['bun.lock', 'bun.lockb']) {
+      writeFileSync(join(dir, lock), '');
+      assert.equal(nodeInstaller(dir), 'bun');
+      rmSync(join(dir, lock));
+    }
+    assert.equal(addPackageCommand('bun', '@opentui/core', '0.9.13'), 'bun add "@opentui/core@0.9.13"');
+    assert.equal(addPackageCommand('npm', 'ink', '^8.0.0'), 'npm install "ink@^8.0.0"');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('check compares the npm packages a component declares with those its files import', () => {
   const dir = copyFixture();
   const manifestPath = join(dir, 'templates/nodekit/bodyshell.template.json');
@@ -1038,6 +1064,10 @@ test('a native registry of an npm toolkit: TypeScript texts, a component found b
   // A package.json alone does not make a native project: the registry must be named.
   assert.equal(error(['add', 'tag-row']).code, 'E_NOT_A_PROJECT');
   assert.match(error(['add', 'tag-row', '--registry', registry]).hint, /npm install "ink@\^8\.0\.0"/);
+  // A project on Bun is told Bun's commands.
+  writeFileSync(join(project, 'bun.lock'), '{}\n');
+  assert.match(error(['add', 'tag-row', '--registry', registry]).hint, /bun add "ink@\^8\.0\.0"/);
+  rmSync(join(project, 'bun.lock'));
   pkg('^7.2.0');
   assert.equal(error(['add', 'tag-row', '--registry', registry]).code, 'E_TOOLKIT_VERSION');
   pkg('^8.1.0');

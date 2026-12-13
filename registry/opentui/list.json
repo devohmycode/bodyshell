@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "Selectable list",
+  "description": "A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row; a click selects the row under the pointer.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Selectable list is in src/components/select-list.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/list.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/select-list.tsx",
+      "content": "// A selectable list: ↑↓ (or k j), Home and End move the selection, Enter or Space chooses the row; a click selects\n// the row under the pointer.\n\nimport { isDown, isKey, isPress, isUp, useKeys } from '../keys.ts';\nimport { fit } from '../theme/symbols.ts';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface SelectListProps {\n  items: readonly string[];\n  selected: number;\n  onChange: (index: number) => void;\n  onSubmit?: (index: number) => void;\n  focused: boolean;\n  width: number;\n  /** Rows shown at once; a longer list scrolls with the selection. */\n  height?: number;\n}\n\nexport function SelectList({ items, selected, onChange, onSubmit, focused, width, height = items.length }: SelectListProps) {\n  const { theme, sym } = useUi();\n  const last = items.length - 1;\n  useKeys(focused, (key) => {\n    if (isUp(key)) onChange(Math.max(0, selected - 1));\n    else if (isDown(key)) onChange(Math.min(last, selected + 1));\n    else if (isKey(key, 'home')) onChange(0);\n    else if (isKey(key, 'end')) onChange(last);\n    else if (isPress(key)) onSubmit?.(selected);\n  });\n  const rows = Math.min(height, items.length);\n  const start = Math.min(Math.max(0, selected - rows + 1), Math.max(0, items.length - rows));\n  return (\n    <box flexDirection=\"column\" width={width}>\n      {items.slice(start, start + rows).map((item, offset) => {\n        const index = start + offset;\n        const isSelected = index === selected;\n        const text = fit(`${isSelected ? sym.pointer : ' '} ${item}`, width, sym.ellipsis).padEnd(width);\n        return (\n          <T key={index} look={isSelected ? (focused ? theme.selected : theme.selectedIdle) : undefined} wrap=\"none\" onMouseDown={() => onChange(index)}>\n            {text}\n          </T>\n        );\n      })}\n    </box>\n  );\n}\n",
+      "target": "src/components/select-list.tsx"
+    }
+  ]
+}

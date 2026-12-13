@@ -3,23 +3,33 @@
 // when the page opens, an approval takes it while it waits, and Tab goes between the composer and the conversation.
 // The events come from the demo (agent/demo.ts) until an app plugs in its own agent (agent/source.ts).
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Composer, composerRows } from '../agent/components/composer.tsx';
 import { Conversation } from '../agent/components/conversation.tsx';
+import { createDemoSource } from '../agent/demo.ts';
 import { StatusLine } from '../agent/components/status-line.tsx';
 import { isBusy } from '../agent/events.ts';
-import { useAgentSession } from '../agent/session.tsx';
+import { AgentSession, useAgentSession } from '../agent/session.tsx';
 import { isKey, useKeys } from '../keys.ts';
 import { usePageControls, useShell, type KeyRules } from '../shell/context.tsx';
 import { Focusable } from '../shell/scroll-view.tsx';
 import { Rule, useUi } from '../ui.tsx';
 
+// @bodyshell-example agent-demo
+/** The page's session, which the shell keeps around every page: it plays the demo until <AgentOptions> gives a source. */
+export function DemoSession({ children }: { children?: ReactNode }) {
+  return <AgentSession source={createDemoSource}>{children}</AgentSession>;
+}
+// @bodyshell-example-end
+
 export function AgentPage() {
   const { t, sym } = useUi();
   const { textWidth, textHeight } = useShell();
+  // @bodyshell-example agent-model
   const session = useAgentSession();
   const c = session.conversation;
   const busy = isBusy(c);
+  // @bodyshell-example-end
   const pending = c.pending !== null;
 
   // The keys of each part, which the shell follows and shows in the status bar.
@@ -98,6 +108,7 @@ export function AgentPage() {
   return (
     <box flexDirection="column" width={textWidth} height={textHeight}>
       <Focusable index={1}>
+        {/* @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block */}
         <Conversation
           conversation={c}
           width={textWidth}
@@ -110,9 +121,11 @@ export function AgentPage() {
           approvalFocused={isFocused(2)}
           onAnswer={session.answer}
         />
+        {/* @bodyshell-example-end */}
       </Focusable>
       <Rule width={textWidth} />
       <Focusable index={0}>
+        {/* @bodyshell-example composer */}
         <Composer
           value={session.draft}
           onChange={session.setDraft}
@@ -124,9 +137,12 @@ export function AgentPage() {
           focused={isFocused(0)}
           width={textWidth}
         />
+        {/* @bodyshell-example-end */}
       </Focusable>
       <box paddingLeft={2} height={1}>
+        {/* @bodyshell-example status-line */}
         <StatusLine model={session.model} usage={c.usage} status={c.status} />
+        {/* @bodyshell-example-end */}
       </box>
     </box>
   );

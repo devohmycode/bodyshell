@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "A button, shown as [ Label ]: Enter or Space presses it, and so does a click.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Button is in src/components/button.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/button.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/button.tsx",
+      "content": "// A button, shown as [ Label ]: Enter or Space presses it, and so does a click.\n\nimport { isPress, useKeys } from '../keys.ts';\nimport type { ColorName } from '../theme/palette.ts';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface ButtonProps {\n  label: string;\n  onPress: () => void;\n  focused: boolean;\n  tone?: ColorName;\n}\n\nexport function Button({ label, onPress, focused, tone = 'text' }: ButtonProps) {\n  const { theme } = useUi();\n  useKeys(focused, (key) => {\n    if (isPress(key)) onPress();\n  });\n  return (\n    <box flexDirection=\"row\">\n      <T tone={tone} look={focused ? theme.selected : undefined} wrap=\"none\" onMouseDown={onPress}>\n        {`[ ${label} ]`}\n      </T>\n    </box>\n  );\n}\n",
+      "target": "src/components/button.tsx"
+    }
+  ]
+}

@@ -105,6 +105,16 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   and the session takes the demo from the Agent page instead of naming it. CI installs every item into a project
   the tool made and into a Node package written by hand, on Linux and macOS, and drives a screen of every component
   in both languages and both symbol sets.
+- **OpenTUI's native registry, on Bun.** opentui's 12 base components and the 11 components of its Agent page install
+  alone, with `create-bodyshell add`, into any Bun package in TypeScript that asks for OpenTUI 0.9.13
+  (`registry/opentui/`, named with `--stack opentui` or `--registry`), and the agent components into a `minimal`
+  project, without the page. It follows ink's pattern; its base item also brings the keys the components read. In a
+  project on Bun (a `bun.lock`, a `packageManager` `bun@…` or an `engines.bun`), `add` names `bun add` and
+  `bun install` in its hints in place of npm's commands. In the template, as in ink, the types the theme and the
+  catalogues are written with moved to them, the names of the settings' values to `src/i18n/names.ts`, and the
+  session takes the demo from the Agent page. CI installs every item into a project the tool made and into a Bun
+  package written by hand, on Windows, Linux and macOS, and drives a screen of every component on OpenTUI's test
+  renderer in both languages and both symbol sets.
 - **Bubble Tea's native registry, and Go modules.** bubbletea's nine base components and the 11 components of its
   Agent page install alone, with `create-bodyshell add`, into any Go module that requires Bubble Tea 2.2 or a later v2
   (`registry/bubbletea/`), and into a project the tool made without their module, which then builds as it stands. The

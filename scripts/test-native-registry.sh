@@ -4,7 +4,7 @@
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
 #   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, `go mod init`, a WinUI 3, an
-#     Avalonia, a Terminal.Gui or an Ink project written by hand, set up as the registry's base item says), to which
+#     Avalonia, a Terminal.Gui, an Ink or an OpenTUI project written by hand, set up as the registry's base item says), to which
 #     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
@@ -20,8 +20,10 @@
 # gofmt nothing to reformat, and the tests the items bring must pass. ink's are TypeScript on Ink and React: there
 # both projects get a screen of every component and tests that drive it on Ink's test terminal, with Unicode and ASCII
 # symbols, in English and in French, the demo agent playing into the agent components (scripts/native-registry/ink).
+# opentui's are TypeScript on OpenTUI and React, run by Bun: the same screen and tests, drawn by OpenTUI's test
+# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui).
 #
-#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|terminalgui|textual|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
@@ -454,6 +456,44 @@ smoke.log
       cp "$project/wired/test/showcase.test.tsx" "$1/test/"
     }
     ;;
+  opentui)
+    ecosystem=npm
+    # Bun installs, type-checks and tests, in place of npm.
+    node_tool=bun
+    project="$root/scripts/native-registry/opentui"
+    template="$root/templates/opentui"
+    # A Bun package written by hand, as one starts an OpenTUI app on its core: OpenTUI at the version the items are
+    # written for, and the template's versions of TypeScript and of the types, with its compiler options. React and
+    # OpenTUI's React renderer are not there: the base item adds them.
+    fresh_project() { # <folder> <toolkit package> <toolkit version>
+      mkdir -p "$1/src"
+      cp "$project/project/src/main.tsx" "$1/src/"
+      cp "$template/tsconfig.json" "$1/"
+      node -e '
+        const fs = require("fs");
+        const [from, to, template, core] = process.argv.slice(1);
+        const dev = JSON.parse(fs.readFileSync(template, "utf8")).devDependencies;
+        const fill = { OPENTUI_CORE: core, TYPES_BUN: dev["@types/bun"], TYPES_REACT: dev["@types/react"], TYPESCRIPT: dev.typescript };
+        fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/@([A-Z_]+)@/g, (_, name) => fill[name]));
+      ' "$project/project/package.json" "$1/package.json" "$template/package.json" "$3"
+      printf 'node_modules/\n' > "$1/.gitignore"
+    }
+    # The base item alone: the package type-checks before any component brings a text to the catalogues.
+    base_alone() { # <folder>
+      (cd "$1" && bun install && bun run typecheck)
+    }
+    # The app set up as the base item's docs say, around a screen of every component, and the tests that drive it.
+    declare_modules() { # <folder>
+      mkdir -p "$1/test"
+      cp "$project/wired/src/main.tsx" "$project/wired/src/showcase.tsx" "$1/src/"
+      cp "$project/wired/test/showcase.test.tsx" "$1/test/"
+    }
+    # The project made by create-bodyshell gets the same screen and its tests, beside its own.
+    made_tests() { # <folder>
+      cp "$project/wired/src/showcase.tsx" "$1/src/"
+      cp "$project/wired/test/showcase.test.tsx" "$1/test/"
+    }
+    ;;
   flutter)
     ecosystem=pub
     # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
@@ -670,6 +710,13 @@ case "$ecosystem" in
       (
         cd "$1"
         # (Called in a test, a failing command does not end the function: each one says so itself.)
+        # On Bun (opentui): its install, the type check and its test runner.
+        if [ "${node_tool:-npm}" = bun ]; then
+          bun install 2>&1 | tee "$2" || exit 1
+          bun run typecheck 2>&1 | tee -a "$2" || exit 1
+          bun test 2>&1 | tee -a "$2" || exit 1
+          exit 0
+        fi
         if [ -f package-lock.json ]; then
           npm ci --no-audit --no-fund 2>&1 | tee "$2" || exit 1
         else

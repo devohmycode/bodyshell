@@ -18,7 +18,7 @@
     "cons": [
       "A terminal interface: text in the terminal's cells, no window of its own. It needs Bun to run, not Node.js.",
       "OpenTUI is young (0.9), so its API still moves; built and tested in CI on Windows, Linux and macOS.",
-      "Components come with modules, not one by one."
+      "Its base components come with every project of the template; one by one, they and its agent components install only into an OpenTUI 0.9 project on Bun, from a registry in Bodyshell's own format."
     ]
   },
   "requirements": [
@@ -209,5 +209,207 @@
         "accent"
       ]
     ]
+  },
+  "components": {
+    "messages": [
+      "src/i18n/en.ts",
+      "src/i18n/fr.ts"
+    ],
+    "examples": [
+      "src/pages/components.tsx",
+      "src/pages/appearance.tsx",
+      "src/pages/agent.tsx",
+      "src/shell/app.tsx"
+    ],
+    "registry": {
+      "format": "native",
+      "name": "bodyshell-opentui",
+      "toolkit": {
+        "crate": "@opentui/core",
+        "version": "0.9.13",
+        "ecosystem": "npm"
+      },
+      "base": {
+        "title": "OpenTUI base",
+        "description": "What every OpenTUI component stands on: the palette in light and dark with its 256-colour, 16-colour and NO_COLOR fallbacks and the looks drawn with it, the Unicode and ASCII symbols with text cut or wrapped to a width, the English and French catalogues with the function that reads them, the keys a component reads while it has the focus, and the context that gives the theme, the symbols and the texts to the components, with a text in a colour of the palette, a framed box and a rule. It reads no setting of the template.",
+        "files": [
+          "src/ui.tsx",
+          "src/keys.ts",
+          "src/theme/palette.ts",
+          "src/theme/light.json",
+          "src/theme/dark.json",
+          "src/theme/symbols.ts",
+          "src/i18n/index.ts",
+          "src/i18n/en.ts",
+          "src/i18n/fr.ts"
+        ],
+        "packages": {
+          "npm": [
+            {
+              "name": "@opentui/react",
+              "version": "0.9.13"
+            },
+            {
+              "name": "react",
+              "version": "19.3.1"
+            }
+          ]
+        },
+        "docs": "A project in TypeScript run by Bun 1.3.14 or newer, with \"type\": \"module\" in package.json, and in tsconfig.json \"moduleResolution\": \"bundler\", \"jsx\": \"react-jsx\", \"jsxImportSource\": \"@opentui/react\", \"allowImportingTsExtensions\": true and \"resolveJsonModule\": true; the base adds @opentui/react and react to the dependencies of package.json (install them with bun install, with @types/react as a development dependency). Give the components what they draw with, inside OpenTUI's React renderer (createRoot from @opentui/react): <UiContext.Provider value={{ theme: makeTheme(mode, depth), sym: UNICODE, t: translator(language), language }}>, from src/ui.tsx, src/theme/palette.ts (mode dark or light; depth truecolor, 256, 16, or none when NO_COLOR is set), src/theme/symbols.ts (ASCII for a terminal without Unicode) and src/i18n/index.ts (language en or fr). A component takes the keys only while its focused property is true, and skips a key an earlier one kept (key.preventDefault()). Its texts are keys of src/i18n/en.ts and fr.ts, where the app adds its own."
+      }
+    },
+    "items": {
+      "list": {
+        "title": "Selectable list",
+        "files": [
+          "src/components/select-list.tsx"
+        ]
+      },
+      "table": {
+        "files": [
+          "src/components/table.tsx"
+        ]
+      },
+      "text-field": {
+        "files": [
+          "src/components/text-field.tsx"
+        ]
+      },
+      "checkbox": {
+        "files": [
+          "src/components/checkbox.tsx"
+        ]
+      },
+      "tabs": {
+        "files": [
+          "src/components/tabs.tsx"
+        ]
+      },
+      "dialog": {
+        "aliases": [
+          "confirm-dialog"
+        ],
+        "files": [
+          "src/components/dialog.tsx"
+        ]
+      },
+      "progress-bar": {
+        "aliases": [
+          "progress"
+        ],
+        "files": [
+          "src/components/progress-bar.tsx"
+        ]
+      },
+      "spinner": {
+        "files": [
+          "src/components/spinner.tsx"
+        ]
+      },
+      "toast": {
+        "aliases": [
+          "notification"
+        ],
+        "files": [
+          "src/components/toast.tsx"
+        ]
+      },
+      "button": {
+        "files": [
+          "src/components/button.tsx"
+        ]
+      },
+      "radio-group": {
+        "aliases": [
+          "radio",
+          "choice"
+        ],
+        "files": [
+          "src/components/choice.tsx"
+        ]
+      },
+      "select": {
+        "title": "Dropdown list",
+        "files": [
+          "src/components/select.tsx"
+        ]
+      },
+      "agent-model": {
+        "description": "What the agent components share: the conversation as plain data and applyEvent, the pure function that applies an event to it, the AgentSource a real agent implements and the session that joins it to the conversation on the renderer's clock, and the marks, lines and numbers the components draw with.",
+        "files": [
+          "src/agent/events.ts",
+          "src/agent/source.ts",
+          "src/agent/session.tsx",
+          "src/agent/marks.ts",
+          "src/agent/lines.ts",
+          "src/agent/reveal.tsx"
+        ]
+      },
+      "agent-demo": {
+        "description": "An AgentSource that plays a sample exchange from a script on the clock (reasoning, a plan, tool calls, one of which asks first), so that a conversation is alive before a real agent is plugged in; its sample is in English only.",
+        "files": [
+          "src/agent/demo.ts"
+        ]
+      },
+      "approval": {
+        "files": [
+          "src/agent/components/approval.tsx"
+        ]
+      },
+      "code-block": {
+        "files": [
+          "src/agent/components/code-block.tsx"
+        ]
+      },
+      "composer": {
+        "description": "Composer: the field where a message is written, after its prompt mark \">\", with a placeholder while it is empty; it grows from one line to five: Enter sends, Ctrl+J or Alt+Enter adds a line, ↑ in an empty composer brings back the last message sent, and a paste goes in whole.",
+        "files": [
+          "src/agent/components/composer.tsx"
+        ]
+      },
+      "conversation": {
+        "description": "Conversation: the turns in OpenTUI's scroll box, which follows the latest line while the reader is at the bottom and marks \"↓ new\" when something arrives below; with the focus, ↑↓ choose a block that folds and Enter or Space folds or unfolds it.",
+        "files": [
+          "src/agent/components/conversation.tsx"
+        ]
+      },
+      "diff": {
+        "files": [
+          "src/agent/components/diff.tsx"
+        ]
+      },
+      "message": {
+        "description": "Message: one turn, who speaks on its own line (You, Assistant), then its blocks in the order they came, indented by two columns: text and code, reasoning, the plan, tool calls and their approvals.",
+        "files": [
+          "src/agent/components/message.tsx"
+        ]
+      },
+      "plan": {
+        "files": [
+          "src/agent/components/plan.tsx"
+        ]
+      },
+      "reasoning": {
+        "files": [
+          "src/agent/components/reasoning.tsx"
+        ]
+      },
+      "status-line": {
+        "files": [
+          "src/agent/components/status-line.tsx"
+        ]
+      },
+      "streaming": {
+        "title": "Streaming text",
+        "files": [
+          "src/agent/components/streaming-text.tsx"
+        ]
+      },
+      "tool-call": {
+        "files": [
+          "src/agent/components/tool-call.tsx"
+        ]
+      }
+    }
   }
 }

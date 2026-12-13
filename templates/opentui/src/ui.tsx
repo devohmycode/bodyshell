@@ -5,8 +5,7 @@
 import type { MouseEvent, RGBA } from '@opentui/core';
 import { useRenderer } from '@opentui/react';
 import { createContext, useContext, type ReactNode } from 'react';
-import { translator, type Translate } from './i18n/index.ts';
-import type { Language } from './terminal.ts';
+import { translator, type Language, type Translate } from './i18n/index.ts';
 import { BOLD, makeTheme, UNDERLINE, type ColorName, type Look, type Theme } from './theme/palette.ts';
 import { fit, UNICODE, widthOf, wrapWords, type Symbols } from './theme/symbols.ts';
 

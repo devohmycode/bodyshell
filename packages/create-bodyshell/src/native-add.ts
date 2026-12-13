@@ -31,7 +31,7 @@ import { addModules, GO_MOD, modulePath, requirements } from './gomod.js';
 import type { NativeToolkit } from './manifest.js';
 import { deriveNames, type AppNames } from './names.js';
 import { BASE_ITEM, PASCAL, SNAKE, escapePo, escapeToml, escapeXml, mergeKeyedTexts, mergeTsTexts, SLUG, textsFormat, textsOf, toolkitAccepts, type Insertion, type NativeItem } from './native.js';
-import { addNpmPackages, npmLowest, npmRange } from './npm.js';
+import { addNpmPackages, addPackageCommand, nodeInstaller, npmLowest, npmRange } from './npm.js';
 import { addNugetPackages, PACKAGES_PROPS, requestedVersion } from './nuget.js';
 import { environmentConstraint, environmentKey, lowestVersion, pubspecName } from './pubspec.js';
 import { addRequirements, normalizeName } from './pyproject.js';
@@ -238,6 +238,8 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
     const pub = toolkit.ecosystem === 'pub';
     const go = toolkit.ecosystem === 'go';
     const npm = toolkit.ecosystem === 'npm';
+    // npm or Bun: the project's own, for the commands the hints give.
+    const npmAdd = npm ? addPackageCommand(nodeInstaller(projectDir), toolkit.crate, toolkit.version) : '';
     const asks = nuget || pub || go || npm;
     const there = toolkitVersions(projectDir, toolkit);
     if (there === null) {
@@ -259,7 +261,7 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
     }
     const locked = there.versions;
     if (!locked.length) {
-      const command = nuget ? `dotnet add package ${toolkit.crate}` : go ? `go get ${toolkit.crate}@${toolkit.version}` : npm ? `npm install "${toolkit.crate}@${toolkit.version}"` : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
+      const command = nuget ? `dotnet add package ${toolkit.crate}` : go ? `go get ${toolkit.crate}@${toolkit.version}` : npm ? npmAdd : pip ? `uv add "${toolkit.crate}${toolkit.version}"` : `cargo add ${toolkit.crate}@${toolkit.version}`;
       const key = environmentKey(toolkit.crate);
       throw new BodyshellError('E_TOOLKIT_MISSING', `The project does not use ${toolkit.crate}, which the items are written for`, {
         hint: pub
@@ -278,7 +280,7 @@ function checkToolkit(projectDir: string, items: NativeItem[]): { crate: string;
             : go
             ? `Move the project to ${toolkit.crate} ${toolkit.version} or a later version of the same major version ("go get ${toolkit.crate}@${toolkit.version}"), or take the items of a release written for its version.`
             : npm
-            ? `Move the project to ${toolkit.crate} ${toolkit.version} (npm install "${toolkit.crate}@${toolkit.version}"), or take the items of a release written for its version.`
+            ? `Move the project to ${toolkit.crate} ${toolkit.version} (${npmAdd}), or take the items of a release written for its version.`
             : pip
             ? `Move the project to ${toolkit.crate}${toolkit.version} ("uv add "${toolkit.crate}${toolkit.version}""), or take the items of a release written for its version.`
             : `Move the project to ${toolkit.crate} ${toolkit.version} ("cargo update -p ${toolkit.crate}" after changing Cargo.toml), or take the items of a release written for its version.`,
@@ -733,7 +735,7 @@ export async function addNativeItems(o: {
     const base = result.brought.includes(BASE_ITEM) ? ['the base item'] : [];
     const withWhat = [...base, ...others];
     o.log(`Installed ${result.components.join(', ') || 'what they need'}${withWhat.length ? ` (with ${withWhat.join(', ')})` : ''}, for ${toolkit.crate} ${toolkit.version}.`);
-    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${nugetAdded.length ? `; NuGet packages added: ${nugetAdded.join(', ')}` : ''}${goAdded.length ? `; modules added to go.mod: ${goAdded.join(', ')} (run "go mod tidy")` : ''}${npmAdded.length ? `; packages added to package.json: ${npmAdded.join(', ')} (install them)` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
+    o.log(`${result.files.length} files changed${crates.length ? `; crates added to Cargo.toml: ${crates.join(', ')}` : ''}${pipAdded.length ? `; packages added to pyproject.toml: ${pipAdded.join(', ')}` : ''}${nugetAdded.length ? `; NuGet packages added: ${nugetAdded.join(', ')}` : ''}${goAdded.length ? `; modules added to go.mod: ${goAdded.join(', ')} (run "go mod tidy")` : ''}${npmAdded.length ? `; packages added to package.json: ${npmAdded.join(', ')} (install them: "${nodeInstaller(o.projectDir)} install")` : ''}${texts ? `; ${texts} texts translated` : ''}.`);
   }
   return result;
 }

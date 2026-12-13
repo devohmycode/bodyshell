@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs: ← → (or h l), Home and End change the open tab, and so does a click on one; the page shows what belongs to it.",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "@opentui/core",
+    "version": "0.9.13",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "docs": "Tabs is in src/components/tabs.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/opentui/docs/tabs.md",
+  "meta": {
+    "template": "opentui",
+    "module": "core",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/tabs.tsx",
+      "content": "// Tabs: ← → (or h l), Home and End change the open tab, and so does a click on one; the page shows what belongs\n// to it.\n\nimport { isKey, isLeft, isRight, useKeys } from '../keys.ts';\nimport { BOLD, UNDERLINE } from '../theme/palette.ts';\nimport { T, useUi } from '../ui.tsx';\n\nexport interface TabsProps {\n  tabs: readonly string[];\n  selected: number;\n  onChange: (index: number) => void;\n  focused: boolean;\n}\n\nexport function Tabs({ tabs, selected, onChange, focused }: TabsProps) {\n  const { theme } = useUi();\n  const last = tabs.length - 1;\n  useKeys(focused, (key) => {\n    if (isLeft(key)) onChange(selected === 0 ? last : selected - 1);\n    else if (isRight(key)) onChange(selected === last ? 0 : selected + 1);\n    else if (isKey(key, 'home')) onChange(0);\n    else if (isKey(key, 'end')) onChange(last);\n  });\n  return (\n    <box flexDirection=\"row\" columnGap={1}>\n      {tabs.map((tab, index) => {\n        const open = index === selected;\n        const look = open ? (focused ? theme.selected : { ...theme.accent, attributes: BOLD | UNDERLINE }) : undefined;\n        return (\n          <T key={index} tone={open ? 'accent' : 'text-muted'} look={look} wrap=\"none\" onMouseDown={() => onChange(index)}>\n            {` ${tab} `}\n          </T>\n        );\n      })}\n    </box>\n  );\n}\n",
+      "target": "src/components/tabs.tsx"
+    }
+  ]
+}
