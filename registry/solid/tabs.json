@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Tabs over panels, with a marker that slides to the chosen one: a line under it, or a fill behind it.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Tabs is in src/components/ui/tabs.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/tabs.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/tabs.tsx",
+      "content": "// Tabs over panels, with a marker that slides to the chosen one: a line\n// under it, or a fill behind it. After the Tabs of beUI (MIT), on Kobalte's\n// Tabs: the arrow keys move from tab to tab and show each one.\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport * as TabsPrimitive from \"@kobalte/core/tabs\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\nimport { type JSX, splitProps, type ValidComponent } from \"solid-js\";\n\ntype TabsProps<T extends ValidComponent = \"div\"> = TabsPrimitive.TabsRootProps<T> & {\n  readonly class?: string | undefined;\n};\n\nfunction Tabs<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, TabsProps<T>>) {\n  const [local, others] = splitProps(props as TabsProps, [\"class\"]);\n  return (\n    <TabsPrimitive.Root\n      data-slot=\"tabs\"\n      class={cn(\"flex flex-col gap-3\", local.class)}\n      {...others}\n    />\n  );\n}\n\nconst listVariants = cva(\"group/tabs-list relative isolate flex w-fit max-w-full items-center\", {\n  variants: {\n    variant: {\n      line: \"gap-4 border-b\",\n      pill: \"gap-0.5 rounded-lg bg-muted p-0.5\",\n    },\n  },\n  defaultVariants: { variant: \"line\" },\n});\n\ntype ListProps<T extends ValidComponent = \"div\"> = TabsPrimitive.TabsListProps<T> &\n  VariantProps<typeof listVariants> & {\n    readonly class?: string | undefined;\n    readonly children?: JSX.Element;\n  };\n\nfunction TabsList<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, ListProps<T>>) {\n  const [local, others] = splitProps(props as ListProps, [\"class\", \"variant\", \"children\"]);\n  const variant = () => local.variant ?? \"line\";\n  return (\n    <TabsPrimitive.List\n      data-slot=\"tabs-list\"\n      data-variant={variant()}\n      class={cn(listVariants({ variant: variant() }), local.class)}\n      {...others}\n    >\n      {local.children}\n      <TabsPrimitive.Indicator\n        data-slot=\"tabs-indicator\"\n        class={cn(\n          \"absolute left-0 -z-10 transition-[transform,width] duration-200 ease-out\",\n          variant() === \"line\"\n            ? \"-bottom-px h-0.5 rounded-full bg-primary\"\n            : \"top-0.5 bottom-0.5 rounded-md bg-background shadow-sm ring-1 ring-foreground/5 dark:bg-input/60\",\n        )}\n      />\n    </TabsPrimitive.List>\n  );\n}\n\ntype TabProps<T extends ValidComponent = \"button\"> = TabsPrimitive.TabsTriggerProps<T> & {\n  readonly class?: string | undefined;\n};\n\nfunction TabsTab<T extends ValidComponent = \"button\">(props: PolymorphicProps<T, TabProps<T>>) {\n  const [local, others] = splitProps(props as TabProps, [\"class\"]);\n  return (\n    <TabsPrimitive.Trigger\n      data-slot=\"tabs-tab\"\n      class={cn(\n        \"inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:text-foreground group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=pill]/tabs-list:h-7 group-data-[variant=pill]/tabs-list:px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\ntype PanelProps<T extends ValidComponent = \"div\"> = TabsPrimitive.TabsContentProps<T> & {\n  readonly class?: string | undefined;\n};\n\nfunction TabsPanel<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, PanelProps<T>>) {\n  const [local, others] = splitProps(props as PanelProps, [\"class\"]);\n  return (\n    <TabsPrimitive.Content\n      data-slot=\"tabs-panel\"\n      class={cn(\"outline-none focus-visible:ring-3 focus-visible:ring-ring/50\", local.class)}\n      {...others}\n    />\n  );\n}\n\nexport { Tabs, TabsList, TabsPanel, TabsTab };\n",
+      "target": "src/components/ui/tabs.tsx"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "A checkbox whose check draws itself, with a state for \"some of them\", and its label beside it. After the Checkbox of affectUI (MIT), on Kobalte's Checkbox: Space ticks it, a click on its label too.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Checkbox is in src/components/ui/checkbox.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/checkbox.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "content": "// A checkbox whose check draws itself, with a state for \"some of them\", and\n// its label beside it. After the Checkbox of affectUI (MIT), on Kobalte's\n// Checkbox: Space ticks it, a click on its label too.\nimport * as CheckboxPrimitive from \"@kobalte/core/checkbox\";\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport { cn } from \"cn\";\nimport { type JSX, Show, splitProps, type ValidComponent } from \"solid-js\";\n\ntype CheckboxProps<T extends ValidComponent = \"div\"> = CheckboxPrimitive.CheckboxRootProps<T> & {\n  readonly class?: string | undefined;\n  /** The label, beside the box; without one, give the box an `aria-label`. */\n  readonly children?: JSX.Element;\n};\n\nfunction Checkbox<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, CheckboxProps<T>>) {\n  const [local, others] = splitProps(props as CheckboxProps, [\"class\", \"children\"]);\n  return (\n    <CheckboxPrimitive.Root\n      data-slot=\"checkbox\"\n      class={cn(\"group/checkbox flex items-center gap-2 text-sm\", local.class)}\n      {...others}\n    >\n      <CheckboxPrimitive.Input class=\"peer\" />\n      <CheckboxPrimitive.Control\n        data-slot=\"checkbox-control\"\n        class=\"relative inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-input bg-background transition-colors after:absolute after:-inset-2 peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-disabled:cursor-not-allowed data-disabled:opacity-50 data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground data-invalid:border-destructive dark:bg-input/30 dark:data-checked:bg-primary dark:data-indeterminate:bg-primary\"\n      >\n        <CheckboxPrimitive.Indicator data-slot=\"checkbox-indicator\" class=\"grid place-items-center\">\n          <svg viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\" class=\"size-3.5\">\n            <path\n              d=\"M3.5 8.4l3 3 6-6.8\"\n              pathLength={1}\n              stroke=\"currentColor\"\n              stroke-width={2}\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              class=\"animate-check [stroke-dasharray:1] group-data-indeterminate/checkbox:hidden\"\n            />\n            <path\n              d=\"M4 8h8\"\n              stroke=\"currentColor\"\n              stroke-width={2}\n              stroke-linecap=\"round\"\n              class=\"hidden group-data-indeterminate/checkbox:block\"\n            />\n          </svg>\n        </CheckboxPrimitive.Indicator>\n      </CheckboxPrimitive.Control>\n      <Show when={local.children !== undefined}>\n        <CheckboxPrimitive.Label class=\"data-disabled:opacity-50\">\n          {local.children}\n        </CheckboxPrimitive.Label>\n      </Show>\n    </CheckboxPrimitive.Root>\n  );\n}\n\nexport { Checkbox };\n",
+      "target": "src/components/ui/checkbox.tsx"
+    }
+  ]
+}

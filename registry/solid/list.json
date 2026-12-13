@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "list",
+  "type": "registry:ui",
+  "title": "List",
+  "description": "A list of items to pick from, one or several, each with an optional icon, a line under it and a detail at its end; the selection shows in the theme's accent.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "List is in src/components/ui/list.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/list.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/list.tsx",
+      "content": "// A list of items to pick from, one or several, each with an optional icon,\n// a line under it and a detail at its end; the selection shows in the\n// theme's accent. On Kobalte's Listbox: the list is one stop for Tab, the\n// arrow keys, Home, End and the first letters of an item move to it, and\n// Enter or a double click opens it. With several, Shift extends the\n// selection, Ctrl adds or removes an item, Ctrl+A takes them all.\nimport * as ListboxPrimitive from \"@kobalte/core/listbox\";\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport { cn } from \"cn\";\nimport { type JSX, onCleanup, onMount, Show, splitProps, type ValidComponent } from \"solid-js\";\nimport { Dynamic } from \"solid-js/web\";\n\nexport interface ListOption {\n  readonly value: string;\n  readonly label: string;\n  readonly description?: string | undefined;\n  /** A short text at the end of the item: a count, a size, a date. */\n  readonly detail?: string | undefined;\n  /** An icon before the label, such as one of lucide-solid. */\n  readonly icon?:\n    | ((props: { readonly class?: string; readonly \"aria-hidden\"?: \"true\" }) => JSX.Element)\n    | undefined;\n  readonly disabled?: boolean | undefined;\n}\n\ntype ListProps<T extends ValidComponent = \"ul\"> = Omit<\n  ListboxPrimitive.ListboxRootProps<ListOption, never, T>,\n  \"options\" | \"optionValue\" | \"optionTextValue\" | \"optionDisabled\" | \"renderItem\" | \"children\"\n> & {\n  readonly options: ReadonlyArray<ListOption>;\n  /** One item chosen at a time, or several. */\n  readonly selectionMode?: \"single\" | \"multiple\";\n  /** The item was opened, with Enter or a double click. */\n  readonly onOpen?: (value: string) => void;\n  readonly class?: string | undefined;\n};\n\n/** An item of the list, as Kobalte hands it over. */\ntype Node = Parameters<NonNullable<ListboxPrimitive.ListboxRootProps<ListOption>[\"renderItem\"]>>[0];\n\nfunction ListItem(props: {\n  readonly node: Node;\n  /** The selection follows the focus, even when typing moves it. */\n  readonly follow: boolean;\n  readonly onOpen: ((value: string) => void) | undefined;\n}) {\n  const listbox = ListboxPrimitive.useListboxContext();\n  const option = () => props.node.rawValue;\n  return (\n    <ListboxPrimitive.Item\n      item={props.node}\n      data-slot=\"list-item\"\n      class=\"group/list-item flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 outline-none select-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-primary data-selected:text-primary-foreground\"\n      onFocus={() => {\n        const selection = listbox.listState().selectionManager();\n        if (props.follow && !selection.isSelected(props.node.key))\n          selection.replaceSelection(props.node.key);\n      }}\n      onDblClick={() => props.onOpen?.(option().value)}\n    >\n      <Show when={option().icon}>\n        {(icon) => (\n          <Dynamic component={icon()} aria-hidden=\"true\" class=\"size-4 shrink-0 opacity-80\" />\n        )}\n      </Show>\n      {/* On the accent, the line and the detail keep their full strength: dimmed, they would not read. */}\n      <span class=\"grid min-w-0 flex-1 gap-0.5\">\n        <ListboxPrimitive.ItemLabel class=\"truncate\">{option().label}</ListboxPrimitive.ItemLabel>\n        <Show when={option().description}>\n          {(description) => (\n            <ListboxPrimitive.ItemDescription class=\"truncate text-xs opacity-75 group-data-selected/list-item:opacity-100\">\n              {description()}\n            </ListboxPrimitive.ItemDescription>\n          )}\n        </Show>\n      </span>\n      <Show when={option().detail}>\n        {(detail) => (\n          <span class=\"shrink-0 text-xs tabular-nums opacity-75 group-data-selected/list-item:opacity-100\">\n            {detail()}\n          </span>\n        )}\n      </Show>\n    </ListboxPrimitive.Item>\n  );\n}\n\n/**\n * A list: `value` holds the chosen items' values, `onChange` gives the new\n * ones. Name it with `aria-label` or `aria-labelledby`.\n */\nfunction List<T extends ValidComponent = \"ul\">(props: PolymorphicProps<T, ListProps<T>>) {\n  const [local, others] = splitProps(props as ListProps, [\n    \"options\",\n    \"selectionMode\",\n    \"onOpen\",\n    \"class\",\n  ]);\n  const several = () => local.selectionMode === \"multiple\";\n  let list: HTMLElement | undefined;\n\n  // Enter opens the item in focus and leaves the selection as it is: caught\n  // here, before Kobalte's own handler would make that item the only one\n  // chosen.\n  const enter = (event: KeyboardEvent) => {\n    if (event.key !== \"Enter\") return;\n    const item = (event.target as HTMLElement).closest<HTMLElement>(\"[data-key]\");\n    const value = item?.dataset[\"key\"];\n    if (value === undefined) return;\n    event.preventDefault();\n    event.stopPropagation();\n    local.onOpen?.(value);\n  };\n  onMount(() => list?.addEventListener(\"keydown\", enter));\n  onCleanup(() => list?.removeEventListener(\"keydown\", enter));\n\n  return (\n    <ListboxPrimitive.Root<ListOption, never>\n      ref={(element: HTMLElement) => {\n        list = element;\n      }}\n      data-slot=\"list\"\n      options={[...local.options]}\n      optionValue=\"value\"\n      optionTextValue=\"label\"\n      optionDisabled={(option) => option.disabled === true}\n      selectionMode={several() ? \"multiple\" : \"single\"}\n      // The selection follows the focus, as in a file manager: with several,\n      // Ctrl moves without choosing and Ctrl+Space adds or removes an item.\n      selectionBehavior=\"replace\"\n      selectOnFocus\n      disallowEmptySelection={!several()}\n      class={cn(\n        \"grid max-h-72 min-w-48 content-start gap-0.5 overflow-y-auto rounded-lg border bg-background p-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30\",\n        local.class,\n      )}\n      renderItem={(node) => <ListItem node={node} follow={!several()} onOpen={local.onOpen} />}\n      {...others}\n    />\n  );\n}\n\nexport { List };\n",
+      "target": "src/components/ui/list.tsx"
+    }
+  ]
+}

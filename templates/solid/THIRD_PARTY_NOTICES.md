@@ -10,8 +10,8 @@ files; none of their code is copied here.
 
 ## Decurion
 
-Files: the whole template, through the React template. The tokens of `src/index.css`, the preferences, the theme
-tracking, the veil, the bundled themes' palette roles and the shell come from Decurion (`apps/web`, `packages/ui`,
+Files: the whole template, through the React template. The tokens of `src/components/ui/theme.css`, the preferences, the
+theme tracking, the veil, the bundled themes' palette roles and the shell come from Decurion (`apps/web`, `packages/ui`,
 `packages/contracts`, `packages/shared`), without its server or its translations.
 
 Copyright (c) 2026 DevOhMyCode. MIT licence.
@@ -21,7 +21,7 @@ Copyright (c) 2026 DevOhMyCode. MIT licence.
 Files: in `src/components/ui/`, `alert.tsx`, `badge.tsx`, `button.tsx`, `confirm-dialog.tsx`, `dialog.tsx`,
 `dropdown-menu.tsx`, `form-field.tsx`, `input.tsx`, `kbd.tsx`, `label.tsx`, `native-select.tsx`, `popover.tsx`,
 `separator.tsx`, `sliding-marker.tsx`, `spinner.tsx` and `textarea.tsx`, and the neutral theme colours in
-`src/index.css`.
+`src/components/ui/theme.css`.
 
 Source: the shadcn/ui registry, "base-nova" style (components on Base UI), as Decurion and the React template adapted
 it: Lucide icons, texts passed through a `labels` property. Here the classes are kept and the components rewritten
@@ -33,7 +33,7 @@ Copyright (c) 2023 shadcn. MIT licence.
 
 Files: in `src/components/ui/`, `avatar.tsx`, `card.tsx`, `checkbox.tsx`, `switch.tsx`, `tooltip.tsx`, `tabs.tsx`,
 `collapsible.tsx`, `progress.tsx`, `scroll-area.tsx`, `skeleton.tsx` and `empty-state.tsx`, with the animations they
-use in `src/index.css`.
+use in `src/components/ui/theme.css`.
 
 These components were written for the React template, which takes from these two libraries the list of components,
 the shape of their properties and their behaviour, not their files; this template ports them to SolidJS and Kobalte.

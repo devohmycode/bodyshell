@@ -81,7 +81,17 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   and the language's name is a text of each catalogue (`lang.name`), so that the base's lists are never empty. CI
   installs every item into a project the tool made and into a CMake project written by hand, on Linux, Windows and
   macOS, with warnings as errors, and draws every component in both languages and both symbol sets.
-- **Angular's native registry.** angular, the first web template with one, publishes its 24 base components, the
+- **Solid's native registry.** solid's 55 components (the 24 base components, eight other general ones and the 23 of
+  liquid glass) install alone, with `create-bodyshell add`, into any Vite app in TypeScript that asks for SolidJS
+  1.9.20, with Tailwind CSS 4 (`registry/solid/`, named with `--stack solid` or `--registry`), in Bodyshell's native
+  format rather than a shadcn-style one. The base item holds the colour tokens and their Tailwind names, the
+  components' animations and reduced motion: in the template they moved from `src/index.css` to
+  `src/components/ui/theme.css`, which `src/index.css` imports and the tokens contract now reads. Each component adds
+  the packages its file imports (Kobalte, `class-variance-authority`, `cn`, `lucide-solid`) to `package.json`; its
+  words come from the app in its `labels` property, so it brings no text. The tool now publishes the packages a
+  component of a scanned folder declares (`components.items.<name>.packages`). CI installs every item into a project
+  the tool made and into a Vite app written by hand, whose tests drive a page of every component in Chromium.
+- **Angular's native registry.** angular, a web template like solid, publishes its 24 base components, the
   rest of its components on the Angular CDK and its 23 liquid glass components in Bodyshell's native format
   (`registry/angular/`, named with `--stack angular` or `--registry`): each standalone component installs alone, with
   `create-bodyshell add`, into a `minimal` project or into any Angular 22 app with Tailwind CSS 4. The base item holds

@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+/* The base item: the tokens, their Tailwind names and what the components move with. */
+@import "./components/ui/theme.css";
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

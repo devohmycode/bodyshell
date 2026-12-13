@@ -1,5 +1,5 @@
 // The themes the template brings with it (`BUNDLED_THEMES`): whole palettes,
-// fixed in the code, listed after the built-in theme (index.css). Taken from
+// fixed in the code, listed after the built-in theme (components/ui/theme.css). Taken from
 // Decurion (packages/contracts/src/bundledThemes.ts), without the terminal's
 // colours.
 //

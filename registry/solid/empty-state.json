@@ -1,0 +1,39 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "empty-state",
+  "type": "registry:ui",
+  "title": "Empty state",
+  "description": "What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT).",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Empty state is in src/components/ui/empty-state.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/empty-state.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/empty-state.tsx",
+      "content": "// What a list, a search or a page says while it has nothing to show: a sign,\n// a title, a line and what to do next. After the Empty State of affectUI\n// (MIT).\nimport { cn } from \"cn\";\nimport { type JSX, splitProps } from \"solid-js\";\n\nfunction Empty(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"empty\"\n      class={cn(\n        \"flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-10 text-center text-balance\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nfunction EmptyIcon(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"empty-icon\"\n      aria-hidden=\"true\"\n      class={cn(\n        \"grid size-10 place-items-center rounded-lg bg-muted text-muted-foreground [&_svg:not([class*='size-'])]:size-5\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nfunction EmptyTitle(props: JSX.HTMLAttributes<HTMLHeadingElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return <h3 data-slot=\"empty-title\" class={cn(\"text-sm font-medium\", local.class)} {...others} />;\n}\n\nfunction EmptyDescription(props: JSX.HTMLAttributes<HTMLParagraphElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <p\n      data-slot=\"empty-description\"\n      class={cn(\"max-w-sm text-sm text-muted-foreground\", local.class)}\n      {...others}\n    />\n  );\n}\n\nfunction EmptyActions(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"empty-actions\"\n      class={cn(\"mt-1 flex flex-wrap items-center justify-center gap-2\", local.class)}\n      {...others}\n    />\n  );\n}\n\nexport { Empty, EmptyActions, EmptyDescription, EmptyIcon, EmptyTitle };\n",
+      "target": "src/components/ui/empty-state.tsx"
+    }
+  ]
+}

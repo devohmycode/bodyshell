@@ -156,8 +156,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 - K3. CLI help and errors in `src/cli.ts` name no list of stacks to keep up (they point to `list`); examples use
   only modules the stack has.
 - K4. Registries (`registry/`), for React, Vue and Svelte (shadcn's format) and for the templates whose manifest
-  declares a native one (Bodyshell's format: the native templates, ratatui, terminalgui, textual, bubbletea, ink,
-  opentui, tview, ftxui and angular): `registry --check` passes, and CI installs every item (`test-registry.sh`,
+  declares a native one (Bodyshell's format: the native templates, solid, angular, ratatui, terminalgui, textual,
+  bubbletea, ink, opentui, tview and ftxui): `registry --check` passes, and CI installs every item (`test-registry.sh`,
   `test-native-registry.sh`).
 
 ### L. For coding agents
@@ -277,7 +277,7 @@ grepped for `bodyshell`.
 | I1 icon | ✓ | ✓ | ✓ | ✓ | partial | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | J1 profiles in CI | partial | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | J2 warnings fail | partial | partial | ✓ | partial | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | partial | ✓ | ✓ pytest | ✓ `-D warnings` |
-| K4 registry | ✓ shadcn-vue | ✓ shadcn | ✓ shadcn-svelte | n/a | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | n/a | ✓ native | ✓ native | ✓ native |
+| K4 registry | ✓ shadcn-vue | ✓ shadcn | ✓ shadcn-svelte | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | ✓ native | n/a | ✓ native | ✓ native | ✓ native |
 | L3 tokens | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ (note) | ✓ | ✓ 6 of 9 | ✓ 6 of 9 | ✓ 6 of 9 | ✓ | ✓ | ✗ (note) | ✓ | ✓ |
 | L5 examples | ✓ | ✓ | note, in progress | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | n/a | n/a | n/a |
 | L6 descriptions | ✓ | ✓ | ✓ | ✓ | ✓ | n/a | n/a | n/a | n/a | n/a | n/a | ✓ | ✓ | n/a | n/a |

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "A notice set apart in the page that informs or reports a success, a warning or an error, each in its colour: an icon, a title, a description and room for an action in its corner.",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "class-variance-authority",
+        "version": "0.7.1"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Alert is in src/components/ui/alert.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/alert.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/alert.tsx",
+      "content": "// A notice set apart in the page that informs or reports a success, a warning\n// or an error, each in its colour: an icon, a title, a description and room\n// for an action in its corner. A screen reader announces it as it appears.\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"cn\";\nimport { type JSX, splitProps } from \"solid-js\";\n\nconst alertVariants = cva(\n  \"group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-card text-card-foreground\",\n        destructive:\n          \"bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current\",\n        // The status colour drawn toward the text, so that the title and the\n        // icon read on the card (4.5:1) in both themes.\n        success:\n          \"bg-card text-[color:color-mix(in_oklab,var(--color-success)_70%,var(--color-card-foreground))]\",\n        warning:\n          \"bg-card text-[color:color-mix(in_oklab,var(--color-warning)_70%,var(--color-card-foreground))]\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  },\n);\n\nfunction Alert(props: JSX.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>) {\n  const [local, others] = splitProps(props, [\"class\", \"variant\"]);\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      class={cn(alertVariants({ variant: local.variant }), local.class)}\n      {...others}\n    />\n  );\n}\n\nfunction AlertTitle(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"alert-title\"\n      class={cn(\n        \"font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nfunction AlertDescription(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div\n      data-slot=\"alert-description\"\n      class={cn(\n        \"text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4\",\n        local.class,\n      )}\n      {...others}\n    />\n  );\n}\n\nfunction AlertAction(props: JSX.HTMLAttributes<HTMLDivElement>) {\n  const [local, others] = splitProps(props, [\"class\"]);\n  return (\n    <div data-slot=\"alert-action\" class={cn(\"absolute top-2 right-2\", local.class)} {...others} />\n  );\n}\n\nexport { Alert, AlertAction, AlertDescription, AlertTitle };\n",
+      "target": "src/components/ui/alert.tsx"
+    }
+  ]
+}

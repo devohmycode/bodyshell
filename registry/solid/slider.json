@@ -1,0 +1,43 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "A value within a range, by steps: its label and its value over a track filled up to the thumb, one thumb per value (two make a range).",
+  "categories": [
+    "controls"
+  ],
+  "toolkit": {
+    "crate": "solid-js",
+    "version": "1.9.20",
+    "ecosystem": "npm"
+  },
+  "registryDependencies": [
+    "base"
+  ],
+  "packages": {
+    "npm": [
+      {
+        "name": "@kobalte/core",
+        "version": "0.13.15"
+      },
+      {
+        "name": "cn",
+        "version": "0.5.2"
+      }
+    ]
+  },
+  "docs": "Slider is in src/components/ui/slider.tsx. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/solid/docs/slider.md",
+  "meta": {
+    "template": "solid",
+    "module": "controls",
+    "components": []
+  },
+  "files": [
+    {
+      "path": "src/components/ui/slider.tsx",
+      "content": "// A value within a range, by steps: its label and its value over a track\n// filled up to the thumb, one thumb per value (two make a range). On\n// Kobalte's Slider: the arrow keys move a thumb by one step, Page Up and\n// Page Down by a larger one, Home and End to the ends; a click on the track\n// moves the nearest thumb there.\nimport type { PolymorphicProps } from \"@kobalte/core/polymorphic\";\nimport * as SliderPrimitive from \"@kobalte/core/slider\";\nimport { cn } from \"cn\";\nimport { For, splitProps, type ValidComponent } from \"solid-js\";\n\ntype SliderProps<T extends ValidComponent = \"div\"> = SliderPrimitive.SliderRootProps<T> & {\n  /** Names the slider, over its track. */\n  readonly label: string;\n  /** Writes a value as it is shown and read aloud, such as \"40%\"; the bare number otherwise. */\n  readonly format?: ((value: number) => string) | undefined;\n  readonly class?: string | undefined;\n};\n\n/** A thumb, which a screen reader reads as `format` writes its value. */\nfunction Thumb(props: {\n  readonly index: number;\n  readonly format: ((value: number) => string) | undefined;\n}) {\n  const slider = SliderPrimitive.useSliderContext();\n  const text = () => {\n    const value = slider.state.getThumbValue(props.index);\n    return props.format === undefined || value === undefined ? undefined : props.format(value);\n  };\n  return (\n    <SliderPrimitive.Thumb\n      data-slot=\"slider-thumb\"\n      aria-valuetext={text()}\n      class=\"top-1/2 block size-4 -translate-y-1/2 rounded-full border-2 border-primary bg-background shadow-sm transition-shadow outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:cursor-not-allowed\"\n    />\n  );\n}\n\n/** A slider: `value` holds one number per thumb, `onChange` gives the new ones. */\nfunction Slider<T extends ValidComponent = \"div\">(props: PolymorphicProps<T, SliderProps<T>>) {\n  const [local, others] = splitProps(props as SliderProps, [\"label\", \"format\", \"class\"]);\n  // One thumb per value given; the count of thumbs does not change afterwards.\n  const thumbs = (props.value ?? props.defaultValue ?? [props.minValue ?? 0]).map(\n    (_, index) => index,\n  );\n  return (\n    <SliderPrimitive.Root\n      data-slot=\"slider\"\n      class={cn(\"grid w-full gap-2 select-none data-disabled:opacity-50\", local.class)}\n      getValueLabel={({ values }) =>\n        values.map((value) => local.format?.(value) ?? String(value)).join(\" – \")\n      }\n      {...others}\n    >\n      <div class=\"flex items-baseline justify-between gap-3 text-sm\">\n        <SliderPrimitive.Label class=\"font-medium wrap-anywhere\">\n          {local.label}\n        </SliderPrimitive.Label>\n        <SliderPrimitive.ValueLabel class=\"text-muted-foreground tabular-nums\" />\n      </div>\n      <SliderPrimitive.Track\n        data-slot=\"slider-track\"\n        class=\"relative h-1.5 w-full touch-none rounded-full bg-muted before:absolute before:-inset-y-2 before:inset-x-0 data-disabled:cursor-not-allowed\"\n      >\n        <SliderPrimitive.Fill class=\"absolute h-full rounded-full bg-primary\" />\n        <For each={thumbs}>{(index) => <Thumb index={index} format={local.format} />}</For>\n      </SliderPrimitive.Track>\n    </SliderPrimitive.Root>\n  );\n}\n\nexport { Slider };\n",
+      "target": "src/components/ui/slider.tsx"
+    }
+  ]
+}
