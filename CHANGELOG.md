@@ -69,6 +69,16 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
   colours, the rules the components share, the icons and the translation code, which now takes its language from
   the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Solid's native registry.** solid's 55 components (the 24 base components, eight other general ones and the 23 of
+  liquid glass) install alone, with `create-bodyshell add`, into any Vite app in TypeScript that asks for SolidJS
+  1.9.20, with Tailwind CSS 4 (`registry/solid/`, named with `--stack solid` or `--registry`), in Bodyshell's native
+  format rather than a shadcn-style one. The base item holds the colour tokens and their Tailwind names, the
+  components' animations and reduced motion: in the template they moved from `src/index.css` to
+  `src/components/ui/theme.css`, which `src/index.css` imports and the tokens contract now reads. Each component adds
+  the packages its file imports (Kobalte, `class-variance-authority`, `cn`, `lucide-solid`) to `package.json`; its
+  words come from the app in its `labels` property, so it brings no text. The tool now publishes the packages a
+  component of a scanned folder declares (`components.items.<name>.packages`). CI installs every item into a project
+  the tool made and into a Vite app written by hand, whose tests drive a page of every component in Chromium.
 - **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
   app.
 - **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every

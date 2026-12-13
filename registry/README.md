@@ -1,6 +1,6 @@
 # Bodyshell registries
 
-The components of the React, Vue, Svelte, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
+The components of the React, Vue, Svelte, Solid, gpui, gpui-ce, pyside, slint, zgx, dioxus, winui, egui, flutter, avalonia,
 ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one by one, for projects that were not made by
 `create-bodyshell`:
 
@@ -26,6 +26,7 @@ ratatui, terminalgui, textual, bubbletea, ink, opentui and tview templates, one 
 | [`ink/`](ink/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Node.js that depends on Ink 8 ([how](#installing-an-ink-component)) |
 | [`opentui/`](opentui/registry.json) | 25, and the base item | `npx create-bodyshell add` | a terminal app in TypeScript on Bun that depends on OpenTUI 0.9.13 ([how](#installing-an-opentui-component)) |
 | [`tview/`](tview/registry.json) | 27, and the base item | `npx create-bodyshell add` | a Go terminal app that requires tview 0.42 ([how](#installing-a-tview-component)) |
+| [`solid/`](solid/registry.json) | 55, and the base item | `npx create-bodyshell add` | a Vite app in TypeScript on SolidJS 1.9.20 and Tailwind CSS 4 ([how](#installing-a-solid-component)) |
 
 In a project made by `create-bodyshell`, use `npx create-bodyshell add <component>` instead: it works for every
 stack and puts the texts in the project's own translation files.
@@ -36,7 +37,7 @@ These files are generated from the templates by `create-bodyshell registry`; do 
 ## Installing
 
 This section is about the React, Vue and Svelte registries; gpui's, gpui-ce's, pyside's, slint's, zgx's, dioxus's,
-winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's and tview's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
+winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bubbletea's, ink's, opentui's, tview's and solid's items install with create-bodyshell (see [Installing a gpui component](#installing-a-gpui-component),
 [Installing a gpui-ce component](#installing-a-gpui-ce-component),
 [Installing a pyside component](#installing-a-pyside-component),
 [Installing a slint component](#installing-a-slint-component),
@@ -51,8 +52,9 @@ winui's, egui's, flutter's, avalonia's, ratatui's, terminalgui's, textual's, bub
 [Installing a textual component](#installing-a-textual-component),
 [Installing a bubbletea component](#installing-a-bubbletea-component),
 [Installing an ink component](#installing-an-ink-component),
-[Installing an opentui component](#installing-an-opentui-component) and
-[Installing a tview component](#installing-a-tview-component)).
+[Installing an opentui component](#installing-an-opentui-component),
+[Installing a tview component](#installing-a-tview-component) and
+[Installing a solid component](#installing-a-solid-component)).
 
 Each item is a JSON file named after the component (`code-block.json`, `prompt-input.json`…); `registry.json`
 lists them all, and `npx create-bodyshell list --stack react --components` shows them with a line each. `docs/`
@@ -206,7 +208,9 @@ Ratatui crate, terminalgui, on the Terminal.Gui NuGet package, textual, on Textu
 on Bubble Tea's Go module, tview, on tview's Go module, ink, on the Ink npm package, and opentui, on OpenTUI's npm packages, run by Bun: see [A terminal template's
 items](#a-terminal-templates-items)), publishes its components in a format of Bodyshell's own, since shadcn knows
 only the npm packages and the CSS of a web project. `create-bodyshell add` installs them, in a project made by `create-bodyshell` and in any other
-project of the same toolkit. An item is one JSON file; its format is
+project of the same toolkit. So does solid, a web template on SolidJS, whose components install with
+create-bodyshell into a Vite app on SolidJS, not with a shadcn-style CLI (see
+[Installing a solid component](#installing-a-solid-component)). An item is one JSON file; its format is
 [`registry-item.native.schema.json`](../packages/create-bodyshell/schema/registry-item.native.schema.json).
 
 The fields shadcn has keep its names and meaning:
@@ -1524,6 +1528,84 @@ on Go 1.26 or newer like the template. From a new one:
    (`func(f func()) { app.QueueUpdateDraw(f) }`). The base item's `docs` say the same.
 
 Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce.
+
+### Installing a solid component
+
+[`solid/`](solid/registry.json) holds the base item and 55 components, for a web app in TypeScript on SolidJS 1.9,
+Kobalte and Tailwind CSS 4, all in `src/components/ui/`:
+
+- **the 24 base components** of [docs/gui-components.md](../docs/gui-components.md), three of them under the
+  template's own name, which a project made otherwise names them by: `form-field` for `text-field`, `native-select`
+  for `select`, `progress` for `progress-bar`;
+- **the other general components**: `avatar`, `input`, `kbd`, `label`, `popover`, `scroll-area`, `skeleton` and
+  `sliding-marker`;
+- **the 23 components of liquid glass**, drawn in WebGL2 over a picture of what lies under them, with a CSS fallback:
+  `glass-stage`, which the others stand on, `glass-swap`, and `glass-button` to `glass-sweep`.
+
+`npx create-bodyshell list --stack solid --components` lists them; each has a page in [`solid/docs/`](solid/docs/),
+which `npx create-bodyshell show <name> --stack solid` prints.
+
+In a project made by create-bodyshell, `npx create-bodyshell add dialog` brings a component and those it needs; the
+`minimal` profile has the base and the five components of its core (`button`, `badge`, `dropdown-menu`, `kbd` and
+`native-select`).
+
+The items install into any other Vite app in TypeScript on SolidJS 1.9.20 (the items accept that version, as the
+template pins it), with Tailwind CSS 4. From a new one:
+
+1. **Make the app and ask for the toolkit.** `add` reads the range `package.json` gives `solid-js`, takes the lowest
+   version of that range, and stops when the app does not name it (`E_TOOLKIT_MISSING`) or asks for a version the
+   items do not accept (`E_TOOLKIT_VERSION`):
+
+   ```bash
+   mkdir my-app && cd my-app
+   npm init -y
+   npm pkg set type=module
+   npm install "solid-js@1.9.20"
+   npm install --save-dev vite vite-plugin-solid tailwindcss @tailwindcss/vite tw-animate-css typescript
+   ```
+
+   Give `vite.config.ts` the Solid and Tailwind plugins (`plugins: [solid(), tailwindcss()]`), and `tsconfig.json`
+   what the components are written for: `"jsx": "preserve"`, `"jsxImportSource": "solid-js"`,
+   `"moduleResolution": "bundler"` and `"allowImportingTsExtensions": true` (the components import each other as
+   `./button.tsx`). The template's [`tsconfig.json`](../templates/solid/tsconfig.json) is a good start: the
+   components type-check under its strict options.
+
+2. **Add the components**, at the root of the app. A `package.json` alone does not say that a project takes native
+   items (a React, Vue or Svelte project takes its components with shadcn), so name the registry: `--stack solid`, or
+   `--registry` with a folder or an address. The base item comes first on its own, then the items each component
+   needs:
+
+   ```bash
+   npx create-bodyshell add dialog table --stack solid                           # from the registry on GitHub
+   npx create-bodyshell add dialog table --registry ../bodyshell/registry/solid  # from a clone
+   npm install                                                                   # what the items added
+   ```
+
+   The base brings `src/components/ui/theme.css`: the colour tokens in light and dark and their Tailwind names, the
+   radii, a text size below `text-xs`, the native select's list in the page, the animations the components move with,
+   and reduced motion. A component brings its file in `src/components/ui/`, and adds the packages it imports to the
+   `dependencies` of `package.json` (Kobalte, `class-variance-authority`, `cn`, `lucide-solid`), at the template's
+   versions, and `add` says so.
+
+3. **Wire the base into the app.** The app's stylesheet imports Tailwind CSS, tw-animate-css, then the base:
+
+   ```css
+   @import "tailwindcss";
+   @import "tw-animate-css";
+   @import "./components/ui/theme.css";
+   ```
+
+   The class `dark` on `<html>` switches to the dark theme. A component shows no text of its own: it takes its words
+   in its `labels` property, already in the app's language (`<DialogContent labels={{ close: "Close" }}>`,
+   `<Spinner labels={{ loading: "Loading" }} />`); the template's `src/i18n/en.ts` and `fr.ts` hold them under `ui`.
+   The notifications need one `<Toaster labels={…} />` near the root. The base item's `docs` say the same.
+
+4. **Test:** `npx playwright test`, as `scripts/native-registry/solid/wired/tests/showcase.spec.ts` does for every
+   component: each one on a page, the keyboard, the words in English and in French, and an accessibility audit in
+   both themes.
+
+Adding an item again changes nothing. `--dry-run` and `--json` work as for gpui-ce; the JSON answer says
+`"reinstall": true` when `package.json` gained a package.
 
 ## Updating
 

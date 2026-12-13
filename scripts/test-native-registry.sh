@@ -4,7 +4,7 @@
 #
 #   - a project made by create-bodyshell with the profile `minimal`, to which every item is added one by one;
 #   - a project not made by create-bodyshell (`cargo new`, `uv init`, `flutter create`, `go mod init`, a WinUI 3, an
-#     Avalonia, a Terminal.Gui, an Ink or an OpenTUI project written by hand, set up as the registry's base item says), to which
+#     Avalonia, a Terminal.Gui, an Ink, an OpenTUI or a Vite and Solid project written by hand, set up as the registry's base item says), to which
 #     the base item, then every item, is added one by one.
 #
 # Both must build without a warning and pass their tests, and adding every item a second time must change nothing.
@@ -21,9 +21,12 @@
 # both projects get a screen of every component and tests that drive it on Ink's test terminal, with Unicode and ASCII
 # symbols, in English and in French, the demo agent playing into the agent components (scripts/native-registry/ink).
 # opentui's are TypeScript on OpenTUI and React, run by Bun: the same screen and tests, drawn by OpenTUI's test
-# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui).
+# renderer, with Bun installing, type-checking and testing (scripts/native-registry/opentui). solid's are TypeScript on
+# SolidJS and Tailwind CSS: there the Vite app written by hand gets a page of every component and tests that drive it
+# in Chromium, keyboard, words in English and in French and an accessibility audit in both themes
+# (scripts/native-registry/solid); the project made by create-bodyshell has its build and verify.
 #
-#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|terminalgui|textual|tview|winui|zgx [work-folder]
+#   scripts/test-native-registry.sh avalonia|bubbletea|dioxus|egui|flutter|gpui|gpui-ce|ink|opentui|pyside|ratatui|slint|solid|terminalgui|textual|tview|winui|zgx [work-folder]
 #
 # The tool is built in a copy of packages/create-bodyshell inside the work folder, so that other builds of it are left
 # alone. The Rust projects share one Cargo target folder: $CARGO_TARGET_DIR, or `target` in the work folder, which
@@ -557,6 +560,46 @@ smoke.log
       cp "$project/wired/test/showcase.test.tsx" "$1/test/"
     }
     ;;
+  solid)
+    ecosystem=npm
+    project="$root/scripts/native-registry/solid"
+    template="$root/templates/solid"
+    # A Vite app written by hand on SolidJS and Tailwind CSS 4: SolidJS at the version the items are written for, and
+    # the template's versions of Vite, its Solid and Tailwind plugins, tw-animate-css, TypeScript, the types and
+    # Playwright with its accessibility audit, with the template's compiler options.
+    fresh_project() { # <folder> <toolkit package> <toolkit version>
+      mkdir -p "$1/src"
+      cp "$project/project/index.html" "$project/project/vite.config.ts" "$template/tsconfig.json" "$1/"
+      cp "$project/project/src/index.css" "$project/project/src/main.tsx" "$1/src/"
+      node -e '
+        const fs = require("fs");
+        const [from, to, template, solid] = process.argv.slice(1);
+        const dev = JSON.parse(fs.readFileSync(template, "utf8")).devDependencies;
+        const fill = {
+          SOLID: solid, AXE_CORE_PLAYWRIGHT: dev["@axe-core/playwright"], PLAYWRIGHT_TEST: dev["@playwright/test"],
+          TAILWINDCSS_VITE: dev["@tailwindcss/vite"], TYPES_NODE: dev["@types/node"], TAILWINDCSS: dev.tailwindcss,
+          TW_ANIMATE_CSS: dev["tw-animate-css"], TYPESCRIPT: dev.typescript, VITE: dev.vite,
+          VITE_PLUGIN_SOLID: dev["vite-plugin-solid"],
+        };
+        fs.writeFileSync(to, fs.readFileSync(from, "utf8").replace(/@([A-Z_]+)@/g, (_, name) => fill[name]));
+      ' "$project/project/package.json" "$1/package.json" "$template/package.json" "$3"
+      printf 'node_modules/\ndist/\ntest-results/\nplaywright-report/\n' > "$1/.gitignore"
+    }
+    # The base item alone: the app builds, its stylesheet importing the base after Tailwind CSS and tw-animate-css.
+    # No lock file yet: the components add their packages to package.json after it.
+    base_alone() { # <folder>
+      cp "$project/wired/src/index.css" "$1/src/"
+      (cd "$1" && npm install --no-audit --no-fund --no-package-lock && npm run build)
+    }
+    # The app set up as the base item's docs say, around a page of every component, and the tests that drive it in
+    # Chromium.
+    declare_modules() { # <folder>
+      mkdir -p "$1/tests"
+      cp "$project/wired/src/index.css" "$project/wired/src/main.tsx" "$project/wired/src/showcase.tsx" "$1/src/"
+      cp "$project/wired/playwright.config.ts" "$1/"
+      cp "$project/wired/tests/showcase.spec.ts" "$1/tests/"
+    }
+    ;;
   flutter)
     ecosystem=pub
     # A Flutter app as `flutter create` makes it, on the Dart SDK of the Flutter that runs it.
@@ -790,7 +833,10 @@ case "$ecosystem" in
           npm install --no-audit --no-fund 2>&1 | tee "$2" || exit 1
         fi
         npm run build 2>&1 | tee -a "$2" || exit 1
-        npm test 2>&1 | tee -a "$2" || exit 1
+        # A project with no test script (solid's, made with the profile minimal) has its build, and verify after it.
+        if node -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)'; then
+          npm test 2>&1 | tee -a "$2" || exit 1
+        fi
       )
     }
     # Where the compiler or a test names a file: `src/components/table.tsx(12,5): error TS…`, `src/ui.tsx:40:7`.
