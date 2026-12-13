@@ -348,8 +348,7 @@
         "go":{ "description": "Go modules, as go.mod requires them: `name` is the module's path (\"charm.land/bubbles/v2\"), `version` the version required (\"v2.2.2\"). A module is required once, so the components that share one share its block, marked with their names joined by `||` (`@bodyshell:if gallery || component:list || component:table`); a requirement marked `// indirect` is not a component's.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "npm": { "description": "npm packages, as package.json's dependencies name them: `version` is the range (\"^19.3.1\"). Those the component's own files import, the toolkit's and the base item's aside.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
         "nuget": { "description": "NuGet packages (.NET), as the component's blocks of the .csproj (PackageReference) and of Directory.Packages.props (PackageVersion) name them: `version` is the version.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
-        "pip": { "description": "Python packages, as the dependencies of pyproject.toml's [project] name them: `version` is the specifier (\">=1.2,<2\"), `features` the extras.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 },
-        "pub": { "description": "Dart and Flutter packages.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 }
+        "pip": { "description": "Python packages, as the dependencies of pyproject.toml's [project] name them: `version` is the specifier (\">=1.2,<2\"), `features` the extras.", "type": "array", "items": { "$ref": "#/$defs/package" }, "minItems": 1 }
       }
     },
     "package": {

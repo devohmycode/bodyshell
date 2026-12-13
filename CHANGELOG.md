@@ -139,6 +139,22 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
     states, the vertical separator and the disabled menu item the base components promise.
 
+### Fixed
+
+- **`add` keeps each file's line endings.** Where git's `core.autocrlf` is on, as Git for Windows sets it, the patch
+  that adds a module or a component to a project made by the tool turned every file it touched to CRLF, beside the
+  line feeds the project was made with, and `gofmt` then reported them. The template's files now keep their line
+  feeds, and a file of the project whose lines all end in CRLF keeps them.
+- **The toolkit's errors name every ecosystem.** `E_TOOLKIT_MISSING` and `E_TOOLKIT_VERSION` spoke of `Cargo.lock`
+  alone: they now name the files the other ecosystems read, and the hint no longer asks a Go or npm project for a
+  crate.
+- **No Dart package in a component's `packages`.** The schemas of the manifest and of a native item offered
+  `packages.pub`, which neither `check` nor `add` reads: they no longer do. `pub` stays the ecosystem of a Dart or
+  Flutter toolkit.
+- **The native registries' test stops at a failing step.** In the Cargo, pip, Luau and Dart cases of
+  `scripts/test-native-registry.sh`, only a build's last command decided: a warning of `compileall` or an issue that
+  `flutter analyze` reports passed when the tests after it passed.
+
 ### Security
 
 - **terminalgui: System.Text.Json 11.0.1.** Terminal.Gui 2.6.0 brings System.Text.Json 11.0.0, which two advisories
