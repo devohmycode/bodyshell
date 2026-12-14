@@ -69,6 +69,46 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   `create-bodyshell add`, into any Dioxus 0.7.10 project (`registry/dioxus/`). The base item holds the theme's
   colours, the rules the components share, the icons and the translation code, which now takes its language from
   the app (`i18n::follow`). CI installs every item into a project the tool made and into one made by `cargo new`.
+- **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
+  app.
+- **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
+  template that lists it, `flutter` aside. A pull request builds only the templates it changes (`templates/<stack>/`,
+  `registry/<stack>/`), and all of them when it changes the tool's sources, the workflow or a script the template jobs
+  run; the tool's own job runs every time, and checks `docs/*.md`. A push to main and a run started by hand build everything. The `templates passed` job
+  fails when any job failed, so it and `create-bodyshell` are the checks to require.
+- **Release.** A second workflow publishes `create-bodyshell` to npm, with provenance, when the repository is tagged
+  `create-bodyshell-v<version>`.
+- **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
+  Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the
+  disabled states, and an axe audit of the page in the light and the dark theme. The tests are in
+  `tests/components`, in the `gallery` module; `verify` runs them (`npm run test:components`), and so does CI on the
+  `full` profiles. The four templates share one list of checks, which `scripts/check-component-tests.mjs` compares.
+  What the tests found is fixed:
+  - the `destructive` button's text read at 4:1 in the light theme (react, solid, angular);
+  - react's separators had no thickness, and its toasts no warning look and no action;
+  - vue's `menu-select` did not answer the keyboard and its name hid its value; an empty `list` was an empty list
+    box; `switch-control` had no disabled state;
+  - solid's dialogs named their close buttons "Dismiss" in English, its slider held a hidden second slider, its
+    vertical separator and text area did not keep their size, and a tooltip could stay open on Escape;
+  - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
+    states, the vertical separator and the disabled menu item the base components promise.
+
+### Security
+
+- **terminalgui: System.Text.Json 11.0.1.** Terminal.Gui 2.6.0 brings System.Text.Json 11.0.0, which two advisories
+  name (CVE-2026-128145 and CVE-2026-136570, a denial of service). The template pins 11.0.1 for every project of its
+  solution, the base item of its registry asks a project made otherwise to reference it, and the registry's test no
+  longer lets an advisory pass.
+
+## [create-bodyshell 0.4.0] - 2026-12-14
+
+Every template now has a registry: ftxui, solid and angular join the twenty of 0.3.0, so `add` installs the
+components of the last terminal template and of two web templates in Bodyshell's native format. The tool learns
+what they need: CMake toolkits and C++ catalogues, TypeScript catalogues whose texts sit in groups, the packages a
+style sheet imports, and the packages a component of a scanned folder declares.
+
+### Added
+
 - **FTXUI's native registry, and CMake toolkits.** ftxui's 12 base components and the 11 components of its Agent page
   install alone, with `create-bodyshell add`, into any CMake project that fetches FTXUI 7 (`registry/ftxui/`), and the
   agent components into a `minimal` project, without the page; every native terminal template now has a registry. The
@@ -103,37 +143,6 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   and put into their groups by `add`), the packages a style sheet imports, and a toolkit the template pins at a
   version the items' range takes. CI installs every item into a project the tool made and into an app written as
   `ng new` makes it (`registry angular`).
-- **Skill.** The `bodyshell` skill and its Claude Code plugin take an agent from choosing a stack to extending the
-  app.
-- **CI.** A GitHub Actions workflow builds and verifies every profile of every template, on macOS too for every
-  template that lists it, `flutter` aside. A pull request builds only the templates it changes (`templates/<stack>/`,
-  `registry/<stack>/`), and all of them when it changes the tool's sources, the workflow or a script the template jobs
-  run; the tool's own job runs every time, and checks `docs/*.md`. A push to main and a run started by hand build everything. The `templates passed` job
-  fails when any job failed, so it and `create-bodyshell` are the checks to require.
-- **Release.** A second workflow publishes `create-bodyshell` to npm, with provenance, when the repository is tagged
-  `create-bodyshell-v<version>`.
-- **Component tests of the web templates.** `vue`, `react`, `solid` and `angular` drive their Components page in
-  Chromium (Playwright) and test the 24 base components: the keyboard and the focus, roles and names, Escape, the
-  disabled states, and an axe audit of the page in the light and the dark theme. The tests are in
-  `tests/components`, in the `gallery` module; `verify` runs them (`npm run test:components`), and so does CI on the
-  `full` profiles. The four templates share one list of checks, which `scripts/check-component-tests.mjs` compares.
-  What the tests found is fixed:
-  - the `destructive` button's text read at 4:1 in the light theme (react, solid, angular);
-  - react's separators had no thickness, and its toasts no warning look and no action;
-  - vue's `menu-select` did not answer the keyboard and its name hid its value; an empty `list` was an empty list
-    box; `switch-control` had no disabled state;
-  - solid's dialogs named their close buttons "Dismiss" in English, its slider held a hidden second slider, its
-    vertical separator and text area did not keep their size, and a tooltip could stay open on Escape;
-  - a text area now takes a label, a hint and an error like a text field, and every gallery shows the disabled
-    states, the vertical separator and the disabled menu item the base components promise.
-
-### Security
-
-- **terminalgui: System.Text.Json 11.0.1.** Terminal.Gui 2.6.0 brings System.Text.Json 11.0.0, which two advisories
-  name (CVE-2026-128145 and CVE-2026-136570, a denial of service). The template pins 11.0.1 for every project of its
-  solution, the base item of its registry asks a project made otherwise to reference it, and the registry's test no
-  longer lets an advisory pass.
-
 ## [create-bodyshell 0.3.0] - 2026-12-13
 
 The terminal templates get native registries: ratatui, terminalgui, textual, ink, opentui, bubbletea and tview join
