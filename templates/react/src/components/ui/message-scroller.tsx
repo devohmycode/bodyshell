@@ -34,6 +34,8 @@ function MessageScroller({
   // Read by the observer between renders; mirrored in state for the button.
   const following = useRef(true);
   const followedTop = useRef<number | undefined>(undefined);
+  // Where the view was at the last scroll seen.
+  const lastTop = useRef(0);
   const [away, setAway] = useState(false);
 
   const toEnd = useCallback(() => {
@@ -42,20 +44,27 @@ function MessageScroller({
     // A smooth jump emits intermediate scroll events that detach a growing reply.
     box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
     followedTop.current = box.scrollTop;
+    lastTop.current = box.scrollTop;
   }, []);
 
-  const onScroll = () => {
+  const onScroll = useCallback(() => {
     const box = viewport.current;
     if (box === null) return;
     // A queued scroll from our own jump can arrive after new text but before ResizeObserver.
     if (following.current && box.scrollTop === followedTop.current) return;
     followedTop.current = undefined;
     const fromEnd = box.scrollHeight - box.scrollTop - box.clientHeight;
-    const next = fromEnd <= followThreshold;
+    // Up from where the view was, and not pushed there by content that shrank: the reader left the end, even
+    // when the thread overflows by less than the threshold. Once left, the view follows again at the very end,
+    // or when the reader scrolls down near it.
+    const leftEnd = box.scrollTop < lastTop.current && fromEnd > 1;
+    const back = fromEnd <= 1 || (box.scrollTop > lastTop.current && fromEnd <= followThreshold);
+    lastTop.current = box.scrollTop;
+    const next = !leftEnd && (following.current ? fromEnd <= followThreshold : back);
     if (next === following.current) return;
     following.current = next;
     setAway(!next);
-  };
+  }, [followThreshold]);
 
   // Content that grows keeps the end in view, while the reader is there.
   useEffect(() => {
@@ -63,12 +72,16 @@ function MessageScroller({
     if (inner === null) return;
     toEnd();
     const observer = new ResizeObserver(() => {
+      // The view moved and its scroll event has not arrived yet (a message brought into view, say): read
+      // where the reader is before following.
+      const box = viewport.current;
+      if (following.current && box !== null && box.scrollTop !== lastTop.current) onScroll();
       if (following.current) toEnd();
     });
     observer.observe(inner);
     if (viewport.current) observer.observe(viewport.current);
     return () => observer.disconnect();
-  }, [toEnd]);
+  }, [toEnd, onScroll]);
 
   return (
     <div data-slot="message-scroller" className={cn("relative flex min-h-0 flex-col", className)}>

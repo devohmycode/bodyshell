@@ -31,12 +31,15 @@ const content = useTemplateRef<HTMLDivElement>('content')
 const following = ref(true)
 let observer: ResizeObserver | undefined
 let followedTop: number | undefined
+/** Where the view was at the last scroll seen. */
+let lastTop = 0
 
 function toBottom(smooth = false) {
   const element = view.value
   if (!element) return
   element.scrollTo({ top: element.scrollHeight, behavior: smooth ? 'smooth' : 'instant' })
   followedTop = smooth ? undefined : element.scrollTop
+  lastTop = element.scrollTop
 }
 
 function jumpToLatest() {
@@ -51,14 +54,25 @@ function onScroll() {
   if (!element) return
   // A queued scroll from our own jump can arrive after new text but before ResizeObserver.
   if (following.value && element.scrollTop === followedTop) return
+  const distance = element.scrollHeight - element.scrollTop - element.clientHeight
+  // Up from where the view followed, and not pushed there by content that shrank: the reader left the end,
+  // even when the thread overflows by less than the threshold.
+  const leftEnd = element.scrollTop < lastTop && distance > 1
+  // Once left, the view follows again at the very end, or when the reader scrolls down near it.
+  const back = distance <= 1 || (element.scrollTop > lastTop && distance <= props.followThreshold)
+  following.value = !leftEnd && (following.value ? distance <= props.followThreshold : back)
+  lastTop = element.scrollTop
   followedTop = undefined
-  following.value = element.scrollHeight - element.scrollTop - element.clientHeight <= props.followThreshold
 }
 
 onMounted(() => {
   toBottom()
   // The content grows as a reply streams: the view follows while the reader stays at the bottom.
   observer = new ResizeObserver(() => {
+    // The view moved and its scroll event has not arrived yet (a message brought into view, say): read where
+    // the reader is before following.
+    const element = view.value
+    if (following.value && element && element.scrollTop !== lastTop) onScroll()
     if (following.value) toBottom()
   })
   if (content.value) observer.observe(content.value)
