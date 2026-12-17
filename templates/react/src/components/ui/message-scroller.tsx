@@ -9,12 +9,15 @@ import { Button } from "./button.tsx";
 
 function MessageScroller({
   children,
+  announcement,
   followThreshold = 56,
   labels,
   className,
   contentClassName,
 }: {
   readonly children: React.ReactNode;
+  /** Supply a short stage summary instead of announcing every transcript change. */
+  readonly announcement?: string;
   /** How far from the end, in pixels, still counts as reading the end. */
   readonly followThreshold?: number;
   readonly labels: {
@@ -30,17 +33,23 @@ function MessageScroller({
   const content = useRef<HTMLDivElement>(null);
   // Read by the observer between renders; mirrored in state for the button.
   const following = useRef(true);
+  const followedTop = useRef<number | undefined>(undefined);
   const [away, setAway] = useState(false);
 
-  const toEnd = useCallback((smooth: boolean) => {
+  const toEnd = useCallback(() => {
     const box = viewport.current;
     if (box === null) return;
-    box.scrollTo({ top: box.scrollHeight, behavior: smooth ? "smooth" : "instant" });
+    // A smooth jump emits intermediate scroll events that detach a growing reply.
+    box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+    followedTop.current = box.scrollTop;
   }, []);
 
   const onScroll = () => {
     const box = viewport.current;
     if (box === null) return;
+    // A queued scroll from our own jump can arrive after new text but before ResizeObserver.
+    if (following.current && box.scrollTop === followedTop.current) return;
+    followedTop.current = undefined;
     const fromEnd = box.scrollHeight - box.scrollTop - box.clientHeight;
     const next = fromEnd <= followThreshold;
     if (next === following.current) return;
@@ -52,11 +61,12 @@ function MessageScroller({
   useEffect(() => {
     const inner = content.current;
     if (inner === null) return;
-    toEnd(false);
+    toEnd();
     const observer = new ResizeObserver(() => {
-      if (following.current) toEnd(false);
+      if (following.current) toEnd();
     });
     observer.observe(inner);
+    if (viewport.current) observer.observe(viewport.current);
     return () => observer.disconnect();
   }, [toEnd]);
 
@@ -65,11 +75,12 @@ function MessageScroller({
       <div
         ref={viewport}
         onScroll={onScroll}
+        onFocus={onScroll}
         // A box that scrolls must take the keyboard's focus to be scrolled by it.
         tabIndex={0}
         role="log"
         aria-label={labels.transcript}
-        aria-live="polite"
+        aria-live={announcement === undefined ? "polite" : "off"}
         aria-relevant="additions text"
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
@@ -77,6 +88,11 @@ function MessageScroller({
           {children}
         </div>
       </div>
+      {announcement !== undefined && (
+        <span role="status" aria-atomic="true" className="sr-only">
+          {announcement}
+        </span>
+      )}
       {away && (
         <Button
           variant="outline"
@@ -86,7 +102,8 @@ function MessageScroller({
           onClick={() => {
             following.current = true;
             setAway(false);
-            toEnd(true);
+            toEnd();
+            viewport.current?.focus({ preventScroll: true });
           }}
           className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full shadow-[0_8px_24px_-8px_rgb(0_0_0/0.3)] duration-200 animate-in fade-in slide-in-from-bottom-2 dark:bg-popover"
         >

@@ -130,6 +130,8 @@ export function templateFiles(templateDir: string, manifest: Manifest): string[]
  */
 function markerSelection(o: GenerateOptions, texts: Iterable<string>): Set<string> {
   const selected = new Set(o.modules);
+  // Adding a component temporarily brings its owner's translations, but not the owner's settings.
+  for (const name of o.componentModules ?? o.modules) selected.add(`project:${name}`);
   if (!o.manifest.components || ![...texts].some((t) => COMPONENT_MARKER.test(t))) return selected;
   const catalog = loadCatalog(o.manifest, o.templateDir);
   for (const c of keptComponents(o.manifest, catalog, o.componentModules ?? o.modules, o.components ?? [])) selected.add(componentFlag(c));

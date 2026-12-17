@@ -45,13 +45,13 @@ function SheetContent({
 }) {
   return (
     <SheetPrimitive.Portal>
-      <SheetPrimitive.Backdrop className="fixed inset-0 isolate z-50 bg-black/10 duration-150 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+      <SheetPrimitive.Backdrop className="fixed inset-0 isolate z-50 bg-black/10 motion-reduce:animate-none data-open:duration-200 data-open:ease-[cubic-bezier(.16,1,.3,1)] data-closed:duration-150 data-closed:ease-in data-closed:pointer-events-none supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         data-side={side}
         style={{ "--sheet-size": size } as CSSProperties}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-none duration-200 ease-out data-open:animate-in data-closed:animate-out",
+          "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-popover p-4 text-sm text-popover-foreground shadow-lg outline-none motion-reduce:animate-none data-open:duration-200 data-open:ease-[cubic-bezier(.16,1,.3,1)] data-closed:duration-150 data-closed:ease-in data-closed:pointer-events-none data-open:animate-in data-closed:animate-out",
           SIDES[side],
           className,
         )}

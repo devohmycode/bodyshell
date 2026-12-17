@@ -18,7 +18,7 @@ A field that picks one option from a list: a labelled box where typing filters t
 />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L211), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L234), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Combobox
 

@@ -15,6 +15,7 @@ import { MessageQueue, type QueuedMessage } from "../../components/ui/message-qu
 import { type EffortOption, type ModelOption, ModelSelector } from "../../components/ui/model-selector.tsx";
 import { type QuestionOption, Questionnaire } from "../../components/ui/questionnaire.tsx";
 import { Reasoning } from "../../components/ui/reasoning.tsx";
+import { ReplySession } from "../../components/ui/reply-session.tsx";
 import { StackTrace } from "../../components/ui/stack-trace.tsx";
 import { Terminal, type TerminalStatus } from "../../components/ui/terminal.tsx";
 import { TestResults, type TestSuite } from "../../components/ui/test-results.tsx";
@@ -178,7 +179,8 @@ function Replies() {
   const versions = texts.versions;
   const [written, setWritten] = useState(Number.POSITIVE_INFINITY);
   const [version, setVersion] = useState(1);
-  const [restoring, setRestoring] = useState(false);
+  const [session, restart] = useState(0);
+  const reply = texts.session;
   const streaming = written < thoughts.length;
 
   useEffect(() => {
@@ -186,12 +188,6 @@ function Replies() {
     const timer = window.setTimeout(() => setWritten((before) => before + 6), 40);
     return () => window.clearTimeout(timer);
   }, [streaming, written]);
-
-  useEffect(() => {
-    if (!restoring) return undefined;
-    const timer = window.setTimeout(() => setRestoring(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [restoring]);
 
   return (
     <Section title={t.gallery.agentsDemo.sections.replies}>
@@ -220,14 +216,28 @@ function Replies() {
       </Message>
       <Caption>{texts.point}</Caption>
       {/* @bodyshell-example checkpoint */}
-      <Checkpoint
-        label={texts.checkpoint}
-        detail={texts.checkpointDetail}
-        restoring={restoring}
-        onRestore={() => setRestoring(true)}
-        labels={checkpointLabels}
+      <Checkpoint label={texts.checkpoint} detail={texts.checkpointDetail} labels={checkpointLabels} />
+      {/* @bodyshell-example-end */}
+      <Caption>{reply.guide}</Caption>
+      {/* @bodyshell-example reply-session */}
+      <ReplySession
+        key={session}
+        checkpoint={{
+          callId: "edit-theme",
+          result: reply.result,
+          original: [reply.a, reply.b, reply.c],
+          alternative: [reply.d, reply.e, reply.f],
+        }}
+        messages={queueOf(t.gallery.agentsDemo.composer.queue)}
+        labels={{ ...t.ui.replySession, checkpoint: checkpointLabels, branches: branchLabels, queue: t.ui.queue }}
       />
       {/* @bodyshell-example-end */}
+      <Row>
+        <Button size="sm" variant="ghost" onClick={() => restart((value) => value + 1)}>
+          <RotateCwIcon data-icon="inline-start" />
+          {reply.reset}
+        </Button>
+      </Row>
     </Section>
   );
 }

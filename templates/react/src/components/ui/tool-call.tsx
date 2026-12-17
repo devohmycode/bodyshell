@@ -6,11 +6,9 @@
 import { cn } from "cn";
 import {
   BanIcon,
-  CheckIcon,
   ChevronDownIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CopyIcon,
   LoaderIcon,
   RotateCwIcon,
   WrenchIcon,
@@ -18,7 +16,7 @@ import {
 
 import { Button } from "./button.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.tsx";
-import { useCopied } from "./lib/clipboard.ts";
+import { useCopyFeedback } from "./lib/clipboard.ts";
 
 type ToolCallStatus = "running" | "success" | "error" | "cancelled";
 
@@ -109,13 +107,13 @@ function ToolCallSection({
   readonly title: string;
   /** What the copy button copies; without it, no button. */
   readonly copyText?: string;
-  readonly labels: { readonly copy: string; readonly copied: string };
+  readonly labels: { readonly copy: string; readonly copied: string; readonly copyFailed?: string };
   /** Height, in pixels, from which the part scrolls. */
   readonly maxHeight?: number;
   readonly className?: string;
   readonly children: React.ReactNode;
 }) {
-  const [copied, copy] = useCopied();
+  const { copy, Icon, iconClass, notice } = useCopyFeedback(labels);
   return (
     <section data-slot="tool-call-section" className={cn("grid grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       <div className="flex h-6 items-center justify-between gap-2">
@@ -124,12 +122,12 @@ function ToolCallSection({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={copied ? labels.copied : labels.copy}
-            title={copied ? labels.copied : labels.copy}
+            aria-label={labels.copy}
+            title={labels.copy}
             onClick={() => copy(copyText)}
             className="text-muted-foreground"
           >
-            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+            <Icon aria-hidden className={iconClass} />
           </Button>
         )}
       </div>
@@ -142,7 +140,7 @@ function ToolCallSection({
         {children}
       </pre>
       <span role="status" className="sr-only">
-        {copied ? labels.copied : ""}
+        {notice}
       </span>
     </section>
   );

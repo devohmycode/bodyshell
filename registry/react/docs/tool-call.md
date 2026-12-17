@@ -31,7 +31,7 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 </ToolCall>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L428), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L535), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 
@@ -55,7 +55,7 @@ From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/
 | --- | --- | --- | --- |
 | `title` | `string` | required |  |
 | `copyText` | `string` |  | What the copy button copies; without it, no button. |
-| `labels` | `{ readonly copy: string; readonly copied: string }` | required |  |
+| `labels` | `{ readonly copy: string; readonly copied: string; readonly copyFailed?: string }` | required |  |
 | `maxHeight` | `number` | `220` | Height, in pixels, from which the part scrolls. |
 | `className` | `string` |  |  |
 | `children` | `React.ReactNode` | required |  |
@@ -89,4 +89,4 @@ The same file exports them.
 
 ## Texts
 
-Its `labels` property takes `status`, `copy`, `copied`, `retry`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.
+Its `labels` property takes `status`, `copy`, `copied`, `copyFailed`, `retry`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.

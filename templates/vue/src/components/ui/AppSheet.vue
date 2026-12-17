@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from 'reka-ui'
 import { useI18n } from 'vue-i18n'
+import { useDialogKey } from './shared/use-dialog-key'
 import './shared/dialog.css'
 
 withDefaults(
@@ -34,6 +35,7 @@ withDefaults(
 const { t } = useI18n()
 
 const open = defineModel<boolean>('open', { required: true })
+const panelKey = useDialogKey(open)
 </script>
 
 <template>
@@ -41,6 +43,7 @@ const open = defineModel<boolean>('open', { required: true })
     <DialogPortal>
       <DialogOverlay class="dialog__backdrop" />
       <DialogContent
+        :key="panelKey"
         class="sheet"
         :class="`sheet--${side}`"
         :style="{ '--sheet-size': size }"
@@ -125,7 +128,12 @@ const open = defineModel<boolean>('open', { required: true })
 }
 
 .sheet[data-state='open'] {
-  animation: sheet-in 0.2s ease-out;
+  animation: sheet-in 200ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.sheet[data-state='closed'] {
+  pointer-events: none;
+  animation: sheet-out 150ms ease-in;
 }
 
 @keyframes sheet-in {
@@ -134,7 +142,15 @@ const open = defineModel<boolean>('open', { required: true })
   }
 }
 
+@keyframes sheet-out {
+  to { transform: var(--sheet-from); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sheet[data-state='closed'] {
+    animation-duration: 0s;
+  }
+
   .sheet[data-state='open'] {
     animation: none;
   }

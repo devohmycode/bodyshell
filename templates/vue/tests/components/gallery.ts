@@ -37,6 +37,28 @@ const section = (page: Page, title: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
 
 export const gallery: Gallery = {
+  command(page) {
+    return {
+      address: '/#/components?family=overlays',
+      trigger: page.getByRole('button', { name: 'Open the palette', exact: true }),
+      search: page.locator('.command').getByRole('combobox'),
+      query: 'rename',
+      receipts: page.locator('.toasts').getByText('Action chosen: Rename', { exact: true }),
+    }
+  },
+  // @bodyshell:if agents
+  approval(page) {
+    const review = page.locator('[data-slot=edit-approval]')
+    return {
+      address: '/#/components?family=agents',
+      review,
+      accept: review.getByRole('button', { name: 'Allow once' }),
+      result: review.getByRole('group', { name: 'Applied changes' }),
+      changeScope: page.getByRole('button', { name: 'Include the settings file' }),
+    }
+  },
+  // @bodyshell:end
+
   address: (component) => `/#/components?family=${FAMILIES[component]}`,
 
   async ready(page) {

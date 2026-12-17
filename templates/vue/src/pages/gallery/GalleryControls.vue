@@ -100,6 +100,16 @@ const fileItems = computed<ListItem[]>(() =>
   })),
 )
 const file = ref('cover')
+const hidden = ref<string>()
+const swapped = ref(false)
+const visibleFiles = computed(() => {
+  const rows = fileItems.value.filter((item) => item.value !== hidden.value)
+  if (swapped.value) rows.unshift(...rows.splice(0, 2).reverse())
+  return rows
+})
+function toggleRow() {
+  hidden.value = hidden.value ? undefined : visibleFiles.value.find((item) => item.value !== file.value)?.value
+}
 const opened = ref('')
 const openedName = computed(() => fileItems.value.find((item) => item.value === opened.value)?.label ?? opened.value)
 const channelItems = computed<ListItem[]>(() => [
@@ -234,11 +244,17 @@ const syncOptions = computed(() => [
       <div class="gallery-column">
         <AppList
           v-model="file"
-          :items="fileItems"
+          :items="visibleFiles"
           :label="t('gallery.controls.lists.files')"
           max-height="188px"
           @open="opened = $event.value"
         />
+        <div class="gallery-row">
+          <AppButton @click="swapped = !swapped">{{ t('gallery.controls.lists.swap') }}</AppButton>
+          <AppButton @click="toggleRow">
+            {{ hidden ? t('gallery.controls.lists.restoreRow') : t('gallery.controls.lists.hideRow') }}
+          </AppButton>
+        </div>
         <p class="gallery-note" aria-live="polite">
           {{ opened ? t('gallery.controls.lists.opened', { name: openedName }) : t('gallery.controls.lists.openHint') }}
         </p>

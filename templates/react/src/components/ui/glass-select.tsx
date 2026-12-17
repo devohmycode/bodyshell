@@ -8,7 +8,7 @@ import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState 
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
-import { clamp, lerp, smooth, spring, step } from "./lib/glass/motion.ts";
+import { clamp, lerp, reduced, smooth, spring, step } from "./lib/glass/motion.ts";
 import { Popup, type SurfaceGeo } from "./lib/glass/popup.ts";
 import type { PressGeo } from "./lib/glass/press.ts";
 
@@ -82,7 +82,7 @@ class SelectPart extends Popup {
         m = true;
       }
     } else if (!this.isOpen && this.play >= 0) {
-      this.play -= dt * 2.36;
+      this.play = reduced() ? 0 : this.play - dt * 2.36;
       const r = this.rec;
       let i = r.length - 1;
       while (i > 0 && (r[i - 1]?.t ?? 0) > this.play) i--;

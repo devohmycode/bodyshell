@@ -133,6 +133,7 @@ class SliderPart implements Part {
     if (step(this.val, this.target, 30, 1, dt, 5e-4)) m = true;
     if (step(this.press, this.held ? 1 : 0, 16, 0.6, dt, 5e-4)) m = true;
     // Moving, the lens stretches along the track and thins across it.
+    if (reduced()) this.stretch = 0;
     const goal = reduced() ? 0 : clamp(((this.val.vel * this.r.w) / U) * 9e-5, -0.04, 0.04);
     this.stretch += (goal - this.stretch) * Math.min(1, 18 * dt);
     if (Math.abs(this.stretch) < 1e-4 && goal === 0) this.stretch = 0;

@@ -9,6 +9,7 @@ import {
   activeIndex,
   BASE_COMPONENTS,
   type BaseComponent,
+  checkInteraction,
   type FieldSample,
   focusedIndex,
   holdsFocus,
@@ -23,6 +24,68 @@ import {
 import { gallery } from "./gallery.ts";
 
 const samplesOf = (page: Page) => gallery.samples(page);
+
+test.describe("interaction capabilities", () => {
+  for (const component of ["dialog", "dropdown-menu"] as const) {
+    test(component + " restores keyboard focus on repeated dismissal", async ({ page }) => {
+      await open(page, component);
+      const { trigger } = samplesOf(page)[component];
+      const surface = page.getByRole(component === "dialog" ? "dialog" : "menu");
+      await trigger.focus();
+      for (let pass = 0; pass < 2; pass++) {
+        await page.keyboard.press("Enter");
+        await expect(surface).toBeVisible();
+        await expect.poll(() => holdsFocus(surface)).toBe(true);
+        const inside = await holdsFocus(surface);
+        await page.keyboard.press("Escape");
+        await expect(surface).toBeHidden();
+        await expect.poll(() => holdsFocus(trigger)).toBe(true);
+        checkInteraction({ kind: "focus", inside, restored: await holdsFocus(trigger) });
+      }
+    });
+  }
+
+  const command = gallery.command;
+  if (command) {
+    test("one Enter dispatches the selected command exactly once", async ({ page }) => {
+      const sample = command(page);
+      await page.goto(sample.address);
+      await sample.trigger.click();
+      await sample.search.fill(sample.query);
+      await expect(sample.receipts).toHaveCount(0);
+      await sample.search.press("Enter");
+      await expect(sample.search).toBeHidden();
+      await expect(sample.receipts.first()).toBeVisible();
+      checkInteraction({ kind: "command", receipts: await sample.receipts.count() });
+    });
+  }
+
+  const approval = gallery.approval;
+  if (approval) {
+    test("only the approved scope owns the result", async ({ page }) => {
+      const sample = approval(page);
+      await page.goto(sample.address);
+      const check = async (expected: "pending" | "approved") => {
+        await expect(sample.review).toHaveAttribute("data-status", expected);
+        checkInteraction({
+          kind: "approval",
+          status: await sample.review.getAttribute("data-status"),
+          expected,
+          results: await sample.result.count(),
+        });
+      };
+      await check("pending");
+      const call = await sample.review.getAttribute("data-call-id");
+      expect(call).toBeTruthy();
+      await sample.accept.click();
+      await expect(sample.result).toBeVisible();
+      await check("approved");
+      await sample.changeScope.click();
+      await check("pending");
+      expect(await sample.review.getAttribute("data-call-id")).not.toBe(call);
+    });
+  }
+});
 
 /** The options of a list or a menu that a select opens. */
 const OPTIONS = "[role=option], [role=menuitemradio], [role=menuitem]";

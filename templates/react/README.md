@@ -50,10 +50,11 @@ npm create bodyshell@latest my-app -- --stack react --profile agent
 | `core` | sidebar, home and settings pages, theme tokens and themes, veil, appearance and language settings, and the components they use (always there) |
 | `desktop` | the Electron desktop shell, with the Mica and Acrylic materials of Windows 11 |
 | `controls` | 50 general components: dialogs, sheets, fields, choices, menus, tabs, tables, lists, notices… |
-| `agents` | 27 AI and agent components (needs `controls`) |
+| `agents` | 31 AI and agent components (needs `controls`) |
 | `usage` | provider icons, usage bars and cards, quota banner |
 | `files` | the Files page: a file browser that reads the disk in the desktop shell, or a picked folder in a browser |
 | `glass` | 23 liquid glass components drawn in WebGL2: a stage, and buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep on it |
+| `styles` | the component style editor (with its export and import) and the surface finish of the Appearance page; the `full` profile only |
 | `gallery` | the Components page that shows every kept component (needs `controls`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -149,9 +150,31 @@ are in `src/preferences.ts` and `src/visualEffects.ts`.
 | Veil: contrast, brightness, blend | 100%, 100%, normal |
 | Frost on the prompt input | off |
 | Sidebar | shown, 256 px (from 200 to 480 px) |
+| Motion | the system's (also: reduced, off) |
+| Visual effects | on |
+| Surface finish (`styles` module) | original (also: opaque, tinted, glass) |
+| Component styles (`styles` module) | none: each component keeps its theme's look |
 
 The window background and its tint show only in the Electron shell on Windows 11 22H2 or newer. A change of
 mode or theme fades in, unless the system asks to reduce motion.
+
+Motion: System is full motion unless the system asks to reduce it; Reduced keeps short fades; Off removes the
+interface's transitions. `src/motion.ts` puts the resolved value (`full`, `reduced` or `off`) in `data-motion` on
+`<html>`, which the styles and the components read.
+
+The **Visual effects** switch turns the surface finish and the veil off together and keeps their settings. With a
+finish other than Original, cards, the sidebar and pop-ups take it, with its shadow (`src/surfaceEffects.ts`,
+`data-surface-effect` on `<html>`). Surfaces stay opaque, and the veil is hidden, when the system asks for more
+contrast, forced colours or reduced transparency, or when the browser has no `backdrop-filter`; the settings say why.
+A Tinted or Glass opacity too low for text to read at 4.5:1 is raised, and the settings say to what; when no opacity
+of its range is enough, the surface is opaque.
+
+The **Component styles** editor changes a property (corner radius, padding, border, shadow, focus ring…) of all
+components or of the button, text field, menu or card, with a preview in each state (normal, hover, focus, disabled,
+error); nothing changes until Apply styles. Export styles downloads them as `component-styles.json`, with
+the light and dark themes chosen; Import styles… loads such a file, from this app or another one, into the preview. A
+file over 64 KB, not JSON, or holding code or a link is refused whole; values that are unknown or out of range are
+listed and left out. The styles are saved under `componentStyles` (`src/settings/ComponentStyleEditor.tsx`).
 
 ## Components
 
@@ -166,7 +189,7 @@ Every component in `src/components/ui/` can be copied into another project with 
 <!-- @bodyshell:if agents -->
 - AI and agents (`agents`): prompt input, attachments, model selector, message queue, message, message
   branches, message scroller, message actions, response stream, suggestions, thinking loader, reasoning, agent
-  activity, todo list, checkpoint, tool call, tool approval, questionnaire, code block, file diff, terminal,
+  activity, run activity, todo list, checkpoint, tool call, tool approval, edit approval, questionnaire, code block, file diff, terminal,
   file tree, stack trace, test results, citations, context meter.
 <!-- @bodyshell:end -->
 <!-- @bodyshell:if usage -->
@@ -189,6 +212,15 @@ property, and the app passes the messages of the language in use, `useI18n().t.u
 `npx create-bodyshell new component <name> --title <English> --title-fr <French> --description <what it is for>`
 writes a new one in this shape: its file, its texts in both languages and, when the project has the gallery, its
 section there.
+
+`src/components/ui/lib/commands.ts` holds the command catalogue and the shortcut router. `createCommandCatalog`
+takes commands with an ID, a scope, a group, a label, keys and an availability, gives the items of a palette, a
+context menu or a dropdown menu, and runs a command by its ID or its shortcut; `Mod` is ⌘ on Apple systems and Ctrl
+elsewhere, and two commands of one scope cannot share a shortcut. `createShortcutRouter` gives each key press to one
+binding at most: the open dialog, then the focused component, the page, then the app. Keys that type or edit text
+stay in fields, and the keys the browser or the system keeps are left to them. The app's router is
+`src/shortcuts.ts`: the layout registers Ctrl+B (⌘B on a Mac), which shows or hides the sidebar when no text field
+has the focus, and a page adds its bindings while it is shown.
 <!-- @bodyshell:if controls -->
 
 - `data-table.tsx`: given a `max-h-*` class, the rows scroll under a header that stays in sight. A column marked
@@ -221,6 +253,12 @@ None of them calls a model: each one shows the state it is given, and the app up
   `complete`, `error`); a screen reader hears it once, at the end.
 - `thinking-loader.tsx`: moves from one phase to the next every `interval` milliseconds, or follows `phase`;
   `done` stops it on the elapsed time.
+- `edit-approval.tsx` shows the scope and proposed edits before asking for a one-time decision.
+  Supply a fresh call ID for each retry. The caller checks the decision against the active request before
+  running a tool, then passes that request and the actual file changes back in `result`. The gallery simulates
+  a partial edit in memory. Denied, cancelled and expired requests never start a tool.
+- `run-activity.tsx` groups tool calls by task. Key each log by conversation, branch and run.
+  Supply stable call IDs and an `onReturn` callback that focuses the original message.
 - `agent-activity.tsx`, `todo-list.tsx`, `tool-call.tsx`, `file-diff.tsx`: collapsible blocks; the first two
   fold by themselves once the work is done (`collapseOnComplete`).
 - `tool-approval.tsx`: `status` is `pending`, `approved` or `denied`; once answered, the card shrinks to one line

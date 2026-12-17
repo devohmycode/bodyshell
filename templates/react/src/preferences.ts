@@ -3,9 +3,14 @@
 // missing or refuse writes (a private window, blocked site data): the
 // defaults apply then. index.html reads the same key before the first paint.
 import { isLanguage, type LanguageChoice } from "./i18n/languages.ts";
+import { type MotionMode, readMotion } from "./motion.ts";
 import { readSidebarWidth, SIDEBAR_DEFAULT_WIDTH } from "./sidebarWidth.ts";
 import { observable } from "./store.ts";
 import { defaultVisualEffects, readVisualEffects, type VisualEffects } from "./visualEffects.ts";
+// @bodyshell:if styles
+import { readStylePreferences, type StylePreferences } from "./theme/componentStyles.ts";
+import { readSurfaceEffects, type SurfaceEffects } from "./surfaceEffects.ts";
+// @bodyshell:end
 
 /** Light, dark, or the system's appearance. */
 export const modes = ["system", "light", "dark"] as const;
@@ -34,9 +39,14 @@ export interface Preferences {
   readonly language: LanguageChoice;
   /** Light, dark, or the system's appearance. */
   readonly mode: Mode;
+  readonly motion: MotionMode;
   /** The theme shown in light and the one in dark, by id, or null for the built-in one. */
   readonly lightTheme: string | null;
   readonly darkTheme: string | null;
+  // @bodyshell:if styles
+  readonly componentStyles: StylePreferences;
+  readonly surfaceEffects: SurfaceEffects;
+  // @bodyshell:end
   /** The font of the text and of the code (index.css, `data-font` on <html>). */
   readonly font: Font;
   /** In the desktop app on Windows 11, the material behind the page (index.css, `data-material`). */
@@ -52,6 +62,7 @@ export interface Preferences {
   readonly sidebarWidth: number;
   /** A faint blurred image over the page (visualEffects.ts). Off by default. */
   readonly visualEffects: VisualEffects;
+  readonly effectsEnabled: boolean;
   /** Frost on the prompt input, from its corners (promptFrost.css, `data-prompt-frost`). Off by default. */
   readonly promptFrost: boolean;
 }
@@ -68,14 +79,20 @@ export const JOBS_KEY = "bodyshell-react.jobs";
 export const defaultPreferences: Preferences = {
   language: "system",
   mode: "system",
+  motion: "system",
   lightTheme: null,
   darkTheme: null,
+  // @bodyshell:if styles
+  componentStyles: {},
+  surfaceEffects: readSurfaceEffects(),
+  // @bodyshell:end
   font: "atkinson",
   windowMaterial: "none",
   windowTint: null,
   sidebarCollapsed: false,
   sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
   visualEffects: defaultVisualEffects,
+  effectsEnabled: true,
   promptFrost: false,
 };
 
@@ -95,14 +112,20 @@ export function readPreferences(raw: string | null): Preferences {
   return {
     language: isLanguage(saved["language"]) ? saved["language"] : "system",
     mode: pick(modes, saved["mode"], defaultPreferences.mode),
+    motion: readMotion(saved["motion"]),
     lightTheme: readThemeId(saved["lightTheme"]),
     darkTheme: readThemeId(saved["darkTheme"]),
+    // @bodyshell:if styles
+    componentStyles: readStylePreferences(saved["componentStyles"]),
+    surfaceEffects: readSurfaceEffects(saved["surfaceEffects"]),
+    // @bodyshell:end
     font: pick(fonts, saved["font"], defaultPreferences.font),
     windowMaterial: pick(windowMaterials, saved["windowMaterial"], defaultPreferences.windowMaterial),
     windowTint: readTint(saved["windowTint"]),
     sidebarCollapsed: saved["sidebarCollapsed"] === true,
     sidebarWidth: readSidebarWidth(saved["sidebarWidth"]),
     visualEffects: readVisualEffects(saved["visualEffects"]),
+    effectsEnabled: saved["effectsEnabled"] !== false,
     promptFrost: saved["promptFrost"] === true,
   };
 }

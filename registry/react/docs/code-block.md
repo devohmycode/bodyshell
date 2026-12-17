@@ -20,7 +20,7 @@ Code to read and to copy: a header with the file's name or the language and a co
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L561), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L674), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CodeBlock
 
@@ -34,9 +34,9 @@ From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/
 | `maxHeight` | `number` | `320` | Height, in pixels, from which the code scrolls. |
 | `wrap` | `boolean` | `false` | Breaks long lines instead of scrolling sideways. |
 | `status` | `"complete" \| "streaming"` | `"complete"` |  |
-| `labels` | `{ readonly copy: string; readonly copied: string; /** What the header says while the code…` | required |  |
+| `labels` | `{ readonly copy: string; readonly copied: string; readonly copyFailed?: string; /** What …` | required |  |
 | `className` | `string` |  |  |
 
 ## Texts
 
-Its `labels` property takes `copy`, `copied`, `writing`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.
+Its `labels` property takes `copy`, `copied`, `copyFailed`, `writing`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.

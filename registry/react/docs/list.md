@@ -13,7 +13,7 @@ A list of items to choose from, one at a time or several (`multiple`): the arrow
   <div className="grid content-start gap-2">
     <Caption>{texts.oneHint(opened === undefined ? undefined : name(opened))}</Caption>
     <List
-      items={documents}
+      items={visible}
       value={picked}
       onValueChange={setPicked}
       onOpen={setOpened}
@@ -21,6 +21,12 @@ A list of items to choose from, one at a time or several (`multiple`): the arrow
       labels={t.ui.list}
       className="max-h-56"
     />
+    <Row>
+      <Button size="sm" variant="outline" onClick={() => setSwapped(!swapped)}>{texts.swap}</Button>
+      <Button size="sm" variant="outline" onClick={() => setHidden(hidden ? undefined : visible.find((item) => !picked.includes(item.value))?.value)}>
+        {hidden ? texts.restoreRow : texts.hideRow}
+      </Button>
+    </Row>
   </div>
   <div className="grid content-start gap-2">
     <Caption>{texts.severalHint}</Caption>
@@ -38,7 +44,7 @@ A list of items to choose from, one at a time or several (`multiple`): the arrow
 <List items={[]} value={[]} onValueChange={() => {}} label={texts.archived} labels={t.ui.list} />
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L540), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L807), where it builds and runs; the names it uses without defining them come from that page.
 
 ## List
 

@@ -4,7 +4,7 @@
 // while it runs; a copy button, and a clear button (with `clearable`).
 // After the Terminal block of assistant-ui (MIT) and the Terminal of AI Elements and AI Elements Vue (Apache
 // 2.0).
-import { Check, Copy, LoaderCircle, Terminal, Trash2 } from '@lucide/vue'
+import { Check, CircleAlert, Copy, LoaderCircle, Terminal, Trash2 } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { parseAnsi, stripAnsi } from './shared/ansi'
@@ -40,7 +40,7 @@ const emit = defineEmits<{
   clear: []
 }>()
 
-const { copied, copy } = useCopied()
+const { copied, copy, failed } = useCopied()
 const view = ref<HTMLElement>()
 // The view follows the output as long as the reader has not scrolled up.
 let following = true
@@ -82,12 +82,12 @@ watch(
         <button
           type="button"
           class="icon-btn"
-          :class="{ 'icon-btn--done': copied }"
-          :aria-label="copied ? t('common.copied') : t('common.copy')"
-          :title="copied ? t('common.copied') : t('common.copy')"
+          :class="{ 'icon-btn--done': copied, 'icon-btn--failed': failed }"
+          :aria-label="t('common.copy')"
+          :title="t('common.copy')"
           @click="copy(stripAnsi(output))"
         >
-          <component :is="copied ? Check : Copy" :size="13" aria-hidden="true" />
+          <component :is="copied ? Check : failed ? CircleAlert : Copy" :size="13" aria-hidden="true" />
         </button>
         <button
           v-if="clearable"
@@ -118,7 +118,9 @@ watch(
       >
       <span v-if="status === 'running'" class="terminal__caret" aria-hidden="true" />
     </div>
-    <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>
+    <span class="visually-hidden" role="status">{{
+      copied ? t('common.copied') : failed ? t('common.copyFailed') : ''
+    }}</span>
   </div>
 </template>
 

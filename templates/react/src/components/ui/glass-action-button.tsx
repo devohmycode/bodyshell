@@ -101,7 +101,8 @@ class ActionPart implements Part {
   }
 
   step(dt: number): boolean {
-    let moving = performance.now() < this.busyUntil;
+    const still = reduced();
+    let moving = !still && performance.now() < this.busyUntil;
     const width = this.element.offsetWidth || 1;
     this.height = this.element.offsetHeight || 48;
     if (Math.abs(width - this.width) > 0.01) {
@@ -123,7 +124,7 @@ class ActionPart implements Part {
     }
     const [omega, zeta] = apart ? SPR.dropOut : SPR.dropIn;
     if (step(this.t, apart ? 1 : 0, omega, zeta, dt, 5e-4)) moving = true;
-    const closing = clamp(this.closing + (apart ? -1 : 1) * dt * 12);
+    const closing = still ? (apart ? 0 : 1) : clamp(this.closing + (apart ? -1 : 1) * dt * 12);
     if (closing !== this.closing) {
       this.closing = closing;
       moving = true;
@@ -135,10 +136,12 @@ class ActionPart implements Part {
     }
     // The label and the droplet lean with the pulse (PULSE_BEND).
     const greeting = this.pr.downFor > 0;
-    this.bend = clamp(this.bend + ((greeting ? 1 : 0) - this.bend) * Math.min(1, dt * (greeting ? 30 : 5)));
+    this.bend = still ? 0 : clamp(this.bend + ((greeting ? 1 : 0) - this.bend) * Math.min(1, dt * (greeting ? 30 : 5)));
     if (!greeting && this.bend < 0.004) this.bend = 0;
     const hover = this.pr.hovered || this.pr.hoverFor > 0 || greeting ? 1 : 0;
-    this.bendFrom = clamp(this.bendFrom + (hover - this.bendFrom) * Math.min(1, dt * (hover > this.bendFrom ? 4 : 12)));
+    this.bendFrom = still
+      ? hover
+      : clamp(this.bendFrom + (hover - this.bendFrom) * Math.min(1, dt * (hover > this.bendFrom ? 4 : 12)));
     if (this.bend > 0) moving = true;
     return moving;
   }

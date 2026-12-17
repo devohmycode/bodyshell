@@ -19,7 +19,7 @@ What can be done with an answer, in a quiet row under it: copy, try again, say w
 </MessageActions>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L138), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L213), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 
@@ -43,7 +43,7 @@ It also takes the props of `Omit<React.ComponentProps<typeof Button>, "aria-labe
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `text` | `string` | required | What goes to the clipboard. |
-| `labels` | `{ readonly copy: string; readonly copied: string }` | required |  |
+| `labels` | `{ readonly copy: string; readonly copied: string; readonly copyFailed?: string }` | required |  |
 
 ## MessageFeedback
 
@@ -63,4 +63,4 @@ The same file exports them.
 
 ## Texts
 
-Its `labels` property takes `copy`, `copied`, `helpful`, `notHelpful`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.
+Its `labels` property takes `copy`, `copied`, `copyFailed`, `helpful`, `notHelpful`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.

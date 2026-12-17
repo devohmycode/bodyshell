@@ -39,7 +39,7 @@ A tool call in one line: the tool's name, what it does, how it went and how long
 </ToolCall>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L174), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L248), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ToolCall
 
@@ -79,4 +79,4 @@ The same file exports them.
 
 ## Texts
 
-It reads the vue-i18n keys `agents.tool.arguments`, `agents.tool.result`, `agents.tool.retry`, `agents.tool.states.…`, `common.copied`, `common.copy`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.
+It reads the vue-i18n keys `agents.tool.arguments`, `agents.tool.result`, `agents.tool.retry`, `agents.tool.states.…`, `common.copied`, `common.copy`, `common.copyFailed`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.

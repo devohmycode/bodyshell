@@ -54,10 +54,11 @@ npm create bodyshell@latest my-app -- --stack vue --profile agent
 | `core` | title bar, navigation rail, home and settings pages, theme tokens, frosted overlay, appearance settings (always there) |
 | `desktop` | the Tauri 2 desktop shell in `src-tauri/` |
 | `controls` | 49 general components: buttons, fields, menus, dialogs, tabs, tables, a colour picker… |
-| `agents` | 27 AI and agent components (needs `controls`) |
+| `agents` | 31 AI and agent components (needs `controls`) |
 | `usage` | provider icons, usage bars and cards, quota banner (needs `controls`) |
 | `files` | a Files page: places and drives, path bar, list or tiles, sorting, filter, preview, opening with the system's app |
 | `glass` | 26 liquid glass components drawn in WebGL2: a stage and its settings, and on it buttons, controls, fields, menus, a dialog, accordions, toasts and a sweep |
+| `styles` | the component style editor (with its export and import) and the surface finish of the Appearance page; the `full` profile only |
 | `gallery` | the Components page that shows every kept component (`--demo`) |
 
 A module left out can be added later, from the project folder. The command regenerates the template with and
@@ -137,9 +138,31 @@ Settings are saved in `localStorage` under the key `bodyshell-ui.appearance`. Th
 | Blend mode | normal, 15 modes to pick from |
 | Filters: brightness, contrast, dialog blur | 100%, 100%, 8 px |
 | Same settings on every page | yes |
+| Motion | the system's (also: reduced, off) |
+| Visual effects | on |
+| Surface finish (`styles` module) | original (also: opaque, tinted, glass) |
+| Component styles (`styles` module) | none: each component keeps its theme's look |
 
 The "List fonts" button reads the installed fonts with the Local Font Access API of Chromium browsers, once the
 user agrees. Where the API is missing, the button does not show and the short list stays.
+
+Motion: System is full motion unless the system asks to reduce it; Reduced keeps short fades; Off removes the
+interface's transitions. `src/motion.ts` puts the resolved value (`full`, `reduced` or `off`) in `data-motion` on
+`<html>`, which the styles and the components read.
+
+The **Visual effects** switch turns the surface finish and the veil off together and keeps their settings. With a
+finish other than Original, cards, the sidebar and pop-ups take it, with its shadow (`src/surfaceEffects.ts`,
+`data-surface-effect` on `<html>`). Surfaces stay opaque, and the veil is hidden, when the system asks for more
+contrast, forced colours or reduced transparency, or when the browser has no `backdrop-filter`; the settings say why.
+A Tinted or Glass opacity too low for text to read at 4.5:1 is raised, and the settings say to what; when no opacity
+of its range is enough, the surface is opaque.
+
+The **Component styles** editor changes a property (corner radius, padding, border, shadow, focus ring…) of all
+components or of the button, text field, menu or card, with a preview in each state (normal, hover, focus, disabled,
+error); nothing changes until Apply styles. Export styles downloads them as `component-styles.json`, with
+the folder and file icons chosen; Import styles… loads such a file, from this app or another one, into the preview. A
+file over 64 KB, not JSON, or holding code or a link is refused whole; values that are unknown or out of range are
+listed and left out. The styles are saved under `componentStyles` (`src/components/ComponentStyleEditor.vue`).
 
 ## Components
 
@@ -173,7 +196,7 @@ The Components page shows them by family, in the current theme, and keeps the fa
 <!-- @bodyshell:if agents -->
 - **AI and agents**: `PromptInput`, `AttachmentList`, `ModelSelector`, `MessageQueue`, `SuggestionChips`,
   `ChatMessage`, `MessageBranches`, `MessageScroller`, `MessageActions`, `ResponseStream`, `ThinkingLoader`,
-  `ReasoningBlock`, `AgentActivity`, `TodoList`, `CheckpointMark`, `ToolCall`, `ToolApproval`, `QuestionCard`,
+  `ReasoningBlock`, `AgentActivity`, `RunActivity`, `TodoList`, `CheckpointMark`, `ToolCall`, `ToolApproval`, `EditApproval`, `QuestionCard`,
   `CodeBlock`, `FileDiff`, `TerminalBlock`, `FileTree`, `StackTrace`, `TestResults`, `CitationMarker`,
   `SourceList`, `ContextMeter`
 <!-- @bodyshell:end -->
@@ -220,6 +243,13 @@ How to use them:
 - `CheckboxControl` takes `'indeterminate'` for mixed; a click on a mixed box ticks it.
 - In `DropdownMenu` and `ContextMenu`, an item with `checked` is one that is on or off (picking it reports its id:
   flip the value), and `shortcut` shows its keys at the end of the row. The menu does not set the shortcut.
+- `src/components/ui/shared/commands.ts` holds the command catalogue and the shortcut router.
+  `createCommandCatalog` takes commands with an ID, a scope, a group, a label, keys and an availability, gives the
+  items of a palette, a context menu or a dropdown menu, and runs a command by its ID or its shortcut; `Mod` is ⌘ on
+  Apple systems and Ctrl elsewhere, and two commands of one scope cannot share a shortcut. `createShortcutRouter`
+  gives each key press to one binding at most: the open dialog, then the focused component, the page, then the app.
+  Keys that type or edit text stay in fields, and the keys the browser or the system keeps are left to them.
+  `CommandPalette` ranks its commands with `searchCommands` from the same file.
 <!-- @bodyshell:end -->
 
 The behaviours above were checked by hand in a browser on 2026-12-05, with the mouse and the keyboard, in the
@@ -260,6 +290,12 @@ goes.
 - `ThinkingLoader` and `ReasoningBlock`: the first steps through phases and stops on the elapsed time
   (`done`); the second opens while the model thinks (`streaming`), measures the time and folds at the end,
   unless the reader touched the fold (`autoClose`).
+- `EditApproval` shows the scope and proposed edits before asking for a one-time decision.
+  Supply a fresh call ID for each retry. The caller checks the decision against the active request before
+  running a tool, then passes that request and the actual file changes back in `result`. The gallery simulates
+  a partial edit in memory. Denied, cancelled and expired requests never start a tool.
+- `RunActivity` groups tool calls by task. Key each log by conversation, branch and run.
+  Supply stable call IDs and handle `return` by focusing the original message.
 - `AgentActivity`, `TodoList`, `ToolCall`, `FileDiff`: foldable blocks; the first two fold by themselves once
   the work is done (`collapseOnComplete`).
 - `ToolApproval` and `QuestionCard`: the agent asks for permission or asks a question. Once answered

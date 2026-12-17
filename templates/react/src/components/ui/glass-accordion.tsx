@@ -227,7 +227,7 @@ class AccordionPart implements Part {
       const tw = item.tw;
       if (tw) {
         tw.t += dt;
-        const k = tw.d ? EASE(clamp(tw.t / tw.d)) : 1;
+        const k = tw.d && !reduced() ? EASE(clamp(tw.t / tw.d)) : 1;
         if (k >= 1) {
           item.pill.style.width = item.open ? `${tw.to[0]}px` : "";
           item.pill.style.height = "";

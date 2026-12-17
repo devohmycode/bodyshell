@@ -4,7 +4,7 @@
 // GlassButtonGroup.vue puts this part on its stage and keeps it in step with its properties.
 
 import type { Prim } from '../lens'
-import { clamp, COHESION, lerp, smooth } from '../motion'
+import { clamp, COHESION, lerp, reduced, smooth } from '../motion'
 import { bindPress, Press } from '../press'
 import type { Part, Stage } from '../stage'
 
@@ -94,7 +94,7 @@ export class GroupPart implements Part {
   }
 
   step(dt: number): boolean {
-    let moving = performance.now() < this.followUntil
+    let moving = !reduced() && performance.now() < this.followUntil
     for (const b of this.sync()) {
       b.w = b.element.offsetWidth || 1
       b.h = b.element.offsetHeight || 1

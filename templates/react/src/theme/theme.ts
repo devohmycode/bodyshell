@@ -7,8 +7,15 @@
 // index.html applies the appearance and the colours kept here from last time
 // before the first paint; this keeps them up to date afterwards.
 import { hasMaterials } from "../desktop.ts";
+import { followMotion } from "../motion.ts";
 import { type Mode, type Preferences, preferences, TINT, type WindowMaterial } from "../preferences.ts";
 import { BUNDLED_THEMES } from "./bundledThemes.ts";
+import { followSurfaceLimit, surfaceLimit } from "../surfaceLimit.ts";
+// @bodyshell:if styles
+import { observable } from "../store.ts";
+import { componentStyleSheet } from "./componentStyleSheet.ts";
+import { surfacePainter } from "../surfaceEffects.ts";
+// @bodyshell:end
 import {
   BUILTIN_PALETTES,
   paletteOf,
@@ -19,6 +26,10 @@ import {
   type ThemeAppearance,
   type ThemePalette,
 } from "./palette.ts";
+
+// @bodyshell:if styles
+export const adjustedOpacity = observable<number | null>(null);
+// @bodyshell:end
 
 /** Where the colours of the themes chosen are kept for index.html's script. */
 export const THEME_CACHE_KEY = "bodyshell-react.theme";
@@ -95,7 +106,12 @@ const opaque = (color: string | undefined, fallback: string) =>
  */
 export function followTheme(onChange?: (look: Look) => void): void {
   const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const paintTheme = followMotion();
   const root = document.documentElement;
+  // @bodyshell:if styles
+  const applyStyles = componentStyleSheet(root);
+  const paintSurfaces = surfacePainter(root);
+  // @bodyshell:end
   let current: string | undefined;
   // The mode and the theme shown: when either changes, the page fades from one to the other.
   let shown: string | undefined;
@@ -106,9 +122,10 @@ export function followTheme(onChange?: (look: Look) => void): void {
     root.classList.toggle("dark", dark);
     root.dataset["font"] = prefs.font;
     // The stylesheet draws the frost of the prompt input (promptFrost.css).
-    root.toggleAttribute("data-prompt-frost", prefs.promptFrost);
+    const enabled = prefs.effectsEnabled && !surfaceLimit();
+    root.toggleAttribute("data-prompt-frost", enabled && prefs.promptFrost);
     // Only a window that draws the material lets the page show it through.
-    const material = hasMaterials() ? prefs.windowMaterial : "none";
+    const material = enabled && hasMaterials() ? prefs.windowMaterial : "none";
     if (material === "none") delete root.dataset["material"];
     else root.dataset["material"] = material;
     // One tint over the whole window, the user's, else the theme's background (index.css).
@@ -118,6 +135,13 @@ export function followTheme(onChange?: (look: Look) => void): void {
     const palette = chosenPalette(prefs, appearance);
     const painted = palette === undefined ? undefined : paintedOf(palette);
     paint(root, painted);
+    // @bodyshell:if styles
+    const id = chosenFor(prefs, appearance);
+    const adjustment = paintSurfaces(prefs.surfaceEffects, prefs.effectsEnabled, appearance + "/" + id);
+    adjustedOpacity.update(() => adjustment);
+    const theme = palette && THEMES.find((candidate) => candidate.id === id);
+    applyStyles({ theme: theme?.componentStyles ?? {}, preferences: prefs.componentStyles }, appearance + "/" + id);
+    // @bodyshell:end
     const cache: Cache = {};
     for (const each of ["light", "dark"] as const) {
       const kept = chosenPalette(prefs, each);
@@ -142,22 +166,10 @@ export function followTheme(onChange?: (look: Look) => void): void {
     const now = JSON.stringify([dark, chosenFor(prefs, dark ? "dark" : "light")]);
     const changed = shown !== undefined && shown !== now;
     shown = now;
-    if (changed && fades()) document.startViewTransition(paintAll);
-    else paintAll();
+    paintTheme(prefs.motion, changed, paintAll);
   };
   apply();
   media.addEventListener("change", apply);
   preferences.subscribe(apply);
-}
-
-/**
- * Whether a change of look fades through a view transition: where the
- * browser has them, never under reduced motion nor on a hidden page.
- */
-function fades(): boolean {
-  return (
-    typeof document.startViewTransition === "function" &&
-    document.visibilityState === "visible" &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  followSurfaceLimit(paintAll);
 }

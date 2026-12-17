@@ -18,7 +18,7 @@ What can be done with an answer, in a quiet row under it: copy, ask again, and s
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L242), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L364), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 
@@ -52,4 +52,4 @@ The same file exports them.
 
 ## Texts
 
-It reads the vue-i18n keys `agents.messageActions.helpful`, `agents.messageActions.label`, `agents.messageActions.retry`, `agents.messageActions.unhelpful`, `common.copied`, `common.copy`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.
+It reads the vue-i18n keys `agents.messageActions.helpful`, `agents.messageActions.label`, `agents.messageActions.retry`, `agents.messageActions.unhelpful`, `common.copied`, `common.copy`, `common.copyFailed`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.

@@ -174,8 +174,39 @@ export interface Samples {
   };
 }
 
+/** Only adapters for features present in the generated app opt into these scenarios. */
+export interface InteractionCapabilities {
+  command?: (page: Page) => { address: string; trigger: Locator; search: Locator; query: string; receipts: Locator };
+  approval?: (page: Page) => { address: string; review: Locator; accept: Locator; result: Locator; changeScope: Locator };
+}
+
+export type Observation =
+  | { kind: "focus"; inside: boolean; restored: boolean }
+  | { kind: "command"; receipts: number }
+  | { kind: "approval"; status: string | null; expected: "pending" | "approved"; results: number };
+
+export function checkInteraction(observation: Observation) {
+  switch (observation.kind) {
+    case "focus":
+      if (!observation.inside || !observation.restored) {
+        throw new Error("Focus did not enter the surface and return to the opener");
+      }
+      break;
+    case "command":
+      if (observation.receipts !== 1) throw new Error("Expected one command receipt, got " + observation.receipts);
+      break;
+    case "approval":
+      if (
+        observation.status !== observation.expected ||
+        observation.results !== (observation.expected === "approved" ? 1 : 0)
+      ) {
+        throw new Error("Inconsistent approval and result: " + JSON.stringify(observation));
+      }
+  }
+}
+
 /** This app's Components page. */
-export interface Gallery {
+export interface Gallery extends InteractionCapabilities {
   /** The address of the part of the page that shows a component. */
   address(component: BaseComponent): string;
   /** Waits until the page shows its samples. */

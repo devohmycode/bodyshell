@@ -13,7 +13,7 @@ A reply that was asked again has several versions: two arrows step through them,
 <MessageBranches index={version} count={versions.length} onIndexChange={setVersion} labels={branchLabels} />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L216), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L212), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageBranches
 

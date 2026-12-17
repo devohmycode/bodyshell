@@ -38,7 +38,7 @@ function TabsList({
       <TabsPrimitive.Indicator
         data-slot="tabs-indicator"
         className={cn(
-          "absolute left-0 -z-10 w-(--active-tab-width) translate-x-(--active-tab-left) transition-[translate,width] duration-200 ease-out",
+          "absolute left-0 -z-10 w-(--active-tab-width) translate-x-(--active-tab-left) motion-safe:transition-[translate,width] motion-safe:duration-200 motion-safe:ease-out",
           variant === "line"
             ? "-bottom-px h-0.5 rounded-full bg-primary"
             : "top-1/2 h-(--active-tab-height) -translate-y-1/2 rounded-md bg-background shadow-sm ring-1 ring-foreground/5 dark:bg-input/60",
@@ -53,7 +53,7 @@ function TabsTab({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-tab"
       className={cn(
-        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=pill]/tabs-list:h-7 group-data-[variant=pill]/tabs-list:px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-active:text-foreground forced-colors:data-active:underline data-disabled:pointer-events-none data-disabled:opacity-50 group-data-[variant=line]/tabs-list:px-0.5 group-data-[variant=pill]/tabs-list:h-7 group-data-[variant=pill]/tabs-list:px-2.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

@@ -23,6 +23,8 @@ export interface MenuItem {
   /** Draws a separator above the item. */
   separated?: boolean
   disabled?: boolean
+  /** Explanation displayed below the label of an unavailable action. */
+  reason?: string
   /**
    * Makes the item one that is on or off, with a check when on. Picking it reports its id as any
    * other: the parent flips the value.
@@ -75,7 +77,11 @@ const emit = defineEmits<{
             @select="emit('select', item.id)"
           >
             <component :is="item.icon" v-if="item.icon" :size="15" />
-            {{ item.label }}
+            <span v-if="item.disabled && item.reason" class="popup__unavailable">
+              <span>{{ item.label }}</span>
+              <small>{{ item.reason }}</small>
+            </span>
+            <template v-else>{{ item.label }}</template>
             <span v-if="item.shortcut" class="popup__shortcut">{{ item.shortcut.join('+') }}</span>
           </DropdownMenuItem>
         </template>

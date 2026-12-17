@@ -2,8 +2,8 @@
 // Tabs over panels: a row of labelled tabs, each with an icon if wished or greyed out, and the
 // panel of the chosen one below. Drawn as a line under the tab or as a pill behind it.
 // After the catalogue of SIGMA-UI (MIT).
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
-import type { Component } from 'vue'
+import { TabsContent, TabsIndicator, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { type Component, useTemplateRef, watchPostEffect } from 'vue'
 
 export interface TabEntry {
   /** Also the name of the slot that holds the tab's panel. */
@@ -25,11 +25,23 @@ withDefaults(
 )
 
 const model = defineModel<string>({ required: true })
+const list = useTemplateRef<InstanceType<typeof TabsList>>('list')
+const indicator = useTemplateRef<InstanceType<typeof TabsIndicator>>('indicator')
+
+// Reka watches the content boxes. A density change can resize just the padding or border.
+watchPostEffect((cleanup) => {
+  const marker = indicator.value
+  const row = list.value?.$el as HTMLElement | undefined
+  if (!marker || !row || typeof ResizeObserver === 'undefined') return
+  const observer = new ResizeObserver(() => marker.updateIndicatorStyle())
+  for (const tab of row.querySelectorAll('[role=tab]')) observer.observe(tab, { box: 'border-box' })
+  cleanup(() => observer.disconnect())
+})
 </script>
 
 <template>
   <TabsRoot v-model="model" class="tabs">
-    <TabsList class="tabs__list" :class="`tabs__list--${variant}`" :aria-label="label">
+    <TabsList ref="list" class="tabs__list" :class="`tabs__list--${variant}`" :aria-label="label">
       <TabsTrigger
         v-for="tab in tabs"
         :key="tab.value"
@@ -40,6 +52,13 @@ const model = defineModel<string>({ required: true })
         <component :is="tab.icon" v-if="tab.icon" :size="15" aria-hidden="true" />
         {{ tab.label }}
       </TabsTrigger>
+      <TabsIndicator
+        v-if="tabs.some((tab) => tab.value === model)"
+        ref="indicator"
+        :key="JSON.stringify(tabs.map((tab) => tab.value))"
+        class="tabs__indicator"
+        aria-hidden="true"
+      />
     </TabsList>
     <TabsContent v-for="tab in tabs" :key="tab.value" class="tabs__panel" :value="tab.value">
       <slot :name="tab.value" />
@@ -56,8 +75,27 @@ const model = defineModel<string>({ required: true })
 }
 
 .tabs__list {
+  position: relative;
+  isolation: isolate;
   display: flex;
   overflow-x: auto;
+}
+
+.tabs__indicator {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  width: var(--reka-tabs-indicator-size);
+  translate: var(--reka-tabs-indicator-position) 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs__indicator {
+    transition:
+      translate 200ms ease-out,
+      width 200ms ease-out;
+  }
 }
 
 .tabs__trigger {
@@ -93,15 +131,10 @@ const model = defineModel<string>({ required: true })
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
-.tabs__list--line .tabs__trigger[data-state='active']::after {
-  position: absolute;
-  right: 8px;
-  bottom: -1px;
-  left: 8px;
+.tabs__list--line .tabs__indicator {
+  bottom: 0;
   height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: hsl(var(--accent));
-  content: '';
+  background: linear-gradient(hsl(var(--accent)) 0 0) center / calc(100% - 16px) 100% no-repeat;
 }
 
 /* Pill: the list is a tray, the tab open is raised in it. */
@@ -119,8 +152,17 @@ const model = defineModel<string>({ required: true })
   border-radius: 7px;
 }
 
-.tabs__list--pill .tabs__trigger[data-state='active'] {
+.tabs__list--pill .tabs__indicator {
+  top: 3px;
+  height: var(--reka-tabs-indicator-thickness);
+  border-radius: 7px;
   background: hsl(var(--panel));
+}
+
+@media (forced-colors: active) {
+  .tabs__trigger[data-state='active'] {
+    text-decoration: underline;
+  }
 }
 
 .tabs__panel {

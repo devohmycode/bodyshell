@@ -44,7 +44,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 144,
+        "line": 154,
         "code": "<AppTooltip :text=\"t('gallery.controls.buttons.more')\">\n  <AppButton size=\"icon\" :aria-label=\"t('gallery.controls.buttons.more')\">\n    <Ellipsis :size=\"16\" />\n  </AppButton>\n</AppTooltip>"
       }
     ]

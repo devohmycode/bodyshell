@@ -17,7 +17,7 @@ import {
 
 import { useGlassStage } from "./glass-stage.tsx";
 import type { Prim } from "./lib/glass/lens.ts";
-import { clamp, COHESION, lerp, smooth } from "./lib/glass/motion.ts";
+import { clamp, COHESION, lerp, reduced, smooth } from "./lib/glass/motion.ts";
 import { bindPress, Press } from "./lib/glass/press.ts";
 import { ask, type Part, type Stage } from "./lib/glass/stage.ts";
 
@@ -107,7 +107,7 @@ class GroupPart implements Part {
   }
 
   step(dt: number): boolean {
-    let moving = performance.now() < this.followUntil;
+    let moving = !reduced() && performance.now() < this.followUntil;
     for (const b of this.sync()) {
       b.w = b.element.offsetWidth || 1;
       b.h = b.element.offsetHeight || 1;

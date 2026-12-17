@@ -3,6 +3,7 @@
 // `mask`, what is typed is hidden. It tells when every cell is filled. After
 // the PinInput of the Bodyshell Vue template, on Base UI.
 import { OTPField } from "@base-ui/react/otp-field";
+import { useId } from "react";
 import { cn } from "cn";
 
 export interface PinInputLabels {
@@ -37,6 +38,7 @@ function PinInput({
   readonly labels: PinInputLabels;
   readonly className?: string;
 }) {
+  const firstLabel = useId();
   return (
     <OTPField.Root
       data-slot="pin-input"
@@ -50,10 +52,16 @@ function PinInput({
       disabled={disabled}
       className={cn("flex gap-2", className)}
     >
+      {/* Base UI reserves the first input's aria-label for the field label. */}
+      <span className="sr-only" id={firstLabel}>
+        {labels.character(label, 1, length)}
+      </span>
       {Array.from({ length }, (_, index) => (
         <OTPField.Input
           key={index}
-          aria-label={labels.character(label, index + 1, length)}
+          {...(index === 0
+            ? { "aria-labelledby": firstLabel }
+            : { "aria-label": labels.character(label, index + 1, length) })}
           placeholder="○"
           className="size-10 rounded-lg border border-input bg-transparent text-center text-base tabular-nums transition-colors outline-none placeholder:text-muted-foreground/50 focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50 dark:bg-input/30"
         />

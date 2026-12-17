@@ -19,7 +19,7 @@ Code to read and to copy: a header with the file's name or the language and a co
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L236), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentTools.vue#L339), where it builds and runs; the names it uses without defining them come from that page.
 
 ## CodeBlock
 
@@ -36,4 +36,4 @@ From [`templates/vue/src/pages/gallery/GalleryAgentTools.vue`](https://github.co
 
 ## Texts
 
-It reads the vue-i18n keys `agents.writing`, `common.copied`, `common.copy`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.
+It reads the vue-i18n keys `agents.writing`, `common.copied`, `common.copy`, `common.copyFailed`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.

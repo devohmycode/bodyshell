@@ -5,6 +5,9 @@
 //
 // Taken from Decurion (packages/contracts/src/themes.ts), without its server:
 // plain types in place of schemas, and no colours for a terminal.
+// @bodyshell:if styles
+import type { ComponentStyles } from "./componentStyles.ts";
+// @bodyshell:end
 import {
   contrastRatio,
   flatten,
@@ -91,6 +94,9 @@ export interface Theme {
   readonly colors: ThemePalette;
   /** The palette of the other appearance, when the theme has one. */
   readonly variant?: ThemePalette;
+  // @bodyshell:if styles
+  readonly componentStyles?: ComponentStyles;
+  // @bodyshell:end
   /** One of the template's own themes (bundledThemes.ts). */
   readonly bundled?: true;
 }

@@ -2,14 +2,26 @@
 // script (no model is called), then each component on its own, with a
 // button to replay what it does over time.
 import { GlobeIcon, ImageIcon, PaperclipIcon, RotateCwIcon, SearchIcon, SparklesIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { CommandPalette } from "../../components/ui/command-palette.tsx";
+import { sameShortcut, shortcutText } from "../../components/ui/lib/commands.ts";
+import { shortcuts } from "../../shortcuts.ts";
+import { afterPalette, agentCommands } from "./agent-commands.ts";
 
 import { type ActivityItem, AgentActivity } from "../../components/ui/agent-activity.tsx";
 import { Avatar, AvatarFallback } from "../../components/ui/avatar.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { CitationMarker, Citations, type CitationSource, CitationSources } from "../../components/ui/citations.tsx";
 import { CodeBlock } from "../../components/ui/code-block.tsx";
+import { AnswerContext } from "../../components/ui/answer-context.tsx";
 import { ContextMeter, type ContextSegment } from "../../components/ui/context-meter.tsx";
+import {
+  EditApproval,
+  type EditRequest,
+  type EditChoice,
+  type EditFile,
+  type EditResult,
+} from "../../components/ui/edit-approval.tsx";
 import { type DiffLine, FileDiff } from "../../components/ui/file-diff.tsx";
 import {
   Message,
@@ -30,6 +42,7 @@ import {
 import { MessageScroller } from "../../components/ui/message-scroller.tsx";
 import { type PromptAction, PromptInput, type PromptModel } from "../../components/ui/prompt-input.tsx";
 import { ResponseStream } from "../../components/ui/response-stream.tsx";
+import { RunActivity, type RunTask } from "../../components/ui/run-activity.tsx";
 import { Suggestion, Suggestions } from "../../components/ui/suggestions.tsx";
 import { ThinkingLoader } from "../../components/ui/thinking-loader.tsx";
 import { type TodoItem, TodoList, type TodoStatus } from "../../components/ui/todo-list.tsx";
@@ -76,6 +89,66 @@ interface Turn {
   readonly shown: number;
   /** Seconds of thought, for a turn that was over before the page opened. */
   readonly seconds?: number;
+  readonly stoppedAt?: Stage;
+}
+
+// The two reads start together. Keep their results in start order, even though
+// the second one finishes first. Only the original run has a failed check.
+function tasksFor(turn: Turn, texts: Texts): RunTask[] {
+  const pending = turn.stage === "tool" || turn.stoppedAt === "tool";
+  const read = (duration: number, result: string) =>
+    pending
+      ? { status: turn.stoppedAt ? ("cancelled" as const) : ("running" as const) }
+      : { status: "success" as const, duration: texts.seconds(duration), result };
+  const reads: RunTask = {
+    id: "read",
+    kind: "read",
+    title: texts.run.read,
+    parallel: true,
+    calls: [
+      {
+        id: "palette",
+        name: "read_file",
+        target: "src/theme/palette.ts",
+        ...read(0.8, "export function derivePalette(background: string, accent: string)"),
+      },
+      { id: "themes", name: "read_file", target: "src/theme/bundledThemes.ts", ...read(0.3, "const SPECS = [ … ]") },
+    ],
+  };
+  const search: RunTask = {
+    id: "search",
+    kind: "search",
+    title: texts.conversation.searchingIn(PALETTE_QUERY, "src/theme"),
+    calls: [
+      {
+        id: "query",
+        name: "search_files",
+        target: PALETTE_QUERY,
+        ...read(1.4, "src/theme/palette.ts:42\nsrc/theme/bundledThemes.ts:18"),
+      },
+    ],
+  };
+  if (pending) return [search, reads];
+  return [
+    search,
+    reads,
+    {
+      id: "check",
+      kind: "tool",
+      title: texts.run.check,
+      calls: [
+        {
+          id: "contrast",
+          name: "check_contrast",
+          target: "src/theme",
+          duration: texts.seconds(0.6),
+          ...(turn.seconds === undefined
+            ? { status: "success", result: texts.run.passed }
+            : { status: "error", error: texts.run.unavailable }),
+        },
+      ],
+    },
+  ];
 }
 
 function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetry: () => void }) {
@@ -103,13 +176,13 @@ function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetr
           {...(turn.seconds === undefined ? {} : { duration: turn.seconds })}
           labels={thinkingLabels}
         />
-        {turn.stage !== "thinking" && (
+        {turn.stage !== "thinking" && turn.stoppedAt !== "thinking" && (
           <ToolCall
             name="search_files"
             summary={texts.conversation.searchingIn(PALETTE_QUERY, "src/theme")}
             icon={<SearchIcon />}
-            status={turn.stage === "tool" ? "running" : "success"}
-            {...(turn.stage === "tool" ? {} : { duration: texts.seconds(1.4) })}
+            status={turn.stage === "tool" ? "running" : turn.stoppedAt === "tool" ? "cancelled" : "success"}
+            {...(turn.stage === "tool" || turn.stoppedAt === "tool" ? {} : { duration: texts.seconds(1.4) })}
             labels={toolCallLabels}
             className="animate-rise"
           >
@@ -120,15 +193,17 @@ function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetr
             >
               {'{\n  "query": "derivePalette",\n  "path": "src/theme"\n}'}
             </ToolCallSection>
-            <ToolCallSection title={texts.result} labels={copyLabels}>
-              {"src/theme/palette.ts:42\nsrc/theme/bundledThemes.ts:18"}
-            </ToolCallSection>
+            {answered && turn.stoppedAt !== "tool" && (
+              <ToolCallSection title={texts.result} labels={copyLabels}>
+                {"src/theme/palette.ts:42\nsrc/theme/bundledThemes.ts:18"}
+              </ToolCallSection>
+            )}
           </ToolCall>
         )}
         {answered && (
           <MessageContent variant="plain">
             {/* @bodyshell-example response-stream */}
-            <ResponseStream text={answer} status={turn.stage === "streaming" ? "streaming" : "complete"} />
+            <ResponseStream aria-live="off" text={answer} status={turn.stage === "streaming" ? "streaming" : "complete"} />
             {/* @bodyshell-example-end */}
           </MessageContent>
         )}
@@ -152,6 +227,13 @@ function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetr
 
 function Conversation() {
   const { t } = useI18n();
+  const thread = useId();
+  const messageId = (id: number) => `${thread}-question-${id}`;
+  const backToMessage = (id: number) => {
+    const message = document.getElementById(messageId(id));
+    message?.scrollIntoView({ block: "center", behavior: "instant" });
+    message?.focus({ preventScroll: true });
+  };
   const { context: contextLabels, prompt: promptLabels, scroller: scrollerLabels } = t.ui;
   const texts = t.gallery.agentsDemo;
   const length = texts.conversation.answer.length;
@@ -210,10 +292,16 @@ function Conversation() {
       <p className="text-sm text-muted-foreground">{texts.conversation.intro}</p>
       <div className="flex h-[34rem] flex-col overflow-hidden rounded-xl border bg-background">
         {/* @bodyshell-example message-scroller */}
-        <MessageScroller labels={scrollerLabels} className="flex-1">
+        <MessageScroller labels={scrollerLabels} announcement={live?.id ? texts.conversation.milestones[live.stoppedAt ? "stopped" : live.stage] : ""} className="flex-1">
           {turns.map((turn) => (
             <div key={turn.id} className="flex flex-col gap-4">
-              <Message from="user" animateIn={turn.seconds === undefined}>
+              <Message
+                id={messageId(turn.id)}
+                from="user"
+                tabIndex={-1}
+                className="rounded-lg focus:ring-2 focus:ring-ring"
+                animateIn={turn.seconds === undefined}
+              >
                 <MessageBody>
                   <MessageContent>{turn.question ?? texts.conversation.question}</MessageContent>
                 </MessageBody>
@@ -254,7 +342,9 @@ function Conversation() {
             loading={busy}
             onSubmit={ask}
             onStop={() =>
-              setTurns((all) => all.map((turn) => (turn.id === liveId ? { ...turn, stage: "complete" } : turn)))
+              setTurns((all) =>
+                all.map((turn) => (turn.id === liveId ? { ...turn, stoppedAt: turn.stage, stage: "complete" } : turn)),
+              )
             }
             toolbar={
               <ContextMeter segments={contextOf(texts.context, TOKENS)} limit={200_000} labels={contextLabels} />
@@ -264,6 +354,23 @@ function Conversation() {
           {/* @bodyshell-example-end */}
         </div>
       </div>
+      {/* @bodyshell-example run-activity */}
+      {turns.map(
+        (turn) =>
+          turn.stage !== "thinking" &&
+          turn.stoppedAt !== "thinking" && (
+            <RunActivity
+              key={turn.id}
+              title={texts.run.title(turn.id + 1)}
+              {...(turn.stage === "tool" || turn.stoppedAt === "tool" ? {} : { duration: texts.seconds(1.4) })}
+              status={turn.stage === "tool" ? "working" : "complete"}
+              tasks={tasksFor(turn, texts)}
+              labels={{ ...t.ui.runActivity, ...t.ui.toolCall, ...t.ui.toolError, ...t.ui.copy, result: texts.result }}
+              onReturn={() => backToMessage(turn.id)}
+            />
+          ),
+      )}
+      {/* @bodyshell-example-end */}
     </Section>
   );
 }
@@ -416,7 +523,7 @@ function Tools() {
   return (
     <Section title={texts.sections.tools}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid content-start gap-2">
+        <div data-agent-calls className="grid content-start gap-2">
           <div className="flex items-center justify-between gap-2">
             <Caption>{texts.tools.calls}</Caption>
             <Button size="xs" variant="ghost" disabled={failed} onClick={() => setFetchStatus("error")}>
@@ -469,7 +576,13 @@ function Tools() {
             </ToolCall>
           </ToolCallGroup>
         </div>
-        <div className="grid content-start gap-2">
+        <div
+          data-agent-request={approval}
+          tabIndex={-1}
+          role="group"
+          aria-label={texts.tools.permission}
+          className="grid content-start gap-2 rounded-lg focus:ring-2 focus:ring-ring"
+        >
           <div className="flex items-center justify-between gap-2">
             <Caption>{texts.tools.permission}</Caption>
             <Button size="xs" variant="ghost" disabled={approval === "pending"} onClick={() => setApproval("pending")}>
@@ -593,6 +706,50 @@ function sourcesOf(texts: Texts["evidence"]["sources"]): ReadonlyArray<CitationS
   ];
 }
 
+const answerFiles = [
+  { id: "theme", name: "theme.md", tokens: 320 },
+  { id: "layout", name: "layout.md", tokens: 160 },
+];
+
+function AnswerDemo() {
+  const { t } = useI18n();
+  const texts = t.gallery.agentsDemo.answerDemo;
+  const [files, setFiles] = useState(answerFiles);
+  const [reported, setReported] = useState(true);
+  return (
+    <Section title={texts.title}>
+      {/* @bodyshell-example answer-context */}
+      <AnswerContext
+        model={texts.model}
+        limit={4096}
+        measured={reported ? 1138 : null}
+        historyEstimate={920}
+        citations={[
+          { id: "radius", claim: texts.first, file: "theme.md", line: 7, excerpt: texts.firstExcerpt },
+          { id: "sidebar", claim: texts.second, file: "layout.md", line: 18, excerpt: texts.secondExcerpt },
+        ]}
+        attachments={files}
+        onRemove={(id) => setFiles((current) => current.filter((file) => file.id !== id))}
+        labels={{ ...t.ui.answerContext, attachments: t.ui.attachments, meter: t.ui.context }}
+      />
+      {/* @bodyshell-example-end */}
+      <Row>
+        <Button size="sm" variant="outline" onClick={() => setReported(!reported)}>
+          {reported ? texts.hide : texts.show}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={files.length === answerFiles.length}
+          onClick={() => setFiles(answerFiles)}
+        >
+          {texts.restore}
+        </Button>
+      </Row>
+    </Section>
+  );
+}
+
 function Evidence() {
   const { t } = useI18n();
   const contextLabels = t.ui.context;
@@ -666,14 +823,136 @@ function Evidence() {
   );
 }
 
+const themeEdit: EditFile = {
+  file: "src/theme/spacing.ts",
+  lines: [
+    { type: "removed", oldLine: 1, content: "export const radius = 4" },
+    { type: "added", newLine: 1, content: "export const radius = 8" },
+    { type: "removed", oldLine: 2, content: "export const gap = 6" },
+    { type: "added", newLine: 2, content: "export const gap = 10" },
+  ],
+};
+const settingsEdit: EditFile = {
+  file: "src/settings.ts",
+  lines: [
+    { type: "removed", oldLine: 1, content: "export const compact = true" },
+    { type: "added", newLine: 1, content: "export const compact = false" },
+  ],
+};
+
+function editRequest(id: number, wide: boolean): EditRequest {
+  return {
+    conversationId: "appearance",
+    branchId: "main",
+    runId: "spacing",
+    callId: "edit-" + id,
+    tool: "edit_files",
+    scope: wide ? "src/" : "src/theme/",
+    proposed: wide ? [themeEdit, settingsEdit] : [themeEdit],
+  };
+}
+
+function EditReview() {
+  const { t } = useI18n();
+  const labels = t.gallery.agentsDemo.edit;
+  const [sample, setSample] = useState({ id: 1, wide: false, expired: false });
+  const [result, setResult] = useState<EditResult>();
+  const request = editRequest(sample.id, sample.wide);
+
+  function renew(wide: boolean, expired = false) {
+    setSample((previous) => ({ id: previous.id + 1, wide, expired }));
+    setResult(undefined);
+  }
+  function answer(reviewed: EditRequest, choice: EditChoice) {
+    if (reviewed !== request || choice !== "approved") return;
+    setResult({ request: reviewed, applied: [{ ...themeEdit, lines: themeEdit.lines.slice(0, 2) }] });
+  }
+  return (
+    <Section title={labels.title}>
+      <Caption>{labels.intro}</Caption>
+      <Row>
+        <Button size="sm" variant="outline" onClick={() => renew(!sample.wide)}>
+          {sample.wide ? labels.narrow : labels.widen}
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => renew(sample.wide, true)}>
+          {labels.expired}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => renew(sample.wide)}>
+          {labels.renew}
+        </Button>
+      </Row>
+      {/* @bodyshell-example edit-approval */}
+      <EditApproval
+        title={labels.question}
+        request={request}
+        expired={sample.expired}
+        risk="medium"
+        result={result}
+        onDecision={answer}
+        labels={{ ...t.ui.editApproval, approval: t.ui.approval, diff: t.ui.diff, call: t.ui.toolCall }}
+      />
+      {/* @bodyshell-example-end */}
+    </Section>
+  );
+}
+
+const keys = ["Mod", "K"];
+
+function AgentPalette() {
+  const { t } = useI18n();
+  const labels = t.gallery.agentsDemo.actions;
+  const [catalog, setCatalog] = useState<ReturnType<typeof agentCommands>>();
+  const [open, setOpen] = useState(false);
+  const cancel = useRef<() => void>(() => {});
+  const show = useCallback(() => {
+    cancel.current();
+    setCatalog(agentCommands(labels));
+    setOpen(true);
+  }, [labels]);
+  useEffect(() => {
+    const remove = shortcuts.add({
+      layer: open ? "dialog" : "page",
+      claims: (input) => sameShortcut(input, keys),
+      run: () => {
+        if (open) setOpen(false);
+        else show();
+        return true;
+      },
+    });
+    return remove;
+  }, [open, show]);
+  useEffect(() => () => cancel.current(), []);
+  return (
+    <Row>
+      <Button variant="outline" onClick={show}>
+        {labels.title} <kbd>{shortcutText(keys)}</kbd>
+      </Button>
+      {catalog && (
+        <CommandPalette
+          open={open}
+          groups={catalog.groups("agent")}
+          labels={{ ...t.ui.commandPalette, title: labels.title }}
+          onOpenChange={setOpen}
+          onSelect={(id) => {
+            cancel.current = afterPalette(() => catalog.run("agent", "palette", id));
+          }}
+        />
+      )}
+    </Row>
+  );
+}
+
 export function AgentsGallery() {
   return (
     <>
+      <AgentPalette />
       <Conversation />
       <Messages />
       <Progression />
       <Tools />
+      <EditReview />
       <Code />
+      <AnswerDemo />
       <Evidence />
     </>
   );

@@ -441,9 +441,11 @@ details[open]::details-content {
  * page fades into the new one. Never under reduced motion, which theme.ts
  * leaves out.
  */
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 250ms;
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
 }
 
 /*
@@ -459,5 +461,13 @@ details[open]::details-content {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* A forced palette suppresses box shadows, including the default focus ring. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
   }
 }

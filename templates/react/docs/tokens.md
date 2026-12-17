@@ -69,6 +69,10 @@ As `src/index.css` sets them, light then dark: find a token there by its name, a
 | `--primary-foreground` | `--primary` | 5.43:1 | 5.19:1 |
 | `--secondary-foreground` | `--secondary` | 16.36:1 | 15.41:1 |
 | `--muted-foreground` | `--background` | 5.43:1 | 6.98:1 |
+| `--muted-foreground` | `--card` | 5.51:1 | 6.63:1 |
+| `--muted-foreground` | `--popover` | 5.51:1 | 6.41:1 |
+| `--foreground` | `--card` | 19.13:1 | 17.02:1 |
+| `--foreground` | `--popover` | 19.13:1 | 16.44:1 |
 | `--muted-foreground` | `--muted` | 4.98:1 | 6.15:1 |
 | `--accent-foreground` | `--accent` | 15.88:1 | 15.04:1 |
 | `--sidebar-foreground` | `--sidebar` | 17.79:1 | 18.27:1 |

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "durationsMs": {
+    "instant": 0,
+    "brief": 100,
+    "quick": 120,
+    "short": 150,
+    "standard": 200,
+    "stroke": 420
+  },
+  "curves": {
+    "settle": [0, 0, 0.58, 1],
+    "rise": [0.16, 1, 0.3, 1],
+    "depart": [0.42, 0, 1, 1],
+    "trace": [0.65, 0, 0.35, 1]
+  },
+  "intents": {
+    "press":   { "duration": "quick",    "curve": "settle", "reduced": "instant", "glassSpring": "press" },
+    "select":  { "duration": "standard", "curve": "settle", "reduced": "instant", "glassSpring": "slide" },
+    "expand":  { "duration": "standard", "curve": "settle", "reduced": "brief",   "glassSpring": null },
+    "enter":   { "duration": "standard", "curve": "rise",   "reduced": "quick",   "glassSpring": "dropIn" },
+    "exit":    { "duration": "short",    "curve": "depart", "reduced": "brief",   "glassSpring": "dropOut" },
+    "confirm": { "duration": "stroke",   "curve": "trace",  "reduced": "brief",   "glassSpring": "draw" }
+  },
+  "glassSprings": {
+    "press": [16, 0.6],
+    "slide": [14, 0.75],
+    "dropIn": [13, 0.7],
+    "dropOut": [5, 0.72],
+    "draw": [13.4, 1]
+  }
+}

@@ -10,6 +10,28 @@ const section = (page: Page, title: string) =>
   page.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
 export const gallery: Gallery = {
+  command(page) {
+    return {
+      address: "/#/components?family=interface",
+      trigger: page.getByRole("button", { name: "Open the command palette", exact: true }),
+      search: page.locator("[data-slot=command-palette]").getByRole("combobox"),
+      query: "rename",
+      receipts: page.locator("[data-slot=toast-host]").getByText("Renamed", { exact: true }),
+    };
+  },
+  // @bodyshell:if agents
+  approval(page) {
+    const review = page.locator("[data-slot=edit-approval]");
+    return {
+      address: "/#/components?family=agents",
+      review,
+      accept: review.getByRole("button", { name: "Allow once" }),
+      result: review.getByRole("group", { name: "Applied changes" }),
+      changeScope: page.getByRole("button", { name: "Include the settings file" }),
+    };
+  },
+  // @bodyshell:end
+
   // Every base component is in the page's first family.
   address: () => "/#/components",
 

@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia'
+import { followMotion, readMotion } from '@/motion'
 import { computed, ref, watch } from 'vue'
 import { createAppearanceState, isPageId, OVERLAY_KEYS, STORAGE_KEY } from '@/appearance/defaults'
+import { followSurfaceLimit, surfaceLimit } from '@/surfaceLimit'
+// @bodyshell:if styles
+import { themeStyles } from '@/appearance/defaults'
+import { readStylePreferences } from '@/appearance/componentStyles'
+import { componentStyleSheet } from '@/appearance/componentStyleSheet'
+import { readSurfaceEffects, surfacePainter } from '@/surfaceEffects'
+// @bodyshell:end
 import type {
   AppearanceState,
   BlendMode,
@@ -30,6 +38,12 @@ function readState(): AppearanceState {
     return {
       ...defaults,
       ...parsed,
+      motion: readMotion(parsed.motion),
+      effectsEnabled: parsed.effectsEnabled !== false,
+      // @bodyshell:if styles
+      componentStyles: readStylePreferences(parsed.componentStyles),
+      surfaceEffects: readSurfaceEffects(parsed.surfaceEffects),
+      // @bodyshell:end
       // A page saved by an earlier version may no longer exist.
       page: isPageId(parsed.page) ? parsed.page : defaults.page,
       uiFont: typeof parsed.uiFont === 'string' ? parsed.uiFont : defaults.uiFont,
@@ -84,9 +98,14 @@ export const useAppearanceStore = defineStore('appearance', () => {
     return { ...overlay, blend: blendPreview.value }
   })
 
+  const system = window.matchMedia('(prefers-color-scheme: dark)')
+  const dark = ref(system.matches)
+  // @bodyshell:if styles
+  const applyStyles = componentStyleSheet(document.documentElement)
+  // @bodyshell:end
   const resolvedTheme = computed<'dark' | 'light'>(() => {
     if (state.value.theme !== 'system') return state.value.theme
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return dark.value ? 'dark' : 'light'
   })
 
   function patchOverlay(partial: Partial<AppearanceState['overlays'][OverlayKey]>) {
@@ -120,6 +139,9 @@ export const useAppearanceStore = defineStore('appearance', () => {
   function resetEffects() {
     const defaults = createAppearanceState()
     state.value.effectsEnabled = defaults.effectsEnabled
+    // @bodyshell:if styles
+    state.value.surfaceEffects = defaults.surfaceEffects
+    // @bodyshell:end
     state.value.sameSettings = defaults.sameSettings
     state.value.pauseOverlayVideo = defaults.pauseOverlayVideo
     state.value.pauseBannerVideo = defaults.pauseBannerVideo
@@ -187,11 +209,37 @@ export const useAppearanceStore = defineStore('appearance', () => {
     })
   }
 
+  const paintTheme = followMotion()
+  // @bodyshell:if styles
+  const paintSurfaces = surfacePainter(document.documentElement)
+  const adjustedOpacity = ref<number | null>(null)
+  // @bodyshell:end
+  const effectLimit = ref(surfaceLimit())
+  const effectsVisible = computed(() => state.value.effectsEnabled && !effectLimit.value)
+  followSurfaceLimit(() => {
+    effectLimit.value = surfaceLimit()
+    paint()
+  })
+  let shown: ThemeMode | undefined
+
   function applyThemeClass() {
+    const changed = shown !== undefined && shown !== resolvedTheme.value
+    shown = resolvedTheme.value
+    paintTheme(state.value.motion, changed, paint)
+  }
+
+  function paint() {
     const root = document.documentElement
     root.classList.toggle('dark', resolvedTheme.value === 'dark')
+    // @bodyshell:if styles
+    applyStyles(
+      { theme: themeStyles[resolvedTheme.value], preferences: state.value.componentStyles },
+      resolvedTheme.value,
+    )
+    adjustedOpacity.value = paintSurfaces(state.value.surfaceEffects, state.value.effectsEnabled, resolvedTheme.value)
+    // @bodyshell:end
     // The stylesheet draws the frost of the prompt input (styles/frost.css).
-    root.toggleAttribute('data-prompt-frost', state.value.promptFrost)
+    root.toggleAttribute('data-prompt-frost', effectsVisible.value && state.value.promptFrost)
     root.style.setProperty('--dialog-blur', `${state.value.filters.dialogBlur}px`)
     if (state.value.uiFont) root.style.setProperty('--font-ui', `"${state.value.uiFont}"`)
     else root.style.removeProperty('--font-ui')
@@ -200,13 +248,20 @@ export const useAppearanceStore = defineStore('appearance', () => {
   watch(
     state,
     (value) => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+      } catch {
+        // A private window or a full store still gets the selected styles for this session.
+      }
       applyThemeClass()
     },
     { deep: true, immediate: true },
   )
 
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyThemeClass)
+  system.addEventListener('change', () => {
+    dark.value = system.matches
+    applyThemeClass()
+  })
 
   return {
     state,
@@ -218,6 +273,11 @@ export const useAppearanceStore = defineStore('appearance', () => {
     mediaError,
     overlayKey,
     activeOverlay,
+    effectLimit,
+    // @bodyshell:if styles
+    adjustedOpacity,
+    // @bodyshell:end
+    effectsVisible,
     resolvedTheme,
     patchOverlay,
     setPage,

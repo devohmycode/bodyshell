@@ -4,7 +4,8 @@
 // WAI-ARIA, with one tab stop for the list.
 import { cn } from "cn";
 import { CheckIcon } from "lucide-react";
-import { type KeyboardEvent, type MouseEvent, type ReactNode, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { listMotion } from "./lib/list-motion.ts";
 
 interface ListItem {
   /** Tells the item from the others: what the selection holds. */
@@ -67,6 +68,10 @@ function List({
   // Where a range starts (Shift), with the selection that stood when it was set.
   const anchor = useRef<{ readonly value: string; readonly base: ReadonlyArray<string> } | undefined>(undefined);
   const typed = useRef({ text: "", at: 0 });
+  const list = useRef<HTMLUListElement>(null);
+  const [motion] = useState(listMotion);
+  useLayoutEffect(() => motion.dispose, [motion]);
+  useLayoutEffect(() => motion.update(list.current));
 
   /** The next item that can be chosen after `from` (excluded), going by `step`; -1 when there is none. */
   const next = (from: number, step: 1 | -1): number => {
@@ -187,6 +192,8 @@ function List({
 
   return (
     <ul
+      ref={list}
+      style={{ overflowAnchor: "none" }}
       data-slot="list"
       role="listbox"
       aria-label={label}
@@ -214,6 +221,7 @@ function List({
             aria-selected={isSelected}
             aria-disabled={disabled || undefined}
             data-slot="list-item"
+            data-list-key={item.value}
             data-selected={isSelected || undefined}
             // A disabled item takes no focus, not even from a click.
             tabIndex={disabled ? undefined : index === current ? 0 : -1}

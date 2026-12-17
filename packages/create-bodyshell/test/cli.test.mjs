@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { apiPage, loadApiParser, readApi } from '../dist/api.js';
 import { leadingComment, loadCatalog } from '../dist/components.js';
 import { examplesOf } from '../dist/examples.js';
-import { buildContract, contrast, parseColor, toHex } from '../dist/tokens.js';
+import { buildContract, contrast, judge, parseColor, toHex } from '../dist/tokens.js';
 import { evaluate } from '../dist/expr.js';
 import { copyTemplate } from '../dist/generate.js';
 import { matches } from '../dist/glob.js';
@@ -134,6 +134,28 @@ test('add a module to a generated project', () => {
   assert.ok(existsSync(join(target, 'src/agents/chat.ts')));
   assert.deepEqual(JSON.parse(readFileSync(join(target, 'bodyshell.json'), 'utf8')).modules, ['core', 'controls', 'agents']);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('adding a component leaves its module settings out of shared translations until the module is added', () => {
+  const dir = tmp();
+  const source = join(dir, 'source');
+  cpSync(fixture, source, { recursive: true });
+  const demo = join(source, 'templates/demo');
+  const manifest = join(demo, 'bodyshell.template.json');
+  const data = JSON.parse(readFileSync(manifest, 'utf8'));
+  data.components.messages.push('src/locales/labels.ts');
+  writeFileSync(manifest, JSON.stringify(data));
+  writeFileSync(join(demo, 'src/locales/labels.ts'), [
+    '// @bodyshell:if agents', 'chat', '// @bodyshell:end',
+    '// @bodyshell:if project:agents', 'settings', '// @bodyshell:end', '',
+  ].join('\n'));
+  const target = join(dir, 'piece');
+  run(['piece', '-s', 'demo', '-p', 'minimal', '--source', source, '--no-git', '-y'], dir);
+  const labels = () => readFileSync(join(target, 'src/locales/labels.ts'), 'utf8').trim().split(/\r?\n/);
+  run(['add', 'chat-box', '--source', source], target);
+  assert.deepEqual(labels(), ['chat']);
+  run(['add', 'agents', '--source', source], target);
+  assert.deepEqual(labels(), ['chat', 'settings']);
 });
 
 test('add a component to a generated project', () => {
@@ -594,6 +616,18 @@ function contractOf(file, text, tokens) {
   const colors = Object.values(contract.color).map((c) => [c.$extensions['dev.bodyshell'].name, c.$value.hex, c.$extensions['dev.bodyshell'].dark.value?.hex]);
   return { colors, report, contract };
 }
+
+test('contrast just below either threshold cannot round up to a better grade', () => {
+  const { report } = contractOf('theme.css', [
+    ':root {', '  --bg: #ffffff;', '  --text: #808bfb;', '}',
+    '.dark {', '  --bg: #ffffff;', '  --text: #8056fd;', '}',
+  ].join('\n'), { format: 'css', light: ':root', dark: '.dark', pairs: [['--text', '--bg']] });
+  const { failures, warnings } = judge(report);
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /light/);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /dark/);
+});
 
 test('tokens: Dart constants, as a Flutter theme writes them', () => {
   const dart = [

@@ -70,9 +70,16 @@ const stop = () => {
 // A tile plays its move while the pointer or the focus is on it.
 watch(playing, (move) => {
   stop()
-  if (move === null || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const mode = document.documentElement.dataset['motion']
+  if (
+    move === null ||
+    mode === 'reduced' ||
+    mode === 'off' ||
+    (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  )
     return
   const timing: KeyframeAnimationOptions = {
+    id: 'ui-motion',
     duration: move === 'pov' ? 1400 : 1800,
     iterations: Infinity,
     direction: 'alternate',

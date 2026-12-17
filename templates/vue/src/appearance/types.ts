@@ -1,3 +1,9 @@
+import type { MotionMode } from '../motion'
+// @bodyshell:if styles
+import type { StylePreferences } from './componentStyles'
+import type { SurfaceEffects } from '../surfaceEffects'
+// @bodyshell:end
+
 export type ThemeMode = 'dark' | 'light' | 'system'
 
 export type IconTheme = 'default' | 'outline' | 'filled'
@@ -70,6 +76,11 @@ export interface StyleFilters {
 
 export interface AppearanceState {
   theme: ThemeMode
+  motion: MotionMode
+  // @bodyshell:if styles
+  componentStyles: StylePreferences
+  surfaceEffects: SurfaceEffects
+  // @bodyshell:end
   /** CSS font-family of the interface. Empty string keeps the system font. */
   uiFont: string
   folderIcons: IconTheme

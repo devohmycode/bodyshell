@@ -406,7 +406,7 @@ export class MorphPopup extends Popup {
     let m = this.stepCommon(dt);
     if (step(this.rc, 0, 17.5 / Math.sqrt(8), 0.6, dt, 0.003)) m = true;
     if (this.isOpen && !this.instant) {
-      this.since += dt;
+      this.since = reduced() ? 0.25 : this.since + dt;
       if (this.since >= 0.1) {
         if (step(this.op, 1, 30, 1, dt, 5e-4)) m = true;
         if (step(this.cr, 1, 16, 0.58, dt, 5e-4)) m = true;

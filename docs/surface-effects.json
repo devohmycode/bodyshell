@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "contrast": 4.5,
+  "materials": {
+    "opaque": {
+      "opacity": { "min": 100, "max": 100, "default": 100 },
+      "blur": { "min": 0, "max": 0, "default": 0 },
+      "grain": { "min": 0, "max": 0, "default": 0 }
+    },
+    "tinted": {
+      "opacity": { "min": 85, "max": 97, "default": 94 },
+      "blur": { "min": 0, "max": 0, "default": 0 },
+      "grain": { "min": 0, "max": 5, "default": 0 }
+    },
+    "glass": {
+      "opacity": { "min": 50, "max": 95, "default": 72 },
+      "blur": { "min": 8, "max": 40, "default": 24 },
+      "grain": { "min": 0, "max": 5, "default": 2 }
+    }
+  },
+  "surfaces": {
+    "card": { "pair": "surface", "level": 1, "shadow": "low", "borderWidth": 1 },
+    "sidebar": { "pair": "surface", "level": 1, "shadow": "none", "borderWidth": 1 },
+    "dialog": { "pair": "popup", "level": 2, "shadow": "raised", "borderWidth": 1, "scrim": 40 }
+  },
+  "settings": {
+    "material": { "enum": ["opaque", "tinted", "glass"], "default": "opaque", "fallback": "opaque" },
+    "opacity": { "unit": "percent", "fallback": 100 },
+    "blur": { "unit": "length", "fallback": 0 },
+    "grain": { "unit": "percent", "fallback": 0 },
+    "shadow": { "enum": ["none", "low", "raised"], "fallback": "none" },
+    "borderWidth": { "unit": "length", "min": 0, "max": 4, "fallback": 1 },
+    "borderRole": { "enum": ["border", "text"], "default": "border", "fallback": "text" },
+    "scrim": { "unit": "percent", "min": 20, "max": 60, "fallback": 0 }
+  },
+  "fallbacks": [
+    { "when": "effects-off", "set": { "material": "opaque" } },
+    { "when": "reduced-transparency", "set": { "material": "opaque" } },
+    { "when": "high-contrast", "set": { "material": "opaque", "shadow": "none", "borderRole": "text" } },
+    { "when": "no-transparency", "set": { "material": "opaque", "scrim": 0 } },
+    { "when": "no-backdrop-blur", "materials": ["glass"], "set": { "material": "opaque" } },
+    { "when": "no-grain", "set": { "grain": 0 } },
+    { "when": "no-shadow", "set": { "shadow": "none" } },
+    { "when": "render-failed", "set": { "material": "opaque" } }
+  ]
+}

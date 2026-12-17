@@ -62,10 +62,11 @@ const title = computed(() => {
   <CollapsibleRoot v-model:open="open" class="activity" :data-status="status">
     <CollapsibleTrigger class="activity__trigger">
       <Brain :size="14" aria-hidden="true" />
-      <span :class="{ shimmer: status === 'working' }">{{ title }}</span>
+      <span :class="{ shimmer: status === 'working' }"><slot name="title">{{ title }}</slot></span>
       <ChevronDown class="fold-chevron" :size="14" aria-hidden="true" />
     </CollapsibleTrigger>
     <CollapsibleContent class="fold">
+      <slot name="toolbar" />
       <ol class="activity__list" :style="{ maxHeight }" tabindex="0">
         <li v-for="item in items" :key="item.id" class="activity__item" :data-kind="item.kind">
           <span class="activity__sign"><component :is="ICONS[item.kind]" :size="12" aria-hidden="true" /></span>
@@ -73,6 +74,7 @@ const title = computed(() => {
             {{ item.text }}
             <span v-if="item.detail" class="activity__detail">{{ item.detail }}</span>
           </span>
+          <slot name="detail" :item="item" />
         </li>
       </ol>
     </CollapsibleContent>
@@ -121,6 +123,7 @@ const title = computed(() => {
 .activity__item {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   padding: 3px 0 3px 26px;
   animation: agent-rise 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;

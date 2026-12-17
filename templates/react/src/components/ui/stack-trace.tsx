@@ -4,11 +4,11 @@
 // and a place in a file can be opened. After the Stack Trace of
 // shadcn/ui (MIT) and of AI Elements (Apache-2.0).
 import { cn } from "cn";
-import { CheckIcon, ChevronDownIcon, CircleAlertIcon, CopyIcon } from "lucide-react";
+import { ChevronDownIcon, CircleAlertIcon } from "lucide-react";
 
 import { Button } from "./button.tsx";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible.tsx";
-import { useCopied } from "./lib/clipboard.ts";
+import { useCopyFeedback } from "./lib/clipboard.ts";
 
 interface StackFrame {
   /** The function, when the trace names it. */
@@ -32,6 +32,7 @@ interface StackTraceLabels {
   readonly frames: (count: number) => string;
   readonly copy: string;
   readonly copied: string;
+  readonly copyFailed?: string;
 }
 
 const PLACE = /^(.*?):(\d+)(?::(\d+))?$/;
@@ -90,7 +91,7 @@ function StackTrace({
   readonly labels: StackTraceLabels;
   readonly className?: string;
 }) {
-  const [copied, copy] = useCopied();
+  const { copy, Icon, iconClass, notice } = useCopyFeedback(labels);
   const { type, message, frames } = parseStack(trace);
   return (
     <Collapsible
@@ -115,12 +116,12 @@ function StackTrace({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label={copied ? labels.copied : labels.copy}
-          title={copied ? labels.copied : labels.copy}
+          aria-label={labels.copy}
+          title={labels.copy}
           onClick={() => copy(trace)}
           className="-mt-0.5 -mr-1 shrink-0 text-muted-foreground"
         >
-          {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+          <Icon aria-hidden className={iconClass} />
         </Button>
       </div>
       {frames.length > 0 && (
@@ -174,7 +175,7 @@ function StackTrace({
         </>
       )}
       <span role="status" className="sr-only">
-        {copied ? labels.copied : ""}
+        {notice}
       </span>
     </Collapsible>
   );

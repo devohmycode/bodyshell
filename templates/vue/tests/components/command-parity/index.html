@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Command parity</title>
+    <link rel="stylesheet" href="/src/styles/theme.css" />
+  </head>
+  <body>
+    <!-- A page for command-parity.spec.ts, served by Vite's dev server only: the app never loads it. -->
+    <div id="app"></div>
+    <script type="module">
+      import { createApp } from 'vue'
+      import { i18n } from '/src/i18n/index.ts'
+      import Parity from './Parity.vue'
+
+      createApp(Parity).use(i18n).mount('#app')
+    </script>
+  </body>
+</html>

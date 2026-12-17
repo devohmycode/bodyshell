@@ -285,7 +285,7 @@ class SlidePart implements Part {
       goal = this.goal;
       spr = SPR.drag;
     } else if (this.phase === "idle" && this.glide > 0) {
-      this.glide += dt;
+      this.glide = reduced() ? 0.9 : this.glide + dt;
       goal = Math.min(1, this.glide / 0.9) * travel;
       spr = SPR.drag;
       if (this.glide >= 0.9) this.confirm();
@@ -336,7 +336,10 @@ class SlidePart implements Part {
     const keep = this.phase === "reset" && c > 0.75;
     if (step(this.dissolve, shown ? 1 : keep ? this.dissolve.v : 0, 40, 1, dt, 0.002)) m = true;
     if (step(this.morph, shown ? 1 : 0, 20, 1, dt, 0.002)) m = true;
-    if (this.phase === "reset" && c <= 0.09) this.phase = "home";
+    if (this.phase === "reset" && c <= 0.09) {
+      this.phase = "home";
+      m = true;
+    }
     if (this.phase === "home" && Math.abs(this.x.v) < 0.5 && Math.abs(this.x.vel) < 5) this.idle();
     if (step(this.popX, 0, ...SPR.hoverX, dt, 5e-4)) m = true;
     if (step(this.popY, 0, ...SPR.hoverY, dt, 5e-4)) m = true;

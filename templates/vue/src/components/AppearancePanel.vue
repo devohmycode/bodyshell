@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   Check,
+  Waves,
   HardDrive,
   Image,
   RotateCcw,
@@ -14,11 +15,16 @@ import {
 } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { motionModes, readMotion } from '@/motion'
 import { BLEND_GROUPS, FONT_CHOICES, TINTS } from '@/appearance/catalog'
 import { PAGE_IDS } from '@/appearance/defaults'
 import type { BlendMode, BlendTarget, DriveStyle, IconTheme, ThemeMode } from '@/appearance/types'
 import { useAppearanceStore } from '@/stores/appearance'
 import IconGlyph from './IconGlyph.vue'
+// @bodyshell:if styles
+import SurfaceSettings from './SurfaceSettings.vue'
+import ComponentStyleEditor from './ComponentStyleEditor.vue'
+// @bodyshell:end
 import MenuSelect from './ui/MenuSelect.vue'
 import SettingsCard from './ui/SettingsCard.vue'
 import SliderControl from './ui/SliderControl.vue'
@@ -33,6 +39,9 @@ const themeOptions = computed(() =>
     value,
     label: t(`appearance.themes.${value}`),
   })),
+)
+const motionOptions = computed(() =>
+  motionModes.map((value) => ({ value, label: t(`appearance.motionModes.${value}`) })),
 )
 const iconOptions = computed(() =>
   (['default', 'outline', 'filled'] as const).map((value) => ({
@@ -84,6 +93,17 @@ function setBlendTarget(value: BlendTarget) {
       </template>
     </SettingsCard>
 
+    <SettingsCard :title="t('appearance.motion')" :icon="Waves">
+      <template #actions>
+        <MenuSelect
+          :model-value="store.state.motion"
+          :options="motionOptions"
+          :label="t('appearance.motion')"
+          @update:model-value="store.state.motion = readMotion($event)"
+        />
+      </template>
+    </SettingsCard>
+
     <SettingsCard :title="t('appearance.font')" :icon="Type" :nested="store.canListFonts">
       <template #actions>
         <MenuSelect
@@ -109,6 +129,9 @@ function setBlendTarget(value: BlendTarget) {
       </div>
     </SettingsCard>
 
+    <!-- @bodyshell:if styles -->
+    <ComponentStyleEditor />
+    <!-- @bodyshell:end -->
     <SettingsCard :title="t('appearance.icons')" :icon="Image">
       <div class="setting-row">
         <span class="setting-row__label icon-label">
@@ -167,6 +190,9 @@ function setBlendTarget(value: BlendTarget) {
         />
       </template>
 
+      <!-- @bodyshell:if styles -->
+      <SurfaceSettings v-if="store.state.effectsEnabled" />
+      <!-- @bodyshell:end -->
       <template v-if="store.state.effectsEnabled">
         <div class="setting-row">
           <span class="setting-row__label">{{ t('appearance.sameSettings') }}</span>

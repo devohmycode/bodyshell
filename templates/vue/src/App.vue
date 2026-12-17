@@ -34,7 +34,7 @@ const stageStyle = computed(() => ({
   <TooltipProvider :delay-duration="400">
     <div class="app-stage" :style="stageStyle">
       <AppShell />
-      <VisualOverlay v-if="store.state.effectsEnabled" :overlay="store.activeOverlay" :paused="pauseOverlay" />
+      <VisualOverlay v-if="store.effectsVisible" :overlay="store.activeOverlay" :paused="pauseOverlay" />
     </div>
     <BackgroundDialog />
     <!-- @bodyshell-example toast-host -->

@@ -5,7 +5,7 @@
 // GlassSelect.vue puts this part on its stage and keeps it in step with its properties.
 
 import type { Prim } from '../lens'
-import { clamp, lerp, smooth, spring, step } from '../motion'
+import { clamp, lerp, reduced, smooth, spring, step } from '../motion'
 import { Popup, type SurfaceGeo } from '../popup'
 import type { PressGeo } from '../press'
 
@@ -79,7 +79,7 @@ export class SelectPart extends Popup {
         m = true
       }
     } else if (!this.isOpen && this.play >= 0) {
-      this.play -= dt * 2.36
+      this.play = reduced() ? 0 : this.play - dt * 2.36
       const r = this.rec
       let i = r.length - 1
       while (i > 0 && (r[i - 1]?.t ?? 0) > this.play) i--

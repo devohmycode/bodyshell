@@ -3,7 +3,7 @@
 // numbers, lines picked out, long lines that scroll or wrap, and a small built-in colorizer. A tag
 // shows while the code is still arriving.
 // After the Code Block of affectUI and of beUI (MIT).
-import { Check, Copy } from '@lucide/vue'
+import { Check, CircleAlert, Copy } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCopied } from './shared/clipboard'
@@ -34,7 +34,7 @@ const props = withDefaults(
 
 const { t } = useI18n()
 
-const { copied, copy } = useCopied()
+const { copied, copy, failed } = useCopied()
 const lines = computed(() => tokenize(props.code, props.language))
 </script>
 
@@ -46,12 +46,12 @@ const lines = computed(() => tokenize(props.code, props.language))
       <button
         type="button"
         class="icon-btn"
-        :class="{ 'icon-btn--done': copied }"
-        :aria-label="copied ? t('common.copied') : t('common.copy')"
-        :title="copied ? t('common.copied') : t('common.copy')"
+        :class="{ 'icon-btn--done': copied, 'icon-btn--failed': failed }"
+        :aria-label="t('common.copy')"
+        :title="t('common.copy')"
         @click="copy(code)"
       >
-        <component :is="copied ? Check : Copy" :size="13" aria-hidden="true" />
+        <component :is="copied ? Check : failed ? CircleAlert : Copy" :size="13" aria-hidden="true" />
       </button>
     </figcaption>
     <pre
@@ -69,7 +69,9 @@ const lines = computed(() => tokenize(props.code, props.language))
       :key="at"
       :class="`code__token--${token.kind}`"
     >{{ token.text }}</span>{{ '\n' }}</span></span></code></pre>
-    <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>
+    <span class="visually-hidden" role="status">{{
+      copied ? t('common.copied') : failed ? t('common.copyFailed') : ''
+    }}</span>
   </figure>
 </template>
 

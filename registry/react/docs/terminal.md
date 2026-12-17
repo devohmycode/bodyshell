@@ -22,7 +22,7 @@ A command the agent runs and what it prints: the output arrives line by line wit
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L337), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L347), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Terminal
 
@@ -51,6 +51,7 @@ The same file exports them.
 | `exit` | `(code: number) => string` | How the command ended: "Code de sortie 1". |
 | `copy` | `string` |  |
 | `copied` | `string` |  |
+| `copyFailed?` | `string` |  |
 | `clear` | `string` |  |
 
 ### TerminalStatus
@@ -59,4 +60,4 @@ The same file exports them.
 
 ## Texts
 
-Its `labels` property takes `title`, `running`, `exit`, `copy`, `copied`, `clear`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.
+Its `labels` property takes `title`, `running`, `exit`, `copy`, `copied`, `copyFailed`, `clear`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.

@@ -42,7 +42,7 @@ const emit = defineEmits<{
 }>()
 
 const open = defineModel<boolean>('open', { default: true })
-const { copied, copy } = useCopied()
+const { copied, copy, failed } = useCopied()
 
 const PLACE = /^(.*?):(\d+)(?::(\d+))?$/
 const INTERNAL = /(^|[\\/])node_modules[\\/]|^node:|^internal[\\/]|<anonymous>/
@@ -100,12 +100,12 @@ function placeOf(frame: StackFrame) {
       <button
         type="button"
         class="icon-btn"
-        :class="{ 'icon-btn--done': copied }"
-        :aria-label="copied ? t('common.copied') : t('common.copy')"
-        :title="copied ? t('common.copied') : t('common.copy')"
+        :class="{ 'icon-btn--done': copied, 'icon-btn--failed': failed }"
+        :aria-label="t('common.copy')"
+        :title="t('common.copy')"
         @click="copy(trace)"
       >
-        <component :is="copied ? Check : Copy" :size="13" aria-hidden="true" />
+        <component :is="copied ? Check : failed ? CircleAlert : Copy" :size="13" aria-hidden="true" />
       </button>
     </div>
     <template v-if="parsed.frames.length > 0">
@@ -139,7 +139,9 @@ function placeOf(frame: StackFrame) {
         </ol>
       </CollapsibleContent>
     </template>
-    <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>
+    <span class="visually-hidden" role="status">{{
+      copied ? t('common.copied') : failed ? t('common.copyFailed') : ''
+    }}</span>
   </CollapsibleRoot>
 </template>
 

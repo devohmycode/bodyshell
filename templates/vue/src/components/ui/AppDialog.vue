@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from 'reka-ui'
 import { useI18n } from 'vue-i18n'
+import { useDialogKey } from './shared/use-dialog-key'
 import './shared/dialog.css'
 
 defineProps<{
@@ -23,6 +24,7 @@ defineProps<{
 const { t } = useI18n()
 
 const open = defineModel<boolean>('open', { required: true })
+const panelKey = useDialogKey(open)
 </script>
 
 <template>
@@ -30,6 +32,7 @@ const open = defineModel<boolean>('open', { required: true })
     <DialogPortal>
       <DialogOverlay class="dialog__backdrop" />
       <DialogContent
+        :key="panelKey"
         class="dialog__panel"
         :style="{ '--dialog-width': width ?? '520px' }"
         :aria-describedby="description ? undefined : ''"

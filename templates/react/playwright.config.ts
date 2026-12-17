@@ -19,7 +19,9 @@ export default defineConfig({
   projects: [
     // The page once, before the tests run side by side: the first visit may build it.
     { name: "warm-up", testMatch: /warm-up\.setup\.ts/, expect: { timeout: 60_000 }, timeout: 180_000 },
-    { name: "components", testMatch: /\.spec\.ts/, dependencies: ["warm-up"] },
+    { name: "components", testMatch: /\.spec\.ts/, testIgnore: /command-parity\.spec\.ts/, dependencies: ["warm-up"] },
+    // Measure the large palette without competing gallery workers.
+    { name: "commands", testMatch: /command-parity\.spec\.ts/, workers: 1, dependencies: ["components"] },
   ],
   forbidOnly: Boolean(process.env["CI"]),
   reporter: "list",

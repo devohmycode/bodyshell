@@ -33,9 +33,21 @@ withDefaults(
   font-weight: 500;
   gap: 8px;
   transition:
-    background 0.15s ease-out,
-    border-color 0.15s ease-out;
+    background 120ms ease-out,
+    border-color 120ms ease-out,
+    translate 120ms ease-out;
   white-space: nowrap;
+}
+
+.btn:active:enabled:not([aria-disabled='true'], [aria-haspopup]) {
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off'], [data-motion='reduced'])
+    .btn:active:enabled:not([aria-disabled='true'], [aria-haspopup]) {
+    translate: 0 1px;
+  }
 }
 
 .btn--md {

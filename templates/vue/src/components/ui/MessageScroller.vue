@@ -10,6 +10,8 @@ const props = withDefaults(
   defineProps<{
     /** Names the conversation for a screen reader. */
     label?: string
+    /** Supply a short stage summary instead of announcing every transcript change. */
+    announcement?: string
     /** Any CSS length; without it, the scroller fills its parent. */
     height?: string
     /** Distance to the bottom, in pixels, under which the view keeps following. */
@@ -28,16 +30,28 @@ const content = useTemplateRef<HTMLDivElement>('content')
 /** True while the reader is at the bottom: new content is followed. */
 const following = ref(true)
 let observer: ResizeObserver | undefined
+let followedTop: number | undefined
 
 function toBottom(smooth = false) {
   const element = view.value
   if (!element) return
-  element.scrollTo({ top: element.scrollHeight, behavior: smooth ? 'smooth' : 'auto' })
+  element.scrollTo({ top: element.scrollHeight, behavior: smooth ? 'smooth' : 'instant' })
+  followedTop = smooth ? undefined : element.scrollTop
+}
+
+function jumpToLatest() {
+  // Intermediate smooth scroll events would detach a growing reply.
+  following.value = true
+  toBottom()
+  view.value?.focus({ preventScroll: true })
 }
 
 function onScroll() {
   const element = view.value
   if (!element) return
+  // A queued scroll from our own jump can arrive after new text but before ResizeObserver.
+  if (following.value && element.scrollTop === followedTop) return
+  followedTop = undefined
   following.value = element.scrollHeight - element.scrollTop - element.clientHeight <= props.followThreshold
 }
 
@@ -48,6 +62,7 @@ onMounted(() => {
     if (following.value) toBottom()
   })
   if (content.value) observer.observe(content.value)
+  if (view.value) observer.observe(view.value)
 })
 
 onBeforeUnmount(() => observer?.disconnect())
@@ -57,18 +72,19 @@ defineExpose({ toBottom })
 
 <template>
   <div class="scroller" :style="{ height }">
-    <div ref="view" class="scroller__view" role="log" :aria-label="labelText" tabindex="0" @scroll="onScroll">
+    <div ref="view" class="scroller__view" role="log" :aria-live="announcement === undefined ? 'polite' : 'off'" :aria-label="labelText" tabindex="0" @scroll="onScroll" @focusin="onScroll">
       <div ref="content" class="scroller__content">
         <slot />
       </div>
     </div>
+    <span v-if="announcement !== undefined" class="scroller__summary" role="status" aria-atomic="true">{{ announcement }}</span>
     <button
       v-if="!following"
       type="button"
       class="scroller__jump"
       :aria-label="t('agents.scroller.latest')"
       :title="t('agents.scroller.latest')"
-      @click="toBottom(true)"
+      @click="jumpToLatest"
     >
       <ArrowDown :size="15" aria-hidden="true" />
     </button>
@@ -76,6 +92,14 @@ defineExpose({ toBottom })
 </template>
 
 <style scoped>
+.scroller__summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .scroller {
   position: relative;
   display: flex;

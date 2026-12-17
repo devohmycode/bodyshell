@@ -5,6 +5,10 @@ import { createRoot } from "react-dom/client";
 import { desktopInfo, markDesktop, tellTheme } from "./desktop.ts";
 import { createAppRouter } from "./router.ts";
 import { followTheme } from "./theme/theme.ts";
+import "./motion.css";
+// @bodyshell:if styles
+import "./surfaceEffects.css";
+// @bodyshell:end
 
 async function start(): Promise<void> {
   // In the Electron shell: whether the window has a title bar, and its materials.

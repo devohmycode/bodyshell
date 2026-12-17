@@ -80,9 +80,16 @@ function Shot({ move, playing }: { readonly move: CameraMove; readonly playing: 
   const scene = useRef<HTMLSpanElement>(null);
   const subject = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!playing || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches))
+    const mode = document.documentElement.dataset["motion"];
+    if (
+      !playing ||
+      mode === "reduced" ||
+      mode === "off" ||
+      (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+    )
       return;
     const timing: KeyframeAnimationOptions = {
+      id: "ui-motion",
       duration: move === "pov" ? 1400 : 1800,
       iterations: Infinity,
       direction: "alternate",

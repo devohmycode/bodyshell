@@ -75,6 +75,20 @@ export class SweepPart implements Part {
     this.element.style.scale = ''
   }
 
+  private pause(ms: number) {
+    return new Promise<void>((resolve) => {
+      const timer = window.setTimeout(() => {
+        this.settled = null
+        resolve()
+      }, ms)
+      this.settled = () => {
+        clearTimeout(timer)
+        this.settled = null
+        resolve()
+      }
+    })
+  }
+
   get busy(): boolean {
     return this.phase !== 'idle'
   }
@@ -115,17 +129,20 @@ export class SweepPart implements Part {
     this.lean = lean
     ask()
     try {
-      await Promise.all([work, sleep(1500)])
+      await Promise.all([work, this.pause(1500)])
     } catch (error) {
+      this.settled?.()
       this.phase = 'idle'
       this.lean = null
       ask()
       throw error
     }
-    this.phase = 'strike'
-    lean.t1 = performance.now()
-    lean.from = lean.g
-    await sleep(175)
+    if (this.lean && !reduced()) {
+      this.phase = 'strike'
+      lean.t1 = performance.now()
+      lean.from = lean.g
+      await this.pause(175)
+    }
     const old = this.stage.backdrop
     change()
     let picture: Picture
@@ -136,7 +153,8 @@ export class SweepPart implements Part {
       ask()
       return
     }
-    if (!old) {
+    if (!old || !this.lean || reduced()) {
+      this.lean = null
       this.stage.show(picture)
       this.phase = 'idle'
       return
@@ -215,7 +233,18 @@ export class SweepPart implements Part {
   }
 
   step(dt: number): boolean {
-    let m = this.phase !== 'idle' || this.lean !== null
+    if (reduced() && (this.lean || this.wave)) {
+      this.lean = null
+      if (this.wave) {
+        this.wave = null
+        this.phase = 'idle'
+        if (this.picture) this.stage.show(this.picture)
+        this.picture = null
+      }
+      this.settled?.()
+      this.settled = null
+    }
+    let m = this.wave !== null || this.lean !== null
     const r = this.stage.rectOf(this.wrap)
     this.bw = r.w
     this.bh = r.h

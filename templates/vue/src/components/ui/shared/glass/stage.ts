@@ -124,7 +124,7 @@ function watchTheme(on: boolean): void {
     })
     themeWatch.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class', 'style', 'data-font', 'data-theme'],
+      attributeFilter: ['class', 'style', 'data-font', 'data-theme', 'data-glass-flat', 'data-surface-effect'],
     })
   } else if (!on && themeWatch) {
     themeWatch.disconnect()
@@ -178,6 +178,8 @@ export class Stage {
   texSize: [number, number] = [1, 1]
   private context: CanvasRenderingContext2D | null = null
   private ready = false
+  private flat = false
+  private frost: number | undefined
   /** Whether the stage had no size when it last meant to take its picture: it takes it once it has one. */
   private sizeless = false
   private dirty = true
@@ -243,8 +245,9 @@ export class Stage {
       }
     })
     this.watcher.observe(host, { subtree: true, childList: true, characterData: true, attributes: true })
+    this.readEffects()
     this.resize()
-    if (!sharedGl().lens) {
+    if (this.flat || !sharedGl().lens) {
       this.fallback()
       return
     }
@@ -348,16 +351,20 @@ export class Stage {
 
   /** One glass for the lens, the stage's lens settings and tint by default. */
   prim(g: Geo, look: Look = {}): Prim {
-    return prim(g, look, this.lens, this.dark ? [0, 0, 0] : [1, 1, 1])
+    const pane = prim(g, look, this.lens, this.dark ? [0, 0, 0] : [1, 1, 1])
+    if (this.frost !== undefined) pane.frost = this.frost
+    return pane
   }
 
   /** Takes a picture of what the stage shows now, without putting it under the glass. */
   picture(): Promise<Picture> {
+    if (this.flat) return Promise.reject(new Error('Surface effects are disabled'))
     return this.host ? takePicture(this.host) : Promise.reject(new Error('The stage is not on the page'))
   }
 
   /** Puts a picture taken with `picture()` under the glass, in place of any picture still being taken. */
   show(picture: Picture): void {
+    if (this.flat || !this.host) return
     clearTimeout(this.timer)
     this.job++
     this.backdrop = picture.canvas
@@ -368,8 +375,26 @@ export class Stage {
     this.mark()
   }
 
+  // The host may suppress glass without unmounting a focused or open control.
+  private readEffects(): void {
+    const root = document.documentElement
+    this.flat = root.hasAttribute('data-glass-flat')
+    const blur = Number.parseFloat(root.style.getPropertyValue('--surface-blur'))
+    this.frost = root.dataset['surfaceEffect'] === 'glass' && blur >= 8 && blur <= 40 ? blur : undefined
+  }
+
   /** The page's theme changed: forget its colours and, once it has settled, take the picture again. */
   themeChanged(settled: boolean): void {
+    const wasFlat = this.flat
+    this.readEffects()
+    if (this.flat !== wasFlat) {
+      if (this.flat || !sharedGl().lens) this.fallback()
+      else {
+        this.setState('wait')
+        if (this.canvas) this.canvas.style.display = ''
+      }
+      this.resize()
+    }
     this.colors.clear()
     this.dark = document.documentElement.classList.contains('dark')
     this.repaint = true
@@ -404,14 +429,19 @@ export class Stage {
     const canvas = this.canvas
     if (!this.host || !canvas) return
     const scale = ratio()
-    canvas.width = Math.max(1, Math.round(this.width * scale))
-    canvas.height = Math.max(1, Math.round(this.height * scale))
+    canvas.width = this.flat ? 1 : Math.max(1, Math.round(this.width * scale))
+    canvas.height = this.flat ? 1 : Math.max(1, Math.round(this.height * scale))
     for (const part of this.parts) part.resize?.(this.width, this.height)
     if ((this.ready || this.sizeless) && this.state !== 'css') this.schedule(160)
     this.mark()
   }
 
   private fallback(): void {
+    if (this.texture && shared?.gl) shared.gl.deleteTexture(this.texture)
+    this.texture = null
+    this.backdrop = null
+    this.composite = null
+    this.ready = false
     // A picture still being taken would mark the stage ready again.
     clearTimeout(this.timer)
     this.job++
