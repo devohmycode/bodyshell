@@ -100,10 +100,10 @@ withDefaults(
 .btn--danger {
   border-color: hsl(var(--danger) / 35%);
   background: hsl(var(--danger) / 14%);
-  color: hsl(var(--danger));
+  color: color-mix(in oklab, hsl(var(--danger)) 70%, hsl(var(--fg)));
 }
 
 .btn--danger:hover:not(:disabled) {
-  background: hsl(var(--danger) / 22%);
+  background: hsl(var(--danger) / 18%);
 }
 </style>

@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { gallery } from '../gallery.ts'
+import { emulate } from './media.ts'
 
 const address = '/#/settings/appearance'
 const wash = '.overlay'
+
+test.beforeEach(({ page }) => emulate(page))
 
 test('the master switch stops the wash and restores the chosen surface after reload', async ({ page }) => {
   await page.goto(address)
@@ -31,11 +34,11 @@ test('the master switch stops the wash and restores the chosen surface after rel
   await page.goto(gallery.address('card'))
   const card = gallery.samples(page).card.root
   await expect(card).toHaveCSS('backdrop-filter', 'blur(40px)')
-  await page.emulateMedia({ contrast: 'more' })
+  await emulate(page, { contrast: 'more' })
   await expect(card).toHaveCSS('backdrop-filter', 'none')
   await expect(card).toHaveCSS('box-shadow', 'none')
   await expect(page.locator(wash)).toHaveCount(0)
-  await page.emulateMedia({ contrast: 'no-preference' })
+  await emulate(page, { contrast: 'no-preference' })
   await expect(card).toHaveCSS('backdrop-filter', 'blur(40px)')
 })
 
@@ -60,7 +63,7 @@ test('a live accessibility change releases glass canvases without losing a contr
   await expect(stage).toBeVisible()
   const canvas = stage.locator(':scope > canvas')
   await expect.poll(() => canvas.evaluate((el) => (el as HTMLCanvasElement).width)).toBeGreaterThan(1)
-  await page.emulateMedia({ contrast: 'more' })
+  await emulate(page, { contrast: 'more' })
   for (const slot of ['glass-card', 'glass-button']) {
     const control = page.locator('[data-slot=' + slot + ']').first()
     await expect(control).toHaveCSS('backdrop-filter', 'none')
@@ -75,12 +78,12 @@ test('a live accessibility change releases glass canvases without losing a contr
       )
       .toBe(255)
   }
-  await page.emulateMedia({ contrast: 'no-preference', forcedColors: 'active' })
+  await emulate(page, { contrast: 'no-preference', forcedColors: 'active' })
   await expect(stage).toHaveAttribute('data-glass', 'css')
   await expect(canvas).toBeHidden()
   await expect(canvas).toHaveAttribute('width', '1')
   await expect(page.locator('[data-slot=glass-button]').first()).toBeVisible()
-  await page.emulateMedia({ forcedColors: 'none' })
+  await emulate(page, { forcedColors: 'none' })
   await expect.poll(() => canvas.evaluate((el) => (el as HTMLCanvasElement).width)).toBeGreaterThan(1)
 })
 // @bodyshell:end
