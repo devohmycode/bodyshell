@@ -76,6 +76,10 @@ jobs:
       # The web templates' tests of their base components share one list of checks.
       - name: Shared component checks
         run: node ../../scripts/check-component-tests.mjs
+      # The surface effects (docs/surface-effects.md): ranges, fallbacks and readable text on the React and Vue
+      # palettes, and the reference page, which must be rebuilt after a change to its sources or to those palettes.
+      - name: Surface effects
+        run: node --test ../../scripts/surface-effects/surfaces.test.mjs
 
   # The stacks this run builds, as a JSON array: every template, or those whose folders the change touches. And the
   # systems to build them on, as the JSON arrays the matrices read: one system, or every one on a full run.
@@ -119,7 +123,7 @@ jobs:
             # jobs' own.
             shared=$(grep -E '^(packages/create-bodyshell/|\.github/workflows/|scripts/)' <<< "$changed" \
               | grep -vE '^packages/create-bodyshell/(test/|README\.md$)' \
-              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py|native-registry/.+)$' \
+              | grep -vE '^scripts/(check-component-tests\.mjs|test-media-contracts\.mjs|agent-scenarios\.mjs|test-registry\.sh|test-native-registry\.sh|mark-gpui-ce-french\.py|native-registry/.+|surface-effects/.+)$' \
               || true)
             if [ -n "$shared" ]; then
               reason='code every template depends on changed'

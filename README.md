@@ -37,8 +37,8 @@ On a Claude Code older than 2.1.275: `/plugin marketplace add devohmycode/bodysh
 
 | Stack | Template | Profiles |
 | --- | --- | --- |
-| `vue` | Vue 3 + Vite, frosted overlay, 125 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
-| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 120 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
+| `vue` | Vue 3 + Vite, frosted overlay, 129 components, optional Tauri 2 desktop shell | `minimal`, `agent`, `files`, `full` |
+| `react` | React 19 + Vite + Tailwind CSS 4, OKLCH themes, 124 components, optional Electron shell | `minimal`, `agent`, `files`, `full` |
 | `svelte` | Svelte 5 + Vite, the Vue template's look with an accent color, 71 components, optional Tauri 2 desktop shell | `minimal`, `full` |
 | `solid` | SolidJS 1.9 + Vite + Tailwind CSS 4, the React template's OKLCH themes, 55 components (32 on Kobalte), optional Tauri 2 desktop shell | `minimal`, `full` |
 | `angular` | Angular 22 + Tailwind CSS 4, the Solid template's OKLCH themes, 56 components (33 on the Angular CDK), optional Tauri 2 desktop shell | `minimal`, `full` |
@@ -74,6 +74,9 @@ Every windowed template offers the same 24 base components under the same names,
 ([docs/gui-components.md](docs/gui-components.md)). Every terminal template offers the same nine
 ([docs/tui-shell.md](docs/tui-shell.md)). A template keeps its other components; a name it already used answers to
 the common one too, so `npx create-bodyshell add checkbox` works in every windowed template.
+
+To change a project once it is made (a component's look, the surface effects and motion, the command palette's
+commands, an agent stream played into the offline examples), see [docs/customising.md](docs/customising.md).
 
 ### Choosing a stack
 
@@ -129,7 +132,7 @@ npx create-bodyshell add select --stack zgx               # in any Rust app on z
 npx create-bodyshell show code-block --stack react        # its page: props, events, slots, texts (--json for a machine)
 ```
 
-The 120 React, 125 Vue and 71 Svelte components are published as registries in [`registry/`](registry/README.md), which also
+The 124 React, 129 Vue and 71 Svelte components are available as registries in [`registry/`](registry/README.md), which also
 gives their addresses on GitHub. gpui-ce's 30 components (its 24 base components, its five agent components and the
 look they share) are published there too, in Bodyshell's own format: create-bodyshell installs them one by one, the
 base item first, into a project it made or into any other `gpui_ce_kit` 0.3 project. What such a project needs first,
