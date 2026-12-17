@@ -1675,7 +1675,8 @@ export default {
         checkpointNote: 'A point to come back to',
         checkpoint: '2:32 pm, 3 files',
         session: {
-          guide: 'Resume the draft or restore the checkpoint to try a second reply. Waiting messages go out when a reply finishes.',
+          guide:
+            'Resume the draft or restore the checkpoint to try a second reply. Waiting messages go out when a reply finishes.',
           result: 'The dark theme is saved. This simulated edit runs only once.',
           a: 'The new theme is ready.',
           b: 'Open Appearance and select Dark.',

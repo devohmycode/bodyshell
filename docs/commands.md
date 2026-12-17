@@ -176,4 +176,6 @@ It also checks focus after cancellation and tries shortcuts from the removed mod
 Search timing runs from the key event to the first animation frame after the results change.
 The first key replaces the grouped list and has a 250 ms budget. Subsequent keys have 100 ms.
 Each query runs three times. The test compares the best time for each changed prefix with
-its budget, so a pass does not rule out occasional delays under load.
+its budget, so a pass does not rule out occasional delays under load. Vue measures its page in a
+production build (`tests/components/command-parity/vite.config.ts`): its development build checks each
+component it creates, which makes the first key about twice as slow as what users get.

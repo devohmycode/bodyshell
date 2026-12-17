@@ -27,7 +27,7 @@ One activity log per run. Use the conversation, branch and run IDs as the key. C
 )}
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L358), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L366), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RunActivity
 

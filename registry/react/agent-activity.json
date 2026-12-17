@@ -134,7 +134,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 484,
+        "line": 492,
         "code": "<AgentActivity\n  items={steps.slice(0, shown)}\n  status={working ? \"working\" : \"complete\"}\n  duration={5}\n  labels={activityLabels}\n/>"
       }
     ]

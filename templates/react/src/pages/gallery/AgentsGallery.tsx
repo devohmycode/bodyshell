@@ -203,7 +203,11 @@ function AssistantTurn({ turn, onRetry }: { readonly turn: Turn; readonly onRetr
         {answered && (
           <MessageContent variant="plain">
             {/* @bodyshell-example response-stream */}
-            <ResponseStream aria-live="off" text={answer} status={turn.stage === "streaming" ? "streaming" : "complete"} />
+            <ResponseStream
+              aria-live="off"
+              text={answer}
+              status={turn.stage === "streaming" ? "streaming" : "complete"}
+            />
             {/* @bodyshell-example-end */}
           </MessageContent>
         )}
@@ -292,7 +296,11 @@ function Conversation() {
       <p className="text-sm text-muted-foreground">{texts.conversation.intro}</p>
       <div className="flex h-[34rem] flex-col overflow-hidden rounded-xl border bg-background">
         {/* @bodyshell-example message-scroller */}
-        <MessageScroller labels={scrollerLabels} announcement={live?.id ? texts.conversation.milestones[live.stoppedAt ? "stopped" : live.stage] : ""} className="flex-1">
+        <MessageScroller
+          labels={scrollerLabels}
+          announcement={live?.id ? texts.conversation.milestones[live.stoppedAt ? "stopped" : live.stage] : ""}
+          className="flex-1"
+        >
           {turns.map((turn) => (
             <div key={turn.id} className="flex flex-col gap-4">
               <Message

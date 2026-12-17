@@ -946,7 +946,8 @@ Add an entry to SPECS in src/theme/bundledThemes.ts, then choose the theme in Se
         checkpoint: "Checkpoint",
         checkpointDetail: "2:32 pm, 3 files",
         session: {
-          guide: "Resume the draft or restore the checkpoint to try a second reply. Waiting messages go out when a reply finishes.",
+          guide:
+            "Resume the draft or restore the checkpoint to try a second reply. Waiting messages go out when a reply finishes.",
           result: "The dark theme is saved. This simulated edit runs only once.",
           a: "The new theme is ready.",
           b: "Open Appearance and select Dark.",

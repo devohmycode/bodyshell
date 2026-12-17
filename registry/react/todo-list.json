@@ -121,7 +121,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 500,
+        "line": 508,
         "code": "<TodoList title={texts.progression.planTitle} items={todos} labels={todoLabels} />"
       }
     ]

@@ -87,7 +87,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 467,
+        "line": 470,
         "code": "<TodoList :title=\"t('gallery.agents.thinking.todoTitle')\" :items=\"todos\" />"
       }
     ]

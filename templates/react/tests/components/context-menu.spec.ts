@@ -169,6 +169,9 @@ test.describe("touch", () => {
     const menu = page.getByRole("menu");
     await expect(menu.getByText("Draft.md", { exact: true })).toBeVisible();
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // The menu still opens when the finger lifts; a tap during its entrance can land beside the moving item.
+    await menu.evaluate((element) => Promise.all(element.getAnimations({ subtree: true }).map((a) => a.finished)));
+    await expect(menu.getByText("Draft.md", { exact: true })).toBeVisible();
     await menu.getByRole("menuitem", { name: "Copy" }).tap();
     await expect(page.getByText("Copied Draft.md", { exact: true })).toBeVisible();
   });

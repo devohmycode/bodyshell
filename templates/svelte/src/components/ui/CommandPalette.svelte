@@ -54,7 +54,11 @@
   // and accents; every match ranks the same, so the list keeps its order.
   function matches(_value: string, search: string, keywords: string[] = []): number {
     const text = fold(keywords.join(' '))
-    return fold(search.trim()).split(/\s+/).every(word => text.includes(word)) ? 1 : 0
+    return fold(search.trim())
+      .split(/\s+/)
+      .every((word) => text.includes(word))
+      ? 1
+      : 0
   }
 
   function run(id: string) {

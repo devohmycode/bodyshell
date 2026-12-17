@@ -192,7 +192,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 722,
+        "line": 730,
         "code": "<AnswerContext\n  model={texts.model}\n  limit={4096}\n  measured={reported ? 1138 : null}\n  historyEstimate={920}\n  citations={[\n    { id: \"radius\", claim: texts.first, file: \"theme.md\", line: 7, excerpt: texts.firstExcerpt },\n    { id: \"sidebar\", claim: texts.second, file: \"layout.md\", line: 18, excerpt: texts.secondExcerpt },\n  ]}\n  attachments={files}\n  onRemove={(id) => setFiles((current) => current.filter((file) => file.id !== id))}\n  labels={{ ...t.ui.answerContext, attachments: t.ui.attachments, meter: t.ui.context }}\n/>"
       }
     ]

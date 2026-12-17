@@ -73,7 +73,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 443,
+        "line": 446,
         "code": "<ThinkingLoader :phases=\"phases\" loop :done=\"thought\" />"
       }
     ]

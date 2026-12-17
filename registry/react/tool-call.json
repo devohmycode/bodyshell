@@ -210,7 +210,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 535,
+        "line": 543,
         "code": "<ToolCall\n  name=\"search_web\"\n  summary={texts.searching(WEB_QUERY)}\n  icon={<SearchIcon />}\n  status=\"success\"\n  duration={texts.seconds(1.5)}\n  labels={toolCallLabels}\n>\n  <ToolCallSection\n    title={texts.arguments}\n    copyText={'{ \"query\": \"WCAG text contrast\" }'}\n    labels={copyLabels}\n  >\n    {'{\\n  \"query\": \"WCAG text contrast\"\\n}'}\n  </ToolCallSection>\n  <ToolCallSection title={texts.result} labels={copyLabels}>\n    {texts.tools.webResult}\n  </ToolCallSection>\n</ToolCall>"
       }
     ]

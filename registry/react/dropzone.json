@@ -94,7 +94,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 967,
+        "line": 975,
         "code": "{/* Every file goes to the queue of uploads, which applies the rules and sends with the application's function. */}\n<Dropzone onFiles={uploads.add} accept={UPLOAD_ACCEPT} hint={texts.hint} labels={t.ui.dropzone} />"
       }
     ]

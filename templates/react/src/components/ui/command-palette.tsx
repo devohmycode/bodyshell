@@ -121,7 +121,6 @@ function CommandPalette({
   // With a search, one list from the best match down. Without, the favourites, the recent commands, then the
   // groups with what is left.
   const shown = useMemo((): Section[] => {
-
     if (foldText(query) !== "") {
       const found = searchCommands([...entries.values()], query);
       return found.length === 0 ? [] : [{ key: "results", items: found }];

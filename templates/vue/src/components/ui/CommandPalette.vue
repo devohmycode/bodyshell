@@ -329,6 +329,12 @@ function clearHistory() {
   overflow: auto;
 }
 
+/* A long catalogue: the rows out of view are not laid out or painted, and keep their place. */
+.command__list .popup__item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 33px;
+}
+
 /* A rule between two groups in view; a group the search empties is hidden. */
 .command__group:not([hidden]) ~ .command__group:not([hidden]) {
   padding-top: 6px;

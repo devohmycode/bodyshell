@@ -817,8 +817,16 @@ function Lists() {
             className="max-h-56"
           />
           <Row>
-            <Button size="sm" variant="outline" onClick={() => setSwapped(!swapped)}>{texts.swap}</Button>
-            <Button size="sm" variant="outline" onClick={() => setHidden(hidden ? undefined : visible.find((item) => !picked.includes(item.value))?.value)}>
+            <Button size="sm" variant="outline" onClick={() => setSwapped(!swapped)}>
+              {texts.swap}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                setHidden(hidden ? undefined : visible.find((item) => !picked.includes(item.value))?.value)
+              }
+            >
               {hidden ? texts.restoreRow : texts.hideRow}
             </Button>
           </Row>

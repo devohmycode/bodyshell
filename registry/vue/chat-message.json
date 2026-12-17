@@ -82,7 +82,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 413,
+        "line": 416,
         "code": "<ChatMessage from=\"user\" variant=\"solid\" :time=\"t('gallery.agents.messages.askedAt')\">\n  {{ t('gallery.agents.messages.question') }}\n</ChatMessage>\n<ChatMessage\n  from=\"assistant\"\n  variant=\"soft\"\n  :name=\"t('gallery.agents.messages.assistant')\"\n  :time=\"t('gallery.agents.messages.answeredAt')\"\n>\n  {{ t('gallery.agents.messages.answer') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"outline\">\n  {{ t('gallery.agents.messages.outline') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"danger\">\n  {{ t('gallery.agents.messages.error') }}\n</ChatMessage>\n<ChatMessage from=\"assistant\" variant=\"soft\" typing />"
       }
     ]

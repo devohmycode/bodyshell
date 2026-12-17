@@ -11,7 +11,10 @@ import { VisualEffectsSettings } from "./VisualEffectsSettings.tsx";
 export function AppearanceSettings() {
   const [shown, setShown] = createSignal(true);
   function change(key: string, value: string) {
-    setPreference("interactions", readInteractions({ ...preferences().interactions, [key]: value }));
+    setPreference(
+      "interactions",
+      readInteractions({ ...preferences().interactions, [key]: value }),
+    );
   }
   function resetInteractions() {
     setPreference("interactions", defaults);
@@ -44,7 +47,10 @@ export function AppearanceSettings() {
           <h3 class="font-semibold">{t().interactions.title}</h3>
           <label>
             {t().interactions.density}
-            <select value={preferences().interactions.density} onChange={event => change("density", event.currentTarget.value)}>
+            <select
+              value={preferences().interactions.density}
+              onChange={(event) => change("density", event.currentTarget.value)}
+            >
               <option value="standard">{t().interactions.standard}</option>
               <option value="compact">{t().interactions.compact}</option>
               <option value="roomy">{t().interactions.roomy}</option>
@@ -52,7 +58,10 @@ export function AppearanceSettings() {
           </label>
           <label>
             {t().interactions.corners}
-            <select value={preferences().interactions.corners} onChange={event => change("corners", event.currentTarget.value)}>
+            <select
+              value={preferences().interactions.corners}
+              onChange={(event) => change("corners", event.currentTarget.value)}
+            >
               <option value="theme">{t().interactions.theme}</option>
               <option value="square">{t().interactions.square}</option>
               <option value="round">{t().interactions.round}</option>
@@ -60,7 +69,10 @@ export function AppearanceSettings() {
           </label>
           <label>
             {t().interactions.motion}
-            <select value={preferences().interactions.motion} onChange={event => change("motion", event.currentTarget.value)}>
+            <select
+              value={preferences().interactions.motion}
+              onChange={(event) => change("motion", event.currentTarget.value)}
+            >
               <option value="full">{t().interactions.full}</option>
               <option value="reduced">{t().interactions.reduced}</option>
               <option value="off">{t().interactions.off}</option>
@@ -68,18 +80,35 @@ export function AppearanceSettings() {
           </label>
           <label>
             {t().interactions.surface}
-            <select value={preferences().interactions.surface} onChange={event => change("surface", event.currentTarget.value)}>
+            <select
+              value={preferences().interactions.surface}
+              onChange={(event) => change("surface", event.currentTarget.value)}
+            >
               <option value="auto">{t().interactions.auto}</option>
               <option value="opaque">{t().interactions.opaque}</option>
               <option value="tinted">{t().interactions.tinted}</option>
               <option value="glass">{t().interactions.glass}</option>
             </select>
           </label>
-          <div class="interaction-preview" data-shown={String(shown())}><div><span>{t().interactions.sample}</span></div></div>
+          <div class="interaction-preview" data-shown={String(shown())}>
+            <div>
+              <span>{t().interactions.sample}</span>
+            </div>
+          </div>
           <div class="interaction-tools">
-            <button type="button" onClick={() => setShown(!shown())}>{t().interactions.preview}</button>
-            <button type="button" onClick={() => openCommands()} aria-keyshortcuts="Control+k Meta+k">{t().interactions.commands}</button>
-            <button type="button" onClick={() => resetInteractions()}>{t().interactions.reset}</button>
+            <button type="button" onClick={() => setShown(!shown())}>
+              {t().interactions.preview}
+            </button>
+            <button
+              type="button"
+              onClick={() => openCommands()}
+              aria-keyshortcuts="Control+k Meta+k"
+            >
+              {t().interactions.commands}
+            </button>
+            <button type="button" onClick={() => resetInteractions()}>
+              {t().interactions.reset}
+            </button>
           </div>
         </section>
       </section>

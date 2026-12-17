@@ -145,7 +145,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 398,
+        "line": 401,
         "code": "<template v-for=\"turn in turns\" :key=\"turn.id\">\n  <RunActivity\n    v-if=\"turn.stage !== 'thinking' && turn.stoppedAt !== 'thinking'\"\n    :title=\"t('gallery.agents.run.title', { number: turn.id + 1 })\"\n    :duration=\"turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : seconds(1.4)\"\n    :status=\"turn.stage === 'tool' ? 'working' : 'complete'\"\n    :tasks=\"tasksFor(turn)\"\n    @return=\"backToMessage(turn.id)\"\n  />\n</template>"
       }
     ]

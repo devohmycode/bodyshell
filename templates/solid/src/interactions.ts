@@ -1,4 +1,9 @@
-export const defaults = { density: "standard", corners: "theme", motion: "full", surface: "auto" } as const;
+export const defaults = {
+  density: "standard",
+  corners: "theme",
+  motion: "full",
+  surface: "auto",
+} as const;
 export type Interactions = {
   density: "standard" | "compact" | "roomy";
   corners: "theme" | "square" | "round";
@@ -7,13 +12,16 @@ export type Interactions = {
 };
 
 export function readInteractions(raw: unknown): Interactions {
-  const values = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+  const values = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const { density, corners, motion, surface } = values;
   return {
     density: density === "compact" || density === "roomy" ? density : defaults.density,
     corners: corners === "square" || corners === "round" ? corners : defaults.corners,
     motion: motion === "reduced" || motion === "off" ? motion : defaults.motion,
-    surface: surface === "opaque" || surface === "tinted" || surface === "glass" ? surface : defaults.surface,
+    surface:
+      surface === "opaque" || surface === "tinted" || surface === "glass"
+        ? surface
+        : defaults.surface,
   };
 }
 
@@ -21,8 +29,11 @@ export function readInteractions(raw: unknown): Interactions {
 export function paintInteractions(request: Interactions): void {
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const solid = matchMedia("(prefers-contrast: more), (forced-colors: active), (prefers-reduced-transparency: reduce)").matches;
-  const unsupported = request.surface === "glass" && !globalThis.CSS?.supports("backdrop-filter", "blur(1px)");
+  const solid = matchMedia(
+    "(prefers-contrast: more), (forced-colors: active), (prefers-reduced-transparency: reduce)",
+  ).matches;
+  const unsupported =
+    request.surface === "glass" && !globalThis.CSS?.supports("backdrop-filter", "blur(1px)");
   root.dataset["density"] = request.density;
   root.dataset["corners"] = request.corners;
   root.dataset["motion"] = reduced && request.motion === "full" ? "reduced" : request.motion;
@@ -30,12 +41,18 @@ export function paintInteractions(request: Interactions): void {
 }
 
 export function followSystem(read: () => Interactions) {
-  const queries = ["(prefers-reduced-motion: reduce)", "(prefers-contrast: more)",
-    "(forced-colors: active)", "(prefers-reduced-transparency: reduce)"].map(query => matchMedia(query));
+  const queries = [
+    "(prefers-reduced-motion: reduce)",
+    "(prefers-contrast: more)",
+    "(forced-colors: active)",
+    "(prefers-reduced-transparency: reduce)",
+  ].map((query) => matchMedia(query));
   const paint = () => paintInteractions(read());
   for (const media of queries) media.addEventListener("change", paint);
   paint();
-  return () => { for (const media of queries) media.removeEventListener("change", paint); };
+  return () => {
+    for (const media of queries) media.removeEventListener("change", paint);
+  };
 }
 
 export function openCommands() {
@@ -52,7 +69,11 @@ export function bindCommands(palette: HTMLDialogElement) {
   let opener: HTMLElement | null = null;
   let index = 0;
   let matches: HTMLButtonElement[] = [];
-  const fold = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const fold = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase();
   const select = (next: number) => {
     index = matches.length ? (next + matches.length) % matches.length : 0;
     for (const button of buttons) button.toggleAttribute("data-current", button === matches[index]);
@@ -62,10 +83,11 @@ export function bindCommands(palette: HTMLDialogElement) {
   };
   const filter = () => {
     const words = fold(input.value).trim().split(/\s+/);
-    matches = buttons.filter(button => {
+    matches = buttons.filter((button) => {
       const content = fold(button.textContent ?? "");
-      const visible = (!button.hasAttribute("data-local") || !!document.querySelector("[data-interactions]"))
-        && words.every(word => content.includes(word));
+      const visible =
+        (!button.hasAttribute("data-local") || !!document.querySelector("[data-interactions]")) &&
+        words.every((word) => content.includes(word));
       button.hidden = !visible;
       return visible && !button.disabled;
     });
@@ -73,7 +95,12 @@ export function bindCommands(palette: HTMLDialogElement) {
     select(0);
   };
   const show = () => {
-    if (document.querySelector('dialog[open], [role="dialog"]:not([data-closed]), [role="menu"]:not([data-closed])')) return;
+    if (
+      document.querySelector(
+        'dialog[open], [role="dialog"]:not([data-closed]), [role="menu"]:not([data-closed])',
+      )
+    )
+      return;
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     input.value = "";
     palette.showModal();
@@ -86,8 +113,16 @@ export function bindCommands(palette: HTMLDialogElement) {
     opener = null;
   };
   const shortcut = (event: KeyboardEvent) => {
-    if (document.querySelector("[data-gallery-commands]") || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
-        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+    if (
+      document.querySelector("[data-gallery-commands]") ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.altKey ||
+      event.shiftKey ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.key.toLowerCase() !== "k"
+    )
+      return;
     event.preventDefault();
     if (!event.repeat) show();
   };
@@ -111,8 +146,15 @@ export function bindCommands(palette: HTMLDialogElement) {
   palette.addEventListener("keydown", keys, options);
   palette.addEventListener("open-commands", show, options);
   input.addEventListener("input", filter, options);
-  palette.addEventListener("click", event => {
-    if (event.target instanceof Element && event.target.closest("button")) close();
-  }, options);
-  return () => { events.abort(); if (palette.open) close(); };
+  palette.addEventListener(
+    "click",
+    (event) => {
+      if (event.target instanceof Element && event.target.closest("button")) close();
+    },
+    options,
+  );
+  return () => {
+    events.abort();
+    if (palette.open) close();
+  };
 }

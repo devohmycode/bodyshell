@@ -33,7 +33,6 @@ export function readSurfaceEffects(raw?: unknown): SurfaceEffects {
   }
 }
 
-
 // Check the darkest and lightest backdrops including the full grain amplitude.
 // A single opacity must work on both the panel and the floating dialog.
 function safeOpacity(root: HTMLElement, request: SurfaceEffects) {

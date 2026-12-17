@@ -37,7 +37,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryAgents.vue",
-        "line": 355,
+        "line": 358,
         "code": "<ResponseStream\n  v-if=\"turn.stage === 'streaming' || turn.stage === 'complete'\"\n  :text=\"answer.slice(0, turn.shown)\"\n  :status=\"turn.stage === 'streaming' ? 'streaming' : 'complete'\"\n/>"
       }
     ]

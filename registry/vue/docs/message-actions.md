@@ -18,7 +18,7 @@ What can be done with an answer, in a quiet row under it: copy, ask again, and s
 />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L364), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L367), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageActions
 

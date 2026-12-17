@@ -156,7 +156,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 358,
+        "line": 366,
         "code": "{turns.map(\n  (turn) =>\n    turn.stage !== \"thinking\" &&\n    turn.stoppedAt !== \"thinking\" && (\n      <RunActivity\n        key={turn.id}\n        title={texts.run.title(turn.id + 1)}\n        {...(turn.stage === \"tool\" || turn.stoppedAt === \"tool\" ? {} : { duration: texts.seconds(1.4) })}\n        status={turn.stage === \"tool\" ? \"working\" : \"complete\"}\n        tasks={tasksFor(turn, texts)}\n        labels={{ ...t.ui.runActivity, ...t.ui.toolCall, ...t.ui.toolError, ...t.ui.copy, result: texts.result }}\n        onReturn={() => backToMessage(turn.id)}\n      />\n    ),\n)}"
       }
     ]

@@ -43,7 +43,7 @@ function returnFocus({ trigger, popup, finalFocus }: Return) {
 }
 
 /** Use tabIndex={-1} when the area already contains focusable targets. */
-function ContextMenuTrigger({ className, onKeyDown, ...props }: ContextMenuPrimitive.Trigger.Props) {
+function ContextMenuTrigger({ className, onKeyDown, onTouchEnd, ...props }: ContextMenuPrimitive.Trigger.Props) {
   const back = useContext(ReturnContext);
   return (
     <ContextMenuPrimitive.Trigger
@@ -53,6 +53,12 @@ function ContextMenuTrigger({ className, onKeyDown, ...props }: ContextMenuPrimi
       data-slot="context-menu-trigger"
       tabIndex={0}
       className={cn("select-none focus-visible:outline-2 focus-visible:outline-ring", className)}
+      onTouchEnd={(event) => {
+        onTouchEnd?.(event);
+        // The finger lifts after a long press opened the menu: no click for what lies under it, which would
+        // run that row or close the menu as a press outside.
+        if (event.currentTarget.hasAttribute("data-popup-open")) event.preventDefault();
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey)

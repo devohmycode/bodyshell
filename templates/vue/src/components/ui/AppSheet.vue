@@ -128,7 +128,7 @@ const panelKey = useDialogKey(open)
 }
 
 .sheet[data-state='open'] {
-  animation: sheet-in 200ms cubic-bezier(.16, 1, .3, 1);
+  animation: sheet-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .sheet[data-state='closed'] {
@@ -143,7 +143,9 @@ const panelKey = useDialogKey(open)
 }
 
 @keyframes sheet-out {
-  to { transform: var(--sheet-from); }
+  to {
+    transform: var(--sheet-from);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -72,12 +72,23 @@ defineExpose({ toBottom })
 
 <template>
   <div class="scroller" :style="{ height }">
-    <div ref="view" class="scroller__view" role="log" :aria-live="announcement === undefined ? 'polite' : 'off'" :aria-label="labelText" tabindex="0" @scroll="onScroll" @focusin="onScroll">
+    <div
+      ref="view"
+      class="scroller__view"
+      role="log"
+      :aria-live="announcement === undefined ? 'polite' : 'off'"
+      :aria-label="labelText"
+      tabindex="0"
+      @scroll="onScroll"
+      @focusin="onScroll"
+    >
       <div ref="content" class="scroller__content">
         <slot />
       </div>
     </div>
-    <span v-if="announcement !== undefined" class="scroller__summary" role="status" aria-atomic="true">{{ announcement }}</span>
+    <span v-if="announcement !== undefined" class="scroller__summary" role="status" aria-atomic="true">{{
+      announcement
+    }}</span>
     <button
       v-if="!following"
       type="button"

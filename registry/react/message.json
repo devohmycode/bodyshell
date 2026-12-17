@@ -125,7 +125,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 386,
+        "line": 394,
         "code": "<Message from=\"user\">\n  <MessageBody>\n    <MessageContent variant=\"solid\">{texts.messages.question}</MessageContent>\n    <MessageFooter>10:41</MessageFooter>\n  </MessageBody>\n</Message>\n<Message from=\"assistant\">\n  <MessageAvatar>\n    <Avatar size=\"sm\">\n      <AvatarFallback>AT</AvatarFallback>\n    </Avatar>\n  </MessageAvatar>\n  <MessageBody>\n    <MessageHeader>\n      <strong>{texts.messages.assistant}</strong>\n      <span>10:42</span>\n    </MessageHeader>\n    <MessageContent>{texts.messages.summary}</MessageContent>\n    <MessageContent variant=\"outline\">{texts.messages.outline}</MessageContent>\n    <MessageContent variant=\"destructive\">{texts.messages.failed}</MessageContent>\n  </MessageBody>\n</Message>"
       }
     ]

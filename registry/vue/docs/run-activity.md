@@ -22,7 +22,7 @@ One activity log per run. Use the conversation, branch and run IDs as the key. C
 </template>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L398), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L401), where it builds and runs; the names it uses without defining them come from that page.
 
 ## RunActivity
 

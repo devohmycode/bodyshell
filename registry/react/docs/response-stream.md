@@ -9,7 +9,11 @@ An answer as it arrives: the text so far, in paragraphs, with the newest words f
 ## Example
 
 ```tsx
-<ResponseStream aria-live="off" text={answer} status={turn.stage === "streaming" ? "streaming" : "complete"} />
+<ResponseStream
+  aria-live="off"
+  text={answer}
+  status={turn.stage === "streaming" ? "streaming" : "complete"}
+/>
 ```
 
 From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L206), where it builds and runs; the names it uses without defining them come from that page.

@@ -92,10 +92,14 @@
           <option value="glass">{t('interactions.glass')}</option>
         </select>
       </label>
-      <div class="interaction-preview" data-shown={String(shown)}><div><span>{t('interactions.sample')}</span></div></div>
+      <div class="interaction-preview" data-shown={String(shown)}>
+        <div><span>{t('interactions.sample')}</span></div>
+      </div>
       <div class="interaction-tools">
-        <button type="button" onclick={() => shown = !shown}>{t('interactions.preview')}</button>
-        <button type="button" onclick={() => openCommands()} aria-keyshortcuts="Control+k Meta+k">{t('interactions.commands')}</button>
+        <button type="button" onclick={() => (shown = !shown)}>{t('interactions.preview')}</button>
+        <button type="button" onclick={() => openCommands()} aria-keyshortcuts="Control+k Meta+k"
+          >{t('interactions.commands')}</button
+        >
         <button type="button" onclick={() => resetInteractions()}>{t('interactions.reset')}</button>
       </div>
     </section>

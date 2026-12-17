@@ -123,7 +123,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 778,
+        "line": 786,
         "code": "<Citations>\n  <p className=\"text-sm leading-6\">\n    {texts.evidence.contrast}\n    <CitationMarker\n      sourceId=\"wcag\"\n      index={1}\n      label={texts.evidence.source(1, sources[0]?.title ?? \"\")}\n    />.{\" \"}\n    {texts.evidence.oklch}\n    <CitationMarker\n      sourceId=\"oklch\"\n      index={2}\n      label={texts.evidence.source(2, sources[1]?.title ?? \"\")}\n    />,{\" \"}\n    {texts.evidence.motion}\n    <CitationMarker sourceId=\"motion\" index={3} label={texts.evidence.source(3, sources[2]?.title ?? \"\")} />.\n  </p>\n  <CitationSources title={texts.evidence.sourcesTitle} sources={sources} />\n</Citations>"
       }
     ]

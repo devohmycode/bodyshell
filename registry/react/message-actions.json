@@ -119,7 +119,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 213,
+        "line": 217,
         "code": "<MessageActions label={texts.conversation.answerActions}>\n  <MessageCopyAction text={answer} labels={copyLabels} />\n  <MessageAction label={texts.conversation.regenerate} onClick={onRetry}>\n    <RotateCwIcon />\n  </MessageAction>\n  <MessageFeedback value={feedback} onValueChange={setFeedback} labels={feedbackLabels} />\n</MessageActions>"
       }
     ]

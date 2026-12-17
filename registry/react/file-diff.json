@@ -121,7 +121,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 687,
+        "line": 695,
         "code": "<FileDiff file=\"src/theme/bundledThemes.ts\" lines={DIFF} labels={diffLabels} />"
       }
     ]

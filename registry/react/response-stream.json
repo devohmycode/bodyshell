@@ -48,7 +48,7 @@
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
         "line": 206,
-        "code": "<ResponseStream aria-live=\"off\" text={answer} status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"} />"
+        "code": "<ResponseStream\n  aria-live=\"off\"\n  text={answer}\n  status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"}\n/>"
       }
     ]
   },

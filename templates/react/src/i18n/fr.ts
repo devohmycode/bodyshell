@@ -944,7 +944,8 @@ Ajoutez une entrée à SPECS dans src/theme/bundledThemes.ts, puis choisissez le
         checkpoint: "Point de reprise",
         checkpointDetail: "14 h 32, 3 fichiers",
         session: {
-          guide: "Reprenez le brouillon ou restaurez le point de reprise pour essayer une autre réponse. Les messages en attente partent à la fin de la réponse.",
+          guide:
+            "Reprenez le brouillon ou restaurez le point de reprise pour essayer une autre réponse. Les messages en attente partent à la fin de la réponse.",
           result: "Le thème sombre est enregistré. Cette modification simulée ne se produit qu’une fois.",
           a: "Le nouveau thème est prêt.",
           b: "Ouvrez Apparence et choisissez Sombre.",

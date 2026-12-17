@@ -315,7 +315,10 @@ const todos = computed<TodoItem[]>(() =>
       </p>
       <div class="demo-chat">
         <!-- @bodyshell-example message-scroller -->
-        <MessageScroller class="demo-chat__thread" :announcement="live?.id ? t(`gallery.agents.milestones.${live.stoppedAt ? 'stopped' : live.stage}`) : ''">
+        <MessageScroller
+          class="demo-chat__thread"
+          :announcement="live?.id ? t(`gallery.agents.milestones.${live.stoppedAt ? 'stopped' : live.stage}`) : ''"
+        >
           <template v-for="turn in turns" :key="turn.id">
             <ChatMessage
               :id="messageId(turn.id)"

@@ -171,7 +171,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 885,
+        "line": 893,
         "code": "<EditApproval\n  title={labels.question}\n  request={request}\n  expired={sample.expired}\n  risk=\"medium\"\n  result={result}\n  onDecision={answer}\n  labels={{ ...t.ui.editApproval, approval: t.ui.approval, diff: t.ui.diff, call: t.ui.toolCall }}\n/>"
       }
     ]

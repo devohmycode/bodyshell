@@ -133,7 +133,8 @@ export function followTheme(onChange?: (look: Look) => void): void {
       const now = JSON.stringify([dark, chosenFor(prefs, dark ? "dark" : "light")]);
       const changed = shown !== undefined && shown !== now;
       shown = now;
-      if (changed && fades()) document.startViewTransition(() => paintAll(prefs, dark)).ready.catch(() => undefined);
+      if (changed && fades())
+        document.startViewTransition(() => paintAll(prefs, dark)).ready.catch(() => undefined);
       else paintAll(prefs, dark);
     });
   });
