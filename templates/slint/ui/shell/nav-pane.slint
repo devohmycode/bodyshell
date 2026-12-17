@@ -3,7 +3,7 @@
 
 import { Theme } from "../theme.slint";
 import { AppState, Page } from "../state.slint";
-import { FocusRing } from "../components.slint";
+import { FocusRing, ListBox } from "../components.slint";
 
 component NavItem inherits Rectangle {
     in property <image> icon;
@@ -11,6 +11,7 @@ component NavItem inherits Rectangle {
     in property <bool> selected;
     in property <bool> folded;
     callback activated();
+    callback menu();
 
     property <bool> keyboard-focus;
 
@@ -74,6 +75,9 @@ component NavItem inherits Rectangle {
         }
         ta := TouchArea {
             pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.right) {
+                    root.menu();
+                }
                 if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
                     fs.focus();
                     root.keyboard-focus = false;
@@ -96,6 +100,60 @@ component NavItem inherits Rectangle {
 
 export component NavPane inherits Rectangle {
     in property <bool> folded;
+    public function show-commands() {
+        if (!commands.is-open) {
+            commands.show();
+        }
+    }
+    property <[Page]> targets: [
+        Page.home,
+        // @bodyshell:if gallery
+        Page.components,
+        // @bodyshell:end
+        Page.appearance, Page.about
+    ];
+    commands := PopupWindow {
+        x: root.width;
+        y: 4px;
+        width: 240px;
+        height: choices.preferred-height + 16px;
+        close-policy: close-on-click-outside;
+        forward-focus: choices;
+        Rectangle {
+            background: Theme.c.card-bg.with-alpha(1);
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.c.border;
+        }
+        FocusScope {
+            capture-key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    commands.close();
+                    return accept;
+                }
+                return reject;
+            }
+            choices := ListBox {
+                x: 8px;
+                y: 8px;
+                width: parent.width - 16px;
+                label: @tr("Navigation");
+                visible-rows: root.targets.length;
+                current-index: 0;
+                items: [
+                    @tr("Home"),
+                    // @bodyshell:if gallery
+                    @tr("Components"),
+                    // @bodyshell:end
+                    @tr("Appearance"), @tr("About")
+                ];
+                activated(index) => {
+                    commands.close();
+                    AppState.page = root.targets[index];
+                }
+            }
+        }
+    }
     width: root.folded ? Theme.pane-folded-width : Theme.pane-width;
     animate width { duration: Theme.slow; easing: ease-in-out; }
     clip: true;
@@ -104,6 +162,7 @@ export component NavPane inherits Rectangle {
         padding: 4px;
         spacing: 4px;
         NavItem {
+            menu => { root.show-commands(); }
             icon: @image-url("../icons/home.svg");
             text: @tr("Home");
             folded: root.folded;
@@ -114,6 +173,7 @@ export component NavPane inherits Rectangle {
         }
         // @bodyshell:if gallery
         NavItem {
+            menu => { root.show-commands(); }
             icon: @image-url("../icons/components.svg");
             text: @tr("Components");
             folded: root.folded;
@@ -127,6 +187,7 @@ export component NavPane inherits Rectangle {
             vertical-stretch: 1;
         }
         NavItem {
+            menu => { root.show-commands(); }
             icon: @image-url("../icons/appearance.svg");
             text: @tr("Appearance");
             folded: root.folded;
@@ -136,6 +197,7 @@ export component NavPane inherits Rectangle {
             }
         }
         NavItem {
+            menu => { root.show-commands(); }
             icon: @image-url("../icons/about.svg");
             text: @tr("About");
             folded: root.folded;

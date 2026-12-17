@@ -25,7 +25,7 @@ A floating panel opened by a click on its trigger, for a short form or some deta
 </AppPopover>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L182), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L183), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppPopover
 

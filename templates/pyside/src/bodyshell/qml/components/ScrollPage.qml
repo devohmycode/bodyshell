@@ -16,6 +16,12 @@ ScrollView {
     contentHeight: column.implicitHeight + 2 * column.y
     clip: true
 
+    // A spacing or language change can move the focused control outside the viewport.
+    onContentHeightChanged: Qt.callLater(function() {
+        if (page.visible && page.Window.window)
+            page.reveal(page.Window.window.activeFocusItem)
+    })
+
     // Scrolls just enough to show an item of the page, with a margin around it.
     function reveal(item) {
         let inside = false
@@ -48,10 +54,10 @@ ScrollView {
     ColumnLayout {
         id: column
 
-        x: Math.max(24, (page.availableWidth - width) / 2)
-        y: 28
-        width: Math.min(page.availableWidth - 48, 780)
-        spacing: 16
+        x: (page.availableWidth - width) / 2
+        y: shell.compact ? 14 : 28
+        width: Math.min(page.availableWidth - (shell.compact ? 24 : 48), 780)
+        spacing: shell.compact ? 8 : 16
 
         Label {
             objectName: "page-title"
@@ -59,7 +65,7 @@ ScrollView {
             text: page.title
             font.pixelSize: 26
             font.weight: Font.DemiBold
-            elide: Text.ElideRight
+            wrapMode: Text.Wrap
         }
 
         Label {

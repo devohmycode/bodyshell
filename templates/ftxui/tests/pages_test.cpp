@@ -52,7 +52,7 @@ TEST_SUITE("pages") {
     CHECK(test::contains(s, "Pour commencer"));
     CHECK(test::contains(s, "3. Compilez et lancez ctest"));
     CHECK(a->scroll().max() == 0);
-    CHECK(test::trimmed(s[23]) == " ↑↓ déplacer  Entrée ouvrir  Tab focus  Ctrl+B volet  ? aide  q quitter");
+    CHECK(test::trimmed(s[23]) == " ↑↓ déplacer  Entrée ouvrir  Tab focus  Ctrl+P Actions  ? aide  q quitter");
   }
 
   TEST_CASE("appearance: the language list opens and chooses with the keys") {

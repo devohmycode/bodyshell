@@ -6,13 +6,14 @@
 
 import { decodePasteBytes, type KeyEvent } from '@opentui/core';
 import { usePaste } from '@opentui/react';
-import { useReducer, useRef } from 'react';
+import { useReducer, useRef, useImperativeHandle, type Ref } from 'react';
 import { isCtrl, isEnter, isKey, typed, useKeys } from '../../keys.ts';
 import { T, useUi } from '../../ui.tsx';
 
 export const COMPOSER_MAX_LINES = 5;
 
 export interface ComposerProps {
+  lineBreak?: Ref<() => void>;
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
@@ -120,9 +121,12 @@ export function composerRows(value: string, width: number): number {
   return Math.min(COMPOSER_MAX_LINES, layoutText(value, room, [...value].length).rows.length);
 }
 
-export function Composer({ value, onChange, onSubmit, recall, placeholder, notice, busy = false, focused, width }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, recall, placeholder, notice, busy = false, focused, width, lineBreak }: ComposerProps) {
   const { theme } = useUi();
   const editing = useEditing(value, onChange);
+  useImperativeHandle(lineBreak, () => () => {
+    if (!busy) editing.edit(insertAt(editing.current(), '\n'));
+  });
   const cursor = editing.cursor;
   const active = focused && !busy;
   useKeys(active, (key) => {

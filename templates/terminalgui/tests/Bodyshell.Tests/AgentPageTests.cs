@@ -373,6 +373,35 @@ public class AgentPageTests
     }
 
     /// <summary>The app on the Agent page, its demo on a clock the test moves, the focus in the composer.</summary>
+    [Theory]
+    [InlineData(80, 24, LanguageChoice.English, "failure", "resume")]
+    [InlineData(120, 40, LanguageChoice.French, "erreur", "reprendre")]
+    public void ActionsRestoreDraft(int width, int height, LanguageChoice language, string failure, string resume)
+    {
+        using AgentTerminal agent = new(width, height, new AppSettings { Language = language, Symbols = SymbolsChoice.Ascii });
+        var terminal = agent.Terminal;
+        terminal.Type("draft");
+        terminal.Press(Key.P.WithCtrl);
+        Assert.True(terminal.Shell.DialogOpen);
+        terminal.Type("zzzz");
+        terminal.Press(Key.Esc);
+        Assert.True(agent.Page.Composer.HasFocus);
+        Assert.Equal("draft", agent.Page.Composer.Draft);
+        terminal.Press(Key.P.WithCtrl);
+        terminal.Press(Key.Enter);
+        Assert.True(agent.Page.Session.Chat.Busy);
+        terminal.Press(Key.P.WithCtrl);
+        terminal.Type(failure);
+        terminal.Press(Key.Enter);
+        Assert.Equal(AgentStatus.Error, agent.Page.Session.Chat.Status);
+        terminal.Type("next");
+        terminal.Press(Key.P.WithCtrl);
+        terminal.Type(resume);
+        terminal.Press(Key.Enter);
+        Assert.True(agent.Page.Session.Chat.Busy);
+        Assert.Equal("next", agent.Page.Composer.Draft);
+    }
+
     private sealed class AgentTerminal : IDisposable
     {
         public AgentTerminal(int width = 80, int height = 24, AppSettings? settings = null, TerminalEnv? env = null)

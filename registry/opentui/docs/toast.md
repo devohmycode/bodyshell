@@ -23,7 +23,7 @@ From `src/pages/components.tsx`, line 181:
 <Button label={t('gallery.notify')} onPress={() => notify(t('gallery.notified'), 'success')} focused={isFocused(3)} />
 ```
 
-From `src/shell/app.tsx`, line 320:
+From `src/shell/app.tsx`, line 323:
 
 ```tsx
 <Toast message={toast.message} tone={toast.tone} maxWidth={toastMax} />

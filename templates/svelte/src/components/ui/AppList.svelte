@@ -266,7 +266,9 @@
     </li>
   {/each}
   {#if items.length === 0}
-    <li class="list__empty" role="presentation">{emptyText ?? t('controls.list.empty')}</li>
+    <li class="list__empty" role="option" aria-disabled="true" aria-selected="false">
+      {emptyText ?? t('controls.list.empty')}
+    </li>
   {/if}
 </ul>
 

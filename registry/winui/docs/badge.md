@@ -16,7 +16,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 415:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 426:
 
 ```xaml
 <!-- WinUI's InfoBadge: neutral (Informational), accent (Attention), success, warning (Caution), danger (Critical). -->

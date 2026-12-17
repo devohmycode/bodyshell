@@ -36,36 +36,47 @@ export component AppWindow inherits Window {
     preferred-height: 720px;
     default-font-size: Theme.body;
 
-    VerticalLayout {
-        TitleBar {
-            maximized: root.maximized;
-            minimize => {
-                root.minimized = true;
+    FocusScope {
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if (event.modifiers.control && event.text == "k") {
+                pane.show-commands();
+                return accept;
             }
-            toggle-maximize => {
-                root.maximized = !root.maximized;
-            }
-            close => {
-                root.close();
-            }
+            return reject;
         }
-        HorizontalLayout {
-            NavPane {
-                folded: AppState.pane-folded;
+        VerticalLayout {
+            TitleBar {
+                maximized: root.maximized;
+                minimize => {
+                    root.minimized = true;
+                }
+                toggle-maximize => {
+                    root.maximized = !root.maximized;
+                }
+                close => {
+                    root.close();
+                }
             }
-            // the content sheet, a lighter layer with a rounded corner as in Windows 11's apps
-            Rectangle {
-                background: Theme.c.content-bg;
-                border-top-left-radius: Theme.radius;
-                border-width: 1px;
-                border-color: Theme.c.border;
-                clip: true;
-                if AppState.page == Page.home: HomePage { }
-                // @bodyshell:if gallery
-                if AppState.page == Page.components: GalleryPage { }
-                // @bodyshell:end
-                if AppState.page == Page.appearance: AppearancePage { }
-                if AppState.page == Page.about: AboutPage { }
+            HorizontalLayout {
+                pane := NavPane {
+                    folded: AppState.pane-folded;
+                }
+                // the content sheet, a lighter layer with a rounded corner as in Windows 11's apps
+                Rectangle {
+                    background: Theme.c.content-bg;
+                    border-top-left-radius: Theme.radius;
+                    border-width: 1px;
+                    border-color: Theme.c.border;
+                    clip: true;
+                    if AppState.page == Page.home: HomePage { }
+                    // @bodyshell:if gallery
+                    if AppState.page == Page.components: GalleryPage { }
+                    // @bodyshell:end
+                    if AppState.page == Page.appearance: AppearancePage { }
+                    if AppState.page == Page.about: AboutPage { }
+                }
             }
         }
     }

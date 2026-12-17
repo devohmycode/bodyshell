@@ -181,6 +181,15 @@ impl Demo {
 }
 
 impl Source for Demo {
+    fn demo_action(&mut self, at: Duration, resume: bool) -> bool {
+        self.stop();
+        if resume {
+            self.exchanges = self.exchanges.saturating_sub(1);
+            self.send("", at);
+        }
+        true
+    }
+
     fn send(&mut self, _text: &str, at: Duration) {
         let script = if self.exchanges == 0 { first() } else { next() };
         self.exchanges += 1;

@@ -83,6 +83,7 @@ and `?` opens them all.
 | Tab, Shift+Tab | move the focus between the pane and the content, then between the controls of the page |
 | 1 … 9 | open the page with this number in the pane |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes; an action that cannot run now is marked Unavailable |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no field has the focus) |
@@ -257,6 +258,11 @@ component](https://github.com/devohmycode/bodyshell/blob/main/registry/README.md
 The Agent page comes second in the pane. The conversation takes the room on top and scrolls; the composer is pinned
 to the bottom, under a rule, with a status line (the model's name, how full its context is, what the agent is doing).
 No component calls a model: each draws the state it is given, and the page changes that state as events arrive.
+
+While the demo answers, Ctrl+P offers **Simulate failure**: the demo stops and the turn ends with the error "Test
+runner offline". After an error, or after Esc stopped the answer, **Resume run** plays the interrupted exchange again
+without another message, and the draft stays as it is. Both are offered only when the source is the demo
+(`DemoAgent`).
 
 | Component | File (`src/Bodyshell/Agents/Components/`) | What it shows |
 |---|---|---|

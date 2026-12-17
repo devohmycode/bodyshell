@@ -24,6 +24,7 @@ mod pages;
 mod platform;
 // @bodyshell:if agents
 mod plugins;
+mod replay;
 // @bodyshell:end
 mod settings;
 mod theme;

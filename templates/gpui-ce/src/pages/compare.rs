@@ -134,7 +134,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
         .child(look::stat(p, format!("−{}", crate::i18n::percent((faster * 100.).round())), tr("Time per task"), Some((tr("vs solo").into(), look::hue(p, Hue::Emerald)))))
         .child(look::stat(p, "250", tr("Tasks over 5 suites"), None));
 
-    vec![
+    let mut sections = vec![
         controls::page_header(p, tr("Comparison"), tr("The same task given to three agents, side by side. Then the benchmarks: each agent alone, or orchestrating sub-agents.")),
         task,
         columns.into_any_element(),
@@ -151,7 +151,11 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
             .pt_2()
             .child(controls::info_bar(p, L::Info, tr("Demo figures, made up to show the views: plug in your own runs and benchmarks."), false))
             .into_any_element(),
-    ]
+    ];
+    if let Some(recording) = super::chat::recording_summary(shell, p, cx, crate::app::Page::Compare) {
+        sections.insert(1, recording);
+    }
+    sections
 }
 
 // ---------------------------------------------------------------- side by side

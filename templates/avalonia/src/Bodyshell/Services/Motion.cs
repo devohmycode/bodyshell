@@ -74,4 +74,32 @@ public static class Motion
     }
 
     private static void Apply(Window window) => window.Classes.Set("reduced-motion", !Enabled);
+
+    // A menu (a context menu or a button's menu) appears where it was asked for: it fades in, in 200 ms, on the motion
+    // catalogue's "rise" curve (MotionRise in Soft.axaml); with reduced motion it shows at once. Menus open in a window
+    // of their own, outside the selectors that start with Window, so this is decided here, each time one shows. Its
+    // items take the keys at once: the fade never holds the focus back.
+    static Motion()
+    {
+        Control.LoadedEvent.AddClassHandler<ContextMenu>((menu, _) => Reveal(menu));
+        Control.LoadedEvent.AddClassHandler<MenuFlyoutPresenter>((menu, _) => Reveal(menu));
+    }
+
+    /// <summary>How long a menu takes to appear in full motion.</summary>
+    public static readonly TimeSpan MenuReveal = TimeSpan.FromMilliseconds(200);
+
+    private static void Reveal(Control menu)
+    {
+        menu.Transitions = null;
+        if (!Enabled)
+        {
+            menu.Opacity = 1;
+            return;
+        }
+        menu.Opacity = 0;
+        var easing = Avalonia.Application.Current?.FindResource("MotionRise") as Avalonia.Animation.Easings.Easing
+                     ?? new Avalonia.Animation.Easings.CubicEaseOut();
+        menu.Transitions = [new Avalonia.Animation.DoubleTransition { Property = Avalonia.Visual.OpacityProperty, Duration = MenuReveal, Easing = easing }];
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => menu.Opacity = 1, Avalonia.Threading.DispatcherPriority.Render);
+    }
 }

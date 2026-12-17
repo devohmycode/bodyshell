@@ -16,7 +16,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 492:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 503:
 
 ```xaml
 <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Header="{x:Bind Loc.Get('gallery.collapsible.header')}">

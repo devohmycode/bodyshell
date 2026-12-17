@@ -129,14 +129,68 @@ public sealed partial class ComponentsPageViewModel : ObservableObject, IDisposa
     public ObservableCollection<string> Projects { get; } =
         ["Website", "Notebook", "Mockup", "Archive", "Brochure", "Newsletter", "Podcast", "Roadmap"];
 
-    [ObservableProperty] private string? _selectedProject;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ItemActionCommand))]
+    private string? _selectedProject;
+
     [ObservableProperty] private string _listStatus = "";
+
+    /// <summary>The item a context menu was opened for, while it is open; null for a key pressed in the list.</summary>
+    public string? MenuTarget { get; set; }
+
+    /// <summary>Raised after an action changed the list, with the item the focus should go to (null: none left).</summary>
+    public event Action<string?>? ProjectFocusRequested;
 
     [RelayCommand]
     private void OpenProject(string? project)
     {
         if (project is not null)
             ListStatus = _loc.Format("components.list.opened", project);
+    }
+
+    private bool CanRunItemAction(string? key) => SelectedProject is not null;
+
+    /// <summary>
+    /// An action on the selected item, from its menu or its key. It runs on the item the menu was opened for, and only
+    /// if that item is still there and still selected; otherwise nothing happens and the status says why.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRunItemAction))]
+    private void ItemAction(string? key)
+    {
+        var target = MenuTarget ?? SelectedProject;
+        if (target is null || !Projects.Contains(target) || target != SelectedProject)
+        {
+            ListStatus = _loc["components.list.stale"];
+            return;
+        }
+        var label = _loc[key ?? ""];
+        var index = Projects.IndexOf(target);
+        switch (key)
+        {
+            case "components.menu.duplicate":
+                var copy = CopyName(target);
+                Projects.Insert(index + 1, copy);
+                SelectedProject = copy;
+                ProjectFocusRequested?.Invoke(copy);
+                break;
+            case "components.menu.delete":
+                Projects.RemoveAt(index);
+                // The focus goes to the item that took its place, else the one before, else the list itself.
+                SelectedProject = Projects.Count == 0 ? null : Projects[Math.Min(index, Projects.Count - 1)];
+                ProjectFocusRequested?.Invoke(SelectedProject);
+                break;
+        }
+        ListStatus = _loc.Format("components.list.action", label, target);
+    }
+
+    private string CopyName(string name)
+    {
+        for (var n = 2; ; n++)
+        {
+            var candidate = $"{name} ({n})";
+            if (!Projects.Contains(candidate))
+                return candidate;
+        }
     }
 
     // ── table ──

@@ -234,7 +234,7 @@ bool Shell::tick() {
   }
   // @bodyshell:if agents
   // an approval takes the focus when it comes, if the Agent page is on screen
-  if (agent_->take_focus() && pages_[page_] == agent_) {
+  if (actions_.empty() && agent_->take_focus() && pages_[page_] == agent_) {
     focus_ = Focus::Content;
   }
   // @bodyshell:end
@@ -262,12 +262,224 @@ void Shell::move_focus(bool forward) {
 
 // ---------------------------------------------------------------- keys and mouse
 
+// Freeze the targets until the palette closes. Background events can change the
+// current approval or complete a turn while someone types a query.
+void Shell::open_actions() {
+  query_.clear();
+  match_ = 0;
+  std::string scope(tr("actions.item"));
+  std::function<std::string()> check;
+  const std::string enter(tr("key.enter"));
+  auto add = [&](i18n::Key key, std::function<void()> run, std::string shortcut = {}, std::string disabled = {}) {
+    auto reason = [check, disabled] {
+      if (check) {
+        const auto stale = check();
+        if (!stale.empty()) {
+          return stale;
+        }
+      }
+      return disabled;
+    };
+    actions_.push_back({std::string(tr(key)), std::move(run), scope, std::move(shortcut), std::move(reason)});
+  };
+  if (focus_ == Focus::Pane) {
+    const auto index = static_cast<std::size_t>(cursor_);
+    add(pages_[index]->title(), [this, index] { open_at(index); }, enter);
+  } else if (!page().controls().empty()) {
+    const auto index = static_cast<std::size_t>(page().control);
+    const auto& control = page().controls()[index];
+    check = [this, index, component = control.component] {
+      const auto& controls = page().controls();
+      return index < controls.size() && controls[index].component == component ? std::string()
+                                                                               : std::string(tr("actions.stale"));
+    };
+    const bool tick = control.kind == ControlKind::Check;
+    add("actions.activate", [this, tick] { OnEvent(tick ? ftxui::Event::Character(' ') : ftxui::Event::Return); },
+        tick ? std::string(tr("key.space")) : enter);
+  }
+  // @bodyshell:if agents
+  if (focus_ == Focus::Content && pages_[page_] == agent_) {
+    const auto part = agent_->part;
+    const auto activity = agent_->conversation.activity;
+    const auto* pending = agent_->conversation.pending();
+    const auto target = pending ? pending->id : std::string();
+    check = [this, part, activity, target, selected = agent_->selected] {
+      const auto* current = agent_->conversation.pending();
+      if (part != agent_->part || activity != agent_->conversation.activity ||
+          selected != agent_->selected || target != (current ? current->id : std::string())) {
+        return std::string(tr("actions.stale"));
+      }
+      return std::string();
+    };
+    auto key = [&](i18n::Key name, ftxui::Event event, std::string shortcut, std::string disabled = {}) {
+      add(name, [this, event] { agent_->on_key(event); }, std::move(shortcut), std::move(disabled));
+    };
+    const bool idle = agent::takes_text(activity);
+    const auto busy = idle ? std::string() : std::string(tr("actions.busy"));
+    if (part == AgentPage::Part::Approval && pending) {
+      key("agent.choice.deny", ftxui::Event::Character('n'), "n");
+      key("agent.choice.once", ftxui::Event::Character('y'), "y");
+      key("agent.choice.always", ftxui::Event::Character('a'), "a");
+    } else if (part == AgentPage::Part::Conversation) {
+      key("hint.follow", ftxui::Event::End, std::string(tr("key.end")));
+      if (agent_->conversation.folds() > 0) {
+        key("hint.fold", ftxui::Event::Return, enter);
+      }
+      key(pending ? i18n::Key("hint.answer") : i18n::Key("hint.composer"), ftxui::Event::Tab, "Tab");
+    } else {
+      key("hint.conversation", ftxui::Event::Tab, "Tab");
+      key("hint.new_line", ftxui::Event::CtrlO, "Ctrl+O", busy);
+      const bool blank = agent_->composer.text.find_first_not_of(" \n\t") == std::string::npos;
+      key("hint.send", ftxui::Event::Return, enter, idle && blank ? std::string(tr("actions.blank")) : busy);
+    }
+    scope = tr("actions.page");
+    add("hint.stop", [this] { agent_->interrupt(false); }, part == AgentPage::Part::Conversation ? "" : "Esc",
+        idle ? std::string(tr("actions.idle")) : std::string());
+    if (agent_->is_demo()) {
+      if (!pending) {
+        add("actions.failure", [this] { agent_->interrupt(true); }, {},
+            idle ? std::string(tr("actions.idle")) : std::string());
+      }
+      if (activity == agent::Activity::Error) {
+        add("actions.retry", [this] { agent_->restart(); });
+      } else {
+        add("actions.resume", [this] { agent_->restart(); }, {},
+            activity == agent::Activity::Stopped ? std::string() : std::string(tr("actions.nothing")));
+      }
+    }
+  }
+  // @bodyshell:end
+  check = {};
+  scope = tr("actions.page");
+  if (focus_ == Focus::Pane) {
+    add("actions.focus", [this] { move_focus(true); }, "Tab");
+  } else if (pane_shown()) {
+    add("hint.pane", [this] { focus_ = Focus::Pane; });
+  }
+  scope = tr("actions.app");
+  for (std::size_t i = 0; i < pages_.size(); ++i) {
+    add(pages_[i]->title(), [this, i] { open_at(i); }, std::to_string(i + 1));
+  }
+  add("help.pane", [this] { toggle_pane(); }, "Ctrl+B");
+  add("actions.theme", [this] {
+    change([this](auto& value) {
+      value.theme = dark() ? settings::ThemeChoice::Light : settings::ThemeChoice::Dark;
+    });
+  });
+  add("actions.language", [this] {
+    change([this](auto& value) {
+      value.language = lang() == i18n::Lang::En ? settings::LanguageChoice::Fr : settings::LanguageChoice::En;
+    });
+  });
+  add("help.title", [this] { help_ = true; }, "?");
+  add("hint.quit", [this] { quit(); }, "Ctrl+C");
+}
+
+std::vector<std::size_t> Shell::matches() const {
+  auto lower = [](std::string value) {
+    for (char& c : value) {
+      if (c >= 'A' && c <= 'Z') {
+        c = static_cast<char>(c - 'A' + 'a');
+      }
+    }
+    return value;
+  };
+  const auto needle = lower(query_);
+  std::vector<std::size_t> found;
+  for (std::size_t i = 0; i < actions_.size(); ++i) {
+    const auto& action = actions_[i];
+    if (lower(action.label + " " + action.scope + " " + action.shortcut).find(needle) != std::string::npos) {
+      found.push_back(i);
+    }
+  }
+  return found;
+}
+
+void Shell::action_key(const ftxui::Event& event) {
+  const auto found = matches();
+  if (event == ftxui::Event::Escape || event == ftxui::Event::CtrlP) {
+    actions_.clear();
+  } else if (event == ftxui::Event::Return && !found.empty()) {
+    if (!actions_[found[match_]].reason().empty()) {
+      return;
+    }
+    auto run = std::move(actions_[found[match_]].run);
+    actions_.clear();
+    run();
+  } else if (event == ftxui::Event::ArrowDown && match_ + 1 < found.size()) {
+    ++match_;
+  } else if (event == ftxui::Event::ArrowUp && match_ > 0) {
+    --match_;
+  } else if (event == ftxui::Event::Backspace && !query_.empty()) {
+    const auto glyphs = ftxui::Utf8ToGlyphs(query_);
+    query_.resize(query_.size() - glyphs.back().size());
+    match_ = 0;
+  } else if (event.is_character() && query_.size() < 128) {
+    query_ += event.character();
+    match_ = 0;
+  }
+}
+
+ftxui::Element Shell::draw_actions() const {
+  const auto& t = theme_;
+  const int width = std::min(width_ - 2, 68);
+  const auto found = matches();
+  ftxui::Elements lines;
+  const auto query = std::string(tr("actions.search")) + " (" + std::to_string(found.size()) + "): " + query_ + "_";
+  lines.push_back(styled(text::truncate(query, width - 4, "..."), t.accent()));
+  if (found.empty()) {
+    lines.push_back(styled(tr("actions.empty"), t.muted()));
+  }
+  const bool grouped = width_ >= 120 && height_ >= 28;
+  const std::size_t count = grouped ? 16 : 8;
+  const auto start = match_ >= count ? match_ - count + 1 : 0;
+  std::string group;
+  for (auto i = start; i < std::min(found.size(), start + count); ++i) {
+    const auto& action = actions_[found[i]];
+    if (grouped && group != action.scope) {
+      group = action.scope;
+      lines.push_back(styled(group, t.bold()));
+    }
+    const bool disabled = !action.reason().empty();
+    const std::string prefix = i == match_ ? "> " : "  ";
+    const std::string hint = disabled ? std::string(tr("actions.disabled")) : action.shortcut;
+    const auto columns = width - 5 - text::width(hint);
+    const auto label = text::pad(text::truncate(prefix + action.label, columns, "..."), columns);
+    lines.push_back(styled(label + " " + hint, disabled ? t.muted() : i == match_ ? t.selected(true) : t.text()));
+  }
+  if (!found.empty()) {
+    const auto& action = actions_[found[match_]];
+    auto target = action.scope + " / " + std::string(tr(page().title()));
+    const auto reason = action.reason();
+    if (!reason.empty()) {
+      target += " - " + reason;
+    }
+    lines.push_back(styled(text::truncate(target, width - 4, "..."), t.muted()));
+  }
+  lines.push_back(styled(tr("actions.keys"), t.muted()));
+  return boxed(ftxui::vbox(std::move(lines)), *t.sym,
+               {.border = t.border(true),
+                .title = std::string(tr("actions.title")),
+                .title_style = t.bold(),
+                .padding = {.left = 1, .right = 1},
+                .fill = t.surface()}) |
+         fixed_width(width);
+}
+
 bool Shell::OnEvent(ftxui::Event event) {
   if (event.is_mouse()) {
-    return on_mouse(std::move(event));
+    return !actions_.empty() || on_mouse(std::move(event));
   }
   if (event == ftxui::Event::CtrlC) {
     quit();
+    return true;
+  }
+  if (!actions_.empty()) {
+    action_key(event);
+    return true;
+  }
+  if (!dialog_ && !help_ && event == ftxui::Event::CtrlP) {
+    open_actions();
     return true;
   }
   const bool is_q = event == ftxui::Event::Character('q');
@@ -501,6 +713,9 @@ ftxui::Element Shell::OnRender() {
   if (help_) {
     layers.push_back(draw_help() | ftxui::center);
   }
+  if (!actions_.empty()) {
+    layers.push_back(draw_actions() | ftxui::center);
+  }
   return ftxui::dbox(std::move(layers)) | t.base();
 }
 
@@ -646,6 +861,7 @@ std::vector<Shell::Hint> Shell::hints() const {
   std::vector<Hint> out;
   // @bodyshell:if agents
   if (focus_ == Focus::Content && pages_[page_] == agent_) {
+    out.push_back(hint("Ctrl+P", "actions.title", 3));
     for (AgentPage::Hint& each : agent_->hints(pane_shown())) {
       out.push_back(Hint{std::move(each.key), std::move(each.action), each.weight});
     }
@@ -698,6 +914,7 @@ std::vector<Shell::Hint> Shell::hints() const {
   if (focus_ == Focus::Content && pane_shown()) {
     out.push_back(hint(esc, "hint.back", 4));
   }
+  out.push_back(hint("Ctrl+P", "actions.title", 3));
   out.push_back(hint("Ctrl+B", "hint.pane", 3));
   out.push_back(hint("?", "hint.help", 8));
   out.push_back(hint("q", "hint.quit", 9));
@@ -713,9 +930,9 @@ ftxui::Element Shell::draw_help() const {
       {std::string(tr("help.keys.press")), std::string(tr("help.press"))},
       {std::string(tr("help.keys.focus")), std::string(tr("help.focus"))},
       {"1 " + std::string(t.sym->ellipsis) + " 9", std::string(tr("help.number"))},
+      {"?", std::string(tr("help.help"))},
       {"Ctrl+B", std::string(tr("help.pane"))},
       {std::string(tr("key.esc")), std::string(tr("help.esc"))},
-      {"?", std::string(tr("help.help"))},
       {"q, Ctrl+C", std::string(tr("help.quit"))},
       {std::string(tr("help.keys.mouse")), std::string(tr("help.mouse"))},
   };
@@ -740,7 +957,7 @@ ftxui::Element Shell::draw_help() const {
   if (static_cast<int>(lines.size()) + 5 <= height_) {
     lines.push_back(ftxui::text(""));
   }
-  lines.push_back(styled(tr("help.close"), t.muted()));
+  lines.push_back(styled(std::string(tr("help.close")) + "  Ctrl+P " + std::string(tr("actions.title")), t.muted()));
   const int top = static_cast<int>(lines.size()) + 3 <= height_ ? 1 : 0;
   return boxed(ftxui::vbox(std::move(lines)), *t.sym,
                {.border = t.border(true),

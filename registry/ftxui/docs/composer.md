@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.cpp`, line 319:
+From `src/pages/agent.cpp`, line 348:
 
 ```cpp
 std::optional<std::string> notice;

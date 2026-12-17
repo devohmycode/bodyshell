@@ -224,6 +224,17 @@ describe('keys', () => {
     assert.equal(saved.at(-1)?.pane, true);
   });
 
+  it('searches and scrolls the action list with the keyboard', async () => {
+    const app = renderApp();
+    await press(app.stdin, '\u0010', KEY.up);
+    assert.match(app.frame(), /▸ Quit +Ctrl\+C/);
+    await press(app.stdin, KEY.down);
+    assert.match(app.frame(), /▸ Open Home +Enter/);
+    await press(app.stdin, 'theme', KEY.enter);
+    assert.equal(app.saved.at(-1)?.theme, 'light');
+    assert.match(lines(app.frame()).at(-1)!, /Enter open/);
+  });
+
   it('? opens the help with every key, Esc closes it', async () => {
     const { frame, stdin } = renderApp();
     await press(stdin, '?');
@@ -231,6 +242,7 @@ describe('keys', () => {
     for (const text of ['help.move', 'help.change', 'help.open', 'help.digits', 'help.pane', 'help.help'] as const) {
       assert.ok(frame().replace(/\s+/g, ' ').includes(en(text)), text);
     }
+    assert.match(frame(), /Ctrl\+P +Actions/);
     assert.match(lines(frame()).at(-1)!, /Esc close/);
     await press(stdin, KEY.escape);
     assert.doesNotMatch(frame(), /┌ Keys ─/);

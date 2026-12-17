@@ -16,7 +16,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 368:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 379:
 
 ```xaml
 <!-- Turns while the task runs (ComponentsPage.xaml.cs, Sync_Click), and stops when it ends. -->

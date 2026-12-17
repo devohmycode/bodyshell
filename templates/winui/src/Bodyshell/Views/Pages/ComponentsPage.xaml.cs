@@ -29,8 +29,20 @@ public sealed partial class ComponentsPage : LocalizedPage
     {
         InitializeComponent();
         ShowFiles();
+        AttachMailMenu();
         // The fields get their texts from x:Bind as the page loads: their hint or error follows then.
-        Loaded += (_, _) => ShowStates();
+        Loaded += (_, _) =>
+        {
+            ShowStates();
+            SystemPreferences.Changed += SystemPreferences_Changed;
+        };
+        Unloaded += (_, _) => SystemPreferences.Changed -= SystemPreferences_Changed;
+    }
+
+    // Animation effects changed in Windows while the spinner turns: it stands still, or turns again, at once.
+    private void SystemPreferences_Changed(object? sender, EventArgs e)
+    {
+        if (_syncing) SyncRing.IsIndeterminate = SystemPreferences.AnimationsEnabled;
     }
 
     protected override void UpdateTexts()
@@ -144,13 +156,97 @@ public sealed partial class ComponentsPage : LocalizedPage
         }
     }
 
-    // Before the ListView, which keeps Enter for itself.
+    // Before the ListView, which keeps Enter for itself. The item actions' keys are read here too, so they act only
+    // while the focus is in the list, ahead of the page's other shortcuts (the menu example's Ctrl+D).
     private void MailList_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter && FocusManager.GetFocusedElement(XamlRoot) is ListViewItem item)
+        if (FocusManager.GetFocusedElement(XamlRoot) is not ListViewItem item) return;
+        var ctrl = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)
+            .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+        var action = (e.Key, ctrl) switch
         {
+            (VirtualKey.Enter, false) => "open",
+            (VirtualKey.F2, false) => "rename",
+            (VirtualKey.D, true) => "duplicate",
+            (VirtualKey.Delete, false) => "delete",
+            _ => null,
+        };
+        if (action is null || e.KeyStatus.WasKeyDown) return; // a held key acts once
+        e.Handled = true;
+        if (action == "open")
             OpenMail(item);
-            e.Handled = true;
+        else
+            RunMailAction(action, MailList.SelectedItem as ListViewItem);
+    }
+
+    // The item a menu was opened on (a right click, the Menu key or Shift+F10 on an item), while it is open.
+    private ListViewItem? _menuTarget;
+
+    /// <summary>Every item, those added by Duplicate included, opens the same menu.</summary>
+    private void AttachMailMenu()
+    {
+        foreach (var item in MailList.Items.OfType<ListViewItem>()) item.ContextFlyout = MailMenu;
+    }
+
+    private void MailMenu_Opening(object sender, object e)
+    {
+        // A right click on an item outside the selection selects it first: the action goes where the menu points.
+        _menuTarget = MailMenu.Target as ListViewItem;
+        if (_menuTarget is not null && !MailList.SelectedItems.Contains(_menuTarget)) MailList.SelectedItem = _menuTarget;
+    }
+
+    private void MailMenu_Closed(object sender, object e) => _menuTarget = null;
+
+    private void MailAction_Click(object sender, RoutedEventArgs e) =>
+        RunMailAction((string)((MenuFlyoutItem)sender).Tag, _menuTarget);
+
+    /// <summary>Runs an item action on <paramref name="target"/>, if it is still in the list and still selected.</summary>
+    private void RunMailAction(string action, ListViewItem? target)
+    {
+        var items = MailList.Items;
+        var index = target is null ? -1 : items.IndexOf(target);
+        if (target is null || index < 0 || !MailList.SelectedItems.Contains(target))
+        {
+            ListOpened.Text = Loc["gallery.list.stale"];
+            return;
+        }
+        var name = target.Content as string ?? "";
+        var label = Loc[action == "delete" ? "common.delete" : $"gallery.menu.{action}"];
+        ListViewItem? focus = target;
+        switch (action)
+        {
+            case "duplicate":
+                var copy = new ListViewItem { Content = CopyName(name), ContextFlyout = MailMenu };
+                items.Insert(index + 1, copy);
+                MailList.SelectedItem = copy;
+                focus = copy;
+                break;
+            case "delete":
+                items.RemoveAt(index);
+                // The focus goes to the item that took its place, else the one before, else the list itself.
+                focus = items.Count == 0 ? null : (ListViewItem)items[Math.Min(index, items.Count - 1)];
+                MailList.SelectedItem = focus;
+                break;
+        }
+        ListOpened.Text = Loc.Format("gallery.list.action", label, name);
+        // The flyout restores its original focus as it closes. Let that finish, then
+        // realize the inserted row before moving keyboard focus to the new selection.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!MailList.IsLoaded || !ReferenceEquals(MailList.SelectedItem, focus)) return;
+            MailList.UpdateLayout();
+            if (focus is not null) focus.Focus(FocusState.Keyboard);
+            else MailList.Focus(FocusState.Keyboard);
+        });
+    }
+
+    private string CopyName(string name)
+    {
+        var names = MailList.Items.OfType<ListViewItem>().Select(item => item.Content as string).ToHashSet();
+        for (var n = 2; ; n++)
+        {
+            var candidate = $"{name} ({n})";
+            if (!names.Contains(candidate)) return candidate;
         }
     }
 
@@ -284,7 +380,7 @@ public sealed partial class ComponentsPage : LocalizedPage
         if (_syncing) return;
         _syncing = true;
         // Where Windows asks for less motion, the ring stands still and the text says what is going on.
-        SyncRing.IsIndeterminate = new UISettings().AnimationsEnabled;
+        SyncRing.IsIndeterminate = SystemPreferences.AnimationsEnabled;
         SyncRing.IsActive = true;
         SyncStatus.Text = Loc["gallery.spinner.running"];
         await Task.Delay(TimeSpan.FromSeconds(3));

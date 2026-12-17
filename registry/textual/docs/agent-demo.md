@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/bodyshell/pages/agent.py`, line 38:
+From `src/bodyshell/pages/agent.py`, line 41:
 
 ```python
 SOURCE: ClassVar[Callable[[Clock], AgentSource]] = DemoAgent

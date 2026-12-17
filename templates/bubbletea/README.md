@@ -197,6 +197,7 @@ The keyboard does everything; the mouse is a bonus. `?` shows these keys in the 
 | 1 … 9 | open the page with this number in the pane |
 | PgUp, PgDn | scroll the content |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes; an action that cannot run now is marked Unavailable |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no text field has the focus) |
@@ -275,6 +276,11 @@ model, the context used over its limit, what the agent is doing).
 No component calls a model. The page keeps the conversation as plain data (`agent.Conversation`) and changes it with
 one pure function, `agent.Apply(conversation, event, now)`, as the events of the answer arrive; the components draw
 what they are given.
+
+While the demo answers, Ctrl+P offers **Simulate failure**: the demo stops and the turn ends with the error "Test
+runner offline". After an error, or after Esc stopped the answer, **Resume run** plays the interrupted exchange again
+without another message, and the draft stays as it is. Both are offered only when the source is the demo
+(`agent.Player`).
 
 | Component | Function or type | File in `internal/agent/` |
 | --- | --- | --- |

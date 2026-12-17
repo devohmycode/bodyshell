@@ -487,3 +487,50 @@ func TestTheAgentPageFollowsTheTheme(t *testing.T) {
 		t.Errorf("the border of an approval is in the warning colour, got %v", fg)
 	}
 }
+
+func TestActionDraft(t *testing.T) {
+	for _, size := range [][2]int{{80, 24}, {120, 40}} {
+		for _, lang := range []string{"en", "fr"} {
+
+			a, p, _ := agentApp(t, size[0], size[1], map[string]string{"LANG": lang, "NO_COLOR": "1"})
+			a.typeText("Draft").press("ctrl+p").typeText("zzzz")
+			if !get(a, func() bool { return a.shell.actions != nil && len(a.shell.actions.hits()) == 0 }) {
+				t.Fatal("the dialog owns input")
+			}
+			a.press("esc")
+			if !get(a, func() bool { return p.composer.HasFocus() && p.composer.GetText() == "Draft" }) {
+				t.Fatal("draft lost")
+			}
+			a.press("ctrl+p", "enter")
+			if !get(a, func() bool { return p.conv.State.Busy() }) {
+				t.Fatal("send from actions")
+			}
+			a.press("ctrl+p").typeText(a.shell.c.T("action.failure")).press("enter")
+			if !get(a, func() bool { return p.conv.State == agent.StateError }) {
+				t.Fatal("expected a failed turn")
+			}
+			a.typeText("Next").press("ctrl+p").typeText(a.shell.c.T("action.resume")).press("enter")
+			if !get(a, func() bool { return p.conv.State.Busy() && p.composer.GetText() == "Next" }) {
+				t.Fatal("resume lost draft")
+			}
+		}
+	}
+}
+
+func TestActionDuringStreaming(t *testing.T) {
+
+	a, p, clock := agentApp(t, 80, 24, testEnv)
+	a.send("Draft").press("ctrl+p", "down")
+	playUntil(a, clock, p.pending)
+	if !get(a, func() bool { return a.shell.actions != nil && a.shell.actions.index == 1 }) {
+		t.Fatal("the selected row moved")
+	}
+	a.press("enter")
+	if !get(a, func() bool { return a.shell.actions != nil && p.pending() }) {
+		t.Fatal("an expired action ran")
+	}
+	a.press("esc", "ctrl+p").typeText(a.shell.c.T("action.deny")).press("enter")
+	if get(a, p.pending) {
+		t.Fatal("the denial didn't reach the approval")
+	}
+}

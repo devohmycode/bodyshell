@@ -13,6 +13,11 @@ about = "À propos"
 fold = "Replier le volet de navigation"
 unfold = "Déplier le volet de navigation"
 
+[commands]
+title = "Commandes"
+compact = "Espacement compact"
+motion = "Réduire les animations"
+
 [home]
 title = "Bienvenue dans %1"
 intro = "Un point de départ de bureau avec Qt Quick : une fenêtre, un volet de navigation repliable, un thème et deux langues."
@@ -43,9 +48,9 @@ accent_placeholder = "#rrggbb"
 language = "Langue"
 language_hint = "Système suit la langue de l'appareil. Les textes changent aussitôt."
 restore = "Rétablir les réglages par défaut"
-restore_hint = "Rétablit le thème et la couleur d'accent. La langue et le volet de navigation restent tels quels."
+restore_hint = "Rétablit le thème, la couleur d'accent, l'espacement et les animations."
 restore_title = "Rétablir les réglages par défaut ?"
-restore_message = "Le thème et la couleur d'accent reprennent leur valeur par défaut. La langue reste."
+restore_message = "Les réglages d'apparence reprennent leurs valeurs par défaut. La langue et le volet de navigation restent tels quels."
 restore_confirm = "Rétablir"
 restore_cancel = "Annuler"
 settings_file = "Fichier de réglages"

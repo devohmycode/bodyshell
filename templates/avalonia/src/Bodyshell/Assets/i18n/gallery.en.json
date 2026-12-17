@@ -81,6 +81,8 @@
   "components.tabs.history": "History",
   "components.tabs.history_text": "Last change: the home page, two days ago.",
   "components.list.opened": "Opened: {0}",
+  "components.list.action": "{0}: {1}",
+  "components.list.stale": "The selection changed: nothing was done.",
   "components.table.name": "Name",
   "components.table.kind": "Kind",
   "components.table.size": "Size",

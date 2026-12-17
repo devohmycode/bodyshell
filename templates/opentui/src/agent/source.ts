@@ -20,4 +20,7 @@ export interface AgentSource {
    * usage) until it sends done, stopped or error. Events may come at any time, from timers or a network.
    */
   start(message: string, emit: (event: AgentEvent) => void): AgentRun;
+  /** Optional offline example. Each attempt starts a separate assistant turn. */
+  simulateFailure?(emit: (event: AgentEvent) => void): AgentRun;
+  resume?(emit: (event: AgentEvent) => void): AgentRun;
 }

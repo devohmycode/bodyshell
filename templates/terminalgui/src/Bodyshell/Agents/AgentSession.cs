@@ -134,6 +134,35 @@ public sealed class AgentSession
         Changed?.Invoke();
     }
 
+    internal void FailDemo(string message)
+    {
+        if (Source is DemoAgent demo && Chat.Busy)
+        {
+            _run++;
+            demo.Interrupt();
+            Apply(new TurnFailed(message));
+        }
+    }
+
+    internal void ResumeDemo()
+    {
+        if (Source is not DemoAgent demo || Chat.Status is not (AgentStatus.Error or AgentStatus.Stopped))
+        {
+            return;
+        }
+
+        int run = ++_run;
+        Chat = Chat with { Status = AgentStatus.Thinking };
+        Changed?.Invoke();
+        demo.Replay(e =>
+        {
+            if (_run == run)
+            {
+                Emit(e);
+            }
+        });
+    }
+
     private void Apply(AgentEvent e)
     {
         Chat = Events.Apply(Chat, e, Clock.Now);

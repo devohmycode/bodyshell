@@ -194,7 +194,7 @@ public sealed class AgentPage : Page
         base.Dispose(disposing);
     }
 
-    private void Send(string text)
+    internal void Send(string text)
     {
         if (_session.Send(text))
         {

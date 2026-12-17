@@ -269,6 +269,8 @@ public sealed class Composer : View, IFlowItem, IControl
         AddStr(text);
     }
 
+    internal void LineBreak() => Insert(new Rune('\n'));
+
     private void Insert(Rune rune)
     {
         _text.Insert(_cursor++, rune);

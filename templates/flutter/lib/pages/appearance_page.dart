@@ -153,6 +153,16 @@ class _AppearancePageState extends State<AppearancePage> {
             ),
           ),
         ),
+        SwitchListTile(
+          title: Text(l10n.compactSpacing),
+          value: settings.settings.compact,
+          onChanged: settings.setCompact,
+        ),
+        SwitchListTile(
+          title: Text(l10n.reduceMotion),
+          value: settings.settings.reduceMotion,
+          onChanged: settings.setReduceMotion,
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(

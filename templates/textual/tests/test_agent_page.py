@@ -5,7 +5,11 @@ from __future__ import annotations
 import pytest
 from conftest import screen_lines, strips, wait_for
 from textual.pilot import Pilot
+from textual.widgets import Input
 
+from bodyshell import ASCII_VARIABLE
+from bodyshell.actions import Actions
+from bodyshell.i18n import t
 from bodyshell.agents.approval import Approval
 from bodyshell.agents.clock import ManualClock
 from bodyshell.agents.composer import ComposerInput
@@ -80,6 +84,107 @@ async def send(pilot: Pilot[None], clock: ManualClock, text: str = MESSAGE) -> N
     await pilot.press("enter")
     await advance(pilot, clock, 60)  # the demo plays up to its approval
     assert await wait_for(pilot, lambda: isinstance(pilot.app.focused, Approval))
+
+
+async def choose(pilot: Pilot[None], key: str) -> None:
+    await pilot.press("ctrl+p")
+    assert await wait_for(pilot, lambda: isinstance(pilot.app.screen, Actions) and isinstance(pilot.app.focused, Input))
+    pilot.app.screen.query_one(Input).value = t(key)
+    assert await wait_for(pilot, lambda: pilot.app.screen.matches and pilot.app.screen.matches[0].label == t(key))
+    await pilot.press("enter")
+    assert await wait_for(pilot, lambda: not isinstance(pilot.app.screen, Actions))
+
+
+async def test_stale_approval_does_not_run(clock):
+    app = ShellApp()
+    async with app.run_test(size=(80, 24)) as pilot:
+        await open_agent(pilot)
+        await send(pilot, clock, "x")
+        session = page(app).session
+        await pilot.press("ctrl+p")
+        assert app.screen.matches[0].label == t("agent.allow_once")
+        session.stop()
+        await pilot.pause()
+        await pilot.press("enter")
+        assert isinstance(app.screen, Actions)
+        assert t("actions.no_approval") in "\n".join(screen_lines(app))
+        assert session.chat.status == "stopped"
+        await pilot.press("escape")
+        assert await wait_for(pilot, lambda: isinstance(app.focused, ComposerInput))
+
+
+async def test_actions_follow_the_focused_control(clock):
+    app = ShellApp()
+    async with app.run_test(size=(80, 24)) as pilot:
+        await open_agent(pilot)
+        field = app.query_one(ComposerInput)
+        await send(pilot, clock, "x")
+        await pilot.press("n")
+        await advance(pilot, clock, 60)
+        await choose(pilot, "actions.recall")
+        await choose(pilot, "actions.line")
+        assert field.text == "x\n"
+        await pilot.press("tab")
+        log = app.query_one(Conversation)
+        assert app.focused is log
+        original = log.chat
+        await choose(pilot, "actions.fold")
+        assert log.chat != original
+        await choose(pilot, "actions.latest")
+        assert log.following and app.focused is log
+
+
+@pytest.mark.parametrize("size", [(80, 24), (120, 40)])
+@pytest.mark.parametrize("language", ["en", "fr"])
+async def test_contextual_actions_and_recovery(clock, monkeypatch, size, language):
+    monkeypatch.setenv("LANG", language)
+    monkeypatch.setenv(ASCII_VARIABLE, "1")
+    monkeypatch.setenv("NO_COLOR", "1")
+    app = ShellApp()
+    async with app.run_test(size=size) as pilot:
+        await open_agent(pilot)
+        field = app.query_one(ComposerInput)
+        session = page(app).session
+        await pilot.press("x", "ctrl+p")
+        assert await wait_for(pilot, lambda: isinstance(app.screen, Actions) and isinstance(app.focused, Input))
+        assert app.screen.matches[0].label == t("actions.send")
+        assert await wait_for(pilot, lambda: t("actions.unavailable") in "\n".join(screen_lines(app)))
+        lines = "\n".join(screen_lines(app))
+        assert t("actions.keys") in lines and t("actions.unavailable") in lines
+        assert (t("actions.item") in lines.split(t("actions.send"))[0]) == (size[0] == 120)
+        await pilot.press("down", "up", "z", "z")
+        assert await wait_for(pilot, lambda: t("actions.empty") in "\n".join(screen_lines(app)))
+        await pilot.press("escape")
+        assert app.focused is field and field.text == "x"
+        await choose(pilot, "actions.send")
+        assert await wait_for(pilot, lambda: session.chat.busy)
+        await advance(pilot, clock, 60)
+        assert await wait_for(pilot, lambda: isinstance(app.focused, Approval))
+        await choose(pilot, "agent.deny")
+        await advance(pilot, clock, 60)
+        assert any(isinstance(block, ToolBlock) and block.state == "cancelled" for block in session.chat.turns[-1].blocks)
+        await send(pilot, clock, "y")
+        await choose(pilot, "actions.fail")
+        assert await wait_for(pilot, lambda: session.chat.status == "error" and app.focused is field)
+        assert await wait_for(pilot, lambda: t("actions.error") in "\n".join(screen_lines(app)))
+        failed = session.chat.turns[-1]
+        await pilot.press("d")
+        await choose(pilot, "actions.resume")
+        assert await wait_for(pilot, lambda: session.chat.busy)
+        await advance(pilot, clock, 60)
+        assert session.chat.turns[-2] == failed
+        assert await wait_for(pilot, lambda: isinstance(app.focused, Approval))
+        await pilot.press("ctrl+p", "escape")
+        assert session.chat.asking()
+        await pilot.press("escape")
+        assert session.chat.status == "stopped"
+        await choose(pilot, "actions.resume")
+        assert await wait_for(pilot, lambda: session.chat.busy)
+        await advance(pilot, clock, 60)
+        assert await wait_for(pilot, lambda: isinstance(app.focused, Approval))
+        await choose(pilot, "agent.allow_once")
+        await advance(pilot, clock, 60)
+        assert session.chat.status == "ready" and field.text == "d" and app.focused is field
 
 
 async def test_the_page_at_80_by_24_waiting_for_an_approval(clock: ManualClock) -> None:

@@ -9,6 +9,7 @@
 import { effect, signal } from "@angular/core";
 
 import { STORAGE_PREFIX } from "../app";
+import { paintInteractions } from "../interactions";
 import { type Mode, type Preferences, preferences } from "../preferences";
 import { BUNDLED_THEMES } from "./bundled-themes";
 import {
@@ -127,6 +128,7 @@ export function followTheme(onChange?: (look: Look) => void): void {
 
   effect(() => {
     const prefs = preferences();
+    paintInteractions(prefs.interactions);
     const dark = isDark(prefs.mode, systemDark());
     const now = JSON.stringify([dark, chosenFor(prefs, dark ? "dark" : "light")]);
     const changed = shown !== undefined && shown !== now;
@@ -144,6 +146,7 @@ export function followTheme(onChange?: (look: Look) => void): void {
  */
 function fades(): boolean {
   return (
+    document.documentElement.dataset["motion"] === "full" &&
     typeof document.startViewTransition === "function" &&
     document.visibilityState === "visible" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches

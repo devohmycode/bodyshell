@@ -190,9 +190,26 @@ their settings. The defaults are in `src/preferences.ts` and `src/visual-effects
 | Veil: contrast, brightness, blend | `visualEffects.contrast`, `.brightness`, `.blend` | 50–200%, 50–200%, six blend modes | 100%, 100%, `normal` |
 | Veil: colour or image | `visualEffects.source` | a colour, or an image of 1.5 MB at most | the built-in wash, `#7f97a3` |
 | Sidebar | `sidebarCollapsed`, `sidebarWidth` | shown or hidden, 200 to 480 px | shown, 256 px |
+| Spacing, corners | `interactions.density`, `interactions.corners` | `standard`, `compact`, `roomy`; `theme`, `square`, `round` | `standard`, `theme` (the theme's radii) |
+| Motion | `interactions.motion` | `full`, `reduced`, `off` | `full` |
+| Surfaces | `interactions.surface` | `auto`, `opaque`, `tinted`, `glass` (frosted glass) | `auto` |
 
 Settings › Restore the defaults puts every setting back to its default, except the language and the sidebar (shown
 or hidden, and its width). A change of mode or theme fades in, unless the system asks to reduce motion.
+
+Settings › Appearance also holds the **Interaction settings**: spacing, corners, motion and surfaces for the whole
+interface, with a sample panel and a button that resets them alone.
+The system's own preferences win without changing what is saved: when it asks to reduce motion, Full motion
+becomes Reduced; when it asks for more contrast, forced colours or reduced transparency, or when Frosted glass is
+chosen in a browser without `backdrop-filter`, surfaces are opaque. Automatic leaves the theme's surfaces as they
+are. `src/interactions.ts` reads these settings and sets `data-density`, `data-corners`, `data-motion` and
+`data-surface` on `<html>`, which `src/interactions.css` styles.
+
+Ctrl+K (or ⌘K), or the **Commands · Ctrl+K** button under those settings, opens the command dialog: type to filter,
+↑ ↓ to choose, Enter to run, Esc to close; the focus goes back where it was. Its commands are Use dark theme, Use light
+theme, Use compact spacing, Reduce motion, Make surfaces opaque, and Reset interaction settings, which is listed only
+while the interaction settings are on screen. It does not open over another dialog or menu. The commands are buttons
+in `src/layout.ts` (`runCommand`).
 
 ## Components
 

@@ -25,7 +25,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.tsx`, line 28:
+From `src/pages/agent.tsx`, line 40:
 
 ```tsx
 const session = useAgentSession();

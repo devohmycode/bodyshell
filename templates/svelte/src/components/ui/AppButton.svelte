@@ -31,7 +31,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid transparent;
-    border-radius: var(--radius);
+    border-radius: var(--control-radius, var(--radius));
     font-size: 0.88rem;
     font-weight: 500;
     gap: 8px;
@@ -49,7 +49,7 @@
   .btn--sm {
     height: 28px;
     padding: 0 10px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--control-radius, var(--radius-sm));
     font-size: 0.8rem;
     gap: 6px;
   }

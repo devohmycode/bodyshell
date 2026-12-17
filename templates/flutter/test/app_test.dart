@@ -12,6 +12,7 @@ import 'package:bodyshell/shell/destinations.dart';
 import 'package:bodyshell/theme/accents.dart';
 import 'package:bodyshell/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,54 @@ import 'support.dart';
 double paneWidth(WidgetTester tester) => tester.getSize(pane).width;
 
 void main() {
+  for (final language in ['en', 'fr']) {
+    testWidgets('commands, compact spacing and keyboard focus in $language', (tester) async {
+      final settings = await openApp(tester, size: const Size(640, 560), deviceLanguage: Locale(language));
+      final l10n = textsOf(tester);
+      final commands = find.byTooltip(l10n.commandsTitle);
+      final trigger = focusOf(tester, commands);
+      trigger.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.byType(SimpleDialog), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(trigger.hasFocus, isTrue);
+
+      await tester.tap(commands);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), l10n.navAppearance);
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(page('appearance'), findsOneWidget);
+      for (final label in [l10n.compactSpacing, l10n.reduceMotion]) {
+        final tile = find.widgetWithText(SwitchListTile, label);
+        await tester.ensureVisible(tile);
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, isFalse);
+        expect(text.size.width, lessThan(tester.getSize(tile).width));
+      }
+      expect(settings.settings.compact, isTrue);
+      expect(settings.settings.reduceMotion, isTrue);
+      expect(AppSettings.fromJson(settings.settings.toJson()), settings.settings);
+      trigger.requestFocus();
+      await tester.pump();
+      settings.setThemeMode(ThemeMode.dark);
+      await tester.pumpAndSettle();
+      expect(trigger.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(SimpleDialog), findsOneWidget);
+    });
+  }
+
   group('the navigation pane', () {
     testWidgets('shows the name of the app and every page, and opens on the first one', (tester) async {
       await openApp(tester);
@@ -103,8 +152,8 @@ void main() {
         return focused?.findAncestorWidgetOfExactType<NavigationRail>() != null;
       }
 
-      // Every page, then the button that folds the pane.
-      for (var stop = 1; stop <= destinations.length + 1; stop++) {
+      // Every page, then the commands and fold buttons.
+      for (var stop = 1; stop <= destinations.length + 2; stop++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump();
         expect(focusInPane(), isTrue, reason: 'Tab $stop');

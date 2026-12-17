@@ -36,6 +36,8 @@ npx create-bodyshell add gallery
 
 ## Getting started
 
+Right-click a navigation row or press Ctrl+K to choose a page. Type its first letters or move with the arrows. Enter or a double click opens the page. Escape keeps the current page.
+
 It needs Rust stable 1.95 or newer (Slint 1.19 requires it; `rustup update stable` brings it) and, on Windows, the
 Visual Studio C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, "Desktop development with
 C++" workload).

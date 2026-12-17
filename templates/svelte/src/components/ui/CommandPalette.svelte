@@ -53,7 +53,8 @@
   // A command matches when its label or keywords (handed as keywords) hold what was typed, whatever the case
   // and accents; every match ranks the same, so the list keeps its order.
   function matches(_value: string, search: string, keywords: string[] = []): number {
-    return fold(keywords.join(' ')).includes(fold(search.trim())) ? 1 : 0
+    const text = fold(keywords.join(' '))
+    return fold(search.trim()).split(/\s+/).every(word => text.includes(word)) ? 1 : 0
   }
 
   function run(id: string) {

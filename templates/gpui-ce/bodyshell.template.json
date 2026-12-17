@@ -34,6 +34,8 @@
       "title": "AI agents pages",
       "description": "Conversation and composer, orchestration, comparison, a driven browser, HTML artifacts (web view preview, sheets, whiteboards), providers and plugins on demonstration data, and plugins an AI agent writes for the app (panels, commands and tools in a web view, installed with the person's consent).",
       "files": [
+        "src/replay.rs",
+        "src/recording.json",
         "src/ai/chat.rs",
         "src/ai/composer.rs",
         "src/ai/frost.rs",

@@ -132,6 +132,7 @@ pub struct App {
     /// The terminal's size at the last draw.
     size: (u16, u16),
     pub help: bool,
+    actions: Option<ActionList>,
     pub dialog: Option<(Dialog, Action)>,
     pub toast: Option<Toast>,
     /// The time of the last tick: toasts, the spinner and the progress bar go by it.
@@ -163,6 +164,7 @@ impl App {
             narrow_pane: false,
             size: (80, 24),
             help: false,
+            actions: None,
             dialog: None,
             toast: None,
             now,
@@ -361,6 +363,16 @@ impl App {
             }
             return;
         }
+        if let Some(mut actions) = self.actions.take() {
+            if actions.input(self, key) {
+                self.actions = Some(actions);
+            }
+            return;
+        }
+        if ctrl && key.code == KeyCode::Char('p') {
+            self.actions = Some(ActionList::new(self));
+            return;
+        }
         if ctrl && key.code == KeyCode::Char('b') {
             self.toggle_pane();
             return;
@@ -418,6 +430,9 @@ impl App {
 
     /// Mouse: a click opens a page or presses a control, the wheel scrolls the content.
     pub fn on_mouse(&mut self, m: MouseEvent) {
+        if self.actions.is_some() {
+            return;
+        }
         let at = Position::new(m.column, m.row);
         match m.kind {
             MouseEventKind::Down(MouseButton::Left) => self.click(at),
@@ -515,6 +530,8 @@ impl App {
         }
         if self.help {
             draw_help(area, buf, &t);
+        } else if let Some(list) = &self.actions {
+            list.draw(area, buf, &t);
         }
     }
 
@@ -733,9 +750,236 @@ fn draw_too_small(area: Rect, buf: &mut Buffer, t: &Theme) {
     Paragraph::new(lines).alignment(Alignment::Center).render(place, buf);
 }
 
+/// A fixed command order and target even when new events arrive in the background.
+struct ActionList {
+    rows: Vec<Command>,
+    query: String,
+    index: usize,
+    stale: bool,
+}
+
+struct Command {
+    group: &'static str,
+    label: &'static str,
+    key: &'static str,
+    run: Box<dyn Fn(&mut App) -> bool>,
+}
+
+impl ActionList {
+    fn new(app: &App) -> Self {
+        let mut rows = Vec::new();
+        let mut add = |group, label, key, run: Box<dyn Fn(&mut App) -> bool>| rows.push(Command { group, label, key, run });
+        let item = tr("This item");
+        let page = tr("This page");
+        let global = tr("App");
+        if app.focus == Focus::Pane {
+            let target = Page::ALL[app.cursor];
+            add(
+                item,
+                target.title(),
+                "Enter",
+                Box::new(move |app| {
+                    app.open(target);
+                    app.focus = Focus::Content;
+                    true
+                }),
+            );
+        }
+        // @bodyshell:if agents
+        if app.page == Page::Agent && app.focus == Focus::Content {
+            use crate::agent::events::Activity;
+            use pages::agent::Part;
+            let agent = &app.agent;
+            let state = agent.conversation.activity;
+            let turns = agent.conversation.turns.len();
+            let part = agent.part;
+            let selected = agent.selected;
+            let valid = move |app: &App| {
+                let current = &app.agent;
+                current.conversation.turns.len() == turns && current.part == part && current.conversation.activity == state && current.selected == selected
+            };
+            let mut action = |label, key, code| {
+                add(item, label, key, Box::new(move |app| valid(app) && pages::agent::on_key(app, &KeyEvent::new(code, KeyModifiers::NONE))));
+            };
+            match part {
+                Part::Approval => {
+                    action(tr("Allow once"), "y", KeyCode::Char('y'));
+                    action(tr("Always allow"), "a", KeyCode::Char('a'));
+                    action(tr("Deny"), "n", KeyCode::Char('n'));
+                }
+                Part::Conversation => {
+                    action(tr("Fold or unfold"), "Enter", KeyCode::Enter);
+                    action(tr("Latest message"), "End", KeyCode::End);
+                }
+                Part::Composer if state.takes_text() => {
+                    action(tr("send"), "Enter", KeyCode::Enter);
+                    action(tr("Recall message"), "Up", KeyCode::Up);
+                    add(
+                        item,
+                        tr("new line"),
+                        "Ctrl+J",
+                        Box::new(move |app| valid(app) && pages::agent::on_key(app, &KeyEvent::new(KeyCode::Char('j'), KeyModifiers::CONTROL))),
+                    );
+                }
+                _ => {}
+            }
+            if !state.takes_text() {
+                add(
+                    page,
+                    tr("stop"),
+                    "Esc",
+                    Box::new(move |app| {
+                        if !valid(app) {
+                            return false;
+                        }
+                        pages::agent::stop(app);
+                        true
+                    }),
+                );
+                add(page, tr("Simulate failure"), "", Box::new(move |app| valid(app) && pages::agent::demo_action(app, false)));
+            } else if matches!(state, Activity::Stopped | Activity::Error) {
+                add(page, tr("Resume run"), "", Box::new(move |app| valid(app) && pages::agent::demo_action(app, true)));
+            }
+        }
+        // @bodyshell:end
+        add(
+            page,
+            tr("focus"),
+            "Tab",
+            Box::new(|app| {
+                app.on_key(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE));
+                true
+            }),
+        );
+        for &target in Page::ALL {
+            add(
+                global,
+                target.title(),
+                "",
+                Box::new(move |app| {
+                    app.open(target);
+                    app.focus = Focus::Content;
+                    true
+                }),
+            );
+        }
+        add(
+            global,
+            tr("Fold or unfold the navigation pane"),
+            "Ctrl+B",
+            Box::new(|app| {
+                app.toggle_pane();
+                true
+            }),
+        );
+        add(
+            global,
+            tr("Theme"),
+            "",
+            Box::new(|app| {
+                let dark = app.dark();
+                app.change(|s| s.theme = if dark { ThemePref::Light } else { ThemePref::Dark });
+                true
+            }),
+        );
+        add(
+            global,
+            tr("Language"),
+            "",
+            Box::new(|app| {
+                let lang = app.lang();
+                app.change(|s| s.language = if lang == Lang::En { LangPref::Fr } else { LangPref::En });
+                true
+            }),
+        );
+        add(
+            global,
+            tr("This help"),
+            "?",
+            Box::new(|app| {
+                app.help = true;
+                true
+            }),
+        );
+        add(
+            global,
+            tr("quit"),
+            "Ctrl+C",
+            Box::new(|app| {
+                app.quit = true;
+                true
+            }),
+        );
+        Self { rows, query: String::new(), index: 0, stale: false }
+    }
+
+    fn hits(&self) -> Vec<&Command> {
+        self.rows
+            .iter()
+            .filter(|row| {
+                let text = format!("{} {}", row.label, row.key).to_lowercase();
+                self.query.split_whitespace().all(|word| text.contains(&word.to_lowercase()))
+            })
+            .collect()
+    }
+
+    fn input(&mut self, app: &mut App, key: KeyEvent) -> bool {
+        self.stale = false;
+        let hits = self.hits();
+        let n = hits.len();
+        match key.code {
+            KeyCode::Esc => return false,
+            KeyCode::Enter if n > 0 => {
+                if (hits[self.index].run)(app) {
+                    return false;
+                }
+                self.stale = true;
+            }
+            KeyCode::Up if n > 0 => self.index = (self.index + n - 1) % n,
+            KeyCode::Down if n > 0 => self.index = (self.index + 1) % n,
+            KeyCode::Backspace => {
+                self.query.pop();
+                self.index = 0;
+            }
+            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.query.push(c);
+                self.index = 0;
+            }
+            _ => {}
+        }
+        true
+    }
+
+    fn draw(&self, screen: Rect, buf: &mut Buffer, t: &Theme) {
+        let hits = self.hits();
+        let large = screen.width >= 120 && screen.height >= 40;
+        let n = if large { 16 } else { 8 };
+        let first = (self.index + 1).saturating_sub(n);
+        let mut lines = vec![Line::styled(format!("> {} ({})", self.query, hits.len()), t.text())];
+        let mut group = "";
+        for (i, row) in hits.iter().enumerate().skip(first).take(n) {
+            if large && group != row.group {
+                group = row.group;
+                lines.push(Line::styled(group, t.muted()));
+            }
+            let active = i == self.index;
+            let prefix = if active { "> " } else { "  " };
+            lines.push(Line::styled(format!("{}{}  {}", prefix, row.label, row.key), if active { t.accent() } else { t.text() }));
+        }
+        let status = if self.stale { tr("Target changed") } else { hits.get(self.index).map_or(tr("No matches"), |row| row.group) };
+        lines.push(Line::styled(status, t.muted()));
+        let w = screen.width.saturating_sub(4).min(76);
+        let h = (lines.len() as u16 + 2).min(screen.height);
+        let area = Rect::new(screen.x + (screen.width - w) / 2, screen.y + (screen.height - h) / 2, w, h);
+        Clear.render(area, buf);
+        let block = Block::bordered().border_set(t.sym.border).border_style(t.border(true)).style(t.surface()).title(format!(" {} ", tr("Actions")));
+        Paragraph::new(lines).block(block).render(area, buf);
+    }
+}
+
 /// The help: every key, in a dialog.
 fn draw_help(screen: Rect, buf: &mut Buffer, t: &Theme) {
-    let rows: [(String, &str); 10] = [
+    let rows: [(String, &str); 11] = [
         (format!("{}, k j", t.sym.up_down), tr("Move in a list or between settings")),
         (t.sym.left_right.to_string(), tr("Change the value of a setting")),
         (tr("Enter, Space").to_string(), tr("Open the page, press the button, tick the box")),
@@ -745,6 +989,7 @@ fn draw_help(screen: Rect, buf: &mut Buffer, t: &Theme) {
         (tr("Esc").to_string(), tr("Close the dialog or the help, else back to the pane")),
         ("?".to_string(), tr("This help")),
         ("q, Ctrl+C".to_string(), tr("Quit (q only when no field has the focus)")),
+        ("Ctrl+P".to_string(), tr("Actions")),
         (tr("Mouse").to_string(), tr("A click opens a page or presses a control; the wheel scrolls")),
     ];
     let w = screen.width.saturating_sub(4).min(76);

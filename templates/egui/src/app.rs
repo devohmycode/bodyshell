@@ -80,6 +80,8 @@ pub struct Shell {
     /// The settings folder; none on a system with no configuration folder (nothing is saved then).
     pub dir: Option<PathBuf>,
     pub page: Page,
+    commands: Option<(String, usize)>,
+    animation_times: [(egui::Theme, f32); 2],
     appearance: pages::appearance::State,
     // @bodyshell:if gallery
     gallery: pages::gallery::State,
@@ -99,15 +101,24 @@ impl Shell {
             settings,
             dir,
             page: Page::Home,
+            commands: None,
+            animation_times: [egui::Theme::Light, egui::Theme::Dark].map(|t| (t, ctx.style_of(t).animation_time)),
         };
-        shell.apply(ctx);
+        shell.apply(ctx, shell.settings.reduce_motion);
         shell
     }
 
     /// Shows the settings: the language of the texts, and the look in egui's style.
-    fn apply(&self, ctx: &egui::Context) {
+    fn apply(&self, ctx: &egui::Context, motion_changed: bool) {
         i18n::set(self.settings.language);
         theme::apply(ctx, self.settings.theme.preference(), self.settings.accent());
+        if motion_changed {
+            for (theme, duration) in self.animation_times {
+                ctx.style_mut_of(theme, |style| {
+                    style.animation_time = if self.settings.reduce_motion { 0.0 } else { duration };
+                });
+            }
+        }
     }
 
     /// Changes the settings with `f`. When they did change, they are applied at once and written to `settings.toml`.
@@ -117,7 +128,7 @@ impl Shell {
         if self.settings == before {
             return;
         }
-        self.apply(ctx);
+        self.apply(ctx, before.reduce_motion != self.settings.reduce_motion);
         ctx.request_repaint();
         if let Some(dir) = &self.dir
             && let Err(e) = settings::save(dir, &self.settings)
@@ -206,7 +217,14 @@ impl Shell {
                 ui.spacing_mut().item_spacing.y = 4.0;
                 let mut rows = |ui: &mut egui::Ui, pages: &[Page]| {
                     for page in pages {
-                        if nav_row(ui, look, *page, self.page == *page, unfolded).clicked() {
+                        let row = nav_row(ui, look, *page, self.page == *page, unfolded);
+                        row.context_menu(|ui| {
+                            if let Some(target) = commands(ui, "", None, false) {
+                                go = Some(target);
+                                ui.close();
+                            }
+                        });
+                        if row.clicked() {
                             go = Some(*page);
                         }
                     }
@@ -253,6 +271,31 @@ impl Shell {
     }
 }
 
+fn commands(ui: &mut egui::Ui, query: &str, mut cursor: Option<&mut usize>, submit: bool) -> Option<Page> {
+    let query = query.trim().to_lowercase();
+    let pages: Vec<_> = Page::MAIN.iter().chain(Page::FOOTER).copied()
+        .filter(|page| page.title().to_lowercase().contains(&query)).collect();
+    if pages.is_empty() {
+        ui.label(tr("No matches"));
+        return None;
+    }
+    if let Some(index) = cursor.as_deref_mut() {
+        let count = pages.len();
+        if ui.input(|i| i.key_pressed(Key::ArrowDown)) {
+            *index = (*index + 1) % count;
+        } else if ui.input(|i| i.key_pressed(Key::ArrowUp)) {
+            *index = (*index + count - 1) % count;
+        }
+    }
+    for (index, page) in pages.into_iter().enumerate() {
+        let selected = cursor.as_deref() == Some(&index);
+        if ui.add(egui::Button::new(page.title()).selected(selected)).clicked() || (selected && submit) {
+            return Some(page);
+        }
+    }
+    None
+}
+
 impl eframe::App for Shell {
     /// What the window shows before the first frame: the palette's background.
     fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
@@ -263,13 +306,40 @@ impl eframe::App for Shell {
         theme::choose(ui.ctx(), self.settings.theme.preference());
         let look = Look::current(ui.ctx(), self.settings.accent());
         ui.painter().rect_filled(ui.max_rect(), 0, look.p.background);
-        if ui.input_mut(|i| i.consume_shortcut(&FOLD)) {
+        if self.commands.is_none() && ui.input_mut(|i| i.consume_shortcut(&FOLD)) {
             self.change(ui.ctx(), |s| s.sidebar_collapsed = !s.sidebar_collapsed);
         }
         self.title_bar(ui, &look, frame);
         self.navigation(ui, &look);
         self.content(ui, &look);
         resize_edges(ui);
+        let open = ui.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(Modifiers::COMMAND, Key::K)));
+        if open {
+            self.commands = Some((String::new(), 0));
+        }
+        if let Some((query, cursor)) = &mut self.commands {
+            let modal = egui::Modal::new(ui.scope_id().with("navigation_commands"))
+                .frame(egui::Frame::popup(ui.style()).fill(look.p.content))
+                .show(ui.ctx(), |ui| {
+                    let label = ui.heading(tr("Navigation"));
+                    let input = ui.text_edit_singleline(query).labelled_by(label.id);
+                    if open {
+                        input.request_focus();
+                    }
+                    if input.changed() {
+                        *cursor = 0;
+                    }
+                    let submit = input.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                    commands(ui, query, Some(cursor), submit)
+                });
+            if let Some(page) = modal.inner {
+                self.page = page;
+                self.commands = None;
+                ui.ctx().request_repaint();
+            } else if modal.should_close() {
+                self.commands = None;
+            }
+        }
     }
 }
 
@@ -447,6 +517,33 @@ mod tests {
             pressed,
             modifiers: Modifiers::NONE,
         });
+    }
+
+    #[test]
+    fn cancelling_navigation_preserves_the_page_and_reopening_dispatches_once() {
+        let dir = settings::temp_dir("navigation");
+        let mut harness = launch(&dir);
+        harness.key_press_modifiers(Modifiers::COMMAND, Key::K);
+        harness.run();
+        assert!(harness.state().commands.is_some());
+        press(&mut harness, Key::Escape);
+        assert!(harness.state().commands.is_none());
+        assert_eq!(harness.state().page, Page::Home);
+        harness.key_press_modifiers(Modifiers::COMMAND, Key::K);
+        harness.run();
+        click(&mut harness, Role::Button, "About");
+        assert_eq!(harness.state().page, Page::About);
+        assert!(harness.state().commands.is_none());
+        open(&mut harness, "Appearance");
+        click(&mut harness, Role::Switch, "Reduce motion");
+        assert!(harness.state().settings.reduce_motion);
+        harness.key_press_modifiers(Modifiers::COMMAND, Key::K);
+        harness.run();
+        press(&mut harness, Key::ArrowUp);
+        press(&mut harness, Key::Enter);
+        assert_eq!(harness.state().page, Page::About);
+        assert!(harness.state().commands.is_none());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -727,6 +824,7 @@ mod tests {
         let chosen = Settings {
             theme: ThemePref::Dark,
             accent_color: "#D13438".into(),
+            reduce_motion: false,
             language: Lang::Fr,
             sidebar_collapsed: true,
         };

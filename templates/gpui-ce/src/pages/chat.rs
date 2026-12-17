@@ -20,7 +20,8 @@ use crate::ai::markdown;
 use crate::ai::provider;
 use crate::ai::usage;
 use crate::app::{Page, Shell, act};
-use crate::controls::{ContextMenuExt as _, MenuItem};
+use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem};
+use crate::replay::{Command, State};
 use crate::theme::{self, Glass, Palette};
 use crate::i18n::{self, tr, tr_key, tr_with};
 
@@ -60,7 +61,146 @@ const ACCESS: [(&str, L); 3] = [(tr_key("Ask"), L::Hand), (tr_key("Plan"), L::Li
 /// The height under the transcript kept for the composer's footer (its chips and the context ring).
 const FOOT: f32 = 44.;
 
+/// Keep the recording separate from the independent benchmark and orchestration demos.
+pub(super) fn recording_summary(shell: &Shell, p: &Palette, cx: &Context<Shell>, page: Page) -> Option<AnyElement> {
+    let replay = &shell.replay;
+    if replay.runs.is_empty() { return None; }
+    let mut heading = h_flex().flex_wrap().gap_2().items_center()
+        .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(tr("Recorded session")))
+        .child(div().flex_1());
+    let layout = &crate::custom::current().layout;
+    if layout.groups.iter().any(|g| g.pages.contains(&Page::Chat)) || layout.footer.contains(&Page::Chat) {
+        heading = heading.child(controls::button("return-to-recording", p, tr("View conversation"), act(cx, |this, cx| {
+            this.replay.dispatch(this.replay.revision, Command::Open);
+            this.go(Page::Chat, cx);
+        })));
+    }
+    let mut panel = controls::panel(p).child(heading);
+    for run in &replay.runs {
+        let path = format!("{} / {}", run.branch, run.id);
+        let mut row = h_flex().gap_2().flex_wrap().items_center()
+            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(path));
+        if page == Page::Orchestration {
+            if let Some(from) = &run.from {
+                row = row.child(look::meta(p, tr_with("Resumed from {run}", &[("run", from)])));
+            }
+            for call in &run.calls {
+                row = row.child(look::meta(p, format!("{} {} · {}", call.name, call.target, call.outcome())));
+            }
+        } else {
+            let passed = run.calls.iter().filter(|c| c.state == State::Done).count();
+            row = row.child(look::meta(p, tr_with("Successful calls: {count} / {total}", &[("count", &passed), ("total", &run.calls.len())])));
+            if run.calls.iter().any(|c| c.decision.as_deref() == Some("deny")) {
+                row = row.child(look::meta(p, tr("Edit denied")));
+            }
+            if let Some((completed, total)) = run.progress {
+                row = row.child(look::meta(p, tr_with("Progress: {done} / {total}", &[("done", &completed), ("total", &total)])));
+            }
+        }
+        panel = panel.child(row.child(div().flex_1()).child(look::meta(p, run.status())));
+    }
+    Some(panel.into_any_element())
+}
+
+fn replay_view(shell: &Shell, p: &Palette, cx: &Context<Shell>) -> AnyElement {
+    let replay = &shell.replay;
+    let revision = replay.revision;
+    let action = |command| act(cx, move |this, _| this.replay.dispatch(revision, command));
+    let mut toolbar = h_flex().flex_wrap().gap_2().items_center()
+        .child(controls::button("close-recording", p, tr("Back to chat"), action(Command::Close)))
+        .child(controls::button("restart-recording", p, tr("Restart"), action(Command::Restart)));
+    let layout = &crate::custom::current().layout;
+    for page in [Page::Orchestration, Page::Compare] {
+        if layout.groups.iter().any(|g| g.pages.contains(&page)) || layout.footer.contains(&page) {
+            toolbar = toolbar.child(controls::button(page.id(), p, page.title(), act(cx, move |this, cx| this.go(page, cx))));
+        }
+    }
+
+    let mut body = v_flex().w_full().max_w(px(chat::MEASURE)).gap_3()
+        .child(toolbar)
+        .child(div().text_base().font_weight(FontWeight::SEMIBOLD).child(tr("Recorded session")))
+        .child(div().text_sm().text_color(p.text_secondary).child(tr("Offline simulation. No files are changed and no permissions are saved.")));
+
+    if replay.invalid {
+        body = body.child(div().text_sm().child(tr("The recording is incomplete or invalid.")));
+    } else if let Some(run) = replay.runs.last() {
+        if let Some(call) = run.calls.iter().find(|call| call.state == State::Waiting) {
+            let handle = cx.entity().downgrade();
+            let risk = match call.risk.as_deref() {
+                Some("low") => tr("Low risk"),
+                Some("medium") => tr("Medium risk"),
+                _ => tr("High risk"),
+            };
+            body = body.child(look::meta(p, format!("{} · {} · {}", run.branch, run.id, risk)))
+                .children(call.proposal().map(|(before, after)| {
+                    div().text_sm().font_family(look::mono()).child(format!("- {before}\n+ {after}"))
+                }))
+                .child(chat::approval(p, provider::find("claudecode"), &format!("{} {}", call.name, call.target),
+                    tr("Approve this simulated edit?"), chat::Leave::Asked, provider::colored(cx), move |leave, window, cx| {
+                        let answer = match leave {
+                            chat::Leave::Denied => "deny",
+                            chat::Leave::Once => "once",
+                            chat::Leave::Always => "always",
+                            chat::Leave::Asked => return,
+                        };
+                        let _ = handle.update(cx, |this, cx| {
+                            if this.replay.revision != revision || this.page != Page::Chat { return; }
+                            this.replay.dispatch(revision, Command::Answer(answer));
+                            window.focus(&this.replay_focus, cx);
+                            cx.notify();
+                        });
+                    }));
+        } else if let Some(label) = replay.next() {
+            body = body.child(controls::button_of("next-recording", p, ButtonKind::Primary, Some(L::Play), label, action(Command::Next)));
+        }
+    }
+
+    for run in &replay.runs {
+        let mut panel = controls::panel(p)
+            .child(h_flex().gap_2().flex_wrap()
+                .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(format!("{} / {}", run.branch, run.id)))
+                .child(div().flex_1()).child(look::meta(p, run.status())));
+        if let Some(from) = &run.from {
+            panel = panel.child(look::meta(p, tr_with("Resumed from {run}", &[("run", from)])));
+        }
+        if let Some((completed, total)) = run.progress {
+            panel = panel.child(look::meta(p, tr_with("Progress: {done} / {total}", &[("done", &completed), ("total", &total)])));
+        }
+        for call in &run.calls {
+            let mut row = v_flex().gap_1()
+                .child(h_flex().flex_wrap().gap_2()
+                    .child(div().text_sm().child(format!("{}  {}", call.name, call.target)))
+                    .child(div().flex_1()).child(look::meta(p, call.outcome())));
+            if let Some(decision) = &call.decision {
+                row = row.child(look::meta(p, match decision.as_str() {
+                    "deny" => tr("Edit denied"),
+                    "expired" => tr("Approval expired"),
+                    "always" => tr("Approved for this simulation"),
+                    _ => tr("Edit approved"),
+                }));
+            }
+            if let Some(result) = &call.result {
+                row = row.child(look::meta(p, result.clone()));
+            }
+            panel = panel.child(row);
+        }
+        if let Some(error) = &run.error {
+            panel = panel.child(div().text_sm().child(error.clone()));
+        }
+        if !run.text.is_empty() {
+            panel = panel.child(div().text_sm().child(run.text.clone()));
+        }
+        body = body.child(panel);
+    }
+    let ring = p.accent;
+    div().id("recorded-session").track_focus(&shell.replay_focus)
+        .border_1().border_color(transparent_black()).focus_visible(move |s| s.border_color(ring))
+        .size_full().overflow_y_scroll().text_color(p.text)
+        .child(div().flex().justify_center().p_4().child(body)).into_any_element()
+}
+
 pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
+    if shell.replay.visible { return replay_view(shell, p, cx); }
     let colored = provider::colored(cx);
     let transcript = transcript(shell, p, colored, cx);
     let dock = composer_dock(shell, p, colored, window, cx);
@@ -110,6 +250,9 @@ fn header(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) ->
         .child(look::status_pill("session-state", p, if working { Status::Working } else { Status::Approval }))
         // @bodyshell-example-end
         .child(provider::chip(p, provider::find("codex"), Some(tr("2 sub-agents")), colored))
+        .child(controls::bar_button("open-recording", p, L::Play, tr("Replay offline session"), act(cx, |this, _| {
+            this.replay.dispatch(this.replay.revision, Command::Open);
+        })))
         .child(crate::controls::bar_button("to-artifacts", p, L::PanelRightOpen, tr("Open the artifacts"), act(cx, |this, cx| this.go(Page::Artifacts, cx))))
         .into_any_element()
 }

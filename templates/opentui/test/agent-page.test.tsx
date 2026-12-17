@@ -41,6 +41,29 @@ const header = (page: string, state: string, columns: number) => {
 };
 
 describe('the Agent page', () => {
+  for (const language of ['en', 'fr'] as const) {
+    for (const [columns, rows] of [[80, 24], [120, 40]] as const) {
+      test('actions keep the draft and the original target ' + language + ' ' + columns, async () => {
+        const app = await agent({ columns, rows, settings: { language, symbols: 'ascii' } });
+        const t = translator(language);
+        const actions = '\u0010';
+        const screen = () => app.lines().join('\n');
+        await app.press(...'draft', actions, ...'zzzz');
+        expect(screen()).toContain(t('actions.empty'));
+        await app.press(KEY.escape);
+        expect(screen()).toContain('draft');
+        await app.press(actions, KEY.enter);
+        await app.play(300);
+        await app.press(actions, ...t('actions.failure').toLowerCase(), KEY.enter);
+        await app.press(...'next', actions, ...t('actions.resume').toLowerCase(), KEY.enter);
+        await app.play(9000);
+        expect(screen()).toContain(t('agent.waitingApproval'));
+        await app.press('n');
+        await app.play(3000);
+        expect(screen()).toContain('next');
+      });
+    }
+  }
   test('comes second in the pane', () => {
     expect(PAGES[1]?.id).toBe('agent');
   });

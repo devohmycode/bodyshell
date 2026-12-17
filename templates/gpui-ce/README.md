@@ -54,6 +54,8 @@ npx create-bodyshell add agents
 
 ## Getting started
 
+Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer. The user layer's own shortcuts take precedence. On macOS you can also use Command.
+
 You need stable Rust (gpui-ce 0.3 asks for 1.95 at least) and, under Windows, Visual
 Studio's C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with
 C++"). Under Windows, gpui-ce compiles its shaders during the build with the system's Direct3D compiler
@@ -451,6 +453,16 @@ English, and native under Windows): `field_menu!` replaces it with the glass men
 
 <!-- @bodyshell:if agents -->
 ## AI agents
+
+In **Conversation**, use the play button or Ctrl+Shift+Y (Cmd+Shift+Y on macOS) to open the
+offline recording. Deny the preview edit, open the main branch and allow the edit once.
+Resume after the failed tests, then resume after the interrupted retry. The four attempts
+stay in order. **Orchestration** shows the calls and their links, and **Comparison** shows
+the outcomes and progress. Return to the conversation to answer an outstanding request.
+Closing the recording keeps the session and draft. Restart clears only the recorded attempts.
+
+The recording in `src/recording.json` is read by `src/replay.rs`. Its paths, commands and
+results are display data. No provider, filesystem operation or actual permission is involved.
 
 Seven pages, in the **AI agents** group of the pane. They take up Zeron's agent components (the composer and its
 mentions, the model picker, the activity tree, the state hues) and ideas from Zed's agent panel (the changed files to

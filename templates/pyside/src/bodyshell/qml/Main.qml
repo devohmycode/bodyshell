@@ -25,6 +25,79 @@ ThemedWindow {
         onActivated: shell.navFolded = !shell.navFolded
     }
 
+    function openCommands() {
+        search.clear()
+        commands.open()
+        search.forceActiveFocus()
+    }
+
+    Shortcut {
+        sequence: "ctrl+k"
+        enabled: !commands.visible
+        onActivated: window.openCommands()
+    }
+
+    Popup {
+        id: commands
+
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(440, window.width - 48)
+        height: Math.min(340, window.height - 48)
+        focus: true
+        modal: true
+
+        contentItem: ColumnLayout {
+            TextField {
+                id: search
+
+                objectName: "command-search"
+                Layout.fillWidth: true
+                Accessible.name: tr["commands.title"]
+                placeholderText: tr["commands.title"]
+                Keys.onDownPressed: results.incrementCurrentIndex()
+                Keys.onUpPressed: results.decrementCurrentIndex()
+                onAccepted: {
+                    if (results.currentItem)
+                        results.currentItem.clicked()
+                }
+            }
+
+            ListView {
+                id: results
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: shell.pages.filter(page => tr[page.title].toLowerCase().includes(search.text.trim().toLowerCase()))
+                onModelChanged: currentIndex = count ? 0 : -1
+
+                delegate: ItemDelegate {
+                    required property var modelData
+
+                    width: results.width
+                    implicitHeight: 46
+                    text: tr[modelData.title]
+                    highlighted: ListView.isCurrentItem
+                    onClicked: {
+                        commands.close()
+                        shell.page = modelData.key
+                    }
+                }
+            }
+        }
+    }
+
+    NumberAnimation {
+        id: enterPage
+
+        target: pages
+        property: "opacity"
+        from: 0.65
+        to: 1
+        duration: 140
+    }
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -40,6 +113,10 @@ ThemedWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             currentIndex: shell.pageIndex
+            onCurrentIndexChanged: {
+                if (window.visible && !shell.reduceMotion)
+                    enterPage.restart()
+            }
 
             // The pages are made as children of the layout, not by a Repeater: a dialog of a page then belongs to
             // the window, which is how Qt gives it the window's palette each time the theme changes.

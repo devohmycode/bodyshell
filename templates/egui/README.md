@@ -36,6 +36,8 @@ npx create-bodyshell add gallery
 
 ## Getting started
 
+Right-click a navigation row to choose a page. Ctrl+K (Command+K on macOS) opens the same destinations with a search field. Use the arrows and Enter to open a match, or Escape to cancel.
+
 It needs Rust stable 1.95 or newer (eframe 0.38 requires it; `rustup update stable` brings it) and, on Windows, the
 Visual Studio C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, "Desktop development with
 C++" workload).
@@ -166,6 +168,7 @@ points it elsewhere). The file is written at the first change.
 | Accent colour | `accent_color` | empty (the theme's own) or `#RRGGBB`; 8 offered colours and a free field | empty |
 | Language | `language` | `en`, `fr` | `en` |
 | Navigation pane folded | `sidebar_collapsed` | `true`, `false` (button of the title bar, or Ctrl+B) | `false` |
+| Reduce motion | `reduce_motion` | `true`, `false` (Appearance) | `false` |
 
 Good to know:
 

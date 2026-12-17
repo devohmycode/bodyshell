@@ -35,6 +35,8 @@ npx create-bodyshell add gallery
 
 ## Getting started
 
+Right-click in the navigation pane or press Ctrl+K (Command+K on macOS) to search the pages. Use the arrows and Enter to open a match, or Escape to cancel.
+
 It needs Rust stable 1.88 or newer (`rustup update stable` brings it) and, on Windows, the Visual Studio C++ build
 tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, "Desktop development with C++" workload) and the
 WebView2 runtime, which Windows 11 has. On Linux, the web view is WebKitGTK: install `libwebkit2gtk-4.1-dev`,

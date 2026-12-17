@@ -34,10 +34,13 @@ class SettingsController extends ChangeNotifier {
 
   void setNavCollapsed(bool collapsed) => _update(_settings.copyWith(navCollapsed: collapsed));
 
-  /// The theme and the accent colour go back to their defaults; the language and the folded pane stay.
+  void setCompact(bool value) => _update(_settings.copyWith(compact: value));
+
+  void setReduceMotion(bool value) => _update(_settings.copyWith(reduceMotion: value));
+
+  /// Keep the language and navigation choice.
   void restoreDefaultAppearance() {
-    const defaults = AppSettings();
-    _update(_settings.copyWith(themeMode: defaults.themeMode, accent: defaults.accent));
+    _update(AppSettings(language: language, navCollapsed: navCollapsed));
   }
 
   void _update(AppSettings next) {

@@ -29,7 +29,8 @@ Pages:
 
 ## Keys
 
-The keyboard does everything; the mouse is a bonus.
+The keyboard does everything. Follow the [interaction rules](interactions.md) for focus, nested surfaces
+and text equivalents. Mouse input is optional.
 
 | Key | Action |
 | --- | --- |
@@ -59,8 +60,68 @@ Mouse, where the terminal reports it: a click opens a page or presses a control,
 - **Symbols**: Unicode by default; the ASCII choice (a setting, or `BODYSHELL_ASCII=1`, or a terminal without
   UTF-8) draws boxes with `+ - |`, checks with `[x]`, radio buttons with `(*)`, the pointer with `>` and the ellipsis
   with `...`.
-- **Language**: English by default; "System" reads `LC_ALL`, `LC_MESSAGES` then `LANG` (and the user's language on
-  Windows), and falls back on English when it is not French.
+- **Language** defaults to "System". Read `LC_ALL`, `LC_MESSAGES`, then `LANG`, using the Windows user language
+  when available if none is set. Use French for a French locale and English otherwise.
+
+## Meaning without colour, mouse or animation
+
+Every state reads the same in monochrome, in ASCII and with animation stopped. A colour adds to a cue; it is never
+the only one.
+
+| Role | Colour | Cue that stays |
+| --- | --- | --- |
+| Focus | `accent`; the selected row of the focused list `background` on `accent` | the pointer `▸` (`>`), reverse video on the selected row |
+| Current page | `accent` | `▸` in the pane, the page's name in the header |
+| Chosen value | `accent` | the mark of a checkbox or radio button (`[x]`, `(*)`), or the value's word |
+| Hint, inactive item | `text-muted` | its place: the status bar, the line under a setting |
+| Unavailable action | `text-muted` | the word `unavailable` and its reason |
+| Done, valid | `success` | `✓` (`+`) and a word |
+| Needs a look | `warning` | a word (`medium risk`) and the border of its card |
+| Error, deleting | `danger` | `✗` (`x`), `Error:` and the message, `high risk` |
+
+- **No transparency.** A dialog, the help or a list opens as an opaque box with a border, on `surface`. What is
+  behind stays drawn and takes no key. Nothing depends on dimming or a shadow.
+- **No animation needed.** A spinner, the `▍` of text still arriving and the seconds that count are extras beside a
+  word: the spinner's label, `Thinking… 3 s`, the agent's state. The state changes at once and the frame follows;
+  a frozen frame loses nothing.
+- **No mouse needed.** Every click has its key; the mouse reaches nothing the keys cannot.
+
+## At 80 × 24 and at 120 × 40
+
+80 × 24 holds every path; 120 × 40 adds detail, never a step. A path is what a person does with the keys alone:
+open a page by its number, Tab to a control, change it, Esc back to the pane; on the Agent page
+([tui-agent.md](tui-agent.md)), send a message, answer the approval, follow the turn to its end. At 80 × 24, with
+`NO_COLOR` and ASCII, each step shows where the focus is, the value or state as a word or mark, and the keys of the
+focused part on the status bar, with nothing scrolling sideways.
+
+The status bar keeps what matters most when it is short: the keys of what has the focus, `? help` and the way out
+(`q quit`, or `Ctrl+C quit` in a field). `Ctrl+B pane` leaves first, then `Esc back`, then `Tab focus`; a key
+that leaves the bar stays in the help. At 120 × 40 the bar has room for the way back again, the pane is 26 columns
+wide, and lines cut at 80 columns (a tool call's summary, a line of a diff or of code) show whole.
+
+## The action list
+
+All eight terminal templates provide a searchable action list.
+Try Ctrl+P with the navigation pane focused and again in the agent composer. The page and
+app actions remain available while the first group changes with the focus. Search in the
+current language and press Esc to continue editing the draft.
+
+The terminal form of a context menu and of a command palette ([interaction rules](interactions.md), and the
+[command catalogue](commands.md) for the shared actions). It adds a key; every key above keeps its meaning.
+
+- **Opening.** Ctrl+P, from anywhere, a field included (Ctrl+P is no text). The help (`?`) names it on its last
+  row. It opens as a dialog over the content and records what had the focus: its target.
+- **Content.** A query line, then the actions, those of the focused control first, then the page's, then the app's
+  (open a page, fold the pane, theme, language, help, quit). Each row: the action's label and, on the right, its
+  key. An action that cannot run stays in the list, muted, with `unavailable`; the line under the list gives the
+  target of the highlighted row and, when it cannot run, why.
+- **Keys.** Typing filters (label and keywords, in the language on screen) and shows the count, or `No matches`.
+  ↑ ↓ move, Enter runs the highlighted action on the recorded target, Esc closes. Both give the focus back to the
+  target, or, when the action removed it, to the next item, the previous one, then the page.
+- **A stale target.** When the target is gone or the action has become unavailable since opening, Enter runs
+  nothing and the line says why.
+- **Sizes.** At 80 × 24 the dialog shows eight rows and scrolls; at 120 × 40 it shows sixteen, the actions grouped
+  under their scope (`This item`, `This page`, `App`).
 
 ## Settings
 
@@ -80,8 +141,9 @@ is written when a setting changes, beside itself first and then moved over, so t
 
 ## Palette
 
-Nine colours, named the same in the eight templates. "System" picks the dark or the light theme from the terminal's
-background where the library can tell, else dark.
+Nine colours have the same names in all eight templates. "System" uses the terminal's background when the
+library can query it. If that fails, `terminalgui` and `opentui` consult `COLORFGBG`, while `bubbletea` falls
+back to dark. The other five read `COLORFGBG` directly. Without a usable value, use dark.
 
 | Name | Role | Light | 256 | Dark | 256 | 16 colours |
 | --- | --- | --- | --- | --- | --- | --- |

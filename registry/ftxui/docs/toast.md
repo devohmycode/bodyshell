@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/shell.cpp`, line 577:
+From `src/shell.cpp`, line 792:
 
 ```cpp
 // at the bottom right, a column away from the edge

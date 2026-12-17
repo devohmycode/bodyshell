@@ -821,8 +821,8 @@ case "$ecosystem" in
       ) || return 1
       # The warnings RUSTFLAGS does not deny fail too: a build script's, such as Slint's compiler. Cargo's report
       # that a dependency will be rejected by a future Rust (`block` on macOS) is about the dependency, not the
-      # project's code, and does not fail.
-      ! grep -E '^warning' "$2" | grep -v 'will be rejected by a future version of Rust'
+      # project's code, and does not fail; nor does its retry after a network error, which fails the build if it lasts.
+      ! grep -E '^warning' "$2" | grep -vE 'will be rejected by a future version of Rust|^warning: spurious network error'
     }
     # Where the compiler names a file: ` --> src/controls/slider.rs:12:5`.
     fault='-->\s+([^\s:]+(?::\\[^\s:]+)?):\d+'

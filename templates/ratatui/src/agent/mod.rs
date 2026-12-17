@@ -69,6 +69,10 @@ pub trait Source {
     fn answer(&mut self, id: &str, answer: Answer, at: Duration);
     /// Esc: stop the answer in progress.
     fn stop(&mut self);
+    /// Only a demo may inject failures or replay a script.
+    fn demo_action(&mut self, _at: Duration, _resume: bool) -> bool {
+        false
+    }
     /// Whether an answer is in progress (the page then wakes up more often).
     fn busy(&self) -> bool;
 }

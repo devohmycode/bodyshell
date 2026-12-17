@@ -145,7 +145,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
         .child(look::stat(p, provider::price(cost), tr("Cost"), None))
         .child(look::stat(p, if finished { "3".to_string() } else { format!("{}", statuses[1..4].iter().filter(|s| **s == Status::Done).count()) }, tr("Branches ready, of 3"), None));
 
-    vec![
+    let mut sections = vec![
         controls::page_header(
             p,
             tr("Orchestration"),
@@ -158,7 +158,11 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
         timeline(p, t, &statuses, colored),
         controls::section(p, tr("Messages between agents")),
         messages(p, t, colored),
-    ]
+    ];
+    if let Some(recording) = super::chat::recording_summary(shell, p, cx, crate::app::Page::Orchestration) {
+        sections.insert(1, recording);
+    }
+    sections
 }
 
 // ---------------------------------------------------------------- graph

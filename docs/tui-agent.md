@@ -82,7 +82,7 @@ the focus.
 | Where | Key | Action |
 | --- | --- | --- |
 | Composer | Enter | send the message |
-| | Ctrl+J, or Alt+Enter where the terminal reports it | add a line |
+| | Ctrl+J, or Alt+Enter where the terminal reports it (Ctrl+O in `ftxui`, which reads Ctrl+J as Enter) | add a line |
 | | ↑ in an empty composer | bring back the last message sent |
 | | Esc | stop the answer in progress; with none, go back to the pane (the shell's rule) |
 | | Tab | move the focus to the conversation |
@@ -97,8 +97,19 @@ the focus.
 
 While a message is being written, letters, digits and `?` go into the composer: `q`, the page numbers and the help
 work from the conversation or the pane, as the shell says. Ctrl+C always quits. While the agent answers or waits
-for an approval, the composer does not take text and says why (`Waiting for your answer…`). An approval takes the
-focus when it comes and gives it back to the composer once answered.
+for an approval, the composer does not take text and says why (`Waiting for your answer…`); `?` and PgUp, PgDn
+then work from it. An approval takes the focus when it comes and gives it back to the composer once answered.
+
+The [action list](tui-shell.md#the-action-list) (Ctrl+P) offers actions for the focused part. These include the
+keyboard actions to send, add a line, bring back the last message, stop, fold or unfold the
+block, go to the latest line, allow once, always allow or deny. Stop is unavailable when nothing runs, and the
+answers when no approval waits. Esc closes the list first; the next Esc stops the answer.
+
+To try a recoverable failure offline, open the list from an idle composer in Ink and choose
+**Simulate a test failure**. In Textual, start a reply first and choose **Simulate error**
+while it runs. Then choose **Resume run** in Ink or **Resume reply** in Textual. A new
+assistant turn starts. The old outcome and the unsent draft remain visible. In a separate
+run, deny the proposed edit with `n` and check its outcome in the conversation.
 
 Always allow holds until the app closes: the next call of the same tool runs without asking. It is not saved in
 `settings.toml`.
@@ -131,6 +142,25 @@ approvals through the page's callback. The template holds no network code and no
 The demo's sample exchange (the messages, the file names, the code) is data in the demo's own file, in English
 only. Every label of the components is in the catalogues, in English and French.
 
+## The history of a run
+
+The conversation is the history: turns stay in the order they came, and an ended turn no longer changes. What
+each one keeps reads without colour, at 80 columns:
+
+- every tool call its final mark, and the answer its approval got (`allowed once`, `always allowed`, `denied`);
+  a call that Esc or Deny cancelled shows `–` (`-`);
+- the plan its last count and marks, the reasoning its duration (`▸ Thought for 4 s`);
+- a turn that Esc stopped ends on `Stopped.`, one that failed on `Error:` and the message; the status line then
+  says `stopped` or `error` until the next message.
+
+↑ ↓ in the conversation go through the folding blocks of every turn, End comes back to the latest line, and ↑ in
+an empty composer brings back the last message sent. At 80 columns a tool call's summary gives way first: its
+mark, name, note and duration stay. At 120 × 40 the summary shows whole.
+
+An app whose events can say more ([agent-events.md](agent-events.md)) keeps the outcomes apart with words of its
+own: `expired` for an approval that timed out, `outcome unknown` for a call still running when its run stopped and
+whose result has not come. A resumed run starts a new Assistant turn and leaves the stopped one as it was.
+
 ## Tests
 
 Each template checks, with its own test tools:
@@ -138,6 +168,7 @@ Each template checks, with its own test tools:
 - each component's rendering, with Unicode and with ASCII symbols;
 - each event, through the function that applies it;
 - the page at 80 × 24 and at 60 × 20, the composer at the bottom;
+- the path below at 80 × 24 with `NO_COLOR` and ASCII symbols, and the page at 120 × 40 with its status bar;
 - a path by keyboard: send a message, let the demo play on a clock the test drives, see the approval take the
   focus, answer `y`, see the turn end and the composer take text again;
 - Esc stopping a turn, Deny cancelling a call, Always allow sparing the second question;

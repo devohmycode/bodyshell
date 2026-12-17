@@ -123,6 +123,7 @@
 
   // Ctrl+K or ⌘K opens the palette while this section is on screen.
   function onKey(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.shiftKey) return
     if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey) return
     event.preventDefault()
     paletteOpen = !paletteOpen
@@ -131,7 +132,7 @@
 
 <svelte:window onkeydown={onKey} />
 
-<div class="stack">
+<div class="stack" data-gallery-commands>
   <GallerySection
     title={t('gallery.overlays.sections.dialogs')}
     files="AppDialog · ConfirmDialog · AppSheet"

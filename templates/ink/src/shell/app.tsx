@@ -15,6 +15,7 @@ import { ASCII, UNICODE } from '../theme/symbols.js';
 import { Frame, T, UiContext, type Ui } from '../ui.js';
 import { PageFocusContext, ShellContext, type ControlKind, type DialogRequest, type KeyRules, type PageFocus, type PageOptions, type Shell } from './context.js';
 import { Header } from './header.js';
+import { ActionList } from './actions.js';
 import { HelpDialog } from './help.js';
 import { NavPane } from './nav-pane.js';
 import { ScrollView } from './scroll-view.js';
@@ -68,6 +69,7 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
   const [focusState, setFocus] = useState(0);
   const [controls, setControls] = useState<Controls>({ kinds: [], options: {}, key: '' });
   const [help, setHelp] = useState(false);
+  const [target, setTarget] = useState<FocusKind | null>(null);
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
   const [narrowPane, setNarrowPane] = useState(false);
   const [marks, setMarks] = useState({ up: false, down: false });
@@ -110,8 +112,8 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
   const ring = kinds.length + 1;
   const first = paneShown ? 0 : 1;
   const focus = Math.max(first, Math.min(focusState, ring - 1));
-  const overlay = help || dialog !== null;
-  const focusKind: FocusKind = help ? 'help' : dialog ? 'dialog' : focus === 0 ? 'pane' : (kinds[focus - 1] ?? 'scroll');
+  const overlay = help || dialog !== null || target !== null;
+  const focusKind: FocusKind = target ? 'actions' : help ? 'help' : dialog ? 'dialog' : focus === 0 ? 'pane' : (kinds[focus - 1] ?? 'scroll');
   const rules: KeyRules =
     overlay || focus === 0 ? {} : { ...(focusKind === 'text' ? TEXT_RULES : {}), ...controls.options.rules?.[focusKind] };
 
@@ -155,7 +157,8 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
       if (key.escape || key.return || input === '?' || input === 'q') setHelp(false);
       return;
     }
-    if (dialog || tooSmall) return;
+    if (dialog || tooSmall || target) return;
+    if (key.ctrl && input === 'p') return setTarget(focusKind);
     if (key.tab) return moveFocus(key.shift ? -1 : 1);
     if (key.ctrl && input === 'b') return togglePane();
     if (key.escape) {
@@ -238,9 +241,24 @@ export function App({ env, settingsPath, initialSettings, size, onExit, save = s
           {/* @bodyshell-example-end */}
         </Box>
       ) : null}
-      {help || dialog ? (
+      {overlay ? (
         <Box position="absolute" top={0} left={0} width={columns} height={rows} alignItems="center" justifyContent="center">
-          {help ? (
+          {target ? (
+            <ActionList
+              width={dialogWidth}
+              large={columns >= 120 && rows >= 40}
+              page={current}
+              target={target}
+              cursor={cursor}
+              onClose={() => setTarget(null)}
+              openPage={(index) => open(index, true)}
+              togglePane={togglePane}
+              toggleTheme={() => update({ theme: mode === 'dark' ? 'light' : 'dark' })}
+              toggleLanguage={() => update({ language: language === 'en' ? 'fr' : 'en' })}
+              showHelp={() => setHelp(true)}
+              quit={() => onExit ? onExit() : exit()}
+            />
+          ) : help ? (
             <HelpDialog width={dialogWidth} onClose={() => setHelp(false)} />
           ) : dialog ? (
             // @bodyshell-example dialog

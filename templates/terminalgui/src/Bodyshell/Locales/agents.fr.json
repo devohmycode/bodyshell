@@ -1,4 +1,10 @@
 {
+  "actions.resume": "Reprendre",
+  "actions.failure": "Simuler une erreur",
+  "actions.offline": "Tests hors ligne",
+  "actions.recall": "Rappeler le message",
+  "actions.fold": "Plier ou déplier",
+  "actions.latest": "Dernier message",
   "nav.agent": "Agent",
 
   "agent.you": "Vous",

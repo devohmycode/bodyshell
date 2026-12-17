@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../settings/settings_controller.dart';
+
 /// A page of the shell: its title, a line that introduces it, then its content in a column that scrolls and
 /// stops growing at 880 pixels.
 class AppPage extends StatelessWidget {
@@ -13,9 +15,10 @@ class AppPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // Narrower margins in a narrow window (a phone's browser), where every pixel of width counts.
-    final margin = MediaQuery.sizeOf(context).width < 640 ? 16.0 : 32.0;
+    final compact = SettingsScope.of(context).settings.compact;
+    final margin = compact || MediaQuery.sizeOf(context).width < 640 ? 16.0 : 32.0;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(margin, 28, margin, 40),
+      padding: EdgeInsets.fromLTRB(margin, compact ? 14 : 28, margin, compact ? 20 : 40),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -28,7 +31,7 @@ class AppPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(lead!, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ],
-              const SizedBox(height: 24),
+              SizedBox(height: compact ? 12 : 24),
               ...children,
             ],
           ),

@@ -77,7 +77,11 @@ The template keeps WinUI's theme and changes three things in it, from the settin
   colour and its lighter and darker shades go into the `SystemAccentColor*` resources before the window opens, and
   WinUI's accent brushes are recoloured when it changes, so that every control changes at once.
 - **Window material**: Mica, Mica Alt, Acrylic or a plain background. Where Windows cannot draw Mica (Windows 10),
-  the window takes Acrylic, and where it cannot draw Acrylic either, a plain background.
+  the window takes Acrylic, and where it cannot draw Acrylic either, a plain background. A contrast theme, or
+  transparency effects turned off in Windows, give a plain background too, at once and while the app runs
+  (`Services/SystemPreferences.cs`); the choice stays saved and comes back with them, and the Appearance page says so.
+- **Animation effects**: turned off in Windows, even while the app runs, the pages, the toasts and the spinner stand
+  still; WinUI's own controls follow Windows by themselves.
 
 Use WinUI's theme resources in your pages (`{ThemeResource CardBackgroundFillColorDefaultBrush}`,
 `{ThemeResource AccentTextFillColorPrimaryBrush}`, `{StaticResource BodyStrongTextBlockStyle}`…) and they follow all
@@ -122,7 +126,9 @@ The three controls of `src/Bodyshell/Controls` come with the gallery module; `np
 <!-- @bodyshell:if gallery -->
 The Components page shows each one in a block of its own, and its code adds what WinUI's controls leave to the app:
 Page Up and Page Down on the slider, the tab under the focus opened as the arrows move, Enter, a double click and
-typing in the list, and the hint that turns into an error under a field.
+typing in the list, and the hint that turns into an error under a field. The list's items have a context menu (a right
+click, the Menu key or Shift+F10) whose actions also answer F2, Ctrl+D and Delete while the focus is in the list;
+it acts on the item it was opened on, and does nothing, saying why, if that item is gone or no longer selected.
 <!-- @bodyshell:end -->
 
 No test in the project drives them yet. They were checked through UI Automation when the template got them: the keys

@@ -302,7 +302,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    // @bodyshell:if gallery
     /// What `f` does while a modifier key (Ctrl, Shift) is held down.
     fn holding(ui: &AppWindow, key: Key, f: impl FnOnce()) {
         ui.window().dispatch_event(WindowEvent::KeyPressed { text: key.into() });
@@ -310,6 +309,22 @@ mod tests {
         ui.window().dispatch_event(WindowEvent::KeyReleased { text: key.into() });
     }
 
+    #[test]
+    fn cancelled_navigation_can_be_reopened() {
+        let dir = settings::temp_dir("navigation");
+        let app = launch(&dir);
+        let ui = &app.ui;
+        click(ui, &find(ui, AccessibleRole::Tab, "About"));
+        holding(ui, Key::Control, || press(ui, "k"));
+        press(ui, Key::Escape);
+        assert_eq!(ui.global::<AppState>().get_page(), crate::Page::About);
+        holding(ui, Key::Control, || press(ui, "k"));
+        press(ui, Key::Return);
+        assert_eq!(ui.global::<AppState>().get_page(), crate::Page::Home);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // @bodyshell:if gallery
     /// A click at a point of the window.
     fn click_at(ui: &AppWindow, x: f32, y: f32) {
         let position = LogicalPosition::new(x, y);

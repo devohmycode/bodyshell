@@ -3,7 +3,7 @@
 // when the page opens, an approval takes it while it waits, and Tab goes between the composer and the conversation.
 // The events come from the demo (agent/demo.ts) until an app plugs in its own agent (agent/source.ts).
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Composer, composerRows } from '../agent/components/composer.tsx';
 import { Conversation } from '../agent/components/conversation.tsx';
 import { createDemoSource } from '../agent/demo.ts';
@@ -17,8 +17,19 @@ import { Rule, useUi } from '../ui.tsx';
 
 // @bodyshell-example agent-demo
 /** The page's session, which the shell keeps around every page: it plays the demo until <AgentOptions> gives a source. */
+export const AgentCommands = createContext<{
+  lineBreak: RefObject<(() => void) | null>;
+  conversation: RefObject<{ selected: string | null; latest(): void } | null>;
+} | null>(null);
+
 export function DemoSession({ children }: { children?: ReactNode }) {
-  return <AgentSession source={createDemoSource}>{children}</AgentSession>;
+  const lineBreak = useRef<(() => void) | null>(null);
+  const conversation = useRef<{ selected: string | null; latest(): void } | null>(null);
+  return (
+    <AgentCommands.Provider value={{ lineBreak, conversation }}>
+      <AgentSession source={createDemoSource}>{children}</AgentSession>
+    </AgentCommands.Provider>
+  );
 }
 // @bodyshell-example-end
 
@@ -26,6 +37,7 @@ export function AgentPage() {
   const { t, sym } = useUi();
   const { textWidth, textHeight } = useShell();
   // @bodyshell-example agent-model
+  const commands = useContext(AgentCommands);
   const session = useAgentSession();
   const c = session.conversation;
   const busy = isBusy(c);
@@ -110,6 +122,7 @@ export function AgentPage() {
       <Focusable index={1}>
         {/* @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block */}
         <Conversation
+          actions={commands?.conversation}
           conversation={c}
           width={textWidth}
           height={Math.max(1, textHeight - rows - 2)}
@@ -127,6 +140,7 @@ export function AgentPage() {
       <Focusable index={0}>
         {/* @bodyshell-example composer */}
         <Composer
+          lineBreak={commands?.lineBreak}
           value={session.draft}
           onChange={session.setDraft}
           onSubmit={session.send}

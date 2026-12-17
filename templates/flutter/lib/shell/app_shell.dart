@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../settings/settings_controller.dart';
@@ -33,8 +34,47 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  Future<void> _commands() async {
+    var query = '';
+    final id = await showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final l10n = AppLocalizations.of(context);
+          final matches = destinations.where((page) => page.label(l10n).toLowerCase().contains(query));
+          return SimpleDialog(
+            title: TextField(
+              autofocus: true,
+              decoration: InputDecoration(labelText: l10n.commandsTitle),
+              onChanged: (value) => update(() => query = value.trim().toLowerCase()),
+              onSubmitted: (_) {
+                if (matches.isNotEmpty) Navigator.pop(context, matches.first.id);
+              },
+            ),
+            children: [
+              for (final page in matches)
+                ListTile(
+                  leading: Icon(page.icon),
+                  title: Text(page.label(l10n)),
+                  onTap: () => Navigator.pop(context, page.id),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+    if (mounted && id != null) _openPage(id);
+  }
+
   @override
   Widget build(BuildContext context) {
+    return CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.keyK, control: true): _commands},
+      child: Focus(autofocus: true, skipTraversal: true, child: _scaffold(context)),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = SettingsScope.of(context);
     final index = math.max(0, destinations.indexWhere((destination) => destination.id == _pageId));
@@ -64,13 +104,18 @@ class _AppShellState extends State<AppShell> {
                   selectedIndex: index,
                   onDestinationSelected: (selected) => _openPage(destinations[selected].id),
                   leading: _PaneHeader(name: l10n.appName),
-                  trailing: canUnfold
-                      ? _FoldButton(
+                  trailing: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(icon: const Icon(Icons.search), tooltip: l10n.commandsTitle, onPressed: _commands),
+                      if (canUnfold)
+                        _FoldButton(
                           unfolded: unfolded,
                           tooltip: unfolded ? l10n.navFold : l10n.navUnfold,
                           onPressed: () => settings.setNavCollapsed(unfolded),
-                        )
-                      : null,
+                        ),
+                    ],
+                  ),
                   trailingAtBottom: true,
                   destinations: [
                     for (final destination in destinations)
@@ -85,7 +130,15 @@ class _AppShellState extends State<AppShell> {
               const VerticalDivider(width: 1, thickness: 1),
               Expanded(
                 child: FocusTraversalGroup(
-                  child: KeyedSubtree(key: ValueKey(page.id), child: page.builder(context, _openPage)),
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(page.id),
+                    tween: Tween(begin: 0.65, end: 1),
+                    duration: settings.settings.reduceMotion || MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 140),
+                    builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
+                    child: page.builder(context, _openPage),
+                  ),
                 ),
               ),
             ],

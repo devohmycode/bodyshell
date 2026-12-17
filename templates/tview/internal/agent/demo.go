@@ -127,6 +127,14 @@ func (p *Player) Send(string) {
 	p.schedule()
 }
 
+// Resume replays the interrupted demo without sending another user message.
+func (p *Player) Resume() {
+	if p.sent > 0 {
+		p.sent--
+	}
+	p.Send("")
+}
+
 // Answer goes on after an approval: Allow lets the call end as the script says, Deny cancels it and closes the turn.
 func (p *Player) Answer(id string, a Answer) {
 	if !p.paused {

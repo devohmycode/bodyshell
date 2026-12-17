@@ -104,6 +104,7 @@ class HelpScreen(ModalScreen[None]):
             ("Esc", t("help.escape")),
             ("?", t("help.help")),
             ("q, Ctrl+C", t("help.quit")),
+            ("Ctrl+P", t("actions.search")),
         ]
         with Vertical(classes="dialog help"):
             yield Static(Content(t("help.title", app=APP_NAME)), classes="dialog-title")

@@ -4,7 +4,7 @@
 // and Enter or Space fold or unfold the chosen one.
 
 import { Box, measureElement, useBoxMetrics, useInput, type DOMElement } from 'ink';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { T, useUi } from '../../ui.js';
 import type { Conversation as ConversationData, Decision } from '../events.js';
 import { agentMarks } from '../marks.js';
@@ -12,6 +12,8 @@ import { RevealContext } from '../reveal.js';
 import { blockKey, Message } from './message.js';
 
 export interface ConversationProps {
+  /** The current folding block and the same jump as End, for an external action list. */
+  actions?: Ref<{ selected: string | null; latest(): void }>;
   conversation: ConversationData;
   width: number;
   height: number;
@@ -39,7 +41,7 @@ function foldingKeys(c: ConversationData): string[] {
   );
 }
 
-export function Conversation({ conversation, width, height, now, open, onToggle, focused, scrolling = focused, approvalFocused = false, onAnswer }: ConversationProps) {
+export function Conversation({ conversation, width, height, now, open, onToggle, focused, scrolling = focused, approvalFocused = false, onAnswer, actions }: ConversationProps) {
   const { theme, sym, t } = useUi();
   const content = useRef<DOMElement>(null);
   const { height: contentHeight } = useBoxMetrics(content);
@@ -63,9 +65,11 @@ export function Conversation({ conversation, width, height, now, open, onToggle,
   }, [conversation.version, follow]);
 
   const followAgain = () => {
+    setChosen(null);
     setFollow(true);
     setUnseen(false);
   };
+  useImperativeHandle(actions, () => ({ selected, latest: followAgain }));
   const scrollTo = (next: number) => {
     if (next >= max) followAgain();
     else {

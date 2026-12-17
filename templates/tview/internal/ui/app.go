@@ -35,8 +35,9 @@ const (
 // the application's input capture, and brings the header, the pane and the status bar up to date before each
 // draw.
 type Shell struct {
-	App *tview.Application
-	c   *Context
+	actions *actionList
+	App     *tview.Application
+	c       *Context
 
 	pages   []Page
 	current int // the page on screen
@@ -206,7 +207,9 @@ func (s *Shell) refresh() {
 	for _, p := range s.pages {
 		p.Refresh(s.c)
 	}
-	if s.help != nil {
+	if s.actions != nil {
+		s.drawActions()
+	} else if s.help != nil {
 		s.fillHelp()
 	}
 }
@@ -396,6 +399,7 @@ func (s *Shell) fillHelp() {
 		{c.T("key.esc"), c.T("help.esc")},
 		{"?", c.T("help.help")},
 		{"q, Ctrl+C", c.T("help.quit")},
+		{"Ctrl+P", c.T("action.actions")},
 	})
 }
 
@@ -415,6 +419,14 @@ func (s *Shell) key(event *tcell.EventKey) *tcell.EventKey {
 		if isRune(event, 'q') {
 			s.App.Stop()
 		}
+		return nil
+	}
+	if s.actions != nil {
+		s.actionKey(event)
+		return nil
+	}
+	if s.help == nil && s.dialog == nil && event.Key() == tcell.KeyCtrlP {
+		s.openActions()
 		return nil
 	}
 	if s.help != nil || s.dialog != nil {

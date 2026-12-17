@@ -53,7 +53,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/bodyshell/pages/agent.py`, line 90:
+From `src/bodyshell/pages/agent.py`, line 93:
 
 ```python
 self.query_one(Composer).set_state(chat.busy, chat.asking() is not None)

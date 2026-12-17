@@ -31,6 +31,9 @@ public sealed partial class MainWindow : Window
         Nav.IsPaneOpen = !App.Store.Settings.NavCollapsed;
         ApplyTheme();
         App.Store.SettingsChanged += (_, _) => ApplyTheme();
+        // Transparency and contrast changed in Windows while the app runs: the window's material follows at once.
+        SystemPreferences.Watch(this);
+        SystemPreferences.Changed += (_, _) => ApplyTheme();
         // The pane's names and the title follow the language.
         Loc.PropertyChanged += (_, _) => Bindings.Update();
         Open("home");
@@ -55,7 +58,10 @@ public sealed partial class MainWindow : Window
             && Pages.TryGetValue(tag, out var page)
             && ContentFrame.CurrentSourcePageType != page)
         {
-            ContentFrame.Navigate(page, null, args.RecommendedNavigationTransitionInfo);
+            // With animation effects off in Windows, the new page shows at once.
+            ContentFrame.Navigate(page, null, SystemPreferences.AnimationsEnabled
+                ? args.RecommendedNavigationTransitionInfo
+                : new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
         }
     }
 

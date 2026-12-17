@@ -4,7 +4,7 @@
 // The events come from the demo (agent/demo.ts) until an app plugs in its own agent (agent/source.ts).
 
 import { Box, useInput } from 'ink';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Composer, composerRows } from '../agent/components/composer.js';
 import { Conversation } from '../agent/components/conversation.js';
 import { StatusLine } from '../agent/components/status-line.js';
@@ -14,14 +14,26 @@ import { AgentSession, useAgentSession } from '../agent/session.js';
 import { usePageControls, useShell, type KeyRules } from '../shell/context.js';
 import { Rule, useUi } from '../ui.js';
 
+export const AgentCommands = createContext<{
+  lineBreak: RefObject<(() => void) | null>;
+  conversation: RefObject<{ selected: string | null; latest(): void } | null>;
+} | null>(null);
+
 // @bodyshell-example agent-demo
 /** The page's session, which the shell keeps around every page: it plays the demo until <AgentOptions> gives a source. */
 export function DemoSession({ children }: { children?: ReactNode }) {
-  return <AgentSession source={createDemoSource}>{children}</AgentSession>;
+  const lineBreak = useRef<(() => void) | null>(null);
+  const conversation = useRef<{ selected: string | null; latest(): void } | null>(null);
+  return (
+    <AgentCommands.Provider value={{ lineBreak, conversation }}>
+      <AgentSession source={createDemoSource}>{children}</AgentSession>
+    </AgentCommands.Provider>
+  );
 }
 // @bodyshell-example-end
 
 export function AgentPage() {
+  const commands = useContext(AgentCommands);
   const { t, sym } = useUi();
   const { textWidth, textHeight } = useShell();
   // @bodyshell-example agent-model
@@ -108,6 +120,7 @@ export function AgentPage() {
     <Box flexDirection="column" width={textWidth} height={textHeight}>
       {/* @bodyshell-example conversation, message, plan, reasoning, streaming, tool-call, approval, diff, code-block */}
       <Conversation
+        actions={commands?.conversation}
         conversation={c}
         width={textWidth}
         height={Math.max(1, textHeight - rows - 2)}
@@ -123,6 +136,7 @@ export function AgentPage() {
       <Rule width={textWidth} />
       {/* @bodyshell-example composer */}
       <Composer
+        lineBreak={commands?.lineBreak}
         value={session.draft}
         onChange={session.setDraft}
         onSubmit={session.send}

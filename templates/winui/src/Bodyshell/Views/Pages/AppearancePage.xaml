@@ -52,6 +52,8 @@
                         <RadioButton Checked="Backdrop_Checked" Content="{x:Bind Loc.Get('theme.backdrop.Solid')}" GroupName="Backdrop" Tag="Solid" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('theme.backdrop_hint')}" />
+                    <!-- Shown while a contrast theme or transparency effects off make Windows draw a plain background. -->
+                    <TextBlock x:Name="BackdropFallback" Style="{StaticResource HintTextStyle}" Text="{x:Bind Loc.Get('theme.backdrop_fallback')}" Visibility="Collapsed" />
                 </StackPanel>
             </Border>
 

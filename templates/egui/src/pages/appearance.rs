@@ -125,6 +125,10 @@ pub fn show(ui: &mut egui::Ui, look: &Look, shell: &mut Shell, state: &mut State
     );
     shell.change(ui.ctx(), |s| s.language = language);
 
+    let mut reduce_motion = shell.settings.reduce_motion;
+    widgets::switch(ui, look, &mut reduce_motion, tr("Reduce motion"));
+    shell.change(ui.ctx(), |s| s.reduce_motion = reduce_motion);
+
     widgets::section(ui, tr("Back to defaults"));
     widgets::setting(
         ui,

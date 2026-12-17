@@ -149,7 +149,8 @@ void main() {
       expect(find.text(l10n.galleryMenuPin), findsOneWidget);
       expect(find.text(l10n.galleryLastAction(l10n.galleryMenuMove)), findsNothing);
 
-      await tester.tap(find.text(l10n.galleryMenuPin));
+      // The item, not its label: a menu item's label is not a hit target (tap() would warn).
+      await tester.tap(find.byWidgetPredicate((w) => w is CheckedPopupMenuItem));
       await tester.pumpAndSettle();
       await tester.tap(more);
       await tester.pumpAndSettle();

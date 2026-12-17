@@ -1,4 +1,10 @@
 {
+  "actions.resume": "Resume run",
+  "actions.failure": "Simulate failure",
+  "actions.offline": "Test runner offline",
+  "actions.recall": "Recall message",
+  "actions.fold": "Fold or unfold",
+  "actions.latest": "Latest message",
   "nav.agent": "Agent",
 
   "agent.you": "You",

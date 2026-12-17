@@ -74,6 +74,9 @@ impl Page {
 
 /// The material GPUI is asked for, for a setting.
 pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
+    if backdrop == BackdropPref::Solid {
+        return WindowBackgroundAppearance::Opaque;
+    }
     if !cfg!(windows) {
         // macOS has one material, its blur, which stands in for the three (Linux gets an opaque window: see
         // `settings::window_material`)
@@ -83,8 +86,7 @@ pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
         BackdropPref::Mica => WindowBackgroundAppearance::MicaBackdrop,
         BackdropPref::MicaAlt => WindowBackgroundAppearance::MicaAltBackdrop,
         BackdropPref::Acrylic => WindowBackgroundAppearance::Blurred,
-        // an opaque surface painted by the palette; Mica stays under it so a switch back is instant
-        BackdropPref::Solid => WindowBackgroundAppearance::MicaBackdrop,
+        BackdropPref::Solid => WindowBackgroundAppearance::Opaque,
     }
 }
 
@@ -153,8 +155,9 @@ pub struct Shell {
     /// The window's own focus, taken when nothing else has it (see `render`).
     focus: FocusHandle,
     scroll: ScrollHandle,
-    /// Counts the page changes and the folds of the pane: an animation's id carries it, so each one starts again.
+    /// Independent animation IDs keep a page change from replaying a completed fold and vice versa.
     generation: usize,
+    fold_generation: usize,
     /// The pane's width before its last fold, where the animation starts.
     nav_from: f32,
     applied_backdrop: Option<BackdropPref>,
@@ -223,6 +226,7 @@ impl Shell {
             focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             generation: 0,
+            fold_generation: 0,
             nav_from,
             applied_backdrop: None,
             applied_frame: None,
@@ -244,7 +248,7 @@ impl Shell {
     fn fold(&mut self, cx: &mut Context<Self>) {
         let folded = settings::get(cx).sidebar_collapsed;
         self.nav_from = if folded { NAV_W_FOLDED } else { NAV_W };
-        self.generation += 1;
+        self.fold_generation += 1;
         settings::update(cx, |s| s.sidebar_collapsed = !folded);
         cx.notify();
     }
@@ -348,7 +352,7 @@ impl Shell {
             .children(footer);
         if animate && from != to {
             // (the id carries the count of folds, so each fold plays once, from the width the pane had)
-            pane.with_animation(("nav-fold", self.generation), Animation::new(Duration::from_millis(160)).with_easing(ease_out_quint()), move |pane, t| {
+            pane.with_animation(("nav-fold", self.fold_generation), fold_animation(), move |pane, t| {
                 pane.w(px(from + (to - from) * t))
             })
             .into_any_element()
@@ -375,7 +379,7 @@ impl Shell {
         let column = if animate {
             // a page arrives in a short fade, from a few pixels lower
             column
-                .with_animation(("page", self.generation), Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint()), |column, t| {
+                .with_animation(("page", self.generation), page_animation(), |column, t| {
                     column.opacity(t).mt(px(8. * (1. - t)))
                 })
                 .into_any_element()
@@ -430,6 +434,71 @@ fn installed_fonts(cx: &App) -> Vec<SharedString> {
     names.into_iter().map(SharedString::from).collect()
 }
 
+fn fold_animation() -> Animation {
+    Animation::new(Duration::from_millis(160)).with_easing(ease_out_quint())
+}
+
+fn page_animation() -> Animation {
+    Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint())
+}
+
+#[cfg(test)]
+mod animation_tests {
+    use gpui_kit::{AnimationExt as _, Context, IntoElement, ParentElement as _, Render, TestAppContext, Window, div, px, size};
+    use super::{Duration, fold_animation, page_animation};
+
+    struct Probe;
+
+    impl Render for Probe {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div()
+                .child(div().with_animation("pane", fold_animation(), |pane, _| pane))
+                .child(div().with_animation("page", page_animation(), |page, _| page))
+        }
+    }
+
+    #[gpui_kit::test]
+    fn shell_transitions_stop_requesting_frames(cx: &mut TestAppContext) {
+        let window = cx.open_window(size(px(100.), px(100.)), |_, _| Probe);
+        cx.run_until_parked();
+        let frame = |cx: &mut TestAppContext| {
+            let count = window.update(cx, |_, window, cx| window.simulate_next_frame(cx)).unwrap();
+            cx.run_until_parked();
+            count
+        };
+        assert!(frame(cx) > 0);
+        cx.executor().advance_clock(Duration::from_millis(250));
+        frame(cx);
+        assert_eq!(frame(cx), 0);
+    }
+}
+
+/// Window commands stay independent of the order of the navigation commands.
+#[derive(Debug, PartialEq)]
+enum Command {
+    Fold,
+    Navigate(Page),
+}
+
+fn command(key: &str, mut pages: impl Iterator<Item = Page>) -> Option<Command> {
+    match key {
+        "b" => Some(Command::Fold),
+        "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" => {
+            pages.nth((key.as_bytes()[0] - b'1') as usize).map(Command::Navigate)
+        }
+        _ => None,
+    }
+}
+
+#[::core::prelude::v1::test]
+fn navigation_commands_follow_visible_pages_even_without_materials() {
+    let pages = [Page::About, Page::Home];
+    assert_eq!(command("1", pages.into_iter()), Some(Command::Navigate(Page::About)));
+    assert_eq!(command("3", pages.into_iter()), None);
+    assert_eq!(command("b", [].into_iter()), Some(Command::Fold));
+    assert!(matches!(material_of(BackdropPref::Solid), WindowBackgroundAppearance::Opaque));
+}
+
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = Palette::for_window(window, cx);
@@ -458,7 +527,24 @@ impl Render for Shell {
             .size_full()
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                if event.keystroke.key == "escape" {
+                let k = &event.keystroke;
+                let blocked = controls::ui(cx).popup.is_some();
+                // @bodyshell:if gallery
+                let blocked = blocked || this.dialog_open || this.info_open;
+                // @bodyshell:end
+                let shortcut = (k.modifiers.control || k.modifiers.platform) && !k.modifiers.alt && !k.modifiers.shift;
+                if shortcut && !blocked && !event.is_held && !event.prefer_character_input {
+                    let pages = Page::MAIN.iter().chain(Page::FOOTER);
+                    if let Some(action) = command(&k.key, pages.copied()) {
+                        match action {
+                            Command::Fold => this.fold(cx),
+                            Command::Navigate(page) => this.go(page, cx),
+                        }
+                        cx.stop_propagation();
+                        return;
+                    }
+                }
+                if k.key == "escape" {
                     this.dismiss(cx);
                 }
             }))

@@ -61,6 +61,7 @@ export interface StyleFilters {
 }
 
 export interface AppearanceState {
+  interactions: import('../interactions').Interactions
   theme: ThemeMode
   /** Accent colour as #rrggbb: its hue and saturation colour links, switches and sliders in both themes. */
   accent: string

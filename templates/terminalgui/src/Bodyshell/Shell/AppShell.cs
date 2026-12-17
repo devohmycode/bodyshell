@@ -696,7 +696,12 @@ public sealed class AppShell : Runnable
             return;
         }
 
-        if (key == Key.B.WithCtrl)
+        if (key == Key.P.WithCtrl)
+        {
+            OpenModal(new ActionList(this, _pane.Pointed));
+            key.Handled = true;
+        }
+        else if (key == Key.B.WithCtrl)
         {
             TogglePane();
             key.Handled = true;

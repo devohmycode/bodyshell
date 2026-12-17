@@ -121,9 +121,31 @@ apps made from the template do not share their settings. Their defaults are in `
 | Filters: brightness, contrast, dialog blur | 100%, 100%, 8 px |
 | Same settings on every page | yes |
 | Page names in the navigation rail | hidden |
+| Spacing | standard (also: compact, spacious) |
+| Corners | the theme's (also: square, rounded) |
+| Motion | full (also: reduced, off) |
+| Surfaces | automatic (also: opaque, tinted, frosted glass) |
 
 The "List fonts" button reads the installed fonts with the Local Font Access API of Chromium browsers, once the
 user agrees. Where the API is missing, the button does not show and the short list stays.
+
+The last four come first on the Appearance page, in the **Interaction settings** card, with a sample panel and a
+button that resets them alone. They are saved under `interactions` (`density`: `standard`, `compact`, `roomy`;
+`corners`: `theme`, `square`, `round`; `motion`: `full`, `reduced`, `off`; `surface`: `auto`, `opaque`,
+`tinted`, `glass`). The system's own preferences win without changing what is saved: when it asks to reduce
+motion, Full motion becomes Reduced; when it asks for more contrast, forced colours or reduced transparency, or when
+Frosted glass is chosen in a browser without `backdrop-filter`, surfaces are opaque. Automatic leaves the theme's
+surfaces as they are. `src/interactions.ts` reads these settings and sets `data-density`, `data-corners`,
+`data-motion` and `data-surface` on `<html>`, which `src/interactions.css` styles.
+
+Ctrl+K (or ⌘K), or the **Commands · Ctrl+K** button of that card, opens the command dialog: type to filter, ↑ ↓ to
+choose, Enter to run, Esc to close; the focus goes back where it was. Its commands are Use dark theme, Use light
+theme, Use compact spacing, Reduce motion, Make surfaces opaque, and Reset interaction settings, which is listed only
+while the interaction settings are on screen. It does not open over another dialog or menu. The commands are buttons
+in `src/layouts/AppShell.svelte` (`runCommand`).
+<!-- @bodyshell:if gallery -->
+While the Components page shows its overlays, Ctrl+K opens the command palette sample there instead.
+<!-- @bodyshell:end -->
 
 ## Components
 

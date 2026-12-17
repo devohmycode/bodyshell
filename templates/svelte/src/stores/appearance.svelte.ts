@@ -1,6 +1,7 @@
 // The appearance settings: read from the browser's storage at start, written back on every change, and applied
 // to the page (theme, accent, font, dialog blur). Components read `appearance.state` and change it directly.
 
+import { paintInteractions, readInteractions } from '../interactions'
 import { hueAndSaturation } from '@/appearance/catalog'
 import {
   createAppearanceState,
@@ -37,6 +38,7 @@ function readState(): AppearanceState {
     return {
       ...defaults,
       ...parsed,
+      interactions: readInteractions(parsed.interactions),
       // A page saved by an earlier version may no longer exist.
       page: isPageId(parsed.page) ? parsed.page : defaults.page,
       accent: isHexColor(parsed.accent) ? parsed.accent : defaults.accent,
@@ -117,6 +119,7 @@ class AppearanceStore {
   }
 
   #apply() {
+    paintInteractions(this.state.interactions)
     const root = document.documentElement
     root.classList.toggle('dark', this.resolvedTheme === 'dark')
     const { hue, saturation } = hueAndSaturation(this.state.accent)
