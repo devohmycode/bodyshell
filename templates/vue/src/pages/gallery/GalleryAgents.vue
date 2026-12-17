@@ -3,7 +3,10 @@
 // runs on a script (no model is called), the messages on their own, then
 // how an agent shows that it thinks and what it plans.
 import { Globe, Image, Paperclip, Search, Sparkles } from '@lucide/vue'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId } from 'vue'
+import CommandPalette from '@/components/ui/CommandPalette.vue'
+import { createShortcutRouter, sameShortcut, shortcutText } from '@/components/ui/shared/commands'
+import { afterPalette, agentCommands } from './agent-commands'
 import { useI18n } from 'vue-i18n'
 import AgentActivity, { type ActivityItem } from '@/components/ui/AgentActivity.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -14,6 +17,7 @@ import MessageActions, { type Feedback } from '@/components/ui/MessageActions.vu
 import MessageScroller from '@/components/ui/MessageScroller.vue'
 import PromptInput from '@/components/ui/PromptInput.vue'
 import ResponseStream from '@/components/ui/ResponseStream.vue'
+import RunActivity, { type RunTask } from '@/components/ui/RunActivity.vue'
 import SuggestionChips from '@/components/ui/SuggestionChips.vue'
 import ThinkingLoader from '@/components/ui/ThinkingLoader.vue'
 import TodoList, { type TodoItem, type TodoStatus } from '@/components/ui/TodoList.vue'
@@ -21,6 +25,41 @@ import ToolCall from '@/components/ui/ToolCall.vue'
 import GallerySection from './GallerySection.vue'
 
 const { t, n } = useI18n()
+
+const keys = ['Mod', 'K']
+const shortcuts = createShortcutRouter()
+const catalog = shallowRef<ReturnType<typeof agentCommands>>()
+let cancel = () => {}
+function show() {
+  cancel()
+  catalog.value = agentCommands({
+    title: t('gallery.agents.paletteCommands.title'),
+    call: t('gallery.agents.paletteCommands.call'),
+    request: t('gallery.agents.paletteCommands.request'),
+    compare: t('gallery.agents.paletteCommands.compare'),
+  })
+}
+function selectAction(id: string) {
+  const active = catalog.value
+  cancel = afterPalette(() => active?.run('agent', 'palette', id))
+}
+const opened = ref(false)
+function togglePalette() {
+  if (!opened.value) show()
+  opened.value = !opened.value
+  return true
+}
+const toggle = { claims: (input: readonly string[]) => sameShortcut(input, keys), run: togglePalette }
+shortcuts.add({ ...toggle, layer: 'page' })
+shortcuts.add({ ...toggle, layer: 'dialog', active: () => opened.value })
+let stopShortcuts = () => {}
+onMounted(() => {
+  stopShortcuts = shortcuts.listen()
+})
+onBeforeUnmount(() => {
+  cancel()
+  stopShortcuts()
+})
 
 // Every replay of this page runs on timers; they stop with the page.
 const timers = new Set<number>()
@@ -88,6 +127,67 @@ interface Turn {
   /** Seconds of thought, for a turn that was over before the page opened. */
   seconds?: number
   feedback: Feedback
+  stoppedAt?: Stage
+}
+
+const thread = useId()
+const messageId = (id: number) => `${thread}-question-${id}`
+function backToMessage(id: number) {
+  const message = document.getElementById(messageId(id))
+  message?.scrollIntoView({ block: 'center', behavior: 'instant' })
+  message?.focus({ preventScroll: true })
+}
+
+// The two reads start together. Keep their results in start order, even though
+// the second one finishes first. Only the original run has a failed check.
+function tasksFor(turn: Turn): RunTask[] {
+  const pending = turn.stage === 'tool' || turn.stoppedAt === 'tool'
+  const read = (duration: number, result: string) =>
+    pending
+      ? { status: turn.stoppedAt ? ('cancelled' as const) : ('running' as const) }
+      : { status: 'success' as const, duration: seconds(duration), result }
+  const reads: RunTask = {
+    id: 'read',
+    kind: 'read',
+    title: t('gallery.agents.run.read'),
+    parallel: true,
+    calls: [
+      { id: 'theme', name: 'read_file', target: 'src/styles/theme.css', ...read(0.8, 'color: hsl(var(--accent));') },
+      {
+        id: 'frost',
+        name: 'read_file',
+        target: 'src/styles/frost.css',
+        ...read(0.3, 'background: hsl(var(--panel) / var(--panel-alpha));'),
+      },
+    ],
+  }
+  const search: RunTask = {
+    id: 'search',
+    kind: 'search',
+    title: t('gallery.agents.toolSummary', { query: '--accent', folder: 'src/styles' }),
+    calls: [{ id: 'query', name: 'search_files', target: '--accent', ...read(1.4, FOUND) }],
+  }
+  if (pending) return [search, reads]
+  return [
+    search,
+    reads,
+    {
+      id: 'check',
+      kind: 'tool',
+      title: t('gallery.agents.run.check'),
+      calls: [
+        {
+          id: 'contrast',
+          name: 'check_contrast',
+          target: 'src/styles',
+          duration: seconds(0.6),
+          ...(turn.seconds === undefined
+            ? { status: 'success', result: t('gallery.agents.run.passed') }
+            : { status: 'error', error: t('gallery.agents.run.unavailable') }),
+        },
+      ],
+    },
+  ]
 }
 
 const turns = ref<Turn[]>([{ id: 0, stage: 'complete', shown: Number.MAX_SAFE_INTEGER, seconds: 2, feedback: null }])
@@ -125,7 +225,10 @@ function ask(question: string) {
 
 function stop() {
   window.clearTimeout(script)
-  if (live.value) live.value.stage = 'complete'
+  if (live.value) {
+    live.value.stoppedAt = live.value.stage
+    live.value.stage = 'complete'
+  }
 }
 
 function retry(turn: Turn) {
@@ -133,6 +236,7 @@ function retry(turn: Turn) {
   turn.stage = 'thinking'
   turn.shown = 0
   turn.seconds = undefined
+  turn.stoppedAt = undefined
   play()
 }
 
@@ -190,6 +294,18 @@ const todos = computed<TodoItem[]>(() =>
 
 <template>
   <div class="stack">
+    <div class="gallery-row">
+      <AppButton @click="togglePalette"
+        >{{ t('gallery.agents.paletteCommands.title') }} <kbd>{{ shortcutText(keys) }}</kbd></AppButton
+      >
+      <CommandPalette
+        v-if="catalog"
+        v-model:open="opened"
+        :title="t('gallery.agents.paletteCommands.title')"
+        :groups="catalog.groups('agent')"
+        @select="selectAction"
+      />
+    </div>
     <GallerySection
       :title="t('gallery.agents.sections.conversation')"
       files="MessageScroller · ChatMessage · PromptInput · SuggestionChips · ResponseStream · MessageActions"
@@ -199,9 +315,18 @@ const todos = computed<TodoItem[]>(() =>
       </p>
       <div class="demo-chat">
         <!-- @bodyshell-example message-scroller -->
-        <MessageScroller class="demo-chat__thread">
+        <MessageScroller
+          class="demo-chat__thread"
+          :announcement="live?.id ? t(`gallery.agents.milestones.${live.stoppedAt ? 'stopped' : live.stage}`) : ''"
+        >
           <template v-for="turn in turns" :key="turn.id">
-            <ChatMessage from="user" :animate-in="turn.seconds === undefined">
+            <ChatMessage
+              :id="messageId(turn.id)"
+              from="user"
+              tabindex="-1"
+              class="demo-question"
+              :animate-in="turn.seconds === undefined"
+            >
               {{ turn.question ?? t('gallery.agents.question') }}
             </ChatMessage>
             <ChatMessage from="assistant" :animate-in="turn.seconds === undefined">
@@ -217,13 +342,13 @@ const todos = computed<TodoItem[]>(() =>
                   :duration="turn.seconds"
                 />
                 <ToolCall
-                  v-if="turn.stage !== 'thinking'"
+                  v-if="turn.stage !== 'thinking' && turn.stoppedAt !== 'thinking'"
                   name="search_files"
                   :summary="t('gallery.agents.toolSummary', { query: '--accent', folder: 'src/styles' })"
-                  :status="turn.stage === 'tool' ? 'running' : 'success'"
-                  :duration="turn.stage === 'tool' ? undefined : seconds(1.4)"
+                  :status="turn.stage === 'tool' ? 'running' : turn.stoppedAt === 'tool' ? 'cancelled' : 'success'"
+                  :duration="turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : seconds(1.4)"
                   :input="SEARCH"
-                  :output="FOUND"
+                  :output="turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : FOUND"
                 >
                   <template #icon>
                     <Search :size="14" aria-hidden="true" />
@@ -272,6 +397,18 @@ const todos = computed<TodoItem[]>(() =>
           <!-- @bodyshell-example-end -->
         </div>
       </div>
+      <!-- @bodyshell-example run-activity -->
+      <template v-for="turn in turns" :key="turn.id">
+        <RunActivity
+          v-if="turn.stage !== 'thinking' && turn.stoppedAt !== 'thinking'"
+          :title="t('gallery.agents.run.title', { number: turn.id + 1 })"
+          :duration="turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : seconds(1.4)"
+          :status="turn.stage === 'tool' ? 'working' : 'complete'"
+          :tasks="tasksFor(turn)"
+          @return="backToMessage(turn.id)"
+        />
+      </template>
+      <!-- @bodyshell-example-end -->
     </GallerySection>
 
     <GallerySection :title="t('gallery.agents.sections.messages')" files="ChatMessage">
@@ -338,6 +475,12 @@ const todos = computed<TodoItem[]>(() =>
 </template>
 
 <style scoped>
+.demo-question:focus {
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
 .demo-chat {
   display: flex;
   overflow: hidden;

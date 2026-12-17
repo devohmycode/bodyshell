@@ -125,7 +125,7 @@ const char* const kAt80 =
     "│   └──────────────────────────────────────────────────┘   │\n"
     "│                                                          │\n"
     "│                                                          │\n"
-    "│ ──────────────────────────────────────────────────────── │\n"
+    "│  Steps 1/3 ───────────────────────────────────────────── │\n"
     "│ > Waiting for your answer…                               │\n"
     "│   demo-model · 12.4k / 200k (6%) · waiting for approval  │\n"
     "└──────────────────────────────────────────────────────────┘\n";
@@ -187,6 +187,55 @@ std::vector<std::optional<Answer>> answers_of(const App& a, std::string_view too
 }  // namespace
 
 TEST_SUITE("agent_page") {
+  TEST_CASE("actions preserve the draft and selection through background updates") {
+    for (const int width : {80, 120}) {
+      const int height = width == 80 ? 24 : 40;
+      for (const auto language : {LanguageChoice::En, LanguageChoice::Fr}) {
+        const bool en = language == LanguageChoice::En;
+        Settings settings;
+        settings.language = language;
+        auto env = test::plain_env();
+        env.depth = app::ColorDepth::NoColor;
+        App a(settings, env);
+        a.press({a.key_of(PageId::Agent)});
+        a.draw(width, height);
+        a.type("draft");
+        a.press({Event::CtrlP, Event::Character('q'), Event::Escape});
+        CHECK(page(a).composer.text == "draft");
+        CHECK(page(a).part == Part::Composer);
+        a.press({Event::Return, Event::CtrlP});
+        a.type(en ? "Simulate" : "Simuler");
+        a.press({Event::Return});
+        CHECK(page(a).conversation.activity == Activity::Error);
+        a.press({Event::CtrlP});
+        a.type(en ? "Retry" : "essayer");
+        a.press({Event::Return});
+        CHECK(page(a).conversation.activity == Activity::Thinking);
+        a.press({Event::Escape, Event::CtrlP});
+        a.type(en ? "Resume" : "Reprendre");
+        a.press({Event::Return, Event::CtrlP, Event::ArrowDown});
+        const auto before = test::joined(a.draw(width, height));
+        const auto selected = before.find("> ");
+        REQUIRE(selected != std::string::npos);
+        const auto label = before.substr(selected, 6);
+        a.advance(30s);
+        const auto after = test::joined(a.draw(width, height));
+        CHECK(after.find(label) != std::string::npos);
+        CHECK(after.find(en ? "Target changed" : "Cible modifiée") != std::string::npos);
+        a.press({Event::Return});
+        CHECK(test::joined(a.draw(width, height)).find("Actions") != std::string::npos);
+        a.press({Event::Escape});
+        REQUIRE(asking(a));
+        const auto progress = test::joined(a.draw(width, height));
+        CHECK(progress.find(en ? "Steps 1/3" : "Étapes 1/3") != std::string::npos);
+        a.press({Event::CtrlP});
+        a.type(en ? "Deny" : "Refuser");
+        a.press({Event::Return});
+        CHECK_FALSE(asking(a));
+      }
+    }
+  }
+
   TEST_CASE("the page comes second and opens with the composer focused") {
     App a = on_agent();
     CHECK(a->pages()[1]->id() == PageId::Agent);
@@ -196,7 +245,7 @@ TEST_SUITE("agent_page") {
     const Rows s = a.draw(120, 40);
     CHECK(test::contains(s[4], "│ ▸ Agent"));
     CHECK(test::trimmed(s[39]) ==
-          " Enter send  Ctrl+O new line  Tab conversation  Esc back  Ctrl+B pane  Ctrl+C quit");
+          " Ctrl+P Actions  Enter send  Ctrl+O new line  Tab conversation  Esc back  Ctrl+B pane  Ctrl+C quit");
     CHECK(test::contains(s[36], "> Write a message; the demo plays a sample exchange"));
     CHECK(test::contains(s[37], "  demo-model · 0 / 200k (0%) · ready"));
   }
@@ -209,7 +258,7 @@ TEST_SUITE("agent_page") {
     CHECK(test::contains(s[0], "›  Agent"));
     CHECK(test::ends_with(s[0], "dark · English "));
     CHECK(content(s, 1, 22, 20) == kAt80);
-    CHECK(test::trimmed(s[23]) == " ←→ choose  Enter answer  y once  a always  n deny  ? help");
+    CHECK(test::trimmed(s[23]) == " Ctrl+P Actions  ←→ choose  Enter answer  y once  a always  n deny  ? help");
     // the approval takes the focus
     CHECK(a->focus() == Focus::Content);
     CHECK(page(a).part == Part::Approval);
@@ -237,7 +286,7 @@ TEST_SUITE("agent_page") {
     CHECK(test::contains(s[0], "›  Agent"));
     CHECK(test::ends_with(s[0], "dark · English "));
     CHECK(content(s, 1, 38, 26) == kAt120);
-    CHECK(test::trimmed(s[39]) == " Esc stop  Tab conversation  PgUp PgDn scroll  Ctrl+B pane  ? help");
+    CHECK(test::trimmed(s[39]) == " Ctrl+P Actions  Esc stop  Tab conversation  PgUp PgDn scroll  Ctrl+B pane  ? help");
   }
 
   TEST_CASE("the page at 60 by 20 keeps the composer at the bottom") {
@@ -246,7 +295,7 @@ TEST_SUITE("agent_page") {
     run_until(a, asking);
     const Rows s = a.draw(60, 20);
     INFO(test::joined(s));
-    CHECK(test::starts_with(s[15], "│ ──────"));
+    CHECK(test::starts_with(s[15], "│  Steps 1/3 ─"));
     CHECK(test::ends_with(s[15], "─ │"));
     CHECK(test::starts_with(s[16], "│ > Waiting for your answer…"));
     CHECK(test::starts_with(s[17], "│   demo-model · 12.4k / 200k (6%) · waiting for approval"));

@@ -6,6 +6,7 @@ import { A, type RouteSectionProps } from "@solidjs/router";
 import { cn } from "cn";
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 
+import { bindCommands, defaults, followSystem, readInteractions } from "./interactions.ts";
 import { t } from "./i18n/index.ts";
 import { preferences, setPreference } from "./preferences.ts";
 import { Sidebar } from "./Sidebar.tsx";
@@ -103,6 +104,17 @@ function SidebarEdge(props: { readonly width: number }) {
 }
 
 export function Layout(props: RouteSectionProps) {
+  let palette!: HTMLDialogElement;
+  function runCommand(key: string, value?: string) {
+    if (key === "mode") setPreference("mode", value === "dark" ? "dark" : "light");
+    else
+      setPreference(
+        "interactions",
+        key === "reset"
+          ? defaults
+          : readInteractions({ ...preferences().interactions, [key]: value }),
+      );
+  }
   const [open, setOpen] = createSignal(false);
   const collapsed = () => preferences().sidebarCollapsed;
   const width = () => preferences().sidebarWidth;
@@ -114,7 +126,14 @@ export function Layout(props: RouteSectionProps) {
   };
 
   onMount(() => {
+    const stop = followSystem(() => preferences().interactions);
+    const unbind = bindCommands(palette);
+    onCleanup(() => {
+      stop();
+      unbind();
+    });
     const onKey = (event: KeyboardEvent) => {
+      if (palette.open || event.defaultPrevented) return;
       if (event.key === "Escape" && open()) {
         setOpen(false);
         return;
@@ -130,6 +149,61 @@ export function Layout(props: RouteSectionProps) {
 
   return (
     <>
+      <dialog data-commands ref={palette} aria-label={t().interactions.commands}>
+        <strong>{t().interactions.commands}</strong>
+        <input type="search" aria-label={t().interactions.search} />
+        <span role="status">{t().interactions.empty}</span>
+        <button
+          type="button"
+          id="command-darkMode"
+          data-action
+          onClick={() => runCommand("mode", "dark")}
+        >
+          {t().interactions.darkMode}
+        </button>
+        <button
+          type="button"
+          id="command-lightMode"
+          data-action
+          onClick={() => runCommand("mode", "light")}
+        >
+          {t().interactions.lightMode}
+        </button>
+        <button
+          type="button"
+          id="command-compactMode"
+          data-action
+          onClick={() => runCommand("density", "compact")}
+        >
+          {t().interactions.compactMode}
+        </button>
+        <button
+          type="button"
+          id="command-reduceMode"
+          data-action
+          onClick={() => runCommand("motion", "reduced")}
+        >
+          {t().interactions.reduceMode}
+        </button>
+        <button
+          type="button"
+          id="command-opaqueMode"
+          data-action
+          onClick={() => runCommand("surface", "opaque")}
+        >
+          {t().interactions.opaqueMode}
+        </button>
+        <button
+          type="button"
+          id="command-reset"
+          data-action
+          data-local
+          onClick={() => runCommand("reset")}
+        >
+          {t().interactions.reset}
+        </button>
+        <button type="button">{t().interactions.close}</button>
+      </dialog>
       <VisualEffects />
       <div class="flex h-dvh flex-col overflow-hidden">
         <TitleBar

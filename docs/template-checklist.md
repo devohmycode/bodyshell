@@ -26,6 +26,9 @@ apply to terminal apps. Section T applies to terminal apps only.
 
 ## 1. The checklist
 
+Use the [interaction rules](interactions.md) to check keyboard access, focus, live language changes and
+fallbacks for reduced motion, opaque surfaces and text. Apply them to the features each profile keeps.
+
 ### A. Window
 
 - A1. (windowed) A title bar drawn by the app, or the system's when the README says so. Check: "What is inside";
@@ -100,7 +103,8 @@ apply to terminal apps. Section T applies to terminal apps only.
 ### F. Markers
 
 - F1. **[check]** Every `@bodyshell:if <expr>` names modules of the manifest, or components as `component:<name>`,
-  in the file's own comment syntax.
+  in the file's own comment syntax. In a shared translation file, use `project:<module>` for page or settings
+  texts that must stay out when `add` brings only individual components of that module.
 - F2. **[check]** Every marker is closed (`@bodyshell:end`), and none, nor any `@bodyshell-example`, is left in a
   generated project.
 - F3. The README's optional parts (profile table, module sections) are behind markers too.
@@ -457,8 +461,7 @@ The eight added on 2026-12-05:
   `WT_SESSION` is set.
 - "System" theme: bubbletea asks the terminal for its background (T6) and reads no `COLORFGBG`; terminalgui and
   opentui ask, then read `COLORFGBG`; ink, textual, ratatui, tview and ftxui, whose libraries cannot ask, read
-  `COLORFGBG`. `docs/tui-shell.md:83-84` says "where the library can tell, else dark" and names no `COLORFGBG` step,
-  which T6 adds and seven of the eight follow.
+  `COLORFGBG`. The [terminal palette](tui-shell.md#palette) describes the fallback by toolkit.
 
 The eight added on 2026-12-05 (flutter and egui also call the section `Languages`):
 
@@ -484,8 +487,6 @@ The eight added on 2026-12-05 (flutter and egui also call the section `Languages
 - tview `AGENTS.project.md:55`: the environment is read in `NewContext` only; `main.go:42` and `:51-52` read it too.
 - ftxui `src/terminal.hpp:1-3` and README:119: the module gives back "line mode"; its own sequence only turns line
   wrapping back on (`src/terminal.cpp:186`), and FTXUI restores the tty mode.
-- `docs/tui-shell.md:62` says "English by default"; its own settings file (:73) and the eight terminal templates
-  default to `language = "system"`, English when the locale is not French.
 
 ### Fixed
 

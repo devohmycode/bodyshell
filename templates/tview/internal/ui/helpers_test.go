@@ -184,7 +184,7 @@ func keyEvent(name string) (tcell.Key, rune, tcell.ModMask) {
 		"up": tcell.KeyUp, "down": tcell.KeyDown, "left": tcell.KeyLeft, "right": tcell.KeyRight,
 		"enter": tcell.KeyEnter, "esc": tcell.KeyEscape, "tab": tcell.KeyTab, "shift+tab": tcell.KeyBacktab,
 		"home": tcell.KeyHome, "end": tcell.KeyEnd, "pgup": tcell.KeyPgUp, "pgdown": tcell.KeyPgDn,
-		"backspace": tcell.KeyBackspace, "ctrl+b": tcell.KeyCtrlB, "ctrl+c": tcell.KeyCtrlC,
+		"backspace": tcell.KeyBackspace, "ctrl+p": tcell.KeyCtrlP, "ctrl+b": tcell.KeyCtrlB, "ctrl+c": tcell.KeyCtrlC,
 	}
 	if key, ok := named[name]; ok {
 		if strings.HasPrefix(name, "ctrl+") {

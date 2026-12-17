@@ -23,7 +23,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.axaml`, line 318:
+From `src/Bodyshell/Views/Pages/ComponentsPage.axaml`, line 323:
 
 ```axaml
 <Border Grid.Column="2" Classes="card">

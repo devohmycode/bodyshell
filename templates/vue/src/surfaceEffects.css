@@ -1,0 +1,92 @@
+/* Without a request, leave every existing surface and its local palette alone. */
+:root {
+  --surface-low: 0 1px 3px rgb(0 0 0 / 14%);
+  --surface-raised: 0 16px 40px rgb(0 0 0 / 28%), 0 4px 12px rgb(0 0 0 / 16%);
+  --panel-fill: hsl(var(--panel));
+  --panel-ink: hsl(var(--fg));
+  --surface-line: hsl(var(--line));
+}
+
+html:root[data-surface-effect] :is(.app-card, .rail, .dialog__panel, [data-slot="glass-card"], [data-slot="glass-dialog"], .surface-example) {
+  background-color: var(--panel-fill);
+  color: var(--panel-ink);
+  box-shadow: var(--surface-shadow, var(--default-shadow, var(--surface-low)));
+  outline: 1px solid var(--surface-line);
+  outline-offset: -1px;
+}
+html[data-surface-effect] :is(.dialog__panel, [data-slot="glass-dialog"]) {
+  --panel-fill: hsl(var(--panel));
+  --panel-ink: hsl(var(--fg));
+  --default-shadow: var(--surface-raised);
+}
+html[data-surface-effect] .rail { --default-shadow: none; }
+html[data-surface-effect] :is(.dialog__backdrop) { background-color: rgb(0 0 0 / 40%); }
+html[data-surface-effect="glass"] :is(.app-card, .rail, .dialog__panel, .surface-example, [data-glass="css"] [data-glass-skip]) {
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  backdrop-filter: blur(var(--surface-blur));
+}
+html:root:is([data-surface-effect="glass"], [data-surface-effect="tinted"]) :is(.app-card, .rail, .dialog__panel, [data-slot="glass-card"], [data-slot="glass-dialog"], .surface-example) {
+  background-color: color-mix(in srgb, var(--panel-fill) var(--surface-opacity), transparent);
+  background-image: radial-gradient(circle at 30% 20%, rgb(0 0 0 / var(--surface-grain)) 0.6px, transparent 1px),
+    radial-gradient(circle at 60% 75%, rgb(255 255 255 / var(--surface-grain)) 0.7px, transparent 1px);
+  background-size: 4px 5px, 5px 7px;
+}
+html[data-surface-effect] :is(.app-card__description,.dialog__description,.glass-dialog__description) { color: inherit; }
+html[data-glass-flat] [data-slot="glass-stage"] > canvas { display: none; }
+html:root[data-glass-flat] :is([data-slot="glass-button"],[data-slot="glass-input"],[data-slot="glass-menu"],
+  [data-slot="glass-select"],[data-slot="glass-popover"],[data-slot="glass-dropdown-menu"],[data-slot="glass-search"]) {
+  background-color: var(--panel-fill);
+  color: var(--panel-ink);
+}
+html[data-glass-flat] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-effects-off] {
+  --surface-line: var(--panel-ink);
+}
+html[data-effects-off] :is(.toast,.sheet,.popup) {
+  background-color: var(--panel-fill);
+  color: var(--panel-ink);
+}
+html[data-effects-off] [data-slot^="glass-"]:not([data-slot="glass-stage"]) {
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.surface-settings {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.surface-settings label { display: flex; align-items: center; gap: 8px; }
+.surface-settings select {
+  color: var(--panel-ink);
+  background: var(--panel-fill);
+  border: 1px solid var(--surface-line);
+  border-radius: 6px;
+  padding: 5px 9px;
+  margin-inline-start: auto;
+  max-width: 65%;
+}
+.surface-settings input { accent-color: hsl(var(--accent)); }
+.surface-settings input[type="range"] { flex: 1; min-width: 40px; }
+.surface-settings output { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+.surface-preview {
+  padding: 16px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(125deg, hsl(var(--accent)) 0 12px, transparent 12px 30px, var(--surface-line) 30px 48px);
+}
+.surface-example {
+  width: min(100%, 22rem);
+  margin: auto;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--panel-fill);
+  color: var(--panel-ink);
+  box-shadow: var(--surface-low);
+  font-weight: 600;
+  text-align: center;
+}
+html[data-effects-off] .app-stage { filter: none; }

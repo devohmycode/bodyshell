@@ -18,10 +18,11 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.tsx`, line 125:
+From `src/pages/agent.tsx`, line 138:
 
 ```tsx
 <Composer
+  lineBreak={commands?.lineBreak}
   value={session.draft}
   onChange={session.setDraft}
   onSubmit={session.send}

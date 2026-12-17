@@ -13,6 +13,11 @@ about = "About"
 fold = "Fold the navigation pane"
 unfold = "Unfold the navigation pane"
 
+[commands]
+title = "Commands"
+compact = "Compact spacing"
+motion = "Reduce motion"
+
 [home]
 title = "Welcome to %1"
 intro = "A desktop starting point on Qt Quick: a window, a navigation pane that folds, a theme and two languages."
@@ -43,9 +48,9 @@ accent_placeholder = "#rrggbb"
 language = "Language"
 language_hint = "System follows the language of the device. Texts change at once."
 restore = "Restore the defaults"
-restore_hint = "Brings back the theme and the accent colour. The language and the navigation pane stay as they are."
+restore_hint = "Restores the default theme, accent colour, spacing and animations."
 restore_title = "Restore the defaults?"
-restore_message = "The theme and the accent colour go back to their defaults. The language stays."
+restore_message = "Appearance settings go back to their defaults. The language and navigation pane stay as they are."
 restore_confirm = "Restore"
 restore_cancel = "Cancel"
 settings_file = "Settings file"

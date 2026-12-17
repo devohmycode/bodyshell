@@ -61,6 +61,8 @@ npx create-bodyshell add files
 | Material You palette (Material 3) | `Services/MaterialYouPalette.cs` |
 | Applying the theme while the app runs | `Services/ThemeService.cs` |
 | Reduced motion, window zoom | `Services/Motion.cs`, `Services/UiZoom.cs` |
+| Following the system while the app runs (animation effects, high contrast) | `Services/SystemPreferences.cs`, `Services/SystemContrast.cs` |
+| The Menu key and Shift+F10 open a control's context menu | `Controls/ContextMenuKeys.cs` |
 | Settings and saving (`settings.json`) | `Settings/AppSettings.cs`, `Settings/SettingsStore.cs` |
 | Custom colours (`theme.json`) | `Settings/CustomTheme.cs`, `docs/CUSTOM-THEMES.md` |
 | Translations (English, French) | `Assets/i18n/`, `Services/Localizer.cs` |
@@ -140,6 +142,13 @@ They are all on the **Appearance** page, apply at once and are saved in `setting
 | Language | System | System, English, Français |
 | Collapsed menu | no | the button at the bottom of the navigation pane |
 
+Two things follow Windows while the app runs, without a restart. With "Reduce motion" left to the system, turning
+animation effects off or on in Windows (Accessibility → Visual effects) reaches every open window and menu at once.
+A contrast theme (Accessibility → Contrast themes) paints the app in its colours: opaque surfaces, solid outlines,
+one text colour, the system's highlight for the accent, no shadows. It wins over the style, the accent and
+`theme.json`, which stay saved and come back when it is turned off. Menus fade in over 200 ms, or appear at once with
+reduced motion.
+
 The data folder is `%APPDATA%\Bodyshell` on Windows, `~/.config/Bodyshell` on Linux and
 `~/Library/Application Support/Bodyshell` on macOS. The `BODYSHELL_DATA_DIR` variable moves it.
 
@@ -217,7 +226,9 @@ in five groups:
 - arranging: `card`, `separator`, `collapsible`.
 
 A last card shows a few more controls: search field, number field, toggle button, chip and status tags. The list
-also has a context menu.
+also has a context menu, opened by a right click, the Menu key or Shift+F10, whose actions answer their keys in the
+list too (F2 renames, Ctrl+D duplicates, Delete deletes, and the focus moves to the row that takes the deleted one's
+place). The menu acts on the item it was opened for: if the selection changed meanwhile, it does nothing and says so.
 
 Most are Avalonia's own controls, dressed for both themes by `Styles/Soft.axaml` and a file of their own in `Styles/`
 (`Button.axaml`, `Select.axaml`, `Card.axaml`…): `Button`, `TextBox` under a

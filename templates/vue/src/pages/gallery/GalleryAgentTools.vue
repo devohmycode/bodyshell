@@ -8,7 +8,14 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/ui/AppButton.vue'
 import CitationMarker from '@/components/ui/CitationMarker.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
+import AnswerContext from '@/components/ui/AnswerContext.vue'
 import ContextMeter, { type ContextSegment } from '@/components/ui/ContextMeter.vue'
+import EditApproval, {
+  type EditRequest,
+  type EditChoice,
+  type EditFile,
+  type EditResult,
+} from '@/components/ui/EditApproval.vue'
 import FileDiff, { type DiffLine } from '@/components/ui/FileDiff.vue'
 import SourceList, { type CitationSource } from '@/components/ui/SourceList.vue'
 import ToolApproval, { type ApprovalStatus } from '@/components/ui/ToolApproval.vue'
@@ -66,6 +73,50 @@ function retryFetch() {
   }, 1500)
 }
 
+/* Edit review */
+
+const themeEdit: EditFile = {
+  file: 'src/theme/spacing.ts',
+  lines: [
+    { type: 'removed', oldLine: 1, content: 'export const radius = 4' },
+    { type: 'added', newLine: 1, content: 'export const radius = 8' },
+    { type: 'removed', oldLine: 2, content: 'export const gap = 6' },
+    { type: 'added', newLine: 2, content: 'export const gap = 10' },
+  ],
+}
+const settingsEdit: EditFile = {
+  file: 'src/settings.ts',
+  lines: [
+    { type: 'removed', oldLine: 1, content: 'export const compact = true' },
+    { type: 'added', newLine: 1, content: 'export const compact = false' },
+  ],
+}
+
+function editRequest(id: number, wide: boolean): EditRequest {
+  return {
+    conversationId: 'appearance',
+    branchId: 'main',
+    runId: 'spacing',
+    callId: 'edit-' + id,
+    tool: 'edit_files',
+    scope: wide ? 'src/' : 'src/theme/',
+    proposed: wide ? [themeEdit, settingsEdit] : [themeEdit],
+  }
+}
+
+const sample = ref({ id: 1, wide: false, expired: false })
+const request = computed(() => editRequest(sample.value.id, sample.value.wide))
+const result = ref<EditResult>()
+
+function renew(wide: boolean, expired = false) {
+  sample.value = { id: sample.value.id + 1, wide, expired }
+  result.value = undefined
+}
+function answer(reviewed: EditRequest, choice: EditChoice) {
+  if (reviewed !== request.value || choice !== 'approved') return
+  result.value = { request: reviewed, applied: [{ ...themeEdit, lines: themeEdit.lines.slice(0, 2) }] }
+}
+
 /* Code and changes */
 
 const SAMPLE = `import { derivePalette, type Palette } from './palette'
@@ -117,6 +168,29 @@ function replayCode() {
 
 /* Sources and context */
 
+const answerFiles = [
+  { id: 'theme', name: 'theme.md', tokens: 320 },
+  { id: 'layout', name: 'layout.md', tokens: 160 },
+]
+const includedFiles = ref(answerFiles)
+const reported = ref(true)
+const citations = computed(() => [
+  {
+    id: 'radius',
+    claim: t('gallery.agents.answerDemo.first'),
+    file: 'theme.md',
+    line: 7,
+    excerpt: t('gallery.agents.answerDemo.firstExcerpt'),
+  },
+  {
+    id: 'sidebar',
+    claim: t('gallery.agents.answerDemo.second'),
+    file: 'layout.md',
+    line: 18,
+    excerpt: t('gallery.agents.answerDemo.secondExcerpt'),
+  },
+])
+
 const sources = computed<CitationSource[]>(() => [
   {
     title: t('gallery.agents.sources.contrast.title'),
@@ -163,7 +237,7 @@ function resetContext() {
 <template>
   <div class="stack">
     <GallerySection :title="t('gallery.agents.sections.tools')" files="ToolCall · ToolApproval" layout="grid">
-      <div class="gallery-column">
+      <div data-agent-calls class="gallery-column">
         <div class="gallery-head">
           <p class="gallery-note">{{ t('gallery.agents.tools.calls') }}</p>
           <AppButton variant="ghost" size="sm" :disabled="fetchStatus === 'error'" @click="fetchStatus = 'error'">
@@ -200,7 +274,13 @@ function resetContext() {
         </ToolCall>
         <!-- @bodyshell-example-end -->
       </div>
-      <div class="gallery-column">
+      <div
+        class="gallery-column"
+        :data-agent-request="approval"
+        tabindex="-1"
+        role="group"
+        :aria-label="t('gallery.agents.tools.permission')"
+      >
         <div class="gallery-head">
           <p class="gallery-note">{{ t('gallery.agents.tools.permission') }}</p>
           <AppButton variant="ghost" size="sm" :disabled="approval === 'pending'" @click="approval = 'pending'">
@@ -222,6 +302,29 @@ function resetContext() {
         />
         <!-- @bodyshell-example-end -->
       </div>
+    </GallerySection>
+
+    <GallerySection :title="t('gallery.agents.edit.title')" files="EditApproval">
+      <p class="gallery-note">{{ t('gallery.agents.edit.intro') }}</p>
+      <div class="gallery-row">
+        <AppButton size="sm" @click="renew(!sample.wide)">{{
+          sample.wide ? t('gallery.agents.edit.narrow') : t('gallery.agents.edit.widen')
+        }}</AppButton>
+        <AppButton size="sm" @click="renew(sample.wide, true)">{{ t('gallery.agents.edit.expired') }}</AppButton>
+        <AppButton size="sm" variant="ghost" @click="renew(sample.wide)">{{
+          t('gallery.agents.edit.renew')
+        }}</AppButton>
+      </div>
+      <!-- @bodyshell-example edit-approval -->
+      <EditApproval
+        :title="t('gallery.agents.edit.question')"
+        :request="request"
+        :expired="sample.expired"
+        risk="medium"
+        :result="result"
+        @decision="answer"
+      />
+      <!-- @bodyshell-example-end -->
     </GallerySection>
 
     <GallerySection :title="t('gallery.agents.sections.code')" files="CodeBlock · FileDiff" layout="grid">
@@ -249,6 +352,33 @@ function resetContext() {
         <FileDiff file="src/theme/themes.ts" :lines="DIFF" />
         <!-- @bodyshell-example-end -->
         <CodeBlock :code="pretty({ name: 'atlas', private: true, port: 1420 })" language="json" />
+      </div>
+    </GallerySection>
+
+    <GallerySection :title="t('gallery.agents.answerDemo.title')" files="AnswerContext">
+      <!-- @bodyshell-example answer-context -->
+      <AnswerContext
+        :model="t('gallery.agents.answerDemo.model')"
+        :limit="4096"
+        :measured="reported ? 1138 : null"
+        :history-estimate="920"
+        :citations="citations"
+        :attachments="includedFiles"
+        @remove="(id) => (includedFiles = includedFiles.filter((file) => file.id !== id))"
+      />
+      <!-- @bodyshell-example-end -->
+      <div class="gallery-row">
+        <AppButton size="sm" variant="outline" @click="reported = !reported">
+          {{ reported ? t('gallery.agents.answerDemo.hide') : t('gallery.agents.answerDemo.show') }}
+        </AppButton>
+        <AppButton
+          size="sm"
+          variant="ghost"
+          :disabled="includedFiles.length === answerFiles.length"
+          @click="includedFiles = answerFiles"
+        >
+          {{ t('gallery.agents.answerDemo.restore') }}
+        </AppButton>
       </div>
     </GallerySection>
 

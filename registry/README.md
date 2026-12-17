@@ -6,8 +6,8 @@ projects that were not made by `create-bodyshell`:
 
 | Folder | Components | Installed with | Into |
 | --- | --- | --- | --- |
-| [`react/`](react/registry.json) | 120 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
-| [`vue/`](vue/registry.json) | 125 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
+| [`react/`](react/registry.json) | 124 | `npx shadcn@latest add` | a React project set up with shadcn (Tailwind CSS 4) |
+| [`vue/`](vue/registry.json) | 129 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui/`](gpui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui-kit` 0.12 ([how](#installing-a-gpui-component)) |
 | [`gpui-ce/`](gpui-ce/registry.json) | 30, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |

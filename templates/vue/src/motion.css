@@ -1,0 +1,17 @@
+/* Apply to portals and pseudo-elements too. No artificial animation-end event is required. */
+:root:is([data-motion="reduced"], [data-motion="off"]),
+:root:is([data-motion="reduced"], [data-motion="off"]) *:not(:is(.popup,.dialog__panel,.dialog__backdrop,.sheet)[data-state="closed"]),
+:root:is([data-motion="reduced"], [data-motion="off"]) ::before,
+:root:is([data-motion="reduced"], [data-motion="off"]) ::after,
+:root:is([data-motion="reduced"], [data-motion="off"]) ::details-content {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Reka can already be waiting for an exit when the system changes. Keep the
+   name and finish immediately, even before the first frame was drawn. */
+:root:is([data-motion="reduced"], [data-motion="off"]) :is(.popup,.dialog__panel,.dialog__backdrop,.sheet)[data-state="closed"] {
+  animation-duration: 0s !important;
+  transition: none !important;
+}

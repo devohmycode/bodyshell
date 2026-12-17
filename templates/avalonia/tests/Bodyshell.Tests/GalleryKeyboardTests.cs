@@ -11,6 +11,7 @@ using Avalonia.Input;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Bodyshell.Controls;
+using Bodyshell.Services;
 using Bodyshell.ViewModels.Pages;
 using Bodyshell.Views;
 using Bodyshell.Views.Pages;
@@ -233,6 +234,174 @@ public class GalleryKeyboardTests
         window.Press(PhysicalKey.Enter);
         Assert.Contains(vm.SelectedProject!, vm.ListStatus);
         window.Close();
+    });
+
+    // ── the list's context actions ──
+
+    private static (Window Window, ComponentsPageViewModel Vm, ListBox List) FocusList()
+    {
+        var (window, _, vm) = Open();
+        var list = window.Named<ListBox>("ProjectList");
+        window.TabTo(e => e is ListBoxItem item && item.FindAncestorOfType<ListBox>() == list);
+        return (window, vm, list);
+    }
+
+    [Fact]
+    public Task List_menu_opens_from_the_keyboard_on_the_selected_item_and_Escape_gives_the_focus_back() => Ui.Run(() =>
+    {
+        var (window, vm, list) = FocusList();
+        window.Press(PhysicalKey.ArrowDown);
+        var row = window.FocusedAs<ListBoxItem>();
+        var menu = list.ContextMenu!;
+
+        window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+        Assert.True(menu.IsOpen);
+        Assert.Equal(vm.SelectedProject, vm.MenuTarget);
+        window.Press(PhysicalKey.Escape);
+        Assert.False(menu.IsOpen);
+        Assert.Null(vm.MenuTarget);
+        Assert.Same(row, window.FocusedAs<ListBoxItem>());
+
+        // The item's actions show the keys that run them.
+        Assert.Equal(["F2", "Ctrl+D", "Delete"],
+            menu.Items.OfType<MenuItem>().Select(item => item.InputGesture?.ToString()));
+
+        window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+        window.Press(PhysicalKey.ArrowDown);
+        Assert.IsType<MenuItem>(window.Focused());
+        window.Press(PhysicalKey.Enter);
+        Assert.False(menu.IsOpen);
+        Assert.Equal("Rename: Notebook", vm.ListStatus);
+        window.Close();
+    });
+
+    [Fact]
+    public Task List_actions_answer_their_keys_and_the_focus_stays_on_a_surviving_row() => Ui.Run(() =>
+    {
+        var (window, vm, list) = FocusList();
+        window.Press(PhysicalKey.ArrowDown); // Notebook
+        var count = vm.Projects.Count;
+
+        window.Press(PhysicalKey.D, RawInputModifiers.Control);
+        Ui.Settle();
+        Assert.Equal(count + 1, vm.Projects.Count);
+        Assert.Equal("Notebook (2)", vm.Projects[2]);
+        Assert.Equal("Notebook (2)", vm.SelectedProject);
+        Assert.Equal("Notebook (2)", window.FocusedAs<ListBoxItem>()?.DataContext);
+
+        // Delete: the row that takes its place gets the selection and the focus.
+        window.Press(PhysicalKey.Delete);
+        Ui.Settle();
+        Assert.Equal(count, vm.Projects.Count);
+        Assert.Equal("Mockup", vm.SelectedProject);
+        Assert.Equal("Mockup", window.FocusedAs<ListBoxItem>()?.DataContext);
+        Assert.Equal("Delete: Notebook (2)", vm.ListStatus);
+
+        // The last row: the focus goes to the one before.
+        window.Press(PhysicalKey.End);
+        var last = vm.SelectedProject;
+        window.Press(PhysicalKey.Delete);
+        Ui.Settle();
+        Assert.DoesNotContain(last, vm.Projects);
+        Assert.Equal(vm.Projects[^1], window.FocusedAs<ListBoxItem>()?.DataContext);
+        Assert.Same(list, window.FocusedAs<ListBox>());
+
+        window.Press(PhysicalKey.F2);
+        Assert.Equal($"Rename: {vm.Projects[^1]}", vm.ListStatus);
+        window.Close();
+    });
+
+    [Fact]
+    public Task A_menu_opened_before_the_selection_changed_runs_nothing() => Ui.Run(() =>
+    {
+        var (window, vm, list) = FocusList();
+        window.Press(PhysicalKey.Home);
+        window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+        var menu = list.ContextMenu!;
+        Assert.Equal("Website", vm.MenuTarget);
+        var delete = menu.Items.OfType<MenuItem>().Last();
+
+        // Meanwhile something else selected another row (a click, a search, another window).
+        vm.SelectedProject = "Archive";
+        var before = vm.Projects.ToList();
+        delete.Command!.Execute(delete.CommandParameter);
+        Assert.Equal(before, vm.Projects);
+        Assert.Equal("The selection changed: nothing was done.", vm.ListStatus);
+        window.Press(PhysicalKey.Escape);
+        window.Close();
+    });
+
+    [Fact]
+    public Task List_menu_stays_usable_at_every_window_size() => Ui.Run(() =>
+    {
+        try
+        {
+            foreach (var scale in new[] { UiZoom.Min, 1.0, UiZoom.Max })
+            {
+                UiZoom.Set(scale, remember: false);
+                var (window, vm, list) = FocusList();
+                window.Press(PhysicalKey.End);
+                window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+                var menu = list.ContextMenu!;
+                Assert.True(menu.IsOpen, $"open at {scale}");
+
+                // Every item is a readable, reachable target inside what the screen shows.
+                var top = TopLevel.GetTopLevel(menu)!;
+                foreach (var item in menu.Items.OfType<MenuItem>())
+                {
+                    Assert.True(item.Bounds.Height >= 24, $"{item.Header} is {item.Bounds.Height} high at {scale}");
+                    var corner = item.TranslatePoint(new Point(item.Bounds.Width, item.Bounds.Height), top);
+                    Assert.NotNull(corner);
+                    Assert.True(corner.Value.X <= top.ClientSize.Width + 0.5 && corner.Value.Y <= top.ClientSize.Height + 0.5,
+                        $"{item.Header} is cut at {scale}");
+                }
+
+                // The keys still walk it and run the action.
+                window.Press(PhysicalKey.ArrowDown);
+                window.Press(PhysicalKey.Enter);
+                Assert.Equal($"Rename: {vm.Projects[^1]}", vm.ListStatus);
+                window.Close();
+            }
+        }
+        finally
+        {
+            UiZoom.Set(1, remember: false);
+        }
+    });
+
+    [Fact]
+    public Task A_menu_fades_in_with_motion_and_shows_at_once_without() => Ui.Run(() =>
+    {
+        try
+        {
+            // Full motion: the menu takes its keys at once and reaches full opacity once the fade is over.
+            Motion.Configure(false, App.Theme.SystemPrefersReducedMotion);
+            var (window, vm, list) = FocusList();
+            window.Press(PhysicalKey.Home);
+            window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+            var menu = list.ContextMenu!;
+            Assert.True(menu.Opacity < 1, $"opacity {menu.Opacity} as it opens");
+            window.Press(PhysicalKey.ArrowDown);
+            Assert.IsType<MenuItem>(window.Focused());
+            Ui.Wait(Motion.MenuReveal + TimeSpan.FromMilliseconds(150));
+            Assert.Equal(1, menu.Opacity);
+            window.Press(PhysicalKey.Escape);
+            window.Close();
+
+            // "Reduce animations" chosen in the app: no fade at all.
+            Motion.Configure(true, App.Theme.SystemPrefersReducedMotion);
+            (window, _, list) = FocusList();
+            window.Press(PhysicalKey.F10, RawInputModifiers.Shift);
+            menu = list.ContextMenu!;
+            Assert.Equal(1, menu.Opacity);
+            Assert.Null(menu.Transitions);
+            window.Press(PhysicalKey.Escape);
+            window.Close();
+        }
+        finally
+        {
+            Motion.Configure(App.Store.Settings.Theme.ReduceMotion, App.Theme.SystemPrefersReducedMotion);
+        }
     });
 
     [Fact]

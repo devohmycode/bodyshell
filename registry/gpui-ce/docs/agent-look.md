@@ -21,7 +21,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/chat.rs`, line 110:
+From `src/pages/chat.rs`, line 250:
 
 ```rust
 .child(look::status_pill("session-state", p, if working { Status::Working } else { Status::Approval }))

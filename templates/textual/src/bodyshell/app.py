@@ -19,6 +19,7 @@ from textual.widgets import Button, ContentSwitcher, Input, OptionList, Tabs
 from textual.widgets.option_list import Option
 
 from . import APP_NAME
+from .actions import Action, Actions
 # @bodyshell:if agents || component:agent-model
 from .agents import STYLESHEET as AGENT_STYLESHEET
 # @bodyshell:end
@@ -56,6 +57,7 @@ class ShellApp(App[None]):
     ENABLE_COMMAND_PALETTE = False
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("ctrl+c", "quit", show=False, priority=True),
+        Binding("ctrl+p", "actions", show=False, priority=True),
         Binding("q", "quit", show=False),
         Binding("ctrl+b", "toggle_pane", show=False, priority=True),
         Binding("question_mark", "help", show=False),
@@ -354,3 +356,38 @@ class ShellApp(App[None]):
     def action_help(self) -> None:
         if not isinstance(self.screen, HelpScreen):
             self.push_screen(HelpScreen())
+
+    def action_actions(self) -> None:
+        if self.screen is not self.screen_stack[0]:
+            return
+        target = self.focused
+        page = self.query_one(f"#{self.page_id}", Page)
+        actions: list[Action] = []
+        if isinstance(target, NavList) and target.highlighted is not None:
+            number = target.highlighted + 1
+            actions.append(Action(t(PAGES[number - 1][1].TITLE_KEY), "Enter",
+                                  lambda: self.action_open_number(number), "actions.item"))
+        elif isinstance(target, Button):
+            actions.append(Action(str(target.label), "Enter", target.press, "actions.item",
+                                  lambda: "" if target.is_attached and not target.disabled else t("actions.gone")))
+        # @bodyshell:if agents
+        from .pages.agent import AgentPage
+        if isinstance(page, AgentPage):
+            actions.extend(page.available_actions(target))
+        # @bodyshell:end
+        if isinstance(target, NavList):
+            actions.append(Action(t("actions.focus"), "Tab", self._focus_page, "actions.page"))
+        actions.extend(Action(t(cls.TITLE_KEY), str(index), lambda n=index: self.action_open_number(n),
+                              keywords=t("actions.open")) for index, (_, cls) in enumerate(PAGES, 1))
+        actions.extend([
+            Action(t("help.pane"), "Ctrl+B", self.action_toggle_pane),
+            Action(t("appearance.theme"), "", lambda: self.change(theme="dark" if self.mode == "light" else "light")),
+            Action(t("appearance.language"), "", lambda: self.change(language="en" if current_language() == "fr" else "fr")),
+            Action(t("help.help"), "?", self.action_help),
+            Action(t("help.quit"), "Ctrl+C", self.exit),
+        ])
+        self.push_screen(Actions(actions), self._perform)
+
+    def _perform(self, action: Action | None) -> None:
+        if action and not action.reason():
+            self.call_next(action.run)

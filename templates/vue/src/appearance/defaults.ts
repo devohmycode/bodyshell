@@ -1,4 +1,10 @@
 import type { AppearanceState, MediaRef, OverlayKey, OverlaySettings, PageId } from './types'
+// @bodyshell:if styles
+import type { ComponentStyles } from './componentStyles'
+import { readSurfaceEffects } from '../surfaceEffects'
+
+export const themeStyles: Record<'light' | 'dark', ComponentStyles> = { light: {}, dark: {} }
+// @bodyshell:end
 
 export const STORAGE_KEY = 'bodyshell-ui.appearance'
 /** A group of panels keeps its layout under this key, followed by its own name (components/ui/ResizablePanels.vue). */
@@ -61,6 +67,11 @@ export function createAppearanceState(): AppearanceState {
 
   return {
     theme: 'dark',
+    motion: 'system',
+    // @bodyshell:if styles
+    componentStyles: {},
+    surfaceEffects: readSurfaceEffects(),
+    // @bodyshell:end
     uiFont: '',
     folderIcons: 'default',
     fileIcons: 'default',

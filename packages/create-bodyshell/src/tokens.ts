@@ -454,7 +454,10 @@ function pairs(def: TokensDef, read: Read): PairReport[] {
     const fg = read.color(mode, text);
     if (!bg || !fg) return null;
     const ground = over(bg, base(mode));
-    return Math.round(contrast(over(fg, ground), ground) * 100) / 100;
+    const raw = contrast(over(fg, ground), ground);
+    const rounded = Math.round(raw * 100) / 100;
+    // Keep extra precision when rounding would turn a failure into a warning or a warning into a pass.
+    return (raw < FAIL_BELOW && rounded >= FAIL_BELOW) || (raw < WARN_BELOW && rounded >= WARN_BELOW) ? raw : rounded;
   };
   return (def.pairs ?? []).map(([text, on]) => ({ text, on, light: ratio('light', text, on), dark: ratio('dark', text, on) }));
 }

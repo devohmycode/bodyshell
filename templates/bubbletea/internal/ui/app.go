@@ -38,8 +38,9 @@ const (
 
 // Model is the root model: the shell around the pages. It is the tea.Model the program runs.
 type Model struct {
-	c     *Context
-	pages []Page
+	actions *actionList
+	c       *Context
+	pages   []Page
 
 	current int // the page on screen
 	cursor  int // the row of the pane under the cursor
@@ -120,10 +121,15 @@ func (m *Model) update(msg tea.Msg) tea.Cmd {
 		m.fit(true)
 		return cmd
 	case tea.MouseClickMsg:
-		m.click(msg.Mouse())
+		if m.actions == nil {
+			m.click(msg.Mouse())
+		}
 		m.fit(true)
 		return nil
 	case tea.MouseWheelMsg:
+		if m.actions != nil {
+			return nil
+		}
 		// @bodyshell:if agents
 		if _, ok := m.page().(filler); ok {
 			return m.page().Update(m.c, msg)
@@ -153,6 +159,9 @@ func (m *Model) key(k tea.KeyPressMsg) tea.Cmd {
 	if s == "ctrl+c" {
 		return tea.Quit
 	}
+	if m.actions != nil {
+		return m.actionKey(k)
+	}
 	if m.help {
 		switch s {
 		case "esc", "?", "enter", "space":
@@ -168,6 +177,9 @@ func (m *Model) key(k tea.KeyPressMsg) tea.Cmd {
 		return cmd
 	}
 	switch s {
+	case "ctrl+p":
+		m.openActions()
+		return nil
 	case "ctrl+b":
 		return m.togglePane()
 	case "tab":
@@ -401,6 +413,8 @@ func (m Model) render() string {
 	}
 	if m.help {
 		screen = center(screen, m.helpView(), m.width, m.height)
+	} else if m.actions != nil {
+		screen = center(screen, m.actionView(), m.width, m.height)
 	}
 	return screen
 }
@@ -594,6 +608,7 @@ func (m Model) helpView() string {
 			{c.T("key.esc"), c.T("help.esc")},
 			{"?", c.T("help.help")},
 			{"q, Ctrl+C", c.T("help.quit")},
+			{"Ctrl+P", c.T("action.actions")},
 		},
 		Buttons: []string{c.T("dialog.close")},
 	}

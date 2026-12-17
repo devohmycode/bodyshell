@@ -14,9 +14,13 @@ namespace Bodyshell.Controls;
 
 public sealed partial class ToastHost : UserControl
 {
+    // The slide of a toast coming and going (ToastHost.xaml), left out while animation effects are off in Windows.
+    private readonly Microsoft.UI.Xaml.Media.Animation.TransitionCollection _transitions;
+
     public ToastHost()
     {
         InitializeComponent();
+        _transitions = Stack.ChildrenTransitions;
     }
 
     /// <summary>How long a toast stays when nothing holds it.</summary>
@@ -28,6 +32,7 @@ public sealed partial class ToastHost : UserControl
     /// <summary>Shows a toast. With an action, its button runs it and closes the toast.</summary>
     public void Show(InfoBarSeverity severity, string title, string message, string? actionText = null, Action? action = null)
     {
+        Stack.ChildrenTransitions = new Windows.UI.ViewManagement.UISettings().AnimationsEnabled ? _transitions : null;
         var bar = new InfoBar { Severity = severity, Title = title, Message = message, IsClosable = true, IsOpen = true };
         var surface = new Border { Style = (Style)Resources["ToastSurfaceStyle"], Child = bar };
         if (actionText is not null)

@@ -31,7 +31,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/bodyshell/pages/agent.py`, line 93:
+From `src/bodyshell/pages/agent.py`, line 96:
 
 ```python
 self.query_one(StatusLine).show(session.source.model, chat.used, chat.limit, chat.status)

@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 386:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 397:
 
 ```xaml
 <!-- The toasts appear in the ToastHost at the bottom of the page (Toasts, below). -->

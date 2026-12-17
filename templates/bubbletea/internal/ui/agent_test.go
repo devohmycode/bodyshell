@@ -429,3 +429,55 @@ func TestTheAgentPageInFrenchAndInASCII(t *testing.T) {
 		t.Error("the focused choice is drawn in reverse video")
 	}
 }
+
+func TestActionDraft(t *testing.T) {
+	for _, size := range [][2]int{{80, 24}, {120, 40}} {
+		for _, lang := range []string{"en", "fr"} {
+
+			m, p, _ := agentApp(t, size[0], size[1], map[string]string{"LANG": lang, "NO_COLOR": "1"})
+			m = press(typeText(m, "Draft"), "ctrl+p")
+			m = typeText(m, "zzzz")
+			if m.actions == nil || len(m.actions.hits()) != 0 {
+				t.Fatal("the dialog owns input")
+			}
+			m = press(m, "esc")
+			if m.actions != nil || p.focus != partComposer || p.composer.Value() != "Draft" {
+				t.Fatal("draft lost")
+			}
+			m = press(m, "ctrl+p", "enter")
+			if !p.conv.State.Busy() {
+				t.Fatal("send from actions")
+			}
+			m = typeText(press(m, "ctrl+p"), m.c.T("action.failure"))
+			m = press(m, "enter")
+			if p.conv.State != agent.StateError {
+				t.Fatal("expected a failed turn")
+			}
+			m = typeText(m, "Next")
+			m = typeText(press(m, "ctrl+p"), m.c.T("action.resume"))
+			m = press(m, "enter")
+			if !p.conv.State.Busy() || p.composer.Value() != "Next" {
+				t.Fatal("resume lost draft")
+			}
+		}
+	}
+}
+
+func TestActionDuringStreaming(t *testing.T) {
+
+	m, p, clock := agentApp(t, 80, 24, testEnv)
+	m = press(sendMessage(m, "Draft"), "ctrl+p", "down")
+	m = playUntil(t, m, clock, p.pending)
+	if m.actions == nil || m.actions.index != 1 {
+		t.Fatal("the selected row moved")
+	}
+	m = press(m, "enter")
+	if m.actions == nil || !p.pending() {
+		t.Fatal("an expired action ran")
+	}
+	m = typeText(press(m, "esc", "ctrl+p"), m.c.T("action.deny"))
+	m = press(m, "enter")
+	if p.pending() {
+		t.Fatal("the denial didn't reach the approval")
+	}
+}

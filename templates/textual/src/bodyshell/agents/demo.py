@@ -30,6 +30,7 @@ from .events import (
     ToolEnded,
     ToolStarted,
     TurnDone,
+    TurnFailed,
     TurnStarted,
     TurnStopped,
     UsageSet,
@@ -224,9 +225,23 @@ class DemoAgent:
         self._next()
 
     def stop(self) -> None:
+        self._cancel()
+        self._emit(TurnStopped())
+
+    def fail(self, message: str) -> None:
+        """Simulate a recoverable failure without leaving a pending event on the clock."""
+        self._cancel()
+        self._emit(TurnFailed(message))
+
+    def resume(self) -> None:
+        """Replay the interrupted script in a fresh assistant turn, asking for permission again."""
+        first, *self._steps = self._script.steps
+        self._emit(first.event)
+        self._next()
+
+    def _cancel(self) -> None:
         if self._pending is not None:
             self._pending.cancel()
             self._pending = None
         self._steps = []
         self._waiting = None
-        self._emit(TurnStopped())

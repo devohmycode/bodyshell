@@ -18,11 +18,17 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.tsx`, line 18:
+From `src/pages/agent.tsx`, line 23:
 
 ```tsx
 /** The page's session, which the shell keeps around every page: it plays the demo until <AgentOptions> gives a source. */
 export function DemoSession({ children }: { children?: ReactNode }) {
-  return <AgentSession source={createDemoSource}>{children}</AgentSession>;
+  const lineBreak = useRef<(() => void) | null>(null);
+  const conversation = useRef<{ selected: string | null; latest(): void } | null>(null);
+  return (
+    <AgentCommands.Provider value={{ lineBreak, conversation }}>
+      <AgentSession source={createDemoSource}>{children}</AgentSession>
+    </AgentCommands.Provider>
+  );
 }
 ```

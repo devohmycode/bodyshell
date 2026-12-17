@@ -177,6 +177,21 @@ class Shell : public ftxui::ComponentBase {
   int width_ = 80;
   int height_ = 24;
 
+  struct Action {
+    std::string label;
+    std::function<void()> run;
+    std::string scope;
+    std::string shortcut;
+    std::function<std::string()> reason;
+  };
+  void open_actions();
+  void action_key(const ftxui::Event& event);
+  [[nodiscard]] std::vector<std::size_t> matches() const;
+  [[nodiscard]] ftxui::Element draw_actions() const;
+  std::vector<Action> actions_;
+  std::string query_;
+  std::size_t match_ = 0;
+
   bool help_ = false;
   std::shared_ptr<components::Dialog> dialog_;
   std::optional<components::Toast> toast_;

@@ -217,6 +217,9 @@ impl Page {
 
 /// The material GPUI is asked for, for a setting.
 pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
+    if backdrop == BackdropPref::Solid {
+        return WindowBackgroundAppearance::Opaque;
+    }
     if !cfg!(windows) {
         // macOS has one material, its blur, which stands in for the three (Linux gets an opaque window: see
         // `theme::window_material`)
@@ -226,8 +229,7 @@ pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
         BackdropPref::Mica => WindowBackgroundAppearance::MicaBackdrop,
         BackdropPref::MicaAlt => WindowBackgroundAppearance::MicaAltBackdrop,
         BackdropPref::Acrylic => WindowBackgroundAppearance::Blurred,
-        // an opaque surface painted by the palette; Mica stays under it so a switch back is instant
-        BackdropPref::Solid => WindowBackgroundAppearance::MicaBackdrop,
+        BackdropPref::Solid => WindowBackgroundAppearance::Opaque,
     }
 }
 
@@ -310,6 +312,8 @@ pub struct Shell {
     // @bodyshell:if agents
     /// What the "AI agents" pages show and change.
     pub ai: pages::agents::AiDemo,
+    pub replay: crate::replay::Replay,
+    pub replay_focus: FocusHandle,
     /// The artifacts: the gallery, the one open, its preview (kept on the disk).
     pub artifacts: crate::artifacts::state::ArtifactsState,
     // @bodyshell:end
@@ -318,8 +322,9 @@ pub struct Shell {
     /// The window's own focus, taken when nothing else has it (see `render`).
     focus: FocusHandle,
     scroll: ScrollHandle,
-    /// Counts the page changes and the folds of the pane: an animation's id carries it, so each one starts again.
+    /// Independent animation IDs keep a page change from replaying a completed fold and vice versa.
     generation: usize,
+    fold_generation: usize,
     /// The pane's width before its last fold, where the animation starts.
     nav_from: f32,
     applied_backdrop: Option<BackdropPref>,
@@ -398,12 +403,15 @@ impl Shell {
             dialog_open: false,
             // @bodyshell:if agents
             ai,
+            replay: Default::default(),
+            replay_focus: cx.focus_handle(),
             artifacts,
             // @bodyshell:end
             fonts: installed_fonts(cx),
             focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             generation: 0,
+            fold_generation: 0,
             nav_from,
             applied_backdrop: None,
             applied_frame: None,
@@ -594,7 +602,7 @@ impl Shell {
     fn fold(&mut self, cx: &mut Context<Self>) {
         let folded = settings::get(cx).sidebar_collapsed;
         self.nav_from = if folded { NAV_W_FOLDED } else { theme::nav_width() };
-        self.generation += 1;
+        self.fold_generation += 1;
         settings::update(cx, |s| s.sidebar_collapsed = !folded);
         cx.notify();
     }
@@ -736,7 +744,7 @@ impl Shell {
             .context_menu(nav_menu(cx, None, folded));
         if animate && from != to {
             // (the id carries the count of folds, so each fold plays once, from the width the pane had)
-            pane.with_animation(("nav-fold", self.generation), Animation::new(Duration::from_millis(160)).with_easing(ease_out_quint()), move |pane, t| {
+            pane.with_animation(("nav-fold", self.fold_generation), fold_animation(), move |pane, t| {
                 pane.w(px(from + (to - from) * t))
             })
             .into_any_element()
@@ -803,7 +811,7 @@ impl Shell {
         if full {
             let page = self.full_page(p, window, cx);
             let page = if animate {
-                div().size_full().child(page).with_animation(("page", self.generation), Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint()), |d, t| d.opacity(t)).into_any_element()
+                div().size_full().child(page).with_animation(("page", self.generation), page_animation(), |d, t| d.opacity(t)).into_any_element()
             } else {
                 page
             };
@@ -818,7 +826,7 @@ impl Shell {
         let column = if animate {
             // a page arrives in a short fade, from a few pixels lower
             column
-                .with_animation(("page", self.generation), Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint()), |column, t| {
+                .with_animation(("page", self.generation), page_animation(), |column, t| {
                     column.opacity(t).mt(px(8. * (1. - t)))
                 })
                 .into_any_element()
@@ -966,6 +974,40 @@ impl Shell {
     }
 }
 
+fn fold_animation() -> Animation {
+    Animation::new(Duration::from_millis(160)).with_easing(ease_out_quint())
+}
+
+fn page_animation() -> Animation {
+    Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint())
+}
+
+/// Window commands stay independent of the order of the navigation commands.
+#[derive(Debug, PartialEq)]
+enum Command {
+    Fold,
+    Navigate(Page),
+}
+
+fn command(key: &str, mut pages: impl Iterator<Item = Page>) -> Option<Command> {
+    match key {
+        "b" => Some(Command::Fold),
+        "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" => {
+            pages.nth((key.as_bytes()[0] - b'1') as usize).map(Command::Navigate)
+        }
+        _ => None,
+    }
+}
+
+#[::core::prelude::v1::test]
+fn navigation_commands_follow_visible_pages_even_without_materials() {
+    let pages = [Page::About, Page::Home];
+    assert_eq!(command("1", pages.into_iter()), Some(Command::Navigate(Page::About)));
+    assert_eq!(command("3", pages.into_iter()), None);
+    assert_eq!(command("b", [].into_iter()), Some(Command::Fold));
+    assert!(matches!(material_of(BackdropPref::Solid), WindowBackgroundAppearance::Opaque));
+}
+
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         controls::begin_frame(cx);
@@ -1023,6 +1065,35 @@ impl Render for Shell {
                     cx.stop_propagation();
                     cx.notify();
                     return;
+                }
+                // Respect the current groups, hidden pages and footer.
+                let blocked = controls::ui(cx).popup.is_some() || controls::ui(cx).context || this.dialog_open;
+                // @bodyshell:if gallery
+                let blocked = blocked || this.demo.notice_open;
+                // @bodyshell:end
+                // @bodyshell:if agents
+                let blocked = blocked || this.ai.consent.is_some();
+                if !blocked && this.page == Page::Chat && !event.is_held && !event.prefer_character_input
+                    && (k.modifiers.control || k.modifiers.platform) && k.modifiers.shift && !k.modifiers.alt && k.key == "y" {
+                    use crate::replay::Command;
+                    let command = if this.replay.visible { Command::Close } else { Command::Open };
+                    this.replay.dispatch(this.replay.revision, command);
+                    cx.stop_propagation();
+                    cx.notify();
+                    return;
+                }
+                // @bodyshell:end
+                let shortcut = (k.modifiers.control || k.modifiers.platform) && !k.modifiers.alt && !k.modifiers.shift;
+                if shortcut && !blocked && !event.is_held && !event.prefer_character_input {
+                    let pages = layer.layout.groups.iter().flat_map(|group| group.pages.iter()).chain(&layer.layout.footer);
+                    if let Some(action) = command(&k.key, pages.copied()) {
+                        match action {
+                            Command::Fold => this.fold(cx),
+                            Command::Navigate(page) => this.go(page, cx),
+                        }
+                        cx.stop_propagation();
+                        return;
+                    }
                 }
                 if k.key == "escape" {
                     if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() {

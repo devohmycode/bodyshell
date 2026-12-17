@@ -89,6 +89,7 @@ is, and `?` lists them all.
 | 1 … 9 | open the page with this number in the pane |
 | PgUp, PgDn | scroll the page |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes; an action that cannot run now is marked unavailable, with the reason on the last line |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no field has the focus) |
@@ -280,6 +281,12 @@ the page. Another OpenTUI 0.9.13 project in TypeScript on Bun takes them too
 The Agent page comes second in the pane. The conversation takes the room on top and scrolls; the composer is pinned
 to the bottom, under a rule, with a status line (the model's name, how full its context is, what the agent is doing).
 No component calls a model: each draws the state it is given, and the page changes that state as events arrive.
+
+Ctrl+P lists the actions of the composer, the conversation or the approval. While no answer is in progress, **Simulate
+a test failure** plays a test run whose tool call fails and ends the turn with an error; **Resume run** (search
+"retry" also finds it) then plays the run again, and the tests pass. After Esc stops an answer, **Resume run** plays
+the interrupted exchange again. The draft stays as it is. A source of your own offers these actions only when it
+implements the optional `simulateFailure` and `resume` methods of `AgentSource`.
 
 | Component | File (`src/agent/components/`) | What it shows |
 |---|---|---|

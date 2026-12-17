@@ -92,6 +92,7 @@ const DOUBLE_PRESS: Duration = Duration::from_millis(500);
 
 #[component]
 pub fn App() -> Element {
+    let mut commands = use_signal(|| false);
     let (theme_pref, accent, veil, strength, folded) = {
         let s = SETTINGS.read();
         (s.theme, theme::accent_css(&s.accent_color), s.veil, s.veil_strength, s.nav_folded)
@@ -108,19 +109,127 @@ pub fn App() -> Element {
     rsx! {
         document::Title { "{APP_NAME}" }
         style { "{accent}" }
-        div { class: "stage",
+        div { class: "stage", tabindex: "-1",
+            onmounted: move |_| {
+                document::eval("if (document.activeElement === document.body) document.querySelector('.stage').focus()");
+            },
+            onkeydown: move |e| {
+                if e.modifiers().intersects(Modifiers::CONTROL | Modifiers::META)
+                    && e.key() == Key::Character("k".into()) && !e.is_auto_repeating() && !e.is_composing()
+                {
+                    e.prevent_default();
+                    commands.set(true);
+                }
+            },
             ResizeEdges {}
             TitleBar {}
             div { class: "body",
-                NavPane { folded }
+                NavPane { folded, onmenu: move |_| commands.set(true) }
                 main { class: "content", PageBody {} }
             }
             if veil {
                 Veil { strength }
             }
+            if commands() {
+                NavigationCommands { close: move |_| {
+                    document::eval("document.getElementById('navigation-commands')?.close()");
+                    commands.set(false);
+                } }
+            }
         }
         ToastHost {}
     }
+}
+
+fn matches(query: &str) -> impl Iterator<Item = Page> + use<> {
+    let needle = query.trim().to_lowercase();
+    Page::MAIN.iter().chain(Page::FOOTER).copied().filter(move |page| page.title().to_lowercase().contains(&needle))
+}
+
+#[component]
+fn NavigationCommands(close: EventHandler<()>) -> Element {
+    let mut query = use_signal(String::new);
+    let mut cursor = use_signal(|| 0usize);
+    let active = matches(&query()).nth(cursor());
+    let select = move |page| {
+        close.call(());
+        go(page);
+    };
+    rsx! {
+        dialog {
+            id: "navigation-commands",
+            aria_label: tr("Navigation"),
+            onmounted: move |_| {
+                document::eval("const d = document.getElementById('navigation-commands'); if (d) d.showModal()");
+            },
+            onkeydown: move |e| {
+                if e.key() == Key::Escape && !e.is_composing() {
+                    e.prevent_default();
+                    close.call(());
+                }
+            },
+            input {
+                role: "combobox",
+                aria_controls: "navigation-results",
+                aria_expanded: true,
+                aria_autocomplete: "list",
+                aria_activedescendant: active.map(|page| format!("navigation-{page:?}")),
+                aria_label: tr("Navigation"),
+                placeholder: tr("Navigation"),
+                oninput: move |e| {
+                    query.set(e.value());
+                    cursor.set(0);
+                },
+                onkeydown: move |e| {
+                    if e.is_composing() {
+                        return;
+                    }
+                    let count = matches(&query()).count();
+                    if count > 0 && matches!(e.key(), Key::ArrowDown | Key::ArrowUp) {
+                        e.prevent_default();
+                        let step = if e.key() == Key::ArrowDown { 1 } else { count - 1 };
+                        cursor.set((cursor() + step) % count);
+                    } else if e.key() == Key::Enter && !e.is_auto_repeating() && let Some(page) = active {
+                        select(page);
+                    }
+                },
+            }
+            div { id: "navigation-results", role: "listbox", aria_label: tr("Navigation"),
+                for page in matches(&query()) {
+                    button {
+                        key: "{page:?}",
+                        id: "navigation-{page:?}",
+                        role: "option",
+                        tabindex: "-1",
+                        aria_selected: active == Some(page),
+                        class: if active == Some(page) { "btn btn--accent" } else { "btn btn--standard" },
+                        onclick: move |_| select(page),
+                        "{page.title()}"
+                    }
+                }
+            }
+            if active.is_none() {
+                div { role: "status", {tr("No matches")} }
+            }
+            button { class: "btn btn--standard", onclick: move |_| close.call(()), {tr("Close")} }
+        }
+    }
+}
+
+#[test]
+fn navigation_filters_without_changing_the_selection() {
+    VirtualDom::new(|| {
+        assert_eq!(matches("").next(), Some(Page::Home));
+        assert_eq!(matches(&Page::About.title().to_uppercase()).next(), Some(Page::About));
+        assert_eq!(matches("___").next(), None);
+        assert_eq!(*PAGE.peek(), Page::Home);
+        go(Page::Appearance);
+        go(Page::About);
+        go(Page::About);
+        assert_eq!(matches("___").next(), None);
+        assert_eq!(*PAGE.peek(), Page::About);
+        rsx! {}
+    }).rebuild_in_place();
 }
 
 #[component]
@@ -240,11 +349,15 @@ fn ResizeEdges() -> Element {
 }
 
 #[component]
-fn NavPane(folded: bool) -> Element {
+fn NavPane(folded: bool, onmenu: EventHandler<()>) -> Element {
     let page = PAGE();
     let fold_label = if folded { tr("Open the pane") } else { tr("Fold the pane") };
     rsx! {
         nav { class: if folded { "nav nav--folded" } else { "nav" }, aria_label: tr("Navigation"),
+            oncontextmenu: move |e| {
+                e.prevent_default();
+                onmenu.call(());
+            },
             div { class: "nav__head",
                 button {
                     r#type: "button",

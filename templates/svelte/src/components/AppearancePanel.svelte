@@ -21,8 +21,13 @@
   import SliderControl from './ui/SliderControl.svelte'
   import SwitchControl from './ui/SwitchControl.svelte'
 
-  const state = appearance.state
-  const overlay = $derived(state.overlays[appearance.overlayKey])
+  import { defaults, openCommands } from '@/interactions'
+  let shown = $state(true)
+  function resetInteractions() {
+    appearance.state.interactions = { ...defaults }
+  }
+  const look = appearance.state
+  const overlay = $derived(look.overlays[appearance.overlayKey])
 
   const themeOptions = $derived(
     (['dark', 'light', 'system'] as const).map((value) => ({
@@ -37,7 +42,7 @@
       value: family,
       label: family || t('appearance.systemFont'),
     }))
-    for (const family of [...appearance.installedFonts, state.uiFont]) {
+    for (const family of [...appearance.installedFonts, look.uiFont]) {
       if (!options.some((option) => option.value === family))
         options.push({ value: family, label: family })
     }
@@ -52,13 +57,60 @@
 </script>
 
 <div class="stack">
+  <SettingsCard title={t('interactions.title')} icon={SlidersHorizontal}>
+    <section data-interactions aria-label={t('interactions.title')}>
+      <label>
+        {t('interactions.density')}
+        <select bind:value={look.interactions.density}>
+          <option value="standard">{t('interactions.standard')}</option>
+          <option value="compact">{t('interactions.compact')}</option>
+          <option value="roomy">{t('interactions.roomy')}</option>
+        </select>
+      </label>
+      <label>
+        {t('interactions.corners')}
+        <select bind:value={look.interactions.corners}>
+          <option value="theme">{t('interactions.theme')}</option>
+          <option value="square">{t('interactions.square')}</option>
+          <option value="round">{t('interactions.round')}</option>
+        </select>
+      </label>
+      <label>
+        {t('interactions.motion')}
+        <select bind:value={look.interactions.motion}>
+          <option value="full">{t('interactions.full')}</option>
+          <option value="reduced">{t('interactions.reduced')}</option>
+          <option value="off">{t('interactions.off')}</option>
+        </select>
+      </label>
+      <label>
+        {t('interactions.surface')}
+        <select bind:value={look.interactions.surface}>
+          <option value="auto">{t('interactions.auto')}</option>
+          <option value="opaque">{t('interactions.opaque')}</option>
+          <option value="tinted">{t('interactions.tinted')}</option>
+          <option value="glass">{t('interactions.glass')}</option>
+        </select>
+      </label>
+      <div class="interaction-preview" data-shown={String(shown)}>
+        <div><span>{t('interactions.sample')}</span></div>
+      </div>
+      <div class="interaction-tools">
+        <button type="button" onclick={() => (shown = !shown)}>{t('interactions.preview')}</button>
+        <button type="button" onclick={() => openCommands()} aria-keyshortcuts="Control+k Meta+k"
+          >{t('interactions.commands')}</button
+        >
+        <button type="button" onclick={() => resetInteractions()}>{t('interactions.reset')}</button>
+      </div>
+    </section>
+  </SettingsCard>
   <SettingsCard title={t('appearance.theme')} icon={SunMoon}>
     {#snippet actions()}
       <MenuSelect
-        value={state.theme}
+        value={look.theme}
         options={themeOptions}
         label={t('appearance.theme')}
-        onchange={(value) => (state.theme = value as ThemeMode)}
+        onchange={(value) => (look.theme = value as ThemeMode)}
       />
     {/snippet}
   </SettingsCard>
@@ -72,14 +124,14 @@
             class="swatch"
             style:background={accent}
             aria-label={accent}
-            aria-pressed={state.accent === accent}
-            onclick={() => (state.accent = accent)}
+            aria-pressed={look.accent === accent}
+            onclick={() => (look.accent = accent)}
           >
-            {#if state.accent === accent}<Check size={13} />{/if}
+            {#if look.accent === accent}<Check size={13} />{/if}
           </button>
         {/each}
         <label class="swatch swatch--custom" style:background={CUSTOM_SWATCH}>
-          <input bind:value={state.accent} type="color" aria-label={t('appearance.customAccent')} />
+          <input bind:value={look.accent} type="color" aria-label={t('appearance.customAccent')} />
         </label>
       </div>
     {/snippet}
@@ -88,10 +140,10 @@
   <SettingsCard title={t('appearance.font')} icon={Type} nested={appearance.canListFonts}>
     {#snippet actions()}
       <MenuSelect
-        value={state.uiFont}
+        value={look.uiFont}
         options={fontOptions}
         label={t('appearance.font')}
-        onchange={(value) => (state.uiFont = value)}
+        onchange={(value) => (look.uiFont = value)}
       />
     {/snippet}
     <div class="setting-row">
@@ -111,13 +163,13 @@
   <SettingsCard title={t('appearance.banner')} icon={Image}>
     {#snippet actions()}
       <a class="outline-button" href={href('home')}>{t('appearance.viewHome')}</a>
-      <SwitchControl bind:checked={state.showBanner} label={t('appearance.showBanner')} />
+      <SwitchControl bind:checked={look.showBanner} label={t('appearance.showBanner')} />
     {/snippet}
   </SettingsCard>
 
-  <SettingsCard title={t('appearance.effects')} icon={Sparkles} nested={state.effectsEnabled}>
+  <SettingsCard title={t('appearance.effects')} icon={Sparkles} nested={look.effectsEnabled}>
     {#snippet actions()}
-      {#if state.effectsEnabled}
+      {#if look.effectsEnabled}
         <button
           class="icon-button"
           type="button"
@@ -127,35 +179,35 @@
           <RotateCcw size={15} />
         </button>
       {/if}
-      <SwitchControl bind:checked={state.effectsEnabled} label={t('appearance.enableEffects')} />
+      <SwitchControl bind:checked={look.effectsEnabled} label={t('appearance.enableEffects')} />
     {/snippet}
 
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.sameSettings')}</span>
-      <SwitchControl bind:checked={state.sameSettings} label={t('appearance.sameSettingsShort')} />
+      <SwitchControl bind:checked={look.sameSettings} label={t('appearance.sameSettingsShort')} />
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.pauseOverlay')}</span>
       <SwitchControl
-        bind:checked={state.pauseOverlayVideo}
+        bind:checked={look.pauseOverlayVideo}
         label={t('appearance.pauseOverlayShort')}
       />
     </div>
     <div class="setting-row">
       <span class="setting-row__label">{t('appearance.pauseBanner')}</span>
       <SwitchControl
-        bind:checked={state.pauseBannerVideo}
+        bind:checked={look.pauseBannerVideo}
         label={t('appearance.pauseBannerShort')}
       />
     </div>
 
-    {#if !state.sameSettings}
+    {#if !look.sameSettings}
       <div class="page-tabs" role="tablist" aria-label={t('appearance.pageToCustomize')}>
         {#each PAGE_IDS as page (page)}
           <button
             type="button"
             role="tab"
-            aria-selected={state.page === page}
+            aria-selected={look.page === page}
             onclick={() => appearance.setPage(page)}
           >
             {t(`pages.${page}`)}
@@ -351,11 +403,11 @@
       <span class="setting-row__label"
         >{t('appearance.withValue', {
           label: t('appearance.brightness'),
-          value: percent(state.filters.brightness),
+          value: percent(look.filters.brightness),
         })}</span
       >
       <SliderControl
-        bind:value={state.filters.brightness}
+        bind:value={look.filters.brightness}
         min={80}
         max={200}
         step={1}
@@ -366,11 +418,11 @@
       <span class="setting-row__label"
         >{t('appearance.withValue', {
           label: t('appearance.contrast'),
-          value: percent(state.filters.contrast),
+          value: percent(look.filters.contrast),
         })}</span
       >
       <SliderControl
-        bind:value={state.filters.contrast}
+        bind:value={look.filters.contrast}
         min={80}
         max={200}
         step={1}
@@ -381,11 +433,11 @@
       <span class="setting-row__label"
         >{t('appearance.withValue', {
           label: t('appearance.dialogBlur'),
-          value: `${state.filters.dialogBlur} px`,
+          value: `${look.filters.dialogBlur} px`,
         })}</span
       >
       <SliderControl
-        bind:value={state.filters.dialogBlur}
+        bind:value={look.filters.dialogBlur}
         min={0}
         max={32}
         step={1}

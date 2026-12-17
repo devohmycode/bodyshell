@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "react",
   "title": "React 19 + Vite + Tailwind CSS 4 (+ Electron)",
-  "description": "A React app with the Decurion look: OKLCH tokens, 32 themes, a blurred veil, a resizable sidebar, settings in English and French, 120 components, an optional file browser and an optional Electron shell.",
+  "description": "A React app with the Decurion look: OKLCH tokens, 32 themes, a blurred veil, a resizable sidebar, settings in English and French, 124 components, an optional file browser and an optional Electron shell.",
   "facets": {
     "platforms": ["web", "windows", "macos", "linux"],
     "languages": ["TypeScript"],
@@ -109,6 +109,7 @@
         "src/components/ui/tooltip.tsx",
         "src/components/ui/upload-list.tsx",
         "src/components/ui/lib/dates.ts",
+        "src/components/ui/lib/list-motion.ts",
         "src/components/ui/lib/marker.ts",
         "src/components/ui/lib/notifications.ts",
         "src/components/ui/lib/sortable.ts",
@@ -118,17 +119,20 @@
     },
     "agents": {
       "title": "AI and agent components",
-      "description": "Prompt input, messages, streaming, reasoning, tool calls, approvals, code, diffs, terminal and test results (27).",
+      "description": "Prompt input, messages, streaming, reasoning, run activity, tool calls, approvals, edit review, code, diffs, terminal and test results, reply branches and answer context (31).",
       "requires": [
         "controls"
       ],
       "files": [
         "src/components/ui/agent-activity.tsx",
+        "src/components/ui/run-activity.tsx",
+        "src/components/ui/edit-approval.tsx",
         "src/promptFrost.css",
         "src/components/ui/attachments.tsx",
         "src/components/ui/checkpoint.tsx",
         "src/components/ui/citations.tsx",
         "src/components/ui/code-block.tsx",
+        "src/components/ui/answer-context.tsx",
         "src/components/ui/context-meter.tsx",
         "src/components/ui/file-diff.tsx",
         "src/components/ui/file-tree.tsx",
@@ -141,6 +145,7 @@
         "src/components/ui/prompt-input.tsx",
         "src/components/ui/questionnaire.tsx",
         "src/components/ui/reasoning.tsx",
+        "src/components/ui/reply-session.tsx",
         "src/components/ui/response-stream.tsx",
         "src/components/ui/stack-trace.tsx",
         "src/components/ui/suggestions.tsx",
@@ -153,6 +158,7 @@
         "src/components/ui/lib/ansi.ts",
         "src/components/ui/lib/clipboard.ts",
         "src/components/ui/lib/highlight.ts",
+        "src/components/ui/lib/reply-history.ts",
         "src/components/ui/provider-icon.tsx",
         "src/components/ui/lib/providers.ts"
       ]
@@ -259,6 +265,21 @@
         "src/components/ui/lib/glass/**"
       ]
     },
+    "styles": {
+      "title": "Component styles and surfaces",
+      "description": "On the Appearance page, an editor of the shape, colours and spacing of buttons, text fields, menus and cards, with their export and import, and a surface finish (opaque, tinted or glass) with its shadow, opacity, grain and blur.",
+      "files": [
+        "src/theme/componentStyles.ts",
+        "src/theme/componentStyleSheet.ts",
+        "src/theme/styleEditor.ts",
+        "src/theme/styleExchange.ts",
+        "src/settings/ComponentStyleEditor.tsx",
+        "src/settings/componentStyleEditor.css",
+        "src/settings/SurfaceSettings.tsx",
+        "src/surfaceEffects.ts",
+        "src/surfaceEffects.css"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
       "description": "A Components page that shows every kept component in the current theme, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
@@ -268,8 +289,14 @@
       "files": [
         "src/pages/ComponentsPage.tsx",
         "src/pages/gallery/parts.tsx",
+        "src/pages/gallery/MotionComparison.tsx",
+        "src/pages/gallery/preview-motion.ts",
         "src/pages/gallery/MoreSections.tsx",
         "src/pages/gallery/ControlsMore.tsx",
+        {
+          "path": "src/pages/gallery/agent-commands.ts",
+          "when": "agents"
+        },
         {
           "path": "src/pages/gallery/AgentsGallery.tsx",
           "when": "agents"
@@ -299,7 +326,16 @@
           "when": "glass"
         },
         "playwright.config.ts",
-        "tests/components/**"
+        "tests/components/*.ts",
+        "tests/components/command-parity/**",
+        {
+          "path": "tests/components/styles/**",
+          "when": "styles"
+        },
+        {
+          "path": "tests/components/agents/**",
+          "when": "agents"
+        }
       ],
       "npm": [
         "@playwright/test",
@@ -480,6 +516,10 @@
       ["--primary-foreground", "--primary"],
       ["--secondary-foreground", "--secondary"],
       ["--muted-foreground", "--background"],
+      ["--muted-foreground", "--card"],
+      ["--muted-foreground", "--popover"],
+      ["--foreground", "--card"],
+      ["--foreground", "--popover"],
       ["--muted-foreground", "--muted"],
       ["--accent-foreground", "--accent"],
       ["--sidebar-foreground", "--sidebar"],

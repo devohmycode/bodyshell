@@ -8,9 +8,10 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from conftest import click, find, focus, page, press, wait_until
+from conftest import click, find, focus, page, press, settle, wait_until
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtTest import QTest
 
 from bodyshell import APP_NAME, CONFIG_DIR_VARIABLE
 from bodyshell.app import FALLBACK_STYLE, STYLE, Running
@@ -118,6 +119,43 @@ def test_the_pane_folds_with_its_button_and_with_ctrl_b(open_app: OpenApp, envir
     wait_until(lambda: not app.shell.navFolded and pane.width() == unfolded, "the pane unfolded")
     assert name.isVisible()
     assert load(environment / "settings.toml").nav_folded is False
+
+
+def test_commands_and_spacing_keep_keyboard_focus(open_app: OpenApp, environment: Path) -> None:
+    app = open_app(640, 440)
+    device = QTest.createTouchDevice()
+    for language in ("en", "fr"):
+        app.shell.language = language
+        home = find(app.window, "nav-home")
+        focus(home)
+        press(app.window, Qt.Key.Key_K, Qt.KeyboardModifier.ControlModifier)
+        wait_until(lambda: app.window.activeFocusItem().objectName() == "command-search")
+        press(app.window, Qt.Key.Key_Escape)
+        wait_until(home.hasActiveFocus)
+
+        button = find(app.window, "commands")
+        settle(app.window)
+        point = button.mapToScene(QPointF(button.width() / 2, button.height() / 2)).toPoint()
+        QTest.touchEvent(app.window, device).press(0, point, app.window).commit()
+        QTest.touchEvent(app.window, device).release(0, point, app.window).commit()
+        wait_until(lambda: app.window.activeFocusItem().objectName() == "command-search")
+        press(app.window, Qt.Key.Key_A)
+        press(app.window, Qt.Key.Key_P)
+        press(app.window, Qt.Key.Key_Return)
+        wait_until(lambda: app.shell.page == "appearance")
+
+        for name in ("compact", "reduce-motion"):
+            toggle = find(app.window, name)
+            focus(toggle)
+            press(app.window, Qt.Key.Key_Space)
+            app.shell.themeMode = "dark" if language == "en" else "light"
+            assert toggle.hasActiveFocus()
+            settle(app.window)
+            assert 0 <= toggle.mapToScene(QPointF(0, 0)).y() < app.window.height()
+            assert not find(page(app.window, "appearance"), "page-title").property("truncated")
+        saved = load(environment / "settings.toml")
+        assert saved.compact == saved.reduce_motion == (language == "en")
+        app.shell.page = "home"
 
 
 def test_the_fold_button_answers_the_keyboard(open_app: OpenApp) -> None:

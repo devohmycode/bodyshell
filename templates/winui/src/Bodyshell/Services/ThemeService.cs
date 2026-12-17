@@ -12,7 +12,7 @@ public static class ThemeService
 {
     /// <summary>The accent colours offered as swatches. Any other colour can be picked too.</summary>
     public static readonly IReadOnlyList<string> Accents =
-        ["#0067C0", "#7F77DD", "#0F7B6C", "#3A8A3F", "#C2410C", "#B4235A", "#5B6B7A"];
+        (string[])["#0067C0", "#7F77DD", "#0F7B6C", "#3A8A3F", "#C2410C", "#B4235A", "#5B6B7A"];
 
     /// <summary>Whether Windows can draw Mica and Mica Alt (Windows 11).</summary>
     public static bool IsMicaSupported => MicaController.IsSupported();
@@ -20,8 +20,19 @@ public static class ThemeService
     /// <summary>Whether Windows can draw Acrylic.</summary>
     public static bool IsAcrylicSupported => DesktopAcrylicController.IsSupported();
 
-    /// <summary>The material drawn for a choice: Mica falls back on Acrylic, Acrylic on a plain background.</summary>
-    public static Backdrop Effective(Backdrop wanted) => wanted switch
+    /// <summary>
+    /// The material drawn for a choice: Mica falls back on Acrylic, Acrylic on a plain background. A contrast theme or
+    /// transparency effects turned off in Windows give a plain background whatever the choice, which stays saved and
+    /// comes back with them.
+    /// </summary>
+    public static Backdrop Effective(Backdrop wanted) =>
+        SystemForcesSolid ? Backdrop.Solid : Supported(wanted);
+
+    /// <summary>Whether Windows asks for a plain background now (a contrast theme, or transparency effects off).</summary>
+    public static bool SystemForcesSolid => SystemPreferences.HighContrast || !SystemPreferences.TransparencyEnabled;
+
+    /// <summary>The material this computer can draw for a choice, whatever Windows asks for at the moment.</summary>
+    public static Backdrop Supported(Backdrop wanted) => wanted switch
     {
         Backdrop.Mica or Backdrop.MicaAlt when IsMicaSupported => wanted,
         Backdrop.Mica or Backdrop.MicaAlt or Backdrop.Acrylic when IsAcrylicSupported => Backdrop.Acrylic,

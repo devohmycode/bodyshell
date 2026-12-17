@@ -44,7 +44,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | `react` | `minimal` | core, desktop |
 | `react` | `agent` (default) | core, desktop, controls, agents, usage |
 | `react` | `files` | core, desktop, files |
-| `react` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, glass, gallery |
+| `react` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, glass, styles, gallery |
 | `solid` | `minimal` (default) | core, desktop |
 | `solid` | `full` | core, desktop, controls, glass, gallery |
 | `svelte` | `minimal` (default) | core, desktop |
@@ -52,7 +52,7 @@ A private repository needs `GITHUB_TOKEN` (or `GH_TOKEN`) in the environment, or
 | `vue` | `minimal` | core, desktop |
 | `vue` | `agent` (default) | core, desktop, controls, agents, usage |
 | `vue` | `files` | core, desktop, files |
-| `vue` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, glass, gallery |
+| `vue` | `full` | core, desktop, controls, agents, usage, files, media, generate, editor, glass, styles, gallery |
 | `avalonia` | `minimal` | core |
 | `avalonia` | `files` (default) | core, files |
 | `avalonia` | `full` | core, files, gallery |

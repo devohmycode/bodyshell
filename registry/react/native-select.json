@@ -66,7 +66,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 197,
+        "line": 198,
         "code": "<div className=\"grid gap-1.5\">\n  <Label htmlFor=\"sample-language\">{texts.language}</Label>\n  <NativeSelect id=\"sample-language\" value={language} onChange={(event) => setLanguage(event.target.value)}>\n    {SAMPLE_LANGUAGES.map((entry) => (\n      <NativeSelectOption key={entry.id} value={entry.id}>\n        {entry.name}\n      </NativeSelectOption>\n    ))}\n  </NativeSelect>\n</div>"
       }
     ]

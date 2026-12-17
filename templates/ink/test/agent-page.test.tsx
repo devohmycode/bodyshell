@@ -10,11 +10,100 @@ import { APP_MARK, APP_NAME } from '../src/app-info.js';
 import { translator } from '../src/i18n/index.js';
 import { PAGES } from '../src/pages/index.js';
 import type { Settings } from '../src/settings.js';
-import { KEY, lines, press, renderApp, wait } from './helpers.js';
+import { KEY, lines, press, renderApp, until, wait } from './helpers.js';
 
 afterEach(cleanup);
 
 const en = translator('en');
+const actions = '\u0010';
+
+describe('the action list and run history without colour', () => {
+  for (const language of ['en', 'fr'] as const) {
+    for (const [columns, rows] of [[80, 24], [120, 40]] as const) {
+      it(`filters by focus and preserves decisions and retries in ${language} at ${columns} × ${rows}`, async () => {
+        const t = translator(language);
+        const app = agent({ columns, rows, settings: { language, symbols: 'ascii' } });
+        const keys = (...sequence: string[]) => press(app.stdin, ...sequence);
+        const see = (text: string) => assert.ok(app.frame().includes(text), text + '\n' + app.frame());
+        try {
+          await wait(50);
+          await keys(actions);
+          see(t('actions.send'));
+          see(t('actions.disabled'));
+          see(t('actions.blank'));
+          assert.equal(lines(app.frame()).length, rows);
+          assert.ok(lines(app.frame()).every(line => [...line].length <= columns));
+          if (columns === 120) for (const scope of ['actions.item', 'actions.page', 'actions.app'] as const) see(t(scope));
+          await keys(KEY.enter, 'zzzz');
+          see(t('actions.empty'));
+          await keys(KEY.escape, 'draft?', actions, KEY.escape, '2');
+          see('draft?2');
+          await keys(KEY.tab, actions);
+          see(t('actions.compose'));
+          assert.ok(!app.frame().includes(t('actions.send')));
+          await keys(KEY.escape, KEY.tab, KEY.enter);
+          await app.play(9000);
+          await keys(actions, t('agent.deny'));
+          see('edit_file');
+          await keys(KEY.enter);
+          await app.play(1000);
+          see(t('agent.denied'));
+          see('- edit_file');
+          await keys('draft', actions, language === 'fr' ? 'echec' : 'failure', KEY.enter);
+          await app.play(500);
+          see('* run_tests');
+          await app.play(1000);
+          see('x run_tests');
+          see('Test runner offline.');
+          see('draft');
+          await keys(actions, language === 'fr' ? 'reessayer' : 'retry', KEY.enter);
+          await app.play(1500);
+          await until(() => app.frame().includes('12 passed, 0 failed.'));
+          see('Test runner offline.');
+          see('12 passed, 0 failed.');
+          see('+ run_tests');
+          see(t('agent.ready'));
+          await keys('2');
+          see('draft2');
+        } finally {
+          app.unmount();
+        }
+      });
+    }
+  }
+
+  it('refuses to stop a different target when approval takes focus during search', async () => {
+    const app = agent();
+    await wait(40);
+    await app.send(MESSAGE);
+    await app.play(500);
+    await press(app.stdin, actions, 'stop');
+    await app.play(9000);
+    await press(app.stdin, KEY.enter);
+    assert.match(app.frame(), /Target changed/);
+    await press(app.stdin, KEY.escape);
+    assert.match(app.frame(), /Allow edit_file/);
+    await press(app.stdin, 'n');
+    await app.play(1000);
+    assert.match(app.frame(), /denied/);
+  });
+
+  it('uses the captured caret and folding block, then returns to the composer', async () => {
+    const app = agent();
+    await wait(40);
+    await press(app.stdin, 'AB', KEY.left, actions, 'new line', KEY.enter, 'C');
+    assert.match(app.frame(), /> A +│\n[^\n]* CB/);
+    await press(app.stdin, KEY.enter);
+    await app.play(9000);
+    await press(app.stdin, 'n');
+    await app.play(1000);
+    await press(app.stdin, KEY.tab, KEY.up, actions, 'fold', KEY.enter);
+    await until(() => app.frame().includes('pub struct Settings'));
+    assert.match(app.frame(), /pub struct Settings/);
+    await press(app.stdin, actions, 'latest', KEY.enter, actions, 'composer', KEY.enter, 'ready?');
+    assert.match(app.frame(), /> ready\?/);
+  });
+});
 const MESSAGE = 'Rename the settings module and update its tests.';
 const agentNumber = String(PAGES.findIndex((p) => p.id === 'agent') + 1);
 const homeNumber = String(PAGES.findIndex((p) => p.id === 'home') + 1);

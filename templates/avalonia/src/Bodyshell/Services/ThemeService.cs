@@ -74,6 +74,10 @@ public sealed class ThemeService
 
         CurrentStyle = theme.Style;
 
+        // High contrast's colours go back out first: the branches below write the theme's own again where they need to.
+        foreach (var key in SystemContrast.Keys)
+            res.Remove(key);
+
         app.RequestedThemeVariant = theme.Mode switch
         {
             ThemeMode.Light => ThemeVariant.Light,
@@ -156,6 +160,10 @@ public sealed class ThemeService
                 ApplyCustom(res, ThemeVariant.Dark, custom?.Dark);
             }
         }
+
+        // High contrast wins over every theme, Material You and theme.json included; the settings themselves stay as saved.
+        if (SystemPreferences.HighContrast is { } contrast)
+            SystemContrast.Apply(top, contrast);
 
         if (res is ResourceDictionary dictionary)
             dictionary.SetItems(top);

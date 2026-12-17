@@ -7,6 +7,8 @@ import { Component, computed, Directive, ElementRef, inject, signal } from "@ang
 import { RouterLink, RouterOutlet } from "@angular/router";
 import { cn } from "cn";
 
+import { bindCommands, defaults, followSystem, readInteractions } from "./interactions";
+import { DestroyRef, viewChild } from "@angular/core";
 import { t } from "./i18n/index";
 import { preferences, setPreference } from "./preferences";
 import { Sidebar } from "./sidebar";
@@ -126,6 +128,18 @@ class SidebarEdge {
   imports: [RouterOutlet, Sidebar, SidebarEdge, TitleBar],
   host: { "(window:keydown)": "onKey($event)" },
   template: `
+    <dialog data-commands #palette [attr.aria-label]="t().interactions.commands">
+      <strong>{{ t().interactions.commands }}</strong>
+      <input type="search" [attr.aria-label]="t().interactions.search" />
+      <span role="status">{{ t().interactions.empty }}</span>
+      <button type="button" id="command-darkMode" data-action (click)="runCommand('mode', 'dark')">{{ t().interactions.darkMode }}</button>
+      <button type="button" id="command-lightMode" data-action (click)="runCommand('mode', 'light')">{{ t().interactions.lightMode }}</button>
+      <button type="button" id="command-compactMode" data-action (click)="runCommand('density', 'compact')">{{ t().interactions.compactMode }}</button>
+      <button type="button" id="command-reduceMode" data-action (click)="runCommand('motion', 'reduced')">{{ t().interactions.reduceMode }}</button>
+      <button type="button" id="command-opaqueMode" data-action (click)="runCommand('surface', 'opaque')">{{ t().interactions.opaqueMode }}</button>
+      <button type="button" id="command-reset" data-action data-local (click)="runCommand('reset')">{{ t().interactions.reset }}</button>
+      <button type="button">{{ t().interactions.close }}</button>
+    </dialog>
     @if (effects().enabled) {
       <div data-visual-wash aria-hidden="true" [style]="wash()"></div>
     }
@@ -169,6 +183,17 @@ class SidebarEdge {
   `,
 })
 export class Layout {
+  private readonly palette = viewChild.required<ElementRef<HTMLDialogElement>>("palette");
+  private readonly destroy = inject(DestroyRef);
+  ngAfterViewInit() {
+    const stop = followSystem(() => preferences().interactions);
+    const unbind = bindCommands(this.palette().nativeElement);
+    this.destroy.onDestroy(() => { stop(); unbind(); });
+  }
+  protected runCommand(key: string, value?: string) {
+    if (key === "mode") setPreference("mode", value === "dark" ? "dark" : "light");
+    else setPreference("interactions", key === "reset" ? defaults : readInteractions({ ...preferences().interactions, [key]: value }));
+  }
   protected readonly t = t;
   protected readonly shortcut = SIDEBAR_SHORTCUT;
   /** On a small screen: the sidebar is open over the page. */
@@ -193,6 +218,7 @@ export class Layout {
   }
 
   protected onKey(event: KeyboardEvent): void {
+    if (this.palette().nativeElement.open || event.defaultPrevented) return;
     if (event.key === "Escape" && this.open()) {
       this.open.set(false);
       return;

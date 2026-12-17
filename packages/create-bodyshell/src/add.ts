@@ -96,7 +96,7 @@ function dependencies(text: string | null): string[] {
 // repository's root and skip every file outside the project's folder, saying nothing.
 function git(cwd: string, ...args: string[]): string {
   const env = existsSync(join(cwd, '.git')) ? process.env : { ...process.env, GIT_CEILING_DIRECTORIES: dirname(resolve(cwd)) };
-  return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 }
 
 // `git apply` writes lines as git's settings ask: where core.autocrlf is true (Git for Windows sets it), every file it

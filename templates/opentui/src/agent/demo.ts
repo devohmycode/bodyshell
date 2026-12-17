@@ -180,11 +180,28 @@ export function play(steps: readonly Step[], clock: Clock, emit: (event: AgentEv
 /** The demo as a source of events: FIRST for the first message, SECOND for every later one. */
 export function createDemoSource(clock: Clock): AgentSource {
   let sent = 0;
+  let retry: readonly Step[] = FIRST;
+  const tests = (fail: boolean): Step[] => [
+    at(0, { type: 'message', who: 'assistant', text: '' }),
+    at(100, { type: 'tool-start', id: 'tests', name: 'run_tests', summary: 'cargo test' }),
+    at(1000, { type: 'tool-end', id: 'tests', state: fail ? 'failed' : 'done', seconds: 1 }),
+    ...(fail
+      ? [at(0, { type: 'error', message: 'Test runner offline.' })]
+      : [at(0, { type: 'text', piece: '12 passed, 0 failed.' }), at(0, { type: 'done' })]),
+  ];
   return {
     model: DEMO_MODEL,
     start(_message, emit) {
       sent += 1;
-      return play(sent === 1 ? FIRST : SECOND, clock, emit);
+      retry = sent === 1 ? FIRST : SECOND;
+      return play(retry, clock, emit);
+    },
+    simulateFailure(emit) {
+      retry = tests(false);
+      return play(tests(true), clock, emit);
+    },
+    resume(emit) {
+      return play(retry, clock, emit);
     },
   };
 }

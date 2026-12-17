@@ -31,7 +31,7 @@ const confirmDelete = () =>
   });
 ```
 
-From `src/shell/app.tsx`, line 247:
+From `src/shell/app.tsx`, line 265:
 
 ```tsx
 <Dialog

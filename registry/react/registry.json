@@ -76,6 +76,58 @@
       ]
     },
     {
+      "name": "answer-context",
+      "type": "registry:ui",
+      "title": "Answer context",
+      "description": "The cited passages belong to the answer. Removing files only affects the next message.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/answer-context.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/attachments.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/context-meter.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "attachments",
       "type": "registry:ui",
       "title": "Attachments",
@@ -463,6 +515,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "components/ui/bodyshell/lib/commands.ts",
+          "type": "registry:ui"
+        },
+        {
           "path": "components/ui/bodyshell/lib/labels-en.ts",
           "type": "registry:ui"
         },
@@ -512,12 +568,13 @@
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context menu",
-      "description": "A menu opened by a right click or a long press on an area: entries with icons and shortcuts, groups under a label, separators, a red tone for those that destroy, and entries that can be disabled.",
+      "description": "A menu opened by right click, long press, Menu or Shift+F10. It supports submenus, checkboxes, radio groups and explanations for disabled actions.",
       "categories": [
         "controls"
       ],
       "dependencies": [
-        "@base-ui/react@^1.9.0"
+        "@base-ui/react@^1.9.0",
+        "lucide-react@^1.70.0"
       ],
       "files": [
         {
@@ -713,6 +770,66 @@
         },
         {
           "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "edit-approval",
+      "type": "registry:ui",
+      "title": "Edit approval",
+      "description": "Review one proposed edit, decide once, then show only the matching tool result.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/edit-approval.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/badge.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/file-diff.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tool-approval.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tool-call.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2337,6 +2454,10 @@
         {
           "path": "components/ui/bodyshell/lib/labels-fr.ts",
           "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/list-motion.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -3157,6 +3278,62 @@
       ]
     },
     {
+      "name": "reply-session",
+      "type": "registry:ui",
+      "title": "Reply session",
+      "description": "A simulated continuation from a saved tool result, with one queue for both replies.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/reply-session.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/checkpoint.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/reply-history.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/message-branches.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/message-queue.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/response-stream.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "resizable",
       "type": "registry:ui",
       "title": "Resizable",
@@ -3243,6 +3420,58 @@
         },
         {
           "path": "components/ui/bodyshell/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "run-activity",
+      "type": "registry:ui",
+      "title": "Run activity",
+      "description": "One activity log per run. Use the conversation, branch and run IDs as the key. Calls keep their own IDs, even when two tasks use the same tool at once.",
+      "categories": [
+        "agents"
+      ],
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "class-variance-authority@^0.7.1",
+        "lucide-react@^1.70.0"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bodyshell/run-activity.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/agent-activity.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/collapsible.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/clipboard.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-en.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/lib/labels-fr.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/thinking-loader.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/bodyshell/tool-call.tsx",
           "type": "registry:ui"
         }
       ]

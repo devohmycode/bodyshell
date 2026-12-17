@@ -56,6 +56,40 @@ int pane_row(const App& a, PageId page) {
 }  // namespace
 
 TEST_SUITE("shell") {
+  TEST_CASE("the action palette searches in the current language and returns focus on Escape") {
+    for (const int width : {80, 120}) {
+      const int height = width == 80 ? 24 : 40;
+      for (const auto language : {LanguageChoice::En, LanguageChoice::Fr}) {
+        Settings settings;
+        settings.language = language;
+        settings.symbols = SymbolsChoice::Ascii;
+        auto env = test::plain_env();
+        env.depth = app::ColorDepth::NoColor;
+        App a(settings, env);
+        a.draw(width, height);
+        const auto before = a->focus();
+        a.press({Event::CtrlP});
+        const auto palette = test::joined(a.draw(width, height));
+        CHECK(palette.find(language == LanguageChoice::En ? "Search (" : "Rechercher (") != std::string::npos);
+        if (width == 120) {
+          CHECK(palette.find(language == LanguageChoice::En ? "This page" : "Cette page") != std::string::npos);
+        }
+        a.type("qqzz");
+        const auto empty = test::joined(a.draw(width, height));
+        CHECK(empty.find(language == LanguageChoice::En ? "No matches" : "Aucun résultat") != std::string::npos);
+        a.press({Event::Escape});
+        CHECK(a->focus() == before);
+        const bool dark = a->dark();
+        a.press({Event::CtrlP});
+        a.type(language == LanguageChoice::En ? "SWITCH THE" : "Changer de th");
+        a.press({Event::Return});
+        CHECK(a->dark() != dark);
+        a.press({Event::CtrlP, Event::CtrlC});
+        CHECK(a->quit_requested());
+      }
+    }
+  }
+
   TEST_CASE("the shell fits in 80 by 24") {
     App a;
     const Rows s = a.draw(80, 24);
@@ -76,7 +110,7 @@ TEST_SUITE("shell") {
       CHECK(test::contains(s[static_cast<std::size_t>(pane_row(a, page->id()))], a->tr(page->title())));
     }
     CHECK(test::contains(s[3], "│ Welcome to " + kName));
-    CHECK(test::trimmed(s[23]) == " ↑↓ move  Enter open  Tab focus  Ctrl+B pane  ? help  q quit");
+    CHECK(test::trimmed(s[23]) == " ↑↓ move  Enter open  Tab focus  Ctrl+P Actions  Ctrl+B pane  ? help  q quit");
     // the whole Home page is in view: the cards and the first steps, with no scroll bar
     for (const char* text : {"┌ App shell ", "┌ Adjustable theme ", "Getting started", "3. Build and run ctest"}) {
       CHECK_MESSAGE(test::contains(s, text), text << " is on the 80 x 24 screen");
@@ -110,7 +144,7 @@ TEST_SUITE("shell") {
     CHECK(test::contains(s[19], "BODYSHELL_CONFIG_DIR points the app at another folder."));
     CHECK(test::contains(s[21], "│ [ Restore the defaults ]"));
     CHECK(test::trimmed(s[39]) ==
-          " ↑↓ move  ←→ change  Enter choose  Tab focus  Esc back  Ctrl+B pane  ? help  q quit");
+          " ↑↓ move  ←→ change  Enter choose  Tab focus  Esc back  Ctrl+P Actions  Ctrl+B pane  ? help  q quit");
   }
 
   TEST_CASE("a terminal too small shows only a message, until there is room") {
@@ -519,7 +553,7 @@ TEST_SUITE("shell") {
     App a;
     a.focus(PageId::Appearance, 0);
     const std::string wide = test::trimmed(a.draw(120, 24)[23]);
-    CHECK(wide == " ↑↓ move  ←→ change  Enter choose  Tab focus  Esc back  Ctrl+B pane  ? help  q quit");
+    CHECK(wide == " ↑↓ move  ←→ change  Enter choose  Tab focus  Esc back  Ctrl+P Actions  Ctrl+B pane  ? help  q quit");
     const std::string narrow = test::trimmed(a.draw(60, 24)[23]);
     CHECK(app::text::width(narrow) <= 60);
     CHECK(test::contains(narrow, "←→ change"));

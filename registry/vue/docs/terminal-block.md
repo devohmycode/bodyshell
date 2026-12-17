@@ -12,7 +12,7 @@ A command the agent runs and what it prints: the output keeps its colours, the v
 <TerminalBlock command="npm test" :output="output" :status="running ? 'running' : 'error'" :exit-code="1" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L392), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgentsMore.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgentsMore.vue#L406), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TerminalBlock
 
@@ -42,4 +42,4 @@ The same file exports them.
 
 ## Texts
 
-It reads the vue-i18n keys `agents.terminal.clear`, `agents.terminal.exitCode`, `agents.terminal.running`, `agents.terminal.title`, `common.copied`, `common.copy`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.
+It reads the vue-i18n keys `agents.terminal.clear`, `agents.terminal.exitCode`, `agents.terminal.running`, `agents.terminal.title`, `common.copied`, `common.copy`, `common.copyFailed`. The registry publishes them under `bodyshell.`, in English and French, in `components/ui/bodyshell/shared/messages.ts`.

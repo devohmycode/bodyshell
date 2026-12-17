@@ -174,6 +174,7 @@ Good to know:
 | Tab, Shift+Tab | move the focus between the pane and the content, then between the controls of the page |
 | 1 … 9 | open the page with this number in the pane |
 | Ctrl+B | fold or unfold the navigation pane (it folds by itself below 70 columns) |
+| Ctrl+P | search actions for the focused control, the page and the app. Use ↑ ↓ to select, Enter to run or Esc to close. |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no field has the focus) |
@@ -231,6 +232,11 @@ textual component](https://github.com/devohmycode/bodyshell/blob/main/registry/R
 <!-- @bodyshell:if agents -->
 
 ## Agent page
+
+Press Ctrl+P to see the actions for the composer, conversation or approval. The list also explains
+unavailable actions. During a demo reply, choose **Simulate error**, or stop with Esc. Choose
+**Resume reply** to replay the interrupted script in a new assistant turn. The earlier turn and the
+draft stay in place. The demo asks for approval again unless that tool was always allowed.
 
 The Agent page comes second in the pane. The conversation takes the room on top and scrolls; the composer is pinned
 below it: a rule, the field (one line, growing to five) and a status line with the model's name, how full its context

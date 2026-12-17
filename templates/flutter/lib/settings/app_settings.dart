@@ -11,6 +11,8 @@ class AppSettings {
     this.accent = defaultAccent,
     this.language = systemLanguage,
     this.navCollapsed = false,
+    this.compact = false,
+    this.reduceMotion = false,
   });
 
   /// What settings.json holds. A missing value, or one the app does not know, takes its default.
@@ -22,6 +24,8 @@ class AppSettings {
       accent: (accent is String ? colorFromHex(accent) : null) ?? defaultAccent,
       language: language is String && appLanguages.contains(language) ? language : systemLanguage,
       navCollapsed: json['navCollapsed'] == true,
+      compact: json['compact'] == true,
+      reduceMotion: json['reduceMotion'] == true,
     );
   }
 
@@ -42,13 +46,24 @@ class AppSettings {
 
   /// Whether the navigation pane is folded to its icons.
   final bool navCollapsed;
+  final bool compact;
+  final bool reduceMotion;
 
-  AppSettings copyWith({ThemeMode? themeMode, Color? accent, String? language, bool? navCollapsed}) {
+  AppSettings copyWith({
+    ThemeMode? themeMode,
+    Color? accent,
+    String? language,
+    bool? navCollapsed,
+    bool? compact,
+    bool? reduceMotion,
+  }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
       accent: accent ?? this.accent,
       language: language ?? this.language,
       navCollapsed: navCollapsed ?? this.navCollapsed,
+      compact: compact ?? this.compact,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
     );
   }
 
@@ -57,6 +72,8 @@ class AppSettings {
     'accent': colorToHex(accent),
     'language': language,
     'navCollapsed': navCollapsed,
+    if (compact) 'compact': true,
+    if (reduceMotion) 'reduceMotion': true,
   };
 
   @override
@@ -65,11 +82,13 @@ class AppSettings {
         other.themeMode == themeMode &&
         other.accent.toARGB32() == accent.toARGB32() &&
         other.language == language &&
-        other.navCollapsed == navCollapsed;
+        other.navCollapsed == navCollapsed &&
+        other.compact == compact &&
+        other.reduceMotion == reduceMotion;
   }
 
   @override
-  int get hashCode => Object.hash(themeMode, accent.toARGB32(), language, navCollapsed);
+  int get hashCode => Object.hash(themeMode, accent.toARGB32(), language, navCollapsed, compact, reduceMotion);
 }
 
 /// A colour as settings.json writes it: `#RRGGBB`.

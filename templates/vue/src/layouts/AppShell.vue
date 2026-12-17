@@ -1,7 +1,19 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { ref, watch } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
+import { revealPage } from '@/motion'
 import NavRail from './NavRail.vue'
 import WindowBar from './WindowBar.vue'
+
+const route = useRoute()
+const content = ref<HTMLElement | null>(null)
+watch(
+  () => (route.matched.length ? route.path : undefined),
+  (_, previous) => {
+    if (previous) revealPage(content.value)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -9,7 +21,7 @@ import WindowBar from './WindowBar.vue'
     <WindowBar />
     <div class="app-shell__body">
       <NavRail />
-      <div class="app-shell__content">
+      <div ref="content" class="app-shell__content" data-page-content tabindex="-1">
         <RouterView />
       </div>
     </div>

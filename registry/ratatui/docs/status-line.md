@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.rs`, line 334:
+From `src/pages/agent.rs`, line 349:
 
 ```rust
 status_line::line(&page.conversation, t).render(Rect::new(area.x, rule + 1 + field, area.width, 1), buf);

@@ -7,6 +7,7 @@ import { ColorPicker } from "../components/ui/color-picker.tsx";
 import { NativeSelect, NativeSelectOption } from "../components/ui/native-select.tsx";
 import { hasMaterials } from "../desktop.ts";
 import { useI18n } from "../i18n/index.ts";
+import { motionModes, readMotion } from "../motion.ts";
 import {
   type Font,
   fonts,
@@ -20,6 +21,9 @@ import {
 import { themeTint } from "../theme/theme.ts";
 import { Setting } from "./Setting.tsx";
 import { ThemesSettings } from "./ThemesSettings.tsx";
+// @bodyshell:if styles
+import { ComponentStyleEditor } from "./ComponentStyleEditor.tsx";
+// @bodyshell:end
 import { VisualEffectsSettings } from "./VisualEffectsSettings.tsx";
 
 export function AppearanceSettings() {
@@ -38,6 +42,19 @@ export function AppearanceSettings() {
             {modes.map((mode) => (
               <NativeSelectOption key={mode} value={mode}>
                 {t.modes[mode]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Setting>
+        <Setting id="setting-motion" label={t.appearance.motion} hint={t.appearance.motionHint}>
+          <NativeSelect
+            id="setting-motion"
+            value={preferred.motion}
+            onChange={(event) => setPreference("motion", readMotion(event.target.value))}
+          >
+            {motionModes.map((mode) => (
+              <NativeSelectOption key={mode} value={mode}>
+                {t.appearance.motionModes[mode]}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -92,6 +109,9 @@ export function AppearanceSettings() {
           </Setting>
         ) : null}
         <ThemesSettings />
+        {/* @bodyshell:if styles */}
+        <ComponentStyleEditor />
+        {/* @bodyshell:end */}
       </section>
       <VisualEffectsSettings />
     </>

@@ -71,6 +71,7 @@ import { GenerateGallery } from "./gallery/GenerateGallery.tsx";
 import { GlassGallery } from "./gallery/GlassGallery.tsx";
 // @bodyshell:end
 import { MoreSections } from "./gallery/MoreSections.tsx";
+import { MotionComparison } from "./gallery/MotionComparison.tsx";
 import { Row, Section } from "./gallery/parts.tsx";
 // @bodyshell:if usage
 import { UsageGallery } from "./gallery/UsageGallery.tsx";
@@ -546,6 +547,7 @@ export function ComponentsPage() {
             <Selectors />
             <MoreSections />
             <ControlsMore />
+            <MotionComparison />
             {/* @bodyshell:if editor */}
             <EditorGallery />
             {/* @bodyshell:end */}

@@ -16,6 +16,7 @@ import MessageQueue, { type QueuedMessage } from '@/components/ui/MessageQueue.v
 import ModelSelector, { type EffortOption, type ModelOption } from '@/components/ui/ModelSelector.vue'
 import QuestionCard, { type QuestionOption } from '@/components/ui/QuestionCard.vue'
 import ReasoningBlock from '@/components/ui/ReasoningBlock.vue'
+import ReplySession from '@/components/ui/ReplySession.vue'
 import StackTrace, { type StackFrame } from '@/components/ui/StackTrace.vue'
 import TerminalBlock from '@/components/ui/TerminalBlock.vue'
 import TestResults, { type TestSuite } from '@/components/ui/TestResults.vue'
@@ -160,7 +161,22 @@ const VERSIONS = ['entry', 'derive', 'settings'] as const
 const thought = ref(Number.MAX_SAFE_INTEGER)
 const thinking = computed(() => thought.value < thoughts.value.length)
 const version = ref(1)
-const restoring = ref(false)
+const session = ref(0)
+const savedReply = computed(() => ({
+  callId: 'edit-theme',
+  result: t('gallery.agents.reasoning.session.result'),
+  original: [
+    t('gallery.agents.reasoning.session.a'),
+    t('gallery.agents.reasoning.session.b'),
+    t('gallery.agents.reasoning.session.c'),
+  ],
+  alternative: [
+    t('gallery.agents.reasoning.session.d'),
+    t('gallery.agents.reasoning.session.e'),
+    t('gallery.agents.reasoning.session.f'),
+  ],
+}))
+const waiting = computed(() => QUEUE.map((item) => ({ ...item, text: t(`gallery.agents.queue.${item.id}`) })))
 
 function replayThoughts() {
   thought.value = 0
@@ -169,13 +185,6 @@ function replayThoughts() {
     if (thought.value < thoughts.value.length) later(next, 40)
   }
   later(next, 40)
-}
-
-function restore() {
-  restoring.value = true
-  later(() => {
-    restoring.value = false
-  }, 1400)
 }
 
 /* Runs */
@@ -351,7 +360,7 @@ function answerDatabase(values: string[], other: string | undefined) {
 
     <GallerySection
       :title="t('gallery.agents.sections.reasoning')"
-      files="ReasoningBlock · MessageBranches · CheckpointMark"
+      files="ReasoningBlock · MessageBranches · CheckpointMark · ReplySession"
     >
       <p class="gallery-note">{{ t('gallery.agents.reasoning.note') }}</p>
       <!-- @bodyshell-example reasoning-block -->
@@ -374,13 +383,18 @@ function answerDatabase(values: string[], other: string | undefined) {
       <!-- @bodyshell-example-end -->
       <p class="gallery-note">{{ t('gallery.agents.reasoning.checkpointNote') }}</p>
       <!-- @bodyshell-example checkpoint-mark -->
-      <CheckpointMark
-        :detail="t('gallery.agents.reasoning.checkpoint')"
-        restorable
-        :restoring="restoring"
-        @restore="restore"
-      />
+      <CheckpointMark :detail="t('gallery.agents.reasoning.checkpoint')" />
       <!-- @bodyshell-example-end -->
+      <p class="gallery-note">{{ t('gallery.agents.reasoning.session.guide') }}</p>
+      <!-- @bodyshell-example reply-session -->
+      <ReplySession :key="session" :checkpoint="savedReply" :messages="waiting" />
+      <!-- @bodyshell-example-end -->
+      <div class="gallery-row">
+        <AppButton size="sm" variant="ghost" @click="session++">
+          <RotateCw :size="13" aria-hidden="true" />
+          {{ t('gallery.agents.reasoning.session.reset') }}
+        </AppButton>
+      </div>
     </GallerySection>
 
     <GallerySection

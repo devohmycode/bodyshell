@@ -175,10 +175,15 @@ where the settings are.
 | Accent colour | `accent` | `#RRGGBB` | `#4F5BD5` |
 | Language | `language` | `system` (the language of the device), `en`, `fr` | `system` |
 | Navigation pane folded | `navCollapsed` | `true`, `false` | `false` |
+| Compact page spacing | `compact` | `true`, `false` | `false` |
+| Skip page and theme transitions | `reduceMotion` | `true`, `false` | `false` |
 
 A value the app does not know takes its default. "Restore the default appearance", on the Appearance page, resets
-the theme and the accent, and keeps the language and the folded pane. In a window narrower than 640 pixels the pane
-stays folded, whatever the setting.
+the theme, accent, spacing and transitions. It keeps the language and the folded pane. In a window narrower than
+640 pixels the pane stays folded, whatever the setting.
+
+Press Ctrl+K or tap the search button in the pane to find a page by name. Press Enter to open the first match,
+tap a result to open it, or press Escape to return.
 
 ## Languages
 

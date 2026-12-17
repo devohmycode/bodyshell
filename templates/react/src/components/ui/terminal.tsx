@@ -3,12 +3,12 @@
 // bottom, and the heading ends on the exit code. After the Terminal of
 // AI Elements (Apache-2.0) and the Terminal block of assistant-ui (MIT).
 import { cn } from "cn";
-import { CheckIcon, CopyIcon, LoaderIcon, TerminalIcon, Trash2Icon } from "lucide-react";
+import { LoaderIcon, TerminalIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { Button } from "./button.tsx";
 import { type AnsiColor, parseAnsi, stripAnsi } from "./lib/ansi.ts";
-import { useCopied } from "./lib/clipboard.ts";
+import { useCopyFeedback } from "./lib/clipboard.ts";
 
 type TerminalStatus = "running" | "success" | "error";
 
@@ -20,6 +20,7 @@ interface TerminalLabels {
   readonly exit: (code: number) => string;
   readonly copy: string;
   readonly copied: string;
+  readonly copyFailed?: string;
   readonly clear: string;
 }
 
@@ -60,7 +61,7 @@ function Terminal({
   readonly labels: TerminalLabels;
   readonly className?: string;
 }) {
-  const [copied, copy] = useCopied();
+  const { copy, Icon, iconClass, notice } = useCopyFeedback(labels);
   const view = useRef<HTMLPreElement>(null);
   // The view follows the output as long as the reader has not scrolled up.
   const following = useRef(true);
@@ -94,11 +95,11 @@ function Terminal({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={copied ? labels.copied : labels.copy}
-            title={copied ? labels.copied : labels.copy}
+            aria-label={labels.copy}
+            title={labels.copy}
             onClick={() => copy(stripAnsi(output))}
           >
-            {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+            <Icon aria-hidden className={iconClass} />
           </Button>
           {onClear !== undefined && (
             <Button variant="ghost" size="icon-xs" aria-label={labels.clear} title={labels.clear} onClick={onClear}>
@@ -144,7 +145,7 @@ function Terminal({
         )}
       </pre>
       <span role="status" className="sr-only">
-        {copied ? labels.copied : ""}
+        {notice}
       </span>
     </div>
   );

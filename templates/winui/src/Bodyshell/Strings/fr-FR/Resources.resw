@@ -100,6 +100,9 @@
   <data name="theme.backdrop_hint" xml:space="preserve">
     <value>Mica et Mica Alt demandent Windows 11 ; sans eux, la fenêtre prend l'Acrylique, ou un fond uni.</value>
   </data>
+  <data name="theme.backdrop_fallback" xml:space="preserve">
+    <value>Windows demande un fond uni pour le moment (thème de contraste, ou effets de transparence désactivés). Votre choix reviendra avec eux.</value>
+  </data>
   <data name="theme.backdrop.Mica" xml:space="preserve">
     <value>Mica</value>
   </data>
@@ -409,6 +412,12 @@
   </data>
   <data name="gallery.list.opened" xml:space="preserve">
     <value>Ouvert : {0}</value>
+  </data>
+  <data name="gallery.list.action" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="gallery.list.stale" xml:space="preserve">
+    <value>La sélection a changé : rien n'a été fait.</value>
   </data>
   <data name="gallery.table.label" xml:space="preserve">
     <value>Fichiers</value>

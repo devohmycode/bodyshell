@@ -23,6 +23,9 @@ class App extends StatelessWidget {
             theme: buildTheme(seed: settings.accent, brightness: Brightness.light),
             darkTheme: buildTheme(seed: settings.accent, brightness: Brightness.dark),
             themeMode: settings.themeMode,
+            themeAnimationDuration: settings.settings.reduceMotion || MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : kThemeAnimationDuration,
             // null follows the device; a language the app does not have falls back to English.
             locale: settings.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

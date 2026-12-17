@@ -69,6 +69,7 @@ pub struct Settings {
     pub language: Lang,
     /// Whether the navigation pane is folded to its icons.
     pub sidebar_collapsed: bool,
+    pub reduce_motion: bool,
 }
 
 impl Default for Settings {
@@ -78,6 +79,7 @@ impl Default for Settings {
             accent_color: String::new(),
             language: Lang::default(),
             sidebar_collapsed: false,
+            reduce_motion: false,
         }
     }
 }
@@ -99,6 +101,7 @@ impl Settings {
             accent_color: theme::parse_hex(text_of("accent_color")).map(theme::to_hex).unwrap_or_default(),
             language: Lang::ALL.into_iter().find(|l| l.key() == text_of("language")).unwrap_or(d.language),
             sidebar_collapsed: table.get("sidebar_collapsed").and_then(|v| v.as_bool()).unwrap_or(d.sidebar_collapsed),
+            reduce_motion: table.get("reduce_motion").and_then(|v| v.as_bool()).unwrap_or(d.reduce_motion),
         }
     }
 
@@ -108,10 +111,12 @@ impl Settings {
             "theme = \"{}\"   # system, light, dark\n\
              accent_color = \"{}\"   # empty for the theme's own colour, or \"#RRGGBB\"\n\
              language = \"{}\"   # en, fr\n\
+             reduce_motion = {}   # skip transitions\n\
              sidebar_collapsed = {}   # whether the navigation pane is folded to its icons\n",
             self.theme.key(),
             self.accent_color,
             self.language.key(),
+            self.reduce_motion,
             self.sidebar_collapsed
         )
     }
@@ -119,7 +124,7 @@ impl Settings {
     /// "Restore the default appearance": the theme and the accent go back to their defaults; the language and the
     /// fold of the pane stay as they are.
     pub fn restored(&self) -> Self {
-        Self { language: self.language, sidebar_collapsed: self.sidebar_collapsed, ..Self::default() }
+        Self { theme: ThemePref::default(), accent_color: String::new(), ..self.clone() }
     }
 
     /// The chosen accent colour, or none for the theme's own.
@@ -183,6 +188,7 @@ mod tests {
         let s = Settings {
             theme: ThemePref::Dark,
             accent_color: "#8764B8".into(),
+            reduce_motion: true,
             language: Lang::Fr,
             sidebar_collapsed: true,
         };
@@ -242,6 +248,7 @@ mod tests {
         let s = Settings {
             theme: ThemePref::Dark,
             accent_color: "#FF0000".into(),
+            reduce_motion: false,
             language: Lang::Fr,
             sidebar_collapsed: true,
         };

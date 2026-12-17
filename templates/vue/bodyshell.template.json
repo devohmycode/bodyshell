@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "vue",
   "title": "Vue 3 + Vite (+ Tauri 2)",
-  "description": "A Vue 3 app with the Bodyshell look: frosted overlay, themes, appearance settings, 125 components, an optional file browser and an optional Tauri desktop shell.",
+  "description": "A Vue 3 app with the Bodyshell look: frosted overlay, themes, appearance settings, 129 components, an optional file browser and an optional Tauri desktop shell.",
   "facets": {
     "platforms": ["web", "windows", "macos", "linux"],
     "languages": ["TypeScript"],
@@ -111,8 +111,10 @@
         "src/components/ui/ToggleButton.vue",
         "src/components/ui/UploadList.vue",
         "src/components/ui/shared/color.ts",
+        "src/components/ui/shared/commands.ts",
         "src/components/ui/shared/dates.ts",
         "src/components/ui/shared/field.css",
+        "src/components/ui/shared/list-motion.ts",
         "src/components/ui/shared/notifications.ts",
         "src/components/ui/shared/panels.ts",
         "src/components/ui/shared/popup.css",
@@ -126,18 +128,22 @@
     },
     "agents": {
       "title": "AI and agent components",
-      "description": "Prompt input, messages, streaming, reasoning, tool calls, approvals, code, diffs, terminal and test results (27).",
+      "description": "Prompt input, messages, streaming, reasoning, run activity, tool calls, approvals, edit review, code, diffs, terminal and test results, reply branches and answer context (31).",
       "requires": [
         "controls"
       ],
       "files": [
         "src/components/ui/AgentActivity.vue",
+        "src/components/ui/RunActivity.vue",
+        "src/components/ui/EditApproval.vue",
         "src/styles/frost.css",
         "src/components/ui/ChatMessage.vue",
+        "src/components/ui/AnswerContext.vue",
         "src/components/ui/ContextMeter.vue",
         "src/components/ui/MessageActions.vue",
         "src/components/ui/MessageScroller.vue",
         "src/components/ui/PromptInput.vue",
+        "src/components/ui/ReplySession.vue",
         "src/components/ui/ResponseStream.vue",
         "src/components/ui/SuggestionChips.vue",
         "src/components/ui/ThinkingLoader.vue",
@@ -162,6 +168,7 @@
         "src/components/ui/shared/ansi.ts",
         "src/components/ui/shared/clipboard.ts",
         "src/components/ui/shared/highlight.ts",
+        "src/components/ui/shared/reply-history.ts",
         "src/components/ui/ProviderIcon.vue",
         "src/components/ui/shared/providers.ts",
         "src/components/ui/shared/agent.css"
@@ -272,6 +279,21 @@
         "src/components/ui/shared/glass/**"
       ]
     },
+    "styles": {
+      "title": "Component styles and surfaces",
+      "description": "On the Appearance page, an editor of the shape, colours and spacing of buttons, text fields, menus and cards, with their export and import, and a surface finish (opaque, tinted or glass) with its shadow, opacity, grain and blur.",
+      "files": [
+        "src/appearance/componentStyles.ts",
+        "src/appearance/componentStyleSheet.ts",
+        "src/appearance/styleEditor.ts",
+        "src/appearance/styleExchange.ts",
+        "src/components/ComponentStyleEditor.vue",
+        "src/components/componentStyleEditor.css",
+        "src/components/SurfaceSettings.vue",
+        "src/surfaceEffects.ts",
+        "src/surfaceEffects.css"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
       "description": "A Components page that shows every kept component in the current theme, and the browser tests of its 24 base components (keyboard, focus, roles and names, an accessibility audit in both themes). Handy while building; remove it before shipping.",
@@ -281,12 +303,18 @@
       "files": [
         "src/pages/ComponentsPage.vue",
         "src/pages/gallery/GallerySection.vue",
+        "src/pages/gallery/MotionComparison.vue",
+        "src/pages/gallery/preview-motion.ts",
         "src/pages/gallery/gallery.css",
         "src/pages/gallery/GalleryControls.vue",
         "src/pages/gallery/GalleryDisplay.vue",
         "src/pages/gallery/GalleryFields.vue",
         "src/pages/gallery/GalleryNavigation.vue",
         "src/pages/gallery/GalleryOverlays.vue",
+        {
+          "path": "src/pages/gallery/agent-commands.ts",
+          "when": "agents"
+        },
         {
           "path": "src/pages/gallery/GalleryAgents.vue",
           "when": "agents"
@@ -324,7 +352,16 @@
           "when": "glass"
         },
         "playwright.config.ts",
-        "tests/components/**"
+        "tests/components/*.ts",
+        "tests/components/command-parity/**",
+        {
+          "path": "tests/components/styles/**",
+          "when": "styles"
+        },
+        {
+          "path": "tests/components/agents/**",
+          "when": "agents"
+        }
       ],
       "npm": [
         "@playwright/test",
@@ -489,6 +526,7 @@
       ["--fg", "--input"],
       ["--muted", "--bg"],
       ["--muted", "--panel"],
+      ["--muted", "--input"],
       ["--icon", "--panel"],
       ["--accent-fg", "--accent"],
       ["--accent", "--panel"],

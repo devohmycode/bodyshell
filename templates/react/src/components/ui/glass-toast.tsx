@@ -151,11 +151,12 @@ class ToasterPart implements Part {
     el.style.scale = "0.8";
     this.layout();
     if (reduced()) {
-      el.style.transition = "opacity .2s";
+      el.style.transition = "none";
       el.style.opacity = "1";
       el.style.scale = "1";
     } else {
       window.setTimeout(() => {
+        if (toast.leaving || reduced()) return;
         el.style.transition = `opacity .2s ease-out, scale ${TOAST_IN.ms}ms ${TOAST_IN.easing}, translate .45s ${PILE_EASE}, height .45s ${PILE_EASE}`;
         el.style.opacity = "";
         el.style.scale = "";
@@ -236,22 +237,23 @@ class ToasterPart implements Part {
     toast.leaving = true;
     clearTimeout(toast.timer);
     const el = toast.el;
-    el.style.transition = reduced()
-      ? "opacity .15s ease-out"
-      : "opacity .15s ease-out, scale .15s ease-out, translate .3s cubic-bezier(.32,.72,0,1)";
-    el.style.opacity = "0";
+    el.inert = true;
     if (!reduced()) {
+      el.style.transition = "opacity .15s ease-out, scale .15s ease-out, translate .3s cubic-bezier(.32,.72,0,1)";
+      el.style.opacity = "0";
       el.style.scale = String(toast.scale * 1.03);
       el.toggleAttribute("data-leaving", true);
       if (swiped) el.style.translate = `110% ${toast.y}px`;
     }
-    window.setTimeout(() => {
+    const remove = () => {
       this.toasts = this.toasts.filter((other) => other !== toast);
       this.onRemove(toast.id);
       if (this.live().length <= 1 && this.listOpen) this.setList(false);
       else this.layout();
       ask();
-    }, 320);
+    };
+    if (reduced()) return remove();
+    window.setTimeout(remove, 320);
     this.layout();
     ask();
   }
@@ -338,6 +340,16 @@ class ToasterPart implements Part {
   }
 
   step(dt: number): boolean {
+    if (reduced()) {
+      this.lean = null;
+      this.busyUntil = 0;
+      for (const { el } of this.live()) {
+        if (el.style.opacity !== "0") continue;
+        el.style.transition = "none";
+        el.style.opacity = "1";
+        el.style.scale = "1";
+      }
+    }
     let m = this.busyUntil > performance.now() || this.lean !== null;
     if (!this.head.hidden) {
       for (const h of this.heads) {

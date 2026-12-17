@@ -82,6 +82,7 @@ and `?` opens them all.
 | Tab, Shift+Tab | move the focus between the pane and the content, then between the controls of the page |
 | 1 … 9 | open the page with this number in the pane |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes; when the chosen action can no longer run, the list stays open and says "Target changed" |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no field has the focus) |
@@ -237,6 +238,11 @@ the model's name, how full its context is, and what the agent is doing (`ready`,
 `running a tool…`, `waiting for approval`, `stopped`, `error`). No component calls a model: the page keeps the
 conversation as plain data and changes it as events arrive. A demo sends those events from a script, so the page is
 alive at once; send any message to play it.
+
+While the demo answers, Ctrl+P offers **Simulate failure**: the demo stops and the turn ends with the error "Test
+runner offline". After an error, or after Esc stopped the answer, **Resume run** plays the interrupted exchange again
+without another message, and the draft stays as it is. Both work only with the demo: for another source,
+`Source::demo_action` does nothing.
 
 | Component | File in `src/agent/` | What it shows |
 |---|---|---|

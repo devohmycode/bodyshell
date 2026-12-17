@@ -56,6 +56,7 @@ Status: validated on 2026-12-05.
      and the dark theme.
 7. **Like the rest of the app.** Every text is a key in English and French, every colour comes from the theme's
    tokens, the contrasts of `tokens.json` hold, and every control has an accessible name.
+   Apply the [interaction rules](interactions.md) when focus, language, motion or transparency changes.
 8. **Where the code lives.** A component the template writes itself follows the template's own layout:
    - its own file in the components folder where the template has one file per component;
    - one shared file where the template keeps its widgets together (`src/widgets.rs` in egui);

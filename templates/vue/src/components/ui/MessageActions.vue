@@ -3,7 +3,7 @@
 // helped with a thumb up or down. Each shows only when it is wanted, and more buttons can be added.
 // After the Message Actions of affectUI (MIT).
 import { useI18n } from 'vue-i18n'
-import { Check, Copy, RotateCw, ThumbsDown, ThumbsUp } from '@lucide/vue'
+import { Check, CircleAlert, Copy, RotateCw, ThumbsDown, ThumbsUp } from '@lucide/vue'
 import { useCopied } from './shared/clipboard'
 import './shared/agent.css'
 
@@ -26,7 +26,7 @@ const emit = defineEmits<{
 
 /** The reader's opinion; leave the model out to hide the two thumbs. */
 const feedback = defineModel<Feedback | undefined>('feedback')
-const { copied, copy } = useCopied()
+const { copied, copy, failed } = useCopied()
 
 function rate(value: 'helpful' | 'not-helpful') {
   feedback.value = feedback.value === value ? null : value
@@ -39,12 +39,12 @@ function rate(value: 'helpful' | 'not-helpful') {
       v-if="text !== undefined"
       type="button"
       class="icon-btn"
-      :class="{ 'icon-btn--done': copied }"
-      :aria-label="copied ? t('common.copied') : t('common.copy')"
-      :title="copied ? t('common.copied') : t('common.copy')"
+      :class="{ 'icon-btn--done': copied, 'icon-btn--failed': failed }"
+      :aria-label="t('common.copy')"
+      :title="t('common.copy')"
       @click="copy(text)"
     >
-      <component :is="copied ? Check : Copy" :size="14" aria-hidden="true" />
+      <component :is="copied ? Check : failed ? CircleAlert : Copy" :size="14" aria-hidden="true" />
     </button>
     <button
       v-if="regenerable"
@@ -80,7 +80,9 @@ function rate(value: 'helpful' | 'not-helpful') {
     </template>
     <!-- More buttons, with the `icon-btn` class. -->
     <slot />
-    <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>
+    <span class="visually-hidden" role="status">{{
+      copied ? t('common.copied') : failed ? t('common.copyFailed') : ''
+    }}</span>
   </div>
 </template>
 

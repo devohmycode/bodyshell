@@ -17,7 +17,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 286:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 297:
 
 ```xaml
 <!-- The dialog is made in code: ComponentsPage.xaml.cs, OpenConfirm_Click. -->

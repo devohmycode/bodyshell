@@ -38,12 +38,16 @@ function useNotes({ description, error }: Notes) {
     notes: (
       <>
         {description === undefined ? null : (
-          <p id={described} className="text-xs wrap-anywhere text-muted-foreground">
+          <p id={described} data-slot="field-description" className="text-xs wrap-anywhere text-muted-foreground">
             {description}
           </p>
         )}
         {error === undefined ? null : (
-          <p id={wrong} className="text-xs text-destructive">
+          <p
+            id={wrong}
+            data-slot="field-error"
+            className="text-xs text-destructive motion-safe:transition-opacity motion-safe:duration-120 motion-safe:ease-out motion-safe:starting:opacity-0"
+          >
             {error}
           </p>
         )}
@@ -88,7 +92,7 @@ function TextField({
   }) {
   const { id, aria, notes } = useNotes({ description, error });
   return (
-    <div className="grid gap-1">
+    <div data-slot="text-field" className="grid gap-1">
       <label htmlFor={id} className="text-sm font-medium wrap-anywhere">
         <Legend label={label} optional={optional} labels={labels} />
       </label>

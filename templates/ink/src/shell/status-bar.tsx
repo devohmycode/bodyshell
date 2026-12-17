@@ -54,6 +54,8 @@ export function hintsFor(kind: FocusKind, t: Translate, sym: Symbols): [string, 
       return [[leftRight, t('hint.change')], ...tail];
     case 'toggle':
       return [[t('key.space'), t('hint.startStop')], ...tail];
+    case 'actions':
+      return [[upDown, t('hint.move')], [t('key.enter'), t('hint.choose')], [t('key.esc'), t('hint.close')]];
     case 'dialog':
       return [[leftRight, t('hint.choose')], [t('key.enter'), t('hint.confirm')], [t('key.esc'), t('hint.cancel')]];
     case 'help':

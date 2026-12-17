@@ -28,6 +28,7 @@ import GalleryOverlays from './gallery/GalleryOverlays.vue'
 // @bodyshell:if usage
 import GalleryUsage from './gallery/GalleryUsage.vue'
 // @bodyshell:end
+import MotionComparison from './gallery/MotionComparison.vue'
 import './gallery/gallery.css'
 
 const { t } = useI18n()
@@ -81,6 +82,7 @@ const family = computed({
         <template #controls>
           <div class="stack">
             <GalleryControls />
+            <MotionComparison />
             <!-- New components above (create-bodyshell new component). -->
           </div>
         </template>

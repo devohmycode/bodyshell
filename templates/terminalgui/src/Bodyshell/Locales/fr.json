@@ -1,4 +1,10 @@
 {
+  "actions.title": "Actions",
+  "actions.item": "Cet élément",
+  "actions.page": "Cette page",
+  "actions.app": "Application",
+  "actions.empty": "Aucun résultat",
+  "actions.unavailable": "Indisponible",
   "nav.home": "Accueil",
   "nav.appearance": "Apparence",
   "nav.about": "À propos",

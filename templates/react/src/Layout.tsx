@@ -2,7 +2,7 @@
 // widens or narrows; on small screens it opens over the page. In the desktop
 // app without a title bar, the page's top row drags the window. Taken from
 // Decurion's layout.
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
 import { MenuIcon, PanelLeftOpenIcon } from "lucide-react";
 import {
@@ -10,19 +10,23 @@ import {
   type Dispatch,
   type SetStateAction,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 
 import { Button } from "./components/ui/button.tsx";
+import { isEditable, sameShortcut, shortcutText } from "./components/ui/lib/commands.ts";
 import { type HandleKey, ResizeHandle } from "./components/ui/resizable.tsx";
 // @bodyshell:if controls
 import { ToastHost } from "./components/ui/toast.tsx";
 // @bodyshell:end
 import { hasTitleBarOverlay } from "./desktop.ts";
 import { useI18n } from "./i18n/index.ts";
+import { revealPage } from "./motion.ts";
 import { preferences, setPreference } from "./preferences.ts";
+import { shortcuts } from "./shortcuts.ts";
 import { APP_NAME, Sidebar } from "./Sidebar.tsx";
 import { clampSidebarWidth, SIDEBAR_DEFAULT_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH_STEP } from "./sidebarWidth.ts";
 import { VisualEffects } from "./VisualEffects.tsx";
@@ -30,9 +34,8 @@ import { VisualEffects } from "./VisualEffects.tsx";
 /** Tailwind's `md`: from there, the sidebar sits beside the page. */
 const WIDE = "(min-width: 48rem)";
 
-const apple = /Mac OS X|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
-/** How the sidebar's shortcut shows. */
-const SIDEBAR_SHORTCUT = apple ? "⌘B" : "Ctrl+B";
+const SIDEBAR_KEYS = ["Mod", "B"];
+const SIDEBAR_SHORTCUT = shortcutText(SIDEBAR_KEYS);
 
 /** Hides or shows the sidebar beside the page; on small screens, opens or closes it over the page. */
 function toggleSidebar(setOpen: Dispatch<SetStateAction<boolean>>) {
@@ -89,6 +92,13 @@ function SidebarEdge({ width }: { readonly width: number }) {
 }
 
 export function Layout() {
+  const content = useRef<HTMLDivElement>(null);
+  const path = useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+  const previous = useRef(path);
+  useLayoutEffect(() => {
+    if (path && previous.current && previous.current !== path) revealPage(content.current);
+    previous.current = path;
+  }, [path]);
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const collapsed = useSyncExternalStore(preferences.subscribe, () => preferences.get().sidebarCollapsed);
@@ -97,14 +107,20 @@ export function Layout() {
 
   const toggle = () => toggleSidebar(setOpen);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "b" || event.altKey || event.shiftKey) return;
-      if (apple ? !event.metaKey : !event.ctrlKey) return;
-      event.preventDefault();
-      toggleSidebar(setOpen);
+    const remove = shortcuts.add({
+      layer: "app",
+      active: () => !isEditable(document.activeElement),
+      claims: (keys) => sameShortcut(keys, SIDEBAR_KEYS, shortcuts.platform),
+      run: () => {
+        toggleSidebar(setOpen);
+        return true;
+      },
+    });
+    const stop = shortcuts.listen();
+    return () => {
+      stop();
+      remove();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const menu = (
@@ -184,7 +200,7 @@ export function Layout() {
               {menu}
             </div>
           )}
-          <div className="min-h-0 flex-1">
+          <div ref={content} data-page-content="" tabIndex={-1} className="min-h-0 flex-1">
             <Outlet />
           </div>
         </main>

@@ -20,10 +20,11 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.tsx`, line 112:
+From `src/pages/agent.tsx`, line 124:
 
 ```tsx
 <Conversation
+  actions={commands?.conversation}
   conversation={c}
   width={textWidth}
   height={Math.max(1, textHeight - rows - 2)}

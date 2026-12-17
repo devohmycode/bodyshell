@@ -107,6 +107,10 @@ export class Press {
     let moving = false;
     const size = Math.max(width, height);
     const small = size <= PULL.smallUntil;
+    if (reduced()) {
+      this.hoverFor = this.downFor = 0;
+      this.fl.level = this.fl.hold = 0;
+    }
     const pulsing = this.downFor > 0;
     const nodding = this.hoverFor > 0;
     if (pulsing || nodding) moving = true;

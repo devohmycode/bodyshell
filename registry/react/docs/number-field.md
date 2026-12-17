@@ -32,7 +32,7 @@ A number field with its label: minus and plus buttons around the figure, bounds 
 </Row>
 ```
 
-From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L133), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/ControlsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/ControlsMore.tsx#L156), where it builds and runs; the names it uses without defining them come from that page.
 
 ## NumberField
 

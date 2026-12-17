@@ -27,6 +27,7 @@ import {
   type Shell,
 } from './context.tsx';
 import { Header } from './header.tsx';
+import { ActionList } from './actions.tsx';
 import { HelpDialog } from './help.tsx';
 import { NavPane } from './nav-pane.tsx';
 import { ScrollView, type ScrollHandle } from './scroll-view.tsx';
@@ -76,6 +77,7 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
   const [cursor, setCursor] = useState(start);
   const [focusState, setFocus] = useState(0);
   const [controls, setControls] = useState<Controls>({ kinds: [], options: {}, key: '' });
+  const [target, setTarget] = useState<ControlKind | null>(null);
   const [help, setHelp] = useState(false);
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
   const [narrowPane, setNarrowPane] = useState(false);
@@ -143,8 +145,8 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
   const ring = kinds.length + 1;
   const first = paneShown ? 0 : 1;
   const focus = Math.max(first, Math.min(focusState, ring - 1));
-  const overlay = help || dialog !== null;
-  const focusKind: FocusKind = help ? (helpScrolls ? 'helpScroll' : 'help') : dialog ? 'dialog' : focus === 0 ? 'pane' : (kinds[focus - 1] ?? 'scroll');
+  const overlay = target !== null || help || dialog !== null;
+  const focusKind: FocusKind = target ? 'actions' : help ? (helpScrolls ? 'helpScroll' : 'help') : dialog ? 'dialog' : focus === 0 ? 'pane' : (kinds[focus - 1] ?? 'scroll');
   const rules: KeyRules =
     overlay || focus === 0 ? {} : { ...(focusKind === 'text' ? TEXT_RULES : {}), ...controls.options.rules?.[focusKind] };
 
@@ -205,7 +207,8 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
       else if (isKey(key, 'end')) helpScroll.current?.to('bottom');
       return;
     }
-    if (dialog || tooSmall) return;
+    if (target || dialog || tooSmall) return;
+    if (isCtrl(key, 'p')) return setTarget(focus === 0 ? 'pane' : kinds[focus - 1] ?? 'scroll');
     // What the shell does with a key must not also reach a text field with the focus: preventDefault keeps it.
     if (isKey(key, 'tab')) {
       key.preventDefault();
@@ -321,9 +324,16 @@ export function App({ env, settingsPath, initialSettings, onExit, save = saveSet
                     {/* @bodyshell-example-end */}
                   </box>
                 ) : null}
-                {help || dialog ? (
+                {overlay ? (
                   <box position="absolute" top={0} left={0} width={columns} height={rows} alignItems="center" justifyContent="center" zIndex={20}>
-                    {help ? (
+                    {target ? (
+                      <ActionList width={dialogWidth} large={columns >= 120 && rows >= 40}
+                        page={current} target={target} cursor={cursor} onClose={() => setTarget(null)}
+                        openPage={(index) => open(index, 'content')} togglePane={togglePane}
+                        toggleTheme={() => update({ theme: mode === 'dark' ? 'light' : 'dark' })}
+                        toggleLanguage={() => update({ language: language === 'en' ? 'fr' : 'en' })}
+                        showHelp={() => setHelp(true)} quit={quit} />
+                    ) : help ? (
                       <HelpDialog width={dialogWidth} maxHeight={rows - 2} scroll={helpScroll} onScrollable={setHelpScrolls} />
                     ) : dialog ? (
                       // @bodyshell-example dialog

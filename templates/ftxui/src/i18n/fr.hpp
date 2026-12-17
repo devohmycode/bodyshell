@@ -13,6 +13,30 @@ inline constexpr auto fr = std::to_array<Text>({
     {"lang.name", "Français"},
     // The shell: pages, header, status bar
     {"page.home", "Accueil"},
+    {"actions.title", "Actions"},
+    {"actions.item", "Cet élément"},
+    {"actions.page", "Cette page"},
+    {"actions.app", "Application"},
+    {"actions.disabled", "indisponible"},
+    {"actions.activate", "Activer le contrôle"},
+    {"actions.stale", "Cible modifiée"},
+    {"actions.search", "Rechercher"},
+    {"actions.empty", "Aucun résultat"},
+    {"actions.keys", "Haut/Bas : choisir   Entrée : lancer   Échap : retour"},
+    {"actions.theme", "Changer de thème"},
+    {"actions.language", "Changer de langue"},
+    {"actions.focus", "Activer la page"},
+    // @bodyshell:if agents
+    {"actions.failure", "Simuler un échec des tests"},
+    {"actions.failed", "Tests en échec"},
+    {"actions.retry", "Réessayer après échec"},
+    {"actions.resume", "Reprendre le travail"},
+    {"actions.progress", "Étapes"},
+    {"actions.blank", "Écrivez un message"},
+    {"actions.busy", "Attendez la réponse"},
+    {"actions.idle", "Aucune réponse en cours"},
+    {"actions.nothing", "Aucun travail interrompu"},
+    // @bodyshell:end
     // @bodyshell:if agents
     {"page.agent", "Agent"},
     // @bodyshell:end

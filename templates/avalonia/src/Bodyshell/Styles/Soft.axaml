@@ -79,6 +79,14 @@
 
       <!-- Springy easing used by press/hover transitions ("말랑말랑"). -->
       <BackEaseOut x:Key="SoftEase" />
+
+      <!-- The curves of Bodyshell's motion catalogue, for new transitions: settle for a press, a selection or a panel
+           that opens in place (quick 120 ms, standard 200 ms), rise for a surface that appears (200 ms), depart for one
+           that leaves (150 ms), trace for a mark drawn once (420 ms). Reduced motion settles at once. -->
+      <SplineEasing x:Key="MotionSettle" X1="0" Y1="0" X2="0.58" Y2="1" />
+      <SplineEasing x:Key="MotionRise" X1="0.16" Y1="1" X2="0.3" Y2="1" />
+      <SplineEasing x:Key="MotionDepart" X1="0.42" Y1="0" X2="1" Y2="1" />
+      <SplineEasing x:Key="MotionTrace" X1="0.65" Y1="0" X2="0.35" Y2="1" />
     </ResourceDictionary>
   </Styles.Resources>
 

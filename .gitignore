@@ -18,3 +18,4 @@ packages/create-bodyshell/dist/
 
 # Planning documents, kept out of the repository.
 /docs/plans/
+.claude/lessons.md

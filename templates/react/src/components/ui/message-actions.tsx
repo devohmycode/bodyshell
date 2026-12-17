@@ -2,10 +2,10 @@
 // again, say whether it helped. After the Message Actions of affectUI and
 // the Streaming Response of beUI (MIT).
 import { cn } from "cn";
-import { CheckIcon, CopyIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
+import { ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
 
 import { Button } from "./button.tsx";
-import { useCopied } from "./lib/clipboard.ts";
+import { useCopyFeedback } from "./lib/clipboard.ts";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.tsx";
 
 function MessageActions({
@@ -69,20 +69,16 @@ function MessageCopyAction({
 }: {
   /** What goes to the clipboard. */
   readonly text: string;
-  readonly labels: { readonly copy: string; readonly copied: string };
+  readonly labels: { readonly copy: string; readonly copied: string; readonly copyFailed?: string };
 }) {
-  const [copied, copy] = useCopied();
+  const { copy, Icon, iconClass, notice } = useCopyFeedback(labels);
   return (
     <>
-      <MessageAction label={copied ? labels.copied : labels.copy} onClick={() => copy(text)}>
-        {copied ? (
-          <CheckIcon className="text-success duration-150 animate-in zoom-in-50" />
-        ) : (
-          <CopyIcon className="duration-150 animate-in zoom-in-75" />
-        )}
+      <MessageAction label={labels.copy} onClick={() => copy(text)}>
+        <Icon aria-hidden className={iconClass} />
       </MessageAction>
       <span role="status" className="sr-only">
-        {copied ? labels.copied : ""}
+        {notice}
       </span>
     </>
   );

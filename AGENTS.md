@@ -104,7 +104,10 @@ cd ../../out/demo && node ../../packages/create-bodyshell/dist/cli.js verify
   - `tokens.json` and `docs/tokens.md` in a template: `tokens --stack <name>`;
   - `registry/`: `registry`;
   - the root README's table of stacks (between its `create-bodyshell docs` markers) and
-    `skills/bodyshell/references/`: `docs`.
+    `skills/bodyshell/references/`: `docs`;
+  - `scripts/surface-effects/reference.html`: `node scripts/surface-effects/build.mjs` from the repository root,
+    after a change to `docs/surface-effects.json`, `scripts/surface-effects/` or the React or Vue colours. CI fails
+    while it is out of date.
 
 ### What every template offers
 

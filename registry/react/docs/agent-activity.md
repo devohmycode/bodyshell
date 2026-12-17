@@ -18,7 +18,7 @@ What an agent did on the way to its answer, as one quiet log: thoughts, searches
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L377), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L492), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AgentActivity
 
@@ -32,6 +32,7 @@ From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/
 | `onOpenChange` | `(open: boolean) => void` |  |  |
 | `collapseOnComplete` | `boolean` | `true` | Folds the log when the work is done. |
 | `maxHeight` | `number` | `208` | Height, in pixels, from which the log scrolls. |
+| `toolbar` | `React.ReactNode` |  | Controls that remain in reach as the rows scroll. |
 | `labels` | `{ readonly working: string; readonly done: (seconds: number \| undefined) => string; }` | required |  |
 | `className` | `string` |  |  |
 

@@ -13,6 +13,7 @@ import {
   lerp,
   light,
   lightVec,
+  reduced,
   smooth,
   spring,
   type Spring,
@@ -146,7 +147,8 @@ export class SearchPart implements Part {
 
   step(dt: number): boolean {
     let m = false
-    if (this.waitAt && performance.now() >= this.waitAt) {
+    const still = reduced()
+    if (this.waitAt && (still || performance.now() >= this.waitAt)) {
       this.waitAt = 0
       this.apart = true
       this.el.row.toggleAttribute('data-out', true)
@@ -159,13 +161,13 @@ export class SearchPart implements Part {
     this.clock = this.apart ? this.clock + dt : 0
     this.drops.forEach((d, i) => {
       if (i >= this.n) return
-      const out = this.apart && this.clock >= (i ? 0.117 + 0.05 + (i - 1) * 0.02 : 0.117)
+      const out = this.apart && (still || this.clock >= (i ? 0.117 + 0.05 + (i - 1) * 0.02 : 0.117))
       const [o, z] = out ? [10.8, 0.75] : [31.46, 1]
       if (step(d.s, out ? 1 : 0, o, z, dt, 5e-4) || (this.apart && !out)) m = true
       d.el.tabIndex = d.s.v > 0.5 ? 0 : -1
       d.el.setAttribute('aria-hidden', String(d.s.v <= 0.5))
     })
-    const closing = clamp(this.closing + (this.apart ? -1 : 1) * dt * 12)
+    const closing = still ? (this.apart ? 0 : 1) : clamp(this.closing + (this.apart ? -1 : 1) * dt * 12)
     if (closing !== this.closing) {
       this.closing = closing
       m = true

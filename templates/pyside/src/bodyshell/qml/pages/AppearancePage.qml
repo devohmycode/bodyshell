@@ -157,6 +157,30 @@ ScrollPage {
         }
     }
 
+    Card {
+        SettingRow {
+            label: tr["commands.compact"]
+
+            Switch {
+                objectName: "compact"
+                Accessible.name: tr["commands.compact"]
+                checked: shell.compact
+                onToggled: shell.compact = checked
+            }
+        }
+
+        SettingRow {
+            label: tr["commands.motion"]
+
+            Switch {
+                objectName: "reduce-motion"
+                Accessible.name: tr["commands.motion"]
+                checked: shell.reduceMotion
+                onToggled: shell.reduceMotion = checked
+            }
+        }
+    }
+
     ConfirmDialog {
         id: restoreDialog
 

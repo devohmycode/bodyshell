@@ -83,35 +83,54 @@ if [ "$stack" = svelte ]; then
 else
   npx --yes "$cli" init -d
 fi
+# Drive letters in absolute Windows paths look like URL schemes to the CLIs.
+port=$(node -e "const s = require('net').createServer(); s.listen(0, '127.0.0.1', () => { console.log(s.address().port); s.close() })")
+node -e "
+  const http = require('http'), fs = require('fs'), path = require('path');
+  const [dir, port] = process.argv.slice(1);
+  http.createServer((req, res) => {
+    fs.readFile(path.join(dir, path.basename(req.url.split('?')[0])), (err, body) => {
+      res.writeHead(err ? 404 : 200, { 'content-type': 'application/json' });
+      res.end(err ? '' : body);
+    });
+  }).listen(Number(port), '127.0.0.1');
+" "$root/registry/$stack" "$port" &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+for _ in $(seq 1 50); do
+  node -e "fetch('http://127.0.0.1:$port/registry.json').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" && break
+  sleep 0.2
+done
+
 items=()
 for f in "$root/registry/$stack"/*.json; do
-  [ "$(basename "$f")" = registry.json ] || items+=("$f")
+  name=$(basename "$f")
+  [ "$name" = registry.json ] || items+=("http://127.0.0.1:$port/$name")
 done
-if [ "$stack" = svelte ]; then
-  # shadcn-svelte takes an item only by its URL: the folder is served while the items install.
-  port=$(node -e "const s = require('net').createServer(); s.listen(0, '127.0.0.1', () => { console.log(s.address().port); s.close() })")
-  node -e "
-    const http = require('http'), fs = require('fs'), path = require('path');
-    const [dir, port] = process.argv.slice(1);
-    http.createServer((req, res) => {
-      fs.readFile(path.join(dir, path.basename(req.url.split('?')[0])), (err, body) => {
-        res.writeHead(err ? 404 : 200, { 'content-type': 'application/json' });
-        res.end(err ? '' : body);
-      });
-    }).listen(Number(port), '127.0.0.1');
-  " "$root/registry/svelte" "$port" &
-  server=$!
-  trap 'kill "$server" 2>/dev/null || true' EXIT
-  for _ in $(seq 1 50); do
-    node -e "fetch('http://127.0.0.1:$port/registry.json').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" && break
-    sleep 0.2
-  done
-  urls=()
-  for f in "${items[@]}"; do urls+=("http://127.0.0.1:$port/$(basename "$f")"); done
-  npx --yes "$cli" add "${urls[@]}" --yes --overwrite
-else
-  npx --yes "$cli" add "${items[@]}" --yes
-fi
+flags=(--yes)
+if [ "$stack" = svelte ]; then flags+=(--overwrite); fi
+npx --yes "$cli" add "${items[@]}" "${flags[@]}"
+
+# Include lockfiles and new files, even those ignored by the scaffold.
+fingerprint() {
+  node --input-type=module - <<'EOF'
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+function walk(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.git'].includes(entry.name)) continue;
+    const path = dir + '/' + entry.name;
+    if (entry.isDirectory()) walk(path);
+    else console.log(createHash('sha256').update(readFileSync(path)).digest('hex'), path);
+  }
+}
+walk('.');
+EOF
+}
+fingerprint > "$work/first-$stack.txt"
+npx --yes "$cli" add "${items[@]}" --yes --overwrite
+fingerprint > "$work/second-$stack.txt"
+diff -u "$work/first-$stack.txt" "$work/second-$stack.txt"
 echo "Installed ${#items[@]} items into $app"
 
 $check

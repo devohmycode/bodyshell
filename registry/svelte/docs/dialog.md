@@ -26,7 +26,7 @@ A modal dialog with a title, a close button, a body and an optional footer. Focu
 </AppDialog>
 ```
 
-From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L239), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/svelte/src/pages/gallery/GalleryOverlays.svelte`](https://github.com/devohmycode/bodyshell/blob/main/templates/svelte/src/pages/gallery/GalleryOverlays.svelte#L240), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppDialog
 

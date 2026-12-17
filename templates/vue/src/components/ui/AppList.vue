@@ -6,7 +6,8 @@
 // paragraph: a list box with no option would puzzle a screen reader.
 import { Check } from '@lucide/vue'
 import { ListboxContent, ListboxItem, ListboxItemIndicator, ListboxRoot } from 'reka-ui'
-import { computed, type Component } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUpdated, useTemplateRef, type Component } from 'vue'
+import { listMotion } from './shared/list-motion'
 import { useI18n } from 'vue-i18n'
 
 export interface ListItem {
@@ -42,6 +43,14 @@ defineSlots<{
 }>()
 
 const { t } = useI18n()
+const list = useTemplateRef<InstanceType<typeof ListboxContent>>('list')
+const motion = listMotion()
+function updateRows() {
+  motion.update(list.value?.$el ?? null)
+}
+onMounted(updateRows)
+onUpdated(updateRows)
+onBeforeUnmount(motion.dispose)
 const emptyTextText = computed(() => props.emptyText ?? t('controls.list.empty'))
 
 // Opening an item makes it the selection of a single list; a list of several keeps its selection.
@@ -65,12 +74,13 @@ function open(item: ListItem) {
     :selection-behavior="multiple ? 'toggle' : 'replace'"
     :data-disabled="disabled ? '' : undefined"
   >
-    <ListboxContent class="list__content" :aria-label="label" :style="{ maxHeight }">
+    <ListboxContent ref="list" class="list__content" :aria-label="label" :style="{ maxHeight }">
       <ListboxItem
         v-for="item in items"
         :key="item.value"
         v-slot="{ selected }"
         class="list__item"
+        :data-list-key="item.value"
         :value="item.value"
         :disabled="item.disabled"
         @keydown.enter.exact.stop.prevent="open(item)"
@@ -103,6 +113,7 @@ function open(item: ListItem) {
 }
 
 .list__content {
+  overflow-anchor: none;
   display: flex;
   flex-direction: column;
   padding: 4px;

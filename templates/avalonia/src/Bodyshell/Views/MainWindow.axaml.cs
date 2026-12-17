@@ -14,6 +14,8 @@ public partial class MainWindow : Window
         Motion.Track(this);
         App.Theme.ApplyWindowClass(this);
         UiZoom.Track(this);
+        // Animation effects and high contrast changed in the system while the app runs (SystemPreferences.cs).
+        SystemPreferences.Watch(this);
         Opened += (_, _) => FitToScreen();
     }
 

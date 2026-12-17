@@ -145,6 +145,14 @@ public sealed partial class DemoAgent(IClock clock) : IAgentSource
             new DiffLine(DiffKind.Context, 2, "pub enum Theme {"),
         ]);
 
+    internal void Interrupt() => Stop(quietly: true);
+
+    internal void Replay(Action<AgentEvent> emit)
+    {
+        Sent = Math.Max(0, Sent - 1);
+        Send(string.Empty, emit);
+    }
+
     public void Send(string text, Action<AgentEvent> emit)
     {
         Stop(quietly: true);

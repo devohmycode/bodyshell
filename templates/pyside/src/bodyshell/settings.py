@@ -41,6 +41,10 @@ class Settings:
     """`system`, `en` or `fr`."""
     nav_folded: bool = False
     """Whether the navigation pane is folded to its icons."""
+    compact: bool = False
+    """Use smaller gaps without shrinking the controls."""
+    reduce_motion: bool = False
+    """Skip page and navigation pane transitions."""
 
     def restored(self) -> Settings:
         """The defaults, keeping the language and the fold of the pane (Appearance, "Restore the defaults")."""
@@ -86,6 +90,8 @@ def load(path: Path) -> Settings:
         accent_color=colour_or_empty(data.get("accent_color")),
         language=pick("language", LANGUAGES),
         nav_folded=folded if isinstance(folded, bool) else default.nav_folded,
+        compact=data.get("compact") is True,
+        reduce_motion=data.get("reduce_motion") is True,
     )
 
 
@@ -96,6 +102,8 @@ def dumps(settings: Settings) -> str:
         (f'accent_color = "{settings.accent_color}"', '# empty for the theme\'s own colour, or "#rrggbb"'),
         (f'language = "{settings.language}"', "# system, en, fr"),
         (f"nav_folded = {'true' if settings.nav_folded else 'false'}", "# whether the navigation pane is folded"),
+        (f"compact = {'true' if settings.compact else 'false'}", "# compact page spacing"),
+        (f"reduce_motion = {'true' if settings.reduce_motion else 'false'}", "# disable page transitions"),
     ]
     width = max(len(code) for code, _ in lines) + 2
     return "".join(f"{code.ljust(width)}{comment}\n" for code, comment in lines)

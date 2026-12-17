@@ -6,6 +6,7 @@
 import { signal } from "@angular/core";
 
 import { STORAGE_PREFIX } from "./app";
+import { defaults, readInteractions, type Interactions } from "./interactions";
 import { isLanguage, type LanguageChoice } from "./i18n/languages";
 import { readSidebarWidth, SIDEBAR_DEFAULT_WIDTH } from "./sidebar-width";
 import { defaultVisualEffects, readVisualEffects, type VisualEffects } from "./visual-effects";
@@ -24,6 +25,7 @@ const readThemeId = (value: unknown): string | null =>
   typeof value === "string" && THEME_ID.test(value) ? value : null;
 
 export interface Preferences {
+  readonly interactions: Interactions;
   /** The interface's language, or "system" to follow the device (i18n/languages.ts). */
   readonly language: LanguageChoice;
   /** Light, dark, or the system's appearance. */
@@ -45,6 +47,7 @@ export interface Preferences {
 export const STORAGE_KEY = `${STORAGE_PREFIX}.preferences`;
 
 export const defaultPreferences: Preferences = {
+  interactions: defaults,
   language: "system",
   mode: "system",
   lightTheme: null,
@@ -69,6 +72,7 @@ export function readPreferences(raw: string | null): Preferences {
     // Unreadable: start again from the defaults.
   }
   return {
+    interactions: readInteractions(saved["interactions"]),
     language: isLanguage(saved["language"]) ? saved["language"] : "system",
     mode: pick(modes, saved["mode"], defaultPreferences.mode),
     lightTheme: readThemeId(saved["lightTheme"]),

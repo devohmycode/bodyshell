@@ -217,7 +217,7 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
       for (const cond of markerConditions(readFileSync(full, 'utf8'))) {
         for (const n of namesIn(cond)) {
           if (!n.startsWith('component:')) {
-            if (!moduleNames.has(n)) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
+            if (!moduleNames.has(n.replace(/^project:/, ''))) error('F1', `${f}: unknown module "${n}" in marker "${cond}"`);
             continue;
           }
           if (componentNames === undefined) {

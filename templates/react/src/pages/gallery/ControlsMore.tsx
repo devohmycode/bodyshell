@@ -8,6 +8,7 @@
 // whose items are moved, and the notifications with their bell.
 import {
   BoldIcon,
+  CheckIcon,
   CopyIcon,
   FileArchiveIcon,
   FilePlusIcon,
@@ -22,7 +23,7 @@ import {
   SettingsIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../../components/ui/accordion.tsx";
 import { Badge } from "../../components/ui/badge.tsx";
@@ -30,23 +31,45 @@ import { Breadcrumb, type Crumb } from "../../components/ui/breadcrumb.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { Calendar } from "../../components/ui/calendar.tsx";
 import { Combobox, type ComboOption } from "../../components/ui/combobox.tsx";
-import { type CommandGroup, CommandPalette } from "../../components/ui/command-palette.tsx";
+import { CommandPalette } from "../../components/ui/command-palette.tsx";
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSubmenu,
+  ContextMenuSubmenuTrigger,
   ContextMenuTrigger,
 } from "../../components/ui/context-menu.tsx";
 import { DataTable, type TableColumn } from "../../components/ui/data-table.tsx";
 import { DatePicker } from "../../components/ui/date-picker.tsx";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../components/ui/dialog.tsx";
 import { Dropzone } from "../../components/ui/dropzone.tsx";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../../components/ui/hover-card.tsx";
 import { Kanban, type KanbanColumn } from "../../components/ui/kanban.tsx";
 import { Kbd } from "../../components/ui/kbd.tsx";
+import {
+  createCommandCatalog,
+  createCommandMemory,
+  formatShortcut,
+  sameShortcut,
+  shortcutText,
+} from "../../components/ui/lib/commands.ts";
+import { shortcuts as router } from "../../shortcuts.ts";
 import { List, type ListItem } from "../../components/ui/list.tsx";
 import { type DateRange, firstDayOfWeek, type IsoDate, presetRange, today } from "../../components/ui/lib/dates.ts";
 import { createNotificationStore, type NewNotification } from "../../components/ui/lib/notifications.ts";
@@ -268,40 +291,327 @@ function Navigation() {
   );
 }
 
-function commandsOf(texts: Texts["surfaces"]["commands"]): ReadonlyArray<CommandGroup> {
-  return [
+const samples = ["brief", "notes", "draft"] as const;
+type Sample = (typeof samples)[number];
+
+// The palette's favourites and history, by command ID only.
+const COMMANDS_KEY = "bodyshell-react.commands";
+// Mod is ⌘ on a Mac and Ctrl elsewhere.
+const PALETTE_SHORTCUT = ["Mod", "K"];
+const scopes = ["files", "app"] as const;
+type PaletteFilter = "all" | (typeof scopes)[number];
+const browserStorage = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+function commandsOf(texts: Texts["surfaces"], selected: readonly Sample[], requestDelete: () => void) {
+  const { commands } = texts;
+  const files = { scope: "files", group: commands.files, surfaces: ["palette"] } as const;
+  const menu = { scope: "files", group: texts.file, surfaces: ["context"] } as const;
+  return createCommandCatalog<ReactNode>([
     {
-      label: texts.files,
-      items: [
-        { id: "new-file", label: texts.newFile, icon: <FilePlusIcon />, shortcut: ["Ctrl", "N"] },
-        { id: "copy-path", label: texts.copyPath, icon: <CopyIcon />, keywords: texts.copyKeywords },
-      ],
+      ...files,
+      id: "new-file",
+      label: commands.newFile,
+      icon: <FilePlusIcon />,
+      // Ctrl+N belongs to the browser, which opens a window with it.
+      shortcut: ["Mod", "Alt", "N"],
+      run: () => notify(texts.ran(commands.newFile)),
     },
     {
-      label: texts.app,
-      items: [
-        { id: "settings", label: texts.settings, icon: <SettingsIcon />, shortcut: ["Ctrl", ","] },
-        { id: "rename", label: texts.rename, icon: <PencilIcon />, disabled: true },
-      ],
+      ...files,
+      id: "copy-path",
+      label: commands.copyPath,
+      icon: <CopyIcon />,
+      keywords: commands.copyKeywords,
+      run: () => notify(texts.ran(commands.copyPath)),
     },
-  ];
+    {
+      ...files,
+      id: "rename-file",
+      label: texts.rename,
+      icon: <PencilIcon />,
+      shortcut: ["F2"],
+      surfaces: ["context", "palette"],
+      available: () => selected.length === 1,
+      run: () => notify(texts.renamed),
+    },
+    {
+      ...menu,
+      id: "copy",
+      label: texts.copy,
+      icon: <CopyIcon />,
+      run: () => notify(texts.copied(selected.map((id) => texts.samples[id]).join(", "))),
+    },
+    {
+      ...menu,
+      id: "pin",
+      label: texts.pin,
+      icon: <PinIcon />,
+      available: () => false,
+      run: () => notify(texts.ran(texts.pin)),
+    },
+    {
+      ...menu,
+      id: "delete",
+      label: texts.delete,
+      icon: <Trash2Icon />,
+      shortcut: ["Del"],
+      danger: true,
+      separated: true,
+      run: requestDelete,
+    },
+    {
+      ...files,
+      scope: "app",
+      group: commands.app,
+      id: "settings",
+      label: commands.settings,
+      icon: <SettingsIcon />,
+      shortcut: ["Mod", ","],
+      run: () => notify(texts.ran(commands.settings)),
+    },
+    {
+      ...files,
+      scope: "app",
+      group: commands.app,
+      id: "rename",
+      label: commands.rename,
+      icon: <PencilIcon />,
+      // F2 also renames the selected file: the file list has the key first while it has the focus.
+      shortcut: ["F2"],
+      available: () => false,
+      run: () => notify(texts.ran(commands.rename)),
+    },
+  ]);
+}
+
+function FileActions() {
+  const { t } = useI18n();
+  const texts = t.gallery.interfaceDemo.surfaces;
+  const [files, setFiles] = useState<readonly Sample[]>(samples);
+  const [selected, setSelected] = useState<readonly Sample[]>([samples[0]]);
+  const [pending, setPending] = useState<readonly Sample[]>();
+  const [target, setTarget] = useState<readonly Sample[]>();
+  const [extensions, setExtensions] = useState(true);
+  const [layout, setLayout] = useState("list");
+  const opener = useRef<HTMLElement | null>(null);
+  const fallback = useRef<HTMLButtonElement>(null);
+  const finalFocus = () => (opener.current?.isConnected ? opener.current : fallback.current);
+  const names = (ids: readonly Sample[]) => ids.map((id) => texts.samples[id]).join(", ");
+  const catalog = useMemo(() => commandsOf(texts, selected, () => setPending(selected)), [texts, selected]);
+  const [palette, setPalette] = useState(false);
+  const [filter, setFilter] = useState<PaletteFilter>("all");
+  // Only the IDs of the palette's commands are remembered.
+  const allowed = useMemo(
+    () => scopes.flatMap((scope) => catalog.items(scope, "palette").map((item) => item.id)),
+    [catalog],
+  );
+  const [memory] = useState(() => createCommandMemory(browserStorage(), COMMANDS_KEY));
+  const [remembered, setRemembered] = useState(() => memory.read(allowed));
+  const keyNames = t.ui.commandPalette.keys;
+  // One key runs one action at most. The open palette holds the keys and closes on Ctrl+K or ⌘K; another open
+  // dialog or menu holds them too. Then the file list while it has the focus, then the page, which opens the
+  // palette, then the app. Fields keep the keys that edit text.
+  const fileList = useRef<HTMLDivElement>(null);
+  const paletteOpen = useRef(palette);
+  useEffect(() => {
+    paletteOpen.current = palette;
+  }, [palette]);
+  useEffect(() => {
+    const remove = [
+      router.add({
+        layer: "dialog",
+        active: () => paletteOpen.current,
+        claims: (keys) => sameShortcut(keys, PALETTE_SHORTCUT, router.platform),
+        run: () => {
+          setPalette(false);
+          return true;
+        },
+      }),
+      router.add(catalog.binding("app", "app")),
+      router.add({
+        layer: "page",
+        claims: (keys) => sameShortcut(keys, PALETTE_SHORTCUT, router.platform),
+        run: () => {
+          setPalette(true);
+          return true;
+        },
+      }),
+      router.add(catalog.binding("component", "files", { element: () => fileList.current })),
+    ];
+    return () => remove.forEach((stop) => stop());
+  }, [catalog]);
+  return (
+    <>
+      {/* @bodyshell-example context-menu */}
+      <ContextMenu
+        disabled={!files.length}
+        onOpenChange={(open, { event }) => {
+          if (!open) {
+            setTarget(undefined);
+            return;
+          }
+          const button =
+            event.target instanceof Element ? event.target.closest<HTMLButtonElement>("[data-file-id]") : null;
+          const id = files.find((file) => file === button?.dataset.fileId);
+          const next = id && !selected.includes(id) ? [id] : selected;
+          opener.current = button ?? fallback.current;
+          setSelected(next);
+          setTarget(next);
+        }}
+      >
+        {files.length > 0 && (
+          <ContextMenuTrigger tabIndex={-1} className="space-y-2 rounded-lg border border-dashed p-3 text-sm">
+            <p className="font-medium">{texts.rightClick}</p>
+            <p className="text-xs text-muted-foreground">{texts.selectionHint}</p>
+            <div ref={fileList} className={layout === "grid" ? "grid grid-cols-3 gap-1" : "grid gap-1"}>
+              {files.map((id) => (
+                <Button
+                  key={id}
+                  ref={id === selected[0] ? fallback : undefined}
+                  data-file-id={id}
+                  variant={selected.includes(id) ? "secondary" : "ghost"}
+                  aria-pressed={selected.includes(id)}
+                  className={layout === "grid" ? "h-auto min-w-0 flex-col" : "justify-start"}
+                  onClick={() => {
+                    if (target) return;
+                    if (!selected.includes(id)) setSelected([...selected, id]);
+                    else if (selected.length > 1) setSelected(selected.filter((file) => file !== id));
+                  }}
+                >
+                  {selected.includes(id) ? <CheckIcon /> : <FileTextIcon />}
+                  <span className="truncate">{extensions ? texts.samples[id] : texts.samples[id].split(".")[0]}</span>
+                </Button>
+              ))}
+            </div>
+          </ContextMenuTrigger>
+        )}
+        <ContextMenuContent finalFocus={() => (pending ? false : finalFocus())}>
+          <ContextMenuGroup>
+            <ContextMenuLabel>{names(target ?? selected)}</ContextMenuLabel>
+            <ContextMenuSubmenu>
+              <ContextMenuSubmenuTrigger>{texts.view}</ContextMenuSubmenuTrigger>
+              <ContextMenuContent aria-label={texts.view}>
+                <ContextMenuCheckboxItem checked={extensions} onCheckedChange={setExtensions} closeOnClick={false}>
+                  {texts.extensions}
+                </ContextMenuCheckboxItem>
+                <ContextMenuSeparator />
+                <ContextMenuRadioGroup value={layout} onValueChange={setLayout} aria-label={texts.view}>
+                  <ContextMenuRadioItem value="list">{texts.list}</ContextMenuRadioItem>
+                  <ContextMenuRadioItem value="grid">{texts.grid}</ContextMenuRadioItem>
+                </ContextMenuRadioGroup>
+              </ContextMenuContent>
+            </ContextMenuSubmenu>
+            {catalog.items("files", "context").map((item) => (
+              <Fragment key={item.id}>
+                {item.separated && <ContextMenuSeparator />}
+                <ContextMenuItem
+                  disabled={item.disabled}
+                  disabledReason={item.id === "pin" ? texts.pinReason : texts.oneFile}
+                  variant={item.danger ? "destructive" : "default"}
+                  onClick={() => {
+                    if (target !== selected) notify(texts.stale, "warning");
+                    else catalog.run("files", "context", item.id);
+                  }}
+                >
+                  {item.icon}
+                  {item.label}
+                  {item.shortcut && (
+                    <ContextMenuShortcut>{shortcutText(item.shortcut, { names: keyNames })}</ContextMenuShortcut>
+                  )}
+                </ContextMenuItem>
+              </Fragment>
+            ))}
+          </ContextMenuGroup>
+        </ContextMenuContent>
+      </ContextMenu>
+      <Dialog open={!!pending} onOpenChange={(open) => !open && setPending(undefined)}>
+        <DialogContent labels={t.ui.dialog} finalFocus={finalFocus}>
+          <DialogHeader>
+            <DialogTitle>{texts.confirmDelete}</DialogTitle>
+            <DialogDescription>{texts.deleteWarning(names(pending ?? []))}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>{t.ui.confirm.cancel}</DialogClose>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setPending(undefined);
+                if (pending !== selected) {
+                  notify(texts.stale, "warning");
+                  return;
+                }
+                const remaining = files.filter((file) => !pending.includes(file));
+                const index = files.indexOf(selected[0]!);
+                const next = remaining.find((file) => files.indexOf(file) > index) ?? remaining.at(-1);
+                setFiles(remaining);
+                setSelected(next ? [next] : []);
+                notify(texts.deleted);
+              }}
+            >
+              {texts.delete}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {files.length < samples.length && (
+        <Button
+          variant="outline"
+          ref={files.length ? undefined : fallback}
+          onClick={() => {
+            setFiles(samples);
+            setSelected([samples[0]]);
+            requestAnimationFrame(() => fallback.current?.focus());
+          }}
+        >
+          {texts.restore}
+        </Button>
+      )}
+      {/* @bodyshell-example-end */}
+      {/* @bodyshell-example command-palette */}
+      <Row>
+        <Button variant="outline" onClick={() => setPalette(true)}>
+          {texts.openPalette}
+        </Button>
+        <span className="flex gap-1">
+          {formatShortcut(PALETTE_SHORTCUT, { names: keyNames }).map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+        </span>
+        <CommandPalette
+          groups={filter === "all" ? scopes.flatMap((scope) => catalog.groups(scope)) : catalog.groups(filter)}
+          open={palette}
+          onOpenChange={setPalette}
+          onSelect={(id) => {
+            if (scopes.some((scope) => catalog.run(scope, "palette", id))) setRemembered(memory.record(id, allowed));
+          }}
+          labels={t.ui.commandPalette}
+          favourites={remembered.favourites}
+          recent={remembered.recent}
+          onToggleFavourite={(id) => setRemembered(memory.toggleFavourite(id, allowed))}
+          onClearHistory={() => setRemembered(memory.clearHistory(allowed))}
+          filters={[
+            { id: "all", label: texts.commands.all },
+            { id: "files", label: texts.commands.files },
+            { id: "app", label: texts.commands.app },
+          ]}
+          filter={filter}
+          onFilterChange={(id) => setFilter(id === "files" || id === "app" ? id : "all")}
+        />
+      </Row>
+      {/* @bodyshell-example-end */}
+    </>
+  );
 }
 
 function Surfaces() {
   const { t } = useI18n();
   const texts = t.gallery.interfaceDemo.surfaces;
-  const [palette, setPalette] = useState(false);
-  // Ctrl+K (⌘K on a Mac) opens the palette.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPalette(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
   return (
     <Section title={t.gallery.interfaceDemo.sections.surfaces}>
       {/* @bodyshell-example sheet */}
@@ -344,54 +654,7 @@ function Surfaces() {
         .
       </p>
       {/* @bodyshell-example-end */}
-      {/* @bodyshell-example context-menu */}
-      <ContextMenu>
-        <ContextMenuTrigger className="grid h-24 place-items-center rounded-lg border border-dashed text-sm text-muted-foreground">
-          {texts.rightClick}
-        </ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuGroup>
-            <ContextMenuLabel>{texts.file}</ContextMenuLabel>
-            <ContextMenuItem onClick={() => notify(texts.renamed)}>
-              <PencilIcon />
-              {texts.rename}
-              <ContextMenuShortcut>F2</ContextMenuShortcut>
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => notify(texts.copied)}>
-              <CopyIcon />
-              {texts.copy}
-            </ContextMenuItem>
-            <ContextMenuItem disabled>
-              <PinIcon />
-              {texts.pin}
-            </ContextMenuItem>
-          </ContextMenuGroup>
-          <ContextMenuSeparator />
-          <ContextMenuItem variant="destructive" onClick={() => notify(texts.deleted, "danger")}>
-            <Trash2Icon />
-            {texts.delete}
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-      {/* @bodyshell-example-end */}
-      {/* @bodyshell-example command-palette */}
-      <Row>
-        <Button variant="outline" onClick={() => setPalette(true)}>
-          {texts.openPalette}
-        </Button>
-        <span className="flex gap-1">
-          <Kbd>Ctrl</Kbd>
-          <Kbd>K</Kbd>
-        </span>
-        <CommandPalette
-          groups={commandsOf(texts.commands)}
-          open={palette}
-          onOpenChange={setPalette}
-          onSelect={(id) => notify(texts.ran(id))}
-          labels={t.ui.commandPalette}
-        />
-      </Row>
-      {/* @bodyshell-example-end */}
+      <FileActions />
       {/* @bodyshell-example toast */}
       {/* ToastHost is placed once, in Layout.tsx; notify() shows a notice from anywhere. */}
       <Row>
@@ -531,6 +794,10 @@ function Lists() {
   const texts = t.gallery.interfaceDemo.data;
   const documents = documentsOf(texts.documentItems);
   const [picked, setPicked] = useState<Array<string>>(["budget"]);
+  const [hidden, setHidden] = useState<string>();
+  const [swapped, setSwapped] = useState(false);
+  const visible = documents.filter((item) => item.value !== hidden);
+  if (swapped) visible.unshift(...visible.splice(0, 2).reverse());
   const [opened, setOpened] = useState<string | undefined>(undefined);
   const [topics, setTopics] = useState<Array<string>>(["mentions", "replies"]);
   const name = (value: string | undefined) => documents.find((item) => item.value === value)?.label;
@@ -541,7 +808,7 @@ function Lists() {
         <div className="grid content-start gap-2">
           <Caption>{texts.oneHint(opened === undefined ? undefined : name(opened))}</Caption>
           <List
-            items={documents}
+            items={visible}
             value={picked}
             onValueChange={setPicked}
             onOpen={setOpened}
@@ -549,6 +816,20 @@ function Lists() {
             labels={t.ui.list}
             className="max-h-56"
           />
+          <Row>
+            <Button size="sm" variant="outline" onClick={() => setSwapped(!swapped)}>
+              {texts.swap}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                setHidden(hidden ? undefined : visible.find((item) => !picked.includes(item.value))?.value)
+              }
+            >
+              {hidden ? texts.restoreRow : texts.hideRow}
+            </Button>
+          </Row>
         </div>
         <div className="grid content-start gap-2">
           <Caption>{texts.severalHint}</Caption>

@@ -19,8 +19,19 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 235:
 
 ```xaml
-<!-- Ctrl and Shift select several; Enter or a double click opens the item. -->
+<!-- Ctrl and Shift select several; Enter or a double click opens the item. A right click, the Menu
+     key or Shift+F10 opens the item's menu (MailMenu, below); its actions also answer F2, Ctrl+D and
+     Delete in the list. The menu keeps the item it was opened on: if that item is gone or no longer
+     selected when an action is chosen, nothing happens and the hint says why. -->
 <StackPanel Orientation="Horizontal" Spacing="24">
+    <StackPanel.Resources>
+        <MenuFlyout x:Name="MailMenu" Closed="MailMenu_Closed" Opening="MailMenu_Opening" ShouldConstrainToRootBounds="False">
+            <MenuFlyoutItem Click="MailAction_Click" KeyboardAcceleratorTextOverride="F2" Tag="rename" Text="{x:Bind Loc.Get('gallery.menu.rename')}" />
+            <MenuFlyoutItem Click="MailAction_Click" KeyboardAcceleratorTextOverride="Ctrl+D" Tag="duplicate" Text="{x:Bind Loc.Get('gallery.menu.duplicate')}" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem Click="MailAction_Click" KeyboardAcceleratorTextOverride="Delete" Tag="delete" Text="{x:Bind Loc.Get('common.delete')}" />
+        </MenuFlyout>
+    </StackPanel.Resources>
     <ListView
         x:Name="MailList"
         Width="280"

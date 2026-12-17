@@ -88,7 +88,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/GalleryControls.vue",
-        "line": 228,
+        "line": 238,
         "code": "<RadioGroup v-model=\"sync\" :options=\"syncOptions\" :label=\"t('gallery.controls.radios.label')\" />"
       }
     ]

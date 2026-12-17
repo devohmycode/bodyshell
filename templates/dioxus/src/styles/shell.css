@@ -324,6 +324,37 @@
 }
 /* @bodyshell:end */
 
+#navigation-commands[open] {
+  display: grid;
+  width: min(22rem, 85vw);
+  gap: 6px;
+  color: hsl(var(--fg));
+  background: hsl(var(--panel));
+  border: 1px solid hsl(var(--line));
+  border-radius: 10px;
+}
+
+#navigation-results {
+  display: grid;
+  gap: 6px;
+}
+
+#navigation-commands input {
+  color: inherit;
+  background: hsl(var(--input));
+  padding: 8px;
+  border: 1px solid hsl(var(--line));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    #navigation-commands[open] {
+      background: hsl(var(--panel) / var(--panel-alpha));
+      backdrop-filter: blur(12px);
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ frosted veil */
 
 /*

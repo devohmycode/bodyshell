@@ -33,6 +33,13 @@ npx create-bodyshell add gallery
 
 ## Getting started
 
+Ctrl+B folds or opens the navigation pane. Ctrl+1 through Ctrl+9 open the corresponding visible page, counting from
+the top of the pane. On macOS you can also use Command. These shortcuts do nothing with Shift or Alt held, or while a
+control's pop-up is open.
+<!-- @bodyshell:if gallery -->
+They also wait while a dialog of the Components page is open.
+<!-- @bodyshell:end -->
+
 It needs Rust stable 1.100 or newer (GPUI 0.3.15 requires it; `rustup update stable` brings it) and, on Windows, the
 Visual Studio C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, "Desktop development with
 C++" workload).
@@ -154,6 +161,7 @@ Good to know:
 - Materials need Windows 11 22H2 (build 22621) or later. Below it, and on Linux, the window is solid and the setting
   is greyed out. On macOS, the system's blur stands in for the three materials.
 - The black theme is always solid: nothing must show through on an OLED screen.
+- Solid asks GPUI for an opaque window on every system, macOS included (`material_of` in `src/app.rs`).
 - With no colour chosen, the accent follows Windows', with its light and dark shades (registry, `AccentPalette`). A
   chosen colour gets computed shades (`accent::from_color`).
 - The window's frame follows the application's theme and not only the system's, so that Mica takes the right tint

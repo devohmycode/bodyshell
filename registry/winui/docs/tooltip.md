@@ -16,7 +16,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 341:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 352:
 
 ```xaml
 <!-- Shows on hover and on keyboard focus, after a short delay; Escape hides it. -->

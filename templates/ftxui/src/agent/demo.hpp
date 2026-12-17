@@ -45,6 +45,8 @@ struct Script {
 class Demo : public Source {
  public:
   void send(std::string_view text, Time at) override;
+  /// Start the interrupted sample again with the same approval step.
+  void replay(Time at) { play(exchanges_ <= 1 ? first() : next(), at); }
   std::vector<std::pair<Time, Event>> poll(Time at) override;
   void answer(std::string_view id, Answer answer, Time at) override;
   void stop() override;

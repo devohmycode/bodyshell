@@ -9,12 +9,12 @@ A menu that opens from the button it wraps: entries with an icon if wished, in r
 ## Example
 
 ```vue
-<DropdownMenu :items="menuItems" align="start" @select="onMenu">
-  <AppButton> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" /> </AppButton>
+<DropdownMenu :items="menuItems" align="start" @select="selectAction">
+  <AppButton ref="actions"> {{ t('gallery.overlays.menus.trigger') }} <Ellipsis :size="15" /> </AppButton>
 </DropdownMenu>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L225), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryOverlays.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryOverlays.vue#L456), where it builds and runs; the names it uses without defining them come from that page.
 
 ## DropdownMenu
 
@@ -49,5 +49,6 @@ The same file exports them.
 | `danger?` | `boolean` |  |
 | `separated?` | `boolean` | Draws a separator above the item. |
 | `disabled?` | `boolean` |  |
+| `reason?` | `string` | Explanation displayed below the label of an unavailable action. |
 | `checked?` | `boolean` | Makes the item one that is on or off, with a check when on. Picking it reports its id as any other: the parent flips the value. |
 | `shortcut?` | `string[]` | The keys of the item's shortcut, shown at the end of its row. The menu does not set the shortcut. |

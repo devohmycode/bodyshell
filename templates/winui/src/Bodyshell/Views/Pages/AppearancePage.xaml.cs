@@ -16,8 +16,22 @@ public sealed partial class AppearancePage : LocalizedPage
     public AppearancePage()
     {
         InitializeComponent();
-        Loaded += (_, _) => Show();
+        Loaded += (_, _) =>
+        {
+            Show();
+            SystemPreferences.Changed += SystemPreferences_Changed;
+        };
+        Unloaded += (_, _) => SystemPreferences.Changed -= SystemPreferences_Changed;
     }
+
+    // A contrast theme or transparency effects changed in Windows while the page is open.
+    private void SystemPreferences_Changed(object? sender, EventArgs e) => ShowBackdropFallback();
+
+    /// <summary>Says when Windows draws a plain background in place of the chosen material.</summary>
+    private void ShowBackdropFallback() =>
+        BackdropFallback.Visibility = ThemeService.SystemForcesSolid && Theme.Backdrop != Backdrop.Solid
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
     protected override void UpdateTexts()
     {
@@ -37,7 +51,9 @@ public sealed partial class AppearancePage : LocalizedPage
     {
         _showing = true;
         Check(ThemeChoices, Theme.Mode.ToString());
-        Check(BackdropChoices, ThemeService.Effective(Theme.Backdrop).ToString());
+        // The choice as saved (or what this computer draws of it): a plain background asked for by Windows is said apart.
+        Check(BackdropChoices, ThemeService.Supported(Theme.Backdrop).ToString());
+        ShowBackdropFallback();
         ShowAccents();
         ShowLanguages();
         _showing = false;

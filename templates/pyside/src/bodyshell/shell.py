@@ -135,6 +135,22 @@ class Shell(QObject):
     def navFolded(self, folded: bool) -> None:
         self._change(replace(self._settings, nav_folded=bool(folded)))
 
+    @Property(bool, notify=settingsChanged)
+    def compact(self) -> bool:
+        return self._settings.compact
+
+    @compact.setter
+    def compact(self, value: bool) -> None:
+        self._change(replace(self._settings, compact=value))
+
+    @Property(bool, notify=settingsChanged)
+    def reduceMotion(self) -> bool:
+        return self._settings.reduce_motion
+
+    @reduceMotion.setter
+    def reduceMotion(self, value: bool) -> None:
+        self._change(replace(self._settings, reduce_motion=value))
+
     @Slot()
     def restoreDefaults(self) -> None:
         """Back to the default theme and accent; the language and the fold of the pane stay."""

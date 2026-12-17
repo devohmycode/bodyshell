@@ -75,6 +75,35 @@ bool AgentPage::tick() {
   return moving();
 }
 
+bool AgentPage::is_demo() const {
+  return dynamic_cast<agent::demo::Demo*>(source_.get()) != nullptr;
+}
+
+void AgentPage::interrupt(bool fail) {
+  if (agent::takes_text(conversation.activity)) {
+    return;
+  }
+  if (!fail) {
+    stop();
+  } else if (is_demo() && !conversation.pending()) {
+    source_->stop();
+    receive(agent::event::Error{std::string(tr("actions.failed"))}, clock());
+    part = Part::Composer;
+  }
+}
+
+void AgentPage::restart() {
+  const auto state = conversation.activity;
+  if (!is_demo() || (state != Activity::Stopped && state != Activity::Error)) {
+    return;
+  }
+  // Never resend an external request or carry an interrupted approval forward.
+  static_cast<agent::demo::Demo&>(*source_).replay(clock());
+  conversation.activity = Activity::Thinking;
+  part = Part::Composer;
+  view.end();
+}
+
 bool AgentPage::take_focus() {
   return std::exchange(asks_focus_, false);
 }
@@ -328,9 +357,20 @@ ftxui::Element AgentPage::draw(int width, int height) {
   // @bodyshell-example-end
   scroll_ = view.scroll;
   drawn_ = std::move(rows);
+  std::string progress;
+  if (!conversation.turns.empty()) {
+    for (const auto& block : conversation.turns.back().blocks) {
+      if (const auto* plan = std::get_if<agent::PlanBlock>(&block); plan && !plan->tasks.empty()) {
+        const auto done = std::count_if(plan->tasks.begin(), plan->tasks.end(),
+                                        [](const auto& task) { return task.state == agent::State::Done; });
+        progress = " " + std::string(tr("actions.progress")) + " " + std::to_string(done) + "/" +
+                   std::to_string(plan->tasks.size()) + " ";
+      }
+    }
+  }
   return ftxui::vbox({
       std::move(talk),
-      styled(text::repeat(t.sym->rule, width), t.border(false)),
+      styled(progress + text::repeat(t.sym->rule, std::max(0, width - text::width(progress))), t.border(false)),
       std::move(field_element),
       // @bodyshell-example status-line
       agent::element(agent::status_line::line(conversation, t, shell_.lang())),

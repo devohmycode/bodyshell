@@ -1,6 +1,6 @@
 // Conditions used by manifests (`when`) and code markers (`@bodyshell:if`):
 // module names combined with `!`, `&&`, `||` and parentheses, e.g. `gallery && (agents || usage)`. A name may also
-// be `component:<name>`, which holds when the project keeps that component (code markers only).
+// be `component:<name>` or `project:<module>` in code markers.
 
 import { TemplateError } from './errors.js';
 
@@ -20,7 +20,7 @@ function tokenize(source: string): Token[] {
       tokens.push({ kind: 'op', value: source.slice(i, i + 2) as '&&' | '||' });
       i += 2;
     } else {
-      const match = /^(?:component:)?[A-Za-z0-9_-]+/.exec(source.slice(i));
+      const match = /^(?:(?:component|project):)?[A-Za-z0-9_-]+/.exec(source.slice(i));
       if (!match) throw new TemplateError(`Unexpected character "${c}" in condition "${source}"`);
       tokens.push({ kind: 'name', value: match[0] });
       i += match[0].length;

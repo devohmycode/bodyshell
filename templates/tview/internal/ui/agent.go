@@ -303,3 +303,50 @@ func (l *agentLayout) MouseHandler() func(tview.MouseAction, *tcell.EventMouse, 
 		return false, nil
 	})
 }
+
+func (p *agentPage) actions(c *Context, a *actionList) {
+	state := p.conv.State
+	count := len(p.conv.Turns)
+	busy := state.Busy()
+	scope := c.T("action.item")
+	cursor := p.view.Cursor
+	valid := func() bool { return count == len(p.conv.Turns) && p.conv.State == state && p.view.Cursor == cursor }
+	add := func(label, key string, run func()) { a.rows = append(a.rows, actionRow{scope, label, key, valid, run}) }
+	switch {
+	case p.approval.HasFocus():
+		for _, choice := range []struct {
+			name, key string
+			answer    agent.Answer
+		}{{c.T("action.allow"), "y", agent.AllowOnce}, {c.T("action.always"), "a", agent.AllowAlways}, {c.T("action.deny"), "n", agent.Deny}} {
+			add(choice.name, choice.key, func() { p.answer(choice.answer) })
+		}
+	case p.view.HasFocus():
+		add(c.T("action.fold"), "Enter", func() { p.view.InputHandler()(tcell.NewEventKey(tcell.KeyEnter, 0, 0), c.Focus) })
+		a.rows[len(a.rows)-1].valid = func() bool { return valid() && cursor.Turn >= 0 }
+		add(c.T("action.latest"), "End", func() { p.view.End() })
+	case !busy:
+		add(c.T("hint.send"), "Enter", func() { p.composer.InputHandler()(tcell.NewEventKey(tcell.KeyEnter, 0, 0), c.Focus) })
+		a.rows[len(a.rows)-1].valid = func() bool { return valid() && strings.TrimSpace(p.composer.GetText()) != "" }
+		add(c.T("hint.newline"), "Ctrl+J", func() { p.composer.InputHandler()(tcell.NewEventKey(tcell.KeyCtrlJ, 0, 0), c.Focus) })
+		add(c.T("action.recall"), "Up", func() { p.composer.InputHandler()(tcell.NewEventKey(tcell.KeyUp, 0, 0), c.Focus) })
+	}
+	scope = c.T("action.page")
+	if busy {
+		add(c.T("hint.stop"), "Esc", func() { p.stop() })
+		if _, ok := p.source.(*agent.Player); !ok {
+			return
+		}
+		add(c.T("action.failure"), "", func() { p.source.Stop(); p.apply(agent.Error{Message: c.T("action.offline")}) })
+	} else if state == agent.StateStopped || state == agent.StateError {
+		player, ok := p.source.(*agent.Player)
+		if !ok {
+			return
+		}
+		add(c.T("action.resume"), "", func() {
+			p.view.End()
+			p.conv.State = agent.StateThinking
+			p.tick()
+			player.Resume()
+		})
+	}
+}

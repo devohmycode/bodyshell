@@ -181,13 +181,15 @@ All of them are on the **Appearance** page, apply at once and are saved in `sett
 | Accent colour | `accent_color` | empty (the palette's own) or `#rrggbb`; 8 suggested colours and a field for a code | empty |
 | Language | `language` | `system`, `en`, `fr` | `system` |
 | Navigation pane folded | `nav_folded` | `true`, `false` (the button at the top of the pane, Ctrl+B) | `false` |
+| Compact page spacing | `compact` | `true`, `false` | `false` |
+| Skip page and pane transitions | `reduce_motion` | `true`, `false` | `false` |
 
 Good to know:
 
 - A missing or unreadable file gives the defaults, and a value the app does not know gives the default of that
   setting. The file is written beside itself, then moved over, so that a crash never leaves half a file.
-- "Restore the defaults" asks first, then brings back the theme and the accent colour. It keeps the language and the
-  fold of the navigation pane.
+- "Restore the defaults" asks first, then resets the theme, accent colour, spacing and transitions. It keeps the
+  language and the fold of the navigation pane.
 - When the file cannot be written, the Appearance page says why, and the settings hold until the app closes.
 - The size and the place of the window are not kept.
 - Besides its settings, the app leaves one thing on the machine: Qt keeps what it compiled (the QML, the shaders) in
@@ -205,6 +207,7 @@ Good to know:
 | Space | press the button, tick the box, flip the switch, choose the radio button, open the combo box or the menu |
 | Enter | open the page of a row, press a button, open a combo box (Alt+↓ too) or pick its item, open a row of a list |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+K | search the pages, move with the arrows and open with Enter, or dismiss with Escape |
 | Esc | cancel the dialog, close an open list or menu, hide a tooltip |
 
 Qt Quick's buttons take Space only; the app's `Button` (`qml/AppStyle/Button.qml`) and the rows of the pane take

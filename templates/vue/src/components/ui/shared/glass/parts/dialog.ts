@@ -125,15 +125,19 @@ export class DialogPart implements Part {
     pane.hidden = false
     dim.hidden = false
     for (const a of [...pane.getAnimations(), ...dim.getAnimations()]) a.cancel()
-    if (typeof pane.animate === 'function') {
-      if (reduced()) pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'both' })
-      else {
-        pane.animate([{ scale: 0.92 }, { scale: 1 }], { duration: 600, easing: RISE, fill: 'both' })
-        pane.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'both' })
-      }
-      dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'both' })
+    pane.inert = dim.inert = false
+    this.animUntil = 0
+    if (!reduced() && typeof pane.animate === 'function') {
+      pane.animate([{ scale: 0.92 }, { scale: 1 }], { id: 'ui-motion', duration: 600, easing: RISE, fill: 'both' })
+      for (const layer of [pane, dim])
+        layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+          id: 'ui-motion',
+          duration: 200,
+          easing: 'ease-out',
+          fill: 'both',
+        })
+      this.animUntil = performance.now() + 650
     }
-    this.animUntil = performance.now() + 650
     // The first field takes the focus, its text selected; else the first control.
     const first = pane.querySelector<HTMLElement>('input,textarea') ?? pane.querySelector<HTMLElement>(FOCUSABLE)
     first?.focus({ preventScroll: true })
@@ -146,34 +150,46 @@ export class DialogPart implements Part {
     this.open = false
     const { pane, dim } = this.el
     for (const a of [...pane.getAnimations(), ...dim.getAnimations()]) a.cancel()
-    if (typeof pane.animate === 'function') {
+    pane.inert = dim.inert = true
+    if (!reduced() && typeof pane.animate === 'function') {
       pane.animate(
-        reduced()
-          ? [{ opacity: 1 }, { opacity: 0 }]
-          : [
-              { scale: 1, opacity: 1 },
-              { scale: 0.97, opacity: 0 },
-            ],
+        [
+          { scale: 1, opacity: 1 },
+          { scale: 0.97, opacity: 0 },
+        ],
         {
+          id: 'ui-motion',
           duration: 150,
           easing: 'cubic-bezier(.23,1,.32,1)',
           fill: 'both',
         },
       )
-      dim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'both' })
+      dim.animate([{ opacity: 1 }, { opacity: 0 }], {
+        id: 'ui-motion',
+        duration: 150,
+        easing: 'ease-out',
+        fill: 'both',
+      })
+      this.animUntil = performance.now() + 220
+      this.hideTimer = window.setTimeout(() => {
+        if (this.open) return
+        pane.hidden = dim.hidden = true
+        ask()
+      }, 170)
+    } else {
+      this.animUntil = 0
+      pane.hidden = dim.hidden = true
     }
-    this.animUntil = performance.now() + 220
-    this.hideTimer = window.setTimeout(() => {
-      if (this.open) return
-      pane.hidden = true
-      dim.hidden = true
-      ask()
-    }, 170)
     this.el.trigger.focus({ preventScroll: true })
     ask()
   }
 
   step(dt: number): boolean {
+    if (this.animUntil && reduced()) {
+      this.animUntil = 0
+      clearTimeout(this.hideTimer)
+      if (!this.open) this.el.pane.hidden = this.el.dim.hidden = true
+    }
     let m = performance.now() < this.animUntil
     const r = this.stage.rectOf(this.el.wrap)
     this.bw = r.w

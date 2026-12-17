@@ -208,6 +208,7 @@ The keyboard does everything, and so does the mouse. `?` shows these keys in the
 | 1 … 9 | open the page with this number in the pane |
 | PgUp, PgDn | scroll the content |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes; an action that cannot run now is marked Unavailable |
 | Esc | close the dialog, the help or the dropdown; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no text field has the focus) |
@@ -308,6 +309,11 @@ one pure function, `agent.Apply(conversation, event, now)`, as the events of the
 what they are given. The blocks of a turn are drawn as lines of styled pieces (`agent.Line`, made of `agent.Span`
 with tcell styles), which the conversation, a tview primitive, lays out and scrolls; the conversation, the composer
 and the approval waiting for an answer take the focus, the keys and the clicks as tview primitives do.
+
+While the demo answers, Ctrl+P offers **Simulate failure**: the demo stops and the turn ends with the error "Test
+runner offline". After an error, or after Esc stopped the answer, **Resume run** plays the interrupted exchange again
+without another message, and the draft stays as it is. Both are offered only when the source is the demo
+(`agent.Player`).
 
 | Component | Function or type | File in `internal/agent/` |
 | --- | --- | --- |

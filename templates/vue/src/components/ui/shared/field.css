@@ -23,7 +23,7 @@
   background: hsl(var(--input) / 70%);
   color: hsl(var(--icon));
   gap: 8px;
-  transition: border-color 0.15s ease-out;
+  transition: border-color 120ms ease-out;
 }
 
 .field__box:focus-within {
@@ -69,4 +69,13 @@
 
 .field__note--error {
   color: hsl(var(--danger));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field__note--error {
+    transition: opacity 120ms ease-out;
+  }
+  @starting-style {
+    .field__note--error { opacity: 0; }
+  }
 }

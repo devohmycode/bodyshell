@@ -72,6 +72,11 @@ class AgentPage : public Page {
   /// Whether an approval came and asked for the focus since the last call.
   bool take_focus();
 
+  /// Only the built-in simulation can inject a failure or replay a turn.
+  [[nodiscard]] bool is_demo() const;
+  void interrupt(bool fail);
+  void restart();
+
   /// The page's clock: the time since the page was first drawn.
   [[nodiscard]] agent::Time clock() const;
   /// Whether something moves on the page (an answer arrives, a time runs).

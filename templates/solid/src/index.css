@@ -5,6 +5,7 @@
  * theme.ts). */
 @import "./components/ui/theme.css";
 @import "./visualEffects.css";
+@import "./interactions.css";
 /* Atkinson Hyperlegible Next and Mono (Braille Institute, SIL OFL 1.1),
  * served by the app itself: no font is fetched from another host. */
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";

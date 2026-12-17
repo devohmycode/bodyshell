@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 458:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 469:
 
 ```xaml
 <!-- CardStyle (Styles/Card.xaml): the theme's card surface and stroke. -->

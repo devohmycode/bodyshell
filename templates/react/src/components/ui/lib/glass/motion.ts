@@ -18,8 +18,14 @@ export const smooth = (from: number, to: number, x: number): number => {
 export const ratio = (): number => Math.min(globalThis.devicePixelRatio || 1, 2);
 
 let motionQuery: MediaQueryList | undefined;
-/** Whether the system asks for less motion: every spring then sits at its target. */
+function motionMode() {
+  return typeof document === "undefined" ? undefined : document.documentElement.dataset["motion"];
+}
+
+/** Standalone controls also work without the app's motion preference. */
 export function reduced(): boolean {
+  const mode = motionMode();
+  if (mode === "off" || mode === "reduced") return true;
   if (typeof matchMedia !== "function") return false;
   motionQuery ??= matchMedia("(prefers-reduced-motion: reduce)");
   return motionQuery.matches;
@@ -149,6 +155,10 @@ export const flash = (): Flash => ({ glow: spring(), spread: spring(), hold: 0, 
 
 /** A brief flash: up at the brief speeds while it holds, then down; true while it moves. */
 export function stepBriefFlash(f: Flash, dt: number): boolean {
+  if (reduced()) {
+    f.hold = 0;
+    f.level = 0;
+  }
   const lit = f.hold > 0;
   f.hold = Math.max(0, f.hold - dt);
   const rising = step(f.glow, lit ? f.level : 0, lit ? GLOW_BRIEF.riseSpeed : GLOW_BRIEF.fadeSpeed, 1, dt, 0.002);
@@ -185,6 +195,10 @@ export function landChoice(f: ChoiceFlash, x = 0, y = 0): void {
 
 /** Moves a choice's light: it holds while `held` (and `hold` at least), then fades as it spreads. True while it moves. */
 export function stepChoice(f: ChoiceFlash, dt: number, held = false): boolean {
+  if (reduced()) {
+    f.hold = 0;
+    f.level = 0;
+  }
   if (held && f.level > 0) f.hold = Math.max(f.hold, dt);
   const lit = f.hold > 0;
   f.hold = Math.max(0, f.hold - dt);
@@ -256,10 +270,15 @@ export type SwapTempo = keyof typeof SWAP_TEMPO;
  * and the dark, or the whole of it rising out of a soft blur. Under reduced motion it fades in.
  */
 export function enterLabel(element: Element, tempo: SwapTempo = "default"): void {
-  if (typeof element.animate !== "function") return;
+  if (typeof element.animate !== "function" || motionMode() === "off") return;
   const t = SWAP_TEMPO[tempo];
   if (reduced()) {
-    element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out", fill: "backwards" });
+    element.animate([{ opacity: 0 }, { opacity: 1 }], {
+      id: "ui-motion",
+      duration: 100,
+      easing: "ease-out",
+      fill: "backwards",
+    });
     return;
   }
   const letters = element.querySelectorAll<HTMLElement>("[data-glass-letter]");
@@ -269,7 +288,7 @@ export function enterLabel(element: Element, tempo: SwapTempo = "default"): void
         { opacity: 0, filter: "blur(3px)", transform: "translateY(4px)" },
         { opacity: 1, filter: "blur(0px)", transform: "none" },
       ],
-      { duration: t.swap, easing: t.swapEase, fill: "backwards" },
+      { id: "ui-motion", duration: t.swap, easing: t.swapEase, fill: "backwards" },
     );
     return;
   }
@@ -279,24 +298,19 @@ export function enterLabel(element: Element, tempo: SwapTempo = "default"): void
         { opacity: 0, filter: "blur(10px) brightness(0)" },
         { opacity: 1, filter: "blur(0px) brightness(1)" },
       ],
-      { duration: t.letter, easing: t.letterEase, delay: index * 10, fill: "backwards" },
+      { id: "ui-motion", duration: t.letter, easing: t.letterEase, delay: index * 10, fill: "backwards" },
     );
   });
 }
 
-/** Turns an icon once every 0.8 s; under reduced motion it breathes instead. The function returned stops it. */
+/** A pending icon stays still when motion is reduced. */
 export function spinElement(element: Element): () => void {
-  if (typeof element.animate !== "function") return () => {};
-  const animation = reduced()
-    ? element.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], {
-        duration: 1600,
-        easing: "ease-in-out",
-        iterations: Infinity,
-      })
-    : element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
-        duration: 800,
-        iterations: Infinity,
-      });
+  if (typeof element.animate !== "function" || reduced()) return () => {};
+  const animation = element.animate([{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }], {
+    id: "ui-motion",
+    duration: 800,
+    iterations: Infinity,
+  });
   return () => animation.cancel();
 }
 
@@ -309,6 +323,7 @@ export function drawElement(element: Element): void {
       { strokeDasharray: "25", strokeDashoffset: "0" },
     ],
     {
+      id: "ui-motion",
       duration: 420,
       delay: 120,
       easing: "cubic-bezier(.65,0,.35,1)",

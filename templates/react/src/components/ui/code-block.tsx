@@ -3,11 +3,11 @@
 // inside, and a small built-in colorizer. While the code streams, the
 // header says so. After the Code Block of affectUI and of beUI (MIT).
 import { cn } from "cn";
-import { CheckIcon, CopyIcon, FileCodeIcon } from "lucide-react";
+import { FileCodeIcon } from "lucide-react";
 import { useMemo } from "react";
 
 import { Button } from "./button.tsx";
-import { useCopied } from "./lib/clipboard.ts";
+import { useCopyFeedback } from "./lib/clipboard.ts";
 import { type TokenKind, tokenize } from "./lib/highlight.ts";
 import { ShimmerText } from "./thinking-loader.tsx";
 
@@ -48,12 +48,13 @@ function CodeBlock({
   readonly labels: {
     readonly copy: string;
     readonly copied: string;
+    readonly copyFailed?: string;
     /** What the header says while the code streams. */
     readonly writing: string;
   };
   readonly className?: string;
 }) {
-  const [copied, copy] = useCopied();
+  const { copy, Icon, iconClass, notice } = useCopyFeedback(labels);
   const lines = useMemo(() => tokenize(code, language), [code, language]);
   const picked = useMemo(() => new Set(highlightLines), [highlightLines]);
   const name = filename ?? language;
@@ -75,15 +76,15 @@ function CodeBlock({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label={copied ? labels.copied : labels.copy}
-          title={copied ? labels.copied : labels.copy}
+          aria-label={labels.copy}
+          title={labels.copy}
           onClick={() => copy(code)}
           className="text-muted-foreground"
         >
-          {copied ? <CheckIcon className="text-success" /> : <CopyIcon />}
+          <Icon aria-hidden className={iconClass} />
         </Button>
         <span role="status" className="sr-only">
-          {copied ? labels.copied : ""}
+          {notice}
         </span>
       </figcaption>
       <pre

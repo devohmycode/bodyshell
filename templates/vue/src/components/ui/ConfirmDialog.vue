@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from 'reka-ui'
 import AppButton from '@/components/ui/AppButton.vue'
+import { useDialogKey } from './shared/use-dialog-key'
 import './shared/dialog.css'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -35,6 +36,7 @@ const confirmLabelText = computed(() => props.confirmLabel ?? t('common.confirm'
 const cancelLabelText = computed(() => props.cancelLabel ?? t('common.cancel'))
 
 const open = defineModel<boolean>('open', { required: true })
+const panelKey = useDialogKey(open)
 
 const emit = defineEmits<{
   confirm: []
@@ -48,6 +50,7 @@ const emit = defineEmits<{
     <AlertDialogPortal>
       <AlertDialogOverlay class="dialog__backdrop" />
       <AlertDialogContent
+        :key="panelKey"
         class="dialog__panel"
         :style="{ '--dialog-width': '420px' }"
         :aria-describedby="description ? undefined : ''"

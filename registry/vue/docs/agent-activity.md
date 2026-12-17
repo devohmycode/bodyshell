@@ -12,7 +12,7 @@ What an agent did on the way to its answer, as one quiet log: thoughts, searches
 <AgentActivity :items="steps.slice(0, shownSteps)" :status="working ? 'working' : 'complete'" :duration="5" />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L322), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L459), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AgentActivity
 
@@ -23,6 +23,14 @@ From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/de
 | `duration` | `number` |  | The seconds the work took, once it is over. |
 | `collapseOnComplete` | `boolean` | `true` | Folds the log when the work ends. |
 | `maxHeight` | `string` | `'208px'` | Any CSS length from which the log scrolls. |
+
+## Slots
+
+| Slot | Props | Description |
+| --- | --- | --- |
+| `title` |  |  |
+| `toolbar` |  |  |
+| `detail` | `item` |  |
 
 ## Types
 

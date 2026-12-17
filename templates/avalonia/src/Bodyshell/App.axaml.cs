@@ -21,7 +21,12 @@ public partial class App : Application
     /// <summary>The UI strings of the current language, published as DynamicResource keys.</summary>
     public static Localizer Localizer { get; } = new();
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        // The Menu key and Shift+F10 open a control's context menu (Controls/ContextMenuKeys.cs).
+        Controls.ContextMenuKeys.Register();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -29,8 +34,11 @@ public partial class App : Application
         {
             Store.Load();
             Localizer.Attach(this);
+            SystemPreferences.Load();
             ApplySettings();
             Store.SettingsChanged += (_, _) => ApplySettings();
+            // High contrast turned on or off in the system while the app runs: the colours follow at once.
+            SystemPreferences.HighContrastChanged += (_, _) => ApplySettings();
             // The window zoom saves itself (Ctrl + wheel in any window), without re-applying the theme.
             UiZoom.Configure(Store.Settings.UiScale, Store.SaveUiScale);
             // "System" mode: the pastel presets and Material You follow the OS switching between light and dark.

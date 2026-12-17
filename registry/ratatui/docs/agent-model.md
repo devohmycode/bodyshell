@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.rs`, line 172:
+From `src/pages/agent.rs`, line 187:
 
 ```rust
 fn send(app: &mut App) {

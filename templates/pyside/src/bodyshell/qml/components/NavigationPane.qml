@@ -15,6 +15,7 @@ Rectangle {
     color: theme.pane
 
     Behavior on implicitWidth {
+        enabled: !shell.reduceMotion
         NumberAnimation {
             duration: 120
             easing.type: Easing.OutCubic
@@ -91,6 +92,17 @@ Rectangle {
 
         Item {
             Layout.fillHeight: true
+        }
+
+        ToolButton {
+            objectName: "commands"
+            implicitHeight: 44
+            Layout.fillWidth: true
+            text: pane.folded ? "⌘" : tr["commands.title"]
+            Accessible.name: tr["commands.title"]
+            ToolTip.visible: hovered
+            ToolTip.text: tr["commands.title"]
+            onClicked: pane.Window.window.openCommands()
         }
     }
 }

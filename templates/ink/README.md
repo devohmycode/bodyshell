@@ -179,6 +179,7 @@ The keyboard does everything; the status bar shows the keys that work where the 
 | 1 … 9 | open the page with this number in the pane |
 | PgUp, PgDn | scroll the page |
 | Ctrl+B | fold or unfold the navigation pane |
+| Ctrl+P | search actions for the current focus, page and app. ↑ ↓ select, Enter runs, Esc closes |
 | Esc | close the dialog or the help; otherwise go back to the pane |
 | ? | the help: every key, in a dialog |
 | q, Ctrl+C | quit (q only when no field has the focus) |
@@ -247,6 +248,11 @@ the page. Another Ink 8 project in TypeScript takes them too (`npx create-bodysh
 The Agent page comes second in the pane. The conversation takes the room on top and scrolls; the composer is pinned
 to the bottom, under a rule, with a status line (the model's name, how full its context is, what the agent is doing).
 No component calls a model: each draws the state it is given, and the page changes that state as events arrive.
+
+Open the action list with Ctrl+P while writing a draft. Search for **Simulate a test failure** and press Enter.
+After the failed call, choose **Resume run**. A new assistant turn shows the result alongside the earlier
+error. The draft stays intact. The demo can also restart an interrupted exchange after Esc. Custom sources
+offer these actions only when they implement the optional `simulateFailure` and `resume` methods.
 
 | Component | File (`src/agent/components/`) | What it shows |
 |---|---|---|

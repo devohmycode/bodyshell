@@ -24,7 +24,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/bodyshell/pages/agent.py`, line 54:
+From `src/bodyshell/pages/agent.py`, line 57:
 
 ```python
 clock = type(self).CLOCK(self.app)

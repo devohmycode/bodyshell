@@ -1,5 +1,6 @@
 // Appearance: the mode, the font, the themes and the page's veil.
-import { Component, computed } from "@angular/core";
+import { Component, computed, signal } from "@angular/core";
+import { defaults, openCommands, readInteractions } from "../interactions";
 
 import { NativeSelect, type NativeSelectOption } from "../components/ui/native-select";
 import { t } from "../i18n/index";
@@ -32,11 +33,61 @@ import { VisualEffectsSettings } from "./visual-effects-settings";
         />
       </app-setting>
       <app-themes-settings />
+      <section data-interactions [attr.aria-label]="t().interactions.title">
+        <h3 class="font-semibold">{{ t().interactions.title }}</h3>
+        <label>
+          {{ t().interactions.density }}
+          <select [value]="preferences().interactions.density" (change)="change('density', $any($event.target).value)">
+            <option value="standard">{{ t().interactions.standard }}</option>
+            <option value="compact">{{ t().interactions.compact }}</option>
+            <option value="roomy">{{ t().interactions.roomy }}</option>
+          </select>
+        </label>
+        <label>
+          {{ t().interactions.corners }}
+          <select [value]="preferences().interactions.corners" (change)="change('corners', $any($event.target).value)">
+            <option value="theme">{{ t().interactions.theme }}</option>
+            <option value="square">{{ t().interactions.square }}</option>
+            <option value="round">{{ t().interactions.round }}</option>
+          </select>
+        </label>
+        <label>
+          {{ t().interactions.motion }}
+          <select [value]="preferences().interactions.motion" (change)="change('motion', $any($event.target).value)">
+            <option value="full">{{ t().interactions.full }}</option>
+            <option value="reduced">{{ t().interactions.reduced }}</option>
+            <option value="off">{{ t().interactions.off }}</option>
+          </select>
+        </label>
+        <label>
+          {{ t().interactions.surface }}
+          <select [value]="preferences().interactions.surface" (change)="change('surface', $any($event.target).value)">
+            <option value="auto">{{ t().interactions.auto }}</option>
+            <option value="opaque">{{ t().interactions.opaque }}</option>
+            <option value="tinted">{{ t().interactions.tinted }}</option>
+            <option value="glass">{{ t().interactions.glass }}</option>
+          </select>
+        </label>
+        <div class="interaction-preview" [attr.data-shown]="shown()"><div><span>{{ t().interactions.sample }}</span></div></div>
+        <div class="interaction-tools">
+          <button type="button" (click)="shown.set(!shown())">{{ t().interactions.preview }}</button>
+          <button type="button" (click)="openCommands()" aria-keyshortcuts="Control+k Meta+k">{{ t().interactions.commands }}</button>
+          <button type="button" (click)="resetInteractions()">{{ t().interactions.reset }}</button>
+        </div>
+      </section>
     </section>
     <app-visual-effects-settings />
   `,
 })
 export class AppearanceSettings {
+  protected readonly shown = signal(true);
+  protected readonly openCommands = openCommands;
+  protected change(key: string, value: string) {
+    setPreference("interactions", readInteractions({ ...preferences().interactions, [key]: value }));
+  }
+  protected resetInteractions() {
+    setPreference("interactions", defaults);
+  }
   protected readonly t = t;
   protected readonly preferences = preferences;
 

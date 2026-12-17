@@ -379,3 +379,53 @@ func (p *agentPage) Fill(c *Context, width, height int) []string {
 	}
 	return out
 }
+
+func (p *agentPage) actions(c *Context, a *actionList) {
+	state := p.conv.State
+	count := len(p.conv.Turns)
+	busy := state.Busy()
+	scope := c.T("action.item")
+	cursor := p.cursor
+	valid := func() bool { return count == len(p.conv.Turns) && p.conv.State == state && p.cursor == cursor }
+	add := func(label, key string, run func() tea.Cmd) {
+		a.rows = append(a.rows, actionRow{scope, label, key, valid, func(*Model) tea.Cmd { return run() }})
+	}
+	switch {
+	case p.focus == partApproval:
+		for _, choice := range []struct {
+			name, key string
+			answer    agent.Answer
+		}{{c.T("action.allow"), "y", agent.AllowOnce}, {c.T("action.always"), "a", agent.AllowAlways}, {c.T("action.deny"), "n", agent.Deny}} {
+			add(choice.name, choice.key, func() tea.Cmd { return p.answer(c, choice.answer) })
+		}
+	case p.focus == partConversation:
+		add(c.T("action.fold"), "Enter", func() tea.Cmd { p.conversationKey(c, "enter"); return nil })
+		a.rows[len(a.rows)-1].valid = func() bool { return valid() && cursor.Turn >= 0 }
+		add(c.T("action.latest"), "End", func() tea.Cmd { p.view.End(); return nil })
+	case !busy:
+		add(c.T("hint.send"), "Enter", func() tea.Cmd { return p.send(c) })
+		a.rows[len(a.rows)-1].valid = func() bool { return valid() && strings.TrimSpace(p.composer.Value()) != "" }
+		add(c.T("hint.newline"), "Ctrl+J", func() tea.Cmd { p.Key(c, tea.KeyPressMsg{Code: 'j', Mod: tea.ModCtrl}); return nil })
+		add(c.T("action.recall"), "Up", func() tea.Cmd { p.Key(c, tea.KeyPressMsg{Code: tea.KeyUp}); return nil })
+	}
+	scope = c.T("action.page")
+	if busy {
+		add(c.T("hint.stop"), "Esc", func() tea.Cmd { return p.stop(c) })
+		if _, ok := p.source.(*agent.Player); !ok {
+			return
+		}
+		add(c.T("action.failure"), "", func() tea.Cmd {
+			return tea.Batch(p.source.Stop(), p.apply(c, agent.Error{Message: c.T("action.offline")}))
+		})
+	} else if state == agent.StateStopped || state == agent.StateError {
+		player, ok := p.source.(*agent.Player)
+		if !ok {
+			return
+		}
+		add(c.T("action.resume"), "", func() tea.Cmd {
+			p.view.End()
+			p.conv.State = agent.StateThinking
+			return tea.Batch(p.tick(), player.Resume())
+		})
+	}
+}

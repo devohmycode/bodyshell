@@ -25,6 +25,7 @@ public sealed class HelpDialog : Modal
             ("?", I18n.T("help.help")),
             ("q, Ctrl+C", I18n.T("help.quit")),
             (I18n.T("help.keys.mouse"), I18n.T("help.mouse")),
+            ("Ctrl+P", I18n.T("actions.title")),
         ];
 
         int width = Math.Min(76, Math.Max(20, screen.Width - 4));

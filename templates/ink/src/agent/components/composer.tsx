@@ -4,12 +4,15 @@
 // answers it takes no text, and says why when there is a reason to give (`notice`).
 
 import { Box, useInput } from 'ink';
+import { useImperativeHandle, type Ref } from 'react';
 import { editText, useEditing } from '../../components/text-editing.js';
 import { T } from '../../ui.js';
 
 export const COMPOSER_MAX_LINES = 5;
 
 export interface ComposerProps {
+  /** Insert a line at the caret from an external action list. */
+  lineBreak?: Ref<() => void>;
   value: string;
   onChange: (value: string) => void;
   onSubmit: (value: string) => void;
@@ -55,8 +58,15 @@ export function composerRows(value: string, width: number): number {
   return Math.min(COMPOSER_MAX_LINES, layoutText(value, room, [...value].length).rows.length);
 }
 
-export function Composer({ value, onChange, onSubmit, recall, placeholder, notice, busy = false, focused, width }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, recall, placeholder, notice, busy = false, focused, width, lineBreak }: ComposerProps) {
   const editing = useEditing(value, onChange);
+  useImperativeHandle(lineBreak, () => () => {
+    if (busy) return;
+    const state = editing.current();
+    const chars = [...state.value];
+    chars.splice(state.cursor, 0, '\n');
+    editing.edit({ value: chars.join(''), cursor: state.cursor + 1 });
+  });
   const cursor = editing.cursor;
   useInput(
     (input, key) => {

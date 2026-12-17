@@ -64,11 +64,14 @@
      field laid over them, which takes the typing and the focus. */
   :global(.pin) {
     display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
     gap: 6px;
   }
 
   :global(.pin__cell) {
     display: grid;
+    min-width: 0;
     width: 36px;
     height: 40px;
     border: 1px solid hsl(var(--line));

@@ -4,7 +4,7 @@
 // fold (reasoning, tool calls) and Enter or Space fold or unfold the chosen one.
 
 import type { Renderable, ScrollBoxRenderable } from '@opentui/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useImperativeHandle, type Ref } from 'react';
 import { isDown, isKey, isPress, isUp, useKeys } from '../../keys.ts';
 import { BOLD } from '../../theme/palette.ts';
 import { T, useUi } from '../../ui.tsx';
@@ -14,6 +14,7 @@ import { RevealContext } from '../reveal.tsx';
 import { blockKey, Message } from './message.tsx';
 
 export interface ConversationProps {
+  actions?: Ref<{ selected: string | null; latest(): void }>;
   conversation: ConversationData;
   width: number;
   height: number;
@@ -43,7 +44,7 @@ function foldingKeys(c: ConversationData): string[] {
 
 const NO_BLOCKS: ReadonlySet<string> = new Set();
 
-export function Conversation({ conversation, width, height, now, open, onToggle, focused, scrolling = focused, approvalFocused = false, onAnswer }: ConversationProps) {
+export function Conversation({ conversation, width, height, now, open, onToggle, focused, scrolling = focused, approvalFocused = false, onAnswer, actions }: ConversationProps) {
   const { theme, sym, t } = useUi();
   const box = useRef<ScrollBoxRenderable>(null);
   /** Whether the view is at the bottom, following the latest line. */
@@ -79,11 +80,13 @@ export function Conversation({ conversation, width, height, now, open, onToggle,
   }, [conversation.version]);
 
   const followAgain = () => {
+    setChosen(null);
     box.current?.scrollTo(Number.POSITIVE_INFINITY);
     follow.current = true;
     setUnseen(false);
   };
 
+  useImperativeHandle(actions, () => ({ selected, latest: followAgain }));
   useKeys(focused || scrolling, (key) => {
     if (isKey(key, 'pageup', 'pagedown')) {
       key.preventDefault();

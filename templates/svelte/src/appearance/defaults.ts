@@ -1,3 +1,4 @@
+import { defaults } from '../interactions'
 import type { AppearanceState, MediaRef, OverlayKey, OverlaySettings, PageId } from './types'
 
 /** Where the settings are kept in the browser's storage; the app's own name keeps two apps apart. */
@@ -51,6 +52,7 @@ export function createAppearanceState(): AppearanceState {
   }
 
   return {
+    interactions: { ...defaults },
     theme: 'dark',
     accent: '#6b8694',
     uiFont: '',

@@ -50,6 +50,7 @@ As `src/styles/theme.css` sets them, light then dark: find a token there by its 
 | `--fg` | `--input` | 13.08:1 | 9.13:1 |
 | `--muted` | `--bg` | 5.08:1 | 6.14:1 |
 | `--muted` | `--panel` | 5.58:1 | 5.42:1 |
+| `--muted` | `--input` | 4.85:1 | 5.77:1 |
 | `--icon` | `--panel` | 6.48:1 | 5.7:1 |
 | `--accent-fg` | `--accent` | 6.51:1 | 6.42:1 |
 | `--accent` | `--panel` | 6.51:1 | 4.63:1 |

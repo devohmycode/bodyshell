@@ -9,6 +9,7 @@
 import { createEffect, createRoot, createSignal } from "solid-js";
 
 import { STORAGE_PREFIX } from "../app.ts";
+import { paintInteractions } from "../interactions.ts";
 import { type Mode, type Preferences, preferences } from "../preferences.ts";
 import { BUNDLED_THEMES } from "./bundledThemes.ts";
 import {
@@ -127,11 +128,13 @@ export function followTheme(onChange?: (look: Look) => void): void {
   createRoot(() => {
     createEffect(() => {
       const prefs = preferences();
+      paintInteractions(prefs.interactions);
       const dark = isDark(prefs.mode, systemDark());
       const now = JSON.stringify([dark, chosenFor(prefs, dark ? "dark" : "light")]);
       const changed = shown !== undefined && shown !== now;
       shown = now;
-      if (changed && fades()) document.startViewTransition(() => paintAll(prefs, dark));
+      if (changed && fades())
+        document.startViewTransition(() => paintAll(prefs, dark)).ready.catch(() => undefined);
       else paintAll(prefs, dark);
     });
   });
@@ -143,6 +146,7 @@ export function followTheme(onChange?: (look: Look) => void): void {
  */
 function fades(): boolean {
   return (
+    document.documentElement.dataset["motion"] === "full" &&
     typeof document.startViewTransition === "function" &&
     document.visibilityState === "visible" &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches

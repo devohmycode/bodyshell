@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.rs`, line 325:
+From `src/pages/agent.rs`, line 340:
 
 ```rust
 let notice = match page.conversation.activity {

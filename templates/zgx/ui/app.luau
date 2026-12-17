@@ -19,6 +19,7 @@ local prefs = require("@shell/prefs")
 local nav = require("@shell/nav")
 local pages = require("@shell/pages")
 local MenuAt = require("@ds/menu_at")
+local ContextMenu = require("@ds/context_menu")
 
 local motion = ds.motion
 local TitleBar = ds.TitleBar
@@ -42,7 +43,8 @@ local sidebar_w = ui.persist("sidebar_w", SIDEBAR_W)
 local nav_w = ui.state("nav_w", if collapsed:peek() then 0 else sidebar_w:peek())
 local function show_sidebar(open: boolean)
 	collapsed:set(not open)
-	anime.animate(nav_w, motion.column(nav_w:peek(), if open then sidebar_w:peek() else 0))
+	local target = if open then sidebar_w:peek() else 0
+	anime.animate(nav_w, motion.column(nav_w:peek(), target))
 end
 local function toggle_sidebar()
 	show_sidebar(collapsed:peek())
@@ -82,35 +84,57 @@ end)
 
 -- The window's shortcuts. (A command's title is a string, read as the
 -- scripts load: it follows a change of language at the next launch.)
+local window_commands = {
+	toggle_sidebar = toggle_sidebar,
+	appearance = function()
+		nav.go("appearance")
+	end,
+}
 ui.command {
 	id = "bodyshell.toggle_sidebar",
 	title = ui.t("ds.title_bar.toggle_sidebar"):get(),
 	key = "cmd+b",
-	run = toggle_sidebar,
+	run = window_commands.toggle_sidebar,
 }
 ui.command {
 	id = "bodyshell.appearance",
 	title = ui.t("app.pages.appearance"):get(),
 	key = "cmd+,",
-	run = function()
-		nav.go("appearance")
-	end,
+	run = window_commands.appearance,
 }
 
 -- A page's row in the sidebar.
 local function nav_row(p: pages.Page): Node
-	return ds.Surface {
+	local function open()
+		router.navigate(p.id)
+	end
+	local row = ds.Surface {
 		selected = function()
 			return current() == p.id
 		end,
-		on_click = function()
-			router.navigate(p.id)
-		end,
+		on_click = open,
 		depth = "flat",
 		rounded = "$radius.md",
 		px = "$space.2",
 		py = "$space.1",
 		ds.Text { p.title },
+	}
+	return ContextMenu {
+		w_full = true,
+		ring = "$radius.md",
+		label = p.title,
+		items = function()
+			local entries: { MenuAt.Entry } = {
+				{ label = p.title, on_select = open, checked = function() return current() == p.id end },
+				{ separator = true },
+				{ label = ui.t("ds.title_bar.toggle_sidebar"), on_select = window_commands.toggle_sidebar },
+			}
+			if p.id ~= "appearance" then
+				table.insert(entries, { label = ui.t("app.pages.appearance"), on_select = window_commands.appearance })
+			end
+			return entries
+		end,
+		row,
 	}
 end
 
@@ -286,11 +310,13 @@ for id, p in pages.by_id do
 			pt = "$space.5",
 			pb = "$space.8",
 			gap = "$space.6",
-			opacity = 0,
-			on_mount = function(el)
-				anime.animate(el, motion.params({ opacity = { 0, 1 }, y = { 6, 0 }, duration = 220, ease = "outQuad" }))
-			end,
 		}
+		if not motion.reduced_now() then
+			view.opacity = 0
+			view.on_mount = function(el)
+				anime.animate(el, motion.params({ opacity = { 0, 1 }, y = { 6, 0 }, duration = 220, ease = "outQuad" }))
+			end
+		end
 		if p.about then
 			table.insert(view, ds.Text { p.about, tone = "secondary", wrap = true })
 		end
@@ -392,9 +418,7 @@ local function title_bar(): Node
 			lit = function(): boolean
 				return current() == "appearance"
 			end,
-			on_click = function()
-				nav.go("appearance")
-			end,
+			on_click = window_commands.appearance,
 		},
 	}
 	return ui.div {
@@ -428,11 +452,6 @@ local function title_bar(): Node
 	}
 end
 
--- The window's glass, or (opaque) its colour.
-local frosted = ui.computed(function(): number
-	return if ds.material.see_through() then 1 else 0
-end)
-
 return ui.overlay {
 	id = "bodyshell",
 	ref = root,
@@ -443,7 +462,7 @@ return ui.overlay {
 	theme = function()
 		return ds.look.window_theme()
 	end,
-	bg = ui.tween(frosted, { from = "$zeron.window", to = "$background", duration = 320, ease = "outQuad" }),
+	bg = ds.material.pick("$background", "$zeron.window"),
 	-- The title bar's strip: it moves the window.
 	ui.div { id = "window-drag", absolute = true, left = 0, right = 0, top = 0, h = BAR, window_drag = true },
 	ui.row {

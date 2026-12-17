@@ -16,7 +16,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 297:
+From `src/Bodyshell/Views/Pages/ComponentsPage.xaml`, line 308:
 
 ```xaml
 <StackPanel Orientation="Horizontal" Spacing="16">

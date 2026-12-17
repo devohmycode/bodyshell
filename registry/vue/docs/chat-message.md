@@ -29,7 +29,7 @@ A turn of a conversation: who it is from sets its side, a bubble or plain text h
 <ChatMessage from="assistant" variant="soft" typing />
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L279), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L416), where it builds and runs; the names it uses without defining them come from that page.
 
 ## ChatMessage
 

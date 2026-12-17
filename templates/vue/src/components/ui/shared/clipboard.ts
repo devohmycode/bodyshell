@@ -9,6 +9,7 @@ function copyThroughField(text: string) {
   field.setAttribute('readonly', '')
   field.style.position = 'fixed'
   field.style.opacity = '0'
+  const previous = document.activeElement
   document.body.append(field)
   field.select()
   let done = false
@@ -18,33 +19,44 @@ function copyThroughField(text: string) {
     done = false
   }
   field.remove()
+  if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
   return done
 }
 
-export function useCopied(resetAfter = 1600): { copied: Ref<boolean>; copy: (text: string) => void } {
+export function useCopied(resetAfter = 1600): {
+  copied: Ref<boolean>
+  copy: (text: string) => void
+  failed: Ref<boolean>
+} {
   const copied = ref(false)
+  const failed = ref(false)
   let timer: number | undefined
+  let latest = 0
 
-  onBeforeUnmount(() => window.clearTimeout(timer))
+  onBeforeUnmount(() => {
+    latest++
+    window.clearTimeout(timer)
+  })
 
-  function say() {
-    copied.value = true
+  async function copy(text: string) {
+    const request = ++latest
+    let done = true
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // An older request must never overwrite the new text via the fallback.
+      if (request !== latest) return
+      done = copyThroughField(text)
+    }
+    if (request !== latest) return
+    copied.value = done
+    failed.value = !done
     window.clearTimeout(timer)
     timer = window.setTimeout(() => {
       copied.value = false
+      failed.value = false
     }, resetAfter)
   }
 
-  function copy(text: string) {
-    const clipboard = navigator.clipboard as Clipboard | undefined
-    if (clipboard === undefined) {
-      if (copyThroughField(text)) say()
-      return
-    }
-    clipboard.writeText(text).then(say, () => {
-      if (copyThroughField(text)) say()
-    })
-  }
-
-  return { copied, copy }
+  return { copied, copy, failed }
 }

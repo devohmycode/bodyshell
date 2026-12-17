@@ -4,6 +4,9 @@
 
 # The shell: title bar and navigation pane (src/app.rs)
 "Home" = "Accueil"
+"Navigation" = "Navigation"
+"Reduce motion" = "Réduire les animations"
+"No matches" = "Aucun résultat"
 "Appearance" = "Apparence"
 "About" = "À propos"
 "Fold the pane" = "Réduire le volet"

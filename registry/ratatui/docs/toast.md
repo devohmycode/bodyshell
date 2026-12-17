@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/app.rs`, line 227:
+From `src/app.rs`, line 229:
 
 ```rust
 pub fn notify(&mut self, text: impl Into<String>, kind: Kind) {

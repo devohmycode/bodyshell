@@ -17,7 +17,7 @@ A failure and where it happened: the kind of error and its message, then the cal
 />
 ```
 
-From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L363), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsMore.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsMore.tsx#L373), where it builds and runs; the names it uses without defining them come from that page.
 
 ## StackTrace
 
@@ -52,7 +52,8 @@ The same file exports them.
 | `frames` | `(count: number) => string` | The fold's title: "6 appels". |
 | `copy` | `string` |  |
 | `copied` | `string` |  |
+| `copyFailed?` | `string` |  |
 
 ## Texts
 
-Its `labels` property takes `frames`, `copy`, `copied`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.
+Its `labels` property takes `frames`, `copy`, `copied`, `copyFailed`. English and French sets are in `components/ui/bodyshell/lib/labels-en.ts` and `labels-fr.ts`.

@@ -859,6 +859,18 @@ mod tests {
     }
 
     #[test]
+    fn disabling_glass_uses_solid_cards_and_skips_blur() {
+        for mut palette in [Palette::light(), Palette::dark()] {
+            palette.glass = false;
+            for kind in [super::Glass::Menu, super::Glass::Island] {
+                let (fill, radius) = palette.glass_fill(kind);
+                assert_eq!(fill.alpha, 1.);
+                assert_eq!(f32::from(radius), 0.);
+            }
+        }
+    }
+
+    #[test]
     fn without_settings_the_window_is_opaque() {
         let alone = Appearance::default();
         assert!(!window_shows_through(&alone), "no material is known without the settings: the window is solid");

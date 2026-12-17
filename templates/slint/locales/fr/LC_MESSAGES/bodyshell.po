@@ -85,6 +85,9 @@ msgstr "Vert"
 msgid "Grey"
 msgstr "Gris"
 
+msgid "Navigation"
+msgstr "Navigation"
+
 msgid "Home"
 msgstr "Accueil"
 

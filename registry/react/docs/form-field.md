@@ -23,7 +23,7 @@ A field of a form: its label or legend, "(optional)" when it may stay empty, a d
 <TextField label={texts.projectId} value="prj-2041" disabled readOnly labels={fieldLabels} />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L178), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L179), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Example 2
 
@@ -44,7 +44,7 @@ From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmy
 />
 ```
 
-From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L230), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/ComponentsPage.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/ComponentsPage.tsx#L231), where it builds and runs; the names it uses without defining them come from that page.
 
 ## TextField
 

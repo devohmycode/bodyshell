@@ -135,16 +135,14 @@ class InputPart implements Part {
     pill.className = PILL;
     pill.textContent = text;
     pills.append(pill);
-    if (typeof pill.animate === "function") {
-      if (reduced()) pill.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
-      else
-        pill.animate(
-          [
-            { opacity: 0, transform: "translateY(20px) scale(.9)", filter: "blur(4px)" },
-            { opacity: 1, transform: "none", filter: "blur(0)" },
-          ],
-          { duration: PILL_IN.ms, easing: PILL_IN.easing },
-        );
+    if (!reduced() && typeof pill.animate === "function") {
+      pill.animate(
+        [
+          { opacity: 0, transform: "translateY(20px) scale(.9)", filter: "blur(4px)" },
+          { opacity: 1, transform: "none", filter: "blur(0)" },
+        ],
+        { id: "ui-motion", duration: PILL_IN.ms, easing: PILL_IN.easing },
+      );
     }
     clearTimeout(this.pillTimer);
     this.pillTimer = window.setTimeout(() => this.leave(pill), 2000);
@@ -160,24 +158,21 @@ class InputPart implements Part {
   private leave(pill: HTMLElement): void {
     if (pill.dataset["leaving"]) return;
     pill.dataset["leaving"] = "1";
-    if (typeof pill.animate !== "function") {
+    if (reduced() || typeof pill.animate !== "function") {
       pill.remove();
       return;
     }
-    const still = reduced();
     const animation = pill.animate(
-      still
-        ? [{ opacity: 1 }, { opacity: 0 }]
-        : [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
-      still
-        ? { duration: 150, easing: "ease-out", fill: "forwards" }
-        : { duration: 300, easing: "cubic-bezier(0,0,.58,1)", fill: "forwards" },
+      [{}, { opacity: 0, transform: "translateY(-20px) scale(1.4)", filter: "blur(12px)" }],
+      { id: "ui-motion", duration: 300, easing: "cubic-bezier(0,0,.58,1)", fill: "forwards" },
     );
-    animation.onfinish = () => pill.remove();
+    animation.onfinish = animation.oncancel = () => pill.remove();
   }
 
   step(dt: number): boolean {
-    let m = performance.now() < this.busyUntil;
+    const still = reduced();
+    if (still) this.shakeAt = -1;
+    let m = !still && performance.now() < this.busyUntil;
     const w = this.el.field.offsetWidth;
     if (Math.abs(w - this.width) > 0.01) {
       this.width = w;
@@ -187,7 +182,7 @@ class InputPart implements Part {
     if (this.el.field.hasAttribute("data-out") !== out) this.sync();
     const [omega, zeta] = out ? SPR.dropOut : SPR.dropIn;
     if (step(this.t, out ? 1 : 0, omega, zeta, dt, 5e-4)) m = true;
-    const closing = clamp(this.closing + (out ? -1 : 1) * dt * 12);
+    const closing = still ? (out ? 0 : 1) : clamp(this.closing + (out ? -1 : 1) * dt * 12);
     if (closing !== this.closing) {
       this.closing = closing;
       m = true;

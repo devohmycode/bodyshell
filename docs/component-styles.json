@@ -1,0 +1,42 @@
+{
+  "pairs": {
+    "background": { "react": ["--background", "--foreground"], "vue": ["--bg", "--fg"] },
+    "surface": { "react": ["--card", "--card-foreground"], "vue": ["--panel", "--fg"] },
+    "field": { "react": ["--background", "--foreground"], "vue": ["--input", "--fg"] },
+    "popup": { "react": ["--popover", "--popover-foreground"], "vue": ["--panel", "--fg"] },
+    "accent": { "react": ["--primary", "--primary-foreground"], "vue": ["--accent", "--accent-fg"] }
+  },
+  "roles": {
+    "border": { "react": "--border", "vue": "--line" },
+    "field-border": { "react": "--input", "vue": "--line" },
+    "focus": { "react": "--ring", "vue": "--accent" },
+    "accent": { "react": "--primary", "vue": "--accent" },
+    "text": { "react": "--foreground", "vue": "--fg" },
+    "text-muted": { "react": "--muted-foreground", "vue": "--muted" },
+    "danger": { "react": "--destructive", "vue": "--danger" },
+    "success": { "react": "--success", "vue": "--success" },
+    "warning": { "react": "--warning", "vue": "--warning" }
+  },
+  "properties": {
+    "palette": { "pair": ["background", "surface", "field", "popup", "accent"] },
+    "radius": { "min": 0, "max": 32 },
+    "paddingInline": { "min": 0, "max": 48 },
+    "paddingBlock": { "min": 0, "max": 48 },
+    "gap": { "min": 0, "max": 32 },
+    "density": { "enum": ["compact", "regular", "comfortable"] },
+    "borderWidth": { "min": 0, "max": 4 },
+    "borderRole": { "role": ["border", "field-border", "accent", "text"] },
+    "shadow": { "enum": ["none", "low", "raised"] },
+    "focusWidth": { "min": 1, "max": 6 },
+    "focusOffset": { "min": 0, "max": 8 },
+    "focusRole": { "role": ["focus", "text", "accent"] },
+    "secondaryRole": { "role": ["text-muted", "text"] }
+  },
+  "all": ["palette", "radius", "paddingInline", "paddingBlock", "gap", "density", "borderWidth", "borderRole", "shadow"],
+  "extra": {
+    "button": ["focusWidth", "focusOffset", "focusRole"],
+    "text-field": ["focusWidth", "focusOffset", "focusRole", "secondaryRole"],
+    "dropdown-menu": ["focusWidth", "focusOffset", "focusRole", "secondaryRole"],
+    "card": ["secondaryRole"]
+  }
+}

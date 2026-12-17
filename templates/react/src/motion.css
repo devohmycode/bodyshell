@@ -1,0 +1,16 @@
+/* Apply to portals and pseudo-elements too. No artificial animation-end event is required. */
+:root:is([data-motion="reduced"], [data-motion="off"]),
+:root:is([data-motion="reduced"], [data-motion="off"]) *,
+:root:is([data-motion="reduced"], [data-motion="off"]) ::before,
+:root:is([data-motion="reduced"], [data-motion="off"]) ::after,
+:root:is([data-motion="reduced"], [data-motion="off"]) ::details-content {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Preserve the static press cue when the preference disables movement. */
+:root:is([data-motion="reduced"], [data-motion="off"]) [data-slot="button"]:active {
+  translate: none;
+  scale: none;
+}

@@ -90,7 +90,7 @@
     "examples": [
       {
         "file": "src/pages/gallery/ControlsMore.tsx",
-        "line": 333,
+        "line": 643,
         "code": "<p className=\"text-sm\">\n  {texts.builtOn}{\" \"}\n  <HoverCard>\n    <HoverCardTrigger href=\"https://base-ui.com\" className=\"font-medium underline underline-offset-4\">\n      Base UI\n    </HoverCardTrigger>\n    <HoverCardContent>\n      <p className=\"font-medium\">Base UI</p>\n      <p className=\"text-muted-foreground\">{texts.baseUi}</p>\n    </HoverCardContent>\n  </HoverCard>\n  .\n</p>"
       }
     ]

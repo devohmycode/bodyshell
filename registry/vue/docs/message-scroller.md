@@ -9,9 +9,18 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 ## Example
 
 ```vue
-<MessageScroller class="demo-chat__thread">
+<MessageScroller
+  class="demo-chat__thread"
+  :announcement="live?.id ? t(`gallery.agents.milestones.${live.stoppedAt ? 'stopped' : live.stage}`) : ''"
+>
   <template v-for="turn in turns" :key="turn.id">
-    <ChatMessage from="user" :animate-in="turn.seconds === undefined">
+    <ChatMessage
+      :id="messageId(turn.id)"
+      from="user"
+      tabindex="-1"
+      class="demo-question"
+      :animate-in="turn.seconds === undefined"
+    >
       {{ turn.question ?? t('gallery.agents.question') }}
     </ChatMessage>
     <ChatMessage from="assistant" :animate-in="turn.seconds === undefined">
@@ -27,13 +36,13 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
           :duration="turn.seconds"
         />
         <ToolCall
-          v-if="turn.stage !== 'thinking'"
+          v-if="turn.stage !== 'thinking' && turn.stoppedAt !== 'thinking'"
           name="search_files"
           :summary="t('gallery.agents.toolSummary', { query: '--accent', folder: 'src/styles' })"
-          :status="turn.stage === 'tool' ? 'running' : 'success'"
-          :duration="turn.stage === 'tool' ? undefined : seconds(1.4)"
+          :status="turn.stage === 'tool' ? 'running' : turn.stoppedAt === 'tool' ? 'cancelled' : 'success'"
+          :duration="turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : seconds(1.4)"
           :input="SEARCH"
-          :output="FOUND"
+          :output="turn.stage === 'tool' || turn.stoppedAt === 'tool' ? undefined : FOUND"
         >
           <template #icon>
             <Search :size="14" aria-hidden="true" />
@@ -59,13 +68,14 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L202), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryAgents.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryAgents.vue#L318), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` |  | Names the conversation for a screen reader. |
+| `announcement` | `string` |  | Supply a short stage summary instead of announcing every transcript change. |
 | `height` | `string` |  | Any CSS length; without it, the scroller fills its parent. |
 | `followThreshold` | `number` | `56` | Distance to the bottom, in pixels, under which the view keeps following. |
 

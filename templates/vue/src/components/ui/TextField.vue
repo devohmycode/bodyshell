@@ -18,7 +18,7 @@ const id = useId()
 </script>
 
 <template>
-  <div class="field">
+  <div class="field field--text">
     <label class="field__label" :for="id">{{ label }}</label>
     <div class="field__box" :class="{ 'field__box--invalid': error }">
       <slot name="leading" />
@@ -33,7 +33,13 @@ const id = useId()
         :aria-describedby="error || hint ? `${id}-note` : undefined"
       />
     </div>
-    <p v-if="error || hint" :id="`${id}-note`" class="field__note" :class="{ 'field__note--error': error }">
+    <p
+      v-if="error || hint"
+      :key="error ? 'error' : 'hint'"
+      :id="`${id}-note`"
+      class="field__note"
+      :class="{ 'field__note--error': error }"
+    >
       {{ error || hint }}
     </p>
   </div>

@@ -134,7 +134,7 @@ test('new page and new component in a Vue project: the files, their texts, the r
     const gallery = read(dir, 'src/pages/ComponentsPage.vue');
     assert.match(gallery, /import AppTabs from '@\/components\/ui\/AppTabs\.vue'\nimport StatusNote from '@\/components\/ui\/StatusNote\.vue'/);
     assert.match(gallery, /import GalleryOverlays from '\.\/gallery\/GalleryOverlays\.vue'\nimport GallerySection from '\.\/gallery\/GallerySection\.vue'/);
-    assert.match(gallery, /<GalleryControls \/>\n\s+<GallerySection title="Status note" files="StatusNote">\n\s+<StatusNote \/>\n\s+<\/GallerySection>/);
+    assert.match(gallery, /<GalleryControls \/>\n\s+<MotionComparison \/>\n\s+<GallerySection title="Status note" files="StatusNote">\n\s+<StatusNote \/>\n\s+<\/GallerySection>/);
     for (const f of ['src/pages/ReportsPage.vue', 'src/appearance/types.ts', 'src/appearance/defaults.ts', 'src/router.ts', 'src/layouts/NavRail.vue', 'src/i18n/en.ts', 'src/i18n/fr.ts', 'src/components/ui/StatusNote.vue', 'src/pages/ComponentsPage.vue']) {
       parses(dir, f);
     }

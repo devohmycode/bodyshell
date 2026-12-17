@@ -100,6 +100,9 @@
   <data name="theme.backdrop_hint" xml:space="preserve">
     <value>Mica and Mica Alt need Windows 11; without them the window takes Acrylic, or a plain background.</value>
   </data>
+  <data name="theme.backdrop_fallback" xml:space="preserve">
+    <value>Windows asks for a plain background now (a contrast theme, or transparency effects off). Your choice comes back with them.</value>
+  </data>
   <data name="theme.backdrop.Mica" xml:space="preserve">
     <value>Mica</value>
   </data>
@@ -409,6 +412,12 @@
   </data>
   <data name="gallery.list.opened" xml:space="preserve">
     <value>Opened: {0}</value>
+  </data>
+  <data name="gallery.list.action" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="gallery.list.stale" xml:space="preserve">
+    <value>The selection changed: nothing was done.</value>
   </data>
   <data name="gallery.table.label" xml:space="preserve">
     <value>Files</value>

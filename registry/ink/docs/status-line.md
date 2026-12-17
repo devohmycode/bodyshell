@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.tsx`, line 139:
+From `src/pages/agent.tsx`, line 153:
 
 ```tsx
 <StatusLine model={session.model} usage={c.usage} status={c.status} />

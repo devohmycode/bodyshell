@@ -14,13 +14,16 @@ from textual import on
 from textual.app import App
 from textual.containers import Vertical
 from textual.widgets import Rule
+from textual.widget import Widget
 
+from ..actions import Action
+from ..i18n import t
 from ..agents.approval import Approval
 from ..agents.clock import AppClock, Clock
 from ..agents.composer import Composer, ComposerInput
 from ..agents.conversation import Conversation
 from ..agents.demo import DemoAgent
-from ..agents.events import toggled
+from ..agents.events import foldable, toggled
 from ..agents.session import AgentSession, AgentSource
 from ..agents.status_line import StatusLine
 from ..symbols import symbols_of
@@ -113,6 +116,61 @@ class AgentPage(Page, can_focus=False):
             self.call_after_refresh(self._focus_approval, tries - 1)
 
     # ------------------------------------------------------------------ what the person does
+
+    def available_actions(self, target: Widget | None) -> list[Action]:
+        session = self.session
+        source = session.source
+        actions: list[Action] = []
+        asking = session.chat.asking()
+        count = len(session.chat.turns)
+
+        def blocked() -> str:
+            return t("actions.busy") if session.chat.busy else ""
+
+        def idle() -> str:
+            if count != len(session.chat.turns):
+                return t("actions.gone")
+            return "" if session.chat.busy else t("actions.idle")
+
+        if isinstance(target, ComposerInput):
+            def submit() -> None:
+                if session.send(target.text):
+                    target.composer.clear()
+
+            def recall() -> None:
+                target.load_text(session.history[-1])
+                target.move_cursor(target.document.end)
+
+            actions.extend([
+                Action(t("actions.send"), "Enter", submit, "actions.item",
+                       lambda: blocked() or ("" if target.text.strip() else t("actions.blank"))),
+                Action(t("actions.line"), "Ctrl+J", lambda: target.replace("\n", *target.selection, maintain_selection_offset=False),
+                       "actions.item", blocked),
+                Action(t("actions.recall"), "Up", recall, "actions.item",
+                       lambda: blocked() or ("" if session.history and not target.text else t("actions.no_history"))),
+            ])
+        elif isinstance(target, Conversation):
+            position = target.selected
+            actions.extend([
+                Action(t("actions.fold"), "Enter", lambda: session.replace(toggled(session.chat, position)),
+                       "actions.item", lambda: "" if position in foldable(session.chat) else t("actions.gone")),
+                Action(t("actions.latest"), "End", target.action_latest, "actions.item"),
+            ])
+
+        for label, key, answer in (("agent.allow_once", "y", "once"), ("agent.allow_always", "a", "always"), ("agent.deny", "n", "deny")):
+            actions.append(Action(t(label), key, lambda choice=answer: session.answer(asking.id, choice),
+                                  "actions.item" if isinstance(target, Approval) else "actions.page",
+                                  lambda: "" if asking and count == len(session.chat.turns) and session.chat.asking() == asking
+                                  else t("actions.no_approval")))
+        actions.append(Action(t("actions.stop"), "Esc", session.stop, "actions.page", idle))
+        if isinstance(source, DemoAgent):
+            actions.extend([
+                Action(t("actions.fail"), "", lambda: source.fail(t("actions.error")), "actions.page", idle),
+                Action(t("actions.resume"), "", source.resume, "actions.page",
+                       lambda: "" if count == len(session.chat.turns) and session.chat.status in ("error", "stopped")
+                       else t("actions.no_resume")),
+            ])
+        return actions
 
     @on(Composer.Submitted)
     def _send(self, event: Composer.Submitted) -> None:

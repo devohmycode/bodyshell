@@ -41,7 +41,7 @@ const emit = defineEmits<{
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
-const { copied, copy } = useCopied()
+const { copied, copy, failed } = useCopied()
 </script>
 
 <template>
@@ -81,12 +81,12 @@ const { copied, copy } = useCopied()
             <button
               type="button"
               class="icon-btn"
-              :class="{ 'icon-btn--done': copied }"
-              :aria-label="copied ? t('common.copied') : t('common.copy')"
-              :title="copied ? t('common.copied') : t('common.copy')"
+              :class="{ 'icon-btn--done': copied, 'icon-btn--failed': failed }"
+              :aria-label="t('common.copy')"
+              :title="t('common.copy')"
               @click="copy(output)"
             >
-              <component :is="copied ? Check : Copy" :size="13" aria-hidden="true" />
+              <component :is="copied ? Check : failed ? CircleAlert : Copy" :size="13" aria-hidden="true" />
             </button>
           </div>
           <pre class="code-box tool__box" tabindex="0">{{ output }}</pre>
@@ -101,7 +101,9 @@ const { copied, copy } = useCopied()
         </div>
         <!-- Anything else the call has to show. -->
         <slot />
-        <span class="visually-hidden" role="status">{{ copied ? t('common.copied') : '' }}</span>
+        <span class="visually-hidden" role="status">{{
+          copied ? t('common.copied') : failed ? t('common.copyFailed') : ''
+        }}</span>
       </div>
     </CollapsibleContent>
   </CollapsibleRoot>

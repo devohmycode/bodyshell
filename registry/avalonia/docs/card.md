@@ -18,7 +18,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/Bodyshell/Views/Pages/ComponentsPage.axaml`, line 493:
+From `src/Bodyshell/Views/Pages/ComponentsPage.axaml`, line 498:
 
 ```axaml
 <Border Classes="card">

@@ -46,8 +46,8 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     /// Texts of the interface that are not translated: the languages' names, each written in itself, a format, and
-    /// the letter of Ctrl+A (ui/components/list-box.slint), a key. Colours written as `#RRGGBB` are not texts either.
-    const UNTRANSLATED: &[&str] = &["English", "Français", "#RRGGBB", "a"];
+    /// the shortcut keys Ctrl+A and Ctrl+K. Colours written as `#RRGGBB` are not texts either.
+    const UNTRANSLATED: &[&str] = &["English", "Français", "#RRGGBB", "a", "k"];
 
     /// A text marked with `@tr`, keyed as the catalogue keys it: (context, English, English plural).
     type Key = (String, String, String);

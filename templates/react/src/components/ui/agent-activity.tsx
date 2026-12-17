@@ -37,6 +37,7 @@ function AgentActivity({
   onOpenChange,
   collapseOnComplete = true,
   maxHeight = 208,
+  toolbar,
   labels,
   className,
 }: {
@@ -52,6 +53,8 @@ function AgentActivity({
   readonly collapseOnComplete?: boolean;
   /** Height, in pixels, from which the log scrolls. */
   readonly maxHeight?: number;
+  /** Controls that remain in reach as the rows scroll. */
+  readonly toolbar?: React.ReactNode;
   readonly labels: {
     readonly working: string;
     readonly done: (seconds: number | undefined) => string;
@@ -73,13 +76,22 @@ function AgentActivity({
     if (before.current === status) return;
     before.current = status;
     if (status === "complete" && collapseOnComplete) change(false);
-    if (status === "working") change(true);
+    if (status === "working") {
+      following.current = true;
+      change(true);
+    }
   });
 
-  // While it works, the newest row stays in view.
+  // While it works, the newest row stays in view, unless the reader has scrolled up to an older one.
+  // Scrolling back to the end follows again.
+  const following = useRef(true);
+  const onScroll = () => {
+    const element = list.current;
+    if (element !== null) following.current = element.scrollHeight - element.scrollTop - element.clientHeight <= 24;
+  };
   const count = items.length;
   useEffect(() => {
-    if (status !== "working" || count === 0) return;
+    if (status !== "working" || count === 0 || !following.current) return;
     const element = list.current;
     if (element !== null) element.scrollTop = element.scrollHeight;
   }, [status, count]);
@@ -103,8 +115,10 @@ function AgentActivity({
         />
       </CollapsibleTrigger>
       <CollapsibleContent>
+        {toolbar}
         <ol
           ref={list}
+          onScroll={onScroll}
           style={{ maxHeight }}
           className="mt-1.5 grid grid-cols-[minmax(0,1fr)] gap-2.5 overflow-y-auto py-1 text-sm"
         >
@@ -124,7 +138,7 @@ function AgentActivity({
                 </span>
                 <span className="leading-5">{item.title}</span>
                 {item.detail !== undefined && (
-                  <span className="text-xs leading-4 text-muted-foreground">{item.detail}</span>
+                  <div className="min-w-0 text-xs leading-4 text-muted-foreground">{item.detail}</div>
                 )}
               </li>
             );

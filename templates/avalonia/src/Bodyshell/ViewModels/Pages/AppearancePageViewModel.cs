@@ -39,6 +39,7 @@ public sealed partial class AppearancePageViewModel : ObservableObject, IDisposa
         UiZoom.Changed += OnZoomChanged;
         loc.LanguageChanged += OnLanguageChanged;
         App.ThemeVariantSwitched += OnVariantSwitched;
+        Motion.Changed += OnMotionChanged;
     }
 
     public IReadOnlyList<Color> Swatches { get; } = ThemeService.Swatches.Select(Color.Parse).ToList();
@@ -145,6 +146,14 @@ public sealed partial class AppearancePageViewModel : ObservableObject, IDisposa
         UiZoom.Changed -= OnZoomChanged;
         _loc.LanguageChanged -= OnLanguageChanged;
         App.ThemeVariantSwitched -= OnVariantSwitched;
+        Motion.Changed -= OnMotionChanged;
+    }
+
+    // Following the system, its animation effects can change while the page is open: the switch shows the new state.
+    private void OnMotionChanged(object? sender, EventArgs e)
+    {
+        if (_store.Settings.Theme.ReduceMotion is null)
+            ReduceMotionQuietly(!Motion.Enabled);
     }
 
     [RelayCommand]

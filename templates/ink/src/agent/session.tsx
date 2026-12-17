@@ -65,6 +65,8 @@ export interface AgentSessionValue {
   toggle: (key: string) => void;
   /** Sends a message and starts the answer; false when the agent is busy or the message empty. */
   send: (text: string) => boolean;
+  simulateFailure?: () => void;
+  resume?: () => void;
   /** Stops the answer in progress: the turn ends at once. */
   stop: () => void;
   /** Answers the approval the agent waits for. */
@@ -112,12 +114,13 @@ export function AgentSession({ source: make, children }: AgentSessionProps) {
 
   const apply = useCallback((event: AgentEvent | AnswerEvent) => dispatch({ type: 'event', event, at: clock.now() }), [clock]);
 
-  const send = useCallback(
-    (text: string) => {
-      const message = text.trim();
-      if (!message || running.current || isBusy(stateRef.current.conversation)) return false;
-      apply({ type: 'message', who: 'user', text: message });
-      dispatch({ type: 'sent', text: message });
+  const start = useCallback(
+    (launch: (emit: (event: AgentEvent) => void) => AgentRun, message?: string) => {
+      if (running.current || isBusy(stateRef.current.conversation)) return false;
+      if (message) {
+        apply({ type: 'message', who: 'user', text: message });
+        dispatch({ type: 'sent', text: message });
+      }
       const holder: Running = { run: null };
       running.current = holder;
       const emit = (event: AgentEvent) => {
@@ -129,10 +132,14 @@ export function AgentSession({ source: make, children }: AgentSessionProps) {
         }
         if (event.type === 'done' || event.type === 'stopped' || event.type === 'error') running.current = null;
       };
-      holder.run = source.start(message, emit);
+      holder.run = launch(emit);
       return true;
     },
-    [apply, source],
+    [apply],
+  );
+  const send = useCallback(
+    (text: string) => !!text.trim() && start((emit) => source.start(text.trim(), emit), text.trim()),
+    [start, source],
   );
 
   const stop = useCallback(() => {
@@ -177,8 +184,14 @@ export function AgentSession({ source: make, children }: AgentSessionProps) {
   const setDraft = useCallback((text: string) => dispatch({ type: 'draft', text }), []);
   const toggle = useCallback((key: string) => dispatch({ type: 'toggle', key }), []);
   const value = useMemo<AgentSessionValue>(
-    () => ({ ...state, model: source.model, setDraft, toggle, send, stop, answer }),
-    [state, source.model, setDraft, toggle, send, stop, answer],
+    () => ({
+      ...state, model: source.model, setDraft, toggle, send, stop, answer,
+      simulateFailure: source.simulateFailure && (() => start(source.simulateFailure!.bind(source))),
+      resume: source.resume && (() => {
+        if (['error', 'stopped'].includes(stateRef.current.conversation.status)) start(source.resume!.bind(source));
+      }),
+    }),
+    [state, source, start, setDraft, toggle, send, stop, answer],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

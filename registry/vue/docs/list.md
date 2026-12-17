@@ -12,11 +12,17 @@ A list of items to pick from, one at a time or several (with `multiple`): each i
 <div class="gallery-column">
   <AppList
     v-model="file"
-    :items="fileItems"
+    :items="visibleFiles"
     :label="t('gallery.controls.lists.files')"
     max-height="188px"
     @open="opened = $event.value"
   />
+  <div class="gallery-row">
+    <AppButton @click="swapped = !swapped">{{ t('gallery.controls.lists.swap') }}</AppButton>
+    <AppButton @click="toggleRow">
+      {{ hidden ? t('gallery.controls.lists.restoreRow') : t('gallery.controls.lists.hideRow') }}
+    </AppButton>
+  </div>
   <p class="gallery-note" aria-live="polite">
     {{ opened ? t('gallery.controls.lists.opened', { name: openedName }) : t('gallery.controls.lists.openHint') }}
   </p>
@@ -30,7 +36,7 @@ A list of items to pick from, one at a time or several (with `multiple`): each i
 </div>
 ```
 
-From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L234), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/vue/src/pages/gallery/GalleryControls.vue`](https://github.com/devohmycode/bodyshell/blob/main/templates/vue/src/pages/gallery/GalleryControls.vue#L244), where it builds and runs; the names it uses without defining them come from that page.
 
 ## AppList
 

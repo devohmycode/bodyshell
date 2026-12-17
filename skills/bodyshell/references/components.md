@@ -214,6 +214,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `accordion` | controls | A list of headings that each fold open onto their content, one at a time or several at once (`multiple`), by pointer or keyboard. After the AppAccordion of the Bodyshell Vue template, on Base UI. |
 | `agent-activity` | agents | What an agent did on the way to its answer, as one quiet log: thoughts, searches, files read, tools called. |
 | `alert` | controls | A notice set apart in the page that informs or reports a success, a warning or an error, each in its colour: an icon, a title, a description and room for an action in its corner. |
+| `answer-context` | agents | The cited passages belong to the answer. Removing files only affects the next message. |
 | `attachments` | agents | The files joined to a message: as tiles with a preview, as chips in a line of text, or as rows with their details. |
 | `avatar` | controls | A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none. |
 | `badge` | core | A small label in a pill for a status, a count or a tag: filled, quiet, outlined, bare until hovered, in the success, warning or danger colour, or as a link. |
@@ -230,13 +231,14 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `combobox` | controls | A field that picks one option from a list: a labelled box where typing filters the choices, a button that shows them all, a check on the option chosen, and a line when nothing matches. |
 | `command-palette` | controls | A command palette in a dialog: a search box over commands in groups, each with an icon and its shortcut keys. |
 | `confirm-dialog` | controls | A dialog that asks before an action that changes things for good, and closes once the action succeeds. |
-| `context-menu` | controls | A menu opened by a right click or a long press on an area: entries with icons and shortcuts, groups under a label, separators, a red tone for those that destroy, and entries that can be disabled. |
+| `context-menu` | controls | A menu opened by right click, long press, Menu or Shift+F10. It supports submenus, checkboxes, radio groups and explanations for disabled actions. |
 | `context-meter` | agents | How full the model's context is: a small ring and a percentage, which open onto what fills it, part by part, and a button to compact it. The ring warns as the limit nears. |
 | `data-table` | controls | A table of rows and columns under a header row: columns aligned to the start, centre or end, an optional caption, and a line saying so when there are no rows. |
 | `date-picker` | controls | A button that shows a date, or a range of dates, and opens a calendar to pick it. |
 | `dialog` | controls | A window over the dimmed and blurred page: a title, a description, the content and a footer for the actions, with a close button in the corner. The close buttons take their words from `labels`. |
 | `dropdown-menu` | core | A menu that drops from a button: items, check boxes and radio choices, groups under a label, separators and shortcuts. The highlight glides from item to item as the pointer or the arrow keys move. |
 | `dropzone` | controls | An area to drop files on, which also opens the file picker with a click, Enter or Space. |
+| `edit-approval` | agents | Review one proposed edit, decide once, then show only the matching tool result. |
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: a sign, a title, a line and what to do next. After the Empty State of affectUI (MIT). |
 | `file-diff` | agents | A change to a file: its name, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file says how many lines it gained and lost, and a folder sums up its files. The arrow keys walk the tree as in a file explorer. |
@@ -299,9 +301,11 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `rating` | controls | A row of stars to rate with, five by default, by pointer or arrow keys; the stars up to the one pointed at light up. Choosing the current rating again clears it (with `clearable`). |
 | `reasoning` | agents | The model's reasoning, folded under one line. |
 | `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
+| `reply-session` | agents | A simulated continuation from a saved tool result, with one queue for both replies. |
 | `resizable` | core | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, in paragraphs, with the newest words fading in and a caret at the end while it streams. A screen reader hears it once, when it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
+| `run-activity` | agents | One activity log per run. Use the conversation, branch and run IDs as the key. Calls keep their own IDs, even when two tasks use the same tool at once. |
 | `scroll-area` | controls | A region that scrolls under thin bars of the theme, which show while the pointer is over it or it moves. After the Scroll Area of affectUI (MIT), on Base UI. |
 | `segmented-control` | controls | A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place; unlike tabs, it holds no panels. The arrow keys move the choice. |
 | `separator` | controls | A thin line between two parts of a screen, across or down (`orientation`). |
@@ -475,6 +479,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `accordion` | controls | A list of headings that each fold open onto their content, one at a time or several at once (with `multiple`). The content of each entry goes in the slot named after its value. |
 | `agent-activity` | agents | What an agent did on the way to its answer, as one quiet log: thoughts, searches, files read, tools called, edits. |
 | `alert` | controls | A message set in the page: an icon, a title, a line of text and actions, in four tones (information, success, warning, danger). A warning or an error interrupts a screen reader. |
+| `answer-context` | agents | Keep the cited passages even when a file is removed from the next message. |
 | `attachment-list` | agents | The files joined to a message: as tiles with a preview, as chips in a line, or as rows with their details. |
 | `avatar` | controls | A person or an agent as a small picture: the image, or the initials on a quiet fill while it loads and where there is none, and a user icon without a name. |
 | `badge` | controls | A small label for a status or a count, in six tones: neutral, accent, outline, success, warning, danger. After the catalogue of SIGMA-UI (MIT). |
@@ -500,6 +505,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `dialog` | core | A dialog over the page: a title with a close button, an optional line under it, the content and an optional footer for the buttons. Its width can be set. |
 | `drop-zone` | controls | An area to drop files on, which also opens the file picker with a click, Enter or Space. |
 | `dropdown-menu` | controls | A menu that opens from the button it wraps: entries with an icon if wished, in red, set apart by a separator, greyed out or checked, and their shortcut keys. Picking one reports its id. |
+| `edit-approval` | agents | Review one proposed edit, decide once, then show only the matching tool result. |
 | `empty-state` | controls | What a list, a search or a page says while it has nothing to show: an icon, a title, a line and what to do next. After the catalogue of SIGMA-UI (MIT). |
 | `file-diff` | agents | A change to a file: its path, how many lines came and went, and the lines themselves with their old and new numbers, added ones on a green ground and removed ones on a red one. |
 | `file-tree` | agents | The files a run touched, as a folder tree: folders open and shut, each file shows the lines it gained and lost, and a folder sums up its files. |
@@ -561,9 +567,11 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `rating-control` | controls | A row of stars to rate with, five by default, by pointer or keyboard. Choosing the current rating again clears it (with `clearable`). After the catalogue of SIGMA-UI (MIT). |
 | `reasoning-block` | agents | The model's reasoning, folded under one line that shimmers while it streams and then says how long it took. |
 | `reference-slots` | generate | The references of a generation in named slots: the start and end frames, or a character, a style and a subject, as the mode proposes. |
+| `reply-session` | agents | A simulated continuation from a saved tool result, with one queue for both replies. |
 | `resizable-panels` | controls | A group of panels that handles resize, side by side or stacked: each panel is sized in pixels or shares the room left, between a least and a most size, and some fold away. |
 | `response-stream` | agents | An answer as it arrives: the text so far, the newest words fading in and a caret at the end while it streams. It is marked busy to a screen reader until it is complete. |
 | `rich-text-editor` | editor | A rich text editor on Tiptap (MIT), which takes and gives Markdown. |
+| `run-activity` | agents | One activity log per run. Use the conversation, branch and run IDs as the key. Calls keep their own IDs, even when two tasks use the same tool at once. |
 | `scroll-area` | controls | A region that scrolls under thin bars of the theme, shown on hover, while scrolling or always. It scrolls past a set height, and with a label the keyboard can reach it. |
 | `segmented-control` | controls | A strip of side-by-side choices where exactly one is on, to switch a view or a mode in place; unlike tabs, it holds no panels. |
 | `separator` | controls | A thin line between two parts, horizontal or vertical; a horizontal one can carry a word in the middle. After the catalogue of SIGMA-UI (MIT). |

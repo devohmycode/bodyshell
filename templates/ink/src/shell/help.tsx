@@ -17,6 +17,7 @@ export function HelpDialog({ width, onClose }: { width: number; onClose: () => v
     [t('key.esc'), t('help.back')],
     ['?', t('help.help')],
     [`q ${t('key.ctrlC')}`, t('help.quit')],
+    [t('key.ctrlP'), t('actions.title')],
   ];
   const keyWidth = Math.max(...rows.map(([key]) => [...key].length)) + 2;
   return (

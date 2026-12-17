@@ -10,6 +10,8 @@ about 900 lines and an interface written in Luau.
 
 ## Getting started
 
+Right-click a page in the sidebar to open it, toggle the sidebar or go to Appearance. The menu also opens from the keyboard with Shift+F10.
+
 You need stable Rust (edition 2024, so 1.85 or newer), git (cargo downloads zgx from GitHub, at the commit pinned in
 `Cargo.toml`) and, on Windows, the Visual Studio C++ build tools
 (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with C++"): Luau and the

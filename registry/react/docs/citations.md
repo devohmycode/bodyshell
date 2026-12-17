@@ -31,7 +31,7 @@ An answer tied to its sources: small numbered marks in the text, and under it a 
 </Citations>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L621), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L786), where it builds and runs; the names it uses without defining them come from that page.
 
 ## Citations
 

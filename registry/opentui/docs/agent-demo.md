@@ -22,7 +22,18 @@ From `src/pages/agent.tsx`, line 19:
 
 ```tsx
 /** The page's session, which the shell keeps around every page: it plays the demo until <AgentOptions> gives a source. */
+export const AgentCommands = createContext<{
+  lineBreak: RefObject<(() => void) | null>;
+  conversation: RefObject<{ selected: string | null; latest(): void } | null>;
+} | null>(null);
+
 export function DemoSession({ children }: { children?: ReactNode }) {
-  return <AgentSession source={createDemoSource}>{children}</AgentSession>;
+  const lineBreak = useRef<(() => void) | null>(null);
+  const conversation = useRef<{ selected: string | null; latest(): void } | null>(null);
+  return (
+    <AgentCommands.Provider value={{ lineBreak, conversation }}>
+      <AgentSession source={createDemoSource}>{children}</AgentSession>
+    </AgentCommands.Provider>
+  );
 }
 ```

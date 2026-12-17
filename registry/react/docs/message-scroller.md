@@ -10,10 +10,20 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 ## Example
 
 ```tsx
-<MessageScroller labels={scrollerLabels} className="flex-1">
+<MessageScroller
+  labels={scrollerLabels}
+  announcement={live?.id ? texts.conversation.milestones[live.stoppedAt ? "stopped" : live.stage] : ""}
+  className="flex-1"
+>
   {turns.map((turn) => (
     <div key={turn.id} className="flex flex-col gap-4">
-      <Message from="user" animateIn={turn.seconds === undefined}>
+      <Message
+        id={messageId(turn.id)}
+        from="user"
+        tabIndex={-1}
+        className="rounded-lg focus:ring-2 focus:ring-ring"
+        animateIn={turn.seconds === undefined}
+      >
         <MessageBody>
           <MessageContent>{turn.question ?? texts.conversation.question}</MessageContent>
         </MessageBody>
@@ -35,13 +45,14 @@ The transcript's box: it stays at the latest turn while an answer streams, lets 
 </MessageScroller>
 ```
 
-From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L213), where it builds and runs; the names it uses without defining them come from that page.
+From [`templates/react/src/pages/gallery/AgentsGallery.tsx`](https://github.com/devohmycode/bodyshell/blob/main/templates/react/src/pages/gallery/AgentsGallery.tsx#L299), where it builds and runs; the names it uses without defining them come from that page.
 
 ## MessageScroller
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `children` | `React.ReactNode` | required |  |
+| `announcement` | `string` |  | Supply a short stage summary instead of announcing every transcript change. |
 | `followThreshold` | `number` | `56` | How far from the end, in pixels, still counts as reading the end. |
 | `labels` | `{ /** Names the transcript for a screen reader. */ readonly transcript: string; /** The b…` | required |  |
 | `className` | `string` |  |  |

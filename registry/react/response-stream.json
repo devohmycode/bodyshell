@@ -47,8 +47,8 @@
     "examples": [
       {
         "file": "src/pages/gallery/AgentsGallery.tsx",
-        "line": 131,
-        "code": "<ResponseStream text={answer} status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"} />"
+        "line": 206,
+        "code": "<ResponseStream\n  aria-live=\"off\"\n  text={answer}\n  status={turn.stage === \"streaming\" ? \"streaming\" : \"complete\"}\n/>"
       }
     ]
   },

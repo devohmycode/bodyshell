@@ -22,7 +22,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/agent.cpp`, line 336:
+From `src/pages/agent.cpp`, line 376:
 
 ```cpp
 agent::element(agent::status_line::line(conversation, t, shell_.lang())),

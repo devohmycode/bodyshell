@@ -8,6 +8,7 @@ from conftest import screen_lines, screen_text
 from textual.widgets import ContentSwitcher
 
 from bodyshell import APP_MARK, APP_NAME
+from bodyshell.actions import Actions
 from bodyshell.app import ShellApp, pane_width
 from bodyshell.pages import PAGES
 from bodyshell.settings import load
@@ -17,6 +18,18 @@ from bodyshell.shell import HelpScreen, NavList, StatusBar
 def number_of(page_id: str) -> str:
     """The number key that opens a page."""
     return str([p for p, _ in PAGES].index(page_id) + 1)
+
+
+async def test_action_search_filters_by_keyword_and_executes_the_selected_page():
+    app = ShellApp()
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.press("ctrl+p", "o", "p", "e", "n", "space", "a", "b")
+        assert isinstance(app.screen, Actions)
+        assert [action.label for action in app.screen.matches] == ["About"]
+        await pilot.press("enter")
+        assert app.page_id == "about"
+        await pilot.press("ctrl+p", "t", "h", "e", "m", "e", "enter")
+        assert app.settings.theme == "light"
 
 
 async def test_the_shell_fits_in_80_by_24() -> None:
@@ -197,7 +210,8 @@ async def test_question_mark_opens_the_help_and_escape_closes_it() -> None:
         assert isinstance(app.screen, HelpScreen)
         actions = [str(row.render()) for row in app.screen.query(".help-action")]
         assert "Fold or unfold the navigation pane" in actions
-        assert len(actions) == 9
+        assert len(actions) == 10
+        assert "Search actions" in actions
         await pilot.press("escape")
         assert not isinstance(app.screen, HelpScreen)
         assert isinstance(app.focused, NavList)

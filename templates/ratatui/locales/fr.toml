@@ -42,6 +42,13 @@
 "confirm" = "confirmer"
 "cancel" = "annuler"
 
+"Actions" = "Actions"
+"This item" = "Cet élément"
+"This page" = "Cette page"
+"App" = "Application"
+"Target changed" = "Cible modifiée"
+"No matches" = "Aucun résultat"
+
 # The help
 "Keys" = "Touches"
 "Enter, Space" = "Entrée, Espace"
@@ -163,6 +170,13 @@
 "This notification goes away by itself." = "Cette notification s'en va toute seule."
 # @bodyshell:end
 # @bodyshell:if agents
+"Recall message" = "Rappeler le message"
+"Fold or unfold" = "Plier ou déplier"
+"Latest message" = "Dernier message"
+"Resume run" = "Reprendre"
+"Simulate failure" = "Simuler une erreur"
+"Test runner offline" = "Tests hors ligne"
+
 
 # Agent (a conversation with an AI agent)
 "Agent" = "Agent"

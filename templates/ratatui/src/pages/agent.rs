@@ -159,12 +159,27 @@ fn answer(app: &mut App, id: &str, choice: Answer, at: Duration) {
 }
 
 /// Esc: the answer in progress stops.
-fn stop(app: &mut App) {
+pub(crate) fn stop(app: &mut App) {
     let at = app.agent.clock(app.now);
     let page = &mut app.agent;
     page.source.stop();
     page.conversation.apply(Event::Stopped, at);
     page.part = Part::Composer;
+}
+
+pub(crate) fn demo_action(app: &mut App, resume: bool) -> bool {
+    let at = app.agent.clock(app.now);
+    if !app.agent.source.demo_action(at, resume) {
+        return false;
+    }
+    if resume {
+        app.agent.conversation.activity = Activity::Thinking;
+        app.agent.view.end();
+    } else {
+        receive(app, Event::Error(tr("Test runner offline").into()), at);
+    }
+    app.agent.part = Part::Composer;
+    true
 }
 
 /// Enter: the message goes, and the view follows the latest line again.
@@ -404,6 +419,34 @@ mod tests {
         let mut a = App::new(Settings { language, ..Settings::default() }, None, Env::plain());
         press(&mut a, &[page_key(Page::Agent)]);
         a
+    }
+
+    #[test]
+    fn actions_keep_the_draft_and_replay_the_demo() {
+        for language in [LangPref::En, LangPref::Fr] {
+            for (w, h) in [(80, 24), (120, 40)] {
+                let mut a = on_agent(language);
+                let open = KeyEvent::new(KeyCode::Char('p'), KeyModifiers::CONTROL);
+                type_text(&mut a, "draft");
+                a.on_key(open);
+                type_text(&mut a, "zzzz");
+                assert!(crate::app::tests::draw(&mut a, w, h).join(" ").contains(tr("No matches")));
+                press(&mut a, &[KeyCode::Esc]);
+                assert_eq!(a.agent.composer.text, "draft");
+                a.on_key(open);
+                press(&mut a, &[KeyCode::Enter]);
+                a.on_key(open);
+                type_text(&mut a, tr("Simulate failure"));
+                press(&mut a, &[KeyCode::Enter]);
+                assert_eq!(a.agent.conversation.activity, Activity::Error);
+                type_text(&mut a, "next");
+                a.on_key(open);
+                type_text(&mut a, tr("Resume run"));
+                press(&mut a, &[KeyCode::Enter]);
+                run_until(&mut a, asking);
+                assert_eq!(a.agent.composer.text, "next");
+            }
+        }
     }
 
     fn type_text(a: &mut App, text: &str) {

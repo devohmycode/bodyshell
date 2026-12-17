@@ -69,7 +69,7 @@
     "examples": [
       {
         "file": "src/pages/ComponentsPage.tsx",
-        "line": 282,
+        "line": 283,
         "code": "<Alert>\n  <InfoIcon />\n  <AlertTitle>{texts.info.title}</AlertTitle>\n  <AlertDescription>{texts.info.text}</AlertDescription>\n</Alert>\n<Alert variant=\"success\">\n  <CircleCheckIcon aria-hidden />\n  <AlertTitle>{texts.success.title}</AlertTitle>\n  <AlertDescription>{texts.success.text}</AlertDescription>\n</Alert>\n<Alert variant=\"warning\">\n  <TriangleAlertIcon aria-hidden />\n  <AlertTitle>{texts.warning.title}</AlertTitle>\n  <AlertDescription>{texts.warning.text}</AlertDescription>\n</Alert>\n<Alert variant=\"destructive\">\n  <CircleAlertIcon />\n  <AlertTitle>{texts.failure.title}</AlertTitle>\n  <AlertDescription>{texts.failure.text}</AlertDescription>\n</Alert>"
       }
     ]
