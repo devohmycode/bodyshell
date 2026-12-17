@@ -1,0 +1,19 @@
+{
+  "toggle": "Space",
+  "toggleLabel": "Toggle preview",
+  "viewport": { "width": 1280, "web": 800, "electron": 820, "tauri": 720 },
+  "surface": {
+    "material": "glass",
+    "blur": 24,
+    "opacity": 72,
+    "grain": 2
+  },
+  "query": "rename",
+  "final": {
+    "pressed": true,
+    "filter": "blur(24px)",
+    "label": "Rename",
+    "title": "Coastal survey",
+    "messages": { "react": "Renamed", "vue": "Action chosen: Rename", "standalone": "Renamed" }
+  }
+}

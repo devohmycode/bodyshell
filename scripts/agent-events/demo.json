@@ -1,0 +1,34 @@
+[
+  {"conversationId":"settings","branchId":"preview","runId":"rename","seq":1,"type":"start"},
+  {"conversationId":"settings","branchId":"preview","runId":"rename","seq":2,"type":"tool-start","callId":"read","name":"read_file","target":"src/settings.rs"},
+  {"conversationId":"settings","branchId":"preview","runId":"rename","seq":3,"type":"tool-end","callId":"read","state":"done","result":"pub theme: String,"},
+  {"conversationId":"settings","branchId":"preview","runId":"rename","seq":4,"type":"approval","callId":"edit","name":"edit_file","target":"src/settings.rs  +1 -1","risk":"low"},
+  {"conversationId":"settings","branchId":"preview","runId":"rename","seq":5,"type":"answer","callId":"edit","decision":"deny"},
+
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":1,"type":"start"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":2,"type":"progress","completed":0,"total":3},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":3,"type":"tool-start","callId":"read","name":"read_file","target":"src/settings.rs"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":4,"type":"tool-start","callId":"theme","name":"read_file","target":"src/theme.rs"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":5,"type":"tool-end","callId":"theme","state":"done","result":"pub enum Theme {"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":6,"type":"tool-end","callId":"read","state":"done","result":"pub theme: String,"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":7,"type":"progress","completed":1,"total":3},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":8,"type":"approval","callId":"edit","name":"edit_file","target":"src/settings.rs  +1 -1","risk":"low"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":9,"type":"answer","callId":"edit","decision":"once"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":10,"type":"tool-end","callId":"edit","state":"done","result":"pub theme: Theme,"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":11,"type":"progress","completed":2,"total":3},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":12,"type":"tool-start","callId":"tests","name":"run_tests","target":"cargo test"},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":13,"type":"tool-end","callId":"tests","state":"failed","result":"Test worker unavailable."},
+  {"conversationId":"settings","branchId":"main","runId":"rename","seq":14,"type":"error","message":"The tests could not start."},
+
+  {"conversationId":"settings","branchId":"main","runId":"retry","seq":1,"type":"resume","fromRunId":"rename"},
+  {"conversationId":"settings","branchId":"main","runId":"retry","seq":2,"type":"tool-start","callId":"tests","name":"run_tests","target":"cargo test"},
+  {"conversationId":"settings","branchId":"main","runId":"retry","seq":3,"type":"stopped"},
+
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":1,"type":"resume","fromRunId":"retry"},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":2,"type":"tool-start","callId":"tests","name":"run_tests","target":"cargo test"},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":3,"type":"tool-end","callId":"tests","state":"done","result":"12 passed, 0 failed."},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":4,"type":"progress","completed":3,"total":3},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":5,"type":"text","piece":"Settings.theme is now a Theme. "},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":6,"type":"text","piece":"All 12 tests passed."},
+  {"conversationId":"settings","branchId":"main","runId":"finish","seq":7,"type":"done"}
+]
