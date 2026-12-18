@@ -1,6 +1,6 @@
-//! Bodyshell on GPUI Community Edition: the GPUI application template in its own look, "Verre teinté" (tinted glass),
-//! with frosted glass inside the window. A title bar, a navigation pane and the page resting on the window's tinted
-//! glass; menus, dialogs and islands that blur what is under them (gpui-ce's backdrop blur) with a sheen along their
+//! Bodyshell on GPUI Community Edition: the GPUI application template in its own look, Graphite (a glass of neutral
+//! greys), with a library of themes and frosted glass inside the window. A title bar, a navigation pane and the page
+//! resting on the window's glass; menus, dialogs and islands that blur what is under them (gpui-ce's backdrop blur) with a sheen along their
 //! top; smoothed corners; base controls; and appearance settings that are kept between runs.
 //!
 //! The settings come from rustyfiles and the agent components follow Zeron's (both MIT, see `LICENSE` and

@@ -3,6 +3,7 @@
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::theme::{self, Palette};
@@ -46,9 +47,19 @@ pub fn card_body(p: &Palette, icon: L, title: SharedString, desc: Option<SharedS
         .children(control.map(beside))
 }
 
-/// The surface of a card.
+/// The surface of a card: its tint, and with the "Glass cards" setting a blur of what is under it.
 pub fn shell(p: &Palette) -> Div {
-    v_flex().relative().w_full().rounded(theme::radius()).rounded_smoothing(theme::smoothing()).bg(p.tile_bg).border_1().border_color(p.divider).children(theme::sheen(p))
+    let blur = theme::card_blur(p);
+    v_flex()
+        .relative()
+        .w_full()
+        .rounded(theme::radius())
+        .rounded_smoothing(theme::smoothing())
+        .bg(p.tile_bg)
+        .when(blur > px(0.), |d| d.backdrop_blur(blur))
+        .border_1()
+        .border_color(p.divider)
+        .children(theme::sheen(p))
 }
 
 /// A card with free content: a padded surface to put a few controls on.

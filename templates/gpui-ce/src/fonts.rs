@@ -1,6 +1,6 @@
 //! The fonts built into the app, all under the SIL OFL 1.1 (their notices are beside them in `assets/fonts/`):
 //! Instrument Sans, the interface's own, and JetBrains Mono for code, in the weights the interface uses. Geist is
-//! built in too, for a theme folder that asks for it (`docs/themes/Zeron`). The user may choose an installed font in
+//! built in too, for a theme that asks for it (the Zeron theme, `assets/themes/zeron.toml`). The user may choose an installed font in
 //! place of the interface's (Settings → Appearance). The families' names are in `theme.rs` (`SANS`, `MONO`).
 
 use std::borrow::Cow;

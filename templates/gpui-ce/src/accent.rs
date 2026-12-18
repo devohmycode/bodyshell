@@ -1,4 +1,4 @@
-//! The accent colour: the look's own (amber, `theme::ACCENT_DARK` and `ACCENT_LIGHT`), or the colour
+//! The accent colour: the look's own (Graphite's blue, `theme::ACCENT_DARK` and `ACCENT_LIGHT`, or a theme's), or the colour
 //! chosen in Settings → Appearance. The way a colour is written and kept comes from rustyfiles
 //! (`rf-win/src/accent.rs`, MIT).
 

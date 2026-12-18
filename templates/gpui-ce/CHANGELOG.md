@@ -5,7 +5,21 @@ from the default branch.
 
 ## Unreleased
 
+### Changed
+
+- The built-in look is now **Graphite**: a glass of neutral greys, near black in the dark and pale grey in the light,
+  with a blue accent; the blur, the sheen and the squircles stay. The petrol and amber glass the template wore by
+  default is now the **Verre teinté** theme of the library. Appearance › Theme folder becomes **Appearance › Look**.
+- A theme no longer lays its accent over the accent the user chose in Appearance.
+
 ### Added
+
+- **Appearance › Glass cards** (`card_glass`, off by default): the cards on the page blur what is under them, with
+  the islands' blur. The **Frosted glass** page shows it over a scene of colours. An agent may change it with
+  `settings_set`.
+- A library of themes built into the app (`assets/themes/`, `themes::BUILT_IN`): Verre teinté, Zeron, Nord,
+  Catppuccin and Rosé Pine, to choose in **Appearance › Look** with no file to copy. A theme folder named as one of
+  them takes its place. Zeron and Nord move there from `docs/themes/`.
 
 - Each base component installs alone into another `gpui_ce_kit` 0.3 project:
   `npx create-bodyshell add <component> --stack gpui-ce` brings the base item first, then the component's files, the

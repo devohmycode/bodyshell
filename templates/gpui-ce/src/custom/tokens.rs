@@ -737,8 +737,8 @@ mod tests {
         let white_text = r#"{ "color": { "$type": "color", "text": { "primary": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } } } } }"#;
         let (t, _) = parse_files(None, None, Some(white_text));
         let issues = check_contrast(&t);
-        assert!(issues.iter().any(|i| i.error && i.at.contains("light mode")), "white text on the glacier glass: {issues:?}");
+        assert!(issues.iter().any(|i| i.error && i.at.contains("light mode")), "white text on the light glass: {issues:?}");
         let (t, _) = parse_files(None, Some(white_text), None);
-        assert!(!super::super::has_error(&check_contrast(&t)), "white text on the petrol glass reads");
+        assert!(!super::super::has_error(&check_contrast(&t)), "white text on the dark glass reads");
     }
 }

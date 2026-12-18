@@ -84,8 +84,8 @@ const FILES: [(&str, &str); 8] = [
 
 /// The settings an agent may change with `settings_set` (the look's shapes go through tokens; the artifacts' access to
 /// the web stays the person's own choice).
-pub const SETTABLE: [&str; 12] =
-    ["language", "theme", "accent_color", "backdrop", "glass", "window_tint", "provider_colors", "prompt_frost", "animations", "font", "font_scale", "sidebar_collapsed"];
+pub const SETTABLE: [&str; 13] =
+    ["language", "theme", "accent_color", "backdrop", "glass", "card_glass", "window_tint", "provider_colors", "prompt_frost", "animations", "font", "font_scale", "sidebar_collapsed"];
 
 /// Runs the server on stdin and stdout until stdin closes. Returns the process's exit code.
 pub fn run() -> i32 {
@@ -658,7 +658,7 @@ fn tool_list() -> Vec<Value> {
                 "bindings": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "action": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10 }] } }, "required": ["key", "action"] } },
                 "summary": summary.clone() }, "required": ["bindings", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "settings_set", "title": "Change settings",
-            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, window_tint (0-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (87, 93, 100, 112), sidebar_collapsed. null puts a setting back to its default.",
+            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, card_glass, window_tint (0-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (87, 93, 100, 112), sidebar_collapsed. null puts a setting back to its default.",
             "inputSchema": { "type": "object", "properties": { "values": { "type": "object" }, "summary": summary.clone() }, "required": ["values", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "history_list", "title": "List the changes",
             "description": "The journal of changes, newest first: who, what, when, which files, and whether each is pending (waiting for the person), kept or undone.",

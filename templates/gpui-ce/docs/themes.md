@@ -1,8 +1,9 @@
-# Theme folders
+# Themes
 
-A theme folder changes colours of the palette, and if it wants the shapes, fonts and details of the look, without
-building the application again. Choose one in **Appearance › Theme folder**; that card's "Open" button shows where
-they go:
+A theme changes colours of the palette, and if it wants the shapes, fonts and details of the look, over Graphite,
+the built-in look. Choose one in **Appearance › Look**: the themes of the library come built into the app (Verre
+teinté, Zeron, Nord, Catppuccin, Rosé Pine: `assets/themes/`), and a theme folder of your own adds one without
+building the application again. That card's "Open" button shows where theme folders go:
 
 | System | Themes folder |
 |---|---|
@@ -16,7 +17,9 @@ themes\
     theme.toml
 ```
 
-After editing the file, the card's "Reload" button reads the theme in use again.
+A folder named as a theme of the library (`Nord`, `Verre teinté` ...) takes its place: to change a theme of the
+library, copy its file from `assets/themes/` as `theme.toml` into such a folder. After editing the file, the card's
+"Reload" button reads the theme in use again.
 
 What the user sets in **Appearance** comes over the theme folder (see [Over the theme: Appearance](#over-the-theme-appearance)).
 
@@ -67,7 +70,7 @@ With Acrylic or Mica as the material, the backgrounds stay partly translucent; c
 
 ## Shapes, fonts and details: `[style]`
 
-An optional `[style]` table changes the look's style ("Verre teinté" by default). A key left out keeps the built-in
+An optional `[style]` table changes the look's style (Graphite's by default). A key left out keeps the built-in
 value; a number outside its range is left out like an unknown key, and the log says so.
 
 | Key | Built-in | Range | Effect |
@@ -107,8 +110,9 @@ sheen = false
 nav_selected = "text"
 ```
 
-The `docs/themes/Zeron` folder gives back, this way, the Zeron look the template wore before "Verre teinté": its
-colours, Geist and the system's monospace font, circular corners, the page in a card, its shadows and blurs.
+The Zeron theme of the library (`assets/themes/zeron.toml`) gives back, this way, the Zeron look the template wore
+before Verre teinté: its colours, Geist and the system's monospace font, circular corners, the page in a card, its
+shadows and blurs.
 
 ## Over the theme: Appearance
 
@@ -118,16 +122,19 @@ folder; each control has a button that goes back to the theme's value. Changing 
 small and the dialog corners in the theme's proportions. "Restore the default appearance" clears them all (the
 language and the folded pane stay).
 
-So a value comes from, in order: the built-in look, then the theme folder's `[style]`, then the user's settings.
+So a value comes from, in order: the built-in look, then the theme's `[style]`, then the user's settings. An accent
+chosen in **Appearance › Accent colour** stays: a theme does not lay its `accent`, `accent_text`, `primary_bg`,
+`primary_text`, `selection` or `selection_border` over it.
 
-## Example
+## Examples
 
-[`docs/themes/Nord`](themes/Nord/theme.toml) holds Nord in dark and light. Copy the `Nord` folder into the themes
-folder, then choose it.
+The themes of the library are examples: [`assets/themes/nord.toml`](../assets/themes/nord.toml) holds Nord in dark
+and light, [`tinted-glass.toml`](../assets/themes/tinted-glass.toml) every colour of a theme in all three tables.
 
 ## In the code
 
-`src/themes.rs` reads the folder (`load`, `parse_colors`, `parse_style`) and lays its colours on the palette
+`src/themes.rs` holds the library (`BUILT_IN`, the files of `assets/themes/` built in with `include_str!`), finds
+the theme chosen (a user's folder first, then the library), reads it (`load`, `parse_colors`, `parse_style`) and lays its colours on the palette
 (`apply`), called by `Palette::for_window` in `src/theme.rs`. `theme::merge_style` puts the folder's style and the
 user's (`theme::StyleOverrides`, from `settings.rs`) together; `theme::style()` gives the result, and `theme::radius()`,
 `theme::row_h()`, `theme::nav_width()` and the like read it. To make a new colour of `Palette` settable by a theme,

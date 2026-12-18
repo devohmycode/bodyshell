@@ -10,6 +10,7 @@ setting back to its default.
 | `accent_color` | `#RRGGBB`, or `""` for the theme's own | `""` |
 | `backdrop` | `mica`, `micaalt`, `acrylic`, `solid` (Windows 11's window materials) | `acrylic` |
 | `glass` | `true`, `false`: menus, dialogs and islands blur what is under them | `true` |
+| `card_glass` | `true`, `false`: the cards on the page blur what is under them | `false` |
 | `window_tint` | 0 to 100: how much the window's tint hides its material; `null` for the theme's | `null` |
 | `provider_colors` | `true`, `false`: providers and agents wear their colours | `true` |
 | `prompt_frost` | `true`, `false`: frost grows from the corners of the field where a prompt is written | `false` |

@@ -25,13 +25,13 @@ use crate::theme::{self, AccentButton, NavSelected, Palette, StyleOverrides};
 use crate::themes;
 use crate::i18n::{self, Lang, tr, tr_key, tr_with};
 
-/// The accent colours offered beside the look's own amber: each reads on the petrol glass as on the glacier one.
+/// The accent colours offered beside the look's own blue: each reads on the dark glass as on the light one.
 pub const ACCENT_CHOICES: [(u32, &str); 7] = [
     (0xF2856D, tr_key("Coral")),
     (0xE0B23A, tr_key("Honey")),
     (0x5FCB9A, tr_key("Mint")),
     (0x4FB8D6, tr_key("Glacier")),
-    (0x6E95F0, tr_key("Blue")),
+    (0xF0A04B, tr_key("Amber")),
     (0xA690F0, tr_key("Lavender")),
     (0xE98AB4, tr_key("Pink")),
 ];
@@ -237,7 +237,8 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
     // ---- accent colour
     let follows_system = s.accent_color.is_empty();
     let current = accent::override_color();
-    let theme_accent = if p.dark { theme::ACCENT_DARK } else { theme::ACCENT_LIGHT };
+    // (the colour in use: Graphite's or the theme's own while no colour of the user's comes over it)
+    let theme_accent = theme::hex_of(p.accent);
     let preview = h_flex()
         .gap_2()
         .items_center()
@@ -258,7 +259,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
                 controls::sub(
                     p,
                     tr("Use the theme's colour"),
-                    Some(tr("The look's amber, bright in the dark theme and deeper in the light one")),
+                    Some(tr("The look's own colour, bright in the dark theme and deeper in the light one")),
                     controls::switch("set-accent-system", p, follows_system, move |_, cx| {
                         // off: the colour in use becomes the app's own, to be changed below
                         let own = if follows_system { accent::to_hex(theme_accent) } else { String::new() };
@@ -304,6 +305,13 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         tr("Frosted glass"),
         Some(tr("Menus, lists, the dialog and islands blur what is under them. Without it they are opaque.")),
         controls::switch("set-glass", p, s.glass, |_, cx| settings::update(cx, |s| s.glass = !s.glass)),
+    );
+    let card_glass_card = controls::card(
+        p,
+        L::LayoutGrid,
+        tr("Glass cards"),
+        Some(tr("The cards on the page blur what is under them, as the islands do. The desktop behind the window is the material's to blur.")),
+        controls::switch("set-card-glass", p, s.card_glass, |_, cx| settings::update(cx, |s| s.card_glass = !s.card_glass)),
     );
     // @bodyshell:if agents
     // ---- frost on the composer
@@ -504,27 +512,27 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         cx,
     );
 
-    // ---- theme folder
-    let folders = themes::list();
-    let mut folder_labels: Vec<SharedString> = vec![tr("None").into()];
-    folder_labels.extend(folders.iter().map(|f| SharedString::from(f.clone())));
-    let folder_at = folders.iter().position(|f| *f == s.theme_folder).map_or(0, |i| i + 1);
+    // ---- the look: Graphite, a theme of the library or one of the user's folders
+    let looks = themes::choices();
+    let mut look_labels: Vec<SharedString> = vec![tr("Graphite (default)").into()];
+    look_labels.extend(looks.iter().map(|f| SharedString::from(f.clone())));
+    let look_at = looks.iter().position(|f| *f == s.theme_folder).map_or(0, |i| i + 1);
     let folder_card = controls::expander(
         "set-theme-folder",
         p,
         L::SwatchBook,
-        tr("Theme folder"),
-        Some(tr("Your own colours, shapes and fonts over the look's, in a theme.toml file")),
-        Some(controls::dropdown("set-theme-folder-list", p, folder_at, folder_labels, move |i, _, cx| {
-            let folder = i.checked_sub(1).and_then(|i| folders.get(i)).cloned().unwrap_or_default();
-            settings::update(cx, |s| s.theme_folder = folder.clone());
+        tr("Look"),
+        Some(tr("Graphite by default, a theme of the library, or one of yours from the themes folder")),
+        Some(controls::dropdown("set-theme-folder-list", p, look_at, look_labels, move |i, _, cx| {
+            let look = i.checked_sub(1).and_then(|i| looks.get(i)).cloned().unwrap_or_default();
+            settings::update(cx, |s| s.theme_folder = look.clone());
         }, cx)),
         |_| {
             vec![
                 controls::sub(
                     p,
                     tr("Themes folder"),
-                    Some(tr("Each subfolder is a theme. docs/themes.md gives an example.")),
+                    Some(tr("Each subfolder with a theme.toml is a theme; one named as a theme of the library takes its place. docs/themes.md tells how.")),
                     h_flex()
                         .gap_2()
                         .child(controls::button_of("set-theme-open", p, ButtonKind::Standard, Some(L::FolderOpen), tr("Open"), |_, cx| super::open_folder(themes::dir(), cx)))
@@ -595,6 +603,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         backdrop_card,
         tint,
         glass_card,
+        card_glass_card,
         blur_menu_card,
         blur_island_card,
         // @bodyshell:if agents

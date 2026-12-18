@@ -3,7 +3,7 @@
   "schema": 1,
   "stack": "gpui-ce",
   "title": "GPUI Community Edition (Rust)",
-  "description": "A desktop app in Rust on gpui-ce, which blurs inside the window: tinted glass look, own title bar, appearance settings and theme folders, a user layer an AI agent can change through the app's MCP server, English and French.",
+  "description": "A desktop app in Rust on gpui-ce, which blurs inside the window: a glass look of neutral greys with a library of themes, own title bar, appearance settings and theme folders, a user layer an AI agent can change through the app's MCP server, English and French.",
   "facets": {
     "platforms": ["windows", "macos", "linux"],
     "languages": ["Rust"],
@@ -11,7 +11,7 @@
     "desktopShell": null,
     "maturity": "stable",
     "pros": [
-      "Blur inside the window: a tinted glass look.",
+      "Blur inside the window: a glass look in neutral greys, and a library of built-in themes (Verre teinté, Zeron, Nord, Catppuccin, Rosé Pine).",
       "A user layer that an AI agent can change through the app's MCP server, and AI agent pages in the agent profile."
     ],
     "cons": [
@@ -27,7 +27,7 @@
   "modules": {
     "core": {
       "title": "Shell, look and user layer",
-      "description": "Window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, theme folders, the user layer with its MCP server and skill, English and French.",
+      "description": "Window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer with its MCP server and skill, English and French.",
       "required": true
     },
     "agents": {
