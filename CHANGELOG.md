@@ -100,6 +100,26 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   solution, the base item of its registry asks a project made otherwise to reference it, and the registry's test no
   longer lets an advisory pass.
 
+## [create-bodyshell 0.5.0] - 2026-12-18
+
+The templates on the default branch now need this version: vue's translations hold a `project:` marker, which 0.4.0
+refuses, so it cannot make a vue project from them.
+
+### Added
+
+- **`project:<module>` in code markers.** A block marked `@bodyshell:if project:<module>` stays when the project
+  itself has the module, and not when `add` brings the module along for a component alone: a component added on its
+  own gets its owner's translations without the owner's settings. `check` accepts the name when the module exists
+  (item F1).
+
+### Fixed
+
+- **`add` reads large patches.** Adding a module whose patch is larger than Node's default output buffer of `git`
+  stopped with an error; the buffer is now 256 MiB.
+- **`tokens` rounds no contrast across a threshold.** A pair at 2.996:1 or 4.496:1 was shown, and judged, as 3:1
+  or 4.5:1. A ratio that rounding would lift to a threshold now keeps its full precision, so it fails or warns as it
+  should.
+
 ## [create-bodyshell 0.4.0] - 2026-12-14
 
 Every template now has a registry: ftxui, solid and angular join the twenty of 0.3.0, so `add` installs the
