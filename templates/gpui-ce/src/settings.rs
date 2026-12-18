@@ -40,6 +40,9 @@ pub struct Settings {
     pub backdrop: BackdropPref,
     /// Whether menus, dialogs and islands blur what is under them, inside the window.
     pub glass: bool,
+    /// Whether the cards on the page blur what is under them, inside the window (off by default: a blur per card costs
+    /// the GPU more on a page full of them).
+    pub card_glass: bool,
     /// How much the window's tint hides its material, in percent (0 lets the most through); none for the theme's own
     /// (78 % in the dark theme, 72 % in the light one).
     pub window_tint: Option<u8>,
@@ -73,6 +76,7 @@ impl Default for Settings {
             accent_color: String::new(),
             backdrop: BackdropPref::Acrylic,
             glass: true,
+            card_glass: false,
             window_tint: None,
             provider_colors: true,
             prompt_frost: false,
@@ -96,6 +100,7 @@ impl Settings {
             theme: self.theme,
             backdrop: self.backdrop,
             glass: self.glass,
+            card_glass: self.card_glass,
             window_tint: self.window_tint,
             animations: self.animations(),
             materials: materials_available(),
@@ -274,6 +279,7 @@ mod tests {
         assert_eq!(partial.theme, ThemePref::Dark);
         assert_eq!(partial.backdrop, BackdropPref::Acrylic);
         assert!(partial.glass, "the frosted glass is on until it is switched off");
+        assert!(!partial.card_glass, "the cards do not blur until that is switched on");
         assert_eq!(partial.window_tint, None, "the window wears its theme's tint until one is chosen");
         assert!(partial.provider_colors, "providers wear their colours until that is switched off");
         assert!(!partial.prompt_frost, "the composer wears no frost until it is switched on");

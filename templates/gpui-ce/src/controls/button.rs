@@ -14,7 +14,7 @@ use crate::theme::{self, AccentButton, Palette};
 pub enum ButtonKind {
     /// The neutral button of a settings row.
     Standard,
-    /// The one action a surface is about: amber in Verre teinté (`primary_bg`, which a theme folder may change).
+    /// The one action a surface is about: the accent in Graphite (`primary_bg`, which a theme may change).
     Primary,
     /// An action in the accent colour, quieter than the main one: the accent's ink on its wash.
     Accent,

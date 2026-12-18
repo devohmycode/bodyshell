@@ -1,5 +1,5 @@
 //! The window: a title bar the app draws itself, a navigation pane that folds to its icons, and the page chosen in
-//! it, resting on the window's tinted glass beside a hairline seam (or set in a card, when a theme folder's style asks
+//! it, resting on the window's glass beside a hairline seam (or set in a card, when a theme folder's style asks
 //! for one: `page_card`). It also keeps the window in step with the appearance settings (its material, its light or
 //! dark frame).
 

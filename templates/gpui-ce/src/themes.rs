@@ -1,7 +1,9 @@
-//! Theme folders: colours and shapes of the user's own over the built-in look.
+//! Themes: colours and shapes over the built-in look, Graphite.
 //!
-//! A theme is a folder in `<settings folder>\themes\` (Settings > Appearance > Theme folder picks one) with a
-//! `theme.toml`: a `[dark]` and a `[light]` table (one is enough; a `[black]` one goes over `[dark]` for the OLED
+//! A theme is a `theme.toml`, built into the app ([`BUILT_IN`], the library: Verre teinté, Zeron, Nord, Catppuccin,
+//! Rosé Pine, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Look
+//! picks one, and a folder named as a theme of the library takes its place. A `theme.toml` holds
+//! a `[dark]` and a `[light]` table (one is enough; a `[black]` one goes over `[dark]` for the OLED
 //! theme), each key a colour of the palette (`accent`, `text`, `window_bg` ...: [`COLOR_KEYS`]) and each value
 //! `#RRGGBB` or `#RRGGBBAA`; and a `[style]` table for the fonts,
 //! the shapes and the details ([`STYLE_KEYS`]: corners, blur, shadows, titles, rows, the navigation pane ...). The
@@ -44,9 +46,29 @@ pub struct Theme {
 
 static CURRENT: RwLock<Option<Arc<Theme>>> = RwLock::new(None);
 
+/// The library: the themes built into the app, by name, with their `theme.toml`.
+pub const BUILT_IN: &[(&str, &str)] = &[
+    ("Verre teinté", include_str!("../assets/themes/tinted-glass.toml")),
+    ("Zeron", include_str!("../assets/themes/zeron.toml")),
+    ("Nord", include_str!("../assets/themes/nord.toml")),
+    ("Catppuccin", include_str!("../assets/themes/catppuccin.toml")),
+    ("Rosé Pine", include_str!("../assets/themes/rose-pine.toml")),
+];
+
+/// The colours a theme does not lay over an accent the user chose (Appearance > Accent colour): the palette
+/// works them out from that colour.
+const ACCENT_KEYS: &[&str] = &["accent", "accent_text", "primary_bg", "primary_text", "selection", "selection_border"];
+
 /// `<settings folder>\themes`.
 pub fn dir() -> Option<PathBuf> {
     crate::settings::app_dir().map(|d| d.join("themes"))
+}
+
+/// Every theme that can be chosen, by name: the library's, then the user's folders that do not take the place of one.
+pub fn choices() -> Vec<String> {
+    let mut v: Vec<String> = BUILT_IN.iter().map(|(name, _)| name.to_string()).collect();
+    v.extend(list().into_iter().filter(|f| !BUILT_IN.iter().any(|(name, _)| name == f)));
+    v
 }
 
 /// The theme folders there, by name.
@@ -69,7 +91,7 @@ pub fn set(name: &str) {
     if now == name && !name.is_empty() {
         return;
     }
-    let theme = (!name.is_empty()).then(|| dir().map(|d| load(&d.join(name), name))).flatten().map(Arc::new);
+    let theme = (!name.is_empty()).then(|| find(name)).flatten().map(Arc::new);
     theme::set_style(theme.as_ref().map(|t| t.style.clone()).unwrap_or_default());
     if let Ok(mut c) = CURRENT.write() {
         *c = theme;
@@ -92,17 +114,32 @@ fn current() -> Option<Arc<Theme>> {
     CURRENT.read().ok()?.clone()
 }
 
+/// The theme of that name: the user's folder if there is one with a `theme.toml`, else the library's.
+fn find(name: &str) -> Option<Theme> {
+    let folder = dir().map(|d| d.join(name)).filter(|f| f.join("theme.toml").is_file());
+    match folder {
+        Some(folder) => Some(load(&folder, name)),
+        None => BUILT_IN.iter().find(|(n, _)| *n == name).map(|(_, text)| from_text(text, name)),
+    }
+}
+
 /// Reads a theme folder. Colours and shapes that cannot be read are left out and logged.
 pub fn load(folder: &Path, name: &str) -> Theme {
+    match std::fs::read_to_string(folder.join("theme.toml")) {
+        Ok(text) => from_text(&text, name),
+        Err(_) => Theme { name: name.to_string(), ..Default::default() },
+    }
+}
+
+/// Reads a `theme.toml`. Colours and shapes that cannot be read are left out and logged.
+fn from_text(text: &str, name: &str) -> Theme {
     let mut t = Theme { name: name.to_string(), ..Default::default() };
-    if let Ok(text) = std::fs::read_to_string(folder.join("theme.toml")) {
-        match parse_colors(&text) {
-            Ok(Colors { dark, light, black }) => (t.dark, t.light, t.black) = (dark, light, black),
-            Err(e) => log::warn!("theme {name}: theme.toml: {e}"),
-        }
-        if let Ok(style) = parse_style(&text) {
-            t.style = style;
-        }
+    match parse_colors(text) {
+        Ok(Colors { dark, light, black }) => (t.dark, t.light, t.black) = (dark, light, black),
+        Err(e) => log::warn!("theme {name}: theme.toml: {e}"),
+    }
+    if let Ok(style) = parse_style(text) {
+        t.style = style;
     }
     t
 }
@@ -208,7 +245,7 @@ pub fn parse_hex(s: &str) -> Option<Hsla> {
 }
 
 /// Puts the theme's colours over a palette: its dark or light set, as the palette is, and for the pure black theme
-/// its black set over the dark one.
+/// its black set over the dark one. An accent the user chose keeps its place ([`ACCENT_KEYS`]).
 pub fn apply(p: &mut Palette, black: bool) {
     let Some(t) = current() else { return };
     let sets: Vec<&Vec<(String, Hsla)>> = match (p.dark, black) {
@@ -216,7 +253,11 @@ pub fn apply(p: &mut Palette, black: bool) {
         (true, false) => vec![&t.dark],
         (true, true) => vec![&t.dark, &t.black],
     };
+    let own_accent = crate::accent::override_color().is_some();
     for (k, c) in sets.iter().flat_map(|set| set.iter()) {
+        if own_accent && ACCENT_KEYS.contains(&k.as_str()) {
+            continue;
+        }
         if let Some(slot) = field(p, k) {
             *slot = *c;
         }
@@ -302,6 +343,29 @@ mod tests {
         assert_eq!(black.len(), 1, "the black set is read beside the dark one");
         assert!((dark[1].1.alpha - 0.8).abs() < 0.01, "#RRGGBBAA keeps its alpha");
         assert!(parse_colors("[dark\n").is_err());
+    }
+
+    #[test]
+    fn every_theme_of_the_library_is_read_whole() {
+        for (name, text) in BUILT_IN {
+            let table: toml::Table = text.parse().unwrap_or_else(|e| panic!("{name}: {e}"));
+            for (part, value) in &table {
+                let toml::Value::Table(t) = value else { panic!("{name}: {part} is no table") };
+                for (key, v) in t {
+                    if part == "style" {
+                        assert!(STYLE_KEYS.contains(&key.as_str()), "{name}: style.{key} is no key of [style]");
+                    } else {
+                        assert!(["dark", "light", "black"].contains(&part.as_str()), "{name}: [{part}] is no table of a theme");
+                        assert!(COLOR_KEYS.contains(&key.as_str()), "{name}: {part}.{key} is no colour of the palette");
+                        assert!(v.as_str().and_then(parse_hex).is_some(), "{name}: {part}.{key} is no #RRGGBB colour");
+                    }
+                }
+            }
+            let Colors { dark, light, .. } = parse_colors(text).unwrap();
+            assert!(!dark.is_empty() && !light.is_empty(), "{name} has a dark and a light set");
+        }
+        let names: Vec<&str> = BUILT_IN.iter().map(|(n, _)| *n).collect();
+        assert!(names.contains(&"Verre teinté"), "the look this template first wore stays in the library");
     }
 
     #[test]

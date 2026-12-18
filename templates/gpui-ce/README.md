@@ -1,13 +1,14 @@
 # Bodyshell
 
 A desktop app in Rust on **GPUI Community Edition** (gpui-ce), the community fork of GPUI, which draws a background
-blur **inside the window**, something GPUI alone does not do. It wears its own look, **Verre teinté** (tinted glass): a
-window of coloured glass (petrol in the dark, glacier in the light) where the page rests without a card round it, an
-amber accent, smoothed corners (squircles), a one-pixel sheen along the top of panels, and the fonts Instrument Sans
-and JetBrains Mono. Menus, lists, the dialog and islands blur what is under them. Zeron's look is there as a theme
-folder (`docs/themes/Zeron`).
+blur **inside the window**, something GPUI alone does not do. It wears its own look, **Graphite**: a window of glass
+in neutral greys (near black in the dark, pale grey in the light) where the page rests without a card round it, a
+blue accent, smoothed corners (squircles), a one-pixel sheen along the top of panels, and the fonts Instrument Sans
+and JetBrains Mono. Menus, lists, the dialog and islands blur what is under them. A library of themes comes built in,
+to choose in **Appearance › Look**: Verre teinté (the petrol and amber glass this template first wore), Zeron, Nord,
+Catppuccin and Rosé Pine.
 
-Nearly everything in the look can be set: in a theme folder (colours, shapes, fonts, blurs, shadows, titles, sizes,
+Nearly everything in the look can be set: in a theme (colours, shapes, fonts, blurs, shadows, titles, sizes,
 see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English, with French to
 choose in **Appearance › Language** (see [Languages](#languages)). The person who uses the app, or an AI agent working
 for them, can change its look, its navigation pane, its shortcuts and its words without touching the code (see
@@ -41,7 +42,7 @@ npm create bodyshell@latest my-app -- --stack gpui-ce --profile agent
 
 | Module | What it brings |
 | --- | --- |
-| `core` | window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
+| `core` | window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
 | `agents` | the AI agents pages: conversation and composer, orchestration, comparison, driven browser, HTML artifacts (web view preview, sheets, whiteboards), providers and plugins |
 | `gallery` | the Components and Frosted glass pages, which show the controls and the glass |
 
@@ -87,7 +88,7 @@ Good to know:
 
 - Under Windows 11, the blur goes through gpui-ce's DirectX 11 renderer. Under Linux, gpui-ce draws with wgpu: the blur
   of menus, the dialog, islands and text works the same, but the window itself is solid.
-- The window is transparent where nothing is painted, but the petrol glass (`window_bg`, 78 % in the dark) lets little
+- The window is transparent where nothing is painted, but the dark glass (`window_bg`, 78 % in the dark) lets little
   of the desktop show, above all a dark one. The **Window tint** setting (Appearance) lightens it.
 - On closing, gpui-ce writes a few window handle errors to the console (`window not found`, `0x80070578`); when a
   debug build starts, `0x887A002D` only says the DirectX debug layer is not installed. None of this hinders the app.
@@ -138,13 +139,13 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Window: foldable pane, page resting on the glass | `src/app.rs` |
 | Title bar (drawn under Windows, GPUI Kit's elsewhere) and the window's menu | `src/chrome.rs` |
 | Pages Home, Appearance, About | `src/pages/` |
-| "Verre teinté" palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
+| Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Base controls, the 24 base components | `src/controls.rs`, `src/controls/` |
 | Agent components' hues and states (also used by the base pages) | `src/ai/look.rs` |
 | Built-in fonts (Instrument Sans, JetBrains Mono, Geist) | `src/fonts.rs`, `assets/fonts/` |
 | Languages: English texts in the code, their French | `src/i18n.rs`, `locales/fr.toml` |
 | Settings and persistence (`settings.toml`) | `src/settings.rs` |
-| Theme folders (`theme.toml`) | `src/themes.rs`, `docs/themes.md`, `docs/themes/Nord`, `docs/themes/Zeron` |
+| The library of themes and the theme folders (`theme.toml`) | `src/themes.rs`, `assets/themes/`, `docs/themes.md` |
 | User layer an AI agent can change (tokens, layout, shortcuts, words), its journal and its MCP server | `src/custom/`, `docs/customization.md` |
 | The skill that teaches an agent to change the app | `skills/bodyshell-customize/` |
 | The chosen accent colour | `src/accent.rs` |
@@ -205,33 +206,45 @@ The `agents` module adds:
 on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change. The
 accent and the colours of a theme folder or of the user layer are set at run time, so they are not among them.
 
-The look is called **Verre teinté**. The palette is a `Palette` structure (`src/theme.rs`) worked out at each frame
-by `Palette::for_window`: the chosen theme (or the system's), the theme folder's colours over it, the window made
-opaque (`window_opaque`) when nothing shows through, and last the opacity of `window_bg` chosen in **Window tint**.
+The built-in look is called **Graphite**. The palette is a `Palette` structure (`src/theme.rs`) worked out at each
+frame by `Palette::for_window`: the chosen theme (or the system's), the colours of the look chosen in **Appearance ›
+Look** over it, the window made opaque (`window_opaque`) when nothing shows through, and last the opacity of
+`window_bg` chosen in **Window tint**.
 
-| Token | Dark (petrol) | Light (glacier) | Use |
+| Token | Dark | Light | Use |
 |---|---|---|---|
-| `window_bg` | `#07262A` at 78 % (solid: `#0A2226`) | `#E3F0EF` at 72 % (solid: `#E8F2F1`) | The window's glass, laid on the material |
+| `window_bg` | `#141416` at 78 % (solid: `#161618`) | `#F2F2F4` at 72 % (solid: `#F3F3F5`) | The window's glass, laid on the material |
 | `content_bg` | transparent | transparent | The page's background (and its card's, if the style wants one) |
-| `tile_bg` | `#96E1E6` at 7 % | white at 55 % | Cards resting on the page |
-| `card_bg` | `#0F2E32` | `#F4FAF9` | Opaque background of menus and the dialog, frosted glass off |
-| `menu_tint` / `island_tint` | `#0A2B2F` at 25 % / `#0C3135` at 75 % | `#EEF7F6` at 55 % / 60 % | The two glasses' tints |
-| `scrim` / `shadow` / `island_shadow` | `#011012` at 40 % / `#000A0C` at 40 % / at 40 % | `#06262A` at 20 % / 16 % / 12 % | The veil under the dialog, the panels' and islands' shadows |
-| `border` / `divider` | `#A0EBF0` at 14 % / 8 % | `#0A3C42` at 14 % / 9 % | Edges and separators |
-| `text` | `#E3F2F1` | `#0E2A2D` | Main text |
+| `tile_bg` | white at 6 % | white at 55 % | Cards resting on the page |
+| `card_bg` | `#1E1E21` | `#FAFAFB` | Opaque background of menus and the dialog, frosted glass off |
+| `menu_tint` / `island_tint` | `#1C1C1F` at 25 % / `#1E1E21` at 75 % | `#F7F7F8` at 55 % / 60 % | The two glasses' tints |
+| `scrim` / `shadow` / `island_shadow` | black at 40 % / 40 % / 40 % | black at 20 % / 16 % / 12 % | The veil under the dialog, the panels' and islands' shadows |
+| `border` / `divider` | white at 12 % / 7 % | black at 12 % / 8 % | Edges and separators |
+| `text` | `#EDEDEF` | `#1B1B1F` | Main text |
 | `text_secondary` / `text_tertiary` | text at 64 % / 44 % | text at 68 % / 48 % | Secondary texts |
-| `accent` | `#F0A04B` (amber) | `#A3540E` (deep amber) | Selection, switches, the open page's row |
+| `accent` | `#6EA8FE` (blue) | `#2563EB` (deeper blue) | Selection, switches, the open page's row |
 | `accent_text` | dark ink or white, by the accent (`theme::ink_on`) | | Text on the accent |
 | `primary_bg` / `primary_text` | the accent and its ink | the accent and its ink | Main button |
-| `secondary_bg` / `secondary_hover` | `#96E1E6` at 10 % / 15 % | `#0A3C42` at 6 % / 10 % | Standard button |
-| `field_bg` / `field_edge` | `#021417` at 32 % / `#A0EBF0` at 12 % | white at 60 % / `#0A3C42` at 14 % | Fields and lists |
-| `switch_track` | `#A0EBF0` at 16 % | `#0A3C42` at 12 % | An off switch's track, a slider's rail |
-| `hover` / `pressed` / `selection` | `#A0EBF0` at 7 % / 12 %, accent at 15 % | `#0A3C42` at 5 % / 9 %, white at 72 % | Hover, press, chosen row |
+| `secondary_bg` / `secondary_hover` | white at 8 % / 13 % | black at 6 % / 10 % | Standard button |
+| `field_bg` / `field_edge` | black at 32 % / white at 10 % | white at 60 % / black at 14 % | Fields and lists |
+| `switch_track` | white at 14 % | black at 12 % | An off switch's track, a slider's rail |
+| `hover` / `pressed` / `selection` | white at 6 % / 10 %, accent at 15 % | black at 5 % / 9 %, accent at 12 % | Hover, press, chosen row |
 | `danger` / `info` | `#FF8F7A` / `#6CC3F0` | `#B9412F` / `#1C6FB8` | Tones of alerts, toasts and badges |
 | `success` / `warning` | `#6FD39B` / `#F2C14E` | `#1F7A4D` / `#8F5B00` | The same, for what went well and what needs care |
 
 The black (OLED) theme starts from the dark one with a solid `#000000` window and stronger edges. An accent chosen in
-Appearance replaces the amber everywhere, main button included, with the ink that reads on it.
+Appearance replaces the blue everywhere, main button included, with the ink that reads on it, and a theme of the
+library does not lay its own accent over it.
+
+### The library of themes
+
+**Appearance › Look** offers Graphite and the themes built into the app, each a `theme.toml` of `assets/themes/`
+listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the template's first look), **Zeron**
+(neutral greys, a violet accent, Geist and the page in a card), **Nord**, **Catppuccin** (Mocha and Latte) and **Rosé
+Pine** (main and Dawn). A theme lays its colours over Graphite's and may change its style; the user's theme folders
+follow them in the list, and a folder named as a theme of the library takes its place, to change it without building
+the app again. To add a theme to the library, put its `theme.toml` in `assets/themes/` and its line in
+`themes::BUILT_IN`; the test `every_theme_of_the_library_is_read_whole` checks every key and colour.
 
 The shapes, fonts and details are the **style** (`theme::Style`, read through `theme::style()`): corners (16, 10 and
 22 px, smoothing 0.6), sheen, page on the glass or in a card, the blurs (20 and 24 px) and shadows of the two glasses,
@@ -252,14 +265,15 @@ Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Suppo
 |---|---|---|---|
 | Language | `language` | `en`, `fr` | `en` |
 | App theme | `theme` | `system`, `light`, `dark`, `black` (pure black, OLED) | `system` |
-| Accent colour | `accent_color` | empty (the theme's amber) or `#RRGGBB`; 7 suggested colours and a free field | empty |
+| Accent colour | `accent_color` | empty (the look's own: Graphite's blue, or the theme's) or `#RRGGBB`; 7 suggested colours and a free field | empty |
 | Window material | `backdrop` | `acrylic`, `mica`, `micaalt`, `solid` | `acrylic` |
 | Window tint | `window_tint` | absent (the theme's: 78 % in the dark, 72 % in the light) or 0 to 100 (percent) | absent |
 | Frosted glass | `glass` | `true`, `false` | `true` |
+| Glass cards | `card_glass` | `true` (the cards on the page blur what is under them, with the islands' blur), `false` | `false` |
 | Animations | `animations` | `system` (follows Windows' setting), `on`, `off` | `system` |
 | Font | `font` | absent (Instrument Sans, or the theme folder's) or an installed font | absent |
 | Text size | `font_scale` | 87, 93, 100 or 112 (percent) | 100 |
-| Theme folder | `theme_folder` | empty or the name of a folder of `themes` | empty |
+| Look | `theme_folder` | empty (Graphite), the name of a theme of the library or of a folder of `themes` | empty |
 | Shapes, layout, page titles, code font | `[style]` table | the keys of a theme's `[style]` (`radius`, `smoothing`, `sheen`, `blur_menu`, `row_height`, `sidebar_width`, `title_size`, `mono`…), over the theme | empty |
 | Navigation pane folded | `sidebar_collapsed` | `true`, `false` (title bar button) | `false` |
 <!-- @bodyshell:if agents -->

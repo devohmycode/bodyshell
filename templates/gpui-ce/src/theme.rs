@@ -1,11 +1,12 @@
-//! The palette and the look: Bodyshell's own "Verre teinté" (tinted glass). The window is glass with a colour of its
-//! own, petrol in the dark and glacier in the light, and the page rests on it with no card around it; what floats
-//! over the page (menus, dialogs, islands) is frosted: a tint over a blur of what is under it, which gpui-ce draws
-//! inside the window ([`Glass`]), with a thin sheen of light along its top edge. Corners are smoothed (squircles) and
-//! the accent is amber. A pure black (OLED) variant lets nothing through.
+//! The palette and the look: Graphite, the built-in one. The window is a glass of neutral greys, near black in the
+//! dark and pale grey in the light, and the page rests on it with no card around it; what floats over the page
+//! (menus, dialogs, islands) is frosted: a tint over a blur of what is under it, which gpui-ce draws inside the window
+//! ([`Glass`]), with a thin sheen of light along its top edge. Corners are smoothed (squircles) and the accent is
+//! blue. A pure black (OLED) variant lets nothing through.
 //!
-//! The shapes and fonts a theme folder may change are [`Style`]; `docs/themes/Zeron` gives back the look this
-//! template first wore. The palette's shape and the theme folders come from rustyfiles (`rf-app/src/theme.rs`, MIT).
+//! The themes of the library (`themes::BUILT_IN`: Verre teinté, Zeron, Nord ...) and the user's theme folders lay
+//! their colours over this palette and may change the shapes and fonts, [`Style`]. The palette's shape and the theme
+//! folders come from rustyfiles (`rf-app/src/theme.rs`, MIT).
 //!
 //! The look reads the appearance chosen (light or dark, material, glass, tint) through [`set_source`], which the
 //! app's settings call at start-up; without it, it takes [`Appearance::default`]. So this file, with `accent.rs`,
@@ -23,6 +24,8 @@ pub struct Palette {
     pub dark: bool,
     /// Whether menus, dialogs and islands blur what is under them (the "Frosted glass" setting).
     pub glass: bool,
+    /// Whether the cards on the page blur what is under them (the "Glass cards" setting).
+    pub card_glass: bool,
     /// The window's scrim over the system's material (semi-transparent so the desktop's colour shows through).
     pub window_bg: Hsla,
     /// What the window wears where nothing shows through it (no material, or the "Uni" one): a solid colour.
@@ -114,9 +117,9 @@ pub fn ink_on(fill: u32) -> Hsla {
     if luminance > 0.36 { hex(0x1C1206) } else { hex(0xFFFFFF) }
 }
 
-/// The accent of Verre teinté: amber, warm in the dark, deeper on the glacier glass.
-pub const ACCENT_DARK: u32 = 0xF0A04B;
-pub const ACCENT_LIGHT: u32 = 0xA3540E;
+/// The accent of Graphite: a soft blue in the dark (with a dark ink on it), a deeper one in the light (white on it).
+pub const ACCENT_DARK: u32 = 0x6EA8FE;
+pub const ACCENT_LIGHT: u32 = 0x2563EB;
 
 /// How the navigation pane marks the page shown.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -161,7 +164,7 @@ pub mod bounds {
     pub const PAGE_PADDING: RangeInclusive<f32> = 8.0..=72.0;
 }
 
-/// The shapes, fonts and details of the look: Verre teinté's by default, which a theme folder's `[style]` table may
+/// The shapes, fonts and details of the look: Graphite's by default, which a theme's `[style]` table may
 /// change (`themes::parse_style`), and the user's settings over both ([`StyleOverrides`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Style {
@@ -317,7 +320,7 @@ impl StyleOverrides {
             s.mono = mono.to_string();
         }
         if let Some(r) = self.radius.filter(|r| r.is_finite()) {
-            // the small and the dialog corners follow, in the theme's proportions (Verre teinté's if it has none)
+            // the small and the dialog corners follow, in the theme's proportions (Graphite's if it has none)
             let r = r.clamp(*bounds::RADIUS.start(), *bounds::RADIUS.end());
             let (small, dialog) = if s.radius > 0. { (s.radius_small / s.radius, s.radius_dialog / s.radius) } else { (0.625, 1.375) };
             s.radius = r;
@@ -361,7 +364,7 @@ static LAYER_STYLE: RwLock<Option<(Option<String>, StyleOverrides)>> = RwLock::n
 static OVERRIDES: RwLock<Option<StyleOverrides>> = RwLock::new(None);
 static STYLE: RwLock<Option<Style>> = RwLock::new(None);
 
-/// The style in use: Verre teinté's, the theme folder's changes over it, the user layer's, then the user's.
+/// The style in use: Graphite's, the theme's changes over it, the user layer's, then the user's.
 pub fn style() -> Style {
     STYLE.read().ok().and_then(|s| s.clone()).unwrap_or_default()
 }
@@ -523,6 +526,8 @@ pub struct Appearance {
     pub backdrop: BackdropPref,
     /// Whether menus, dialogs and islands blur what is under them.
     pub glass: bool,
+    /// Whether the cards on the page blur what is under them.
+    pub card_glass: bool,
     /// How much the window's tint hides its material, in percent; none for the theme's own.
     pub window_tint: Option<u8>,
     /// Whether things move: the spinner, the progress bar.
@@ -533,7 +538,7 @@ pub struct Appearance {
 
 impl Default for Appearance {
     fn default() -> Self {
-        Self { theme: ThemePref::System, backdrop: BackdropPref::Acrylic, glass: true, window_tint: None, animations: true, materials: false }
+        Self { theme: ThemePref::System, backdrop: BackdropPref::Acrylic, glass: true, card_glass: false, window_tint: None, animations: true, materials: false }
     }
 }
 
@@ -576,100 +581,101 @@ impl Glass {
 }
 
 impl Palette {
-    /// Glacier: a pale aqua glass, deep teal ink, amber accent.
+    /// Graphite in the light: a pale grey glass, near-black ink, blue accent.
     pub fn light() -> Self {
         let accent = crate::accent::override_color().unwrap_or(ACCENT_LIGHT);
         let ink = ink_on(accent);
         Self {
             dark: false,
             glass: true,
-            window_bg: hex8(0xE3F0EFB8),
-            window_opaque: hex(0xE8F2F1),
-            titlebar_bg: hexa(0xE3F0EF, 0.0),
-            sidebar_bg: hexa(0xE3F0EF, 0.0),
-            content_bg: hexa(0xE3F0EF, 0.0),
-            card_bg: hex(0xF4FAF9),
-            bar_bg: hexa(0xF4FAF9, 0.0),
+            card_glass: false,
+            window_bg: hex8(0xF2F2F4B8),
+            window_opaque: hex(0xF3F3F5),
+            titlebar_bg: hexa(0xF2F2F4, 0.0),
+            sidebar_bg: hexa(0xF2F2F4, 0.0),
+            content_bg: hexa(0xF2F2F4, 0.0),
+            card_bg: hex(0xFAFAFB),
+            bar_bg: hexa(0xFAFAFB, 0.0),
             tile_bg: hex8(0xFFFFFF8C),
             tile_hover: hex8(0xFFFFFFC7),
-            border: hex8(0x0A3C4224),
-            divider: hex8(0x0A3C4216),
-            text: hex(0x0E2A2D),
-            text_secondary: hexa(0x0E2A2D, 0.68),
-            text_tertiary: hexa(0x0E2A2D, 0.48),
+            border: hex8(0x0000001F),
+            divider: hex8(0x00000014),
+            text: hex(0x1B1B1F),
+            text_secondary: hexa(0x1B1B1F, 0.68),
+            text_tertiary: hexa(0x1B1B1F, 0.48),
             accent: hex(accent),
             accent_text: ink,
-            hover: hex8(0x0A3C420D),
-            pressed: hex8(0x0A3C4217),
-            // (a lens of white on the glacier glass: an amber wash would turn grey on it)
-            selection: hex8(0xFFFFFFB8),
+            hover: hex8(0x0000000D),
+            pressed: hex8(0x00000017),
+            selection: hexa(accent, 0.12),
             selection_border: hexa(accent, 0.55),
-            tab_active: hex8(0x0A3C421A),
+            tab_active: hex8(0x0000001A),
             danger: hex(0xB9412F),
             info: hex(0x1C6FB8),
             success: hex(0x1F7A4D),
             warning: hex(0x8F5B00),
             primary_bg: hex(accent),
             primary_text: ink,
-            secondary_bg: hex8(0x0A3C420F),
-            secondary_hover: hex8(0x0A3C421A),
+            secondary_bg: hex8(0x0000000F),
+            secondary_hover: hex8(0x0000001A),
             destructive_bg: hex(0xB9412F),
             field_bg: hex8(0xFFFFFF99),
-            field_edge: hex8(0x0A3C4224),
-            switch_track: hex8(0x0A3C421F),
-            menu_tint: hex8(0xEEF7F68C),
-            island_tint: hex8(0xEEF7F699),
-            scrim: hex8(0x06262A33),
-            shadow: hex8(0x06262A29),
-            island_shadow: hex8(0x06262A1F),
+            field_edge: hex8(0x00000024),
+            switch_track: hex8(0x0000001F),
+            menu_tint: hex8(0xF7F7F88C),
+            island_tint: hex8(0xF7F7F899),
+            scrim: hex8(0x00000033),
+            shadow: hex8(0x00000029),
+            island_shadow: hex8(0x0000001F),
         }
     }
 
-    /// Petrol: a deep teal glass, pale aqua ink, amber accent.
+    /// Graphite in the dark: a near-black glass, pale grey ink, blue accent.
     pub fn dark() -> Self {
         let accent = crate::accent::override_color().unwrap_or(ACCENT_DARK);
         let ink = ink_on(accent);
         Self {
             dark: true,
             glass: true,
-            window_bg: hex8(0x07262AC7),
-            window_opaque: hex(0x0A2226),
-            titlebar_bg: hexa(0x07262A, 0.0),
-            sidebar_bg: hexa(0x07262A, 0.0),
-            content_bg: hexa(0x07262A, 0.0),
-            card_bg: hex(0x0F2E32),
-            bar_bg: hexa(0x0F2E32, 0.0),
-            tile_bg: hex8(0x96E1E612),
-            tile_hover: hex8(0x96E1E61F),
-            border: hex8(0xA0EBF024),
-            divider: hex8(0xA0EBF014),
-            text: hex(0xE3F2F1),
-            text_secondary: hexa(0xE3F2F1, 0.64),
-            text_tertiary: hexa(0xE3F2F1, 0.44),
+            card_glass: false,
+            window_bg: hex8(0x141416C7),
+            window_opaque: hex(0x161618),
+            titlebar_bg: hexa(0x141416, 0.0),
+            sidebar_bg: hexa(0x141416, 0.0),
+            content_bg: hexa(0x141416, 0.0),
+            card_bg: hex(0x1E1E21),
+            bar_bg: hexa(0x1E1E21, 0.0),
+            tile_bg: hex8(0xFFFFFF0F),
+            tile_hover: hex8(0xFFFFFF1A),
+            border: hex8(0xFFFFFF1F),
+            divider: hex8(0xFFFFFF12),
+            text: hex(0xEDEDEF),
+            text_secondary: hexa(0xEDEDEF, 0.64),
+            text_tertiary: hexa(0xEDEDEF, 0.44),
             accent: hex(accent),
             accent_text: ink,
-            hover: hex8(0xA0EBF012),
-            pressed: hex8(0xA0EBF01F),
+            hover: hex8(0xFFFFFF0F),
+            pressed: hex8(0xFFFFFF1A),
             selection: hexa(accent, 0.15),
             selection_border: hexa(accent, 0.6),
-            tab_active: hex8(0xA0EBF01F),
+            tab_active: hex8(0xFFFFFF1A),
             danger: hex(0xFF8F7A),
             info: hex(0x6CC3F0),
             success: hex(0x6FD39B),
             warning: hex(0xF2C14E),
             primary_bg: hex(accent),
             primary_text: ink,
-            secondary_bg: hex8(0x96E1E61A),
-            secondary_hover: hex8(0x96E1E626),
+            secondary_bg: hex8(0xFFFFFF14),
+            secondary_hover: hex8(0xFFFFFF21),
             destructive_bg: hex(0xC9483A),
-            field_bg: hex8(0x02141752),
-            field_edge: hex8(0xA0EBF01F),
-            switch_track: hex8(0xA0EBF029),
-            menu_tint: hex8(0x0A2B2F40),
-            island_tint: hex8(0x0C3135BF),
-            scrim: hex8(0x01101266),
-            shadow: hex8(0x000A0C66),
-            island_shadow: hex8(0x000A0C66),
+            field_bg: hex8(0x00000052),
+            field_edge: hex8(0xFFFFFF1A),
+            switch_track: hex8(0xFFFFFF24),
+            menu_tint: hex8(0x1C1C1F40),
+            island_tint: hex8(0x1E1E21BF),
+            scrim: hex8(0x00000066),
+            shadow: hex8(0x00000066),
+            island_shadow: hex8(0x00000066),
         }
     }
 
@@ -711,6 +717,7 @@ impl Palette {
             }
         };
         p.glass = s.glass;
+        p.card_glass = s.card_glass;
         let shows_through = window_shows_through(s);
         if let Some(source) = cx.try_global::<Source>() {
             (source.colors)(&mut p, s);
@@ -737,7 +744,7 @@ impl Palette {
         }
     }
 
-    /// The shadow under a menu or a dialog: deep and soft in Verre teinté (the style's `menu_depth`).
+    /// The shadow under a menu or a dialog: deep and soft in Graphite (the style's `menu_depth`).
     pub fn menu_shadow(&self) -> Vec<BoxShadow> {
         shadow_of(self.shadow, read_style(|s| s.menu_depth))
     }
@@ -788,6 +795,13 @@ pub fn glass(panel: Div, p: &Palette, kind: Glass) -> Div {
         Glass::Menu => panel.border_color(p.border).shadow(p.menu_shadow()),
         Glass::Island => panel.border_color(p.divider).shadow(p.island_shadow()),
     }
+}
+
+/// The blur a card on the page puts on what is under it: the islands' (the style's `blur_island`) with the "Glass
+/// cards" setting on, none with it off. The blur reaches what the app draws under the card; the desktop behind the
+/// window is the material's (Acrylic) to blur.
+pub fn card_blur(p: &Palette) -> Pixels {
+    if p.card_glass { Glass::Island.blur() } else { px(0.) }
 }
 
 /// The material a window may ask for: the one wanted where the system has materials, else opaque.
@@ -848,7 +862,7 @@ mod tests {
     #[test]
     fn the_tint_chosen_replaces_only_the_opacity_of_the_window() {
         let dark = Palette::dark().window_bg;
-        assert_eq!(tint_percent(dark), 78, "the petrol glass lets a little over a fifth through");
+        assert_eq!(tint_percent(dark), 78, "the dark glass lets a little over a fifth through");
         assert_eq!(tint_percent(Palette::light().window_bg), 72);
         assert_eq!(with_tint(dark, None), dark);
         let light_veil = with_tint(dark, Some(35));

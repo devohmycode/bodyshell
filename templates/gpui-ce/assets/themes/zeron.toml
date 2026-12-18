@@ -1,8 +1,9 @@
 # Zeron (https://github.com/zeronsh/zeron, MIT): the look this template wore before "Verre teinté", from the
 # zeron-dark and zeron-light themes of its design system. Neutral greys, a dusk violet accent, Geist, circular corners
 # of 8, 12 and 16 px, the page set in a card in the window's glass, and the system's monospace font for code.
-# Copy the "Zeron" folder into the themes folder, then choose it in Appearance > Theme folder.
-# A colour is #RRGGBB or #RRGGBBAA. What is left out keeps the built-in look.
+# Built into the app: choose it in Appearance > Look. To change it, copy this file as theme.toml into a folder of the
+# themes folder (a folder named "Zeron" takes its place). A colour is #RRGGBB or #RRGGBBAA. What is left out keeps
+# Graphite, the built-in look.
 
 [style]
 font = "Geist"
@@ -88,7 +89,7 @@ selection = "#FFFFFFEB"
 selection_border = "#7A55C499"
 tab_active = "#1A1A1A1A"
 danger = "#C54744"
-info = "#3375D4"
+info = "#2C69C2"
 primary_bg = "#1B1B1D"
 primary_text = "#FFFFFF"
 secondary_bg = "#0000000D"

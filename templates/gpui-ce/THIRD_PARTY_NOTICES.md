@@ -1,7 +1,7 @@
 # Third-party notices
 
 This template is MIT-licensed (see `LICENSE`). It reuses code from rustyfiles, takes its hue palette from Zeron (and
-offers Zeron's look as an optional theme folder), and builds on the components below.
+offers Zeron's look as a theme of its library), and builds on the components below.
 <!-- @bodyshell:if agents -->
 Its AI agents' pages follow Zeron's agent components and draw the providers' marks from Lobe Icons.
 <!-- @bodyshell:end -->
@@ -20,10 +20,10 @@ written in `src/accent.rs` (`rf-win/src/accent.rs`), the appearance settings of 
 (`rf-app/src/settings.rs`), the controls' functions, the expander and the slider's handling in `src/controls/`
 (`rf-app/src/settings_view.rs`), the build script and the resource file, and `docs/themes.md`.
 
-The built-in look, "Verre teinté" (its colours, shapes, sheen and the page resting on the glass), is the template's
-own. Taken from Zeron: the hue palette and the states of the agent components (`ui/ds/palette.luau`,
+The built-in look, Graphite (its colours, shapes, sheen and the page resting on the glass), and the Verre teinté
+theme of the library are the template's own. Taken from Zeron: the hue palette and the states of the agent components (`ui/ds/palette.luau`,
 `ui/ds/status.luau`), the shapes of the agent components (the composer and its mentions, the model picker, the activity
-rail, the kbd, stat and segmented controls), and, in the optional theme folder `docs/themes/Zeron`, the colours of its
+rail, the kbd, stat and segmented controls), and, in the Zeron theme of the library (`assets/themes/zeron.toml`), the colours of its
 `zeron-dark.json` and `zeron-light.json` themes with its radii and its page card, redrawn in Rust. No Luau code is
 included.
 
@@ -68,7 +68,7 @@ build, with their licences, comes from `cargo tree` or from a tool such as `carg
 |---|---|---|---|
 | Instrument Sans (Regular, Medium, SemiBold, Bold): the interface | SIL Open Font License 1.1, Copyright 2022 The Instrument Sans Project Authors | https://github.com/Instrument/instrument-sans | `assets/fonts/InstrumentSans-OFL.txt` |
 | JetBrains Mono (Regular, Medium, Bold): code | SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | `assets/fonts/JetBrainsMono-OFL.txt` |
-| Geist (Regular, Medium, SemiBold, Bold): for the Zeron theme folder | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font | `assets/fonts/Geist-OFL.txt` |
+| Geist (Regular, Medium, SemiBold, Bold): for the Zeron theme | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font | `assets/fonts/Geist-OFL.txt` |
 
 The fonts are built into the executable (the static instances served by Google Fonts). The OFL asks that the licence
 travel with the fonts: ship the three `assets/fonts/*-OFL.txt` files (or these notices with their text) with your
@@ -121,13 +121,16 @@ code is GPL-3.0 and was not read or copied: only what its public documentation d
 
 <!-- @bodyshell:end -->
 
-## Example theme
+## Themes of the library
 
 | Component | Licence | Project |
 |---|---|---|
-| Nord palette (`docs/themes/Nord/theme.toml`, adapted to this palette) | MIT, Copyright (c) 2016-present Sven Greb | https://github.com/nordtheme/nord |
+| Nord palette (`assets/themes/nord.toml`, adapted to this palette) | MIT, Copyright (c) 2016-present Sven Greb | https://github.com/nordtheme/nord |
+| Catppuccin palette, Mocha and Latte (`assets/themes/catppuccin.toml`, adapted to this palette) | MIT, Copyright (c) 2021 Catppuccin | https://github.com/catppuccin/catppuccin |
+| Rosé Pine palette, main and Dawn (`assets/themes/rose-pine.toml`, adapted to this palette) | MIT, Copyright (c) 2023 Rosé Pine | https://github.com/rose-pine/rose-pine-theme |
 
-The Nord example is an adaptation to this app's surfaces, not an official port.
+These themes are adaptations to this app's surfaces, not official ports; some tones are deepened or lightened so that
+text reads at 4.5:1.
 
 ## Not included
 

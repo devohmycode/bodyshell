@@ -84,7 +84,7 @@ pub fn render(_shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<A
         controls::page_header(
             p,
             &tr_with("Welcome to {app}", &[("app", &crate::APP_NAME)]),
-            tr("A starting point for a Rust desktop app with GPUI Community Edition, in “Tinted glass”: a window of coloured glass where the page rests, smoothed corners, appearance settings that are remembered, and frosted panels."),
+            tr("A starting point for a Rust desktop app with GPUI Community Edition, in Graphite: a window of grey glass where the page rests, a library of themes, smoothed corners, appearance settings that are remembered, and frosted panels."),
         ),
         tiles.into_any_element(),
         // @bodyshell:if agents

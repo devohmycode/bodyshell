@@ -26,7 +26,7 @@ pub fn render(_shell: &mut Shell, p: &Palette, _cx: &mut Context<Shell>) -> Vec<
                 .min_w_0()
                 .gap_1()
                 .child(h_flex().gap_2().items_center().child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child(crate::APP_NAME)).child(controls::chip(p, tr_with("Version {version}", &[("version", &env!("CARGO_PKG_VERSION"))]))))
-                .child(div().text_sm().text_color(p.text_secondary).child(tr("A trial of the GPUI template on gpui-ce: the “Tinted glass” look and frosted glass inside the window."))),
+                .child(div().text_sm().text_color(p.text_secondary).child(tr("A trial of the GPUI template on gpui-ce: the Graphite look, a library of themes and frosted glass inside the window."))),
         );
     let settings_dir = crate::settings::app_dir();
     let shown = settings_dir.as_ref().map(|d| d.display().to_string()).unwrap_or_else(|| tr("Not found on this system").into());
@@ -37,7 +37,7 @@ pub fn render(_shell: &mut Shell, p: &Palette, _cx: &mut Context<Shell>) -> Vec<
         controls::section(p, tr("Technology")),
         controls::card(p, L::Component, tr("Rust and gpui-ce"), Some(tr("Edition 2024. GPUI Community Edition draws the interface on the GPU, background blur included.")), controls::chip(p, "gpui-ce 0.3")),
         controls::card(p, L::Blocks, tr("GPUI Kit for gpui-ce"), Some(tr("The gpui-ce organisation's port of GPUI Kit: fields, tooltips, title bar, Lucide icons")), controls::chip(p, "gpui_ce_kit 0.3")),
-        controls::card(p, L::Paintbrush, tr("Look and fonts"), Some(tr("“Tinted glass”, Bodyshell's own. Instrument Sans and JetBrains Mono (SIL OFL 1.1). The agent components follow Zeron (MIT).")), controls::chip(p, "OFL, MIT")),
+        controls::card(p, L::Paintbrush, tr("Look and fonts"), Some(tr("Graphite, Bodyshell's own, and a library of themes. Instrument Sans and JetBrains Mono (SIL OFL 1.1). The agent components follow Zeron (MIT).")), controls::chip(p, "OFL, MIT")),
         controls::card(p, L::Settings, tr("Settings and themes"), Some(tr("Taken from rustyfiles, under the MIT licence")), controls::chip(p, "MIT")),
         controls::section(p, tr("Files")),
         controls::card(

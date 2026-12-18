@@ -2,7 +2,7 @@
 //! kinds of glass over it (and the same tint with no blur, to compare), the controls that wear the glass, blurred
 //! content, and an island resting over the foot of the page.
 //!
-//! The two kinds of glass are those of the look (`theme::Glass`): a petrol or glacier tint, a sheen along the top.
+//! The two kinds of glass are those of the look (`theme::Glass`): the theme's tint, a sheen along the top.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::{Icon, h_flex, v_flex};
@@ -65,6 +65,42 @@ fn scene(p: &Palette) -> AnyElement {
         .into_any_element()
 }
 
+/// A scene with a card of the page over it: blurred with the "Glass cards" setting, the tint alone without it.
+fn card_scene(p: &Palette) -> AnyElement {
+    let blur = theme::card_blur(p);
+    let recipe = if blur > px(0.) {
+        tr_with("Glass cards, {blur} px blur", &[("blur", &f32::from(blur))])
+    } else {
+        tr("Glass cards off: the tint alone").to_string()
+    };
+    div()
+        .relative()
+        .w_full()
+        .h(px(150.))
+        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
+        .overflow_hidden()
+        .border_1()
+        .border_color(p.divider)
+        .bg(linear_gradient(135., linear_color_stop(theme::hex(0x7C5FD0), 0.), linear_color_stop(theme::hex(0xC25A14), 1.)))
+        .child(disc(0x73C580, 120., 40., -30.))
+        .child(disc(0x74ACFE, 90., 260., 70.))
+        .child(disc(0xEC83B7, 110., 480., -20.))
+        .child(div().absolute().left(px(24.)).top(px(46.)).text_size(px(54.)).line_height(px(60.)).font_weight(FontWeight::BOLD).text_color(white()).whitespace_nowrap().child(crate::APP_NAME))
+        .child(
+            controls::shell(p)
+                .absolute()
+                .left(px(120.))
+                .top(px(28.))
+                .w(px(280.))
+                .p_4()
+                .gap_1()
+                .text_color(p.text)
+                .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("A card over the scene")))
+                .child(div().text_xs().text_color(p.text_secondary).child(recipe)),
+        )
+        .into_any_element()
+}
+
 /// A few lines for the island to rest over: they pass under it as the page scrolls.
 fn filler(p: &Palette) -> AnyElement {
     let swatch = |color: u32, name: &str| {
@@ -113,6 +149,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
     let (private, choice) = (shell.demo.private, shell.demo.choice.min(VIEW_LABELS.len() - 1));
     let last_action = shell.demo.last_action.clone();
     let glass_on = settings::get(cx).glass;
+    let card_glass_on = settings::get(cx).card_glass;
 
     let menu_pick = {
         let shell = cx.entity().downgrade();
@@ -167,7 +204,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
         controls::page_header(
             p,
             tr("Frosted glass"),
-            tr("A glass panel blurs what is under it, inside the window: a tint over a blur, a fine edge, a shadow. GPUI alone does not draw this blur, gpui-ce adds it. A petrol or glacier tint, a one-pixel sheen along the top and smoothed corners: that is the “Tinted glass” look."),
+            tr("A glass panel blurs what is under it, inside the window: a tint over a blur, a fine edge, a shadow. GPUI alone does not draw this blur, gpui-ce adds it. The theme's tint, a one-pixel sheen along the top and smoothed corners: that is the look of the glass."),
         ),
         controls::section(p, tr("The two glasses, over a scene of colours")),
         scene(p),
@@ -189,6 +226,15 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
             tr("Frosted glass"),
             Some(tr("The same setting as in Appearance. Without it, menus, the dialog and islands are opaque.")),
             controls::switch("glass-setting", p, glass_on, |_, cx| settings::update(cx, |s| s.glass = !s.glass)),
+        ),
+        controls::section(p, tr("Glass cards")),
+        card_scene(p),
+        controls::card(
+            p,
+            L::LayoutGrid,
+            tr("Glass cards"),
+            Some(tr("The same setting as in Appearance. Without it, the cards are a tint with no blur.")),
+            controls::switch("glass-card-setting", p, card_glass_on, |_, cx| settings::update(cx, |s| s.card_glass = !s.card_glass)),
         ),
         super::appearance::tint_card("glass-window-tint", p, cx),
         controls::section(p, tr("Under the island")),
