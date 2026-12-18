@@ -269,10 +269,10 @@
 "Orange" = "Orange"
 "Green" = "Vert"
 # @bodyshell:end
-"Blue" = "Bleu"
+"Amber" = "Ambre"
 "Pink" = "Rose"
 # @bodyshell:if gallery
-"Amber" = "Ambre"
+"Blue" = "Bleu"
 "Cyan" = "Cyan"
 "Red" = "Rouge"
 "Scroll the page: these colours and this text pass under the island, which blurs them as they go. The blur follows what is under it frame by frame, with nothing frozen." = "Faites défiler la page : ces couleurs et ce texte passent sous l'îlot, qui les floute à mesure. Le flou suit ce qui est dessous image par image, sans rien figer."
@@ -393,10 +393,12 @@
 "Graphite (default)" = "Graphite (par défaut)"
 "Glass cards" = "Cartes en verre"
 "The cards on the page blur what is under them, as the islands do. The desktop behind the window is the material's to blur." = "Les cartes de la page floutent ce qui est sous elles, comme les îlots. Le bureau derrière la fenêtre, c'est au matériau de le flouter."
+# @bodyshell:if gallery
 "A card over the scene" = "Une carte sur la scène"
 "Glass cards, {blur} px blur" = "Cartes en verre, flou de {blur} px"
 "Glass cards off: the tint alone" = "Cartes en verre désactivées : la teinte seule"
 "The same setting as in Appearance. Without it, the cards are a tint with no blur." = "Le même réglage que dans Apparence. Sans lui, les cartes sont une teinte sans flou."
+# @bodyshell:end
 "Graphite by default, a theme of the library, or one of yours from the themes folder" = "Graphite par défaut, un thème de la bibliothèque, ou l'un des vôtres dans le dossier des thèmes"
 "Themes folder" = "Dossier des thèmes"
 "Each subfolder with a theme.toml is a theme; one named as a theme of the library takes its place. docs/themes.md tells how." = "Chaque sous-dossier avec un theme.toml est un thème ; un dossier du nom d'un thème de la bibliothèque prend sa place. docs/themes.md explique comment."
