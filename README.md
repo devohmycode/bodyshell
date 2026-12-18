@@ -192,7 +192,8 @@ first release, it takes the default branch.
 
 The tool is released on npm by tagging the repository `create-bodyshell-v<version>`, the version of its
 `package.json`: the Release workflow (`.github/workflows/release.yml`) tests it, then publishes it with a
-provenance statement. Run by hand, the workflow tests and packs without publishing.
+provenance statement. It publishes as the package's trusted publisher on npmjs.com, through GitHub's OIDC identity,
+without a token. Run by hand, the workflow tests and packs without publishing.
 
 ## Licence
 
