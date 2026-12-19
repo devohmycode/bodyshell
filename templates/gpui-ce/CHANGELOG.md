@@ -3,7 +3,9 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
-## Unreleased
+## 0.2.0 — 2026-12-19
+
+Needs create-bodyshell 0.6.0 or later: an older one puts the `live-agent` module in the `full` profile.
 
 ### Added
 
