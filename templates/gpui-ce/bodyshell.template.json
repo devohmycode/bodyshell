@@ -44,6 +44,7 @@
         "src/ai/provider.rs",
         "src/ai/usage.rs",
         "src/artifacts/**",
+        "src/live/**",
         "src/pages/agents.rs",
         "src/pages/artifacts.rs",
         "src/pages/artifacts/**",

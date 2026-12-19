@@ -7,6 +7,7 @@
 //! the replies to what is sent, the HTML preview) and redraws only while one of those pages is shown and something
 //! moved.
 
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
@@ -16,6 +17,7 @@ use crate::ai::chat::{Leave, Review};
 use crate::ai::composer::{self, Mention};
 use crate::app::{Page, Shell};
 use crate::i18n::{tr, tr_key};
+use crate::live::{self, Agent as _};
 
 pub struct AiDemo {
     // ---- conversation
@@ -41,6 +43,19 @@ pub struct AiDemo {
     pub attachments: Vec<&'static str>,
     /// What was sent in this run, and when (the reply comes a few seconds later).
     pub sent: Vec<(String, Instant)>,
+    /// The live agent's turns, by the message of `sent` they answer (a message with none gets the demonstration
+    /// reply).
+    pub turns: HashMap<usize, live::Turn>,
+    /// Claude Code, when it is installed: it answers what is sent while a Claude model is chosen.
+    pub claude: Option<live::claude::ClaudeCode>,
+    /// The agent's session, carried from turn to turn so that it remembers the conversation.
+    pub session: Option<String>,
+    /// The turn under way, by its message.
+    pub run: Option<(usize, live::Run)>,
+    /// The conversation's scroll: it follows what comes in while it is at the bottom.
+    pub chat_scroll: ScrollHandle,
+    /// Which message sent ↑ and ↓ have brought back into the draft.
+    pub history_at: Option<usize>,
     // ---- orchestration
     pub run_from: Instant,
     pub paused_at: Option<Instant>,
@@ -86,6 +101,34 @@ impl AiDemo {
                     cx.notify();
                 }
             }),
+            // the composer's keys (Enter, Escape, ↑ ↓, Tab), taken before the draft's own bindings would turn them
+            // into a new line or a caret move
+            {
+                let shell = cx.entity().downgrade();
+                cx.intercept_keystrokes(move |event, window, cx| {
+                    let k = &event.keystroke;
+                    let m = &k.modifiers;
+                    if m.control || m.alt || m.platform || m.function {
+                        return;
+                    }
+                    let (key, shift) = (k.key.clone(), m.shift);
+                    let taken = shell
+                        .update(cx, |this, cx| {
+                            if this.page != Page::Chat || this.replay.visible || !this.ai.draft.read(cx).focus_handle(cx).is_focused(window) {
+                                return false;
+                            }
+                            let taken = this.ai.key(&key, shift, window, cx);
+                            if taken {
+                                cx.notify();
+                            }
+                            taken
+                        })
+                        .unwrap_or(false);
+                    if taken {
+                        cx.stop_propagation();
+                    }
+                })
+            },
         ];
         let now = Instant::now();
         let demo = Self {
@@ -106,6 +149,12 @@ impl AiDemo {
             liked: None,
             attachments: vec!["capture-paiement.png"],
             sent: Vec::new(),
+            turns: HashMap::new(),
+            claude: live::claude::ClaudeCode::find(),
+            session: None,
+            run: None,
+            chat_scroll: ScrollHandle::new(),
+            history_at: None,
             run_from: now,
             paused_at: None,
             bench_view: 2,
@@ -168,7 +217,7 @@ impl AiDemo {
             }
         }
         match page {
-            Page::Chat => self.sent.iter().any(|(_, at)| now.duration_since(*at) < Duration::from_secs(5)),
+            Page::Chat => self.run.is_some() || self.sent.iter().any(|(_, at)| now.duration_since(*at) < Duration::from_secs(5)),
             Page::Orchestration => self.paused_at.is_none() && self.run_seconds() < RUN_SECONDS + 0.5,
             Page::Browser => browser_moved,
             _ => false,
@@ -248,20 +297,168 @@ impl AiDemo {
         self.mention = None;
     }
 
-    /// Sends the draft: it joins the conversation, and a reply follows.
+    /// A key pressed in the draft; whether the composer took it. The mention list takes ↑ ↓ Enter Tab and Escape while
+    /// it is shown; Escape stops the turn under way or closes the model picker; Enter sends (Shift+Enter goes to the
+    /// next line); ↑ and ↓ go through the messages sent, while the draft is empty or holds one of them unchanged.
+    pub fn key(&mut self, key: &str, shift: bool, window: &mut Window, cx: &mut Context<Shell>) -> bool {
+        let rows = self.mention_rows().len();
+        if self.mention.is_some() && rows > 0 {
+            match key {
+                "up" => self.mention_lit = (self.mention_lit + rows - 1) % rows,
+                "down" => self.mention_lit = (self.mention_lit + 1) % rows,
+                "enter" | "tab" => self.pick_mention(self.mention_lit.min(rows - 1), window, cx),
+                "escape" => {
+                    self.mention_closed = self.mention.as_ref().map(|m| m.start);
+                    self.mention = None;
+                }
+                _ => return false,
+            }
+            return true;
+        }
+        match key {
+            "escape" if self.run.is_some() => self.stop(),
+            "escape" if self.picker_open => self.picker_open = false,
+            "enter" if !shift => self.send(window, cx),
+            "up" | "down" if !shift => return self.recall(key == "up", window, cx),
+            _ => return false,
+        }
+        true
+    }
+
+    /// Brings back the message sent before (`up`) or after the one in the draft; whether it did.
+    fn recall(&mut self, up: bool, window: &mut Window, cx: &mut Context<Shell>) -> bool {
+        let draft = self.draft.read(cx).value().to_string();
+        let count = self.sent.len();
+        let shown = self.history_at.filter(|&i| i < count && self.sent[i].0 == draft);
+        let next = match (up, shown) {
+            (true, None) if draft.trim().is_empty() && count > 0 => Some(count - 1),
+            (true, Some(i)) => Some(i.saturating_sub(1)),
+            (false, Some(i)) if i + 1 < count => Some(i + 1),
+            (false, Some(_)) => None,
+            // a draft of your own: the keys move its caret
+            _ => return false,
+        };
+        let text = next.map_or_else(String::new, |i| self.sent[i].0.clone());
+        self.history_at = next;
+        let end = text.len();
+        self.draft.update(cx, |d, cx| {
+            d.set_value(text, window, cx);
+            d.set_selected_range(end..end, cx);
+        });
+        self.mention = None;
+        true
+    }
+
+    /// Sends the draft: it joins the conversation, and a reply follows: the live agent's when one answers, else the
+    /// demonstration's. Nothing is sent while a turn is under way.
     pub fn send(&mut self, window: &mut Window, cx: &mut Context<Shell>) {
         let text = self.draft.read(cx).value().trim().to_string();
-        if text.is_empty() {
+        if text.is_empty() || self.run.is_some() {
             return;
         }
         if text == "/clear" {
             self.sent.clear();
+            self.turns.clear();
+            self.session = None;
         } else {
-            self.sent.push((text, Instant::now()));
+            self.sent.push((text.clone(), Instant::now()));
+            self.chat_scroll.scroll_to_bottom();
+            if self.live() {
+                self.start_turn(self.sent.len() - 1, text, cx);
+            }
         }
         self.draft.update(cx, |d, cx| d.set_value("", window, cx));
         self.mention = None;
+        self.history_at = None;
         self.attachments.clear();
+    }
+
+    /// Whether a live agent answers: Claude Code is installed and a Claude model is chosen.
+    pub fn live(&self) -> bool {
+        self.claude.is_some() && self.claude_model().is_some()
+    }
+
+    /// Claude Code's name for the model chosen, when it is one of Claude's.
+    fn claude_model(&self) -> Option<&'static str> {
+        let m = &crate::ai::provider::MODELS[self.model.min(crate::ai::provider::MODELS.len() - 1)];
+        match (m.provider, m.name) {
+            ("claude", "Claude Opus") => Some("opus"),
+            ("claude", "Claude Sonnet") => Some("sonnet"),
+            ("claude", "Claude Haiku") => Some("haiku"),
+            _ => None,
+        }
+    }
+
+    /// The folder the live agent works in: the one the app was started from.
+    pub fn folder() -> std::path::PathBuf {
+        std::env::current_dir().unwrap_or_else(|_| dirs::home_dir().unwrap_or_default())
+    }
+
+    /// Starts the live agent's turn for message `index`, and a task that takes its events into the page as they come.
+    fn start_turn(&mut self, index: usize, prompt: String, cx: &mut Context<Shell>) {
+        let Some(claude) = &self.claude else { return };
+        let request = live::RunRequest {
+            prompt,
+            model: self.claude_model().map(str::to_string),
+            effort: Some(["low", "medium", "high", "max"][self.effort.min(3)].to_string()),
+            access: match self.access {
+                0 => live::Access::Ask,
+                1 => live::Access::Plan,
+                _ => live::Access::Act,
+            },
+            cwd: Self::folder(),
+            resume: self.session.clone(),
+        };
+        self.run = Some((index, claude.run(request)));
+        self.turns.insert(index, live::Turn::new());
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(Duration::from_millis(60)).await;
+                let going = this.update(cx, |shell, cx| {
+                    let going = shell.ai.pump();
+                    cx.notify();
+                    going
+                });
+                if !matches!(going, Ok(true)) {
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
+    /// Takes the events that have arrived into the turn under way; whether it still runs.
+    fn pump(&mut self) -> bool {
+        let Some((index, run)) = &self.run else { return false };
+        let index = *index;
+        let (events, closed) = run.drain();
+        // the conversation follows what comes in while it is at its bottom (scrolled up, it stays where it is)
+        let (offset, max) = (self.chat_scroll.offset().y, self.chat_scroll.max_offset().y);
+        if !events.is_empty() && -offset >= max - px(48.) {
+            self.chat_scroll.scroll_to_bottom();
+        }
+        let turn = self.turns.entry(index).or_default();
+        for event in events {
+            if let live::AgentEvent::Started { session, .. } = &event {
+                self.session = Some(session.clone());
+            }
+            turn.apply(event);
+        }
+        if closed && turn.running() {
+            turn.apply(live::AgentEvent::Failed(String::new()));
+        }
+        if turn.running() {
+            return true;
+        }
+        self.run = None;
+        false
+    }
+
+    /// Stops the turn under way.
+    pub fn stop(&mut self) {
+        if let Some((_, run)) = &self.run {
+            run.stop.stop();
+        }
     }
 
 }

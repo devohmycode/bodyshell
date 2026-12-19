@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/chat.rs`, line 281:
+From `src/pages/chat.rs`, line 287:
 
 ```rust
 copyable("answer", markdown::render(p, tr(REPLY)).into_any_element(), tr(REPLY)),

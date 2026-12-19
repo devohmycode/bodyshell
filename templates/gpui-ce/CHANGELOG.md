@@ -3,6 +3,30 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Added
+
+- **A live agent in Conversation**: what is sent goes to Claude Code when it is installed and a Claude model is chosen
+  (`src/live/`): its thinking, its tools and its reply stream in, the session carries on from message to message, and
+  Escape or the stop button ends the turn. The access chip sets its permission mode, the picker its model and effort.
+  Without Claude Code, the demonstration reply follows as before.
+- **A shimmer on what is under way**: a light sweeps over the agent's working word and over the tool that runs, as
+  `look::shimmer` draws it. It stays still when animations are off (the setting, or the system's preference), which
+  `Palette::animations` now carries.
+
+### Fixed
+
+- In Conversation, Enter sends the draft again (the draft's own binding took it and went to the next line), and the
+  mention list's keys reach it: the composer takes its keys with a keystroke interceptor (`AiDemo::key`).
+
+### Changed
+
+- ↑ and ↓ in an empty draft bring back the messages sent, and the conversation follows what comes in while it is
+  scrolled to its bottom.
+- `ai::chat::ToolRow` holds its verb, target and note as `SharedString`, so that rows can be built from what an agent
+  does: a `&'static str` becomes one with `.into()`.
+
 ## 0.1.0 — 2026-12-18
 
 ### Changed

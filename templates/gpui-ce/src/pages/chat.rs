@@ -3,8 +3,13 @@
 //! changed, to accept or reject; feedback under a reply).
 //!
 //! The composer reads mentions as they are typed: `@` a file or a folder, `/` a command, `$` a skill; ↑ ↓ move in the
-//! list, Enter or Tab take a row, Escape puts it away. Enter sends, Shift+Enter goes to the next line. Sent messages
-//! get a demonstration reply: plug your agent in `AiDemo::send` (`src/pages/agents.rs`).
+//! list, Enter or Tab take a row, Escape puts it away. Enter sends, Shift+Enter goes to the next line; ↑ and ↓ bring
+//! back the messages sent. These keys are taken before the draft's own (`AiDemo::key`). The conversation follows what
+//! comes in while it is scrolled to its bottom.
+//!
+//! What is sent goes to Claude Code when it is installed and a Claude model is chosen (`crate::live`): its thinking,
+//! the tools it uses and its reply come in as it writes them, in the folder the app was started from; Escape or the
+//! stop button ends the turn. Otherwise a demonstration reply follows (`AiDemo::send`, `src/pages/agents.rs`).
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::input::Textarea;
@@ -15,12 +20,13 @@ use gpui_kit::*;
 
 use crate::ai::chat::{self, Delegated, Review, ToolRow};
 use crate::ai::composer;
-use crate::ai::look::{self, Status};
+use crate::ai::look::{self, Hue, Status};
 use crate::ai::markdown;
 use crate::ai::provider;
 use crate::ai::usage;
 use crate::app::{Page, Shell, act};
 use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem};
+use crate::live::{self, Agent as _, TurnState};
 use crate::replay::{Command, State};
 use crate::theme::{self, Glass, Palette};
 use crate::i18n::{self, tr, tr_key, tr_with};
@@ -210,7 +216,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         .child(
             // the transcript stops above the composer's footer and fades out at both ends, under the header and
             // under the composer that float over it
-            div().id("chat-scroll").absolute().top_0().left_0().right_0().bottom(px(FOOT)).overflow_y_scroll().overflow_fade_y(px(20.)).child(
+            div().id("chat-scroll").track_scroll(&shell.ai.chat_scroll).absolute().top_0().left_0().right_0().bottom(px(FOOT)).overflow_y_scroll().overflow_fade_y(px(20.)).child(
                 div()
                     .w_full()
                     .flex()
@@ -230,8 +236,8 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
 /// The session's header, glass over the transcript that scrolls under it: the agent, the session's name, its state,
 /// its branch, its sub-agents.
 fn header(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
-    let pr = provider::find("claudecode");
-    let working = shell.ai.sent.iter().any(|(_, at)| at.elapsed().as_secs() < 4);
+    let pr = provider::find(shell.ai.claude.as_ref().filter(|_| shell.ai.live()).map_or("claudecode", |c| c.provider()));
+    let working = shell.ai.run.is_some() || shell.ai.sent.iter().any(|(_, at)| at.elapsed().as_secs() < 4);
     theme::glass(h_flex(), p, Glass::Island)
         .absolute()
         .top(px(8.))
@@ -261,12 +267,12 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
     let ai = &shell.ai;
     let pr = provider::find("claudecode");
     let rows = [
-        ToolRow { icon: L::FileText, verb: tr("Read"), target: "src/payments/client.rs", status: Status::Done, note: tr("214 lines") },
-        ToolRow { icon: L::Search, verb: tr("Searched"), target: tr("\"charge(\" in src/"), status: Status::Done, note: tr("12 results") },
-        ToolRow { icon: L::Terminal, verb: tr("Ran"), target: "cargo test -p payments", status: Status::Failed, note: tr("1 test fails") },
-        ToolRow { icon: L::SquarePen, verb: tr("Edited"), target: "src/payments/client.rs", status: Status::Done, note: "+38 −12" },
-        ToolRow { icon: L::SquarePen, verb: tr("Edited"), target: "src/payments/webhook.rs", status: Status::Done, note: "+16 −0" },
-        ToolRow { icon: L::Terminal, verb: tr("Ran"), target: "cargo test -p payments", status: Status::Done, note: tr("14 passed · 4.2 s") },
+        ToolRow { icon: L::FileText, verb: tr("Read").into(), target: "src/payments/client.rs".into(), status: Status::Done, note: tr("214 lines").into() },
+        ToolRow { icon: L::Search, verb: tr("Searched").into(), target: tr("\"charge(\" in src/").into(), status: Status::Done, note: tr("12 results").into() },
+        ToolRow { icon: L::Terminal, verb: tr("Ran").into(), target: "cargo test -p payments".into(), status: Status::Failed, note: tr("1 test fails").into() },
+        ToolRow { icon: L::SquarePen, verb: tr("Edited").into(), target: "src/payments/client.rs".into(), status: Status::Done, note: "+38 −12".into() },
+        ToolRow { icon: L::SquarePen, verb: tr("Edited").into(), target: "src/payments/webhook.rs".into(), status: Status::Done, note: "+16 −0".into() },
+        ToolRow { icon: L::Terminal, verb: tr("Ran").into(), target: "cargo test -p payments".into(), status: Status::Done, note: tr("14 passed · 4.2 s").into() },
     ];
     let output = chat::output(p, "cargo test -p payments", &OUTPUT, ai.output_open, Some(101), Box::new(act(cx, |this, _| this.ai.output_open = !this.ai.output_open)));
     let delegated = [
@@ -314,6 +320,10 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
         let mentions: Vec<&str> = text.split_whitespace().filter_map(|w| w.strip_prefix('@')).collect();
         let words: String = text.split_whitespace().filter(|w| !w.starts_with('@')).collect::<Vec<_>>().join(" ");
         out.push(copyable(("sent", i), chat::user_bubble(p, if words.is_empty() { text } else { &words }, &mentions), text));
+        if let Some(turn) = ai.turns.get(&i) {
+            out.extend(live_turn(i, turn, p, cx));
+            continue;
+        }
         let secs = at.elapsed().as_secs();
         if secs < 4 {
             out.push(chat::working(p, secs));
@@ -321,12 +331,91 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
             let reply = format!(
                 "{}{}",
                 if mentions.is_empty() { tr("Got it.").to_string() } else { tr_with("Got it, with {count} file(s) in context.", &[("count", &mentions.len())]) },
-                tr(" **Demonstration reply**: plug your agent into `AiDemo::send` (`src/pages/agents.rs`) for it to answer here.")
+                tr(" **Demonstration reply**: install Claude Code and choose a Claude model for a live answer, or plug your agent into `AiDemo::send` (`src/pages/agents.rs`).")
             );
             out.push(copyable(("reply", i), markdown::render(p, &reply).into_any_element(), &reply));
         }
     }
     out
+}
+
+/// The live agent's turn for message `i`: its thinking, the tools it used, its reply, and how the turn stands.
+fn live_turn(i: usize, turn: &live::Turn, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
+    let mut out = Vec::new();
+    let seconds = turn.took.unwrap_or_else(|| turn.started.elapsed()).as_secs();
+    if !turn.reasoning.is_empty() {
+        let toggle = act(cx, move |this, _| {
+            if let Some(t) = this.ai.turns.get_mut(&i) {
+                t.thought_open = !t.thought_open;
+            }
+        });
+        let thought = chat::thought(p, turn.thought_open, seconds as u32, &turn.reasoning, Box::new(toggle));
+        out.push(div().id(("live-thought", i)).child(thought).into_any_element());
+    }
+    if !turn.tools.is_empty() {
+        let rows: Vec<chat::ToolRow> = turn
+            .tools
+            .iter()
+            .map(|t| chat::ToolRow {
+                icon: tool_icon(&t.name),
+                verb: tool_verb(&t.name),
+                target: t.target.clone().into(),
+                status: match t.failed {
+                    None => Status::Working,
+                    Some(true) => Status::Failed,
+                    Some(false) => Status::Done,
+                },
+                note: t.note.clone().into(),
+            })
+            .collect();
+        let toggle = act(cx, move |this, _| {
+            if let Some(t) = this.ai.turns.get_mut(&i) {
+                t.activity_open = !t.activity_open;
+            }
+        });
+        let summary = tr_with("Tools used: {count}", &[("count", &rows.len())]);
+        let activity = chat::activity(p, turn.activity_open, &summary, &rows, None, Box::new(toggle));
+        out.push(div().id(("live-activity", i)).child(activity).into_any_element());
+    }
+    if !turn.text.is_empty() {
+        out.push(copyable(("live-reply", i), markdown::render(p, &turn.text).into_any_element(), &turn.text));
+    }
+    match &turn.state {
+        TurnState::Running => out.push(div().id(("live-working", i)).child(chat::working(p, seconds)).into_any_element()),
+        TurnState::Done => out.push(look::meta(p, tr_with("Answered in {seconds} s", &[("seconds", &seconds)])).into_any_element()),
+        TurnState::Interrupted => out.push(look::meta(p, tr("Stopped.")).into_any_element()),
+        TurnState::Failed(why) => {
+            let text = if why.is_empty() { tr("The agent stopped before it answered.").to_string() } else { tr_with("The agent stopped: {reason}", &[("reason", why)]) };
+            out.push(div().text_sm().text_color(look::hue(p, Hue::Red)).child(text).into_any_element());
+        }
+    }
+    out
+}
+
+/// The icon of a tool of Claude Code's.
+fn tool_icon(name: &str) -> L {
+    match name {
+        "Bash" | "PowerShell" => L::Terminal,
+        "Read" => L::FileText,
+        "Edit" | "Write" | "MultiEdit" | "NotebookEdit" => L::SquarePen,
+        "Grep" | "Glob" => L::Search,
+        "WebFetch" | "WebSearch" => L::Globe,
+        "Task" | "Agent" => L::Bot,
+        _ => L::Wrench,
+    }
+}
+
+/// What a tool of Claude Code's did, in words; another tool shows its own name.
+fn tool_verb(name: &str) -> SharedString {
+    match name {
+        "Bash" | "PowerShell" => tr("Ran").into(),
+        "Read" => tr("Read").into(),
+        "Edit" | "Write" | "MultiEdit" | "NotebookEdit" => tr("Edited").into(),
+        "Grep" | "Glob" => tr("Searched").into(),
+        "WebFetch" | "WebSearch" => tr("Browsed").into(),
+        "Task" | "Agent" => tr("Delegated").into(),
+        _ => name.to_string().into(),
+    }
 }
 
 /// A message of the conversation, whose right click offers to copy its text.
@@ -423,7 +512,25 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
             )
     }));
     let has_text = !ai.draft.read(cx).value().trim().is_empty();
-    let send = div()
+    let running = ai.run.is_some();
+    let send = if running {
+        div()
+            .id("stop")
+            .size(px(28.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .bg(p.primary_bg)
+            .cursor_pointer()
+            .tooltip(|w, cx| Tooltip::new(tr("Stop (Escape)")).build(w, cx))
+            .child(Icon::new(L::Square).size(px(12.)).text_color(p.primary_text))
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.ai.stop();
+                cx.notify();
+            }))
+    } else {
+        div()
         .id("send")
         .size(px(28.))
         .flex()
@@ -437,7 +544,8 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
         .on_click(cx.listener(|this, _, window, cx| {
             this.ai.send(window, cx);
             cx.notify();
-        }));
+        }))
+    };
     let round = |id: &'static str, icon: L, tip: &'static str| {
         let hover = p.hover;
         div()
@@ -485,6 +593,13 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
 
     // the footer under it: the access mode, where it works, and the context ring
     let (mode, mode_icon) = ACCESS[ai.access % ACCESS.len()];
+    // where the live agent works; the demonstration's folder otherwise
+    let folder = if ai.live() {
+        let path = crate::pages::agents::AiDemo::folder();
+        path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
+    } else {
+        "bodyshell".to_string()
+    };
     let footer = h_flex()
         .w_full()
         .px_2()
@@ -492,7 +607,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
         .gap_1()
         .items_center()
         .child(composer::footer_chip("access", p, mode_icon, tr(mode), ai.access == 1, act(cx, |this, _| this.ai.access = (this.ai.access + 1) % ACCESS.len())))
-        .child(composer::footer_chip("folder", p, L::Folder, "bodyshell", false, |_, _| {}))
+        .child(composer::footer_chip("folder", p, L::Folder, &folder, false, |_, _| {}))
         .child(composer::footer_chip("branch", p, L::GitBranch, "migration-api", false, |_, _| {}))
         .child(div().flex_1())
         .child(
@@ -546,8 +661,6 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
     } else {
         None
     };
-    let row_count = rows.len();
-
     div()
         .absolute()
         .bottom(px(12.))
@@ -561,33 +674,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
                 .relative()
                 .w_full()
                 .max_w(px(chat::MEASURE))
-                // the keys of the mention list and Enter to send, before the draft takes them
-                .capture_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
-                    let key = ev.keystroke.key.as_str();
-                    let shift = ev.keystroke.modifiers.shift;
-                    if this.ai.mention.is_some() && row_count > 0 {
-                        match key {
-                            "up" => this.ai.mention_lit = (this.ai.mention_lit + row_count - 1) % row_count,
-                            "down" => this.ai.mention_lit = (this.ai.mention_lit + 1) % row_count,
-                            "enter" | "tab" => this.ai.pick_mention(this.ai.mention_lit.min(row_count - 1), window, cx),
-                            "escape" => {
-                                this.ai.mention_closed = this.ai.mention.as_ref().map(|m| m.start);
-                                this.ai.mention = None;
-                            }
-                            _ => return,
-                        }
-                        cx.stop_propagation();
-                        cx.notify();
-                    } else if key == "escape" && this.ai.picker_open {
-                        this.ai.picker_open = false;
-                        cx.stop_propagation();
-                        cx.notify();
-                    } else if key == "enter" && !shift && this.ai.draft.read(cx).focus_handle(cx).is_focused(window) {
-                        this.ai.send(window, cx);
-                        cx.stop_propagation();
-                        cx.notify();
-                    }
-                }))
+                // (the composer's keys are taken in `AiDemo::key`, before the draft's own bindings)
                 .children(popover.map(|panel| div().absolute().bottom(relative(1.)).left(px(8.)).pb_2().child(panel)))
                 .child(frame)
                 .child(footer),

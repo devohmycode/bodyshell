@@ -96,12 +96,12 @@ pub fn thought(p: &Palette, open: bool, seconds: u32, text: &str, toggle: Handle
 pub struct ToolRow {
     pub icon: L,
     /// What it did: "Read", "Searched", "Ran", "Edited".
-    pub verb: &'static str,
+    pub verb: SharedString,
     /// What it did it to, in the code's face.
-    pub target: &'static str,
+    pub target: SharedString,
     pub status: Status,
     /// After it: a count, a time, the lines added and removed.
-    pub note: &'static str,
+    pub note: SharedString,
 }
 
 /// What an agent did on its way to a reply: a quiet summary that opens to a tree, a hairline trunk down the gutter and
@@ -132,10 +132,19 @@ pub fn activity(p: &Palette, open: bool, summary: &str, rows: &[ToolRow], detail
                 Status::Failed => Icon::new(row.icon).size(px(14.)).text_color(look::hue(p, Hue::Red)).into_any_element(),
                 _ => Icon::new(row.icon).size(px(14.)).text_color(p.text_secondary).into_any_element(),
             })
-            .child(div().text_sm().text_color(p.text_secondary).child(row.verb))
-            .child(div().min_w_0().overflow_x_hidden().whitespace_nowrap().font_family(look::mono()).text_xs().text_color(p.text).child(row.target))
+            .child(if row.status == Status::Working {
+                // the tool under way: a light sweeps over its words
+                div().text_sm().child(look::shimmer(("tool-verb", i), p, row.verb.clone()))
+            } else {
+                div().text_sm().text_color(p.text_secondary).child(row.verb.clone())
+            })
+            .child(if row.status == Status::Working {
+                div().min_w_0().overflow_x_hidden().whitespace_nowrap().font_family(look::mono()).text_xs().child(look::shimmer(("tool-target", i), p, row.target.clone()))
+            } else {
+                div().min_w_0().overflow_x_hidden().whitespace_nowrap().font_family(look::mono()).text_xs().text_color(p.text).child(row.target.clone())
+            })
             .child(div().flex_1())
-            .child(note(p, row.note, row.status));
+            .child(note(p, &row.note, row.status));
         col = col.child(look::h_flex_row().w_full().child(elbow).child(tool));
         if let Some((at, _)) = &detail
             && *at == i
@@ -384,7 +393,7 @@ pub fn working(p: &Palette, seconds: u64) -> AnyElement {
         .text_sm()
         .text_color(p.text_secondary)
         .child(controls::spinner("working", p, 14., Status::Working.label()))
-        .child(word)
+        .child(look::shimmer("working-word", p, word))
         .child(look::meta(p, format!("{seconds} s")))
         .into_any_element()
 }
