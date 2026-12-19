@@ -22,8 +22,10 @@ mod fonts;
 mod i18n;
 mod pages;
 mod platform;
-// @bodyshell:if agents
+// @bodyshell:if live-agent
 mod live;
+// @bodyshell:end
+// @bodyshell:if agents
 mod plugins;
 mod replay;
 // @bodyshell:end

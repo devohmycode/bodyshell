@@ -72,7 +72,7 @@ the templates expected first.
 | --- | --- |
 | `-s, --stack <stack>` | the template |
 | `-p, --profile <profile>` | a ready-made selection of modules (default: the template's own) |
-| `--with <modules>` | extra modules, comma separated |
+| `--with <modules>` | extra modules, comma separated; the only way to a module the template keeps on request (`list` shows them) |
 | `--without <modules>` | modules to leave out, comma separated |
 | `--demo` | keep the component gallery for the kept modules |
 | `-n, --name <name>` | display name (default: from the folder name) |

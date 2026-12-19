@@ -194,6 +194,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/moduleName" }
         },
+        "onRequest": {
+          "type": "boolean",
+          "description": "Left out of every profile, \"*\" included: the project has it only when asked for, with --with (or add later). For what the app should not do unless chosen, such as driving a program installed on the machine."
+        },
         "files": {
           "description": "Files and folders that go when the module is not selected.",
           "type": "array",

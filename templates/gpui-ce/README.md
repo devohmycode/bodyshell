@@ -484,8 +484,7 @@ accept or reject, feedback under a reply, the tools' permissions), without Zed's
 marks and the usage counters are those of the Vue and React templates.
 
 Everything they show is **demonstration**: model names, plans, usage, prices, scores, plugins and servers are made up
-to show the views. One thing is live: what you send in **Conversation** goes to Claude Code when it is installed (see
-"The live agent" below). The state is in `src/pages/agents.rs` (`AiDemo`), to be replaced by your application's; a timer
+to show the views. The state is in `src/pages/agents.rs` (`AiDemo`), to be replaced by your application's; a timer
 (`AiDemo::start_ticker`) moves the orchestration and the browser on and redraws only the page that moves.
 
 | Page | What it shows | Components |
@@ -517,9 +516,12 @@ Good to know:
   quotes, code blocks, rules, **bold** and inline `code`. No italics or tables.
 - The window opens at 1240 × 800 to give these pages their room.
 
+<!-- @bodyshell:if live-agent -->
 ### The live agent
 
-What you send in **Conversation** goes to **Claude Code** when it is installed and a Claude model (Opus, Sonnet or
+This part is the `live-agent` module, in no profile: a project has it only when created with
+`--with live-agent` (or given it later with `npx create-bodyshell add live-agent`). What you send in **Conversation**
+goes to **Claude Code** when it is installed and a Claude model (Opus, Sonnet or
 Haiku) is chosen in the composer; otherwise the demonstration reply follows. Its thinking, the tools it uses (in the
 activity tree, each with its state and the first line of its answer) and its reply come in as it writes them. The
 send button becomes a stop button while it works; Escape stops it too. The next message carries on the same session,
@@ -539,6 +541,7 @@ speaks, and `Turn`, which folds them into what the page shows. `src/live/claude.
 `claude --print` with JSON lines both ways for each turn and `--resume`s the session for the next. Another agent is
 another adapter that turns its messages into `AgentEvent`s. `cargo test -- --ignored claude_code_for_real` drives the
 Claude Code installed on the machine for three short turns (it costs a few cents).
+<!-- @bodyshell:end -->
 
 ## HTML artifacts
 

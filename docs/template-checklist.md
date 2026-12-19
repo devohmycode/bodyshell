@@ -86,7 +86,8 @@ fallbacks for reduced motion, opaque surfaces and text. Apply them to the featur
 - E2. **[check]** A `core` module with `required: true`; every other module is optional and has a `title` and
   `description`.
 - E3. **[check]** Profiles `minimal` and `full` (`"modules": ["*"]`), others as the stack needs; `defaultProfile`
-  names one of them.
+  names one of them. A module marked `onRequest` is in no profile, `*` included, and no profile lists it: a project
+  has it only with `--with`; `check` generates it with the `full` profile.
 - E4. **[check]** Every file rule, JSON key or item of every module, and every `components.messages` glob, matches
   something; every profile generates. A module's `requires` are modules that exist.
 - E5. **[check]** npm packages, scripts and package fields only a module uses are declared on it (`npm`, `scripts`,

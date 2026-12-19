@@ -1656,7 +1656,8 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(needs.changes.outputs.desktop_os) }}
-        profile: [minimal, agent, full]
+        # full+live-agent: the full profile with the module kept on request
+        profile: [minimal, agent, full, full+live-agent]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -1666,7 +1667,12 @@ jobs:
         working-directory: packages/create-bodyshell
         run: npm ci && npm run build
       - name: Generate
-        run: node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile ${{ matrix.profile }} --source . --no-git --yes
+        shell: bash
+        run: |
+          profile='${{ matrix.profile }}'
+          with=()
+          if [[ "$profile" == *+* ]]; then with=(--with "${profile#*+}"); profile="${profile%%+*}"; fi
+          node packages/create-bodyshell/dist/cli.js out/app --stack gpui-ce --profile "$profile" "${with[@]}" --source . --no-git --yes
       # The compiled dependencies: saved by main's runs from the full profile on the system a pull request builds
       # on, read by every run.
       - uses: Swatinem/rust-cache@v2

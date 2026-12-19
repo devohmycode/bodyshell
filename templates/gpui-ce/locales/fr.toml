@@ -687,7 +687,7 @@
 "To do {done}/{total}" = "À faire {done}/{total}"
 "Got it." = "Bien reçu."
 "Got it, with {count} file(s) in context." = "Bien reçu, avec {count} fichier(s) en contexte."
-" **Demonstration reply**: install Claude Code and choose a Claude model for a live answer, or plug your agent into `AiDemo::send` (`src/pages/agents.rs`)." = " **Réponse de démonstration** : installez Claude Code et choisissez un modèle Claude pour une vraie réponse, ou branchez votre agent dans `AiDemo::send` (`src/pages/agents.rs`)."
+" **Demonstration reply**: plug your agent into `AiDemo::send` (`src/pages/agents.rs`) for it to answer here." = " **Réponse de démonstration** : branchez votre agent dans `AiDemo::send` (`src/pages/agents.rs`) pour qu'il réponde ici."
 "Migrate the payments module" = "Migrer le module de paiement"
 "bodyshell · migration-api · 12 min ago" = "bodyshell · migration-api · il y a 12 min"
 "2 sub-agents" = "2 sous-agents"
@@ -1058,7 +1058,7 @@
 "Frost on the prompt input" = "Givre sur la zone de saisie"
 "Ice grows from the corners of the field where a prompt is written, behind its text" = "Du givre gagne les coins du champ où s'écrit une demande, derrière son texte"
 # @bodyshell:end
-# @bodyshell:if agents
+# @bodyshell:if live-agent
 # The live agent on the Conversation page (src/live/).
 "Tools used: {count}" = "Outils utilisés : {count}"
 "Answered in {seconds} s" = "Répondu en {seconds} s"

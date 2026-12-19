@@ -7,9 +7,13 @@
 //! back the messages sent. These keys are taken before the draft's own (`AiDemo::key`). The conversation follows what
 //! comes in while it is scrolled to its bottom.
 //!
-//! What is sent goes to Claude Code when it is installed and a Claude model is chosen (`crate::live`): its thinking,
-//! the tools it uses and its reply come in as it writes them, in the folder the app was started from; Escape or the
-//! stop button ends the turn. Otherwise a demonstration reply follows (`AiDemo::send`, `src/pages/agents.rs`).
+//! Sent messages get a demonstration reply: plug your agent in `AiDemo::send` (`src/pages/agents.rs`).
+// @bodyshell:if live-agent
+//!
+//! With the live agent (`crate::live`), what is sent goes to Claude Code when it is installed and a Claude model is
+//! chosen: its thinking, the tools it uses and its reply come in as it writes them, in the folder the app was started
+//! from; Escape or the stop button ends the turn.
+// @bodyshell:end
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::input::Textarea;
@@ -20,13 +24,15 @@ use gpui_kit::*;
 
 use crate::ai::chat::{self, Delegated, Review, ToolRow};
 use crate::ai::composer;
-use crate::ai::look::{self, Hue, Status};
+use crate::ai::look::{self, Status};
 use crate::ai::markdown;
 use crate::ai::provider;
 use crate::ai::usage;
 use crate::app::{Page, Shell, act};
 use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem};
-use crate::live::{self, Agent as _, TurnState};
+// @bodyshell:if live-agent
+use crate::live::{self, TurnState};
+// @bodyshell:end
 use crate::replay::{Command, State};
 use crate::theme::{self, Glass, Palette};
 use crate::i18n::{self, tr, tr_key, tr_with};
@@ -236,8 +242,11 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
 /// The session's header, glass over the transcript that scrolls under it: the agent, the session's name, its state,
 /// its branch, its sub-agents.
 fn header(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
-    let pr = provider::find(shell.ai.claude.as_ref().filter(|_| shell.ai.live()).map_or("claudecode", |c| c.provider()));
-    let working = shell.ai.run.is_some() || shell.ai.sent.iter().any(|(_, at)| at.elapsed().as_secs() < 4);
+    let pr = provider::find("claudecode");
+    let working = shell.ai.sent.iter().any(|(_, at)| at.elapsed().as_secs() < 4);
+    // @bodyshell:if live-agent
+    let working = working || shell.ai.run.is_some();
+    // @bodyshell:end
     theme::glass(h_flex(), p, Glass::Island)
         .absolute()
         .top(px(8.))
@@ -320,10 +329,12 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
         let mentions: Vec<&str> = text.split_whitespace().filter_map(|w| w.strip_prefix('@')).collect();
         let words: String = text.split_whitespace().filter(|w| !w.starts_with('@')).collect::<Vec<_>>().join(" ");
         out.push(copyable(("sent", i), chat::user_bubble(p, if words.is_empty() { text } else { &words }, &mentions), text));
+        // @bodyshell:if live-agent
         if let Some(turn) = ai.turns.get(&i) {
             out.extend(live_turn(i, turn, p, cx));
             continue;
         }
+        // @bodyshell:end
         let secs = at.elapsed().as_secs();
         if secs < 4 {
             out.push(chat::working(p, secs));
@@ -331,7 +342,7 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
             let reply = format!(
                 "{}{}",
                 if mentions.is_empty() { tr("Got it.").to_string() } else { tr_with("Got it, with {count} file(s) in context.", &[("count", &mentions.len())]) },
-                tr(" **Demonstration reply**: install Claude Code and choose a Claude model for a live answer, or plug your agent into `AiDemo::send` (`src/pages/agents.rs`).")
+                tr(" **Demonstration reply**: plug your agent into `AiDemo::send` (`src/pages/agents.rs`) for it to answer here.")
             );
             out.push(copyable(("reply", i), markdown::render(p, &reply).into_any_element(), &reply));
         }
@@ -339,6 +350,7 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
     out
 }
 
+// @bodyshell:if live-agent
 /// The live agent's turn for message `i`: its thinking, the tools it used, its reply, and how the turn stands.
 fn live_turn(i: usize, turn: &live::Turn, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
     let mut out = Vec::new();
@@ -386,7 +398,7 @@ fn live_turn(i: usize, turn: &live::Turn, p: &Palette, cx: &mut Context<Shell>) 
         TurnState::Interrupted => out.push(look::meta(p, tr("Stopped.")).into_any_element()),
         TurnState::Failed(why) => {
             let text = if why.is_empty() { tr("The agent stopped before it answered.").to_string() } else { tr_with("The agent stopped: {reason}", &[("reason", why)]) };
-            out.push(div().text_sm().text_color(look::hue(p, Hue::Red)).child(text).into_any_element());
+            out.push(div().text_sm().text_color(look::hue(p, look::Hue::Red)).child(text).into_any_element());
         }
     }
     out
@@ -417,6 +429,7 @@ fn tool_verb(name: &str) -> SharedString {
         _ => name.to_string().into(),
     }
 }
+// @bodyshell:end
 
 /// A message of the conversation, whose right click offers to copy its text.
 fn copyable(id: impl Into<ElementId>, message: AnyElement, text: &str) -> AnyElement {
@@ -512,8 +525,24 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
             )
     }));
     let has_text = !ai.draft.read(cx).value().trim().is_empty();
-    let running = ai.run.is_some();
-    let send = if running {
+    let send = div()
+        .id("send")
+        .size(px(28.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .bg(if has_text { p.primary_bg } else { p.secondary_bg })
+        .cursor_pointer()
+        .tooltip(|w, cx| Tooltip::new(tr("Send (Enter)")).build(w, cx))
+        .child(Icon::new(L::ArrowUp).size(px(15.)).text_color(if has_text { p.primary_text } else { p.text_tertiary }))
+        .on_click(cx.listener(|this, _, window, cx| {
+            this.ai.send(window, cx);
+            cx.notify();
+        }));
+    // @bodyshell:if live-agent
+    // while the live agent works, the send button stops it
+    let send = if ai.run.is_some() {
         div()
             .id("stop")
             .size(px(28.))
@@ -530,22 +559,9 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
                 cx.notify();
             }))
     } else {
-        div()
-        .id("send")
-        .size(px(28.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .bg(if has_text { p.primary_bg } else { p.secondary_bg })
-        .cursor_pointer()
-        .tooltip(|w, cx| Tooltip::new(tr("Send (Enter)")).build(w, cx))
-        .child(Icon::new(L::ArrowUp).size(px(15.)).text_color(if has_text { p.primary_text } else { p.text_tertiary }))
-        .on_click(cx.listener(|this, _, window, cx| {
-            this.ai.send(window, cx);
-            cx.notify();
-        }))
+        send
     };
+    // @bodyshell:end
     let round = |id: &'static str, icon: L, tip: &'static str| {
         let hover = p.hover;
         div()
@@ -593,13 +609,16 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
 
     // the footer under it: the access mode, where it works, and the context ring
     let (mode, mode_icon) = ACCESS[ai.access % ACCESS.len()];
-    // where the live agent works; the demonstration's folder otherwise
+    let folder = "bodyshell".to_string();
+    // @bodyshell:if live-agent
+    // where the live agent works
     let folder = if ai.live() {
         let path = crate::pages::agents::AiDemo::folder();
         path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
     } else {
-        "bodyshell".to_string()
+        folder
     };
+    // @bodyshell:end
     let footer = h_flex()
         .w_full()
         .px_2()

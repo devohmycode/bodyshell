@@ -44,7 +44,6 @@
         "src/ai/provider.rs",
         "src/ai/usage.rs",
         "src/artifacts/**",
-        "src/live/**",
         "src/pages/agents.rs",
         "src/pages/artifacts.rs",
         "src/pages/artifacts/**",
@@ -85,6 +84,15 @@
         ]
       }
     },
+    "live-agent": {
+      "title": "Live Claude Code agent",
+      "description": "What is sent in Conversation goes to Claude Code, installed on the machine, when a Claude model is chosen: its thinking, tools and reply stream in, the session carries on, Escape stops it. In no profile: only with --with live-agent.",
+      "requires": ["agents"],
+      "onRequest": true,
+      "files": [
+        "src/live/**"
+      ]
+    },
     "gallery": {
       "title": "Component gallery",
       "description": "The Components and Frosted glass pages, which show the base controls and both glasses. Handy while building; remove it before shipping.",
@@ -121,7 +129,7 @@
     },
     "full": {
       "title": "Everything",
-      "description": "Every module, gallery included.",
+      "description": "Every module, gallery included (the live Claude Code agent only with --with live-agent).",
       "modules": [
         "*"
       ]

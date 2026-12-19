@@ -95,6 +95,9 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
     }
     if (!m.profiles['minimal']) error('E3', 'no "minimal" profile');
     if (!m.profiles['full']?.modules.includes('*')) error('E3', 'no "full" profile that keeps every module ("modules": ["*"])');
+    for (const [name, p] of Object.entries(m.profiles)) {
+      for (const n of p.modules.filter((n) => m.modules[n]?.onRequest)) error('E3', `profile "${name}" lists "${n}", a module kept only on request (--with)`);
+    }
     for (const [name, mod] of Object.entries(m.modules)) {
       for (const rule of mod.files ?? []) {
         const path = typeof rule === 'string' ? rule : rule.path;
@@ -316,8 +319,12 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
     }
     rmSync(staging, { recursive: true, force: true });
 
-    for (const profile of Object.keys(m.profiles)) {
-      const selection = resolveModules(m, profile);
+    // every profile, then the full one with the modules kept on request, so that their code is generated too
+    const onRequest = Object.keys(m.modules).filter((n) => m.modules[n]!.onRequest);
+    const runs = Object.keys(m.profiles).map((profile) => ({ profile, label: profile, add: [] as string[] }));
+    if (onRequest.length && m.profiles['full']) runs.push({ profile: 'full', label: `full+${onRequest.join('+')}`, add: onRequest });
+    for (const { profile: generated, label: profile, add } of runs) {
+      const selection = resolveModules(m, generated, add);
       const target = outDir ? join(outDir, `${m.stack}-${profile}`) : mkdtempSync(join(tmpdir(), `bodyshell-${m.stack}-${profile}-`));
       if (outDir) {
         rmSync(target, { recursive: true, force: true });
@@ -329,8 +336,8 @@ export function checkTemplates(repoRoot: string, log: (msg: string) => void, onl
           templateDir,
           targetDir: target,
           modules: selection.modules,
-          profile,
-          names: deriveNames(`check-${profile}`),
+          profile: generated,
+          names: deriveNames(`check-${generated}`),
           origin: { version: null, ref: 'check', commit: null, repo: null },
           cliVersion: 'check',
         });

@@ -140,7 +140,8 @@ function describe(m: Manifest): string {
   }
   lines.push('  modules:');
   for (const [name, mod] of Object.entries(m.modules)) {
-    lines.push(`    ${name.padEnd(9)} ${mod.description}${mod.required ? dim(' (always)') : ''}`);
+    const when = mod.required ? dim(' (always)') : mod.onRequest ? dim(` (only with --with ${name})`) : '';
+    lines.push(`    ${name.padEnd(9)} ${mod.description}${when}`);
   }
   if (m.components) lines.push(`  components: one by one with "add"; see "list --stack ${m.stack} --components"`);
   return lines.join('\n');
@@ -149,7 +150,7 @@ function describe(m: Manifest): string {
 /** Why each module is kept: the profile, --with, required by the template, or needed by another kept module. */
 function whyKept(m: Manifest, profile: string, added: string[], kept: string[]): Record<string, string> {
   const listed = m.profiles[profile]?.modules ?? [];
-  const fromProfile = listed.includes('*') ? Object.keys(m.modules) : listed;
+  const fromProfile = listed.includes('*') ? Object.keys(m.modules).filter((n) => !m.modules[n]!.onRequest) : listed;
   return Object.fromEntries(
     kept.map((n) => {
       if (fromProfile.includes(n)) return [n, `the ${profile} profile`];
