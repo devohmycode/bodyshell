@@ -484,13 +484,14 @@ accept or reject, feedback under a reply, the tools' permissions), without Zed's
 marks and the usage counters are those of the Vue and React templates.
 
 Everything they show is **demonstration**: model names, plans, usage, prices, scores, plugins and servers are made up
-to show the views. The state is in `src/pages/agents.rs` (`AiDemo`), to be replaced by your application's; a timer
+to show the views. One thing is live: what you send in **Conversation** goes to Claude Code when it is installed (see
+"The live agent" below). The state is in `src/pages/agents.rs` (`AiDemo`), to be replaced by your application's; a timer
 (`AiDemo::start_ticker`) moves the orchestration and the browser on and redraws only the page that moves.
 
 | Page | What it shows | Components |
 |---|---|---|
 | Conversation | A session: a message with attached files, a foldable thought, an activity tree (reads, searches, commands and their output folded in a fade), a reply in Markdown, delegated sub-agents, changed files to accept or reject, a request for leave to run a command, an artifact card, feedback. Header and composer on glass, over the thread that scrolls under them | `ai/chat.rs`, `ai/markdown.rs`, `pages/chat.rs` |
-| Composer (in Conversation) | A glass pill: foldable to-do list, attachments, a field that grows, `@` file or folder, `/` command, `$` skill (↑ ↓, Enter or Tab, Escape), model and effort picker, access mode, folder, branch, context ring (amber at 75 %, red at 90 %). Enter sends, Shift+Enter goes to the next line, `/clear` empties | `ai/composer.rs`, `ai/usage.rs` |
+| Composer (in Conversation) | A glass pill: foldable to-do list, attachments, a field that grows, `@` file or folder, `/` command, `$` skill (↑ ↓, Enter or Tab, Escape), model and effort picker, access mode, folder, branch, context ring (amber at 75 %, red at 90 %). Enter sends, Shift+Enter goes to the next line, ↑ ↓ bring back the messages sent (while the draft is empty or holds one of them), `/clear` empties | `ai/composer.rs`, `ai/usage.rs` |
 | Orchestration | An agent that splits the task for four others: a graph of glass nodes on a field of dots, links that move during the work, a timeline with the present moment and a rate limit, messages between agents; pause, resume, restart | `pages/orchestration.rs` |
 | Comparison | The same task given to three agents, side by side (time, tokens, cost, tests, lines, the best marked, "Prefer"); solo, multi-agent or both benchmarks, in grouped bars with tooltips; cost against score | `pages/compare.rs` |
 | Browser | Tabs, an address bar, a made-up site an agent goes through: its pointer glides and clicks, the page's edge takes its colour, its steps scroll on a glass panel over the site, it stops before paying and asks; pause, next step, take the controls, start again, and "What the agent sees" (its numbered targets) | `pages/browser.rs` |
@@ -506,14 +507,38 @@ Good to know:
   of different opacities.
 - **States**: `look::Status` takes up Zeron's eight states (working, waiting, question, approval, plan, done, failed,
   limited), each with its word, icon and hue; `status_pill`, `status_dot` (which breathes) and `status_icon` (the
-  ring turns).
-- **Plugging an agent in**: `AiDemo::send` gets the message sent, `ArtifactsState::ask_agent` a request to change an
-  artifact; `BROWSER_STEPS` and `SCHEDULE` (orchestration) are the runs of events to replace with your agent's.
+  ring turns). `shimmer` sweeps a light over a text that is under way (the agent's working word, the tool that runs),
+  and stays still when animations are off.
+- **Plugging an agent in**: `AiDemo::send` gets the message sent (and hands it to the live agent, below),
+  `ArtifactsState::ask_agent` a request to change an artifact; `BROWSER_STEPS` and `SCHEDULE` (orchestration) are the runs of events to replace with your agent's.
 - The marks are one-colour SVGs, tinted by `text_color` (`svg().data(..)`): adding one is putting its file in
   `assets/providers/` and a line in `PROVIDERS`.
 - The Markdown (`ai/markdown.rs`) covers what an agent's reply uses: headings, paragraphs, lists and check boxes,
   quotes, code blocks, rules, **bold** and inline `code`. No italics or tables.
 - The window opens at 1240 × 800 to give these pages their room.
+
+### The live agent
+
+What you send in **Conversation** goes to **Claude Code** when it is installed and a Claude model (Opus, Sonnet or
+Haiku) is chosen in the composer; otherwise the demonstration reply follows. Its thinking, the tools it uses (in the
+activity tree, each with its state and the first line of its answer) and its reply come in as it writes them. The
+send button becomes a stop button while it works; Escape stops it too. The next message carries on the same session,
+so it remembers the conversation; `/clear` starts a new one.
+
+- **Where it works**: the folder the app was started from (the composer's folder chip shows it).
+- **What it may do**: the composer's access chip. **Ask** runs Claude Code in its `default` mode: a tool that needs
+  leave is refused (the requests do not reach the page yet), **Plan** in `plan` mode (it changes nothing), **Act
+  alone** in `acceptEdits` mode (it edits files in its folder without asking). Your own Claude Code settings and
+  permission rules apply.
+- **Model and effort**: the composer's picker, handed over as `--model` (`opus`, `sonnet`, `haiku`) and `--effort`.
+- **Finding it**: `CLAUDE_CODE_EXECUTABLE`, else `claude` on the PATH, else `~/.local/bin`. It uses your Claude Code
+  sign-in.
+
+`src/live/mod.rs` holds what every agent shares: the `Agent` trait, its `RunRequest`, the `AgentEvent`s every adapter
+speaks, and `Turn`, which folds them into what the page shows. `src/live/claude.rs` is Claude Code's adapter: it starts
+`claude --print` with JSON lines both ways for each turn and `--resume`s the session for the next. Another agent is
+another adapter that turns its messages into `AgentEvent`s. `cargo test -- --ignored claude_code_for_real` drives the
+Claude Code installed on the machine for three short turns (it costs a few cents).
 
 ## HTML artifacts
 

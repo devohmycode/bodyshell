@@ -188,6 +188,50 @@ pub fn status_dot(id: impl Into<ElementId>, p: &Palette, status: Status) -> AnyE
     }
 }
 
+/// A text a light sweeps over, left to right, again and again: what is under way (the agent's state, the tool that
+/// runs). Its letters go from the quiet ink to the text's own as the light passes; without animations it stays in the
+/// quiet ink.
+pub fn shimmer(id: impl Into<ElementId>, p: &Palette, text: impl Into<SharedString>) -> AnyElement {
+    let text: SharedString = text.into();
+    let (quiet, lit) = (p.text_secondary, p.text);
+    if !p.animations || text.is_empty() {
+        return div().text_color(quiet).child(text).into_any_element();
+    }
+    // the letters' byte ranges, so that each can take its own colour
+    let letters: Vec<std::ops::Range<usize>> = text.char_indices().map(|(at, c)| at..at + c.len_utf8()).collect();
+    let count = letters.len() as f32;
+    // the light is a quarter of the text wide (four letters at least), and starts and ends off the text
+    let width = (count / 4.).max(4.);
+    let seconds = (0.8 + count * 0.04).clamp(1.2, 3.0);
+    let sweep = Animation::new(Duration::from_secs_f32(seconds)).repeat();
+    let shown = text.clone();
+    div()
+        .text_color(quiet)
+        .child(StyledText::new(text.clone()).with_animation(id, sweep, move |_, t| {
+            let center = -width + t * (count + 2. * width);
+            let lights = letters.iter().enumerate().filter_map(|(i, range)| {
+                let near = 1. - ((i as f32 - center).abs() / width);
+                (near > 0.).then(|| {
+                    // a soft edge: brighter at the light's middle
+                    let k = 0.5 - 0.5 * (near * std::f32::consts::PI).cos();
+                    (range.clone(), HighlightStyle { color: Some(mix(quiet, lit, k)), ..Default::default() })
+                })
+            });
+            StyledText::new(shown.clone()).with_highlights(lights.collect::<Vec<_>>())
+        }))
+        .into_any_element()
+}
+
+/// The colour `k` of the way from `a` to `b`, keeping `a`'s hue (for inks, which are greys or near greys).
+fn mix(a: Hsla, b: Hsla, k: f32) -> Hsla {
+    let at = |x: f32, y: f32| x + (y - x) * k;
+    let mut c = a;
+    c.color.saturation = at(a.color.saturation, b.color.saturation);
+    c.color.lightness = at(a.color.lightness, b.color.lightness);
+    c.alpha = at(a.alpha, b.alpha);
+    c
+}
+
 /// A state as a small word on its wash, with its glyph.
 pub fn status_pill(id: impl Into<ElementId>, p: &Palette, status: Status) -> AnyElement {
     let color = status.color(p);
@@ -268,4 +312,24 @@ pub fn stat(p: &Palette, value: impl Into<SharedString>, label: impl Into<Shared
         )
         .child(div().text_xs().text_color(p.text_secondary).child(label.into()))
         .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    // (not `super::*`: GPUI's prelude brings a `test` of its own)
+    use super::mix;
+
+    #[test]
+    fn the_shimmer_goes_from_the_quiet_ink_to_the_text() {
+        let p = crate::theme::Palette::dark();
+        assert_eq!(mix(p.text_secondary, p.text, 0.), p.text_secondary);
+        let lit = mix(p.text_secondary, p.text, 1.);
+        assert!((lit.color.lightness - p.text.color.lightness).abs() < 1e-6 && (lit.alpha - p.text.alpha).abs() < 1e-6);
+        // halfway, halfway in lightness and in opacity (the quiet ink may be the text's at a lower opacity)
+        let half = mix(p.text_secondary, p.text, 0.5);
+        let middle = |a: f32, b: f32| (a + b) / 2.;
+        assert!((half.color.lightness - middle(p.text_secondary.color.lightness, p.text.color.lightness)).abs() < 1e-6);
+        assert!((half.alpha - middle(p.text_secondary.alpha, p.text.alpha)).abs() < 1e-6);
+        assert_ne!(p.text_secondary, p.text);
+    }
 }

@@ -23,6 +23,7 @@ mod i18n;
 mod pages;
 mod platform;
 // @bodyshell:if agents
+mod live;
 mod plugins;
 mod replay;
 // @bodyshell:end

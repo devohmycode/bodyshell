@@ -26,6 +26,8 @@ pub struct Palette {
     pub glass: bool,
     /// Whether the cards on the page blur what is under them (the "Glass cards" setting).
     pub card_glass: bool,
+    /// Whether things move (the "Animations" setting, or the system's preference): a shimmer stays still without.
+    pub animations: bool,
     /// The window's scrim over the system's material (semi-transparent so the desktop's colour shows through).
     pub window_bg: Hsla,
     /// What the window wears where nothing shows through it (no material, or the "Uni" one): a solid colour.
@@ -589,6 +591,7 @@ impl Palette {
             dark: false,
             glass: true,
             card_glass: false,
+            animations: true,
             window_bg: hex8(0xF2F2F4B8),
             window_opaque: hex(0xF3F3F5),
             titlebar_bg: hexa(0xF2F2F4, 0.0),
@@ -638,6 +641,7 @@ impl Palette {
             dark: true,
             glass: true,
             card_glass: false,
+            animations: true,
             window_bg: hex8(0x141416C7),
             window_opaque: hex(0x161618),
             titlebar_bg: hexa(0x141416, 0.0),
@@ -718,6 +722,7 @@ impl Palette {
         };
         p.glass = s.glass;
         p.card_glass = s.card_glass;
+        p.animations = s.animations;
         let shows_through = window_shows_through(s);
         if let Some(source) = cx.try_global::<Source>() {
             (source.colors)(&mut p, s);
