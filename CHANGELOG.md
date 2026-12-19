@@ -100,6 +100,18 @@ fixed delays and sometimes found it not yet drawn on a slow runner; they now wai
   solution, the base item of its registry asks a project made otherwise to reference it, and the registry's test no
   longer lets an advisory pass.
 
+## [create-bodyshell 0.6.0] - 2026-12-19
+
+The templates on the default branch now need this version: gpui-ce's live Claude Code agent is a module kept on
+request, which 0.5.0 would put in the `full` profile.
+
+### Added
+
+- **Modules kept on request.** A module marked `"onRequest": true` is in no profile, `"*"` included: a project has it
+  only when created with `--with <module>`, or given it later with `add`. For what an app should not do unless chosen,
+  such as driving a program installed on the machine. `check` refuses a profile that lists one (item E3) and
+  generates the `full` profile with it, so its code is still built; `list` shows it as "only with --with".
+
 ## [create-bodyshell 0.5.0] - 2026-12-18
 
 The templates on the default branch now need this version: vue's translations hold a `project:` marker, which 0.4.0
