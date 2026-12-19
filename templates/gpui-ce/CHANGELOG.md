@@ -7,10 +7,11 @@ from the default branch.
 
 ### Added
 
-- **A live agent in Conversation**: what is sent goes to Claude Code when it is installed and a Claude model is chosen
+- **A live agent in Conversation**, the `live-agent` module, in no profile: only a project created with
+  `--with live-agent` has it. What is sent goes to Claude Code when it is installed and a Claude model is chosen
   (`src/live/`): its thinking, its tools and its reply stream in, the session carries on from message to message, and
   Escape or the stop button ends the turn. The access chip sets its permission mode, the picker its model and effort.
-  Without Claude Code, the demonstration reply follows as before.
+  Without the module, or without Claude Code, the demonstration reply follows as before.
 - **A shimmer on what is under way**: a light sweeps over the agent's working word and over the tool that runs, as
   `look::shimmer` draws it. It stays still when animations are off (the setting, or the system's preference), which
   `Palette::animations` now carries.

@@ -60,10 +60,6 @@ impl ClaudeCode {
 }
 
 impl Agent for ClaudeCode {
-    fn provider(&self) -> &'static str {
-        "claudecode"
-    }
-
     fn run(&self, request: RunRequest) -> Run {
         let (tx, events) = mpsc::channel();
         let mut command = super::command(&self.program);

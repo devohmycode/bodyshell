@@ -60,6 +60,11 @@ test('module resolution', () => {
   assert.deepEqual(resolveModules(m, 'minimal', ['gallery']).modules, ['core', 'controls', 'gallery']);
   assert.throws(() => resolveModules(m, 'agent', [], ['controls']), /needs "controls"/);
   assert.throws(() => resolveModules(m, 'nope'), /Unknown profile/);
+  // a module kept on request: in no profile, not even "*", only with --with (and what it needs comes with it)
+  const asked = structuredClone(m);
+  asked.modules.live = { title: 'Live', description: 'A real agent', requires: ['agents'], onRequest: true };
+  assert.ok(!resolveModules(asked, 'full').modules.includes('live'));
+  assert.deepEqual(resolveModules(asked, 'minimal', ['live']).modules, ['core', 'controls', 'agents', 'live']);
 });
 
 test('generate the agent profile', () => {

@@ -19,6 +19,11 @@ export interface ModuleDef {
   required?: boolean;
   /** Modules this one needs; selected along with it. */
   requires?: string[];
+  /**
+   * Left out of every profile, "*" included: the project has it only when asked for, with --with (or `add` later).
+   * For what the app should not do unless chosen, such as driving a program installed on the machine.
+   */
+  onRequest?: boolean;
   /** Files and folders that belong to this module and go when it is not selected. */
   files?: FileRule[];
   /** npm packages (dependencies or devDependencies) only this module uses. */
@@ -42,7 +47,7 @@ export interface ModuleDef {
 export interface ProfileDef {
   title: string;
   description: string;
-  /** Module names, or ["*"] for every module. */
+  /** Module names, or ["*"] for every module but those kept on request. */
   modules: string[];
 }
 
@@ -331,7 +336,8 @@ export function resolveModules(m: Manifest, profile: string, add: string[] = [],
   for (const n of [...add, ...remove]) {
     if (!m.modules[n]) throw unknownModule(m, n);
   }
-  const chosen = new Set(def.modules.includes('*') ? all : def.modules);
+  // ("*" is every module but those kept on request)
+  const chosen = new Set(def.modules.includes('*') ? all.filter((n) => !m.modules[n]!.onRequest) : def.modules);
   for (const n of add) chosen.add(n);
   for (const n of remove) {
     if (m.modules[n]!.required) {

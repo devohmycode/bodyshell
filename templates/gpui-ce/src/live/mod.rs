@@ -5,6 +5,7 @@
 //! Claude Code is the first agent ([`claude`]). Another agent is one more adapter that turns its own messages into
 //! [`AgentEvent`]s: nothing else changes.
 
+pub mod chat;
 pub mod claude;
 
 use std::path::PathBuf;
@@ -66,8 +67,6 @@ pub enum AgentEvent {
 
 /// An agent the app can drive.
 pub trait Agent {
-    /// Its provider's id in `crate::ai::provider` (its mark and colours).
-    fn provider(&self) -> &'static str;
     /// Starts a turn. The events arrive on the run's channel until `Done`, `Failed` or `Interrupted`.
     fn run(&self, request: RunRequest) -> Run;
 }
