@@ -3,10 +3,11 @@
 
 use std::rc::Rc;
 
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::knob_lift;
-use super::focus_of;
+use super::{Ui, focus_of, ui};
 use crate::theme::{self, Palette};
 
 const SLIDER_W: f32 = 220.;
@@ -43,24 +44,46 @@ impl Render for SliderGhost {
     }
 }
 
+/// The preview value while a [`slider_on_release`] is being dragged, before the pointer is released.
+pub fn slider_draft(id: &'static str, cx: &App) -> Option<u8> {
+    cx.try_global::<Ui>()
+        .and_then(|u| u.slider_draft)
+        .filter(|(k, _)| *k == id)
+        .map(|(_, v)| v)
+}
+
 /// A slider over the positions 0..=`max` (each one a step): a thin track filled up to a round thumb. A click puts the
 /// thumb there, a drag moves it; while it has the focus the arrows move it by a step, Page Up and Page Down by a tenth,
 /// Home and End to the ends. `apply` is called with every new position; show the value beside it.
 pub fn slider(id: &'static str, p: &Palette, value: u8, max: u8, apply: impl Fn(u8, &mut App) + 'static, cx: &mut App) -> AnyElement {
+    slider_impl(id, p, value, max, false, apply, cx)
+}
+
+/// Like [`slider`], but updates a live draft while dragging and only calls `commit` once the mouse button is released
+/// (or a key moves the slider). Use for settings such as text size whose change reflows the page under the pointer;
+/// press Escape while dragging to cancel. Read [`slider_draft`] to show the live preview value beside the track.
+pub fn slider_on_release(id: &'static str, p: &Palette, value: u8, max: u8, commit: impl Fn(u8, &mut App) + 'static, cx: &mut App) -> AnyElement {
+    slider_impl(id, p, value, max, true, commit, cx)
+}
+
+fn slider_impl(id: &'static str, p: &Palette, value: u8, max: u8, on_release: bool, apply: impl Fn(u8, &mut App) + 'static, cx: &mut App) -> AnyElement {
     let max = max.max(1);
-    let value = value.min(max);
-    let frac = f32::from(value) / f32::from(max);
+    let committed = value.min(max);
+    let shown = if on_release { slider_draft(id, cx).unwrap_or(committed).min(max) } else { committed };
+    let frac = f32::from(shown) / f32::from(max);
     let focus = focus_of(id, cx);
     let apply = Rc::new(apply);
     let bounds = Rc::new(std::cell::Cell::new(Bounds::<Pixels>::default()));
-    let (apply_down, apply_drag, apply_key) = (apply.clone(), apply.clone(), apply);
-    let (b_down, b_drag, b_probe) = (bounds.clone(), bounds.clone(), bounds);
+    let (apply_down, apply_drag, apply_up, apply_move, apply_key) =
+        (apply.clone(), apply.clone(), apply.clone(), apply.clone(), apply);
+    let (b_down, b_drag, b_up, b_move, b_probe) =
+        (bounds.clone(), bounds.clone(), bounds.clone(), bounds.clone(), bounds);
     let f_down = focus.clone();
     let accent = p.accent;
     div()
         .id(id)
         .role(Role::Slider)
-        .aria_numeric_value(f64::from(value))
+        .aria_numeric_value(f64::from(shown))
         .aria_min_numeric_value(0.)
         .aria_max_numeric_value(f64::from(max))
         .aria_numeric_value_step(1.)
@@ -107,19 +130,84 @@ pub fn slider(id: &'static str, p: &Palette, value: u8, max: u8, apply: impl Fn(
         .on_mouse_down(MouseButton::Left, move |e, window, cx| {
             window.focus(&f_down, cx);
             let b = b_down.get();
-            apply_down(slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), max), cx);
+            let v = slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), max);
+            if on_release {
+                ui(cx).slider_draft = Some((id, v));
+                window.refresh();
+            } else {
+                apply_down(v, cx);
+            }
             cx.stop_propagation();
         })
         .on_drag(SliderDrag(id), |_, _, _, cx| cx.new(|_| SliderGhost))
-        .on_drag_move(move |e: &DragMoveEvent<SliderDrag>, _, cx| {
+        .on_drag_move(move |e: &DragMoveEvent<SliderDrag>, window, cx| {
             if e.drag(cx).0 == id {
                 // the same box as a click uses, so a click and a drag agree on the value under the pointer
                 let b = b_drag.get();
-                apply_drag(slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), max), cx);
+                let v = slider_position_at(f32::from(e.event.position.x), f32::from(b.left()), f32::from(b.size.width), max);
+                if on_release {
+                    if ui(cx).slider_draft != Some((id, v)) {
+                        ui(cx).slider_draft = Some((id, v));
+                        window.refresh();
+                    }
+                } else {
+                    apply_drag(v, cx);
+                }
             }
         })
-        .capture_key_down(move |ev: &KeyDownEvent, _, cx| {
-            if let Some(v) = slider_key(value, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, max, (max / 10).max(1)) {
+        .when(on_release, |d| {
+            d.on_mouse_move_all(move |e: &MouseMoveEvent, phase, _, window, cx| {
+                if phase != DispatchPhase::Capture {
+                    return;
+                }
+                let Some((_, draft)) = ui(cx).slider_draft.filter(|(k, _)| *k == id) else {
+                    return;
+                };
+                if e.pressed_button == Some(MouseButton::Left) {
+                    let b = b_move.get();
+                    if f32::from(b.size.width) > 0.0 {
+                        let v = slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), max);
+                        if ui(cx).slider_draft != Some((id, v)) {
+                            ui(cx).slider_draft = Some((id, v));
+                            window.refresh();
+                        }
+                    }
+                } else {
+                    // Pointer was released outside the window before re-entering: commit the last draft cleanly.
+                    ui(cx).slider_draft = None;
+                    window.refresh();
+                    apply_move(draft, cx);
+                }
+            })
+            .on_mouse_up_all(move |e: &MouseUpEvent, phase, _, window, cx| {
+                if phase != DispatchPhase::Capture || e.button != MouseButton::Left {
+                    return;
+                }
+                let Some((_, draft)) = ui(cx).slider_draft.filter(|(k, _)| *k == id) else {
+                    return;
+                };
+                ui(cx).slider_draft = None;
+                let b = b_up.get();
+                let v = if f32::from(b.size.width) > 0.0 {
+                    slider_position_at(f32::from(e.position.x), f32::from(b.left()), f32::from(b.size.width), max)
+                } else {
+                    draft
+                };
+                window.refresh();
+                apply_up(v, cx);
+            })
+        })
+        .capture_key_down(move |ev: &KeyDownEvent, window, cx| {
+            if on_release && ev.keystroke.key == "escape" && ui(cx).slider_draft.is_some_and(|(k, _)| k == id) {
+                ui(cx).slider_draft = None;
+                window.refresh();
+                cx.stop_propagation();
+                return;
+            }
+            if let Some(v) = slider_key(shown, ev.keystroke.key.as_str(), ev.keystroke.modifiers.shift, max, (max / 10).max(1)) {
+                if on_release && ui(cx).slider_draft.is_some_and(|(k, _)| k == id) {
+                    ui(cx).slider_draft = None;
+                }
                 apply_key(v, cx);
                 cx.stop_propagation();
             }

@@ -384,6 +384,18 @@ static THEME_STYLE: RwLock<Option<Style>> = RwLock::new(None);
 static LAYER_STYLE: RwLock<Option<(Option<String>, StyleOverrides)>> = RwLock::new(None);
 static OVERRIDES: RwLock<Option<StyleOverrides>> = RwLock::new(None);
 static STYLE: RwLock<Option<Style>> = RwLock::new(None);
+static BODY_PX: RwLock<f32> = RwLock::new(13.0);
+
+/// Sets the effective body text size (in px) so fixed-height rows grow automatically at large text sizes.
+pub fn set_body_px(size_px: f32) {
+    if let Ok(mut b) = BODY_PX.write() {
+        *b = size_px.clamp(10.0, 26.0);
+    }
+}
+
+fn body_px() -> f32 {
+    BODY_PX.read().ok().map(|b| *b).unwrap_or(13.0)
+}
 
 /// The style in use: Graphite's, the theme's changes over it, the user layer's, then the user's.
 pub fn style() -> Style {
@@ -465,8 +477,9 @@ pub fn smoothing() -> f32 {
 }
 
 /// Height of a row: of the navigation pane, of a menu, of a list.
+/// Automatically grows at larger body text sizes so labels never clip vertically.
 pub fn row_h() -> Pixels {
-    px(read_style(|s| s.row_height))
+    px(read_style(|s| s.row_height).max(body_px() + 14.0))
 }
 
 /// Height of the title bar.

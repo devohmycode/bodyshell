@@ -68,7 +68,7 @@ fn main() {
         // @bodyshell:end
         settings::init(cx);
         let options = WindowOptions {
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1240.), px(800.)), cx))),
+            window_bounds: Some(settings::get(cx).window.to_window_bounds(cx)),
             window_min_size: Some(size(px(720.), px(420.))),
             // (the name the taskbar and Alt+Tab show; the bar itself is drawn by the app: see `Shell::title_bar`)
             titlebar: Some(TitlebarOptions { title: Some(APP_NAME.into()), ..TitleBar::title_bar_options() }),

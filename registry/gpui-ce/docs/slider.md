@@ -15,7 +15,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 - `src/controls/slider.rs`
 - `mod slider;` in `src/controls.rs`
-- `pub use slider::slider;` in `src/controls.rs`
+- `pub use slider::{slider, slider_draft, slider_on_release};` in `src/controls.rs`
 
 ## Example
 

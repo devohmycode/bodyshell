@@ -7,14 +7,17 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use gpui_kit::{App, BorrowAppContext as _, Global};
+use gpui_kit::{App, BorrowAppContext as _, Bounds, Global, WindowBounds, point, px, size};
 use serde::{Deserialize, Serialize};
-use crate::i18n::tr_key;
 // (the theme reads them through `Settings::appearance`, and works without the settings)
 pub use crate::theme::{BackdropPref, ThemePref};
 
 /// The folder name under the user's configuration folder. Rename it with the app.
 pub const APP_DIR: &str = "bodyshell-gpui-ce";
+
+/// Default windowed size (also used when restoring from a first-launch maximized window).
+pub const DEFAULT_WINDOW_WIDTH: f32 = 1240.0;
+pub const DEFAULT_WINDOW_HEIGHT: f32 = 800.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -26,8 +29,71 @@ pub enum AnimPref {
     Off,
 }
 
-/// Text sizes offered in Settings > Appearance, in percent of the normal size.
-pub const FONT_SCALES: [(u32, &str); 4] = [(87, tr_key("Very small")), (93, tr_key("Small")), (100, tr_key("Medium")), (112, tr_key("Large"))];
+/// Body text size bounds in pixels (13 px is 100 % / normal size).
+pub const DEFAULT_BODY_PX: u32 = 13;
+pub const MIN_BODY_PX: u32 = 11;
+pub const MAX_BODY_PX: u32 = 22;
+
+/// Allowed `font_scale` percent range (covers 11 px through 22 px body text).
+pub const FONT_SCALE_MIN: u32 = 75;
+pub const FONT_SCALE_MAX: u32 = 175;
+
+/// Persisted window placement: whether the window is maximized, plus its restored (windowed) rect.
+/// Defaults to maximized on first launch, with a centered 1240×800 restore target.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SavedWindow {
+    pub maximized: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub y: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<f32>,
+}
+
+impl Default for SavedWindow {
+    fn default() -> Self {
+        Self { maximized: true, x: None, y: None, width: None, height: None }
+    }
+}
+
+impl SavedWindow {
+    /// Reconstructs GPUI's `WindowBounds` for startup (maximized or windowed with saved normal rect).
+    pub fn to_window_bounds(&self, cx: &App) -> WindowBounds {
+        let normal = match (self.x, self.y, self.width, self.height) {
+            (Some(x), Some(y), Some(w), Some(h))
+                if x.is_finite() && y.is_finite() && w.is_finite() && h.is_finite() && w >= 720.0 && h >= 420.0 =>
+            {
+                Bounds::new(point(px(x), px(y)), size(px(w), px(h)))
+            }
+            _ => Bounds::centered(None, size(px(DEFAULT_WINDOW_WIDTH), px(DEFAULT_WINDOW_HEIGHT)), cx),
+        };
+        if self.maximized { WindowBounds::Maximized(normal) } else { WindowBounds::Windowed(normal) }
+    }
+
+    /// Captures the current window state from GPUI's `WindowBounds` (keeping the restored normal rect even when maximized).
+    pub fn from_window_bounds(wb: WindowBounds) -> Option<Self> {
+        let (maximized, b) = match wb {
+            WindowBounds::Windowed(b) => (false, b),
+            WindowBounds::Maximized(b) | WindowBounds::Fullscreen(b) => (true, b),
+        };
+        let w = f32::from(b.size.width).round();
+        let h = f32::from(b.size.height).round();
+        if w < 200.0 || h < 200.0 {
+            return None;
+        }
+        Some(Self {
+            maximized,
+            x: Some(f32::from(b.origin.x).round()),
+            y: Some(f32::from(b.origin.y).round()),
+            width: Some(w),
+            height: Some(h),
+        })
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -56,13 +122,15 @@ pub struct Settings {
     pub theme_folder: String,
     /// An installed font family, or none for the look's own (Instrument Sans, built into the app).
     pub font: Option<String>,
-    /// Text size in percent (see [`FONT_SCALES`]).
+    /// Text size in percent of the 13 px default (see [`FONT_SCALE_MIN`]..=[`FONT_SCALE_MAX`]).
     pub font_scale: u32,
     /// Whether the navigation pane is folded to its icons.
     pub sidebar_collapsed: bool,
     /// Whether HTML artifacts may load scripts, styles and fonts from three public CDNs (cdnjs, jsDelivr, unpkg) and
     /// images from the web; off, a page reaches only itself and its attachments.
     pub artifact_cdns: bool,
+    /// Last window position, size and maximized state (`[window]` table in TOML).
+    pub window: SavedWindow,
     /// The user's changes to the look's shapes and details, over the theme's (`[style]` in the file; kept last, as a
     /// table follows the plain values in TOML).
     pub style: crate::theme::StyleOverrides,
@@ -86,6 +154,7 @@ impl Default for Settings {
             font_scale: 100,
             sidebar_collapsed: false,
             artifact_cdns: true,
+            window: SavedWindow::default(),
             style: crate::theme::StyleOverrides::default(),
         }
     }
@@ -215,6 +284,27 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
         .detach();
 }
 
+/// Saves updated window placement without triggering a full theme refresh or redraw.
+/// Set `sync = true` when the window is closing so the final state flushes before exit.
+pub fn update_window(cx: &mut App, saved: SavedWindow, sync: bool) {
+    if cx.global::<Settings>().window == saved {
+        return;
+    }
+    cx.update_global::<Settings, _>(|s, _| s.window = saved);
+    let s = cx.global::<Settings>().clone();
+    if sync {
+        save(&s);
+    } else {
+        SAVING.fetch_add(1, Ordering::SeqCst);
+        cx.background_executor()
+            .spawn(async move {
+                save(&s);
+                SAVING.fetch_sub(1, Ordering::SeqCst);
+            })
+            .detach();
+    }
+}
+
 /// The saves under way: while one is, the file is older than the settings in use.
 static SAVING: AtomicUsize = AtomicUsize::new(0);
 
@@ -251,7 +341,9 @@ pub fn apply_component_theme(cx: &mut App) {
     let font = cx.global::<Settings>().font.clone().unwrap_or_else(|| crate::theme::style().font);
     Theme::update(cx, |t| t.font_family = font.into());
     // the text size: the window's base size (1 rem), which every text and spacing step is given in
-    let rem = rem_for(cx.global::<Settings>().font_scale);
+    let scale = cx.global::<Settings>().font_scale;
+    let rem = rem_for(scale);
+    crate::theme::set_body_px(rem * 0.875);
     Theme::update(cx, |t| t.font_size = gpui_kit::px(rem));
 }
 
@@ -260,7 +352,22 @@ pub const BASE_REM: f32 = 13.0 / 0.875;
 
 /// The size of 1 rem, in px, for a text size in percent. Pure.
 pub fn rem_for(percent: u32) -> f32 {
-    BASE_REM * percent.clamp(75, 125) as f32 / 100.0
+    BASE_REM * percent.clamp(FONT_SCALE_MIN, FONT_SCALE_MAX) as f32 / 100.0
+}
+
+/// Body text size in whole pixels (`11..=22`) corresponding to a `font_scale` percent. Pure.
+pub fn body_px_for(percent: u32) -> u32 {
+    (rem_for(percent) * 0.875).round().clamp(MIN_BODY_PX as f32, MAX_BODY_PX as f32) as u32
+}
+
+/// `font_scale` percent corresponding to a desired body text size in pixels (`13 px` → `100 %`). Pure.
+pub fn scale_for_body_px(px_val: u32) -> u32 {
+    let clamped = px_val.clamp(MIN_BODY_PX, MAX_BODY_PX);
+    if clamped == DEFAULT_BODY_PX {
+        100
+    } else {
+        ((clamped as f32 * 100.0) / DEFAULT_BODY_PX as f32).round() as u32
+    }
 }
 
 #[cfg(test)]
@@ -269,10 +376,11 @@ mod tests {
 
     #[test]
     fn the_file_keeps_every_setting_and_missing_ones_take_their_default() {
-        let mut s = Settings { theme: ThemePref::Black, accent_color: "#8764B8".into(), backdrop: BackdropPref::MicaAlt, glass: false, window_tint: Some(35), font_scale: 112, ..Default::default() };
+        let mut s = Settings { theme: ThemePref::Black, accent_color: "#8764B8".into(), backdrop: BackdropPref::MicaAlt, glass: false, window_tint: Some(35), font_scale: 138, ..Default::default() };
         s.style.radius = Some(12.);
         s.style.nav_selected = Some(crate::theme::NavSelected::Text);
         s.style.menu_depth = Some(crate::theme::Depth(20., 56., 0.));
+        s.window = SavedWindow { maximized: false, x: Some(120.), y: Some(80.), width: Some(1240.), height: Some(800.) };
         let text = toml::to_string_pretty(&s).unwrap();
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s);
         let partial: Settings = toml::from_str("theme = \"dark\"\n").unwrap();
@@ -284,6 +392,7 @@ mod tests {
         assert!(partial.provider_colors, "providers wear their colours until that is switched off");
         assert!(!partial.prompt_frost, "the composer wears no frost until it is switched on");
         assert_eq!(partial.font_scale, 100);
+        assert!(partial.window.maximized, "first launch starts maximized");
         assert_eq!(partial.style, crate::theme::StyleOverrides::default(), "the look follows the theme until a setting changes it");
     }
 
@@ -291,7 +400,12 @@ mod tests {
     fn the_text_size_stays_within_readable_bounds() {
         assert_eq!(rem_for(100), BASE_REM);
         assert!((rem_for(100) * 0.875 - 13.0).abs() < 1e-4, "the body text is 13 px at the normal size");
-        assert_eq!(rem_for(10), BASE_REM * 0.75);
-        assert_eq!(rem_for(400), BASE_REM * 1.25);
+        assert_eq!(rem_for(10), BASE_REM * (FONT_SCALE_MIN as f32 / 100.0));
+        assert_eq!(rem_for(400), BASE_REM * (FONT_SCALE_MAX as f32 / 100.0));
+        assert_eq!(body_px_for(100), 13);
+        assert_eq!(scale_for_body_px(13), 100);
+        for px_val in MIN_BODY_PX..=MAX_BODY_PX {
+            assert_eq!(body_px_for(scale_for_body_px(px_val)), px_val);
+        }
     }
 }

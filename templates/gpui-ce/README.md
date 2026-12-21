@@ -276,7 +276,7 @@ Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Suppo
 | Glass cards | `card_glass` | `true` (the cards on the page blur what is under them, with the islands' blur), `false` | `false` |
 | Animations | `animations` | `system` (follows Windows' setting), `on`, `off` | `system` |
 | Font | `font` | absent (Instrument Sans, or the theme folder's) or an installed font | absent |
-| Text size | `font_scale` | 87, 93, 100 or 112 (percent) | 100 |
+| Text size | `font_scale` | 75 to 175 (percent; slider in px from 11 to 22 px, 13 px = 100 %) | 100 |
 | Look | `theme_folder` | empty (Graphite), the name of a theme of the library or of a folder of `themes` | empty |
 | Shapes, layout, page titles, code font | `[style]` table | the keys of a theme's `[style]` (`radius`, `smoothing`, `sheen`, `blur_menu`, `row_height`, `sidebar_width`, `title_size`, `mono`…), over the theme | empty |
 | Navigation pane folded | `sidebar_collapsed` | `true`, `false` (title bar button) | `false` |

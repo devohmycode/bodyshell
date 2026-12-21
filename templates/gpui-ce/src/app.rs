@@ -382,14 +382,24 @@ impl Shell {
                 window.refresh();
                 cx.notify();
             }),
-            // Keep desktop-anchored Mica aligned to monitor coordinates as the window moves or resizes.
-            cx.observe_window_bounds(window, |this: &mut Self, _, cx| {
+            // Persist window placement (maximized/windowed + restored rect) and keep desktop-anchored Mica aligned.
+            cx.observe_window_bounds(window, |this: &mut Self, window, cx| {
+                if let Some(saved) = settings::SavedWindow::from_window_bounds(window.window_bounds()) {
+                    settings::update_window(cx, saved, false);
+                }
                 if matches!(this.applied_backdrop, Some(BackdropPref::Mica | BackdropPref::MicaAlt)) {
                     cx.notify();
                 }
             }),
             cx.observe_global::<Settings>(|_, cx| cx.notify()),
         ];
+        // Flush final window placement synchronously when the window closes cleanly.
+        window.on_window_should_close(cx, |window, cx| {
+            if let Some(saved) = settings::SavedWindow::from_window_bounds(window.window_bounds()) {
+                settings::update_window(cx, saved, true);
+            }
+            true
+        });
         // @bodyshell:if agents
         let (ai, ai_subscriptions) = pages::agents::AiDemo::new(window, cx);
         let (artifacts, artifact_subscriptions) = crate::artifacts::state::ArtifactsState::new(window, cx);
