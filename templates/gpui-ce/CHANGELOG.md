@@ -3,6 +3,16 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## 0.3.0 — 2026-12-21
+
+### Added
+
+- Twelve more themes in the library, to choose in **Appearance › Look**: **Dracula** (and Alucard), **Gruvbox**,
+  **Solarized**, **Tokyo Night** (Night and Day), **Everforest**, **Kanagawa** (Wave and Lotus), **One** (One Dark and
+  One Light), **Ayu**, **GitHub**, **Night Owl** (and Light Owl), **Nightfox** (and Dayfox) and **Oxocarbon**, each
+  with a dark and a light side. A colour whose contrast fell short of 4.5:1 for text, or 3:1 for the accent, is moved in
+  lightness until it reaches it.
+
 ## 0.2.0 — 2026-12-19
 
 Needs create-bodyshell 0.6.0 or later: an older one puts the `live-agent` module in the `full` profile.

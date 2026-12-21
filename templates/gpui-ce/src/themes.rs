@@ -1,7 +1,8 @@
 //! Themes: colours and shapes over the built-in look, Graphite.
 //!
 //! A theme is a `theme.toml`, built into the app ([`BUILT_IN`], the library: Verre teinté, Zeron, Nord, Catppuccin,
-//! Rosé Pine, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Look
+//! Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl, Nightfox,
+//! Oxocarbon, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Look
 //! picks one, and a folder named as a theme of the library takes its place. A `theme.toml` holds
 //! a `[dark]` and a `[light]` table (one is enough; a `[black]` one goes over `[dark]` for the OLED
 //! theme), each key a colour of the palette (`accent`, `text`, `window_bg` ...: [`COLOR_KEYS`]) and each value
@@ -53,6 +54,18 @@ pub const BUILT_IN: &[(&str, &str)] = &[
     ("Nord", include_str!("../assets/themes/nord.toml")),
     ("Catppuccin", include_str!("../assets/themes/catppuccin.toml")),
     ("Rosé Pine", include_str!("../assets/themes/rose-pine.toml")),
+    ("Dracula", include_str!("../assets/themes/dracula.toml")),
+    ("Gruvbox", include_str!("../assets/themes/gruvbox.toml")),
+    ("Solarized", include_str!("../assets/themes/solarized.toml")),
+    ("Tokyo Night", include_str!("../assets/themes/tokyo-night.toml")),
+    ("Everforest", include_str!("../assets/themes/everforest.toml")),
+    ("Kanagawa", include_str!("../assets/themes/kanagawa.toml")),
+    ("One", include_str!("../assets/themes/one.toml")),
+    ("Ayu", include_str!("../assets/themes/ayu.toml")),
+    ("GitHub", include_str!("../assets/themes/github.toml")),
+    ("Night Owl", include_str!("../assets/themes/night-owl.toml")),
+    ("Nightfox", include_str!("../assets/themes/nightfox.toml")),
+    ("Oxocarbon", include_str!("../assets/themes/oxocarbon.toml")),
 ];
 
 /// The colours a theme does not lay over an accent the user chose (Appearance > Accent colour): the palette

@@ -6,7 +6,8 @@ in neutral greys (near black in the dark, pale grey in the light) where the page
 blue accent, smoothed corners (squircles), a one-pixel sheen along the top of panels, and the fonts Instrument Sans
 and JetBrains Mono. Menus, lists, the dialog and islands blur what is under them. A library of themes comes built in,
 to choose in **Appearance › Look**: Verre teinté (the petrol and amber glass this template first wore), Zeron, Nord,
-Catppuccin and Rosé Pine.
+Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl,
+Nightfox and Oxocarbon.
 
 Nearly everything in the look can be set: in a theme (colours, shapes, fonts, blurs, shadows, titles, sizes,
 see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English, with French to
@@ -240,8 +241,11 @@ library does not lay its own accent over it.
 
 **Appearance › Look** offers Graphite and the themes built into the app, each a `theme.toml` of `assets/themes/`
 listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the template's first look), **Zeron**
-(neutral greys, a violet accent, Geist and the page in a card), **Nord**, **Catppuccin** (Mocha and Latte) and **Rosé
-Pine** (main and Dawn). A theme lays its colours over Graphite's and may change its style; the user's theme folders
+(neutral greys, a violet accent, Geist and the page in a card), **Nord**, **Catppuccin** (Mocha and Latte), **Rosé
+Pine** (main and Dawn), **Dracula** (and Alucard), **Gruvbox**, **Solarized**, **Tokyo Night** (Night and Day),
+**Everforest**, **Kanagawa** (Wave and Lotus), **One** (One Dark and One Light), **Ayu**, **GitHub**, **Night
+Owl** (and Light Owl), **Nightfox** (and Dayfox) and **Oxocarbon**. Each keeps its palette, but a colour whose contrast fell short of
+4.5:1 for text, or 3:1 for the accent, is moved in lightness until it reaches it. A theme lays its colours over Graphite's and may change its style; the user's theme folders
 follow them in the list, and a folder named as a theme of the library takes its place, to change it without building
 the app again. To add a theme to the library, put its `theme.toml` in `assets/themes/` and its line in
 `themes::BUILT_IN`; the test `every_theme_of_the_library_is_read_whole` checks every key and colour.

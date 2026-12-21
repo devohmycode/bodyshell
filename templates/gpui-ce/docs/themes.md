@@ -2,7 +2,8 @@
 
 A theme changes colours of the palette, and if it wants the shapes, fonts and details of the look, over Graphite,
 the built-in look. Choose one in **Appearance › Look**: the themes of the library come built into the app (Verre
-teinté, Zeron, Nord, Catppuccin, Rosé Pine: `assets/themes/`), and a theme folder of your own adds one without
+teinté, Zeron, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa,
+One, Ayu, GitHub, Night Owl, Nightfox, Oxocarbon: `assets/themes/`), and a theme folder of your own adds one without
 building the application again. That card's "Open" button shows where theme folders go:
 
 | System | Themes folder |
