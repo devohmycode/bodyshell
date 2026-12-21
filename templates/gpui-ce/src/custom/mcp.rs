@@ -554,8 +554,8 @@ pub fn settings_edit(base: &Path, values: &Map<String, Value>) -> Result<Edit, S
         doc[k] = if v.is_null() { defaults[k].clone() } else { v.clone() };
     }
     let new: Settings = serde_json::from_value(doc).map_err(|e| format!("a value is not one this setting takes: {e} (ui_guide settings lists them)"))?;
-    if new.font_scale != 0 && !crate::settings::FONT_SCALES.iter().any(|(s, _)| *s == new.font_scale) {
-        return Err(format!("font_scale is one of {:?}", crate::settings::FONT_SCALES.iter().map(|(s, _)| s).collect::<Vec<_>>()));
+    if new.font_scale != 0 && !(crate::settings::FONT_SCALE_MIN..=crate::settings::FONT_SCALE_MAX).contains(&new.font_scale) {
+        return Err(format!("font_scale is between {} and {}", crate::settings::FONT_SCALE_MIN, crate::settings::FONT_SCALE_MAX));
     }
     if !new.accent_color.is_empty() && crate::accent::parse_hex(&new.accent_color).is_none() {
         return Err("accent_color is #RRGGBB, or empty for the theme's own".into());
@@ -658,7 +658,7 @@ fn tool_list() -> Vec<Value> {
                 "bindings": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "action": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10 }] } }, "required": ["key", "action"] } },
                 "summary": summary.clone() }, "required": ["bindings", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "settings_set", "title": "Change settings",
-            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, card_glass, window_tint (0-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (87, 93, 100, 112), sidebar_collapsed. null puts a setting back to its default.",
+            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, card_glass, window_tint (0-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (75-175, percent of 13 px), sidebar_collapsed. null puts a setting back to its default.",
             "inputSchema": { "type": "object", "properties": { "values": { "type": "object" }, "summary": summary.clone() }, "required": ["values", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "history_list", "title": "List the changes",
             "description": "The journal of changes, newest first: who, what, when, which files, and whether each is pending (waiting for the person), kept or undone.",

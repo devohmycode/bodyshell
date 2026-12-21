@@ -3,6 +3,17 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## 0.5.0 — 2026-12-21
+
+### Added
+
+- **Window state persistence and maximized first launch**: `[window]` in `settings.toml` saves whether the window is
+  maximized together with its restored normal rectangle (`x`, `y`, `width`, `height`), flushing synchronously on clean
+  close (`on_window_should_close`). First launch starts maximized with a centered `1240 × 800` restore size.
+- **Pixel-based text size slider (`11 px` to `22 px`)**: replaces the 4-preset text size dropdown in **Appearance › Text**
+  with a continuous pixel slider (default `13 px`, `font_scale` `75..=175 %`) and reset button. Navigation and menu
+  `row_h()` automatically expand at larger text sizes so labels never clip.
+
 ## 0.4.0 — 2026-12-21
 
 ### Added

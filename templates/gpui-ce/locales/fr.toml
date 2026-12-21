@@ -94,12 +94,11 @@
 "Restore" = "Restaurer"
 "Minimize" = "Réduire"
 "Maximize" = "Agrandir"
-"Very small" = "Très petite"
-"Small" = "Petite"
+"{px} px (default)" = "{px} px (défaut)"
+"Back to default text size" = "Revenir à la taille par défaut"
 # @bodyshell:if gallery
 "Normal" = "Normal"
 # @bodyshell:end
-"Large" = "Grande"
 # @bodyshell:if gallery
 "Compact" = "Compact"
 "Airy" = "Aéré"
@@ -251,7 +250,6 @@
 "Middle" = "Milieu"
 "Right" = "Droite"
 # @bodyshell:end
-"Medium" = "Normale"
 # @bodyshell:if agents || gallery
 "List" = "Liste"
 "Grid" = "Grille"

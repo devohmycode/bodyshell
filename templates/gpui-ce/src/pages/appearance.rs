@@ -20,7 +20,7 @@ use crate::accent;
 use crate::app::{Shell, act};
 use crate::custom::{self, changes};
 use crate::controls::{self, ButtonKind};
-use crate::settings::{self, AnimPref, BackdropPref, FONT_SCALES, Settings, ThemePref};
+use crate::settings::{self, AnimPref, BackdropPref, Settings, ThemePref};
 use crate::theme::{self, AccentButton, NavSelected, Palette, StyleOverrides};
 use crate::themes;
 use crate::i18n::{self, Lang, tr, tr_key, tr_with};
@@ -466,15 +466,35 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
             settings::update(cx, |s| s.style.mono = mono.clone());
         }, cx),
     );
-    let scale_at = FONT_SCALES.iter().position(|(percent, _)| *percent == s.font_scale).unwrap_or(2);
+    let body_px = settings::body_px_for(s.font_scale);
+    let is_default_px = body_px == settings::DEFAULT_BODY_PX;
+    let scale_label = if is_default_px {
+        tr_with("{px} px (default)", &[("px", &body_px)])
+    } else {
+        format!("{body_px} px")
+    };
+    let max_step = (settings::MAX_BODY_PX - settings::MIN_BODY_PX) as u8;
+    let step_val = (body_px - settings::MIN_BODY_PX) as u8;
+    let scale_control = h_flex()
+        .gap_3()
+        .items_center()
+        .child(div().min_w(px(110.)).text_sm().text_color(p.text_secondary).child(scale_label))
+        .child(controls::slider("set-font-scale", p, step_val, max_step, |v, cx| {
+            let px_val = settings::MIN_BODY_PX + u32::from(v);
+            settings::update(cx, |s| s.font_scale = settings::scale_for_body_px(px_val));
+        }, cx))
+        .when(!is_default_px, |d| {
+            d.child(controls::icon_button("set-font-scale-reset", p, L::RotateCcw, tr("Back to default text size"), |_, cx| {
+                settings::update(cx, |s| s.font_scale = 100);
+            }))
+        })
+        .into_any_element();
     let scale_card = controls::card(
         p,
         L::ALargeSmall,
         tr("Text size"),
         Some(tr("Makes the text larger or smaller, and the spacing that depends on it")),
-        controls::dropdown("set-font-scale", p, scale_at, FONT_SCALES.iter().map(|(percent, name)| SharedString::from(format!("{} ({})", tr(name), crate::i18n::percent(percent)))).collect(), |i, _, cx| {
-            settings::update(cx, |s| s.font_scale = FONT_SCALES[i].0)
-        }, cx),
+        scale_control,
     );
     let weight_label = WEIGHTS.iter().min_by_key(|(w, _)| (w - look.title_weight).abs() as u32).map_or("", |(_, l)| tr(l));
     let titles_card = controls::expander(
@@ -560,8 +580,8 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         tr("Restore the default appearance"),
         Some(tr("Theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size; the language stays")),
         controls::button("set-reset", p, tr("Restore"), |_, cx| {
-            // (the language and the fold of the navigation pane are not the look: they stay)
-            settings::update(cx, |s| *s = Settings { language: s.language, sidebar_collapsed: s.sidebar_collapsed, ..Default::default() })
+            // (the language, window placement and fold of the navigation pane are not the look: they stay)
+            settings::update(cx, |s| *s = Settings { language: s.language, sidebar_collapsed: s.sidebar_collapsed, window: s.window.clone(), ..Default::default() })
         }),
     );
 
