@@ -86,7 +86,7 @@ pub fn tint_card(id: &'static str, p: &Palette, cx: &mut App) -> AnyElement {
     if !theme::window_shows_through(&s.appearance()) {
         let why = if !settings::materials_available() {
             tr("Needs Mica or Acrylic, on Windows 11 22H2 or later: the window is solid here")
-        } else if s.theme == ThemePref::Black {
+        } else if s.effective_theme() == ThemePref::Black {
             tr("The black theme is always solid: nothing may show through")
         } else {
             tr("With the Solid material nothing shows through: choose Acrylic or Mica")
@@ -136,6 +136,9 @@ impl Num {
 /// The setter of one of the user's changes to the style: `None` goes back to the theme's value.
 type SetStyle<T> = Rc<dyn Fn(&mut StyleOverrides, Option<T>)>;
 
+/// The setter of one of the user's appearance overrides on `Settings`: `None` goes back to the theme's value.
+type SetOpt<T> = Rc<dyn Fn(&mut Settings, Option<T>)>;
+
 /// A button back to the theme's value, shown once the user changed it.
 fn reset_button(id: &'static str, p: &Palette, overridden: bool, reset: impl Fn(&mut App) + 'static) -> Option<AnyElement> {
     overridden.then(|| controls::icon_button(SharedString::from(format!("{id}-reset")), p, L::RotateCcw, tr("Back to the theme's value"), move |_, cx| reset(cx)))
@@ -161,27 +164,27 @@ fn number_control(num: Num, p: &Palette, value: f32, overridden: bool, set: SetS
         .into_any_element()
 }
 
-/// A switch over a choice of the style, and the button back.
-fn bool_control(id: &'static str, p: &Palette, value: bool, overridden: bool, set: SetStyle<bool>) -> AnyElement {
+/// A switch over a boolean appearance setting, and the button back to the theme's value.
+fn bool_control(id: &'static str, p: &Palette, value: bool, overridden: bool, set: SetOpt<bool>) -> AnyElement {
     let on_toggle = set.clone();
     h_flex()
         .gap_3()
         .items_center()
         .children((!overridden).then(|| div().text_sm().text_color(p.text_secondary).child(tr("Theme's"))))
-        .child(controls::switch(id, p, value, move |_, cx| settings::update(cx, |s| on_toggle(&mut s.style, Some(!value)))))
-        .children(reset_button(id, p, overridden, move |cx| settings::update(cx, |s| set(&mut s.style, None))))
+        .child(controls::switch(id, p, value, move |_, cx| settings::update(cx, |s| on_toggle(s, Some(!value)))))
+        .children(reset_button(id, p, overridden, move |cx| settings::update(cx, |s| set(s, None))))
         .into_any_element()
 }
 
-/// A list over a choice of the style: first the theme's ("Theme's (…)"), then each choice.
-fn choice_control<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, choices: &'static [(T, &'static str)], theme_value: T, current: Option<T>, set: SetStyle<T>, cx: &mut App) -> AnyElement {
+/// A list over a choice appearance setting: first the theme's ("Theme's (…)"), then each choice.
+fn choice_control<T: Copy + PartialEq + 'static>(id: &'static str, p: &Palette, choices: &'static [(T, &'static str)], theme_value: T, current: Option<T>, set: SetOpt<T>, cx: &mut App) -> AnyElement {
     let theme_label = choices.iter().find(|(v, _)| *v == theme_value).map_or("", |(_, l)| tr(l));
     let mut options: Vec<SharedString> = vec![tr_with("Theme's ({value})", &[("value", &theme_label)]).into()];
     options.extend(labels(choices));
     let at = current.and_then(|c| choices.iter().position(|(v, _)| *v == c)).map_or(0, |i| i + 1);
     controls::dropdown(id, p, at, options, move |i, _, cx| {
         let value = i.checked_sub(1).map(|i| choices[i].0);
-        settings::update(cx, |s| set(&mut s.style, value));
+        settings::update(cx, |s| set(s, value));
     }, cx)
 }
 
@@ -225,13 +228,12 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
     );
 
     // ---- theme
-    let theme_at = THEMES.iter().position(|(t, _)| *t == s.theme).unwrap_or(0);
     let theme_card = controls::card(
         p,
         L::SunMoon,
         tr("App theme"),
         Some(tr("Light, dark, or pure black for OLED screens")),
-        controls::dropdown("set-theme", p, theme_at, labels(&THEMES), |i, _, cx| settings::update(cx, |s| s.theme = THEMES[i].0), cx),
+        choice_control("set-theme", p, &THEMES, theme_look.theme, s.theme, Rc::new(|s, v| s.theme = v), cx),
     );
 
     // ---- accent colour
@@ -279,20 +281,19 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
     );
 
     // ---- window material
-    let black = s.theme == ThemePref::Black;
+    let black = s.effective_theme() == ThemePref::Black;
     let material_title = tr("Window material");
     let backdrop_card = if !materials {
         controls::card(p, L::Layers, material_title, Some(tr("Mica and Acrylic need Windows 11 22H2 or later: the window is solid here")), controls::disabled_button(p, tr("Solid")))
     } else if black {
         controls::card(p, L::Layers, material_title, Some(tr("The black theme is always solid: nothing may show through")), controls::disabled_button(p, tr("Solid")))
     } else {
-        let at = BACKDROPS.iter().position(|(b, _)| *b == s.backdrop).unwrap_or(0);
         controls::card(
             p,
             L::Layers,
             material_title,
             Some(tr("What shows through behind the window: what is under it, blurred (Acrylic, the glass the look is made for), the wallpaper (Mica), or nothing (Solid)")),
-            controls::dropdown("set-backdrop", p, at, labels(&BACKDROPS), |i, _, cx| settings::update(cx, |s| s.backdrop = BACKDROPS[i].0), cx),
+            choice_control("set-backdrop", p, &BACKDROPS, theme_look.backdrop, s.backdrop, Rc::new(|s, v| s.backdrop = v), cx),
         )
     };
 
@@ -304,14 +305,14 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         L::Blend,
         tr("Frosted glass"),
         Some(tr("Menus, lists, the dialog and islands blur what is under them. Without it they are opaque.")),
-        controls::switch("set-glass", p, s.glass, |_, cx| settings::update(cx, |s| s.glass = !s.glass)),
+        bool_control("set-glass", p, s.effective_glass(), s.glass.is_some(), Rc::new(|s, v| s.glass = v)),
     );
     let card_glass_card = controls::card(
         p,
         L::LayoutGrid,
         tr("Glass cards"),
         Some(tr("The cards on the page blur what is under them, as the islands do. The desktop behind the window is the material's to blur.")),
-        controls::switch("set-card-glass", p, s.card_glass, |_, cx| settings::update(cx, |s| s.card_glass = !s.card_glass)),
+        bool_control("set-card-glass", p, s.effective_card_glass(), s.card_glass.is_some(), Rc::new(|s, v| s.card_glass = v)),
     );
     // @bodyshell:if agents
     // ---- frost on the composer
@@ -320,7 +321,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         L::Snowflake,
         tr("Frost on the prompt input"),
         Some(tr("Ice grows from the corners of the field where a prompt is written, behind its text")),
-        controls::switch("set-prompt-frost", p, s.prompt_frost, |_, cx| settings::update(cx, |s| s.prompt_frost = !s.prompt_frost)),
+        bool_control("set-prompt-frost", p, s.effective_prompt_frost(), s.prompt_frost.is_some(), Rc::new(|s, v| s.prompt_frost = v)),
     );
     // @bodyshell:end
     let blur_menu_card = controls::card(
@@ -339,13 +340,12 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
     );
 
     // ---- animations
-    let anim_at = ANIMATIONS.iter().position(|(a, _)| *a == s.animations).unwrap_or(0);
     let anim_card = controls::card(
         p,
         L::Sparkles,
         tr("Animations"),
         Some(tr("The pane that folds, the page that arrives. The system has its own setting, followed by default.")),
-        controls::dropdown("set-animations", p, anim_at, labels(&ANIMATIONS), |i, _, cx| settings::update(cx, |s| s.animations = ANIMATIONS[i].0), cx),
+        choice_control("set-animations", p, &ANIMATIONS, theme_look.animations, s.animations, Rc::new(|s, v| s.animations = v), cx),
     );
 
     // ---- shapes
@@ -373,21 +373,21 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         L::Sparkle,
         tr("Sheen on the glass"),
         Some(tr("A thin line of light along the top of glass panels and cards")),
-        bool_control("set-sheen", p, look.sheen, mine.sheen.is_some(), Rc::new(|o, v| o.sheen = v)),
+        bool_control("set-sheen", p, look.sheen, mine.sheen.is_some(), Rc::new(|s, v| s.style.sheen = v)),
     );
     let nav_card = controls::card(
         p,
         L::PanelLeft,
         tr("Page shown in the pane"),
         Some(tr("How the navigation pane marks the page open")),
-        choice_control("set-nav-mark", p, &NAV_MARKS, theme_look.nav_selected, mine.nav_selected, Rc::new(|o, v| o.nav_selected = v), cx),
+        choice_control("set-nav-mark", p, &NAV_MARKS, theme_look.nav_selected, mine.nav_selected, Rc::new(|s, v| s.style.nav_selected = v), cx),
     );
     let accent_button_card = controls::card(
         p,
         L::Droplet,
         tr("“Accent” button"),
         Some(tr("Its fill, beside the main button filled with the accent")),
-        choice_control("set-accent-button", p, &ACCENT_FILLS, theme_look.accent_button, mine.accent_button, Rc::new(|o, v| o.accent_button = v), cx),
+        choice_control("set-accent-button", p, &ACCENT_FILLS, theme_look.accent_button, mine.accent_button, Rc::new(|s, v| s.style.accent_button = v), cx),
     );
 
     // ---- layout
@@ -396,7 +396,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         L::LayoutPanelLeft,
         tr("Page in a card"),
         Some(tr("Off, the page rests on the window's glass; on, it sits in a card set into it")),
-        bool_control("set-page-card", p, look.page_card, mine.page_card.is_some(), Rc::new(|o, v| o.page_card = v)),
+        bool_control("set-page-card", p, look.page_card, mine.page_card.is_some(), Rc::new(|s, v| s.style.page_card = v)),
     );
     let rows_card = controls::card(
         p,
@@ -466,12 +466,12 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
             settings::update(cx, |s| s.style.mono = mono.clone());
         }, cx),
     );
-    let committed_px = settings::body_px_for(s.font_scale);
-    let committed_is_default = committed_px == settings::DEFAULT_BODY_PX;
+    let committed_px = settings::body_px_for(s.effective_font_scale());
+    let overridden_scale = s.font_scale.is_some();
     let draft_px = controls::slider_draft("set-font-scale", cx).map(|v| settings::MIN_BODY_PX + u32::from(v));
     let shown_px = draft_px.unwrap_or(committed_px);
-    let scale_label = if shown_px == settings::DEFAULT_BODY_PX {
-        tr_with("{px} px (default)", &[("px", &shown_px)])
+    let scale_label = if !overridden_scale && draft_px.is_none() {
+        tr_with("{value} (theme)", &[("value", &format!("{shown_px} px"))])
     } else {
         format!("{shown_px} px")
     };
@@ -483,13 +483,11 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         .child(div().w(rems(8.5)).flex_shrink_0().text_sm().text_color(p.text_secondary).child(scale_label))
         .child(controls::slider_on_release("set-font-scale", p, step_val, max_step, |v, cx| {
             let px_val = settings::MIN_BODY_PX + u32::from(v);
-            settings::update(cx, |s| s.font_scale = settings::scale_for_body_px(px_val));
+            settings::update(cx, |s| s.font_scale = Some(settings::scale_for_body_px(px_val)));
         }, cx))
-        .when(!committed_is_default, |d| {
-            d.child(controls::icon_button("set-font-scale-reset", p, L::RotateCcw, tr("Back to default text size"), |_, cx| {
-                settings::update(cx, |s| s.font_scale = 100);
-            }))
-        })
+        .children(reset_button("set-font-scale", p, overridden_scale, |cx| {
+            settings::update(cx, |s| s.font_scale = None);
+        }))
         .into_any_element();
     let scale_card = controls::card(
         p,
@@ -520,7 +518,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
                     None,
                     {
                         let theme_weight = WEIGHTS.iter().map(|(w, _)| *w).min_by_key(|w| (w - theme_look.title_weight).abs() as u32).unwrap_or(700.);
-                        choice_control("set-title-weight", p, &WEIGHTS, theme_weight, mine.title_weight, Rc::new(|o, v| o.title_weight = v), cx)
+                        choice_control("set-title-weight", p, &WEIGHTS, theme_weight, mine.title_weight, Rc::new(|s, v| s.style.title_weight = v), cx)
                     },
                 ),
                 controls::sub(

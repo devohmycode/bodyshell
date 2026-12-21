@@ -596,7 +596,7 @@ impl Shell {
                 Action::Page(page) => self.go(page, cx),
                 Action::TogglePane => self.fold(cx),
                 Action::ToggleTheme => {
-                    settings::update(cx, |s| s.theme = if dark { ThemePref::Light } else { ThemePref::Dark });
+                    settings::update(cx, |s| s.theme = Some(if dark { ThemePref::Light } else { ThemePref::Dark }));
                     dark = !dark;
                 }
                 Action::Undo => self.undo_last(cx),
@@ -641,7 +641,7 @@ impl Shell {
     fn apply_to_window(&mut self, p: &Palette, window: &mut Window, cx: &mut Context<Self>) {
         let s = settings::get(cx);
         // the pure black theme lets nothing through: the palette paints it
-        let backdrop = if s.theme == ThemePref::Black { BackdropPref::Solid } else { s.backdrop };
+        let backdrop = if s.effective_theme() == ThemePref::Black { BackdropPref::Solid } else { s.effective_backdrop() };
         let mica_active = matches!(backdrop, BackdropPref::Mica | BackdropPref::MicaAlt) && crate::platform::materials_available();
         self.mica_backdrop.sync(mica_active, p.dark, backdrop == BackdropPref::MicaAlt);
         if self.applied_backdrop != Some(backdrop) {
@@ -673,7 +673,7 @@ impl Shell {
         let dark = p.dark;
         // (an id per state: the tooltip under the pointer is rebuilt with the new words after a click)
         let theme_toggle = controls::bar_button(if dark { "theme-to-light" } else { "theme-to-dark" }, p, if dark { L::Sun } else { L::Moon }, if dark { tr("Switch to the light theme") } else { tr("Switch to the dark theme") }, move |_, cx| {
-            settings::update(cx, |s| s.theme = if dark { ThemePref::Light } else { ThemePref::Dark })
+            settings::update(cx, |s| s.theme = Some(if dark { ThemePref::Light } else { ThemePref::Dark }))
         });
         let appearance = controls::bar_button("to-appearance", p, L::Palette, tr("Appearance"), act(cx, |this, cx| this.go(Page::Appearance, cx)));
         let left = h_flex().h_full().items_center().child(toggle).child(title).into_any_element();
@@ -688,7 +688,7 @@ impl Shell {
                 })
                 .icon(if folded { L::PanelLeftOpen } else { L::PanelLeftClose }),
                 MenuItem::new(if dark { tr("Switch to the light theme") } else { tr("Switch to the dark theme") }, move |_, cx| {
-                    settings::update(cx, |s| s.theme = if dark { ThemePref::Light } else { ThemePref::Dark })
+                    settings::update(cx, |s| s.theme = Some(if dark { ThemePref::Light } else { ThemePref::Dark }))
                 })
                 .icon(if dark { L::Sun } else { L::Moon }),
                 MenuItem::new(tr("Appearance"), move |_, cx| { let _ = weak.update(cx, |this, cx| this.go(Page::Appearance, cx)); }).icon(L::Palette),

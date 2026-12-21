@@ -176,12 +176,32 @@ pub mod bounds {
     pub const TITLEBAR_HEIGHT: RangeInclusive<f32> = 28.0..=64.0;
     pub const SIDEBAR_WIDTH: RangeInclusive<f32> = 160.0..=360.0;
     pub const PAGE_PADDING: RangeInclusive<f32> = 8.0..=72.0;
+    pub const WINDOW_TINT: RangeInclusive<f32> = 0.0..=100.0;
+    pub const FONT_SCALE: RangeInclusive<f32> = 75.0..=175.0;
 }
 
-/// The shapes, fonts and details of the look: Graphite's by default, which a theme's `[style]` table may
-/// change (`themes::parse_style`), and the user's settings over both ([`StyleOverrides`]).
+/// The shapes, fonts, window materials and appearance details of the look: Graphite's by default, which a theme's
+/// `[style]` table may change (`themes::parse_style`), and the user's settings over both ([`StyleOverrides`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Style {
+    /// Light, dark, pure black (OLED), or follow the system.
+    pub theme: ThemePref,
+    /// The material behind the window (Windows 11 22H2 and later; opaque elsewhere).
+    pub backdrop: BackdropPref,
+    /// How much the window's tint hides its material, in percent (0 to 100); `None` keeps `window_bg`'s own alpha.
+    pub window_tint: Option<u8>,
+    /// Whether menus, dialogs and islands blur what is under them, inside the window.
+    pub glass: bool,
+    /// Whether cards on the page blur what is under them, inside the window.
+    pub card_glass: bool,
+    /// Whether animations run (or follow the system's preference).
+    pub animations: AnimPref,
+    /// Text size in percent of the 13 px default (75 to 175).
+    pub font_scale: u32,
+    /// Whether providers and agents wear their own colours.
+    pub provider_colors: bool,
+    /// Whether frost grows from the corners of the prompt input.
+    pub prompt_frost: bool,
     /// The interface's font, unless the user chose one in Appearance.
     pub font: String,
     /// The font of code, paths and figures; `system` for the system's own (Consolas, Menlo, DejaVu Sans Mono).
@@ -243,6 +263,15 @@ pub const SYSTEM_MONO: &str = if cfg!(windows) {
 impl Default for Style {
     fn default() -> Self {
         Self {
+            theme: ThemePref::System,
+            backdrop: BackdropPref::Acrylic,
+            window_tint: None,
+            glass: true,
+            card_glass: false,
+            animations: AnimPref::System,
+            font_scale: 100,
+            provider_colors: true,
+            prompt_frost: false,
             font: SANS.into(),
             mono: MONO.into(),
             radius: 16.,
@@ -275,6 +304,24 @@ impl Default for Style {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct StyleOverrides {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub theme: Option<ThemePref>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub backdrop: Option<BackdropPref>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_tint: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub glass: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub card_glass: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub animations: Option<AnimPref>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub font_scale: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_colors: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prompt_frost: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mono: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -334,6 +381,33 @@ impl StyleOverrides {
                 *slot = Depth(a.clamp(lo, hi), b.clamp(0., hi), c.clamp(lo, hi));
             }
         };
+        if let Some(v) = self.theme {
+            s.theme = v;
+        }
+        if let Some(v) = self.backdrop {
+            s.backdrop = v;
+        }
+        if let Some(v) = self.window_tint {
+            s.window_tint = Some(v.min(100));
+        }
+        if let Some(v) = self.glass {
+            s.glass = v;
+        }
+        if let Some(v) = self.card_glass {
+            s.card_glass = v;
+        }
+        if let Some(v) = self.animations {
+            s.animations = v;
+        }
+        if let Some(v) = self.font_scale {
+            s.font_scale = v.clamp(*bounds::FONT_SCALE.start() as u32, *bounds::FONT_SCALE.end() as u32);
+        }
+        if let Some(v) = self.provider_colors {
+            s.provider_colors = v;
+        }
+        if let Some(v) = self.prompt_frost {
+            s.prompt_frost = v;
+        }
         if let Some(mono) = self.mono.as_ref().map(|m| m.trim()).filter(|m| !m.is_empty()) {
             s.mono = mono.to_string();
         }
@@ -550,6 +624,17 @@ pub enum BackdropPref {
     Acrylic,
     /// No material: the palette paints an opaque window.
     Solid,
+}
+
+/// Whether animations run: follow the system's setting, always on, or always off.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AnimPref {
+    /// Follow the system's "Animation effects" setting.
+    #[default]
+    System,
+    On,
+    Off,
 }
 
 /// What the look reads from the app's appearance settings. Without them (no [`set_source`]), the defaults: the

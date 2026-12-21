@@ -458,14 +458,64 @@ impl Server {
             if !changed {
                 continue;
             }
-            if spec.key == "font" {
-                if person.font.take().is_some() {
-                    cleared.push("font".into());
+            match spec.key {
+                "font" => {
+                    if person.font.take().is_some() {
+                        cleared.push("font".into());
+                    }
                 }
-            } else if let Some(o) = mine.as_object_mut()
-                && o.shift_remove(spec.key).is_some()
-            {
-                cleared.push(format!("style.{}", spec.key));
+                "theme" => {
+                    if person.theme.take().is_some() {
+                        cleared.push("theme".into());
+                    }
+                }
+                "backdrop" => {
+                    if person.backdrop.take().is_some() {
+                        cleared.push("backdrop".into());
+                    }
+                }
+                "window_tint" => {
+                    if person.window_tint.take().is_some() {
+                        cleared.push("window_tint".into());
+                    }
+                }
+                "glass" => {
+                    if person.glass.take().is_some() {
+                        cleared.push("glass".into());
+                    }
+                }
+                "card_glass" => {
+                    if person.card_glass.take().is_some() {
+                        cleared.push("card_glass".into());
+                    }
+                }
+                "animations" => {
+                    if person.animations.take().is_some() {
+                        cleared.push("animations".into());
+                    }
+                }
+                "font_scale" => {
+                    if person.font_scale.take().is_some() {
+                        cleared.push("font_scale".into());
+                    }
+                }
+                "provider_colors" => {
+                    if person.provider_colors.take().is_some() {
+                        cleared.push("provider_colors".into());
+                    }
+                }
+                "prompt_frost" => {
+                    if person.prompt_frost.take().is_some() {
+                        cleared.push("prompt_frost".into());
+                    }
+                }
+                _ => {
+                    if let Some(o) = mine.as_object_mut()
+                        && o.shift_remove(spec.key).is_some()
+                    {
+                        cleared.push(format!("style.{}", spec.key));
+                    }
+                }
             }
         }
         person.style = serde_json::from_value(mine).unwrap_or_default();
@@ -554,8 +604,15 @@ pub fn settings_edit(base: &Path, values: &Map<String, Value>) -> Result<Edit, S
         doc[k] = if v.is_null() { defaults[k].clone() } else { v.clone() };
     }
     let new: Settings = serde_json::from_value(doc).map_err(|e| format!("a value is not one this setting takes: {e} (ui_guide settings lists them)"))?;
-    if new.font_scale != 0 && !(crate::settings::FONT_SCALE_MIN..=crate::settings::FONT_SCALE_MAX).contains(&new.font_scale) {
+    if let Some(scale) = new.font_scale
+        && !(crate::settings::FONT_SCALE_MIN..=crate::settings::FONT_SCALE_MAX).contains(&scale)
+    {
         return Err(format!("font_scale is between {} and {}", crate::settings::FONT_SCALE_MIN, crate::settings::FONT_SCALE_MAX));
+    }
+    if let Some(tint) = new.window_tint
+        && tint > 100
+    {
+        return Err("window_tint is between 0 and 100".into());
     }
     if !new.accent_color.is_empty() && crate::accent::parse_hex(&new.accent_color).is_none() {
         return Err("accent_color is #RRGGBB, or empty for the theme's own".into());
@@ -708,16 +765,35 @@ mod tests {
     fn a_theme_change_is_journaled_clears_the_persons_override_and_is_undone() {
         let dir = TempDir::new("mcp-theme");
         let mut s = Server::new(dir.0.clone());
-        // the person chose their own corners in Appearance
-        let mine = Settings { style: crate::theme::StyleOverrides { radius: Some(4.), ..Default::default() }, ..Default::default() };
+        // the person chose their own corners and window material in Appearance
+        let mine = Settings {
+            backdrop: Some(crate::settings::BackdropPref::Solid),
+            window_tint: Some(90),
+            style: crate::theme::StyleOverrides { radius: Some(4.), ..Default::default() },
+            ..Default::default()
+        };
         std::fs::write(dir.0.join("settings.toml"), toml::to_string_pretty(&mine).unwrap()).unwrap();
-        let r = tool(&mut s, "theme_patch", json!({ "summary": "Rounder corners", "patch": { "radius": { "base": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } } } } }));
+        let r = tool(
+            &mut s,
+            "theme_patch",
+            json!({
+                "summary": "Rounder corners and Mica",
+                "patch": {
+                    "radius": { "base": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } } },
+                    "window": {
+                        "backdrop": { "$type": "string", "$value": "mica" },
+                        "tint": { "$type": "number", "$value": 60 }
+                    }
+                }
+            }),
+        );
         assert_eq!(r["isError"], false, "{r}");
-        assert_eq!(r["structuredContent"]["clearedPersonChoices"]["settings"][0], "style.radius");
+        let cleared: Vec<&str> = r["structuredContent"]["clearedPersonChoices"]["settings"].as_array().unwrap().iter().filter_map(|v| v.as_str()).collect();
+        assert!(cleared.contains(&"style.radius") && cleared.contains(&"backdrop") && cleared.contains(&"window_tint"), "{cleared:?}");
         let tokens_text = super::super::read_text(&dir.0, super::super::TOKENS).unwrap();
         assert!(tokens_text.contains(DTCG_SCHEMA) && tokens_text.contains("\"base\""));
         let now: Settings = toml::from_str(&super::super::read_text(&dir.0, super::super::SETTINGS).unwrap()).unwrap();
-        assert_eq!(now.style.radius, None);
+        assert_eq!((now.style.radius, now.backdrop, now.window_tint), (None, None, None));
         let refused = tool(&mut s, "theme_patch", json!({ "summary": "x", "patch": { "radius": { "base": { "$value": { "value": 99, "unit": "px" } } } } }));
         assert_eq!(refused["isError"], true);
         let history = tool(&mut s, "history_list", json!({}));
@@ -726,7 +802,7 @@ mod tests {
         let undone = tool(&mut s, "history_undo", json!({}));
         assert_eq!(undone["isError"], false, "{undone}");
         let back: Settings = toml::from_str(&super::super::read_text(&dir.0, super::super::SETTINGS).unwrap()).unwrap();
-        assert_eq!(back.style.radius, Some(4.), "the person's corners come back with the undo");
+        assert_eq!((back.style.radius, back.backdrop, back.window_tint), (Some(4.), Some(crate::settings::BackdropPref::Solid), Some(90)), "the person's choices come back with the undo");
         assert_eq!(super::super::read_text(&dir.0, super::super::TOKENS), None);
     }
 

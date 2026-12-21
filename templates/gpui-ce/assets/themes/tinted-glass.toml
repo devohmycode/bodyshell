@@ -100,3 +100,10 @@ text_secondary = "#FFFFFFB8"
 text_tertiary = "#FFFFFF80"
 menu_tint = "#0000008C"
 island_tint = "#0A0C0CD9"
+
+# The window's look; each one can be changed in Appearance, and ↺ brings back the theme's.
+[style]
+backdrop = "acrylic"
+window_tint = 60
+glass = true
+card_glass = true

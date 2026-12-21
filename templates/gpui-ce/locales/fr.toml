@@ -94,8 +94,6 @@
 "Restore" = "Restaurer"
 "Minimize" = "Réduire"
 "Maximize" = "Agrandir"
-"{px} px (default)" = "{px} px (défaut)"
-"Back to default text size" = "Revenir à la taille par défaut"
 # @bodyshell:if gallery
 "Normal" = "Normal"
 # @bodyshell:end

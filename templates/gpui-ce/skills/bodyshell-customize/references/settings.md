@@ -6,17 +6,17 @@ setting back to its default.
 | Setting | Values | Default |
 | --- | --- | --- |
 | `language` | `en`, `fr` | `en` |
-| `theme` | `system`, `light`, `dark`, `black` (pure black, for OLED screens) | `system` |
+| `theme` | `system`, `light`, `dark`, `black`, or `null` for the theme's own | `null` |
 | `accent_color` | `#RRGGBB`, or `""` for the theme's own | `""` |
-| `backdrop` | `mica`, `micaalt`, `acrylic`, `solid` (Windows 11's window materials) | `acrylic` |
-| `glass` | `true`, `false`: menus, dialogs and islands blur what is under them | `true` |
-| `card_glass` | `true`, `false`: the cards on the page blur what is under them | `false` |
+| `backdrop` | `mica`, `micaalt`, `acrylic`, `solid`, or `null` for the theme's own | `null` |
+| `glass` | `true`, `false`, or `null` for the theme's own | `null` |
+| `card_glass` | `true`, `false`, or `null` for the theme's own | `null` |
 | `window_tint` | 0 to 100: how much the window's tint hides its material; `null` for the theme's | `null` |
-| `provider_colors` | `true`, `false`: providers and agents wear their colours | `true` |
-| `prompt_frost` | `true`, `false`: frost grows from the corners of the field where a prompt is written | `false` |
-| `animations` | `system`, `on`, `off` | `system` |
+| `provider_colors` | `true`, `false`, or `null` for the theme's own | `null` |
+| `prompt_frost` | `true`, `false`, or `null` for the theme's own | `null` |
+| `animations` | `system`, `on`, `off`, or `null` for the theme's own | `null` |
 | `font` | an installed font family, or `null` for the look's own | `null` |
-| `font_scale` | `87`, `93`, `100`, `112` (percent of the normal text size) | `100` |
+| `font_scale` | `75` to `175` (percent of the 13 px default), or `null` for the theme's own | `null` |
 | `sidebar_collapsed` | `true`, `false`: the navigation pane folded to its icons | `false` |
 
 Example: `{ "values": { "theme": "dark", "accent_color": "#5FCB9A" }, "summary": "Dark theme with a mint accent" }`.

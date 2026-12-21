@@ -23,7 +23,7 @@ use gpui_kit::Hsla;
 use serde_json::Value;
 
 use super::Issue;
-use crate::theme::{AccentButton, Depth, NavSelected, Palette, StyleOverrides, bounds};
+use crate::theme::{AccentButton, AnimPref, BackdropPref, Depth, NavSelected, Palette, StyleOverrides, ThemePref, bounds};
 use crate::themes;
 
 /// What a token holds, with its bounds in px (or units) where it has some.
@@ -71,6 +71,15 @@ const fn dim(range: RangeInclusive<f32>) -> Kind {
 
 /// The style's tokens. Their bounds are those of `theme::bounds`.
 pub const STYLE_TOKENS: &[Spec] = &[
+    Spec { name: "appearance.theme", kind: Kind::Choice(&["system", "light", "dark", "black"]), key: "theme", about: "Light, dark, pure black (OLED), or follow the system" },
+    Spec { name: "window.backdrop", kind: Kind::Choice(&["mica", "micaalt", "acrylic", "solid"]), key: "backdrop", about: "The material behind the window (Windows 11): mica, micaalt, acrylic or solid" },
+    Spec { name: "window.tint", kind: Kind::Number(0.0, 100.0), key: "window_tint", about: "How much the window's tint hides its material, in percent (0 to 100)" },
+    Spec { name: "glass.enabled", kind: Kind::Boolean, key: "glass", about: "Whether menus, dialogs and islands blur what is under them" },
+    Spec { name: "glass.cards", kind: Kind::Boolean, key: "card_glass", about: "Whether cards on the page blur what is under them" },
+    Spec { name: "motion.animations", kind: Kind::Choice(&["system", "on", "off"]), key: "animations", about: "Whether animations run: system, on or off" },
+    Spec { name: "font.scale", kind: Kind::Number(75.0, 175.0), key: "font_scale", about: "Text size in percent of the 13 px default (75 to 175)" },
+    Spec { name: "providers.colors", kind: Kind::Boolean, key: "provider_colors", about: "Whether providers and agents wear their own colours" },
+    Spec { name: "composer.frost", kind: Kind::Boolean, key: "prompt_frost", about: "Whether frost grows from the corners of the prompt input" },
     Spec { name: "font.body", kind: Kind::FontFamily, key: "font", about: "The interface's font (an installed family, or the built-in Instrument Sans)" },
     Spec { name: "font.mono", kind: Kind::FontFamily, key: "mono", about: "The font of code, paths and figures; \"system\" for the system's own" },
     Spec { name: "radius.base", kind: dim(bounds::RADIUS), key: "radius", about: "Corner of cards and islands; the small and dialog corners follow in proportion unless set" },
@@ -435,6 +444,35 @@ fn style_value(spec: &Spec, v: &Value, warn: &mut Option<String>) -> Result<Styl
 fn set_style(t: &mut Tokens, key: &str, v: StyleValue) {
     let o = &mut t.style;
     match (key, v) {
+        ("theme", StyleValue::Text(s)) => {
+            o.theme = Some(match s.as_str() {
+                "light" => ThemePref::Light,
+                "dark" => ThemePref::Dark,
+                "black" => ThemePref::Black,
+                _ => ThemePref::System,
+            });
+        }
+        ("backdrop", StyleValue::Text(s)) => {
+            o.backdrop = Some(match s.as_str() {
+                "mica" => BackdropPref::Mica,
+                "micaalt" => BackdropPref::MicaAlt,
+                "solid" => BackdropPref::Solid,
+                _ => BackdropPref::Acrylic,
+            });
+        }
+        ("window_tint", StyleValue::Number(n)) => o.window_tint = Some(n.round().clamp(0.0, 100.0) as u8),
+        ("glass", StyleValue::Bool(b)) => o.glass = Some(b),
+        ("card_glass", StyleValue::Bool(b)) => o.card_glass = Some(b),
+        ("animations", StyleValue::Text(s)) => {
+            o.animations = Some(match s.as_str() {
+                "on" => AnimPref::On,
+                "off" => AnimPref::Off,
+                _ => AnimPref::System,
+            });
+        }
+        ("font_scale", StyleValue::Number(n)) => o.font_scale = Some(n.round() as u32),
+        ("provider_colors", StyleValue::Bool(b)) => o.provider_colors = Some(b),
+        ("prompt_frost", StyleValue::Bool(b)) => o.prompt_frost = Some(b),
         ("font", StyleValue::Text(s)) => t.font = Some(s),
         ("mono", StyleValue::Text(s)) => o.mono = Some(s),
         ("radius", StyleValue::Number(n)) => o.radius = Some(n),

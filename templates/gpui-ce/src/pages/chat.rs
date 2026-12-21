@@ -592,7 +592,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
         .pb_2()
         .gap_2()
         // (first, so that it lies behind the draft and the buttons)
-        .when(crate::settings::get(cx).prompt_frost, |d| d.child(crate::ai::frost::layer(p.dark)))
+        .when(crate::settings::get(cx).effective_prompt_frost(), |d| d.child(crate::ai::frost::layer(p.dark)))
         .when(!ai.attachments.is_empty(), |d| d.child(attachments))
         .child(div().w_full().text_sm().child(Textarea::new(&ai.draft).appearance(false).context_menu(crate::field_menu!(ai.draft))))
         .child(h_flex().w_full().gap_1().items_center().child(attach).child(div().flex_1()).child(model_chip).child(round("mic", L::Mic, tr("Dictate"))).child(send));

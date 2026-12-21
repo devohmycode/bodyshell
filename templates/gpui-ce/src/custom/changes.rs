@@ -542,17 +542,18 @@ mod tests {
         let base = &dir.0;
         let s = crate::settings::Settings::default();
         std::fs::write(base.join("settings.toml"), toml::to_string_pretty(&s).unwrap()).unwrap();
-        let dark = toml::to_string_pretty(&crate::settings::Settings { theme: crate::settings::ThemePref::Dark, ..s.clone() }).unwrap();
+        let dark = toml::to_string_pretty(&crate::settings::Settings { theme: Some(crate::settings::ThemePref::Dark), ..s.clone() }).unwrap();
         apply(base, change(super::super::SETTINGS, Some(&dark))).unwrap();
         // the person changes the text size afterwards, in the app
-        let mine = toml::to_string_pretty(&crate::settings::Settings { theme: crate::settings::ThemePref::Dark, font_scale: 112, ..s.clone() }).unwrap();
+        let mine = toml::to_string_pretty(&crate::settings::Settings { theme: Some(crate::settings::ThemePref::Dark), font_scale: Some(112), ..s.clone() }).unwrap();
         std::fs::write(base.join("settings.toml"), &mine).unwrap();
         undo(base, Some(1), Author::Person).unwrap();
         let now: crate::settings::Settings = toml::from_str(&std::fs::read_to_string(base.join("settings.toml")).unwrap()).unwrap();
-        assert_eq!((now.theme, now.font_scale), (crate::settings::ThemePref::System, 112), "the theme goes back, the text size stays");
+        assert_eq!((now.theme, now.font_scale), (None, Some(112)), "the theme goes back, the text size stays");
         // a place changed both by the change and since is a conflict
-        apply(base, change(super::super::SETTINGS, Some(&dark.replace("font_scale = 100", "font_scale = 112")))).unwrap();
-        let theirs = toml::to_string_pretty(&crate::settings::Settings { theme: crate::settings::ThemePref::Light, font_scale: 112, ..s }).unwrap();
+        let dark_scaled = toml::to_string_pretty(&crate::settings::Settings { theme: Some(crate::settings::ThemePref::Dark), font_scale: Some(112), ..s.clone() }).unwrap();
+        apply(base, change(super::super::SETTINGS, Some(&dark_scaled))).unwrap();
+        let theirs = toml::to_string_pretty(&crate::settings::Settings { theme: Some(crate::settings::ThemePref::Light), font_scale: Some(112), ..s }).unwrap();
         std::fs::write(base.join("settings.toml"), theirs).unwrap();
         let err = undo(base, None, Author::Person).unwrap_err();
         assert!(err[0].message.contains("settings.toml: theme"), "{err:?}");

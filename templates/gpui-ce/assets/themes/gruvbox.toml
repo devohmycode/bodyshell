@@ -76,3 +76,10 @@ island_tint = "#FBF1C799"
 scrim = "#3C383633"
 shadow = "#3C383629"
 island_shadow = "#3C38361F"
+
+# The window's look; each one can be changed in Appearance, and ↺ brings back the theme's.
+[style]
+backdrop = "mica"
+window_tint = 92
+glass = true
+card_glass = false

@@ -148,8 +148,8 @@ pub fn island(_shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElemen
 pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
     let (private, choice) = (shell.demo.private, shell.demo.choice.min(VIEW_LABELS.len() - 1));
     let last_action = shell.demo.last_action.clone();
-    let glass_on = settings::get(cx).glass;
-    let card_glass_on = settings::get(cx).card_glass;
+    let glass_on = settings::get(cx).effective_glass();
+    let card_glass_on = settings::get(cx).effective_card_glass();
 
     let menu_pick = {
         let shell = cx.entity().downgrade();
@@ -225,7 +225,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
             L::Blend,
             tr("Frosted glass"),
             Some(tr("The same setting as in Appearance. Without it, menus, the dialog and islands are opaque.")),
-            controls::switch("glass-setting", p, glass_on, |_, cx| settings::update(cx, |s| s.glass = !s.glass)),
+            controls::switch("glass-setting", p, glass_on, |_, cx| settings::update(cx, |s| s.glass = Some(!s.effective_glass()))),
         ),
         controls::section(p, tr("Glass cards")),
         card_scene(p),
@@ -234,7 +234,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
             L::LayoutGrid,
             tr("Glass cards"),
             Some(tr("The same setting as in Appearance. Without it, the cards are a tint with no blur.")),
-            controls::switch("glass-card-setting", p, card_glass_on, |_, cx| settings::update(cx, |s| s.card_glass = !s.card_glass)),
+            controls::switch("glass-card-setting", p, card_glass_on, |_, cx| settings::update(cx, |s| s.card_glass = Some(!s.effective_card_glass()))),
         ),
         super::appearance::tint_card("glass-window-tint", p, cx),
         controls::section(p, tr("Under the island")),

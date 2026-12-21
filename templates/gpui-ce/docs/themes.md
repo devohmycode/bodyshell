@@ -76,6 +76,15 @@ value; a number outside its range is left out like an unknown key, and the log s
 
 | Key | Built-in | Range | Effect |
 |---|---|---|---|
+| `theme` | `"system"` | `system`, `light`, `dark`, `black` | Light, dark, pure black (OLED), or follow the system |
+| `backdrop` | `"acrylic"` | `mica`, `micaalt`, `acrylic`, `solid` | Window material on Windows 11 22H2+ (Mica, Mica Alt, Acrylic, or Solid) |
+| `window_tint` | *(from `window_bg`)* | 0 to 100 | Window tint opacity in percent (0 lets the most through); unset keeps `window_bg`'s own alpha |
+| `glass` | `true` | | Whether menus, lists, dialogs and islands blur what is under them |
+| `card_glass` | `false` | | Whether cards on the page blur what is under them |
+| `animations` | `"system"` | `system`, `on`, `off` | Whether animations run (or follow the system's preference) |
+| `font_scale` | `100` | 75 to 175 | Text size in percent of the 13 px default |
+| `provider_colors` | `true` | | Whether providers and agents wear their own colours |
+| `prompt_frost` | `false` | | Whether frost grows from the corners of the prompt input |
 | `font` | `"Instrument Sans"` | | The interface's font, when none is chosen in **Appearance › Font** |
 | `mono` | `"JetBrains Mono"` | | The font of code, paths and figures; `"system"` takes the system's (Consolas, Menlo, DejaVu Sans Mono) |
 | `radius` | `16` | 0 to 40 | Corners of cards, islands and the page's card (px) |
@@ -130,11 +139,12 @@ Barlow Condensed page titles, and translucent plum glass surfaces.
 
 ## Over the theme: Appearance
 
-Most of the style can also be set in **Appearance** (Shapes and details, Layout, Page titles, Font, Code font). Such
-a choice is kept in the `[style]` table of `settings.toml`, under the same keys as above, and comes over the theme
-folder; each control has a button that goes back to the theme's value. Changing the corner radius there scales the
-small and the dialog corners in the theme's proportions. "Restore the default appearance" clears them all (the
-language and the folded pane stay).
+Every appearance setting (App theme, Window material, Window tint, Frosted glass, Glass cards, Animations, Shapes
+and details, Layout, Font, Code font, Text size, Page titles) follows the active theme until you change it in
+**Appearance**. Your overrides are kept in `settings.toml` (top-level keys for the appearance preferences, and the
+`[style]` table for shapes and layout), and each control has a reset button or "Theme's (…)" choice that goes back
+to the theme's value. Changing the corner radius there scales the small and the dialog corners in the theme's
+proportions. "Restore the default appearance" clears them all (the language and the folded pane stay).
 
 So a value comes from, in order: the built-in look, then the theme's `[style]`, then the user's settings. An accent
 chosen in **Appearance › Accent colour** stays: a theme does not lay its `accent`, `accent_text`, `primary_bg`,

@@ -59,7 +59,7 @@ pub fn render(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<An
             controls::button_of("quota-plan", p, ButtonKind::Subtle, None, tr("See the plan"), |_, _| {}),
         ],
     );
-    let switch = controls::switch("provider-colors", p, colored, |_, cx| settings::update(cx, |s| s.provider_colors = !s.provider_colors));
+    let switch = controls::switch("provider-colors", p, colored, |_, cx| settings::update(cx, |s| s.provider_colors = Some(!s.effective_provider_colors())));
 
     let mut out = vec![
         controls::page_header(p, tr("Providers"), tr("Each provider has its mark and its colours. Its quotas read at a glance, and its prices for your volume.")),

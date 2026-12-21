@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use gpui_kit::{App, BorrowAppContext as _, Bounds, Global, WindowBounds, point, px, size};
 use serde::{Deserialize, Serialize};
 // (the theme reads them through `Settings::appearance`, and works without the settings)
-pub use crate::theme::{BackdropPref, ThemePref};
+pub use crate::theme::{AnimPref, BackdropPref, ThemePref};
 
 /// The folder name under the user's configuration folder. Rename it with the app.
 pub const APP_DIR: &str = "bodyshell-gpui-ce";
@@ -18,16 +18,6 @@ pub const APP_DIR: &str = "bodyshell-gpui-ce";
 /// Default windowed size (also used when restoring from a first-launch maximized window).
 pub const DEFAULT_WINDOW_WIDTH: f32 = 1240.0;
 pub const DEFAULT_WINDOW_HEIGHT: f32 = 800.0;
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum AnimPref {
-    /// Follow the system's "Animation effects" setting.
-    #[default]
-    System,
-    On,
-    Off,
-}
 
 /// Body text size bounds in pixels (13 px is 100 % / normal size).
 pub const DEFAULT_BODY_PX: u32 = 13;
@@ -100,30 +90,31 @@ impl SavedWindow {
 pub struct Settings {
     /// The language of the interface: English unless the user chose another.
     pub language: crate::i18n::Lang,
-    pub theme: ThemePref,
+    /// Light, dark, pure black (OLED), or follow the system; `None` follows the theme's `[style]`.
+    pub theme: Option<ThemePref>,
     /// `#RRGGBB`, or empty for the theme's own accent.
     pub accent_color: String,
-    pub backdrop: BackdropPref,
-    /// Whether menus, dialogs and islands blur what is under them, inside the window.
-    pub glass: bool,
-    /// Whether the cards on the page blur what is under them, inside the window (off by default: a blur per card costs
-    /// the GPU more on a page full of them).
-    pub card_glass: bool,
-    /// How much the window's tint hides its material, in percent (0 lets the most through); none for the theme's own
-    /// (78 % in the dark theme, 72 % in the light one).
+    /// The material behind the window; `None` follows the theme's `[style]`.
+    pub backdrop: Option<BackdropPref>,
+    /// Whether menus, dialogs and islands blur what is under them, inside the window; `None` follows the theme.
+    pub glass: Option<bool>,
+    /// Whether the cards on the page blur what is under them, inside the window; `None` follows the theme.
+    pub card_glass: Option<bool>,
+    /// How much the window's tint hides its material, in percent (0 lets the most through); `None` for the theme's own
+    /// (`[style].window_tint`, or `window_bg`'s alpha: 78 % in Graphite dark, 72 % in Graphite light).
     pub window_tint: Option<u8>,
-    /// Whether providers and agents wear their colours (marks, dots, chips, bars); off, their marks are in the text's
-    /// ink, for a quieter page.
-    pub provider_colors: bool,
-    /// Whether frost grows from the corners of the field where a prompt is written (the conversation's composer).
-    pub prompt_frost: bool,
-    pub animations: AnimPref,
+    /// Whether providers and agents wear their colours (marks, dots, chips, bars); `None` follows the theme.
+    pub provider_colors: Option<bool>,
+    /// Whether frost grows from the corners of the field where a prompt is written; `None` follows the theme.
+    pub prompt_frost: Option<bool>,
+    /// Whether animations run; `None` follows the theme's `[style]`.
+    pub animations: Option<AnimPref>,
     /// A folder of `<settings folder>/themes`, or empty for none.
     pub theme_folder: String,
     /// An installed font family, or none for the look's own (Instrument Sans, built into the app).
     pub font: Option<String>,
-    /// Text size in percent of the 13 px default (see [`FONT_SCALE_MIN`]..=[`FONT_SCALE_MAX`]).
-    pub font_scale: u32,
+    /// Text size in percent of the 13 px default (see [`FONT_SCALE_MIN`]..=[`FONT_SCALE_MAX`]); `None` follows the theme.
+    pub font_scale: Option<u32>,
     /// Whether the navigation pane is folded to its icons.
     pub sidebar_collapsed: bool,
     /// Whether HTML artifacts may load scripts, styles and fonts from three public CDNs (cdnjs, jsDelivr, unpkg) and
@@ -140,18 +131,18 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             language: crate::i18n::Lang::En,
-            theme: ThemePref::System,
+            theme: None,
             accent_color: String::new(),
-            backdrop: BackdropPref::Acrylic,
-            glass: true,
-            card_glass: false,
+            backdrop: None,
+            glass: None,
+            card_glass: None,
             window_tint: None,
-            provider_colors: true,
-            prompt_frost: false,
-            animations: AnimPref::System,
+            provider_colors: None,
+            prompt_frost: None,
+            animations: None,
             theme_folder: String::new(),
             font: None,
-            font_scale: 100,
+            font_scale: None,
             sidebar_collapsed: false,
             artifact_cdns: true,
             window: SavedWindow::default(),
@@ -163,22 +154,69 @@ impl Default for Settings {
 impl Global for Settings {}
 
 impl Settings {
+    /// Effective theme mode: the user's override, else the active theme's `[style]`.
+    pub fn effective_theme(&self) -> ThemePref {
+        self.theme.unwrap_or_else(|| crate::theme::style().theme)
+    }
+
+    /// Effective window material: the user's override, else the active theme's `[style]`.
+    pub fn effective_backdrop(&self) -> BackdropPref {
+        self.backdrop.unwrap_or_else(|| crate::theme::style().backdrop)
+    }
+
+    /// Effective frosted glass toggle: the user's override, else the active theme's `[style]`.
+    pub fn effective_glass(&self) -> bool {
+        self.glass.unwrap_or_else(|| crate::theme::style().glass)
+    }
+
+    /// Effective glass cards toggle: the user's override, else the active theme's `[style]`.
+    pub fn effective_card_glass(&self) -> bool {
+        self.card_glass.unwrap_or_else(|| crate::theme::style().card_glass)
+    }
+
+    /// Effective window tint opacity in percent, or `None` to keep `window_bg`'s own alpha.
+    pub fn effective_window_tint(&self) -> Option<u8> {
+        self.window_tint.or_else(|| crate::theme::style().window_tint)
+    }
+
+    /// Effective provider colours toggle: the user's override, else the active theme's `[style]`.
+    #[allow(dead_code)]
+    pub fn effective_provider_colors(&self) -> bool {
+        self.provider_colors.unwrap_or_else(|| crate::theme::style().provider_colors)
+    }
+
+    /// Effective prompt frost toggle: the user's override, else the active theme's `[style]`.
+    #[allow(dead_code)]
+    pub fn effective_prompt_frost(&self) -> bool {
+        self.prompt_frost.unwrap_or_else(|| crate::theme::style().prompt_frost)
+    }
+
+    /// Effective animations preference: the user's override, else the active theme's `[style]`.
+    pub fn effective_animations_pref(&self) -> AnimPref {
+        self.animations.unwrap_or_else(|| crate::theme::style().animations)
+    }
+
+    /// Effective text size in percent: the user's override, else the active theme's `[style]`.
+    pub fn effective_font_scale(&self) -> u32 {
+        self.font_scale.unwrap_or_else(|| crate::theme::style().font_scale)
+    }
+
     /// What the look reads from the settings (see `theme::set_source`).
     pub fn appearance(&self) -> crate::theme::Appearance {
         crate::theme::Appearance {
-            theme: self.theme,
-            backdrop: self.backdrop,
-            glass: self.glass,
-            card_glass: self.card_glass,
-            window_tint: self.window_tint,
+            theme: self.effective_theme(),
+            backdrop: self.effective_backdrop(),
+            glass: self.effective_glass(),
+            card_glass: self.effective_card_glass(),
+            window_tint: self.effective_window_tint(),
             animations: self.animations(),
             materials: materials_available(),
         }
     }
 
-    /// Whether animations run: the setting, or the system's own preference.
+    /// Whether animations run: the setting (or theme's), or the system's own preference.
     pub fn animations(&self) -> bool {
-        match self.animations {
+        match self.effective_animations_pref() {
             AnimPref::On => true,
             AnimPref::Off => false,
             AnimPref::System => crate::platform::system_animations(),
@@ -243,7 +281,7 @@ pub fn init(cx: &mut App) {
     cx.set_global(s);
     crate::theme::set_source(cx, |cx| get(cx).appearance(), colors_over);
     // @bodyshell:if agents || component:provider-identity
-    crate::ai::provider::set_colored(cx, |cx| get(cx).provider_colors);
+    crate::ai::provider::set_colored(cx, |cx| get(cx).effective_provider_colors());
     // @bodyshell:end
     apply_component_theme(cx);
 }
@@ -329,7 +367,7 @@ pub fn reload_from_disk(cx: &mut App) -> bool {
 /// background so the window material shows through, and the chosen font.
 pub fn apply_component_theme(cx: &mut App) {
     use gpui_kit::component::theme::{Theme, ThemeMode};
-    match cx.global::<Settings>().theme {
+    match cx.global::<Settings>().effective_theme() {
         ThemePref::Light => Theme::change(ThemeMode::Light, None, cx),
         ThemePref::Dark | ThemePref::Black => Theme::change(ThemeMode::Dark, None, cx),
         ThemePref::System => Theme::sync_system_appearance(None, cx),
@@ -341,7 +379,7 @@ pub fn apply_component_theme(cx: &mut App) {
     let font = cx.global::<Settings>().font.clone().unwrap_or_else(|| crate::theme::style().font);
     Theme::update(cx, |t| t.font_family = font.into());
     // the text size: the window's base size (1 rem), which every text and spacing step is given in
-    let scale = cx.global::<Settings>().font_scale;
+    let scale = cx.global::<Settings>().effective_font_scale();
     let rem = rem_for(scale);
     crate::theme::set_body_px(rem * 0.875);
     Theme::update(cx, |t| t.font_size = gpui_kit::px(rem));
@@ -376,7 +414,15 @@ mod tests {
 
     #[test]
     fn the_file_keeps_every_setting_and_missing_ones_take_their_default() {
-        let mut s = Settings { theme: ThemePref::Black, accent_color: "#8764B8".into(), backdrop: BackdropPref::MicaAlt, glass: false, window_tint: Some(35), font_scale: 138, ..Default::default() };
+        let mut s = Settings {
+            theme: Some(ThemePref::Black),
+            accent_color: "#8764B8".into(),
+            backdrop: Some(BackdropPref::MicaAlt),
+            glass: Some(false),
+            window_tint: Some(35),
+            font_scale: Some(138),
+            ..Default::default()
+        };
         s.style.radius = Some(12.);
         s.style.nav_selected = Some(crate::theme::NavSelected::Text);
         s.style.menu_depth = Some(crate::theme::Depth(20., 56., 0.));
@@ -384,14 +430,18 @@ mod tests {
         let text = toml::to_string_pretty(&s).unwrap();
         assert_eq!(toml::from_str::<Settings>(&text).unwrap(), s);
         let partial: Settings = toml::from_str("theme = \"dark\"\n").unwrap();
-        assert_eq!(partial.theme, ThemePref::Dark);
-        assert_eq!(partial.backdrop, BackdropPref::Acrylic);
-        assert!(partial.glass, "the frosted glass is on until it is switched off");
-        assert!(!partial.card_glass, "the cards do not blur until that is switched on");
+        assert_eq!(partial.theme, Some(ThemePref::Dark));
+        assert_eq!(partial.backdrop, None, "missing appearance settings follow the active theme");
+        assert_eq!(partial.effective_backdrop(), BackdropPref::Acrylic);
+        assert_eq!(partial.glass, None);
+        assert!(partial.effective_glass(), "the frosted glass is on until switched off by the theme or user");
+        assert_eq!(partial.card_glass, None);
+        assert!(!partial.effective_card_glass(), "the cards do not blur until switched on by the theme or user");
         assert_eq!(partial.window_tint, None, "the window wears its theme's tint until one is chosen");
-        assert!(partial.provider_colors, "providers wear their colours until that is switched off");
-        assert!(!partial.prompt_frost, "the composer wears no frost until it is switched on");
-        assert_eq!(partial.font_scale, 100);
+        assert!(partial.effective_provider_colors(), "providers wear their colours until switched off");
+        assert!(!partial.effective_prompt_frost(), "the composer wears no frost until switched on");
+        assert_eq!(partial.font_scale, None);
+        assert_eq!(partial.effective_font_scale(), 100);
         assert!(partial.window.maximized, "first launch starts maximized");
         assert_eq!(partial.style, crate::theme::StyleOverrides::default(), "the look follows the theme until a setting changes it");
     }

@@ -55,3 +55,10 @@ secondary_hover = "#2E344014"
 field_bg = "#ECEFF499"
 menu_tint = "#ECEFF473"
 island_tint = "#ECEFF473"
+
+# The window's look; each one can be changed in Appearance, and ↺ brings back the theme's.
+[style]
+backdrop = "mica"
+window_tint = 92
+glass = true
+card_glass = false
