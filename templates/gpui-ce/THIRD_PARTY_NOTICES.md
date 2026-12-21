@@ -128,6 +128,18 @@ code is GPL-3.0 and was not read or copied: only what its public documentation d
 | Nord palette (`assets/themes/nord.toml`, adapted to this palette) | MIT, Copyright (c) 2016-present Sven Greb | https://github.com/nordtheme/nord |
 | Catppuccin palette, Mocha and Latte (`assets/themes/catppuccin.toml`, adapted to this palette) | MIT, Copyright (c) 2021 Catppuccin | https://github.com/catppuccin/catppuccin |
 | Rosé Pine palette, main and Dawn (`assets/themes/rose-pine.toml`, adapted to this palette) | MIT, Copyright (c) 2023 Rosé Pine | https://github.com/rose-pine/rose-pine-theme |
+| Dracula palette, Dracula and Alucard (`assets/themes/dracula.toml`, adapted to this palette) | MIT, Copyright (c) 2023 Dracula Theme | https://github.com/dracula/dracula-theme |
+| Gruvbox palette, dark and light (`assets/themes/gruvbox.toml`, adapted to this palette) | MIT/X11, Pavel Pertsev (morhetz) | https://github.com/morhetz/gruvbox |
+| Solarized palette, dark and light (`assets/themes/solarized.toml`, adapted to this palette) | MIT, Copyright (c) 2011 Ethan Schoonover | https://github.com/altercation/solarized |
+| Tokyo Night palette, Night and Day (`assets/themes/tokyo-night.toml`, adapted to this palette) | MIT, Copyright (c) 2018-present Enkia | https://github.com/enkia/tokyo-night-vscode-theme |
+| Everforest palette, dark and light (`assets/themes/everforest.toml`, adapted to this palette) | MIT, Copyright (c) 2019 sainnhe | https://github.com/sainnhe/everforest |
+| Kanagawa palette, Wave and Lotus (`assets/themes/kanagawa.toml`, adapted to this palette) | MIT, Copyright (c) 2021 Tommaso Laurenzi | https://github.com/rebelot/kanagawa.nvim |
+| One palette, One Dark and One Light (`assets/themes/one.toml`, adapted to this palette) | MIT, Copyright (c) 2016 GitHub Inc. | https://github.com/atom/one-dark-syntax |
+| Ayu palette, Dark and Light (`assets/themes/ayu.toml`, adapted to this palette) | MIT, Copyright (c) Konstantin Pschera | https://github.com/ayu-theme/ayu-colors |
+| GitHub palette, Dark and Light (`assets/themes/github.toml`, adapted to this palette) | MIT, Copyright (c) 2020 Primer | https://github.com/primer/github-vscode-theme |
+| Night Owl palette, Night Owl and Light Owl (`assets/themes/night-owl.toml`, adapted to this palette) | MIT, Copyright (c) 2018 Sarah Drasner | https://github.com/sdras/night-owl-vscode-theme |
+| Nightfox palette, Nightfox and Dayfox (`assets/themes/nightfox.toml`, adapted to this palette) | MIT, Copyright (c) 2021 James Simpson | https://github.com/EdenEast/nightfox.nvim |
+| Oxocarbon palette, dark and light (`assets/themes/oxocarbon.toml`, adapted to this palette) | MIT, Copyright (c) 2022 Riccardo Mazzarini | https://github.com/nyoom-engineering/oxocarbon.nvim |
 
 These themes are adaptations to this app's surfaces, not official ports; some tones are deepened or lightened so that
 text reads at 4.5:1.
