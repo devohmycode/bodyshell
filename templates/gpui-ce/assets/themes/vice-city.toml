@@ -4,6 +4,10 @@
 # Built into the app: choose it in Settings > Appearance > Look.
 
 [style]
+backdrop = "acrylic"
+window_tint = 70
+glass = true
+card_glass = true
 font = "Barlow"
 title_font = "Barlow Condensed"
 mono = "JetBrains Mono"

@@ -32,6 +32,15 @@ palette of your own, say). `$extends` and `$ref` are not supported.
 
 | Token | `$type` | Bounds | Changes |
 | --- | --- | --- | --- |
+| `appearance.theme` | `string` | `system`, `light`, `dark`, `black` | Light, dark, pure black (OLED), or follow the system |
+| `window.backdrop` | `string` | `mica`, `micaalt`, `acrylic`, `solid` | Window material (Windows 11): Mica, Mica Alt, Acrylic, or Solid |
+| `window.tint` | `number` | 0 to 100 | Window tint opacity in percent (0 lets the most through) |
+| `glass.enabled` | `boolean` | | Whether menus, dialogs and islands blur what is under them |
+| `glass.cards` | `boolean` | | Whether cards on the page blur what is under them |
+| `motion.animations` | `string` | `system`, `on`, `off` | Whether animations run |
+| `font.scale` | `number` | 75 to 175 | Text size in percent of the 13 px default |
+| `providers.colors` | `boolean` | | Whether providers and agents wear their own colours |
+| `composer.frost` | `boolean` | | Whether frost grows from the corners of the prompt input |
 | `font.body` | `fontFamily` | | The interface's font: an installed family, or `Instrument Sans` (built in) |
 | `font.mono` | `fontFamily` | | Code, paths and figures; `system` for the system's own |
 | `radius.base` | `dimension` | 0 to 40 px | Corner of cards and islands; the small and dialog corners follow in proportion unless set |

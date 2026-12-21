@@ -3,6 +3,18 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## 0.6.0 — 2026-12-21
+
+### Added
+
+- **A theme sets the window's look too**: the `[style]` table of a `theme.toml` (and the `style.*` tokens of the user
+  layer) now also takes `theme`, `backdrop`, `window_tint`, `glass`, `card_glass`, `animations`, `font_scale`,
+  `provider_colors` and `prompt_frost`. In `settings.toml`, these settings are now optional: left out, they follow the
+  theme; set in **Appearance**, they win over it, and ↺ brings back the theme's value. An agent changing one of these
+  tokens through the MCP server clears the person's override, as for the fonts and the accent.
+- **The built-in themes use it**: every theme of the library sets its window material, tint, frosted glass and glass
+  cards (Acrylic and glass cards for the tinted-glass themes, Mica with solid cards for Nord, Solarized, GitHub,
+  Gruvbox and Oxocarbon).
 ## 0.5.0 — 2026-12-21
 
 ### Added

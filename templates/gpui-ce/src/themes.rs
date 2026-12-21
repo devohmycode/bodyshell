@@ -30,6 +30,7 @@ pub const COLOR_KEYS: &[&str] = &[
 
 /// The keys of a theme's `[style]` table.
 pub const STYLE_KEYS: &[&str] = &[
+    "theme", "backdrop", "window_tint", "glass", "card_glass", "animations", "font_scale", "provider_colors", "prompt_frost",
     "font", "mono", "radius", "radius_small", "radius_dialog", "smoothing", "page_card", "sheen", "blur_menu", "blur_island",
     "menu_depth", "island_depth", "title_font", "title_size", "title_weight", "title_tracking", "nav_selected", "accent_button",
     "row_height", "titlebar_height", "sidebar_width", "page_padding",
@@ -180,6 +181,38 @@ pub fn parse_style(text: &str) -> Result<Style, String> {
     for (k, v) in t {
         use theme::bounds as b;
         let ok = match k.as_str() {
+            "theme" => match v.as_str() {
+                Some("system") => Some(theme::ThemePref::System),
+                Some("light") => Some(theme::ThemePref::Light),
+                Some("dark") => Some(theme::ThemePref::Dark),
+                Some("black") => Some(theme::ThemePref::Black),
+                _ => None,
+            }
+            .map(|x| style.theme = x)
+            .is_some(),
+            "backdrop" => match v.as_str() {
+                Some("mica") => Some(theme::BackdropPref::Mica),
+                Some("micaalt") => Some(theme::BackdropPref::MicaAlt),
+                Some("acrylic") => Some(theme::BackdropPref::Acrylic),
+                Some("solid") => Some(theme::BackdropPref::Solid),
+                _ => None,
+            }
+            .map(|x| style.backdrop = x)
+            .is_some(),
+            "window_tint" => within(v, b::WINDOW_TINT).map(|n| style.window_tint = Some(n.round() as u8)).is_some(),
+            "glass" => v.as_bool().map(|x| style.glass = x).is_some(),
+            "card_glass" => v.as_bool().map(|x| style.card_glass = x).is_some(),
+            "animations" => match v.as_str() {
+                Some("system") => Some(theme::AnimPref::System),
+                Some("on") => Some(theme::AnimPref::On),
+                Some("off") => Some(theme::AnimPref::Off),
+                _ => None,
+            }
+            .map(|x| style.animations = x)
+            .is_some(),
+            "font_scale" => within(v, b::FONT_SCALE).map(|n| style.font_scale = n.round() as u32).is_some(),
+            "provider_colors" => v.as_bool().map(|x| style.provider_colors = x).is_some(),
+            "prompt_frost" => v.as_bool().map(|x| style.prompt_frost = x).is_some(),
             "font" => text(v).map(|f| style.font = f).is_some(),
             "mono" => text(v).map(|f| style.mono = f).is_some(),
             "radius" => within(v, b::RADIUS).map(|n| style.radius = n).is_some(),
@@ -456,7 +489,20 @@ mod tests {
         assert_eq!((custom.radius, custom.radius_small, custom.radius_dialog), (12., 8., built_in.radius_dialog));
         assert_eq!((custom.smoothing, custom.page_card, custom.sheen), (0., true, false));
         assert_eq!(custom.mono, built_in.mono, "a key left out keeps the built-in value");
-        let odd = parse_style("[style]\nradius = \"big\"\nsmoothing = 3\nfont = \"\"\ncolour = 1\n").unwrap();
+        let odd = parse_style("[style]\nradius = \"big\"\nsmoothing = 3\nfont = \"\"\ncolour = 1\nbackdrop = \"wood\"\nwindow_tint = 150\nfont_scale = 20\ntheme = \"sepia\"\nanimations = \"fast\"\n").unwrap();
         assert_eq!(odd, built_in, "values that cannot be read, and unknown keys, are left out");
+        let appearance = parse_style(
+            "[style]\ntheme = \"dark\"\nbackdrop = \"mica\"\nwindow_tint = 65\nglass = false\ncard_glass = true\nanimations = \"off\"\nfont_scale = 115\nprovider_colors = false\nprompt_frost = true\n",
+        )
+        .unwrap();
+        assert_eq!(appearance.theme, theme::ThemePref::Dark);
+        assert_eq!(appearance.backdrop, theme::BackdropPref::Mica);
+        assert_eq!(appearance.window_tint, Some(65));
+        assert!(!appearance.glass);
+        assert!(appearance.card_glass);
+        assert_eq!(appearance.animations, theme::AnimPref::Off);
+        assert_eq!(appearance.font_scale, 115);
+        assert!(!appearance.provider_colors);
+        assert!(appearance.prompt_frost);
     }
 }

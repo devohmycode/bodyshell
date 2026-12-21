@@ -225,7 +225,7 @@ fn host_context(p: &Palette, plugin: &str, draft: bool, held: &[Permission], cx:
     };
     let s = crate::settings::get(cx);
     let font = s.font.clone().unwrap_or_else(|| theme::style().font);
-    let rem = crate::settings::rem_for(s.font_scale);
+    let rem = crate::settings::rem_for(s.effective_font_scale());
     let variables = json!({
         "--bodyshell-bg": hex(p.window_opaque),
         "--bodyshell-surface": hex(p.tile_bg),
