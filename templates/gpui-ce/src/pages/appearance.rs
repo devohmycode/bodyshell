@@ -466,24 +466,26 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
             settings::update(cx, |s| s.style.mono = mono.clone());
         }, cx),
     );
-    let body_px = settings::body_px_for(s.font_scale);
-    let is_default_px = body_px == settings::DEFAULT_BODY_PX;
-    let scale_label = if is_default_px {
-        tr_with("{px} px (default)", &[("px", &body_px)])
+    let committed_px = settings::body_px_for(s.font_scale);
+    let committed_is_default = committed_px == settings::DEFAULT_BODY_PX;
+    let draft_px = controls::slider_draft("set-font-scale", cx).map(|v| settings::MIN_BODY_PX + u32::from(v));
+    let shown_px = draft_px.unwrap_or(committed_px);
+    let scale_label = if shown_px == settings::DEFAULT_BODY_PX {
+        tr_with("{px} px (default)", &[("px", &shown_px)])
     } else {
-        format!("{body_px} px")
+        format!("{shown_px} px")
     };
     let max_step = (settings::MAX_BODY_PX - settings::MIN_BODY_PX) as u8;
-    let step_val = (body_px - settings::MIN_BODY_PX) as u8;
+    let step_val = (committed_px - settings::MIN_BODY_PX) as u8;
     let scale_control = h_flex()
         .gap_3()
         .items_center()
-        .child(div().min_w(px(110.)).text_sm().text_color(p.text_secondary).child(scale_label))
-        .child(controls::slider("set-font-scale", p, step_val, max_step, |v, cx| {
+        .child(div().w(rems(8.5)).flex_shrink_0().text_sm().text_color(p.text_secondary).child(scale_label))
+        .child(controls::slider_on_release("set-font-scale", p, step_val, max_step, |v, cx| {
             let px_val = settings::MIN_BODY_PX + u32::from(v);
             settings::update(cx, |s| s.font_scale = settings::scale_for_body_px(px_val));
         }, cx))
-        .when(!is_default_px, |d| {
+        .when(!committed_is_default, |d| {
             d.child(controls::icon_button("set-font-scale-reset", p, L::RotateCcw, tr("Back to default text size"), |_, cx| {
                 settings::update(cx, |s| s.font_scale = 100);
             }))

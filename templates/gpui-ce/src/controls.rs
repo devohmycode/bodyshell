@@ -102,7 +102,7 @@ pub use separator::{separator, separator_vertical};
 // @bodyshell:end
 // @bodyshell:if component:slider
 mod slider;
-pub use slider::slider;
+pub use slider::{slider, slider_draft, slider_on_release};
 // @bodyshell:end
 // @bodyshell:if component:spinner
 mod spinner;
@@ -168,6 +168,9 @@ pub struct Ui {
     tip_hidden: Option<&'static str>,
     /// Whether the dialog's hold on the Tab key is installed (see `begin_frame`).
     tab_held: bool,
+    /// Preview value of a `slider_on_release` while the pointer is dragging it, before release.
+    #[allow(dead_code)]
+    pub(crate) slider_draft: Option<(&'static str, u8)>,
 }
 
 thread_local! {
