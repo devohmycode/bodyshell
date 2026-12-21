@@ -1,6 +1,6 @@
 //! Themes: colours and shapes over the built-in look, Graphite.
 //!
-//! A theme is a `theme.toml`, built into the app ([`BUILT_IN`], the library: Verre teinté, Zeron, Nord, Catppuccin,
+//! A theme is a `theme.toml`, built into the app ([`BUILT_IN`], the library: Verre teinté, Vice City, Nord, Catppuccin,
 //! Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl, Nightfox,
 //! Oxocarbon, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Look
 //! picks one, and a folder named as a theme of the library takes its place. A `theme.toml` holds
@@ -18,7 +18,7 @@ use std::sync::{Arc, RwLock};
 
 use gpui_kit::Hsla;
 
-use crate::theme::{self, Palette, Style};
+use crate::theme::{self, Palette, Style, WindowGradient};
 
 /// The palette's colours a theme may set, by their names in `theme.toml`.
 pub const COLOR_KEYS: &[&str] = &[
@@ -31,7 +31,7 @@ pub const COLOR_KEYS: &[&str] = &[
 /// The keys of a theme's `[style]` table.
 pub const STYLE_KEYS: &[&str] = &[
     "font", "mono", "radius", "radius_small", "radius_dialog", "smoothing", "page_card", "sheen", "blur_menu", "blur_island",
-    "menu_depth", "island_depth", "title_size", "title_weight", "title_tracking", "nav_selected", "accent_button",
+    "menu_depth", "island_depth", "title_font", "title_size", "title_weight", "title_tracking", "nav_selected", "accent_button",
     "row_height", "titlebar_height", "sidebar_width", "page_padding",
 ];
 
@@ -42,6 +42,8 @@ pub struct Theme {
     light: Vec<(String, Hsla)>,
     /// Over `dark`, for the pure black theme.
     black: Vec<(String, Hsla)>,
+    dark_gradient: Option<WindowGradient>,
+    light_gradient: Option<WindowGradient>,
     style: Style,
 }
 
@@ -50,7 +52,7 @@ static CURRENT: RwLock<Option<Arc<Theme>>> = RwLock::new(None);
 /// The library: the themes built into the app, by name, with their `theme.toml`.
 pub const BUILT_IN: &[(&str, &str)] = &[
     ("Verre teinté", include_str!("../assets/themes/tinted-glass.toml")),
-    ("Zeron", include_str!("../assets/themes/zeron.toml")),
+    ("Vice City", include_str!("../assets/themes/vice-city.toml")),
     ("Nord", include_str!("../assets/themes/nord.toml")),
     ("Catppuccin", include_str!("../assets/themes/catppuccin.toml")),
     ("Rosé Pine", include_str!("../assets/themes/rose-pine.toml")),
@@ -151,6 +153,10 @@ fn from_text(text: &str, name: &str) -> Theme {
         Ok(Colors { dark, light, black }) => (t.dark, t.light, t.black) = (dark, light, black),
         Err(e) => log::warn!("theme {name}: theme.toml: {e}"),
     }
+    if let Ok((dg, lg)) = parse_gradients(text) {
+        t.dark_gradient = dg;
+        t.light_gradient = lg;
+    }
     if let Ok(style) = parse_style(text) {
         t.style = style;
     }
@@ -186,6 +192,7 @@ pub fn parse_style(text: &str) -> Result<Style, String> {
             "blur_island" => within(v, b::BLUR).map(|n| style.blur_island = n).is_some(),
             "menu_depth" => depth(v).map(|d| style.menu_depth = d).is_some(),
             "island_depth" => depth(v).map(|d| style.island_depth = d).is_some(),
+            "title_font" => text(v).map(|f| style.title_font = f).is_some(),
             "title_size" => within(v, b::TITLE_SIZE).map(|n| style.title_size = n).is_some(),
             "title_weight" => within(v, b::TITLE_WEIGHT).map(|n| style.title_weight = n).is_some(),
             "title_tracking" => within(v, b::TITLE_TRACKING).map(|n| style.title_tracking = n).is_some(),
@@ -246,6 +253,39 @@ pub fn parse_colors(text: &str) -> Result<Colors, String> {
     Ok(Colors { dark: part("dark"), light: part("light"), black: part("black") })
 }
 
+/// Optional `[gradient]` table of a `theme.toml`: `angle` (0..=360, default 135) and `dark` / `light`
+/// arrays of 2 or 3 `#RRGGBB` / `#RRGGBBAA` hex colours. Pure.
+pub fn parse_gradients(text: &str) -> Result<(Option<WindowGradient>, Option<WindowGradient>), String> {
+    let table: toml::Table = text.parse().map_err(|e: toml::de::Error| e.to_string())?;
+    let Some(toml::Value::Table(g)) = table.get("gradient") else {
+        return Ok((None, None));
+    };
+    let angle = g
+        .get("angle")
+        .and_then(|v| v.as_float().or_else(|| v.as_integer().map(|i| i as f64)))
+        .map(|n| (n as f32).rem_euclid(360.))
+        .unwrap_or(135.);
+    let stops = |key: &str| -> Option<WindowGradient> {
+        let arr = g.get(key)?.as_array()?;
+        let colors: Vec<Hsla> = arr.iter().filter_map(|v| v.as_str().and_then(parse_hex)).collect();
+        match colors.as_slice() {
+            [a, b] => {
+                let (ra, rb) = (gpui_kit::hsla_to_rgba(*a), gpui_kit::hsla_to_rgba(*b));
+                let mid = gpui_kit::rgb_to_hsla(gpui_kit::Rgba::new(
+                    (ra.red + rb.red) * 0.5,
+                    (ra.green + rb.green) * 0.5,
+                    (ra.blue + rb.blue) * 0.5,
+                    (a.alpha + b.alpha) * 0.5,
+                ));
+                Some(WindowGradient { angle, start: *a, mid, end: *b })
+            }
+            [a, b, c] => Some(WindowGradient { angle, start: *a, mid: *b, end: *c }),
+            _ => None,
+        }
+    };
+    Ok((stops("dark"), stops("light")))
+}
+
 /// `#RRGGBB` or `#RRGGBBAA`. Pure.
 pub fn parse_hex(s: &str) -> Option<Hsla> {
     let h = s.trim().strip_prefix('#')?;
@@ -280,6 +320,13 @@ pub fn apply(p: &mut Palette, black: bool) {
     if named("window_bg") && !named("window_opaque") {
         p.window_opaque = Hsla { alpha: 1.0, ..p.window_bg };
     }
+    p.bg_gradient = if black {
+        None
+    } else if p.dark {
+        t.dark_gradient
+    } else {
+        t.light_gradient
+    };
 }
 
 /// Sets a palette's colour by its name in `theme.toml`; false for a name the palette has not.
@@ -367,6 +414,18 @@ mod tests {
                 for (key, v) in t {
                     if part == "style" {
                         assert!(STYLE_KEYS.contains(&key.as_str()), "{name}: style.{key} is no key of [style]");
+                    } else if part == "gradient" {
+                        match key.as_str() {
+                            "angle" => assert!(v.as_float().or_else(|| v.as_integer().map(|i| i as f64)).is_some(), "{name}: gradient.angle must be a number"),
+                            "dark" | "light" => {
+                                let arr = v.as_array().unwrap_or_else(|| panic!("{name}: gradient.{key} must be an array"));
+                                assert!(matches!(arr.len(), 2 | 3), "{name}: gradient.{key} must have 2 or 3 colours");
+                                for item in arr {
+                                    assert!(item.as_str().and_then(parse_hex).is_some(), "{name}: gradient.{key} has non-hex colour");
+                                }
+                            }
+                            _ => panic!("{name}: gradient.{key} is not a known gradient key"),
+                        }
                     } else {
                         assert!(["dark", "light", "black"].contains(&part.as_str()), "{name}: [{part}] is no table of a theme");
                         assert!(COLOR_KEYS.contains(&key.as_str()), "{name}: {part}.{key} is no colour of the palette");
@@ -379,17 +438,24 @@ mod tests {
         }
         let names: Vec<&str> = BUILT_IN.iter().map(|(n, _)| *n).collect();
         assert!(names.contains(&"Verre teinté"), "the look this template first wore stays in the library");
+        assert!(names.contains(&"Vice City"), "Vice City is registered in the theme library");
+        assert!(!names.contains(&"Zeron"), "Zeron theme is removed from the library");
+        let vice = BUILT_IN.iter().find(|(n, _)| *n == "Vice City").unwrap().1;
+        let (dg, lg) = parse_gradients(vice).unwrap();
+        assert!(dg.is_some() && lg.is_some(), "Vice City defines both dark and light gradients");
+        assert_eq!(parse_style(vice).unwrap().title_font, "Barlow Condensed");
     }
 
     #[test]
     fn a_style_table_changes_only_what_it_names() {
         let built_in = Style::default();
         assert_eq!(parse_style("[dark]\naccent = \"#88C0D0\"\n").unwrap(), built_in, "no [style]: the built-in look");
-        let zeron = parse_style("[style]\nfont = \"Geist\"\nradius = 12\nradius_small = 8.0\nsmoothing = 0\npage_card = true\nsheen = false\n").unwrap();
-        assert_eq!(zeron.font, "Geist");
-        assert_eq!((zeron.radius, zeron.radius_small, zeron.radius_dialog), (12., 8., built_in.radius_dialog));
-        assert_eq!((zeron.smoothing, zeron.page_card, zeron.sheen), (0., true, false));
-        assert_eq!(zeron.mono, built_in.mono, "a key left out keeps the built-in value");
+        let custom = parse_style("[style]\nfont = \"Barlow\"\ntitle_font = \"Barlow Condensed\"\nradius = 12\nradius_small = 8.0\nsmoothing = 0\npage_card = true\nsheen = false\n").unwrap();
+        assert_eq!(custom.font, "Barlow");
+        assert_eq!(custom.title_font, "Barlow Condensed");
+        assert_eq!((custom.radius, custom.radius_small, custom.radius_dialog), (12., 8., built_in.radius_dialog));
+        assert_eq!((custom.smoothing, custom.page_card, custom.sheen), (0., true, false));
+        assert_eq!(custom.mono, built_in.mono, "a key left out keeps the built-in value");
         let odd = parse_style("[style]\nradius = \"big\"\nsmoothing = 3\nfont = \"\"\ncolour = 1\n").unwrap();
         assert_eq!(odd, built_in, "values that cannot be read, and unknown keys, are left out");
     }

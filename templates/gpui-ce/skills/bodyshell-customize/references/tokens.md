@@ -44,6 +44,7 @@ palette of your own, say). `$extends` and `$ref` are not supported.
 | `glass.blur.island` | `dimension` | 0 to 64 px | How far islands blur what is under them |
 | `shadow.menu` | `shadow` | -64 to 128 px | Shadow under a menu or a dialog |
 | `shadow.island` | `shadow` | -64 to 128 px | Shadow under an island |
+| `title.font` | `fontFamily` | | A page title's font family (defaults to `font.body`) |
 | `title.size` | `dimension` | 16 to 48 px | A page title's size |
 | `title.weight` | `fontWeight` | 100 to 900 | A page title's weight (a number or `bold`, `semi-bold` …) |
 | `title.tracking` | `dimension` | -3 to 3 px | Room between a page title's letters |

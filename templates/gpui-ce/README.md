@@ -5,7 +5,7 @@ blur **inside the window**, something GPUI alone does not do. It wears its own l
 in neutral greys (near black in the dark, pale grey in the light) where the page rests without a card round it, a
 blue accent, smoothed corners (squircles), a one-pixel sheen along the top of panels, and the fonts Instrument Sans
 and JetBrains Mono. Menus, lists, the dialog and islands blur what is under them. A library of themes comes built in,
-to choose in **Appearance › Look**: Verre teinté (the petrol and amber glass this template first wore), Zeron, Nord,
+to choose in **Appearance › Look**: Verre teinté (the petrol and amber glass this template first wore), Vice City, Nord,
 Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl,
 Nightfox and Oxocarbon.
 
@@ -143,7 +143,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Base controls, the 24 base components | `src/controls.rs`, `src/controls/` |
 | Agent components' hues and states (also used by the base pages) | `src/ai/look.rs` |
-| Built-in fonts (Instrument Sans, JetBrains Mono, Geist) | `src/fonts.rs`, `assets/fonts/` |
+| Built-in fonts (Instrument Sans, JetBrains Mono, Geist, Barlow, Barlow Condensed) | `src/fonts.rs`, `assets/fonts/` |
 | Languages: English texts in the code, their French | `src/i18n.rs`, `locales/fr.toml` |
 | Settings and persistence (`settings.toml`) | `src/settings.rs` |
 | The library of themes and the theme folders (`theme.toml`) | `src/themes.rs`, `assets/themes/`, `docs/themes.md` |
@@ -240,8 +240,8 @@ library does not lay its own accent over it.
 ### The library of themes
 
 **Appearance › Look** offers Graphite and the themes built into the app, each a `theme.toml` of `assets/themes/`
-listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the template's first look), **Zeron**
-(neutral greys, a violet accent, Geist and the page in a card), **Nord**, **Catppuccin** (Mocha and Latte), **Rosé
+listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the template's first look), **Vice City**
+(sunset 3-stop GPU gradient, translucent plum glass, neon pink accent, Barlow & Barlow Condensed display titles), **Nord**, **Catppuccin** (Mocha and Latte), **Rosé
 Pine** (main and Dawn), **Dracula** (and Alucard), **Gruvbox**, **Solarized**, **Tokyo Night** (Night and Day),
 **Everforest**, **Kanagawa** (Wave and Lotus), **One** (One Dark and One Light), **Ayu**, **GitHub**, **Night
 Owl** (and Light Owl), **Nightfox** (and Dayfox) and **Oxocarbon**. Each keeps its palette, but a colour whose contrast fell short of
@@ -291,12 +291,10 @@ Good to know:
 - Materials need Windows 11 22H2 (build 22621) or later. Below, and under Linux, the window is solid and the setting
   is greyed out. Under macOS, the system's blur stands for the three materials.
 - Frosted glass does not depend on the window's material: it blurs what the application drew.
-- Acrylic blurs what is behind the window (other windows, the desktop) and follows its moves; Mica only takes the
-  wallpaper's colour, much blurred and tinted by Windows, and costs the GPU less. Under an 80 % tint the difference
-  hardly shows: lower the tint to compare them.
-- gpui-ce sets Mica through DWM and Acrylic through the window's accent, without taking the other off: switched from
-  Acrylic to Mica on the way, the window kept its acrylic. `Shell::apply_to_window` therefore takes both off before
-  setting the new one (`platform::clear_system_backdrop`). Not yet seen on screen.
+- Acrylic blurs what is behind the window (other windows, the desktop) and follows its moves; Mica and Mica Alt
+  render an opaque, desktop-anchored blurred copy of the active Windows wallpaper (`src/mica.rs`) underneath the
+  theme's tint veil, working around `gpui_ce_windows`'s `WS_EX_NOREDIRECTIONBITMAP` limitation with
+  `DWMWA_SYSTEMBACKDROP_TYPE`. Under an 80 % tint the difference is subtle: lower the tint to compare them.
 - The window tint is the opacity of the veil laid on the material: the lower, the more the desktop (Acrylic) or the
   wallpaper (Mica) shows through, and the less the text contrasts. Only the opacity changes: the colour stays the
   theme's or the theme folder's. The slider is greyed out when nothing shows through (black theme, Solid material,
@@ -670,7 +668,7 @@ A search for the app's name (ignoring case) in the project finds all these place
 
 The app is under the MIT licence (`LICENSE`), with the copyright notices of rustyfiles and Zeron, whose code and values
 it takes up. The components used keep their licence: gpui-ce and gpui_ce_kit (Apache-2.0), Instrument Sans, JetBrains
-Mono and Geist (SIL OFL 1.1, `assets/fonts/*-OFL.txt`), Lucide (ISC), windows-rs (MIT or Apache-2.0), the Nord palette
+Mono, Geist, Barlow and Barlow Condensed (SIL OFL 1.1, `assets/fonts/*-OFL.txt`), Lucide (ISC), windows-rs (MIT or Apache-2.0), the Nord palette
 of the theme example (MIT).
 <!-- @bodyshell:if agents -->
 The AI agents pages show providers' marks from Lobe Icons (MIT; the marks stay their owners') and draw on Zed's agent

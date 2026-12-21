@@ -2,7 +2,7 @@
 
 A theme changes colours of the palette, and if it wants the shapes, fonts and details of the look, over Graphite,
 the built-in look. Choose one in **Appearance › Look**: the themes of the library come built into the app (Verre
-teinté, Zeron, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa,
+teinté, Vice City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa,
 One, Ayu, GitHub, Night Owl, Nightfox, Oxocarbon: `assets/themes/`), and a theme folder of your own adds one without
 building the application again. That card's "Open" button shows where theme folders go:
 
@@ -88,6 +88,7 @@ value; a number outside its range is left out like an unknown key, and the log s
 | `blur_island` | `24` | 0 to 64 | The same for islands |
 | `menu_depth` | `[14, 44, -4]` | each -64 to 128 | The shadow under menus and the dialog: its drop, blur (0 or more) and spread (px) |
 | `island_depth` | `[6, 18, -6]` | each -64 to 128 | The shadow under islands |
+| `title_font` | `""` | | Optional display font family for page titles (empty inherits `font`) |
 | `title_size` | `30` | 16 to 48 | The size of page titles (px) |
 | `title_weight` | `700` | 100 to 900 | Their weight |
 | `title_tracking` | `-0.45` | -3 to 3 | Their letter spacing (px; below 0 draws the letters closer) |
@@ -98,22 +99,34 @@ value; a number outside its range is left out like an unknown key, and the log s
 | `sidebar_width` | `224` | 160 to 360 | The navigation pane, when it is open (px) |
 | `page_padding` | `32` | 8 to 72 | The room at the left and right of the page's text (px) |
 
-The built-in fonts are Instrument Sans, JetBrains Mono and Geist; any other must be installed on the computer.
+The built-in fonts are Instrument Sans, JetBrains Mono, Geist, Barlow and Barlow Condensed; any other must be
+installed on the computer.
 
 ```toml
 [style]
-font = "Geist"
-radius = 12
-radius_small = 8
-smoothing = 0
-page_card = true
-sheen = false
-nav_selected = "text"
+font = "Barlow"
+title_font = "Barlow Condensed"
+radius = 14
+radius_small = 9
+title_size = 34
+title_weight = 700
 ```
 
-The Zeron theme of the library (`assets/themes/zeron.toml`) gives back, this way, the Zeron look the template wore
-before Verre teinté: its colours, Geist and the system's monospace font, circular corners, the page in a card, its
-shadows and blurs.
+## Background gradients: `[gradient]`
+
+An optional `[gradient]` table paints a smooth 2- or 3-stop GPU linear gradient across the window background (skipped
+in pure black OLED mode). `angle` is in CSS degrees (`135` by default: top-left to bottom-right); `dark` and `light`
+each take an array of two or three `#RRGGBB` / `#RRGGBBAA` colours.
+
+```toml
+[gradient]
+angle = 132
+dark = ["#1A0B47", "#481749", "#693615"]
+light = ["#E6D6F7", "#F6D9E7", "#FCE5CE"]
+```
+
+The **Vice City** theme of the library (`assets/themes/vice-city.toml`) combines a 3-stop sunset gradient with Barlow,
+Barlow Condensed page titles, and translucent plum glass surfaces.
 
 ## Over the theme: Appearance
 

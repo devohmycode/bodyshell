@@ -11,7 +11,7 @@
     "desktopShell": null,
     "maturity": "stable",
     "pros": [
-      "Blur inside the window: a glass look in neutral greys, and a library of built-in themes (Verre teinté, Zeron, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl, Nightfox, Oxocarbon).",
+      "Blur inside the window: a glass look in neutral greys, desktop-anchored Mica/Mica Alt, GPU gradient themes, and a library of built-in themes (Verre teinté, Vice City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl, Nightfox, Oxocarbon).",
       "A user layer that an AI agent can change through the app's MCP server, and AI agent pages in the agent profile."
     ],
     "cons": [

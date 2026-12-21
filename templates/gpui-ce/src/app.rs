@@ -216,6 +216,11 @@ impl Page {
 }
 
 /// The material GPUI is asked for, for a setting.
+///
+/// On Windows, `gpui_ce_windows` creates DirectComposition windows with `WS_EX_NOREDIRECTIONBITMAP`,
+/// which prevents `DWMWA_SYSTEMBACKDROP_TYPE` (Mica / Mica Alt) from painting. Instead, the template
+/// renders an authentic desktop-anchored blurred wallpaper Mica surface inside an opaque window
+/// (`crate::mica::MicaBackdrop`), so only `Acrylic` asks the OS for live blur-behind.
 pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
     if backdrop == BackdropPref::Solid {
         return WindowBackgroundAppearance::Opaque;
@@ -226,10 +231,8 @@ pub fn material_of(backdrop: BackdropPref) -> WindowBackgroundAppearance {
         return WindowBackgroundAppearance::Blurred;
     }
     match backdrop {
-        BackdropPref::Mica => WindowBackgroundAppearance::MicaBackdrop,
-        BackdropPref::MicaAlt => WindowBackgroundAppearance::MicaAltBackdrop,
+        BackdropPref::Mica | BackdropPref::MicaAlt | BackdropPref::Solid => WindowBackgroundAppearance::Opaque,
         BackdropPref::Acrylic => WindowBackgroundAppearance::Blurred,
-        BackdropPref::Solid => WindowBackgroundAppearance::Opaque,
     }
 }
 
@@ -327,6 +330,7 @@ pub struct Shell {
     fold_generation: usize,
     /// The pane's width before its last fold, where the animation starts.
     nav_from: f32,
+    mica_backdrop: crate::mica::MicaBackdrop,
     applied_backdrop: Option<BackdropPref>,
     applied_frame: Option<(bool, WindowAppearance)>,
     /// The language the fields' hints were last written in.
@@ -378,6 +382,12 @@ impl Shell {
                 window.refresh();
                 cx.notify();
             }),
+            // Keep desktop-anchored Mica aligned to monitor coordinates as the window moves or resizes.
+            cx.observe_window_bounds(window, |this: &mut Self, _, cx| {
+                if matches!(this.applied_backdrop, Some(BackdropPref::Mica | BackdropPref::MicaAlt)) {
+                    cx.notify();
+                }
+            }),
             cx.observe_global::<Settings>(|_, cx| cx.notify()),
         ];
         // @bodyshell:if agents
@@ -413,6 +423,7 @@ impl Shell {
             generation: 0,
             fold_generation: 0,
             nav_from,
+            mica_backdrop: crate::mica::MicaBackdrop::default(),
             applied_backdrop: None,
             applied_frame: None,
             applied_lang: crate::i18n::lang(),
@@ -621,11 +632,10 @@ impl Shell {
         let s = settings::get(cx);
         // the pure black theme lets nothing through: the palette paints it
         let backdrop = if s.theme == ThemePref::Black { BackdropPref::Solid } else { s.backdrop };
+        let mica_active = matches!(backdrop, BackdropPref::Mica | BackdropPref::MicaAlt) && crate::platform::materials_available();
+        self.mica_backdrop.sync(mica_active, p.dark, backdrop == BackdropPref::MicaAlt);
         if self.applied_backdrop != Some(backdrop) {
             if self.applied_backdrop.is_some() {
-                // A material chosen while the app runs: gpui-ce puts Mica on through DWM and Acrylic through the
-                // window's accent, and neither takes the other off (Acrylic would stay under Mica). Both go first, so
-                // the switch looks as it does at start-up.
                 window.set_background_appearance(WindowBackgroundAppearance::Opaque);
                 crate::platform::clear_system_backdrop(window);
             }
@@ -1049,7 +1059,49 @@ impl Render for Shell {
         controls::end_frame(window, cx);
         // (with the page in a card, the window shows round it by a few pixels)
         let inset = if theme::style().page_card { px(4.) } else { px(0.) };
-        v_flex()
+        let mica_layer = self.mica_backdrop.layer(window, cx);
+        let has_mica = mica_layer.is_some();
+        let bg_veil_layers: Vec<AnyElement> = if has_mica {
+            match p.bg_gradient {
+                Some(g) => {
+                    let alpha = p.window_bg.alpha;
+                    let start = Hsla { alpha: g.start.alpha * alpha, ..g.start };
+                    let mid = Hsla { alpha: g.mid.alpha * alpha, ..g.mid };
+                    let end = Hsla { alpha: g.end.alpha * alpha, ..g.end };
+                    vec![
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .bg(linear_gradient(g.angle, linear_color_stop(start, 0.0), linear_color_stop(mid, 0.56)))
+                            .into_any_element(),
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .bg(linear_gradient(g.angle, linear_color_stop(end.opacity(0.0), 0.34), linear_color_stop(end, 1.0)))
+                            .into_any_element(),
+                    ]
+                }
+                None => vec![div().absolute().inset_0().bg(p.window_bg).into_any_element()],
+            }
+        } else {
+            p.bg_gradient
+                .map(|g| {
+                    let alpha = p.window_bg.alpha;
+                    let end = Hsla { alpha: g.end.alpha * alpha, ..g.end };
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .bg(linear_gradient(
+                            g.angle,
+                            linear_color_stop(end.opacity(0.0), 0.34),
+                            linear_color_stop(end, 1.0),
+                        ))
+                        .into_any_element()
+                })
+                .into_iter()
+                .collect()
+        };
+        let root = v_flex()
             .relative()
             .size_full()
             .track_focus(&self.focus)
@@ -1115,11 +1167,29 @@ impl Render for Shell {
                     cx.notify();
                 }
                 // @bodyshell:end
-            }))
-            .bg(p.window_bg)
-            .text_color(p.text)
+            }));
+        let root = if has_mica {
+            root.bg(p.window_opaque)
+        } else {
+            match p.bg_gradient {
+                Some(g) => {
+                    let alpha = p.window_bg.alpha;
+                    let start = Hsla { alpha: g.start.alpha * alpha, ..g.start };
+                    let mid = Hsla { alpha: g.mid.alpha * alpha, ..g.mid };
+                    root.bg(linear_gradient(
+                        g.angle,
+                        linear_color_stop(start, 0.0),
+                        linear_color_stop(mid, 0.56),
+                    ))
+                }
+                None => root.bg(p.window_bg),
+            }
+        };
+        root.text_color(p.text)
             // (18 px of leading for the 13 px body text)
             .line_height(relative(18. / 13.))
+            .children(mica_layer)
+            .children(bg_veil_layers)
             .child(title_bar)
             .child(h_flex().flex_1().min_h_0().items_start().pr(inset).pb(inset).child(nav).child(content))
             .children(safe_note)

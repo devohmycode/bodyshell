@@ -4,7 +4,7 @@
 //! ([`Glass`]), with a thin sheen of light along its top edge. Corners are smoothed (squircles) and the accent is
 //! blue. A pure black (OLED) variant lets nothing through.
 //!
-//! The themes of the library (`themes::BUILT_IN`: Verre teinté, Zeron, Nord ...) and the user's theme folders lay
+//! The themes of the library (`themes::BUILT_IN`: Verre teinté, Vice City, Nord ...) and the user's theme folders lay
 //! their colours over this palette and may change the shapes and fonts, [`Style`]. The palette's shape and the theme
 //! folders come from rustyfiles (`rf-app/src/theme.rs`, MIT).
 //!
@@ -19,6 +19,16 @@ use gpui_kit::*;
 use serde::{Deserialize, Serialize};
 
 
+/// Optional 3-stop diagonal background gradient for a theme's window surface.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowGradient {
+    /// Angle in CSS degrees (`135` = top-left to bottom-right).
+    pub angle: f32,
+    pub start: Hsla,
+    pub mid: Hsla,
+    pub end: Hsla,
+}
+
 #[derive(Clone, Copy)]
 pub struct Palette {
     pub dark: bool,
@@ -28,6 +38,8 @@ pub struct Palette {
     pub card_glass: bool,
     /// Whether things move (the "Animations" setting, or the system's preference): a shimmer stays still without.
     pub animations: bool,
+    /// Optional multi-stop GPU background gradient painted across the window root (replaces flat `window_bg`).
+    pub bg_gradient: Option<WindowGradient>,
     /// The window's scrim over the system's material (semi-transparent so the desktop's colour shows through).
     pub window_bg: Hsla,
     /// What the window wears where nothing shows through it (no material, or the "Uni" one): a solid colour.
@@ -194,8 +206,9 @@ pub struct Style {
     pub menu_depth: Depth,
     /// The shadow under an island.
     pub island_depth: Depth,
-    /// A page's title: its size in px at the normal text size, its weight (100 to 900) and the room between its
-    /// letters in px (less than 0 draws them closer).
+    /// A page's title: optional display font family (empty inherits `font`), its size in px at the normal text size,
+    /// its weight (100 to 900) and the room between its letters in px (less than 0 draws them closer).
+    pub title_font: String,
     pub title_size: f32,
     pub title_weight: f32,
     pub title_tracking: f32,
@@ -242,6 +255,7 @@ impl Default for Style {
             blur_island: 24.,
             menu_depth: Depth(14., 44., -4.),
             island_depth: Depth(6., 18., -6.),
+            title_font: String::new(),
             title_size: 30.,
             title_weight: 700.,
             title_tracking: -0.45,
@@ -283,6 +297,8 @@ pub struct StyleOverrides {
     pub menu_depth: Option<Depth>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub island_depth: Option<Depth>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title_font: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title_size: Option<f32>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -342,6 +358,9 @@ impl StyleOverrides {
         fit(self.blur_island, bounds::BLUR, &mut s.blur_island);
         fit_depth(self.menu_depth, &mut s.menu_depth);
         fit_depth(self.island_depth, &mut s.island_depth);
+        if let Some(tf) = self.title_font.as_ref().map(|f| f.trim()).filter(|f| !f.is_empty()) {
+            s.title_font = tf.to_string();
+        }
         fit(self.title_size, bounds::TITLE_SIZE, &mut s.title_size);
         fit(self.title_weight, bounds::TITLE_WEIGHT, &mut s.title_weight);
         fit(self.title_tracking, bounds::TITLE_TRACKING, &mut s.title_tracking);
@@ -592,6 +611,7 @@ impl Palette {
             glass: true,
             card_glass: false,
             animations: true,
+            bg_gradient: None,
             window_bg: hex8(0xF2F2F4B8),
             window_opaque: hex(0xF3F3F5),
             titlebar_bg: hexa(0xF2F2F4, 0.0),
@@ -642,6 +662,7 @@ impl Palette {
             glass: true,
             card_glass: false,
             animations: true,
+            bg_gradient: None,
             window_bg: hex8(0x141416C7),
             window_opaque: hex(0x161618),
             titlebar_bg: hexa(0x141416, 0.0),
@@ -686,6 +707,7 @@ impl Palette {
     /// Pure black for OLED screens: nothing shows through the window, edges are a little stronger.
     pub fn black() -> Self {
         Self {
+            bg_gradient: None,
             window_bg: hex(0x000000),
             window_opaque: hex(0x000000),
             content_bg: hexa(0xFFFFFF, 0.0),

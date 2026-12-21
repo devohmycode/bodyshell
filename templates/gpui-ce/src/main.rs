@@ -20,6 +20,7 @@ mod controls;
 mod custom;
 mod fonts;
 mod i18n;
+mod mica;
 mod pages;
 mod platform;
 // @bodyshell:if live-agent

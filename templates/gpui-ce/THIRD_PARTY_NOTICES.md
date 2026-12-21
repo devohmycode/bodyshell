@@ -1,7 +1,7 @@
 # Third-party notices
 
-This template is MIT-licensed (see `LICENSE`). It reuses code from rustyfiles, takes its hue palette from Zeron (and
-offers Zeron's look as a theme of its library), and builds on the components below.
+This template is MIT-licensed (see `LICENSE`). It reuses code from rustyfiles, takes its hue palette from Zeron, and
+builds on the components below.
 <!-- @bodyshell:if agents -->
 Its AI agents' pages follow Zeron's agent components and draw the providers' marks from Lobe Icons.
 <!-- @bodyshell:end -->
@@ -20,12 +20,10 @@ written in `src/accent.rs` (`rf-win/src/accent.rs`), the appearance settings of 
 (`rf-app/src/settings.rs`), the controls' functions, the expander and the slider's handling in `src/controls/`
 (`rf-app/src/settings_view.rs`), the build script and the resource file, and `docs/themes.md`.
 
-The built-in look, Graphite (its colours, shapes, sheen and the page resting on the glass), and the Verre teinté
-theme of the library are the template's own. Taken from Zeron: the hue palette and the states of the agent components (`ui/ds/palette.luau`,
-`ui/ds/status.luau`), the shapes of the agent components (the composer and its mentions, the model picker, the activity
-rail, the kbd, stat and segmented controls), and, in the Zeron theme of the library (`assets/themes/zeron.toml`), the colours of its
-`zeron-dark.json` and `zeron-light.json` themes with its radii and its page card, redrawn in Rust. No Luau code is
-included.
+The built-in look, Graphite (its colours, shapes, sheen and the page resting on the glass), Verre teinté and Vice City
+are the template's own. Taken from Zeron: the hue palette and the states of the agent components (`ui/ds/palette.luau`,
+`ui/ds/status.luau`), and the shapes of the agent components (the composer and its mentions, the model picker, the activity
+rail, the kbd, stat and segmented controls), redrawn in Rust. No Luau code is included.
 
 Both MIT notices are kept in `LICENSE`. The name Zeron and its logo remain their owner's and are not part of this
 template.
@@ -39,6 +37,7 @@ template.
 | windows, windows-registry | MIT or Apache-2.0 | https://github.com/microsoft/windows-rs |
 | raw-window-handle | MIT, Apache-2.0 or Zlib | https://github.com/rust-windowing/raw-window-handle |
 | serde, toml, dirs, log, env_logger | MIT or Apache-2.0 | https://crates.io |
+| image (wallpaper decoding for Mica/Mica Alt; PNG previews with agents) | MIT or Apache-2.0 | https://github.com/image-rs/image |
 | embed-resource (build only) | MIT | https://github.com/nabijaczleweli/rust-embed-resource |
 
 <!-- @bodyshell:if agents -->
@@ -48,7 +47,6 @@ The AI agents' pages (the HTML artifacts and the chat's code blocks) add:
 |---|---|---|
 | gpui_ce_components_webview (Windows and macOS: the HTML artifacts' preview) | Apache-2.0 | https://github.com/gpui-ce/gpui-component |
 | lb-wry, Longbridge's build of wry (Windows and macOS: the system's web view) | Apache-2.0 or MIT | https://github.com/tauri-apps/wry |
-| image, png (the pictures of the HTML pages: gallery tiles, the preview frozen under a menu) | MIT or Apache-2.0 | https://github.com/image-rs/image |
 | webview2-com (Windows: the preview's picture through WebView2's `CapturePreview`) | MIT | https://github.com/wravery/webview2-rs |
 | tree-sitter and its HTML, CSS, JavaScript, Markdown and Rust grammars (the code editor's colours, through gpui_ce_kit's features) | MIT | https://github.com/tree-sitter |
 
@@ -68,10 +66,12 @@ build, with their licences, comes from `cargo tree` or from a tool such as `carg
 |---|---|---|---|
 | Instrument Sans (Regular, Medium, SemiBold, Bold): the interface | SIL Open Font License 1.1, Copyright 2022 The Instrument Sans Project Authors | https://github.com/Instrument/instrument-sans | `assets/fonts/InstrumentSans-OFL.txt` |
 | JetBrains Mono (Regular, Medium, Bold): code | SIL Open Font License 1.1, Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | `assets/fonts/JetBrainsMono-OFL.txt` |
-| Geist (Regular, Medium, SemiBold, Bold): for the Zeron theme | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font | `assets/fonts/Geist-OFL.txt` |
+| Geist (Regular, Medium, SemiBold, Bold) | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font | `assets/fonts/Geist-OFL.txt` |
+| Barlow (Regular, Medium, SemiBold, Bold): Vice City theme | SIL Open Font License 1.1, Copyright 2017 The Barlow Project Authors | https://github.com/jpt/barlow | `assets/fonts/Barlow-OFL.txt` |
+| Barlow Condensed (SemiBold, Bold): Vice City display titles | SIL Open Font License 1.1, Copyright 2017 The Barlow Project Authors | https://github.com/jpt/barlow | `assets/fonts/BarlowCondensed-OFL.txt` |
 
 The fonts are built into the executable (the static instances served by Google Fonts). The OFL asks that the licence
-travel with the fonts: ship the three `assets/fonts/*-OFL.txt` files (or these notices with their text) with your
+travel with the fonts: ship the `assets/fonts/*-OFL.txt` files (or these notices with their text) with your
 builds.
 
 ## Icons

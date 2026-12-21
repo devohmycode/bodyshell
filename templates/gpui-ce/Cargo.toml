@@ -5,7 +5,7 @@ edition = "2024"
 license = "MIT"
 publish = false
 rust-version = "1.95"
-description = "GPUI Community Edition application template with Zeron's design tokens and frosted glass"
+description = "GPUI Community Edition application template with frosted glass and built-in themes"
 
 [[bin]]
 name = "bodyshell"
@@ -32,9 +32,9 @@ serde_json = { version = "1", features = ["preserve_order"] }
 dirs = "6"
 log = "0.4"
 env_logger = "0.11"
+# Wallpaper decoding for desktop-anchored Mica/Mica Alt, and (with agents) artifact PNG previews.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp"] }
 # @bodyshell:if agents
-# The pictures of the artifacts (the gallery's tiles, the preview frozen under a menu): PNG read, cut and written.
-image = { version = "0.25", default-features = false, features = ["png"] }
 # The plugins' files in the lock file (SHA-256), and pictures and picked files handed over as text (base64).
 sha2 = "0.10"
 base64 = "0.22"

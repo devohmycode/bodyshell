@@ -1,0 +1,130 @@
+# Vice City: neon Miami sunset look inspired by GTA VI.
+# Diagonal 3-stop GPU gradient (deep indigo -> dusk magenta -> warm amber),
+# translucent plum-charcoal glass cards, sunset rose accents, and Barlow / Barlow Condensed typography.
+# Built into the app: choose it in Settings > Appearance > Look.
+
+[style]
+font = "Barlow"
+title_font = "Barlow Condensed"
+mono = "JetBrains Mono"
+radius = 14
+radius_small = 9
+radius_dialog = 20
+smoothing = 0.6
+page_card = false
+sheen = true
+blur_menu = 20
+blur_island = 24
+menu_depth = [14, 44, -4]
+island_depth = [6, 18, -6]
+title_size = 34
+title_weight = 700
+title_tracking = -0.25
+nav_selected = "accent"
+accent_button = "wash"
+row_height = 28
+titlebar_height = 40
+sidebar_width = 224
+page_padding = 32
+
+[gradient]
+angle = 132
+dark = ["#1A0B47", "#481749", "#693615"]
+light = ["#E6D6F7", "#F6D9E7", "#FCE5CE"]
+
+[dark]
+window_bg = "#2B1442EB"
+window_opaque = "#2B1442"
+titlebar_bg = "#211033A8"
+sidebar_bg = "#221130BD"
+content_bg = "#2B144200"
+card_bg = "#271738"
+bar_bg = "#27173800"
+tile_bg = "#241634B8"
+tile_hover = "#322048D1"
+border = "#E9D5FF24"
+divider = "#E9D5FF16"
+text = "#FAF5FF"
+text_secondary = "#D9C7EBD6"
+text_tertiary = "#B89FD1A8"
+accent = "#F472B6"
+accent_text = "#1E0B24"
+hover = "#E9D5FF14"
+pressed = "#E9D5FF22"
+selection = "#F472B62B"
+selection_border = "#F472B699"
+tab_active = "#E9D5FF21"
+danger = "#FB7185"
+info = "#38BDF8"
+success = "#34D399"
+warning = "#FBBF24"
+primary_bg = "#F472B6"
+primary_text = "#1E0B24"
+secondary_bg = "#E9D5FF17"
+secondary_hover = "#E9D5FF26"
+destructive_bg = "#D6455D"
+field_bg = "#1B0F2BC8"
+field_edge = "#E9D5FF26"
+switch_track = "#E9D5FF2E"
+menu_tint = "#221235C4"
+island_tint = "#26153AD9"
+scrim = "#0C051473"
+shadow = "#07020D80"
+island_shadow = "#07020D73"
+
+[light]
+window_bg = "#F2E4F5E6"
+window_opaque = "#F2E4F5"
+titlebar_bg = "#F2E4F570"
+sidebar_bg = "#F7ECF899"
+content_bg = "#F2E4F500"
+card_bg = "#FDF8FF"
+bar_bg = "#FDF8FF00"
+tile_bg = "#FFFFFFAD"
+tile_hover = "#FFFFFFD9"
+border = "#4A1D5E24"
+divider = "#4A1D5E17"
+text = "#231032"
+text_secondary = "#231032BA"
+text_tertiary = "#23103287"
+accent = "#C0267D"
+accent_text = "#FFFFFF"
+hover = "#4A1D5E0F"
+pressed = "#4A1D5E1A"
+selection = "#FFFFFFC4"
+selection_border = "#C0267D8C"
+tab_active = "#4A1D5E1A"
+danger = "#C02D46"
+info = "#0F74B3"
+success = "#147D55"
+warning = "#A15C07"
+primary_bg = "#C0267D"
+primary_text = "#FFFFFF"
+secondary_bg = "#4A1D5E12"
+secondary_hover = "#4A1D5E1F"
+destructive_bg = "#C02D46"
+field_bg = "#FFFFFFB8"
+field_edge = "#4A1D5E29"
+switch_track = "#4A1D5E24"
+menu_tint = "#FAF2FCA6"
+island_tint = "#FAF2FCB8"
+scrim = "#23103238"
+shadow = "#23103229"
+island_shadow = "#2310321F"
+
+[black]
+window_bg = "#000000"
+window_opaque = "#000000"
+titlebar_bg = "#00000000"
+sidebar_bg = "#0A0610"
+content_bg = "#00000000"
+card_bg = "#120B1A"
+tile_bg = "#FFFFFF0D"
+tile_hover = "#FFFFFF17"
+border = "#F472B629"
+divider = "#FFFFFF1C"
+text = "#FFFFFF"
+text_secondary = "#FFFFFFBD"
+text_tertiary = "#FFFFFF85"
+menu_tint = "#0C0712A8"
+island_tint = "#120B1AD9"

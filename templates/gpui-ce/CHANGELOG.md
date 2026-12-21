@@ -3,6 +3,27 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## 0.4.0 — 2026-12-21
+
+### Added
+
+- **GPU window background gradients (`[gradient]`)**: themes may now declare a 2- or 3-stop diagonal linear gradient
+  (`angle`, `dark`, `light`) rendered on the GPU in Oklab space (disabled in pure black OLED mode).
+- **Dedicated page title font (`title_font` / `title.font`)**: themes and the user layer may specify a separate
+  display font family for page headers, with **Barlow** and **Barlow Condensed** (SIL OFL 1.1) bundled in `assets/fonts/`.
+- **Vice City theme** (`assets/themes/vice-city.toml`): sunset 3-stop GPU gradient, translucent plum glass surfaces,
+  neon pink accent, Barlow body and Barlow Condensed page titles.
+
+### Fixed
+
+- **Mica and Mica Alt on Windows 11**: replaced the non-rendering `DWMWA_SYSTEMBACKDROP_TYPE` path (blocked by
+  `gpui_ce_windows`'s `WS_EX_NOREDIRECTIONBITMAP`) with a cached, desktop-anchored blurred wallpaper surface rendered
+  inside an opaque window (`src/mica.rs`), tracking monitor bounds as the window moves or resizes.
+
+### Removed
+
+- Removed the third-party **Zeron** theme (`assets/themes/zeron.toml`) from the built-in theme library.
+
 ## 0.3.0 — 2026-12-21
 
 ### Added

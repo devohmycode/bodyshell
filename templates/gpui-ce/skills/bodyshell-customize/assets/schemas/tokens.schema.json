@@ -17,6 +17,7 @@
     "glass.blur.island": "dimension",
     "shadow.menu": "shadow",
     "shadow.island": "shadow",
+    "title.font": "fontFamily",
     "title.size": "dimension",
     "title.weight": "fontWeight",
     "title.tracking": "dimension",
