@@ -154,6 +154,18 @@ impl Default for Settings {
 impl Global for Settings {}
 
 impl Settings {
+    /// These settings with the look back to its default. What is not the look stays: the language, the fold of the
+    /// navigation pane, what artifacts may load from the web and the window's placement. Pure.
+    pub fn with_default_look(&self) -> Self {
+        Self {
+            language: self.language,
+            sidebar_collapsed: self.sidebar_collapsed,
+            artifact_cdns: self.artifact_cdns,
+            window: self.window.clone(),
+            ..Default::default()
+        }
+    }
+
     /// Effective theme mode: the user's override, else the active theme's `[style]`.
     pub fn effective_theme(&self) -> ThemePref {
         self.theme.unwrap_or_else(|| crate::theme::style().theme)
@@ -444,6 +456,15 @@ mod tests {
         assert_eq!(partial.effective_font_scale(), 100);
         assert!(partial.window.maximized, "first launch starts maximized");
         assert_eq!(partial.style, crate::theme::StyleOverrides::default(), "the look follows the theme until a setting changes it");
+    }
+
+    #[test]
+    fn restoring_the_look_leaves_what_is_not_the_look() {
+        let window = SavedWindow { maximized: false, x: Some(120.), y: Some(80.), width: Some(1240.), height: Some(800.) };
+        let kept = Settings { language: crate::i18n::Lang::Fr, sidebar_collapsed: true, artifact_cdns: false, window, ..Default::default() };
+        let mut s = Settings { theme: Some(ThemePref::Black), theme_folder: "Nord".into(), window_tint: Some(35), ..kept.clone() };
+        s.style.radius = Some(12.);
+        assert_eq!(s.with_default_look(), kept);
     }
 
     #[test]

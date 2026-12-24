@@ -225,7 +225,7 @@ hand); its tool `report` gives the results.
 
 The layer is not read for a run when Bodyshell starts with `--safe-mode`, with Shift held (Windows), with
 `BODYSHELL_SAFE_MODE=1`, or after a start that did not finish (`custom/.starting` is written at start and removed once
-the window has drawn for two seconds). A note at the top of the window says so, with **Turn them back on** and **Undo
+the window has drawn for two seconds, or when it closes). A note at the top of the window says so, with **Turn them back on** and **Undo
 the last change**; the switch in Appearance › Customizations does the same.
 
 ## Not done yet

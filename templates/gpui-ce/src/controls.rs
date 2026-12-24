@@ -51,7 +51,7 @@ mod collapsible;
 pub use collapsible::{expander, sub};
 // @bodyshell:end
 mod common;
-pub use common::{MenuRun, focus_ring};
+pub use common::{MenuRun, focus_ring, with_field_edge};
 // @bodyshell:if component:confirm-dialog
 mod confirm_dialog;
 pub use confirm_dialog::confirm_dialog;

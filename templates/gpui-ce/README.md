@@ -376,7 +376,7 @@ The app has the 24 base components every Bodyshell desktop template offers (`doc
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
 with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
-a few files hold what several of them share: `common.rs` (the focus ring, the knob's shadow), `keys.rs` (the keys that
+a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow), `keys.rs` (the keys that
 move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
 menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
 they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
@@ -460,7 +460,7 @@ and its action; the expander; the tooltip on keyboard focus and Escape. Not chec
 the less-motion look, a toast held by the pointer, the table's keys. gpui-ce can drive a window in a test
 (`TestApp`, behind its `test-support` feature), which this template does not use yet.
 
-Menus and lists stay inside the window and close on a click beside them, or with Escape.
+Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 
 A context menu goes on any element: `.context_menu(|window, cx| vec![MenuItem::new(tr("Copy"), …).icon(L::Copy)
 .keys("Ctrl+C"), MenuItem::separator(), MenuItem::new(tr("Delete"), …).danger()])`. It opens where the pointer is,

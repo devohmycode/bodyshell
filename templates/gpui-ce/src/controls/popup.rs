@@ -57,7 +57,7 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
         u.popup = Some(key.clone());
         u.popup_at = start;
     };
-    let click_key = key.clone();
+    let (click_key, press_key) = (key.clone(), key.clone());
     let keys = {
         let (pick, enabled, labels) = (pick.clone(), enabled.clone(), labels.clone());
         move |ev: &KeyDownEvent, window: &mut Window, cx: &mut App| {
@@ -128,6 +128,17 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
         .hover(move |s| s.bg(hover))
         .focus_visible(move |s| s.border_color(ring))
         .capture_key_down(keys)
+        // (a press on the face of an open popup closes it, and ends there: closed by the press outside the panel, it would
+        // open again with the click)
+        .capture_any_mouse_down(move |ev, window, cx| {
+            if ev.button == MouseButton::Left && ui(cx).popup.as_ref() == Some(&press_key) {
+                ui(cx).popup = None;
+                cx.stop_propagation();
+                window.refresh();
+            }
+        })
+        // (the title bar under it drags the window: the press stays here, or the system takes it and no click comes)
+        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_click(move |_, window, cx| {
             if ui(cx).popup.as_ref() == Some(&click_key) {
                 ui(cx).popup = None;

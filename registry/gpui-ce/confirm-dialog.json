@@ -19,7 +19,7 @@
   "register": [
     {
       "file": "src/controls.rs",
-      "anchor": "pub use common::{MenuRun, focus_ring};",
+      "anchor": "pub use common::{MenuRun, focus_ring, with_field_edge};",
       "line": "mod confirm_dialog;"
     },
     {
