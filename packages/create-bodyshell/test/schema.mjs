@@ -20,6 +20,7 @@ const KNOWN = new Set([
   'enum',
   'const',
   'minimum',
+  'maximum',
   'minLength',
   'pattern',
   'minItems',
@@ -77,6 +78,7 @@ export function validator(schemaDir) {
     if ('const' in schema && !same(value, schema.const)) errors.push(`${path}: should be ${JSON.stringify(schema.const)}`);
     if (schema.enum && !schema.enum.some((e) => same(e, value))) errors.push(`${path}: ${JSON.stringify(value)} is not one of ${schema.enum.join(', ')}`);
     if (schema.minimum !== undefined && typeof value === 'number' && value < schema.minimum) errors.push(`${path}: ${value} is below ${schema.minimum}`);
+    if (schema.maximum !== undefined && typeof value === 'number' && value > schema.maximum) errors.push(`${path}: ${value} is above ${schema.maximum}`);
     if (typeof value === 'string') {
       if (schema.minLength !== undefined && value.length < schema.minLength) errors.push(`${path}: shorter than ${schema.minLength}`);
       if (schema.pattern !== undefined && !new RegExp(schema.pattern, 'u').test(value)) errors.push(`${path}: "${value}" does not match ${schema.pattern}`);

@@ -51,8 +51,9 @@ export function runVerify(projectDir: string, commands: readonly string[], o: { 
 }
 
 /**
- * For a project that carries tokens.json: the contrast of its text and background pairs, read again from its
- * theme files. A pair below 3:1 fails; below 4.5:1, or a colour this cannot read, is reported only.
+ * For a project that carries tokens.json: the contrast of its text and background pairs, and of the edges and badges it
+ * describes, read again from its theme files. One below 3:1 fails; a text or a badge below 4.5:1, or a colour this
+ * cannot read, is reported only.
  */
 function contrastStep(projectDir: string, o: { capture: boolean; log: (msg: string) => void }): VerifyStep | null {
   const command = 'contrast of the pairs in tokens.json';

@@ -55,6 +55,7 @@ pub struct Palette {
     /// Cards that sit on the page: lenses of the glass, a little lighter than it.
     pub tile_bg: Hsla,
     pub tile_hover: Hsla,
+    /// Edges, and the groove of a slider, a progress bar or a gauge.
     pub border: Hsla,
     pub divider: Hsla,
     pub text: Hsla,
@@ -82,10 +83,10 @@ pub struct Palette {
     pub secondary_hover: Hsla,
     /// A button for what cannot be undone, and its label.
     pub destructive_bg: Hsla,
-    /// A text field, cut into the glass, and its edge.
+    /// A text field, cut into the glass, and its edge: that of a list, a check box and a round option too.
     pub field_bg: Hsla,
     pub field_edge: Hsla,
-    /// The track of a switch that is off, and the groove of a slider.
+    /// The track of a switch that is off.
     pub switch_track: Hsla,
     /// The tint of a menu's or a dialog's glass, over the blur.
     pub menu_tint: Hsla,
@@ -188,7 +189,8 @@ pub struct Style {
     pub theme: ThemePref,
     /// The material behind the window (Windows 11 22H2 and later; opaque elsewhere).
     pub backdrop: BackdropPref,
-    /// How much the window's tint hides its material, in percent (0 to 100); `None` keeps `window_bg`'s own alpha.
+    /// How much the window's tint hides its material, in percent (under [`MIN_TINT`] counts as it); `None` keeps
+    /// `window_bg`'s own alpha.
     pub window_tint: Option<u8>,
     /// Whether menus, dialogs and islands blur what is under them, inside the window.
     pub glass: bool,
@@ -722,8 +724,8 @@ impl Palette {
             border: hex8(0x0000001F),
             divider: hex8(0x00000014),
             text: hex(0x1B1B1F),
-            text_secondary: hexa(0x1B1B1F, 0.68),
-            text_tertiary: hexa(0x1B1B1F, 0.48),
+            text_secondary: hexa(0x1B1B1F, 0.74),
+            text_tertiary: hexa(0x1B1B1F, 0.62),
             accent: hex(accent),
             accent_text: ink,
             hover: hex8(0x0000000D),
@@ -731,18 +733,18 @@ impl Palette {
             selection: hexa(accent, 0.12),
             selection_border: hexa(accent, 0.55),
             tab_active: hex8(0x0000001A),
-            danger: hex(0xB9412F),
-            info: hex(0x1C6FB8),
-            success: hex(0x1F7A4D),
-            warning: hex(0x8F5B00),
+            danger: hex(0xA63A2A),
+            info: hex(0x1A619F),
+            success: hex(0x1B6B45),
+            warning: hex(0x825300),
             primary_bg: hex(accent),
             primary_text: ink,
             secondary_bg: hex8(0x0000000F),
             secondary_hover: hex8(0x0000001A),
             destructive_bg: hex(0xB9412F),
             field_bg: hex8(0xFFFFFF99),
-            field_edge: hex8(0x00000024),
-            switch_track: hex8(0x0000001F),
+            field_edge: hex8(0x00000088),
+            switch_track: hex8(0x0000006E),
             menu_tint: hex8(0xF7F7F88C),
             island_tint: hex8(0xF7F7F899),
             scrim: hex8(0x00000033),
@@ -773,8 +775,8 @@ impl Palette {
             border: hex8(0xFFFFFF1F),
             divider: hex8(0xFFFFFF12),
             text: hex(0xEDEDEF),
-            text_secondary: hexa(0xEDEDEF, 0.64),
-            text_tertiary: hexa(0xEDEDEF, 0.44),
+            text_secondary: hexa(0xEDEDEF, 0.68),
+            text_tertiary: hexa(0xEDEDEF, 0.54),
             accent: hex(accent),
             accent_text: ink,
             hover: hex8(0xFFFFFF0F),
@@ -792,8 +794,8 @@ impl Palette {
             secondary_hover: hex8(0xFFFFFF21),
             destructive_bg: hex(0xC9483A),
             field_bg: hex8(0x00000052),
-            field_edge: hex8(0xFFFFFF1A),
-            switch_track: hex8(0xFFFFFF24),
+            field_edge: hex8(0xFFFFFF74),
+            switch_track: hex8(0xFFFFFF60),
             menu_tint: hex8(0x1C1C1F40),
             island_tint: hex8(0x1E1E21BF),
             scrim: hex8(0x00000066),
@@ -816,7 +818,7 @@ impl Palette {
             divider: hexa(0xFFFFFF, 0.12),
             text: hex(0xFFFFFF),
             text_secondary: hexa(0xFFFFFF, 0.72),
-            text_tertiary: hexa(0xFFFFFF, 0.50),
+            text_tertiary: hexa(0xFFFFFF, 0.56),
             menu_tint: hexa(0x000000, 0.55),
             island_tint: hexa(0x0A0C0C, 0.85),
             ..Self::dark()
@@ -893,16 +895,17 @@ pub fn window_shows_through(s: &Appearance) -> bool {
     s.theme != ThemePref::Black && s.backdrop != BackdropPref::Solid && s.materials
 }
 
-/// The window's tint at the opacity chosen (in percent, at most 100), or as the theme has it when none is. Pure.
+/// The least opacity of the window's tint, in percent: under it, a bright or a dark desktop drowns the text.
+pub const MIN_TINT: u8 = 60;
+
+/// How much of its tone a badge has behind its text.
+pub const WASH: f32 = 0.16;
+
+/// The window's tint at the opacity chosen (in percent), or as the theme has it when none is; never less than
+/// [`MIN_TINT`]. Pure.
 pub fn with_tint(base: Hsla, tint: Option<u8>) -> Hsla {
-    match tint {
-        Some(percent) => {
-            let mut tinted = base;
-            tinted.alpha = f32::from(percent.min(100)) / 100.0;
-            tinted
-        }
-        None => base,
-    }
+    let wanted = tint.map_or(base.alpha, |percent| f32::from(percent) / 100.0);
+    Hsla { alpha: wanted.clamp(f32::from(MIN_TINT) / 100.0, 1.0), ..base }
 }
 
 /// The opacity of a window's tint, in whole percent.
@@ -974,7 +977,7 @@ pub fn with_window_material(mut options: WindowOptions, wanted: WindowBackground
 #[cfg(test)]
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
-    use super::{Appearance, Palette, ThemePref, hex, ink_on, tint_percent, window_shows_through, with_tint};
+    use super::{Appearance, MIN_TINT, Palette, ThemePref, hex, hexa, ink_on, tint_percent, window_shows_through, with_tint};
 
     #[test]
     fn the_accent_wears_the_ink_that_reads_on_it() {
@@ -990,11 +993,13 @@ mod tests {
         assert_eq!(tint_percent(dark), 78, "the dark glass lets a little over a fifth through");
         assert_eq!(tint_percent(Palette::light().window_bg), 72);
         assert_eq!(with_tint(dark, None), dark);
-        let light_veil = with_tint(dark, Some(35));
+        let light_veil = with_tint(dark, Some(65));
         let mut expected = dark;
-        expected.alpha = 0.35;
+        expected.alpha = 0.65;
         assert_eq!(light_veil, expected, "the theme's colour stays, only its opacity changes");
         assert_eq!(tint_percent(with_tint(dark, Some(250))), 100);
+        assert_eq!(tint_percent(with_tint(dark, Some(10))), MIN_TINT, "the text must stay readable");
+        assert_eq!(tint_percent(with_tint(hexa(0x141416, 0.3), None)), MIN_TINT, "a theme's own tint is held to it too");
     }
 
     #[test]

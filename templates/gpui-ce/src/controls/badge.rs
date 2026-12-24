@@ -3,7 +3,7 @@
 use gpui_kit::*;
 
 use super::tone::Tone;
-use crate::theme::Palette;
+use crate::theme::{Palette, WASH};
 
 /// A small rounded label.
 pub fn chip(p: &Palette, label: impl Into<SharedString>) -> AnyElement {
@@ -20,7 +20,7 @@ pub fn badge_of(p: &Palette, tone: Tone, label: impl Into<SharedString>) -> AnyE
     let (bg, ink) = match tone {
         Tone::Neutral => (p.secondary_bg, p.text_secondary),
         Tone::Accent => (p.accent, p.accent_text),
-        other => (other.color(p).opacity(0.16), other.color(p)),
+        other => (other.color(p).opacity(WASH), other.color(p)),
     };
     div().h(px(20.)).min_w(px(20.)).px(px(6.)).flex().flex_shrink_0().items_center().justify_center().rounded(px(6.)).bg(bg).text_xs().font_weight(FontWeight::MEDIUM).text_color(ink).whitespace_nowrap().child(label.into()).into_any_element()
 }

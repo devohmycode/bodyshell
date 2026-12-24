@@ -11,7 +11,7 @@ setting back to its default.
 | `backdrop` | `mica`, `micaalt`, `acrylic`, `solid`, or `null` for the theme's own | `null` |
 | `glass` | `true`, `false`, or `null` for the theme's own | `null` |
 | `card_glass` | `true`, `false`, or `null` for the theme's own | `null` |
-| `window_tint` | 0 to 100: how much the window's tint hides its material; `null` for the theme's | `null` |
+| `window_tint` | 60 to 100: how much the window's tint hides its material; `null` for the theme's | `null` |
 | `provider_colors` | `true`, `false`, or `null` for the theme's own | `null` |
 | `prompt_frost` | `true`, `false`, or `null` for the theme's own | `null` |
 | `animations` | `system`, `on`, `off`, or `null` for the theme's own | `null` |

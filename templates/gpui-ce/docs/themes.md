@@ -69,6 +69,24 @@ level).
 With Acrylic or Mica as the material, the backgrounds stay partly translucent; choose **Appearance › Window material
 › Solid** to see a theme's backgrounds as they are written.
 
+## Faint colours are raised
+
+A theme may have texts too faint to be read, or edges too faint to be seen. When it is worn, those colours, and only
+those, are brought up to the contrast they need on the window and on the cards (`src/legible.rs`); the file does not
+change:
+
+| Colours | Contrast | How they are raised |
+|---|---|---|
+| `text` | 4.5:1 | closer to white in the dark, to black in the light |
+| `text_secondary`, `text_tertiary` | 4.5:1 | less transparent, then closer to `text` |
+| `field_edge`, `switch_track` | 3:1 | the same |
+| `danger`, `info`, `success`, `warning` | 4.5:1, as the ink of a badge over 16 % of itself | as `text`: they keep their hue |
+
+Where the desktop shows through the window, the texts must keep 3:1 and the edges 2.5:1 over the worst one (white in the
+dark, black in the light). That is worked out for a tint of 80 %, or for `window_bg`'s own opacity when it is lower: a
+tint set lighter than that, here or in Appearance, lets the contrast fall. The colours of the user layer
+(`custom/`) are laid as they are written.
+
 ## Shapes, fonts and details: `[style]`
 
 An optional `[style]` table changes the look's style (Graphite's by default). A key left out keeps the built-in
@@ -78,7 +96,7 @@ value; a number outside its range is left out like an unknown key, and the log s
 |---|---|---|---|
 | `theme` | `"system"` | `system`, `light`, `dark`, `black` | Light, dark, pure black (OLED), or follow the system |
 | `backdrop` | `"acrylic"` | `mica`, `micaalt`, `acrylic`, `solid` | Window material on Windows 11 22H2+ (Mica, Mica Alt, Acrylic, or Solid) |
-| `window_tint` | *(from `window_bg`)* | 0 to 100 | Window tint opacity in percent (0 lets the most through); unset keeps `window_bg`'s own alpha |
+| `window_tint` | *(from `window_bg`)* | 60 to 100 | Window tint opacity in percent (60 lets the most through, and less counts as 60); unset keeps `window_bg`'s own alpha |
 | `glass` | `true` | | Whether menus, lists, dialogs and islands blur what is under them |
 | `card_glass` | `false` | | Whether cards on the page blur what is under them |
 | `animations` | `"system"` | `system`, `on`, `off` | Whether animations run (or follow the system's preference) |
@@ -159,7 +177,7 @@ and light, [`tinted-glass.toml`](../assets/themes/tinted-glass.toml) every colou
 
 `src/themes.rs` holds the library (`BUILT_IN`, the files of `assets/themes/` built in with `include_str!`), finds
 the theme chosen (a user's folder first, then the library), reads it (`load`, `parse_colors`, `parse_style`) and lays its colours on the palette
-(`apply`), called by `Palette::for_window` in `src/theme.rs`. `theme::merge_style` puts the folder's style and the
+(`apply`, which then raises the faint ones), called by `Palette::for_window` in `src/theme.rs`. `theme::merge_style` puts the folder's style and the
 user's (`theme::StyleOverrides`, from `settings.rs`) together; `theme::style()` gives the result, and `theme::radius()`,
 `theme::row_h()`, `theme::nav_width()` and the like read it. To make a new colour of `Palette` settable by a theme,
 add its name to `COLOR_KEYS` and to `field` in `src/themes.rs`; for a new style key, a field in `Style` and in

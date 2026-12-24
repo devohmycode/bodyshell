@@ -14,14 +14,15 @@ claude mcp add bodyshell -- "C:\path\to\bodyshell.exe" --mcp
 ```
 
 `verify` runs `cargo test`, which also checks that every text has its French, then checks that every text stays
-readable on what it stands on (the pairs of `docs/tokens.md`, 3:1 at least). A change is done when it passes;
-`--json` gives its result to a program.
+readable on what it stands on and that every edge can be seen (`docs/tokens.md`, 3:1 at least). A change is done when
+it passes; `--json` gives its result to a program.
 
 ## Where things are
 
 - Colours: the `Palette` structure in `src/theme.rs`, light and dark. `docs/tokens.md` lists each one with its role,
   its values and the pairs that must stay readable; `tokens.json` holds the same for tools. Theme folders (colours,
-  shapes, fonts): `src/themes.rs`, `docs/themes.md`.
+  shapes, fonts): `src/themes.rs`, `docs/themes.md`. `src/legible.rs` raises the faint colours of a theme and tests
+  the contrasts of every theme of the library.
 - Every text, in English and French: written in English through `tr(...)` in the code, its French in
   `locales/fr.toml`; `src/i18n.rs`.
 - Pages and navigation: `src/pages/`, `Page` and `Shell::page_body` in `src/app.rs`.
@@ -59,8 +60,8 @@ live in plain files in `<settings folder>/custom/`.
 
 1. Every text the interface shows goes through `tr(...)` and has its French in `locales/fr.toml`; never a literal
    in a control or a page. `cargo test` lists what is missing.
-2. Colours come from the `Palette` fields, never a written colour. A new text on a background must stay readable:
-   `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
+2. Colours come from the `Palette` fields, never a written colour. A new text on a background must stay readable,
+   and the edge of a new control be seen: `verify` fails below 3:1 for what `docs/tokens.md` lists.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 4. Keep the template's shape: one page per file in `src/pages/`, one control per file in `src/controls/`, declared
    and re-exported in `src/controls.rs` (what several controls share has a file of its own there too).

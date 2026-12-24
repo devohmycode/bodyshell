@@ -1,10 +1,11 @@
 // The design tokens of a template, read from its theme files: each colour with its value in light and in dark,
-// where it is set, and the pairs of a text and what it stands on, whose contrast must stay readable.
+// where it is set, and the pairs of a text and what it stands on, whose contrast must stay readable. A template may
+// add the edges of its controls, which must be seen, and its badges, written over a wash of their own colour.
 //
 // `create-bodyshell tokens` writes them into each template as tokens.json (the Design Tokens Community Group
 // format, the dark value and the place of each token under $extensions) and docs/tokens.md. A project made
 // from the template keeps both; `create-bodyshell verify` reads its theme files again and checks its pairs:
-// below 3:1 fails, below 4.5:1 warns, as the gpui-ce template's own server does.
+// below 3:1 fails, below 4.5:1 warns, as the gpui-ce template's own server does. An edge only has to reach 3:1.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -32,6 +33,12 @@ export interface TokensDef {
   common?: Record<string, string>;
   /** A text and what it stands on, by token: their contrast must stay readable. */
   pairs?: [string, string][];
+  /** The edge of a control, what the control stands on, and the fill the edge is drawn over when it has one, by token: the edge must be seen there. */
+  edges?: ([string, string] | [string, string, string])[];
+  /** A badge's ink and what the badge stands on, by token: the ink is read over a wash of itself (`wash`). */
+  badges?: [string, string][];
+  /** How much of its ink a badge has behind its text, from 0 to 1. */
+  wash?: number;
   /** What a translucent background is seen over, in each mode: a token or a colour. */
   over?: { light: string; dark: string };
 }
@@ -439,27 +446,45 @@ export class TokensError extends TemplateError {}
 export interface PairReport {
   text: string;
   on: string;
+  /** What it is when it is not a text: the edge of a control, or a badge. */
+  kind?: 'edge' | 'badge';
   light: number | null;
   dark: number | null;
 }
 
-/** The contrast of each pair in each mode, a translucent colour laid over what is under it. */
+/** The contrast of each pair, edge and badge in each mode, a translucent colour laid over what is under it. */
 function pairs(def: TokensDef, read: Read): PairReport[] {
   const base = (mode: 'light' | 'dark'): Rgba => {
     const ref = def.over?.[mode];
     return (ref && (read.color(mode, ref) ?? parseColor(ref))) || (mode === 'dark' ? { r: 0, g: 0, b: 0, a: 1 } : { r: 1, g: 1, b: 1, a: 1 });
   };
-  const ratio = (mode: 'light' | 'dark', text: string, on: string) => {
+  const { wash } = def;
+  if (def.badges?.length && wash === undefined) throw new TokensError('"badges" needs "wash": how much of its ink a badge has behind its text');
+  const ratio = (mode: 'light' | 'dark', text: string, on: string, kind?: PairReport['kind'], fill?: string) => {
     const bg = read.color(mode, on);
     const fg = read.color(mode, text);
-    if (!bg || !fg) return null;
+    const inside = fill === undefined ? undefined : read.color(mode, fill);
+    if (!bg || !fg || inside === null) return null;
     const ground = over(bg, base(mode));
-    const raw = contrast(over(fg, ground), ground);
+    // An edge is drawn over the fill of its own control and seen against what the control stands on.
+    const under = inside ? over(inside, ground) : kind === 'badge' ? over({ ...fg, a: fg.a * wash! }, ground) : ground;
+    const raw = contrast(over(fg, under), kind === 'edge' ? ground : under);
     const rounded = Math.round(raw * 100) / 100;
     // Keep extra precision when rounding would turn a failure into a warning or a warning into a pass.
     return (raw < FAIL_BELOW && rounded >= FAIL_BELOW) || (raw < WARN_BELOW && rounded >= WARN_BELOW) ? raw : rounded;
   };
-  return (def.pairs ?? []).map(([text, on]) => ({ text, on, light: ratio('light', text, on), dark: ratio('dark', text, on) }));
+  const report = (text: string, on: string, kind?: PairReport['kind'], fill?: string): PairReport => ({
+    text,
+    on,
+    ...(kind ? { kind } : {}),
+    light: ratio('light', text, on, kind, fill),
+    dark: ratio('dark', text, on, kind, fill),
+  });
+  return [
+    ...(def.pairs ?? []).map(([text, on]) => report(text, on)),
+    ...(def.edges ?? []).map(([edge, on, fill]) => report(edge, on, 'edge', fill)),
+    ...(def.badges ?? []).map(([ink, on]) => report(ink, on, 'badge')),
+  ];
 }
 
 const dtcgName = (name: string) => name.replace(/^--/, '').replace(/\./g, '-');
@@ -513,7 +538,14 @@ export function buildContract(manifest: Manifest, templateDir: string): Contract
     $extensions: { [EXTENSION]: { theme: def } },
     color: colors,
   };
-  const status = (r: number | null) => (r === null ? 'cannot tell' : r < FAIL_BELOW ? `${r}:1 ✗` : r < WARN_BELOW ? `${r}:1 (low)` : `${r}:1`);
+  const status = (r: number | null, kind?: PairReport['kind']) =>
+    r === null ? 'cannot tell' : r < FAIL_BELOW ? `${r}:1 ✗` : r < WARN_BELOW && kind !== 'edge' ? `${r}:1 (low)` : `${r}:1`;
+  const table = (title: string, head: string, kind?: PairReport['kind'], note?: string) => {
+    const found = report.filter((p) => p.kind === kind);
+    if (!found.length) return [];
+    const lines = found.map((p) => `| \`${p.text}\` | \`${p.on}\` | ${status(p.light, kind)} | ${status(p.dark, kind)} |`);
+    return [`## ${title}`, '', ...(note ? [note, ''] : []), `| ${head} | On | Light | Dark |`, '| --- | --- | --- | --- |', ...lines, ''];
+  };
   const page = [
     '# Design tokens',
     '',
@@ -532,24 +564,24 @@ export function buildContract(manifest: Manifest, templateDir: string): Contract
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    ...(report.length
-      ? ['## Readable pairs', '', '| Text | On | Light | Dark |', '| --- | --- | --- | --- |', ...report.map((p) => `| \`${p.text}\` | \`${p.on}\` | ${status(p.light)} | ${status(p.dark)} |`), '']
-      : []),
+    ...table('Readable pairs', 'Text'),
+    ...table('Edges of the controls', 'Edge', 'edge', `What tells a control from what it stands on: below ${FAIL_BELOW}:1 it fails.`),
+    ...table('Badges', 'Ink', 'badge', `A badge writes in a colour over ${Math.round((def.wash ?? 0) * 100)} % of the same colour. It is judged as a text.`),
   ].join('\n');
   return { json: `${JSON.stringify(json, null, 2)}\n`, page, report };
 }
 
-/** Problems of a contrast report: unreadable pairs, low ones, and pairs whose colours could not be read. */
+/** Problems of a contrast report: unreadable pairs and edges that cannot be seen, low pairs, and those whose colours could not be read. */
 export function judge(report: PairReport[]): { failures: string[]; warnings: string[] } {
   const failures: string[] = [];
   const warnings: string[] = [];
   for (const p of report) {
     for (const mode of ['light', 'dark'] as const) {
       const r = p[mode];
-      const what = `${p.text} on ${p.on} (${mode})`;
+      const what = `${p.text}${p.kind ? ` (${p.kind})` : ''} on ${p.on} (${mode})`;
       if (r === null) warnings.push(`${what}: cannot tell, a colour is not one this reads`);
       else if (r < FAIL_BELOW) failures.push(`${what}: ${r}:1, below ${FAIL_BELOW}:1`);
-      else if (r < WARN_BELOW) warnings.push(`${what}: ${r}:1, below ${WARN_BELOW}:1`);
+      else if (r < WARN_BELOW && p.kind !== 'edge') warnings.push(`${what}: ${r}:1, below ${WARN_BELOW}:1`);
     }
   }
   return { failures, warnings };
@@ -594,19 +626,24 @@ export function buildTokens(o: { repoRoot: string; stack?: string; check: boolea
       ['docs/tokens.md', contract.page],
     ];
     const count = Object.keys((JSON.parse(contract.json) as { color: object }).color).length;
+    const of = (kind: PairReport['kind'], name: string) => {
+      const n = contract.report.filter((p) => p.kind === kind).length;
+      return n || !kind ? `, ${n} ${name}` : '';
+    };
+    const counted = `${count} tokens${of(undefined, 'pairs')}${of('edge', 'edges')}${of('badge', 'badges')}`;
     if (o.check) {
       const stale = outputs.filter(([f, text]) => !existsSync(join(dir, f)) || readFileSync(join(dir, f), 'utf8') !== text).map(([f]) => f);
       if (stale.length) {
         ok = false;
         o.log(`  ✗ ${m.stack}: ${stale.join(' and ')} out of date. Run "node dist/cli.js tokens --source ../.." in packages/create-bodyshell.`);
-      } else o.log(`  ✓ ${m.stack}: ${count} tokens, ${contract.report.length} pairs, up to date`);
+      } else o.log(`  ✓ ${m.stack}: ${counted}, up to date`);
       continue;
     }
     for (const [f, text] of outputs) {
       mkdirSync(dirname(join(dir, f)), { recursive: true });
       writeFileSync(join(dir, f), text);
     }
-    o.log(`  ✓ ${m.stack}: ${count} tokens, ${contract.report.length} pairs written`);
+    o.log(`  ✓ ${m.stack}: ${counted} written`);
   }
   return ok;
 }

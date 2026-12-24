@@ -41,6 +41,9 @@ Twenty-three templates, each a working app in English and French.
 - **Optional profiles.** Some templates offer an `agent` profile (AI agent and chat components) or a `files` profile
   (a file browser page).
 - **Colours.** Every template's colours are described in `tokens.json`, and their contrasts reach 4.5:1.
+- **Edges and badges.** `tokens` and `verify` also check the edges of the controls (3:1 at least) and the badges written
+  over a wash of their own colour, where the manifest describes them (`tokens.edges`, `tokens.badges` and `tokens.wash`).
+  gpui-ce does.
 
 #### Maturity
 

@@ -47,7 +47,7 @@ impl Level {
 /// it were spread evenly over the window.
 pub fn meter(p: &Palette, used: f32, pace: Option<f32>, ink: Hsla, height: f32) -> AnyElement {
     let used = used.clamp(0.0, 1.0);
-    let (track, hatch, tick) = (p.switch_track, look::alpha(p.text, if p.dark { 0.10 } else { 0.12 }), p.text);
+    let (track, hatch, tick) = (p.border, look::alpha(p.text, if p.dark { 0.10 } else { 0.12 }), p.text);
     div()
         .relative()
         .w_full()
@@ -199,7 +199,7 @@ pub fn quota_banner(p: &Palette, pr: &Provider, title: &str, text: &str, used: f
 pub fn context_ring(p: &Palette, used: f32, diameter: f32) -> AnyElement {
     let used = used.clamp(0.0, 1.0);
     let ink = level(used).color(p, p.text_secondary);
-    let track = p.switch_track;
+    let track = p.border;
     canvas(
         |_, _, _| {},
         move |b, _, window, _| {

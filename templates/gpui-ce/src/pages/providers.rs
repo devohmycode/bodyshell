@@ -221,7 +221,7 @@ fn pricing(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -
                     .flex()
                     .items_center()
                     .gap_2()
-                    .child(div().flex_1().h(px(8.)).rounded_full().bg(p.switch_track).child(div().h_full().w(relative((cost / max).max(0.01))).rounded_full().bg(ink)))
+                    .child(div().flex_1().h(px(8.)).rounded_full().bg(p.border).child(div().h_full().w(relative((cost / max).max(0.01))).rounded_full().bg(ink)))
                     .child(div().w(px(86.)).flex().justify_end().text_sm().font_weight(FontWeight::MEDIUM).child(if m.local { tr("Free").to_string() } else { provider::price(cost) })),
             )
     });

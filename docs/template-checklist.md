@@ -176,6 +176,7 @@ fallbacks for reduced motion, opaque surfaces and text. Apply them to the featur
   (`background`, `surface`, `text`, `text-muted`, `accent`, `success`, `warning`, `danger`, `border`) and the text
   pairs. `create-bodyshell tokens` writes `tokens.json` (DTCG) and `docs/tokens.md`; `tokens --check` fails when they
   are stale or a pair is below 3:1, warns below 4.5:1; `verify` reads the project's theme again and checks the pairs.
+  `edges` (fail below 3:1) and `badges` (judged as texts) are optional.
 - L4. **[check]** `AGENTS.project.md` and `CLAUDE.project.md` (`@AGENTS.md`), renamed `AGENTS.md` and `CLAUDE.md` in
   every profile, named after the app (in `identity.include`), at most 150 lines.
 - L5. **[check]** Where components come one by one, `components.examples` names the gallery files, and each component

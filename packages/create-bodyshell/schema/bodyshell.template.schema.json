@@ -111,9 +111,10 @@
       "items": { "$ref": "#/$defs/conditional" }
     },
     "tokens": {
-      "description": "Where the theme's colours are and what they are for. `create-bodyshell tokens` writes tokens.json and docs/tokens.md from it, and `create-bodyshell verify` checks the contrast of the pairs in a project.",
+      "description": "Where the theme's colours are and what they are for. `create-bodyshell tokens` writes tokens.json and docs/tokens.md from it, and `create-bodyshell verify` checks the contrast of the pairs, the edges and the badges in a project.",
       "type": "object",
       "required": ["format"],
+      "dependentRequired": { "badges": ["wash"] },
       "additionalProperties": false,
       "properties": {
         "format": { "enum": ["css", "axaml", "json", "rust", "dart"], "description": "CSS custom properties, XAML resources (Avalonia or WinUI), JSON with comments (one file per mode), Rust functions that build a palette, or Dart constants of Color(0xAARRGGBB) arguments." },
@@ -139,6 +140,17 @@
           "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
           "description": "A text token and the token it stands on: below 3:1 fails, below 4.5:1 warns."
         },
+        "edges": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 3 },
+          "description": "The token of a control's edge (a field's border, the track of a switch that is off), the token the control stands on and, when it has one, the token of the control's fill, under the edge: below 3:1 fails."
+        },
+        "badges": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 },
+          "description": "The token of a badge's ink and the token the badge stands on. The ink is read over a wash of itself (wash), as a text: below 3:1 fails, below 4.5:1 warns."
+        },
+        "wash": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much of its ink a badge has behind its text, from 0 to 1." },
         "over": {
           "type": "object",
           "required": ["light", "dark"],

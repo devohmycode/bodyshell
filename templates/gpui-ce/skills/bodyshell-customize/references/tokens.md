@@ -34,7 +34,7 @@ palette of your own, say). `$extends` and `$ref` are not supported.
 | --- | --- | --- | --- |
 | `appearance.theme` | `string` | `system`, `light`, `dark`, `black` | Light, dark, pure black (OLED), or follow the system |
 | `window.backdrop` | `string` | `mica`, `micaalt`, `acrylic`, `solid` | Window material (Windows 11): Mica, Mica Alt, Acrylic, or Solid |
-| `window.tint` | `number` | 0 to 100 | Window tint opacity in percent (0 lets the most through) |
+| `window.tint` | `number` | 0 to 100 | Window tint opacity in percent (60 lets the most through, and less counts as 60) |
 | `glass.enabled` | `boolean` | | Whether menus, dialogs and islands blur what is under them |
 | `glass.cards` | `boolean` | | Whether cards on the page blur what is under them |
 | `motion.animations` | `string` | `system`, `on`, `off` | Whether animations run |
@@ -106,6 +106,9 @@ What to know about the palette:
 - `window_bg` is the glass's tint over the desktop: keep it partly clear (alpha about 0.7 to 0.85) so the glass shows.
   The window's solid colour, where nothing shows through, is `window_opaque`; set alone, `window_bg` brings it.
 - `text`, `text_secondary` and `text_tertiary` are the inks; `primary_bg` with `primary_text` the main button.
+- `field_edge` is the edge of fields, lists, check boxes and round options, `switch_track` the track of a switch that is
+  off: keep them at 3:1 or more on the window. A theme's faint colours are raised when it is worn; those of
+  `tokens.json` are laid as you write them.
 - `accent` is the colour of selections, switches and the Accent button; `accent_text` is the ink drawn on it. If the
   person chose their own accent in Appearance, `theme_patch` clears it when you set `color.accent` (and says so).
 - Put a colour in `tokens.json` only when it suits both the dark and the light glass; otherwise give each mode its own in
