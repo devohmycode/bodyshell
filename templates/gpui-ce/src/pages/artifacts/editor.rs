@@ -171,17 +171,15 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
         .on_click(handler(act(cx, |this, _| this.artifacts.version_menu = !this.artifacts.version_menu)));
     let menu = st.version_menu.then(|| version_menu(p, a, version, colored, cx));
     let title: AnyElement = if st.renaming {
-        h_flex()
+        let face = h_flex()
             .w(px(260.))
             .h(px(28.))
             .px_1()
             .items_center()
             .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
             .bg(p.field_bg)
-            .border_1()
-            .border_color(p.field_edge)
-            .child(Input::new(&st.title_input).appearance(false).context_menu(crate::field_menu!(st.title_input)))
-            .into_any_element()
+            .child(Input::new(&st.title_input).appearance(false).context_menu(crate::field_menu!(st.title_input)));
+        controls::with_field_edge(p, face, &st.title_input, false)
     } else {
         v_flex()
             .id("artifact-title")
@@ -499,7 +497,7 @@ fn attachments(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>
         let (insert, rename, open, remove) = (x.name.clone(), x.name.clone(), x.name.clone(), x.name.clone());
         let menu = asset_menu(cx, &x.name);
         let name: AnyElement = if renaming {
-            h_flex()
+            let face = h_flex()
                 .flex_1()
                 .min_w_0()
                 .h(px(26.))
@@ -507,10 +505,8 @@ fn attachments(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>
                 .items_center()
                 .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
                 .bg(p.field_bg)
-                .border_1()
-                .border_color(p.field_edge)
-                .child(Input::new(&st.asset_input).appearance(false).context_menu(crate::field_menu!(st.asset_input)))
-                .into_any_element()
+                .child(Input::new(&st.asset_input).appearance(false).context_menu(crate::field_menu!(st.asset_input)));
+            controls::with_field_edge(p, face, &st.asset_input, false)
         } else {
             v_flex()
                 .flex_1()

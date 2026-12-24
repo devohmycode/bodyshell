@@ -580,8 +580,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         tr("Restore the default appearance"),
         Some(tr("Theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size; the language stays")),
         controls::button("set-reset", p, tr("Restore"), |_, cx| {
-            // (the language, window placement and fold of the navigation pane are not the look: they stay)
-            settings::update(cx, |s| *s = Settings { language: s.language, sidebar_collapsed: s.sidebar_collapsed, window: s.window.clone(), ..Default::default() })
+            settings::update(cx, |s| *s = s.with_default_look())
         }),
     );
 

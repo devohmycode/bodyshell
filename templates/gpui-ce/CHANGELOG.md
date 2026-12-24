@@ -3,6 +3,19 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Fixed
+
+- A second press on the button of an open drop-down list or menu closes it. The press outside its panel closed it, and
+  the click opened it again.
+- A window closed within two seconds of its opening no longer passes for a failed start, which turned the
+  customizations off at the next one.
+- A text field, a text area and the artifacts' fields show the accent on their edge while they have the focus, by a
+  click as by Tab (`controls::with_field_edge`).
+- **Restore the default appearance** leaves the artifacts' access to public libraries as it is, instead of turning it
+  back on.
+
 ## 0.6.0 — 2026-12-21
 
 ### Added

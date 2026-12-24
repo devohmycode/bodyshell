@@ -7,21 +7,20 @@ use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
+use super::common::with_field_edge;
 use crate::theme::{self, Palette};
 
 /// A single-line text field around an [`InputState`] (kept by the caller, so the text survives a redraw).
 pub fn text_field(p: &Palette, state: &Entity<InputState>) -> AnyElement {
-    h_flex()
+    let face = h_flex()
         .w_full()
         .h(px(32.))
         .px_1()
         .items_center()
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .bg(p.field_bg)
-        .border_1()
-        .border_color(p.field_edge)
-        .child(Input::new(state).appearance(false).cleanable(true).context_menu(crate::field_menu!(state)))
-        .into_any_element()
+        .child(Input::new(state).appearance(false).cleanable(true).context_menu(crate::field_menu!(state)));
+    with_field_edge(p, face, state, false)
 }
 
 /// What a form field says under itself: a hint, or an error (in the danger colour, with its icon).
@@ -60,16 +59,14 @@ pub fn field(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedStrin
 /// `invalid` draws its edge in the danger colour, `disabled` greys it and refuses the focus. Put it in [`field`] for
 /// its label, hint and error.
 pub fn text_input(p: &Palette, state: &Entity<InputState>, name: impl Into<SharedString>, invalid: bool, disabled: bool) -> AnyElement {
-    h_flex()
+    let face = h_flex()
         .w_full()
         .h(px(32.))
         .px_1()
         .items_center()
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .bg(p.field_bg)
-        .border_1()
-        .border_color(if invalid { p.danger } else { p.field_edge })
         .when(disabled, |d| d.opacity(0.5))
-        .child(Input::new(state).appearance(false).cleanable(!disabled).disabled(disabled).aria_label(name).context_menu(crate::field_menu!(state)))
-        .into_any_element()
+        .child(Input::new(state).appearance(false).cleanable(!disabled).disabled(disabled).aria_label(name).context_menu(crate::field_menu!(state)));
+    with_field_edge(p, face, state, invalid)
 }

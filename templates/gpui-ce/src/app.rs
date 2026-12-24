@@ -395,6 +395,8 @@ impl Shell {
         ];
         // Flush final window placement synchronously when the window closes cleanly.
         window.on_window_should_close(cx, |window, cx| {
+            // (closed as soon as it opens, the app has not failed to start)
+            custom::started();
             if let Some(saved) = settings::SavedWindow::from_window_bounds(window.window_bounds()) {
                 settings::update_window(cx, saved, true);
             }

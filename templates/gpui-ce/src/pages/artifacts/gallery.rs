@@ -141,7 +141,8 @@ fn toolbar(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
                 .flex_wrap()
                 .child(tabs)
                 .child(div().flex_1())
-                .child(
+                .child(controls::with_field_edge(
+                    p,
                     h_flex()
                         .w(px(260.))
                         .h(px(32.))
@@ -150,11 +151,11 @@ fn toolbar(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
                         .items_center()
                         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
                         .bg(p.field_bg)
-                        .border_1()
-                        .border_color(p.field_edge)
                         .child(Icon::new(L::Search).size(px(14.)).text_color(p.text_tertiary))
                         .child(div().flex_1().min_w_0().child(gpui_kit::component::input::Input::new(&st.search).appearance(false).cleanable(true).context_menu(crate::field_menu!(st.search)))),
-                )
+                    &st.search,
+                    false,
+                ))
                 .child(filter)
                 .child(controls::tabs_icons(
                     "artifact-layout",

@@ -348,7 +348,7 @@ pub fn start(args_safe: bool) -> Option<SafeReason> {
     reason
 }
 
-/// Marks the start as finished: the window has drawn with the layer in use.
+/// Marks the start as finished: the window has drawn with the layer in use, or has answered the person, who closes it.
 pub fn started() {
     if let Some(base) = base() {
         let _ = std::fs::remove_file(path_in(&base, STARTING));
