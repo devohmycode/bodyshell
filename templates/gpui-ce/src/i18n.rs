@@ -6,8 +6,8 @@
 //! keyed by the English one; a text missing from it shows in English, and the tests list it. A long text (a starting
 //! page of the artifacts, an example document) is written whole in each language and chosen with [`localized`].
 //!
-//! The language is a setting (Settings > Appearance > Language). To add one: a variant in [`Lang`], its name in
-//! [`Lang::ALL`], its catalogue beside `fr.toml` in [`Lang::catalogue`], its number and money in [`decimal`] and
+//! The language is a setting (Settings > Appearance > General > Language). To add one: a variant in [`Lang`], its name
+//! in [`Lang::ALL`], its catalogue beside `fr.toml` in [`Lang::catalogue`], its number and money in [`decimal`] and
 //! [`money`], and its long texts wherever [`localized`] is called.
 
 use std::collections::HashMap;

@@ -43,7 +43,7 @@ How the app uses it:
   settings (`settings::reload_from_disk`) and the journal are read again.
 
 A file the person edits by hand is read the same way: what it gets wrong is left out (a wrong token, a wrong binding, a
-whole layout with an error) and listed in **Appearance › Customizations**.
+whole layout with an error) and listed in **Appearance › General › Customizations**.
 
 ## The change engine
 
@@ -60,7 +60,7 @@ changed both by the entry and since is a conflict, and nothing is undone; the me
 
 An agent's change is **pending** until the person keeps or undoes it. The window shows the newest on an island with
 **Keep** (all of them) and **Undo**; a change that came with warnings (a low contrast) undoes itself after 15 seconds
-unless kept. **Appearance › Customizations** shows the history with Keep, Undo and Redo.
+unless kept. **Appearance › General › Customizations** shows the history with Keep, Undo and Redo.
 
 ## The MCP server
 
@@ -96,7 +96,7 @@ permission.
 
 Each change names its author from the client's name (`claude-code`), and carries the agent's summary, shown to the
 person. To connect Claude Code: `claude mcp add bodyshell -- "C:\path\to\bodyshell.exe" --mcp` (Appearance ›
-Customizations copies this command with the right path). For Claude Desktop, in `claude_desktop_config.json`:
+General › Customizations copies this command with the right path). For Claude Desktop, in `claude_desktop_config.json`:
 `{ "mcpServers": { "bodyshell": { "command": "C:\\path\\to\\bodyshell.exe", "args": ["--mcp"] } } }`.
 
 A release build under Windows has no console (`windows_subsystem = "windows"`); an MCP client starts it with its own
@@ -182,8 +182,9 @@ There is no permission to read or write files freely, to run programs, or to rea
 3. **Consent.** `plugin_install` writes `custom/plugins/.pending/<id>.json`. The app shows the person the plugin's
    name, version, author, what it adds and what it may reach, the permissions it asks for (the new ones marked) and
    what checking it warned of; **Allow** installs it through the change engine (journaled, so `history_undo` and
-   Appearance › Customizations take it back), **Don't allow** answers the agent, who does not ask again unless the
-   person says so. An update that asks for nothing new is applied at once, as a pending change with Keep and Undo.
+   Appearance › General › Customizations take it back), **Don't allow** answers the agent, who does not ask again
+   unless the person says so. An update that asks for nothing new is applied at once, as a pending change with Keep and
+   Undo.
 4. **Lock.** `bodyshell.lock.json` keeps, for each plugin, its version, a SHA-256 of each file, the permissions granted,
    whether it is on, who wrote it and when. A plugin dropped in the folder by hand, or asking for more than was granted,
    waits for the person (**Review and allow**); one whose files differ from the lock is shown as changed outside the
@@ -226,7 +227,7 @@ hand); its tool `report` gives the results.
 The layer is not read for a run when Bodyshell starts with `--safe-mode`, with Shift held (Windows), with
 `BODYSHELL_SAFE_MODE=1`, or after a start that did not finish (`custom/.starting` is written at start and removed once
 the window has drawn for two seconds, or when it closes). A note at the top of the window says so, with **Turn them back on** and **Undo
-the last change**; the switch in Appearance › Customizations does the same.
+the last change**; the switch in Appearance › General › Customizations does the same.
 
 ## Not done yet
 

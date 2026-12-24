@@ -14,12 +14,25 @@ from the default branch.
 
 ### Changed
 
+- **The Appearance page has four tabs**: Theme, Window, Text and General, instead of nine sections one under the other.
+  The shapes and details, the layout and the palette's colours wait under **Fine settings**, folded, in Theme. The tab
+  open stays when the person comes back to the page. No setting is added, removed or renamed.
 - **Graphite's quiet colours are stronger**: secondary and tertiary texts, the four tones in the light, the edges of the
   fields and the track of a switch that is off, which was hard to see (1.2 to 1.5:1). A check box and a round option take
   the edge of the fields; the groove of a slider, a progress bar and a gauge takes the edges' colour.
 - **The window's tint is 60 % at least**, so that a bright or a dark desktop does not drown the text. A lower
   `window_tint` in a theme, a token or `settings.toml` counts as 60; `settings_set` refuses it.
 - `tokens.json` and `docs/tokens.md` also hold the edges of the controls and the badges, which `verify` checks.
+
+### Fixed
+
+- **A plugin's page starts.** The app kept its answers until the page said it was ready, which the page says after the
+  first answer: every plugin stayed at its start, with no storage, no command and no tool, and `plugin_preview` found
+  that its bridge never started.
+- A plugin is no longer stopped because the person comes back to its page after eight seconds: only a ping the page
+  leaves unanswered counts.
+- A tool's call, a command and a change of theme wait until the page has read what it keeps as it starts. A note added
+  before was lost, and could be written over the ones kept.
 
 ## 0.6.1 — 2026-12-24
 

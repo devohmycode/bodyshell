@@ -25,5 +25,5 @@ The JSON Schemas in `assets/schemas/` describe the JSON files; an editor that re
 
 - Write each file whole and valid: the running app reads it again within a second. A file with an error is left out (a
   token file loses only its wrong tokens, a keybindings file only its wrong bindings, a layout file is ignored whole),
-  and its errors are listed in Settings > Appearance > Customizations.
+  and its errors are listed in Settings > Appearance > General > Customizations.
 - Never write in `custom/.history/`: it is the journal of the changes made through the app and its server.

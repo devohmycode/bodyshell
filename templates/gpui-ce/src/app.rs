@@ -309,6 +309,9 @@ pub struct Shell {
     pub locked_input: Entity<InputState>,
     pub notes_input: Entity<TextareaState>,
     // @bodyshell:end
+    /// The tab of the Appearance page on show, and whether its "Fine settings" are unfolded.
+    pub look_tab: pages::appearance::Tab,
+    pub fine_look: bool,
     /// The `#RRGGBB` field of the Appearance page.
     pub hex_input: Entity<InputState>,
     pub dialog_open: bool,
@@ -421,6 +424,8 @@ impl Shell {
             locked_input,
             notes_input,
             // @bodyshell:end
+            look_tab: Default::default(),
+            fine_look: false,
             hex_input,
             dialog_open: false,
             // @bodyshell:if agents

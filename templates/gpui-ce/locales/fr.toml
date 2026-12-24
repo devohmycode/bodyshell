@@ -88,8 +88,8 @@
 # @bodyshell:end
 # @bodyshell:if agents || gallery
 "Cancel" = "Annuler"
-# @bodyshell:end
 "Reset" = "Réinitialiser"
+# @bodyshell:end
 "Open “{page}”" = "Ouvrir « {page} »"
 "Restore" = "Restaurer"
 "Minimize" = "Réduire"
@@ -409,11 +409,15 @@
 "Main action" = "Action principale"
 "Secondary action" = "Action secondaire"
 "These settings apply at once and are kept from one session to the next." = "Ces réglages s'appliquent tout de suite et sont conservés d'une session à l'autre."
-"Theme and colours" = "Thème et couleurs"
 "Window" = "Fenêtre"
+"Text" = "Texte"
+"General" = "Général"
+"Fine settings" = "Réglages fins"
+"Shapes and details, layout, and the names of the colours for a theme of your own" = "Formes et détails, disposition, et noms des couleurs pour un thème à vous"
+"Show" = "Afficher"
+"Hide" = "Masquer"
 "Shapes and details" = "Formes et détails"
 "Layout" = "Disposition"
-"Text" = "Texte"
 "Custom theme" = "Thème personnalisé"
 # @bodyshell:if agents
 "Run stopped" = "Exécution arrêtée"
@@ -1049,7 +1053,7 @@
 "you" = "vous"
 "someone, by hand" = "quelqu'un, à la main"
 "Plugin removed" = "Plugin supprimé"
-"Appearance > Customizations brings it back, with its data." = "Apparence > Personnalisations le ramène, avec ses données."
+"Appearance > General > Customizations brings it back, with its data." = "Apparence > Général > Personnalisations le ramène, avec ses données."
 "The app's check found {count} things its code tries that it is not allowed (another site, eval…): they will be blocked." = "La vérification de l'app a trouvé {count} choses que son code tente sans y être autorisé (un autre site, eval…) : elles seront bloquées."
 "Frost on the prompt input" = "Givre sur la zone de saisie"
 "Ice grows from the corners of the field where a prompt is written, behind its text" = "Du givre gagne les coins du champ où s'écrit une demande, derrière son texte"

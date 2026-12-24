@@ -43,7 +43,7 @@ it is, it shows each change within a second.
 3. **Read the answer.** A refused change wrote nothing: its `issues` say what to fix. An applied one may come with
    `warnings`; tell the person, because a change with warnings undoes itself after 15 seconds unless they keep it.
 4. **Hand over.** Tell the person what changed and that they can keep or undo it in the app (the bar at the foot of the
-   window, or Settings > Appearance > Customizations). Undo yourself with `history_undo` when they ask.
+   window, or Settings > Appearance > General > Customizations). Undo yourself with `history_undo` when they ask.
 
 ## Rules
 
@@ -98,5 +98,5 @@ Plugins:
 ## If something goes wrong
 
 If the app no longer starts properly after a change, the person holds Shift while it starts (or starts it with
-`--safe-mode`): the layer is not read for that run, and they can undo from Settings > Appearance > Customizations. A
-start that does not finish turns the safe mode on by itself at the next one.
+`--safe-mode`): the layer is not read for that run, and they can undo from Settings > Appearance > General >
+Customizations. A start that does not finish turns the safe mode on by itself at the next one.

@@ -16,7 +16,7 @@ repository, `skills/bodyshell-customize/`) says the same at more length.
 If you have no MCP server and must edit the files by hand:
 
 - Keep each file valid. The running app reads a file again within a second of a change; a file with an error is left
-  out and its errors are listed in Settings > Appearance > Customizations.
+  out and its errors are listed in Settings > Appearance > General > Customizations.
 - A change made by hand is **not journaled** and cannot be undone from the app. Copy a file before you change it.
 - Every word you rename goes in both `locales/en.json` and `locales/fr.json`.
 - Never write in `.history/`: it is the journal.
@@ -45,5 +45,5 @@ If you have no MCP server and must edit the files by hand:
 ## If something goes wrong
 
 Hold Shift while Bodyshell starts, or start it with `--safe-mode`: this folder is not read for that run, and Settings >
-Appearance > Customizations can undo the last changes. A start that does not finish turns the safe mode on by itself at
-the next one.
+Appearance > General > Customizations can undo the last changes. A start that does not finish turns the safe mode on by
+itself at the next one.

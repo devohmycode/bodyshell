@@ -2,8 +2,8 @@
 //!
 //! A theme is a `theme.toml`, built into the app ([`BUILT_IN`], the library: Verre teinté, Vice City, Nord, Catppuccin,
 //! Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl, Nightfox,
-//! Oxocarbon, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Look
-//! picks one, and a folder named as a theme of the library takes its place. A `theme.toml` holds
+//! Oxocarbon, from `assets/themes/`) or in a folder of `<settings folder>\themes\`; Settings > Appearance > Theme >
+//! Look picks one, and a folder named as a theme of the library takes its place. A `theme.toml` holds
 //! a `[dark]` and a `[light]` table (one is enough; a `[black]` one goes over `[dark]` for the OLED
 //! theme), each key a colour of the palette (`accent`, `text`, `window_bg` ...: [`COLOR_KEYS`]) and each value
 //! `#RRGGBB` or `#RRGGBBAA`; and a `[style]` table for the fonts,
@@ -71,7 +71,7 @@ pub const BUILT_IN: &[(&str, &str)] = &[
     ("Oxocarbon", include_str!("../assets/themes/oxocarbon.toml")),
 ];
 
-/// The colours a theme does not lay over an accent the user chose (Appearance > Accent colour): the palette
+/// The colours a theme does not lay over an accent the user chose (Appearance > Theme > Accent colour): the palette
 /// works them out from that colour.
 const ACCENT_KEYS: &[&str] = &["accent", "accent_text", "primary_bg", "primary_text", "selection", "selection_border"];
 

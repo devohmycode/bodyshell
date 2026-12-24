@@ -5,15 +5,15 @@ blur **inside the window**, something GPUI alone does not do. It wears its own l
 in neutral greys (near black in the dark, pale grey in the light) where the page rests without a card round it, a
 blue accent, smoothed corners (squircles), a one-pixel sheen along the top of panels, and the fonts Instrument Sans
 and JetBrains Mono. Menus, lists, the dialog and islands blur what is under them. A library of themes comes built in,
-to choose in **Appearance › Look**: Verre teinté (the petrol and amber glass this template first wore), Vice City, Nord,
-Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub, Night Owl,
-Nightfox and Oxocarbon.
+to choose in **Appearance › Theme › Look**: Verre teinté (the petrol and amber glass this template first wore), Vice
+City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa, One, Ayu, GitHub,
+Night Owl, Nightfox and Oxocarbon.
 
 Nearly everything in the look can be set: in a theme (colours, shapes, fonts, blurs, shadows, titles, sizes,
 see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English, with French to
-choose in **Appearance › Language** (see [Languages](#languages)). The person who uses the app, or an AI agent working
-for them, can change its look, its navigation pane, its shortcuts and its words without touching the code (see
-[Customizations by an AI agent](#customizations-by-an-ai-agent)).
+choose in **Appearance › General › Language** (see [Languages](#languages)). The person who uses the app, or an AI
+agent working for them, can change its look, its navigation pane, its shortcuts and its words without touching the code
+(see [Customizations by an AI agent](#customizations-by-an-ai-agent)).
 <!-- @bodyshell:if agents -->
 
 A group of **AI agents** pages shows components for driving agents, set on that glass: conversation and composer
@@ -90,7 +90,7 @@ Good to know:
 - Under Windows 11, the blur goes through gpui-ce's DirectX 11 renderer. Under Linux, gpui-ce draws with wgpu: the blur
   of menus, the dialog, islands and text works the same, but the window itself is solid.
 - The window is transparent where nothing is painted, but the dark glass (`window_bg`, 78 % in the dark) lets little
-  of the desktop show, above all a dark one. The **Window tint** setting (Appearance) lightens it.
+  of the desktop show, above all a dark one. The **Window tint** setting (Appearance › Window) lightens it.
 - On closing, gpui-ce writes a few window handle errors to the console (`window not found`, `0x80070578`); when a
   debug build starts, `0x887A002D` only says the DirectX debug layer is not installed. None of this hinders the app.
 
@@ -105,8 +105,8 @@ edge (`theme::sheen`) and a shadow: `theme::glass(panel, p, Glass::Menu)` in `sr
 | The dialog's card, on the darkened window | `Glass::Menu` | the same | 20 px | `controls::dialog` |
 | Island (a bar of controls resting on the page) | `Glass::Island` | `#0C3135` at 75 % / `#EEF7F6` at 60 % | 24 px (`blur_island`) | `controls::island` |
 
-The **Appearance › Frosted glass** setting (`glass` in `settings.toml`) makes them opaque: the background becomes
-`card_bg` and nothing is blurred. A blur of the content itself (masked text, for instance) is `.blur(px(5.))`.
+The **Appearance › Window › Frosted glass** setting (`glass` in `settings.toml`) makes them opaque: the background
+becomes `card_bg` and nothing is blurred. A blur of the content itself (masked text, for instance) is `.blur(px(5.))`.
 <!-- @bodyshell:if gallery -->
 The **Frosted glass** page shows both glasses over a scene of colours, beside the same tint without blur, and keeps an
 island the page scrolls under.
@@ -211,7 +211,7 @@ the user layer are set at run time, so they are not among them.
 
 The built-in look is called **Graphite**. The palette is a `Palette` structure (`src/theme.rs`) worked out at each
 frame by `Palette::for_window`: the chosen theme (or the system's), the colours of the look chosen in **Appearance ›
-Look** over it, the window made opaque (`window_opaque`) when nothing shows through, and last the opacity of
+Theme › Look** over it, the window made opaque (`window_opaque`) when nothing shows through, and last the opacity of
 `window_bg` chosen in **Window tint**.
 
 | Token | Dark | Light | Use |
@@ -241,7 +241,7 @@ library does not lay its own accent over it.
 
 ### The library of themes
 
-**Appearance › Look** offers Graphite and the themes built into the app, each a `theme.toml` of `assets/themes/`
+**Appearance › Theme › Look** offers Graphite and the themes built into the app, each a `theme.toml` of `assets/themes/`
 listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the template's first look), **Vice City**
 (sunset 3-stop GPU gradient, translucent plum glass, neon pink accent, Barlow & Barlow Condensed display titles), **Nord**, **Catppuccin** (Mocha and Latte), **Rosé
 Pine** (main and Dawn), **Dracula** (and Alucard), **Gruvbox**, **Solarized**, **Tokyo Night** (Night and Day),
@@ -269,6 +269,9 @@ The fonts are built into the executable (`src/fonts.rs`). Body text is 13 px (`t
 
 All are on the **Appearance** page, apply at once and are kept in `settings.toml` (`%APPDATA%\bodyshell-gpui-ce` under
 Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Support/bodyshell-gpui-ce` under macOS).
+
+The page has four tabs: **Theme**, **Window**, **Text** and **General**. The shapes, the layout and the palette's
+colours are in **Theme**, folded under **Fine settings**.
 
 | Setting | Key | Values | Default |
 |---|---|---|---|
@@ -311,7 +314,7 @@ Good to know:
 
 ## Languages
 
-The interface is written in English in the code and shows in the language chosen in **Appearance › Language**
+The interface is written in English in the code and shows in the language chosen in **Appearance › General › Language**
 (English by default, or French). `src/i18n.rs` holds it all:
 
 - A text shown goes through `tr("Open the folder")`, or `tr_with("Version {n} of {total}", &[("n", &n), ("total",
@@ -357,8 +360,8 @@ again within a second of a change.
   one language only or unreadable text is refused. Each change is kept in `custom/.history/` with the files as they were,
   and can be undone, even after other changes, place by place.
 - **The person keeps the last word.** An agent's change shows on an island with **Keep** and **Undo**; one that came with
-  warnings undoes itself after 15 seconds unless kept. **Appearance › Customizations** lists the history, undoes and
-  redoes, opens the folder and turns the safe mode on.
+  warnings undoes itself after 15 seconds unless kept. **Appearance › General › Customizations** lists the history,
+  undoes and redoes, opens the folder and turns the safe mode on.
 - **Safe mode**: Shift held at start (Windows), `--safe-mode`, or a start that did not finish turns the layer off for
   the run.
 <!-- @bodyshell:if agents -->
