@@ -949,7 +949,7 @@ impl Shell {
         let summary = tr_with("Remove the plugin {id}", &[("id", &id)]);
         let name = custom::current().plugins.iter().find(|q| q.id() == id).map(|q| q.name()).unwrap_or(id.to_string());
         match changes::apply(&base, changes::ChangeSet { tool: "plugin_remove".into(), summary, author: changes::Author::Person, edits: plugins::remove_edits(&base, id) }) {
-            Ok(_) => self.plugins.toast(&name, tr("Plugin removed"), tr("Appearance > Customizations brings it back, with its data."), false),
+            Ok(_) => self.plugins.toast(&name, tr("Plugin removed"), tr("Appearance > General > Customizations brings it back, with its data."), false),
             Err(issues) => self.plugins.toast(&name, tr("The plugin could not be removed"), issues.iter().map(|i| i.to_string()).collect::<Vec<_>>().join("; "), true),
         }
         plugins::tidy(&base);

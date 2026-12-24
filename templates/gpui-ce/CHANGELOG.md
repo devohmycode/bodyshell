@@ -14,6 +14,9 @@ from the default branch.
 
 ### Changed
 
+- **The Appearance page has four tabs**: Theme, Window, Text and General, instead of nine sections one under the other.
+  The shapes and details, the layout and the palette's colours wait under **Fine settings**, folded, in Theme. The tab
+  open stays when the person comes back to the page. No setting is added, removed or renamed.
 - **Graphite's quiet colours are stronger**: secondary and tertiary texts, the four tones in the light, the edges of the
   fields and the track of a switch that is off, which was hard to see (1.2 to 1.5:1). A check box and a round option take
   the edge of the fields; the groove of a slider, a progress bar and a gauge takes the edges' colour.

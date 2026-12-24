@@ -1,7 +1,8 @@
-//! Settings > Appearance: the language, the theme, the accent colour, the window's material and its tint, the frosted
-//! glass inside the window and its blur, animations, the look's shapes and details (corners, sheen, rows, the
-//! navigation pane, the page's margins, page titles), the fonts and the text size, and the theme folder. Every control
-//! writes to the settings (`settings::update`), which applies and saves them.
+//! Settings > Appearance, in four tabs: **Theme** (light or dark, the accent colour, the look, and under "Fine settings",
+//! folded at first, its shapes and details, its layout and the names of its colours), **Window** (its material and tint,
+//! the frosted glass inside it and its blur, animations), **Text** (the fonts, the text size, page titles) and
+//! **General** (the language, the user layer, the way back to the default appearance). Every control writes to the
+//! settings (`settings::update`), which applies and saves them.
 //!
 //! A shape or a detail the user has not changed follows the theme (the built-in look, or the theme folder's `[style]`);
 //! once changed, a button beside it goes back to the theme's value.
@@ -44,6 +45,18 @@ const ANIMATIONS: [(AnimPref, &str); 3] = [(AnimPref::System, tr_key("Follow the
 const NAV_MARKS: [(NavSelected, &str); 2] = [(NavSelected::Accent, tr_key("In the accent")), (NavSelected::Text, tr_key("In the text's ink"))];
 const ACCENT_FILLS: [(AccentButton, &str); 2] = [(AccentButton::Wash, tr_key("A wash of the accent")), (AccentButton::Solid, tr_key("The accent itself"))];
 const WEIGHTS: [(f32, &str); 5] = [(400., tr_key("Regular")), (500., tr_key("Medium weight")), (600., tr_key("Semibold")), (700., tr_key("Bold")), (800., tr_key("Extra bold"))];
+
+/// A tab of the page.
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum Tab {
+    #[default]
+    Theme,
+    Window,
+    Text,
+    General,
+}
+
+const TABS: [(Tab, &str); 4] = [(Tab::Theme, tr_key("Theme")), (Tab::Window, tr_key("Window")), (Tab::Text, tr_key("Text")), (Tab::General, tr_key("General"))];
 
 fn labels<T>(choices: &[(T, &'static str)]) -> Vec<SharedString> {
     choices.iter().map(|(_, label)| SharedString::from(tr(label))).collect()
@@ -211,21 +224,32 @@ fn tokens(p: &Palette) -> AnyElement {
 }
 
 pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Context<Shell>) -> Vec<AnyElement> {
-    let s = settings::get(cx).clone();
-    let materials = settings::materials_available();
-    let (look, theme_look, mine) = (theme::style(), theme::theme_style(), s.style.clone());
+    let at = TABS.iter().position(|(tab, _)| *tab == shell.look_tab).unwrap_or(0);
+    let shell_ref = cx.entity().downgrade();
+    let tabs = controls::tabs("appearance-tabs", p, &labels(&TABS), at, move |i, _, cx| {
+        let _ = shell_ref.update(cx, |this, cx| {
+            this.look_tab = TABS[i].0;
+            cx.notify();
+        });
+    });
+    let mut page = vec![
+        controls::page_header(p, tr("Appearance"), tr("These settings apply at once and are kept from one session to the next.")),
+        // (in a row of its own, or the tabs would stretch over the page's width)
+        h_flex().pb_2().child(tabs).into_any_element(),
+    ];
+    page.extend(match shell.look_tab {
+        Tab::Theme => theme_tab(shell, p, cx),
+        Tab::Window => window_tab(p, cx),
+        Tab::Text => text_tab(shell, p, cx),
+        Tab::General => general_tab(shell, p, cx),
+    });
+    page
+}
 
-    // ---- language
-    let lang_at = Lang::ALL.iter().position(|(l, _)| *l == s.language).unwrap_or(0);
-    let language_card = controls::card(
-        p,
-        L::Languages,
-        tr("Language"),
-        Some(tr("The language of the interface. English unless you choose another.")),
-        controls::dropdown("set-language", p, lang_at, Lang::ALL.iter().map(|(_, name)| SharedString::from(*name)).collect(), |i, _, cx| {
-            settings::update(cx, |s| s.language = Lang::ALL[i].0)
-        }, cx),
-    );
+/// Light or dark, the accent colour, the look, and what "Fine settings" unfolds.
+fn theme_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
+    let s = settings::get(cx).clone();
+    let theme_look = theme::theme_style();
 
     // ---- theme
     let theme_card = controls::card(
@@ -279,6 +303,66 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         },
         cx,
     );
+
+    // ---- the look: Graphite, a theme of the library or one of the user's folders
+    let looks = themes::choices();
+    let mut look_labels: Vec<SharedString> = vec![tr("Graphite (default)").into()];
+    look_labels.extend(looks.iter().map(|f| SharedString::from(f.clone())));
+    let look_at = looks.iter().position(|f| *f == s.theme_folder).map_or(0, |i| i + 1);
+    let folder_card = controls::expander(
+        "set-theme-folder",
+        p,
+        L::SwatchBook,
+        tr("Look"),
+        Some(tr("Graphite by default, a theme of the library, or one of yours from the themes folder")),
+        Some(controls::dropdown("set-theme-folder-list", p, look_at, look_labels, move |i, _, cx| {
+            let look = i.checked_sub(1).and_then(|i| looks.get(i)).cloned().unwrap_or_default();
+            settings::update(cx, |s| s.theme_folder = look.clone());
+        }, cx)),
+        |_| {
+            vec![
+                controls::sub(
+                    p,
+                    tr("Themes folder"),
+                    Some(tr("Each subfolder with a theme.toml is a theme; one named as a theme of the library takes its place. docs/themes.md tells how.")),
+                    h_flex()
+                        .gap_2()
+                        .child(controls::button_of("set-theme-open", p, ButtonKind::Standard, Some(L::FolderOpen), tr("Open"), |_, cx| super::open_folder(themes::dir(), cx)))
+                        .child(controls::button_of("set-theme-reload", p, ButtonKind::Standard, Some(L::RotateCcw), tr("Reload"), |_, cx| {
+                            // the files were edited: read them again, then redraw (the list of folders with it)
+                            themes::reload();
+                            settings::apply_component_theme(cx);
+                            cx.refresh_windows();
+                        }))
+                        .into_any_element(),
+                ),
+            ]
+        },
+        cx,
+    );
+
+    // ---- the finer settings
+    let fine = shell.fine_look;
+    let fine_card = controls::card(
+        p,
+        L::SlidersHorizontal,
+        tr("Fine settings"),
+        Some(tr("Shapes and details, layout, and the names of the colours for a theme of your own")),
+        controls::button("set-fine", p, if fine { tr("Hide") } else { tr("Show") }, act(cx, |this, _| this.fine_look = !this.fine_look)),
+    );
+
+    let mut tab = vec![sample(p), theme_card, accent_card, folder_card, fine_card];
+    if fine {
+        tab.extend(fine_settings(p, cx));
+    }
+    tab
+}
+
+/// What shows through the window, the glass inside it, and what moves.
+fn window_tab(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+    let s = settings::get(cx).clone();
+    let materials = settings::materials_available();
+    let (look, theme_look, mine) = (theme::style(), theme::theme_style(), s.style.clone());
 
     // ---- window material
     let black = s.effective_theme() == ThemePref::Black;
@@ -347,6 +431,24 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         Some(tr("The pane that folds, the page that arrives. The system has its own setting, followed by default.")),
         choice_control("set-animations", p, &ANIMATIONS, theme_look.animations, s.animations, Rc::new(|s, v| s.animations = v), cx),
     );
+
+    vec![
+        backdrop_card,
+        tint,
+        glass_card,
+        card_glass_card,
+        blur_menu_card,
+        blur_island_card,
+        // @bodyshell:if agents
+        frost_card,
+        // @bodyshell:end
+        anim_card,
+    ]
+}
+
+/// The look's shapes and details, its layout, and its colours by name.
+fn fine_settings(p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+    let (look, theme_look, mine) = (theme::style(), theme::theme_style(), settings::get(cx).style.clone());
 
     // ---- shapes
     let radius_card = controls::card(
@@ -427,7 +529,31 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         number_control(Num::px("set-titlebar-height", 28., 64., 2.), p, look.titlebar_height, mine.titlebar_height.is_some(), Rc::new(|o, v| o.titlebar_height = v), cx),
     );
 
-    // ---- text
+    let tokens_card = controls::expander("set-tokens", p, L::PaintBucket, tr("Palette colours"), Some(tr("The names to use in theme.toml, with their current colour")), None, |_| vec![tokens(p)], cx);
+
+    vec![
+        controls::section(p, tr("Shapes and details")),
+        radius_card,
+        smoothing_card,
+        sheen_card,
+        nav_card,
+        accent_button_card,
+        controls::section(p, tr("Layout")),
+        page_card_card,
+        rows_card,
+        sidebar_card,
+        padding_card,
+        titlebar_card,
+        controls::section(p, tr("Custom theme")),
+        tokens_card,
+    ]
+}
+
+/// The fonts, the text size and the page titles.
+fn text_tab(shell: &Shell, p: &Palette, cx: &mut App) -> Vec<AnyElement> {
+    let s = settings::get(cx).clone();
+    let (look, theme_look, mine) = (theme::style(), theme::theme_style(), s.style.clone());
+
     let mut font_labels: Vec<SharedString> = vec![tr_with("Look's font ({font})", &[("font", &theme_look.font)]).into()];
     font_labels.extend(shell.fonts.iter().cloned());
     let font_at = s.font.as_ref().and_then(|f| shell.fonts.iter().position(|name| name.as_ref() == f.as_str())).map_or(0, |i| i + 1);
@@ -532,43 +658,24 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         cx,
     );
 
-    // ---- the look: Graphite, a theme of the library or one of the user's folders
-    let looks = themes::choices();
-    let mut look_labels: Vec<SharedString> = vec![tr("Graphite (default)").into()];
-    look_labels.extend(looks.iter().map(|f| SharedString::from(f.clone())));
-    let look_at = looks.iter().position(|f| *f == s.theme_folder).map_or(0, |i| i + 1);
-    let folder_card = controls::expander(
-        "set-theme-folder",
+    vec![sample(p), font_card, mono_card, scale_card, titles_card]
+}
+
+/// The language, the user layer, and the way back to the default appearance.
+fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
+    let s = settings::get(cx).clone();
+
+    // ---- language
+    let lang_at = Lang::ALL.iter().position(|(l, _)| *l == s.language).unwrap_or(0);
+    let language_card = controls::card(
         p,
-        L::SwatchBook,
-        tr("Look"),
-        Some(tr("Graphite by default, a theme of the library, or one of yours from the themes folder")),
-        Some(controls::dropdown("set-theme-folder-list", p, look_at, look_labels, move |i, _, cx| {
-            let look = i.checked_sub(1).and_then(|i| looks.get(i)).cloned().unwrap_or_default();
-            settings::update(cx, |s| s.theme_folder = look.clone());
-        }, cx)),
-        |_| {
-            vec![
-                controls::sub(
-                    p,
-                    tr("Themes folder"),
-                    Some(tr("Each subfolder with a theme.toml is a theme; one named as a theme of the library takes its place. docs/themes.md tells how.")),
-                    h_flex()
-                        .gap_2()
-                        .child(controls::button_of("set-theme-open", p, ButtonKind::Standard, Some(L::FolderOpen), tr("Open"), |_, cx| super::open_folder(themes::dir(), cx)))
-                        .child(controls::button_of("set-theme-reload", p, ButtonKind::Standard, Some(L::RotateCcw), tr("Reload"), |_, cx| {
-                            // the files were edited: read them again, then redraw (the list of folders with it)
-                            themes::reload();
-                            settings::apply_component_theme(cx);
-                            cx.refresh_windows();
-                        }))
-                        .into_any_element(),
-                ),
-            ]
-        },
-        cx,
+        L::Languages,
+        tr("Language"),
+        Some(tr("The language of the interface. English unless you choose another.")),
+        controls::dropdown("set-language", p, lang_at, Lang::ALL.iter().map(|(_, name)| SharedString::from(*name)).collect(), |i, _, cx| {
+            settings::update(cx, |s| s.language = Lang::ALL[i].0)
+        }, cx),
     );
-    let tokens_card = controls::expander("set-tokens", p, L::PaintBucket, tr("Palette colours"), Some(tr("The names to use in theme.toml, with their current colour")), None, |_| vec![tokens(p)], cx);
 
     // ---- the user layer
     let custom_card = customizations(shell, p, cx);
@@ -584,7 +691,12 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         }),
     );
 
-    let sample = v_flex()
+    vec![language_card, custom_card, reset_card]
+}
+
+/// A card that shows the theme, the accent and the fonts at work.
+fn sample(p: &Palette) -> AnyElement {
+    v_flex()
         .relative()
         .w_full()
         .p_4()
@@ -608,52 +720,8 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
                 .when(!p.dark, |d| d.child(Icon::new(L::Sun).size(px(16.)).text_color(p.text_secondary)))
                 .when(p.dark, |d| d.child(Icon::new(L::Moon).size(px(16.)).text_color(p.text_secondary))),
         )
-        .children(theme::sheen(p));
-
-    vec![
-        controls::page_header(p, tr("Appearance"), tr("These settings apply at once and are kept from one session to the next.")),
-        sample.into_any_element(),
-        controls::section(p, tr("Language")),
-        language_card,
-        controls::section(p, tr("Theme and colours")),
-        theme_card,
-        accent_card,
-        controls::section(p, tr("Window")),
-        backdrop_card,
-        tint,
-        glass_card,
-        card_glass_card,
-        blur_menu_card,
-        blur_island_card,
-        // @bodyshell:if agents
-        frost_card,
-        // @bodyshell:end
-        anim_card,
-        controls::section(p, tr("Shapes and details")),
-        radius_card,
-        smoothing_card,
-        sheen_card,
-        nav_card,
-        accent_button_card,
-        controls::section(p, tr("Layout")),
-        page_card_card,
-        rows_card,
-        sidebar_card,
-        padding_card,
-        titlebar_card,
-        controls::section(p, tr("Text")),
-        font_card,
-        mono_card,
-        scale_card,
-        titles_card,
-        controls::section(p, tr("Custom theme")),
-        folder_card,
-        tokens_card,
-        controls::section(p, tr("Customizations")),
-        custom_card,
-        controls::section(p, tr("Reset")),
-        reset_card,
-    ]
+        .children(theme::sheen(p))
+        .into_any_element()
 }
 
 /// How long ago a time of the journal was, in a few words.

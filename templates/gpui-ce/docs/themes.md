@@ -1,7 +1,7 @@
 # Themes
 
 A theme changes colours of the palette, and if it wants the shapes, fonts and details of the look, over Graphite,
-the built-in look. Choose one in **Appearance › Look**: the themes of the library come built into the app (Verre
+the built-in look. Choose one in **Appearance › Theme › Look**: the themes of the library come built into the app (Verre
 teinté, Vice City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Everforest, Kanagawa,
 One, Ayu, GitHub, Night Owl, Nightfox, Oxocarbon: `assets/themes/`), and a theme folder of your own adds one without
 building the application again. That card's "Open" button shows where theme folders go:
@@ -52,11 +52,11 @@ The keys: `window_bg`, `window_opaque`, `titlebar_bg`, `sidebar_bg`, `content_bg
 `tile_hover`, `border`, `divider`, `text`, `text_secondary`, `text_tertiary`, `accent`, `accent_text`, `hover`,
 `pressed`, `selection`, `selection_border`, `tab_active`, `danger`, `info`, `success`, `warning`, `primary_bg`,
 `primary_text`, `secondary_bg`, `secondary_hover`, `destructive_bg`, `field_bg`, `field_edge`, `switch_track`,
-`menu_tint`, `island_tint`, `scrim`, `shadow`, `island_shadow`. The **Appearance › Palette colours** card shows them
-with their current colour.
+`menu_tint`, `island_tint`, `scrim`, `shadow`, `island_shadow`. The **Palette colours** card (Appearance ›
+Theme › Fine settings) shows them with their current colour.
 
-- `window_bg` is the window's glass, laid over the system's material. Its opacity gives way to **Appearance › Window
-  tint** when one is chosen (`window_tint`): the folder's colour stays, only its opacity changes.
+- `window_bg` is the window's glass, laid over the system's material. Its opacity gives way to **Appearance › Window ›
+  Window tint** when one is chosen (`window_tint`): the folder's colour stays, only its opacity changes.
 - `window_opaque` is the window when nothing shows through it (the Solid material, a system without materials). Left
   out, it is `window_bg` made opaque.
 - `menu_tint` and `island_tint` are the tints of the two glasses (menus and the dialog, islands): keep them
@@ -66,8 +66,8 @@ with their current colour.
 An unknown key or a value that cannot be read is left out, and the log says which (`RUST_LOG=warn`, the default
 level).
 
-With Acrylic or Mica as the material, the backgrounds stay partly translucent; choose **Appearance › Window material
-› Solid** to see a theme's backgrounds as they are written.
+With Acrylic or Mica as the material, the backgrounds stay partly translucent; choose **Appearance › Window › Window
+material › Solid** to see a theme's backgrounds as they are written.
 
 ## Faint colours are raised
 
@@ -103,7 +103,7 @@ value; a number outside its range is left out like an unknown key, and the log s
 | `font_scale` | `100` | 75 to 175 | Text size in percent of the 13 px default |
 | `provider_colors` | `true` | | Whether providers and agents wear their own colours |
 | `prompt_frost` | `false` | | Whether frost grows from the corners of the prompt input |
-| `font` | `"Instrument Sans"` | | The interface's font, when none is chosen in **Appearance › Font** |
+| `font` | `"Instrument Sans"` | | The interface's font, when none is chosen in **Appearance › Text › Font** |
 | `mono` | `"JetBrains Mono"` | | The font of code, paths and figures; `"system"` takes the system's (Consolas, Menlo, DejaVu Sans Mono) |
 | `radius` | `16` | 0 to 40 | Corners of cards, islands and the page's card (px) |
 | `radius_small` | `10` | 0 to 40 | Corners of buttons, fields, rows and menus |
@@ -165,7 +165,7 @@ to the theme's value. Changing the corner radius there scales the small and the 
 proportions. "Restore the default appearance" clears them all (the language and the folded pane stay).
 
 So a value comes from, in order: the built-in look, then the theme's `[style]`, then the user's settings. An accent
-chosen in **Appearance › Accent colour** stays: a theme does not lay its `accent`, `accent_text`, `primary_bg`,
+chosen in **Appearance › Theme › Accent colour** stays: a theme does not lay its `accent`, `accent_text`, `primary_bg`,
 `primary_text`, `selection` or `selection_border` over it.
 
 ## Examples
