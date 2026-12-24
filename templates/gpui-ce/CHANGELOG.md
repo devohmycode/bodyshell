@@ -3,7 +3,7 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
-## Unreleased
+## 0.7.0 — 2026-12-24
 
 ### Added
 
@@ -22,7 +22,8 @@ from the default branch.
   the edge of the fields; the groove of a slider, a progress bar and a gauge takes the edges' colour.
 - **The window's tint is 60 % at least**, so that a bright or a dark desktop does not drown the text. A lower
   `window_tint` in a theme, a token or `settings.toml` counts as 60; `settings_set` refuses it.
-- `tokens.json` and `docs/tokens.md` also hold the edges of the controls and the badges, which `verify` checks.
+- `tokens.json` and `docs/tokens.md` also hold the edges of the controls and the badges. `verify` checks them with a
+  create-bodyshell later than 0.6.0, which checks the texts alone.
 
 ### Fixed
 
