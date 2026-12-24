@@ -1,5 +1,7 @@
+// Changed by Bodyshell: declares `blur_region` (see `THIRD_PARTY_NOTICES.md`).
 #![cfg(target_os = "windows")]
 
+mod blur_region;
 mod clipboard;
 mod destination_list;
 mod dialog;

@@ -466,15 +466,19 @@ impl Shell {
         cx.spawn(async move |this, cx| {
             let started = std::time::Instant::now();
             let mut marked_started = false;
+            let (mut minimized, mut counting) = (false, false);
             loop {
-                cx.background_executor().timer(Duration::from_millis(500)).await;
+                let every = if minimized && !counting { Duration::from_secs(3) } else { Duration::from_millis(500) };
+                cx.background_executor().timer(every).await;
                 // the window has drawn for a while: the start finished (see `custom::start`)
                 if !marked_started && started.elapsed() > Duration::from_secs(2) {
                     marked_started = true;
                     custom::started();
                 }
-                let stamp = custom::base().map(|b| custom::stamp(&b)).unwrap_or_default();
-                let alive = cx.update_window(window, |_, _, cx| {
+                // (a dozen files looked at, and the plugins': not on the interface's thread)
+                let stamp = cx.background_executor().spawn(async { custom::base().map(|b| custom::stamp(&b)).unwrap_or_default() }).await;
+                let alive = cx.update_window(window, |_, window, cx| {
+                    minimized = crate::platform::is_minimized(window);
                     let _ = this.update(cx, |this, cx| {
                         if stamp != this.layer_stamp {
                             this.read_layer(false, cx);
@@ -490,6 +494,7 @@ impl Shell {
                                 None => {}
                             }
                         }
+                        counting = this.review.as_ref().is_some_and(|r| r.deadline.is_some());
                     });
                 });
                 if alive.is_err() {
@@ -1125,7 +1130,7 @@ impl Render for Shell {
             // Escape closes what is open over the page: a menu or a list, then the dialog; Ctrl+S keeps the artifact
             // being edited as a new version
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
-                let k = &event.keystroke;
+                let k = &custom::keys::pressed(event);
                 // the user layer's shortcuts (never a key the app or text fields keep: see `custom::keys`)
                 let layer = custom::current();
                 if let Some(actions) = layer.keys.find(&Chord::of_keystroke(k)) {

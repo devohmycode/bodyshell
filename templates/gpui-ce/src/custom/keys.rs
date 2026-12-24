@@ -9,6 +9,7 @@
 //!
 //! A key is its modifiers (`ctrl`, `alt`, `shift`, `cmd`) and one key (`a`…`z`, `0`…`9`, `f1`…`f24`, `left`, `space`,
 //! `,` …), joined by `+`. It needs `ctrl`, `alt` or `cmd`, unless it is a function key, so that typing is never taken.
+//! A digit is its key in the row above the letters, whatever the keyboard types with it ([`pressed`]).
 //! The keys the app or text fields already use are kept for them ([`RESERVED`]). An action is a name of [`ACTIONS`], or
 //! a list of them, run in order.
 
@@ -93,6 +94,25 @@ impl Chord {
     pub fn of_keystroke(k: &gpui_kit::Keystroke) -> Chord {
         Chord::of(k.modifiers.control, k.modifiers.alt, k.modifiers.shift, k.modifiers.platform, &k.key)
     }
+}
+
+/// The key pressed, as the shortcuts read it: the row of digits gives its digits whatever the keyboard's layout. GPUI
+/// names these keys by what they type, `&` for the 1 of a French keyboard, `!` for Shift and the 1 of an American one.
+/// A key that types a sign with Ctrl and Alt (AltGr) keeps its name: that is typing.
+pub fn pressed(event: &gpui_kit::KeyDownEvent) -> gpui_kit::Keystroke {
+    if event.prefer_character_input { event.keystroke.clone() } else { with_digit(&event.keystroke, crate::platform::digit_key_down()) }
+}
+
+/// The digit of a key, given the one of the row of digits that is down and whether Shift is. Pure.
+fn with_digit(k: &gpui_kit::Keystroke, down: Option<(u8, bool)>) -> gpui_kit::Keystroke {
+    let mut k = k.clone();
+    // (a letter pressed while a digit is still down stays itself)
+    let types_a_sign = k.key.chars().count() == 1 && !k.key.chars().all(|c| c.is_ascii_alphabetic());
+    if let Some((digit, shift)) = down.filter(|_| types_a_sign) {
+        k.key = digit.to_string();
+        k.modifiers.shift = shift;
+    }
+    k
 }
 
 /// Whether a key's name is one the layer accepts.
@@ -291,5 +311,23 @@ mod tests {
         assert_eq!(Chord::of_keystroke(&pressed), parse_chord("ctrl+shift+k").unwrap());
         let pressed = gpui_kit::Keystroke::parse("alt-f5").unwrap();
         assert_eq!(Chord::of_keystroke(&pressed), parse_chord("alt+F5").unwrap());
+    }
+
+    #[test]
+    fn the_row_of_digits_gives_its_digits_on_every_keyboard() {
+        let key = |name: &str| gpui_kit::Keystroke { key: name.into(), modifiers: gpui_kit::Modifiers { control: true, ..Default::default() }, ..Default::default() };
+        let chord = |name: &str, down| Chord::of_keystroke(&with_digit(&key(name), down));
+        for name in ["&", "1"] {
+            assert_eq!(chord(name, Some((1, false))), parse_chord("ctrl+1").unwrap());
+        }
+        assert_eq!(chord("é", Some((2, false))), parse_chord("ctrl+2").unwrap());
+        assert_eq!(chord("!", Some((1, true))), parse_chord("ctrl+shift+1").unwrap());
+        assert_eq!(chord("1", Some((1, true))), parse_chord("ctrl+shift+1").unwrap(), "Shift and the 1 of a French keyboard");
+        assert_eq!(chord("k", Some((1, false))), parse_chord("ctrl+k").unwrap(), "a letter stays itself");
+        assert_eq!(chord(";", None), parse_chord("ctrl+;").unwrap());
+        assert_eq!(chord("1", None), parse_chord("ctrl+1").unwrap(), "the numeric keypad");
+        // AltGr and the 0 of a French keyboard type "@"
+        let event = gpui_kit::KeyDownEvent { keystroke: key("à"), is_held: false, prefer_character_input: true };
+        assert_eq!(pressed(&event).key, "à");
     }
 }

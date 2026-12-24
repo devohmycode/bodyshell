@@ -1,3 +1,5 @@
+// Changed by Bodyshell: a backdrop blur is limited to where it shows, and the visual tree goes below the window's child
+// windows (see `THIRD_PARTY_NOTICES.md`).
 use std::{
     slice,
     sync::{Arc, OnceLock},
@@ -1285,6 +1287,22 @@ impl DirectXRenderer {
                     .as_ref()
                     .and_then(|blur| blur.scratch.as_ref())
                     .context("blur resources were not prepared")?;
+                let ctx = &self
+                    .devices
+                    .as_ref()
+                    .context("devices missing")?
+                    .device_context;
+                if clip_rounded {
+                    let scale = [
+                        blur_size[0] / full_width as f32,
+                        blur_size[1] / full_height as f32,
+                    ];
+                    // (the gaussian reads that far on each side; the rest is for the downsampling and rounding)
+                    let reach = GAUSSIAN_CUTOFF_STANDARD_DEVIATIONS * blur_radius + 16.0;
+                    let region =
+                        crate::blur_region::of(bounds.intersect(&content_mask), reach, scale);
+                    unsafe { ctx.RSSetScissorRects(Some(&[region])) };
+                }
                 // Downsample source -> ping, then separable gaussian ping -> pong -> ping.
                 self.dx_blur_pass(
                     &self.pipelines.blur_downsample_vertex,
@@ -1317,6 +1335,7 @@ impl DirectXRenderer {
                     )?;
                 }
 
+                unsafe { ctx.RSSetScissorRects(Some(&[crate::blur_region::EVERYWHERE])) };
                 (&ping.source, blur_size)
             } else {
                 (source_srv, full_size)
@@ -2278,7 +2297,7 @@ fn set_rasterizer_state(device: &ID3D11Device, device_context: &ID3D11DeviceCont
         DepthBiasClamp: 0.0,
         SlopeScaledDepthBias: 0.0,
         DepthClipEnable: true.into(),
-        ScissorEnable: false.into(),
+        ScissorEnable: true.into(),
         MultisampleEnable: true.into(),
         AntialiasedLineEnable: false.into(),
     };
@@ -2287,7 +2306,10 @@ fn set_rasterizer_state(device: &ID3D11Device, device_context: &ID3D11DeviceCont
         device.CreateRasterizerState(&desc, Some(&mut state))?;
         state.unwrap()
     };
-    unsafe { device_context.RSSetState(&rasterizer_state) };
+    unsafe {
+        device_context.RSSetState(&rasterizer_state);
+        device_context.RSSetScissorRects(Some(&[crate::blur_region::EVERYWHERE]));
+    };
     Ok(())
 }
 

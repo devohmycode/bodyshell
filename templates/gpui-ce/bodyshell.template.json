@@ -59,8 +59,7 @@
         "src/custom/mcp/**",
         "examples/plugins/**",
         "skills/bodyshell-customize/references/plugins.md",
-        "assets/providers/**",
-        "vendor/**"
+        "assets/providers/**"
       ],
       "jsonItems": {
         "skills/bodyshell-customize/assets/schemas/layout.schema.json": [

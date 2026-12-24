@@ -98,6 +98,47 @@ pub fn clear_system_backdrop(window: &Window) {
 #[cfg(not(windows))]
 pub fn clear_system_backdrop(_window: &Window) {}
 
+/// Whether the window is folded into the taskbar, where nothing it draws is seen.
+#[cfg(windows)]
+pub fn is_minimized(window: &Window) -> bool {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::IsIconic;
+    let Ok(RawWindowHandle::Win32(h)) = HasWindowHandle::window_handle(window).map(|h| h.as_raw()) else { return false };
+    unsafe { IsIconic(HWND(h.hwnd.get() as *mut _)) }.as_bool()
+}
+
+#[cfg(not(windows))]
+pub fn is_minimized(_window: &Window) -> bool {
+    false
+}
+
+/// Keeps the libraries loaded while the app runs to Windows' own folder: one left beside the app (in Downloads, for a
+/// copy run from there) is never loaded in the place of the system's. Those the app starts with are held to the same
+/// by the linker (see `build.rs`).
+#[cfg(windows)]
+pub fn restrict_library_search() {
+    use windows::Win32::System::LibraryLoader::{LOAD_LIBRARY_SEARCH_SYSTEM32, LOAD_LIBRARY_SEARCH_USER_DIRS, SetDefaultDllDirectories};
+    let _ = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32 | LOAD_LIBRARY_SEARCH_USER_DIRS) };
+}
+
+#[cfg(not(windows))]
+pub fn restrict_library_search() {}
+
+/// The key of the row of digits that is down, and whether Shift is, as the key message being handled leaves them.
+#[cfg(windows)]
+pub fn digit_key_down() -> Option<(u8, bool)> {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_0, VK_SHIFT};
+    let down = |vkey: u16| unsafe { GetKeyState(i32::from(vkey)) } < 0;
+    (0..=9u8).find(|n| down(VK_0.0 + u16::from(*n))).map(|n| (n, down(VK_SHIFT.0)))
+}
+
+/// Elsewhere the keys are taken by the names GPUI gives them.
+#[cfg(not(windows))]
+pub fn digit_key_down() -> Option<(u8, bool)> {
+    None
+}
+
 /// Whether Shift is held now: held while the app starts, it asks for the safe mode (`custom::start`).
 #[cfg(windows)]
 pub fn shift_held() -> bool {

@@ -182,7 +182,7 @@ pub fn status_dot(id: impl Into<ElementId>, p: &Palette, status: Status) -> AnyE
     let color = status.color(p);
     let dot = div().size(px(7.)).flex_shrink_0().rounded_full().bg(color);
     if matches!(status, Status::Working | Status::Input | Status::Approval) {
-        dot.with_animation(id, Animation::new(Duration::from_millis(1400)).repeat().with_easing(pulsating_between(0.35, 1.0)), |d, t| d.opacity(t)).into_any_element()
+        dot.with_animation(id, Animation::new(Duration::from_millis(1400)).repeat().with_max_fps(crate::controls::WAITING_FPS).with_easing(pulsating_between(0.35, 1.0)), |d, t| d.opacity(t)).into_any_element()
     } else {
         dot.into_any_element()
     }
@@ -203,7 +203,7 @@ pub fn shimmer(id: impl Into<ElementId>, p: &Palette, text: impl Into<SharedStri
     // the light is a quarter of the text wide (four letters at least), and starts and ends off the text
     let width = (count / 4.).max(4.);
     let seconds = (0.8 + count * 0.04).clamp(1.2, 3.0);
-    let sweep = Animation::new(Duration::from_secs_f32(seconds)).repeat();
+    let sweep = Animation::new(Duration::from_secs_f32(seconds)).repeat().with_max_fps(crate::controls::WAITING_FPS);
     let shown = text.clone();
     div()
         .text_color(quiet)

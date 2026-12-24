@@ -221,6 +221,7 @@
 "The total is not known yet" = "Le total n'est pas encore connu"
 "Stopped" = "Arrêté"
 "Loading" = "Chargement"
+"For minutes: it turns in steps, which draws less" = "Pour des minutes : il tourne par pas, ce qui dessine moins"
 "Stop" = "Arrêter"
 "Start" = "Démarrer"
 "It goes away by itself, or stays while the pointer rests on it." = "Elle s'en va d'elle-même, ou reste tant que le pointeur est posé dessus."

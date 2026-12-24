@@ -18,9 +18,24 @@ from the default branch.
 - **An error stays until it is closed**, and so does a toast that two lines do not hold. Four toasts show at once:
   beyond, the oldest that goes by itself leaves, and one that stays waits for a place and comes back. The same error
   twice is one toast.
+- **The blur of a glass is worked out only where it shows**, under Windows. gpui-ce blurs the whole window once for each
+  menu, island or card of glass. The changed copy of its Windows platform (`vendor/gpui_ce_windows`), so far in the
+  projects with the `agents` module, is now in every project.
+- **What moves while a task lasts draws less**: the spinner, the progress bar without a total, and the dots, the sweep of
+  light and the pulses of the AI agents pages draw the window at most 30 times a second. `controls::slow_spinner` turns
+  in steps, ten a second, for a mark that may stay for minutes.
+- **The files of the user layer are followed off the interface's thread**, and every three seconds instead of twice a
+  second while the window is minimized.
+- **The libraries come from Windows' own folder**: one left beside the app, in Downloads for instance, is never loaded in
+  the place of the system's.
 - `controls::toast_layer` takes the window: `controls::toast_layer(&p, window, cx)`. The look has one more field,
   `theme::Appearance::toast_life`, in place of the constant of `toast.rs`: an app with settings of its own fills it.
 - A toast's text is named for assistive technology, all of it, even when it is cut on screen.
+
+### Fixed
+
+- **A shortcut with a digit answers on every keyboard.** The row of digits of a French keyboard types signs, and GPUI
+  names its keys by them: neither Ctrl+1 to Ctrl+9, for the pages, nor a digit in `keybindings.json` did anything.
 
 ## 0.7.0 — 2026-12-24
 

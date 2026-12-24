@@ -15,19 +15,27 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 - `src/controls/spinner.rs`
 - `mod spinner;` in `src/controls.rs`
-- `pub use spinner::spinner;` in `src/controls.rs`
+- `pub use spinner::{slow_spinner, spinner};` in `src/controls.rs`
 
 ## Example
 
 From `src/pages/components.rs`, line 252:
 
 ```rust
-let spinner = controls::panel(p).child(
-    h_flex()
-        .gap_3()
-        .items_center()
-        .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
-        .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
-        .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
-);
+let spinner = controls::panel(p)
+    .child(
+        h_flex()
+            .gap_3()
+            .items_center()
+            .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
+            .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
+            .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
+    )
+    .children(working.then(|| {
+        h_flex()
+            .gap_3()
+            .items_center()
+            .child(controls::slow_spinner("demo-slow-spinner", p, 16., tr("Loading")))
+            .child(div().text_xs().text_color(p.text_secondary).child(tr("For minutes: it turns in steps, which draws less")))
+    }));
 ```

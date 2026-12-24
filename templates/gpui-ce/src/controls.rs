@@ -106,7 +106,7 @@ pub use slider::{slider, slider_draft, slider_on_release};
 // @bodyshell:end
 // @bodyshell:if component:spinner
 mod spinner;
-pub use spinner::spinner;
+pub use spinner::{slow_spinner, spinner};
 // @bodyshell:end
 // @bodyshell:if component:switch
 mod switch;
@@ -179,6 +179,9 @@ thread_local! {
     /// Whether things may move in the frame being built (the Animations setting, read at its start).
     static ANIMATE: Cell<bool> = const { Cell::new(true) };
 }
+
+/// The frames a second of an animation that runs for as long as its task does. Each one draws the whole window again.
+pub(crate) const WAITING_FPS: f32 = 30.;
 
 /// Whether the spinner turns and the progress bar runs, or only breathe (the system asks for less motion).
 fn animate() -> bool {

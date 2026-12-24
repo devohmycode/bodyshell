@@ -56,7 +56,7 @@ npx create-bodyshell add agents
 
 ## Getting started
 
-Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer. The user layer's own shortcuts take precedence. On macOS you can also use Command.
+Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer: they are the keys of the row of digits, whatever the keyboard types with them. The user layer's own shortcuts take precedence. On macOS you can also use Command.
 
 You need stable Rust (gpui-ce 0.3 asks for 1.95 at least) and, under Windows, Visual
 Studio's C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with
@@ -113,7 +113,8 @@ island the page scrolls under.
 <!-- @bodyshell:end -->
 
 The blur is worked out at each frame from what is already drawn under the panel: nothing is frozen, what scrolls under
-an island is blurred as it goes.
+an island is blurred as it goes. Under Windows it is worked out only where the glass shows: gpui-ce blurs the whole
+window once for each glass, which `vendor/gpui_ce_windows` changes.
 
 ## gpui-ce: what to know
 
@@ -123,6 +124,9 @@ an island is blurred as it goes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with two changes (`THIRD_PARTY_NOTICES.md` says
+  which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
+  version, make the two changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -152,8 +156,9 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | The skill that teaches an agent to change the app | `skills/bodyshell-customize/` |
 | The chosen accent colour | `src/accent.rs` |
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
-| Icon and name in the Windows executable | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
+| gpui-ce's Windows platform with two changes: the blur worked out where it shows, a web view above the scene | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:
@@ -164,7 +169,6 @@ The `agents` module adds:
 | AI agents pages and their demonstration state | `src/pages/agents.rs` (state), `chat.rs`, `orchestration.rs`, `compare.rs`, `browser.rs`, `providers.rs`, `plugins.rs` |
 | Artifacts: gallery, editor, web preview, storage on disk | `src/artifacts/` (model, storage, preview, state), `src/pages/artifacts.rs` and `src/pages/artifacts/` (gallery, editor) |
 | Providers' marks (Lobe Icons) | `assets/providers/` |
-| gpui-ce's Windows platform with one line changed, for the web view | `vendor/gpui_ce_windows` |
 | Plugins an agent writes: format, permissions, policy, lock (`custom/plugins.rs`), the MCP tools (`custom/mcp/plugin_tools.rs`), the requests to the running app (`custom/rpc.rs`) | `src/custom/` |
 | Plugins running in the app: their web views, their bridge, the consent dialog, the App plugins tab | `src/plugins/` (`mod.rs`, `webpane.rs`, `bridge.js`, `page.rs`) |
 | Three sample plugins and a hostile one that tries to leave its box | `examples/plugins/` |
@@ -424,7 +428,7 @@ The **Components** page shows each one, with its states.
 | `dropdown-menu` (glass panel) | `dropdown_menu` with `MenuItem`s, `menu_button` with `Choice`s |
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
 | `progress-bar`: a value, or unknown | `progress_bar` |
-| `spinner` | `spinner` |
+| `spinner` | `spinner`, and `slow_spinner` for a mark that may stay for minutes |
 | `toast`: four at once, two lines of each until a click opens it | `toast`, with `toast_layer` once at the window's root |
 | `alert`: info, success, warning, danger | `alert` with `Tone`, and `info_bar`, `banner` |
 | `badge`: neutral, accent, success, warning, danger | `badge_of` with `Tone`, `badge`, `chip` |
@@ -581,7 +585,7 @@ artifacts/
   in, and "Open in the browser" shows the real page.
 - **Nothing goes over the web view**: it is native and draws over the window. Its island sits in a band under the
   preview, and the view hides while a menu, a dialog or the splitter's drag is on. Under Windows,
-  `vendor/gpui_ce_windows` (one line changed, see `THIRD_PARTY_NOTICES.md`) puts the GPUI scene under the web view,
+  `vendor/gpui_ce_windows` (see `THIRD_PARTY_NOTICES.md`) puts the GPUI scene under the web view,
   without which it darkens it.
 - **Frozen picture and tiles** (Windows): the view takes a picture of the page (WebView2's `CapturePreview`) 1.2 s
   after each load, 250 ms after a scroll, a click or a key, and every 5 s. When the view hides, GPUI draws that
