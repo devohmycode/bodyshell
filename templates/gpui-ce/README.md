@@ -442,10 +442,14 @@ The **Components** page shows each one, with its states.
 
 Every control has a role and a name for assistive technology (gpui-ce's AccessKit tree: `role`, `aria_label`,
 `aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of
-tabs, a list and a table's body are one stop each, moved through with the arrows. The window's root calls
-`controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner and
-the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
-back out of it when it closes.
+tabs, a list and a table's body are one stop each, moved through with the arrows. A drop-down list or menu that is open,
+from the keys or with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab
+closes it and goes on. A control that leaves the screen gives the focus back to the window (`on_focus_lost`, in
+`app.rs`), so the shortcuts go on answering. The control the keys go to wears a ring; on what the accent fills, it is
+drawn apart, inside the edge of a filled button, in the ink of its words, and round a switch: it stands out 3 to 1 at
+least in every theme of the library (a test checks it). The window's root calls `controls::begin_frame` and
+`controls::end_frame` around its draw: they read the Animations setting (the spinner and the progress bar only breathe
+when the system asks for less motion) and move the focus into a dialog that opens and back out of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
 root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
@@ -468,11 +472,12 @@ declares `mod ai;`. They read no setting: the app hands the providers' colours o
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
 the slider's keys, the toasts' clock and the places they share. On the Components page, in English and in French,
-these were checked by hand: every control drawn with its states; the arrows in the tabs, the list, the radio group,
-the drop-down list and the menu; the focus put on a dialog's safe answer, kept among its buttons by Tab, and given
-back on Escape; a toast, its action, its opening and the pointer that holds it; the expander; the tooltip on keyboard
-focus and Escape. Not checked yet: what a screen reader says, the less-motion look, the table's keys. gpui-ce can
-drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not use yet.
+these were checked by hand: every control drawn with its states; Tab from one control to the next; the arrows in the
+tabs, the list, the table, the radio group, the drop-down list and the menu; the focus put on a dialog's safe answer,
+kept among its buttons by Tab, and given back on Escape; a toast, its action, its opening and the pointer that holds
+it; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen reader says, the less-motion
+look. gpui-ce can drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not
+use yet.
 
 Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 

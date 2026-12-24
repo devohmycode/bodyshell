@@ -194,11 +194,13 @@ pub fn ui(cx: &mut App) -> &mut Ui {
     cx.default_global::<Ui>()
 }
 
+/// The focus of the control `id`, a stop of the Tab key. (The handle says so itself: an element's `tab_index` does not
+/// reach a handle it is given.)
 fn focus_of(id: &'static str, cx: &mut App) -> FocusHandle {
     if let Some(f) = ui(cx).focus.get(id) {
         return f.clone();
     }
-    let f = cx.focus_handle();
+    let f = cx.focus_handle().tab_index(0).tab_stop(true);
     ui(cx).focus.insert(id, f.clone());
     f
 }
@@ -214,14 +216,18 @@ pub fn begin_frame(cx: &mut App) {
     ANIMATE.set(crate::theme::appearance(cx).animations);
     if !ui(cx).tab_held {
         ui(cx).tab_held = true;
-        // While a dialog is open, Tab and Shift+Tab go round its buttons. (GPUI Kit binds Tab to an action of its root,
-        // which runs before any element's keys: the keystroke is taken before that.)
+        // Tab closes the list or the menu that is open, choosing nothing, and goes on. While a dialog is open, Tab and
+        // Shift+Tab go round its buttons. (GPUI Kit binds Tab to an action of its root, which runs before any element's
+        // keys: the keystroke is taken before that.)
         cx.intercept_keystrokes(|ev, window, cx| {
             let k = &ev.keystroke;
             if k.key != "tab" || k.modifiers.control || k.modifiers.alt || k.modifiers.platform {
                 return;
             }
             let u = ui(cx);
+            if u.popup.take().is_some() {
+                window.refresh();
+            }
             if !u.dialog_shown || u.dialog_stops.is_empty() {
                 return;
             }

@@ -28,6 +28,10 @@ from the default branch.
   second while the window is minimized.
 - **The libraries come from Windows' own folder**: one left beside the app, in Downloads for instance, is never loaded in
   the place of the system's.
+- **The keyboard's ring shows on what the accent fills.** It was the accent on the accent: 1.0:1 on the main button,
+  1.2:1 on a switch that is on. It is now inside the edge of a filled button, in the ink of its words, and round a
+  switch, 2 px away from its track: 3:1 at least in every theme of the library, which a test measures. On an accent the
+  person chooses, the words of a filled button are held to 3:1 too: white on Lavender (2.7:1) gives way to the dark ink.
 - `controls::toast_layer` takes the window: `controls::toast_layer(&p, window, cx)`. The look has one more field,
   `theme::Appearance::toast_life`, in place of the constant of `toast.rs`: an app with settings of its own fills it.
 - A toast's text is named for assistive technology, all of it, even when it is cut on screen.
@@ -36,6 +40,12 @@ from the default branch.
 
 - **A shortcut with a digit answers on every keyboard.** The row of digits of a French keyboard types signs, and GPUI
   names its keys by them: neither Ctrl+1 to Ctrl+9, for the pages, nor a digit in `keybindings.json` did anything.
+- **The Tab key stops on the drop-down lists, the menus, the sliders, the lists and the tables.** It passed over them:
+  the `tab_index` of an element does not reach a focus handle it is given.
+- **A drop-down list or a menu opened with a click takes the keys**: the arrows, Home, End, Enter and Escape. Tab closes
+  it, choosing nothing, and goes on. A list longer than its panel follows the row the keys are on.
+- **The shortcuts go on answering when the control that has the focus leaves the screen**, with a change of page for
+  instance: the window takes the focus back.
 
 ## 0.7.0 — 2026-12-24
 

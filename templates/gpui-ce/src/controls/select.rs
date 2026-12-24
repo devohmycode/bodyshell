@@ -9,9 +9,10 @@ use gpui_kit::*;
 use super::popup::{PopKind, PopRow, with_popup};
 use crate::theme::{self, Palette};
 
-/// A list to choose one value from: the current one on a button, the others in a popup under it. Enter, Space or
-/// Alt+Down opens it; the arrows and the first letters of a value move in it; Enter chooses; Escape closes it and keeps
-/// the value. Closed, the arrows and the letters change the value in place.
+/// A list to choose one value from: the current one on a button, the others in a popup under it. Enter, Space, Alt+Down
+/// or a click opens it; the arrows, Home, End, Page Up, Page Down and the first letters of a value move in it; Enter
+/// chooses; Escape closes it and keeps the value, and so does Tab, which goes on. Closed, the arrows and the letters
+/// change the value in place.
 pub fn dropdown(id: &'static str, p: &Palette, current: usize, options: Vec<SharedString>, pick: impl Fn(usize, &mut Window, &mut App) + 'static, cx: &mut App) -> AnyElement {
     let label = options.get(current).cloned().unwrap_or_default();
     let name = label.clone();

@@ -176,7 +176,6 @@ pub fn list(
     v_flex()
         .id(id)
         .track_focus(&focus)
-        .tab_index(0)
         .role(Role::ListBox)
         .w_full()
         .max_h(px(220.))

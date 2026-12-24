@@ -35,7 +35,6 @@ pub fn tooltip_button(id: &'static str, p: &Palette, icon: L, tip: impl Into<Sha
         .items_center()
         .justify_center()
         .cursor_pointer()
-        .tab_index(0)
         .active(|s| s.opacity(0.8))
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .bg(p.secondary_bg)

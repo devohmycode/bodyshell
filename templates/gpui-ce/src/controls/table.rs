@@ -164,7 +164,6 @@ pub fn table(
     let body = v_flex()
         .id((id, usize::MAX - 1))
         .track_focus(&focus)
-        .tab_index(0)
         .w_full()
         .max_h(px(200.))
         .overflow_y_scroll()

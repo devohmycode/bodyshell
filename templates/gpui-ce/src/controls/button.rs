@@ -28,6 +28,14 @@ pub fn button(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedStri
     button_of(id, p, ButtonKind::Standard, None, label, run)
 }
 
+/// The keyboard's ring on a filled button, 2 px inside its edge and in the ink of its words: the accent of the other rings
+/// would not show on a fill that is the accent too.
+fn inner_ring(fill: Hsla, ink: Hsla) -> Vec<BoxShadow> {
+    let band = |color: Hsla, width: f32| BoxShadow { color: color.into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(width), inset: true };
+    // (each goes from the edge inwards, the second over the first)
+    vec![band(ink, 4.), band(fill, 2.)]
+}
+
 /// A button's face, named by its label, without what it does.
 pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: SharedString) -> Stateful<Div> {
     let (secondary, secondary_hover, text, ring) = (p.secondary_bg, p.secondary_hover, p.text, focus_ring(p));
@@ -73,7 +81,18 @@ pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKin
         ButtonKind::Danger => white(),
         _ => p.text_secondary,
     };
-    styled.focus_visible(move |s| s.border_color(ring)).children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color))).child(label)
+    // (what a kind is filled with, if it is, and the ink on it)
+    let filled = match kind {
+        ButtonKind::Primary => Some((p.primary_bg, p.primary_text)),
+        ButtonKind::Accent if theme::style().accent_button == AccentButton::Solid => Some((p.accent, p.accent_text)),
+        ButtonKind::Danger => Some((p.destructive_bg, white())),
+        _ => None,
+    };
+    let ringed = match filled.map(|(fill, ink)| inner_ring(fill, ink)) {
+        Some(ring) => styled.focus_visible(move |s| s.shadow(ring)),
+        None => styled.focus_visible(move |s| s.border_color(ring)),
+    };
+    ringed.children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color))).child(label)
 }
 
 /// A button of a kind, with an optional icon before its label. Tab reaches it, Enter / Space presses it.

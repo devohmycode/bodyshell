@@ -122,14 +122,42 @@ pub fn hex8(c: u32) -> Hsla {
     rgb_to_hsla(rgba(c))
 }
 
-/// The ink that reads on a fill (`0xRRGGBB`): a deep amber-black on a light fill, white on a deep one. Pure.
+/// The ink that reads on a fill (`0xRRGGBB`): white where it stands out 3 to 1, a deep amber-black elsewhere. Pure.
 pub fn ink_on(fill: u32) -> Hsla {
     let channel = |shift: u32| {
         let v = ((fill >> shift) & 0xFF) as f32 / 255.0;
         if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
     };
     let luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
-    if luminance > 0.36 { hex(0x1C1206) } else { hex(0xFFFFFF) }
+    if luminance > 0.3 { hex(0x1C1206) } else { hex(0xFFFFFF) }
+}
+
+/// WCAG's contrast ratio between two opaque colours, from 1 to 21.
+pub fn contrast(a: Hsla, b: Hsla) -> f32 {
+    fn luminance(c: Hsla) -> f32 {
+        let rgb = hsla_to_rgba(c);
+        let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+        0.2126 * ch(rgb.red) + 0.7152 * ch(rgb.green) + 0.0722 * ch(rgb.blue)
+    }
+    let (la, lb) = (luminance(a), luminance(b));
+    let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// A colour laid over an opaque one, by its alpha.
+pub fn over(top: Hsla, under: Hsla) -> Hsla {
+    mix(under, opaque(top), top.alpha)
+}
+
+pub fn opaque(c: Hsla) -> Hsla {
+    Hsla { alpha: 1.0, ..c }
+}
+
+/// The opaque colour `share` of the way from `a` to `b`.
+pub fn mix(a: Hsla, b: Hsla, share: f32) -> Hsla {
+    let (a, b) = (hsla_to_rgba(a), hsla_to_rgba(b));
+    let part = |x: f32, y: f32| x + (y - x) * share;
+    rgb_to_hsla(Rgba::new(part(a.red, b.red), part(a.green, b.green), part(a.blue, b.blue), 1.0))
 }
 
 /// The accent of Graphite: a soft blue in the dark (with a dark ink on it), a deeper one in the light (white on it).
@@ -892,6 +920,13 @@ impl Palette {
     pub fn island_shadow(&self) -> Vec<BoxShadow> {
         shadow_of(self.island_shadow, read_style(|s| s.island_depth))
     }
+
+    /// The keyboard's ring round a switch, which the accent fills when it is on: the accent itself, or the text's ink where
+    /// the page is too close to the accent for the ring to be seen (a soft one, in the light).
+    pub fn switch_ring(&self) -> Hsla {
+        let page = [self.window_opaque, over(self.tile_bg, self.window_opaque)];
+        if page.iter().all(|ground| contrast(self.accent, *ground) >= 3.0) { self.accent } else { self.text }
+    }
 }
 
 fn shadow_of(color: Hsla, Depth(drop, blur, spread): Depth) -> Vec<BoxShadow> {
@@ -989,7 +1024,7 @@ pub fn with_window_material(mut options: WindowOptions, wanted: WindowBackground
 #[cfg(test)]
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
-    use super::{Appearance, MIN_TINT, Palette, ThemePref, hex, hexa, ink_on, tint_percent, window_shows_through, with_tint};
+    use super::{Appearance, MIN_TINT, Palette, ThemePref, contrast, hex, hexa, ink_on, tint_percent, window_shows_through, with_tint};
 
     #[test]
     fn the_accent_wears_the_ink_that_reads_on_it() {
@@ -997,6 +1032,11 @@ mod tests {
         assert_eq!(ink_on(0xA3540E), hex(0xFFFFFF), "white on the light theme's deeper amber");
         assert_eq!(ink_on(0x2346D8), hex(0xFFFFFF));
         assert_eq!(ink_on(0xE3F2F1), hex(0x1C1206));
+        // (the colours a person may choose, one in 4,096)
+        for fill in (0..0x1000).map(|c: u32| (c >> 8) * 0x11_0000 + (c >> 4 & 0xF) * 0x1100 + (c & 0xF) * 0x11) {
+            let seen = contrast(ink_on(fill), hex(fill));
+            assert!(seen >= 3.0, "{seen:.2} on #{fill:06X}");
+        }
     }
 
     #[test]

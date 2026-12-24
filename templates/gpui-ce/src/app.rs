@@ -395,6 +395,9 @@ impl Shell {
                 }
             }),
             cx.observe_global::<Settings>(|_, cx| cx.notify()),
+            // A control that leaves the screen with the focus gives it back to the window: its keys, the shortcuts among
+            // them, would go nowhere.
+            cx.on_focus_lost(window, |this: &mut Self, window, cx| window.focus(&this.focus, cx)),
         ];
         // Flush final window placement synchronously when the window closes cleanly.
         window.on_window_should_close(cx, |window, cx| {
