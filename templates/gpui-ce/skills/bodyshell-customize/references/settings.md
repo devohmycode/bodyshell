@@ -23,4 +23,5 @@ Example: `{ "values": { "theme": "dark", "accent_color": "#5FCB9A" }, "summary":
 
 The look's shapes are not settings here: set them as tokens (`theme_patch`). The person's own shape choices in Appearance
 (`[style]` in the file) come over the tokens; `theme_patch` clears one when your token would be hidden by it. Whether
-HTML artifacts may reach the web (`artifact_cdns`) stays the person's choice and cannot be changed here.
+HTML artifacts may reach the web (`artifact_cdns`) and how long notifications stay (`toast_seconds`, `toasts_stay`)
+stay the person's choice and cannot be changed here.

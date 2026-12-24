@@ -355,7 +355,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).",
+      "description": "A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it never takes the focus and is read out (`toast`, `toast_layer`).",
       "categories": [
         "core"
       ],

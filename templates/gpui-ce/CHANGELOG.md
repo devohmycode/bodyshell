@@ -3,6 +3,25 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Added
+
+- **A long notification opens whole.** A toast shows two lines of its title and two of its text; a click opens the one
+  they do not hold, with every line of it and a button that copies it. One is open at a time, and a very long text
+  scrolls inside its card.
+- **How long notifications stay is a setting**: 1 to 30 seconds (`toast_seconds`, 5 by default), or until they are
+  closed (`toasts_stay`), in Appearance > General. One with a button stays 10 seconds at least.
+
+### Changed
+
+- **An error stays until it is closed**, and so does a toast that two lines do not hold. Four toasts show at once:
+  beyond, the oldest that goes by itself leaves, and one that stays waits for a place and comes back. The same error
+  twice is one toast.
+- `controls::toast_layer` takes the window: `controls::toast_layer(&p, window, cx)`. The look has one more field,
+  `theme::Appearance::toast_life`, in place of the constant of `toast.rs`: an app with settings of its own fills it.
+- A toast's text is named for assistive technology, all of it, even when it is cut on screen.
+
 ## 0.7.0 — 2026-12-24
 
 ### Added

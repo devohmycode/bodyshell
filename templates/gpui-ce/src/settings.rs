@@ -28,6 +28,11 @@ pub const MAX_BODY_PX: u32 = 22;
 pub const FONT_SCALE_MIN: u32 = 75;
 pub const FONT_SCALE_MAX: u32 = 175;
 
+/// How long a notification stays on screen, in seconds.
+pub const DEFAULT_TOAST_SECONDS: u32 = 5;
+pub const MIN_TOAST_SECONDS: u32 = 1;
+pub const MAX_TOAST_SECONDS: u32 = 30;
+
 /// Persisted window placement: whether the window is maximized, plus its restored (windowed) rect.
 /// Defaults to maximized on first launch, with a centered 1240×800 restore target.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -120,6 +125,10 @@ pub struct Settings {
     /// Whether HTML artifacts may load scripts, styles and fonts from three public CDNs (cdnjs, jsDelivr, unpkg) and
     /// images from the web; off, a page reaches only itself and its attachments.
     pub artifact_cdns: bool,
+    /// How long a notification stays on screen, in seconds (see [`MIN_TOAST_SECONDS`]..=[`MAX_TOAST_SECONDS`]).
+    pub toast_seconds: u32,
+    /// Whether notifications stay until they are closed, whatever `toast_seconds` says.
+    pub toasts_stay: bool,
     /// Last window position, size and maximized state (`[window]` table in TOML).
     pub window: SavedWindow,
     /// The user's changes to the look's shapes and details, over the theme's (`[style]` in the file; kept last, as a
@@ -145,6 +154,8 @@ impl Default for Settings {
             font_scale: None,
             sidebar_collapsed: false,
             artifact_cdns: true,
+            toast_seconds: DEFAULT_TOAST_SECONDS,
+            toasts_stay: false,
             window: SavedWindow::default(),
             style: crate::theme::StyleOverrides::default(),
         }
@@ -155,12 +166,15 @@ impl Global for Settings {}
 
 impl Settings {
     /// These settings with the look back to its default. What is not the look stays: the language, the fold of the
-    /// navigation pane, what artifacts may load from the web and the window's placement. Pure.
+    /// navigation pane, what artifacts may load from the web, the time notifications stay and the window's placement.
+    /// Pure.
     pub fn with_default_look(&self) -> Self {
         Self {
             language: self.language,
             sidebar_collapsed: self.sidebar_collapsed,
             artifact_cdns: self.artifact_cdns,
+            toast_seconds: self.toast_seconds,
+            toasts_stay: self.toasts_stay,
             window: self.window.clone(),
             ..Default::default()
         }
@@ -213,6 +227,11 @@ impl Settings {
         self.font_scale.unwrap_or_else(|| crate::theme::style().font_scale)
     }
 
+    /// How long a notification stays, in seconds, within its bounds whatever the file says.
+    pub fn toast_seconds(&self) -> u32 {
+        self.toast_seconds.clamp(MIN_TOAST_SECONDS, MAX_TOAST_SECONDS)
+    }
+
     /// What the look reads from the settings (see `theme::set_source`).
     pub fn appearance(&self) -> crate::theme::Appearance {
         crate::theme::Appearance {
@@ -223,6 +242,7 @@ impl Settings {
             window_tint: self.effective_window_tint(),
             animations: self.animations(),
             materials: materials_available(),
+            toast_life: (!self.toasts_stay).then(|| std::time::Duration::from_secs(self.toast_seconds().into())),
         }
     }
 
@@ -461,10 +481,29 @@ mod tests {
     #[test]
     fn restoring_the_look_leaves_what_is_not_the_look() {
         let window = SavedWindow { maximized: false, x: Some(120.), y: Some(80.), width: Some(1240.), height: Some(800.) };
-        let kept = Settings { language: crate::i18n::Lang::Fr, sidebar_collapsed: true, artifact_cdns: false, window, ..Default::default() };
+        let kept = Settings {
+            language: crate::i18n::Lang::Fr,
+            sidebar_collapsed: true,
+            artifact_cdns: false,
+            toast_seconds: 12,
+            toasts_stay: true,
+            window,
+            ..Default::default()
+        };
         let mut s = Settings { theme: Some(ThemePref::Black), theme_folder: "Nord".into(), window_tint: Some(65), ..kept.clone() };
         s.style.radius = Some(12.);
         assert_eq!(s.with_default_look(), kept);
+    }
+
+    #[test]
+    fn a_notification_stays_five_seconds_unless_told_otherwise() {
+        use std::time::Duration;
+        let life = |file: &str| toml::from_str::<Settings>(file).unwrap().appearance().toast_life;
+        assert_eq!(life(""), Some(Duration::from_secs(5)));
+        assert_eq!(life("toast_seconds = 3"), Some(Duration::from_secs(3)));
+        assert_eq!(life("toast_seconds = 0"), Some(Duration::from_secs(1)));
+        assert_eq!(life("toast_seconds = 900"), Some(Duration::from_secs(30)));
+        assert_eq!(life("toast_seconds = 3\ntoasts_stay = true"), None, "until it is closed");
     }
 
     #[test]

@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 196:
+From `src/pages/components.rs`, line 203:
 
 ```rust
 let columns = [Column::new(tr("Name")), Column::new(tr("Kind")).width(140.), Column::new(tr("Size (KB)")).width(110.).numeric()];

@@ -1070,7 +1070,7 @@ impl Render for Shell {
         self.artifacts.preview.end_frame(cx);
         self.plugins.end_frame(cx);
         // @bodyshell:end
-        let toasts = controls::toast_layer(&p, cx);
+        let toasts = controls::toast_layer(&p, window, cx);
         let context_menu = controls::context_menu_layer(&p, cx);
         // (the dialog just opened takes the focus, the one just closed gives it back)
         controls::end_frame(window, cx);

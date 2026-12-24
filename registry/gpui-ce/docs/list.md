@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 187:
+From `src/pages/components.rs`, line 194:
 
 ```rust
 let rows: Vec<ListRow> = FILES.iter().map(|(name, icon, _, size)| ListRow::new(tr(name)).icon(*icon).detail(tr_with("{size} KB", &[("size", size)]))).collect();

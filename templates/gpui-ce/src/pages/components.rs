@@ -52,11 +52,18 @@ fn pick<T: 'static>(cx: &Context<Shell>, change: impl Fn(&mut Shell, T) + 'stati
     }
 }
 
-/// A button that shows a toast of a tone.
+/// A button that shows a toast of a tone. The one of an error stays, and says more than its two lines hold.
 fn toast_button(id: &'static str, p: &Palette, tone: Tone, label: &'static str, title: &'static str, undo: Option<MenuRun>) -> AnyElement {
     controls::button(id, p, tr(label), move |window, cx| {
         let action = undo.clone().map(|run| (SharedString::from(tr("Undo")), run));
-        controls::toast(tone, tr(title), Some(tr("It goes away by itself, or stays while the pointer rests on it.").into()), action, window, cx);
+        let text = match tone {
+            Tone::Danger => format!(
+                "{}\nPUT https://files.example/upload/holiday-photos.zip\n413 Payload Too Large: 48 MB sent, 25 MB allowed",
+                tr("An error stays until you close it. Click a text too long for two lines: it opens whole, with a button that copies it.")
+            ),
+            _ => tr("It goes away by itself, or stays while the pointer rests on it.").into(),
+        };
+        controls::toast(tone, tr(title), Some(text.into()), action, window, cx);
     })
 }
 

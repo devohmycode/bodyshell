@@ -21,7 +21,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 162:
+From `src/pages/components.rs`, line 169:
 
 ```rust
 let dropdown = controls::dropdown("demo-dropdown", p, choice, DROPDOWN_LABELS.iter().map(|l| SharedString::from(tr(l))).collect(), pick(cx, |this, i: usize| this.demo.choice = i), cx);

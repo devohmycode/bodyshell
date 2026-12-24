@@ -102,7 +102,7 @@ Status: validated on 2026-12-05.
 | --- | --- | --- |
 | `progress-bar` | How far a task has gone. | Show its value; have an indeterminate state when the total is unknown. |
 | `spinner` | Something is going on, for how long nobody knows. | Carry a label for assistive technology; stop when the task ends; move less where the system asks for reduced motion. |
-| `toast` | A notification that goes away by itself. | Go away after a few seconds, or stay while hovered; have info, success, warning and error looks and an optional action; never take the focus; be announced to assistive technology. |
+| `toast` | A notification that goes away by itself. | Go away after a few seconds, or stay while hovered (an error may stay until it is closed); have info, success, warning and error looks and an optional action; never take the focus; be announced to assistive technology. |
 | `alert` | A message inside the page. | Have info, success, warning and error looks, each with its icon; hold a title, a text and an optional action. |
 | `badge` | A small label or count. | Have neutral, accent, success, warning and danger looks. |
 | `empty-state` | What a page shows when it has nothing yet. | Hold an icon, a title, a text and an optional action. |

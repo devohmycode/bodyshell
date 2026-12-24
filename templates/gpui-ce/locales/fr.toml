@@ -5,10 +5,15 @@
 # @bodyshell:if component:toast || component:composer
 "Close" = "Fermer"
 # @bodyshell:end
+# @bodyshell:if component:toast
+"Copied" = "Copié"
+"Show all" = "Tout afficher"
+"Show less" = "Réduire"
+# @bodyshell:end
 # @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
 "Cut" = "Couper"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:conversation
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:conversation || component:toast
 "Copy" = "Copier"
 # @bodyshell:end
 # @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
@@ -219,6 +224,7 @@
 "Stop" = "Arrêter"
 "Start" = "Démarrer"
 "It goes away by itself, or stays while the pointer rests on it." = "Elle s'en va d'elle-même, ou reste tant que le pointeur est posé dessus."
+"An error stays until you close it. Click a text too long for two lines: it opens whole, with a button that copies it." = "Une erreur reste jusqu'à ce que vous la fermiez. Cliquez sur un texte trop long pour deux lignes : il s'ouvre en entier, avec un bouton qui le copie."
 "Information" = "Information"
 "A new version is ready" = "Une nouvelle version est prête"
 "Success" = "Réussite"
@@ -330,6 +336,11 @@
 "Theme's ({value})" = "Du thème ({value})"
 "Language" = "Langue"
 "The language of the interface. English unless you choose another." = "La langue de l'interface. L'anglais, sauf si vous en choisissez une autre."
+"Keep notifications on screen" = "Garder les notifications à l'écran"
+"They stay until you click their close button." = "Elles restent jusqu'à ce que vous cliquiez sur leur bouton de fermeture."
+"Display time of notifications" = "Durée d'affichage des notifications"
+"From 1 to 30 seconds, at least 10 with a button; the pointer on a notification holds it. An error, or a text too long to be shown whole, stays until you close it." = "De 1 à 30 secondes, au moins 10 avec un bouton ; le pointeur posé sur une notification la retient. Une erreur, ou un texte trop long pour tenir en entier, reste jusqu'à ce que vous la fermiez."
+"{n} s" = "{n} s"
 "App theme" = "Thème de l'application"
 "Light, dark, or pure black for OLED screens" = "Clair, sombre, ou noir pur pour les écrans OLED"
 "Theme" = "Thème"
@@ -893,7 +904,6 @@
 "Move “{title}” to the trash?" = "Mettre « {title} » à la corbeille ?"
 "Create something new" = "Créer quelque chose de nouveau"
 "Artifacts settings" = "Réglages des artéfacts"
-"Show all" = "Tout afficher"
 "Public libraries" = "Bibliothèques publiques"
 "Pages may load scripts, styles and fonts from cdnjs, jsDelivr and unpkg, and images from the web. Off, a page reaches only itself and its attachments." = "Les pages peuvent charger scripts, styles et polices de cdnjs, jsDelivr et unpkg, et des images du web. Coupé, une page n'atteint qu'elle-même et ses pièces jointes."
 "Artifacts folder" = "Dossier des artéfacts"
