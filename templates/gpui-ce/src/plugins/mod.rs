@@ -266,6 +266,26 @@ fn rpc_result(id: &Value, result: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "result": result })
 }
 
+/// What to do about a page that shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Watch {
+    Wait,
+    /// Ask it whether it answers.
+    Ask,
+    /// It does not answer: stop it.
+    Stop,
+}
+
+/// `asked`: how long the page has left the app's ping unanswered, none when it has answered; `answered`: how long ago
+/// it last did. Only a ping left unanswered counts: a page is not asked while it is hidden or the computer sleeps. Pure.
+fn watch(asked: Option<Duration>, answered: Duration) -> Watch {
+    match asked {
+        Some(left) if left > SILENT_TO_STOP => Watch::Stop,
+        None if answered > PING_EVERY => Watch::Ask,
+        _ => Watch::Wait,
+    }
+}
+
 /// The permission a bridge method needs, or none for those every plugin has; an error for one it may never call.
 /// Pure.
 pub fn needed(method: &str, params: &Value) -> Result<Option<Permission>, String> {
@@ -330,10 +350,8 @@ impl Shell {
             match method.as_str() {
                 "ui/notifications/initialized" => {
                     if let Some(pane) = self.plugins.panes.get_mut(key) {
-                        pane.ready = true;
-                        pane.ponged = Instant::now();
+                        pane.started();
                         pane.given = Some((p.dark, crate::i18n::lang()));
-                        pane.flush(cx);
                     }
                     if let Some(job) = &mut self.plugins.preview
                         && draft
@@ -468,8 +486,8 @@ impl Shell {
     }
 
     fn plugin_reply(&mut self, key: &str, reply: Value, cx: &mut App) {
-        if let Some(pane) = self.plugins.panes.get_mut(key) {
-            pane.send(reply.to_string(), cx);
+        if let Some(pane) = self.plugins.panes.get(key) {
+            pane.answer(&reply.to_string(), cx);
         }
     }
 
@@ -654,6 +672,7 @@ impl Shell {
         for key in keys {
             let Some(pane) = self.plugins.panes.get(&key) else { continue };
             let inbound = pane.take();
+            let quiet = inbound.is_empty();
             for message in inbound.into_iter().take(200) {
                 match message {
                     Inbound::Message(text) => self.plugin_message(&key, &text, &p, window, cx),
@@ -671,9 +690,13 @@ impl Shell {
                     }
                 }
             }
+            // (after its answers: what the app sends finds a page that has read what it keeps)
+            if let Some(pane) = self.plugins.panes.get_mut(&key) {
+                pane.settle(quiet, cx);
+            }
             // the theme or the language changed: the page is told
             if let Some(pane) = self.plugins.panes.get(&key)
-                && pane.ready
+                && pane.ready.is_some()
                 && pane.given != Some((p.dark, lang))
                 && let Some((plugin, _, draft, held)) = self.plugin_rights(&key)
             {
@@ -685,13 +708,13 @@ impl Shell {
                 }
             }
             // a page shown that stops answering is stopped
-            let silent = self.plugins.panes.get(&key).filter(|pane| !pane.draft && pane.ready && pane.shows(cx)).map(|pane| (pane.plugin.clone(), pane.ponged.elapsed(), pane.pinged));
-            if let Some((plugin, quiet, pinged)) = silent {
-                if quiet > SILENT_TO_STOP {
+            let shown = self.plugins.panes.get(&key).filter(|pane| !pane.draft && pane.ready.is_some() && pane.shows(cx));
+            if let Some((plugin, watch)) = shown.map(|pane| (pane.plugin.clone(), watch(pane.pinged.map(|t| t.elapsed()), pane.ponged.elapsed()))) {
+                if watch == Watch::Stop {
                     let name = custom::current().plugins.iter().find(|q| q.id() == plugin).map(|q| q.name()).unwrap_or(plugin.clone());
                     self.plugins.suspend(&plugin, &name, tr_with("Its page did not answer for {seconds} s.", &[("seconds", &SILENT_TO_STOP.as_secs())]).to_string());
                     changed = true;
-                } else if pinged.is_none_or(|t| t.elapsed() > PING_EVERY)
+                } else if watch == Watch::Ask
                     && let Some(pane) = self.plugins.panes.get_mut(&key)
                 {
                     pane.pinged = Some(Instant::now());
@@ -1148,8 +1171,26 @@ pub fn contributions(m: &plugins::Manifest, strings: &plugins::Strings) -> Vec<S
 #[cfg(test)]
 mod tests {
     // (not `super::*`: gpui's own `test` attribute would come with it)
-    use super::{L, Permission, icon, needed, plugins, webpane};
+    use super::{Duration, Instant, L, Permission, SILENT_TO_STOP, Watch, icon, needed, plugins, watch, webpane};
     use serde_json::json;
+
+    #[test]
+    fn a_page_is_stopped_for_a_ping_it_leaves_not_for_the_time_it_was_hidden() {
+        let (second, hour) = (Duration::from_secs(1), Duration::from_secs(3600));
+        assert_eq!(watch(None, second), Watch::Wait);
+        assert_eq!(watch(None, hour), Watch::Ask, "shown again after an hour");
+        assert_eq!(watch(Some(second), hour), Watch::Wait);
+        assert_eq!(watch(Some(SILENT_TO_STOP + second), hour), Watch::Stop);
+    }
+
+    #[test]
+    fn what_the_app_sends_waits_for_what_the_page_reads_as_it_starts() {
+        let mut pane = webpane::WebPane::new("notes", false, "index.html", Default::default(), String::new());
+        assert!(!pane.may_settle(true), "its bridge has not started");
+        pane.ready = Some(Instant::now());
+        assert!(!pane.may_settle(false), "it still asks for what it keeps");
+        assert!(pane.may_settle(true));
+    }
 
     #[test]
     fn each_bridge_method_needs_its_permission() {

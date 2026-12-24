@@ -24,6 +24,16 @@ from the default branch.
   `window_tint` in a theme, a token or `settings.toml` counts as 60; `settings_set` refuses it.
 - `tokens.json` and `docs/tokens.md` also hold the edges of the controls and the badges, which `verify` checks.
 
+### Fixed
+
+- **A plugin's page starts.** The app kept its answers until the page said it was ready, which the page says after the
+  first answer: every plugin stayed at its start, with no storage, no command and no tool, and `plugin_preview` found
+  that its bridge never started.
+- A plugin is no longer stopped because the person comes back to its page after eight seconds: only a ping the page
+  leaves unanswered counts.
+- A tool's call, a command and a change of theme wait until the page has read what it keeps as it starts. A note added
+  before was lost, and could be written over the ones kept.
+
 ## 0.6.1 — 2026-12-24
 
 ### Fixed

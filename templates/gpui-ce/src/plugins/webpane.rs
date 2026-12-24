@@ -12,7 +12,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -25,6 +25,9 @@ use crate::theme::Palette;
 
 /// The bridge, run in every plugin page before its own scripts.
 pub const BRIDGE: &str = include_str!("bridge.js");
+
+/// How long what the app sends may wait for a page that started and never stops talking.
+const SETTLE_WAIT: Duration = Duration::from_secs(2);
 
 /// What the page or its view told the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -58,13 +61,15 @@ pub struct WebPane {
     pub failure: Option<String>,
     making: bool,
     wanted: bool,
-    /// The page's bridge said it started (`ui/notifications/initialized`).
-    pub ready: bool,
-    /// Messages for the page, sent once it is ready.
+    /// When the page's bridge said it started (`ui/notifications/initialized`).
+    pub ready: Option<Instant>,
+    /// The page has what it asked for as it started: what the app sends goes to it at once.
+    settled: bool,
+    /// The app's messages for the page, sent once it is settled.
     outbox: Vec<String>,
     /// The theme and language the page was last given.
     pub given: Option<(bool, crate::i18n::Lang)>,
-    /// When the page was last asked whether it answers, and when it last did.
+    /// When the page was asked whether it answers (none once it has), and when it last did.
     pub pinged: Option<Instant>,
     pub ponged: Instant,
     pub made_at: Option<Instant>,
@@ -85,7 +90,8 @@ impl WebPane {
             failure: None,
             making: false,
             wanted: false,
-            ready: false,
+            ready: None,
+            settled: false,
             outbox: Vec::new(),
             given: None,
             pinged: None,
@@ -107,7 +113,8 @@ impl WebPane {
     /// New files (a draft written again): served from now on, and the page loads again.
     pub fn reload_with(&mut self, files: Files, csp: String, cx: &mut App) {
         *self.served.borrow_mut() = Served { files, csp };
-        self.ready = false;
+        self.ready = None;
+        self.settled = false;
         self.given = None;
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(view) = &self.view {
@@ -117,20 +124,43 @@ impl WebPane {
         let _ = cx;
     }
 
-    /// Sends a message to the page: now when it is ready, else once it is.
+    /// The page's bridge started (again, when the page loaded itself again).
+    pub fn started(&mut self) {
+        self.ready = Some(Instant::now());
+        self.settled = false;
+        self.ponged = Instant::now();
+        self.pinged = None;
+    }
+
+    /// Sends a message of the app's own (a command, a tool's call, the theme): now when the page is settled, else once
+    /// it is.
     pub fn send(&mut self, message: String, cx: &mut App) {
-        if self.ready {
+        if self.settled {
             self.eval(&message, cx);
         } else {
             self.outbox.push(message);
         }
     }
 
-    /// Sends what waited for the page to be ready.
-    pub fn flush(&mut self, cx: &mut App) {
-        for m in std::mem::take(&mut self.outbox) {
-            self.eval(&m, cx);
+    /// Answers a request of the page, at once: it says it is ready only after the answer to its first one.
+    pub fn answer(&self, message: &str, cx: &mut App) {
+        self.eval(message, cx);
+    }
+
+    /// Sends what waited, once the page may have it. `quiet`: the page sent nothing since the last look.
+    pub fn settle(&mut self, quiet: bool, cx: &mut App) {
+        if !self.settled && self.may_settle(quiet) {
+            self.settled = true;
+            for m in std::mem::take(&mut self.outbox) {
+                self.eval(&m, cx);
+            }
         }
+    }
+
+    /// Whether the page started and asks for nothing more. A tool's call that came before the page has read what it
+    /// keeps would write over it.
+    pub fn may_settle(&self, quiet: bool) -> bool {
+        self.ready.is_some_and(|t| quiet || t.elapsed() > SETTLE_WAIT)
     }
 
     fn eval(&self, message: &str, cx: &mut App) {
