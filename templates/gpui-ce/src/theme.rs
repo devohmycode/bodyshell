@@ -640,7 +640,8 @@ pub enum AnimPref {
 }
 
 /// What the look reads from the app's appearance settings. Without them (no [`set_source`]), the defaults: the
-/// system's light or dark, frosted glass, the theme's own tint, animations, and an opaque window.
+/// system's light or dark, frosted glass, the theme's own tint, animations, an opaque window, and five seconds for a
+/// toast.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Appearance {
     pub theme: ThemePref,
@@ -655,11 +656,22 @@ pub struct Appearance {
     pub animations: bool,
     /// Whether the system puts a material behind a window (Mica, Acrylic: Windows 11 22H2 and later).
     pub materials: bool,
+    /// How long a toast stays on screen; none until it is closed.
+    pub toast_life: Option<std::time::Duration>,
 }
 
 impl Default for Appearance {
     fn default() -> Self {
-        Self { theme: ThemePref::System, backdrop: BackdropPref::Acrylic, glass: true, card_glass: false, window_tint: None, animations: true, materials: false }
+        Self {
+            theme: ThemePref::System,
+            backdrop: BackdropPref::Acrylic,
+            glass: true,
+            card_glass: false,
+            window_tint: None,
+            animations: true,
+            materials: false,
+            toast_life: Some(std::time::Duration::from_secs(5)),
+        }
     }
 }
 

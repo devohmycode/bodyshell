@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 113:
+From `src/pages/components.rs`, line 120:
 
 ```rust
 let notes_note = if notes_len > NOTES_MAX {

@@ -1,6 +1,6 @@
 # Toast
 
-A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after a few seconds or stays while hovered, never takes the focus and is read out (`toast`, `toast_layer`).
+A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it never takes the focus and is read out (`toast`, `toast_layer`).
 
 ## Installing
 
@@ -15,13 +15,13 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 - `src/controls/toast.rs`
 - the components it uses: [button](button.md)
-- 1 text in `locales/fr.toml`
+- 5 texts in `locales/fr.toml`
 - `mod toast;` in `src/controls.rs`
 - `pub use toast::{toast, toast_layer};` in `src/controls.rs`
 
 ## Example
 
-From `src/pages/components.rs`, line 256:
+From `src/pages/components.rs`, line 263:
 
 ```rust
 let undo: MenuRun = Rc::new(act(cx, |this, _| this.demo.last_action = tr("Undone").into()));

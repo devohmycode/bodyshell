@@ -1,8 +1,8 @@
 //! Settings > Appearance, in four tabs: **Theme** (light or dark, the accent colour, the look, and under "Fine settings",
 //! folded at first, its shapes and details, its layout and the names of its colours), **Window** (its material and tint,
 //! the frosted glass inside it and its blur, animations), **Text** (the fonts, the text size, page titles) and
-//! **General** (the language, the user layer, the way back to the default appearance). Every control writes to the
-//! settings (`settings::update`), which applies and saves them.
+//! **General** (the language, how long notifications stay, the user layer, the way back to the default appearance).
+//! Every control writes to the settings (`settings::update`), which applies and saves them.
 //!
 //! A shape or a detail the user has not changed follows the theme (the built-in look, or the theme folder's `[style]`);
 //! once changed, a button beside it goes back to the theme's value.
@@ -661,7 +661,7 @@ fn text_tab(shell: &Shell, p: &Palette, cx: &mut App) -> Vec<AnyElement> {
     vec![sample(p), font_card, mono_card, scale_card, titles_card]
 }
 
-/// The language, the user layer, and the way back to the default appearance.
+/// The language, how long notifications stay, the user layer, and the way back to the default appearance.
 fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyElement> {
     let s = settings::get(cx).clone();
 
@@ -677,6 +677,40 @@ fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyEl
         }, cx),
     );
 
+    // ---- notifications
+    let stay_card = controls::card(
+        p,
+        L::Pin,
+        tr("Keep notifications on screen"),
+        Some(tr("They stay until you click their close button.")),
+        controls::switch("set-toasts-stay", p, s.toasts_stay, |_, cx| settings::update(cx, |s| s.toasts_stay = !s.toasts_stay)),
+    );
+    // (of no use while they stay until closed)
+    let life_card = (!s.toasts_stay).then(|| {
+        let (least, most) = (settings::MIN_TOAST_SECONDS, settings::MAX_TOAST_SECONDS);
+        let seconds = controls::slider_draft("set-toast-seconds", cx).map_or(s.toast_seconds(), |v| least + u32::from(v));
+        let slider = controls::slider_on_release(
+            "set-toast-seconds",
+            p,
+            (s.toast_seconds() - least) as u8,
+            (most - least) as u8,
+            move |v, cx| settings::update(cx, |s| s.toast_seconds = least + u32::from(v)),
+            cx,
+        );
+        let control = h_flex()
+            .gap_3()
+            .items_center()
+            .child(div().min_w(px(40.)).text_sm().text_color(p.text_secondary).child(tr_with("{n} s", &[("n", &seconds)])))
+            .child(slider);
+        controls::card(
+            p,
+            L::Timer,
+            tr("Display time of notifications"),
+            Some(tr("From 1 to 30 seconds, at least 10 with a button; the pointer on a notification holds it. An error, or a text too long to be shown whole, stays until you close it.")),
+            control.into_any_element(),
+        )
+    });
+
     // ---- the user layer
     let custom_card = customizations(shell, p, cx);
 
@@ -691,7 +725,7 @@ fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyEl
         }),
     );
 
-    vec![language_card, custom_card, reset_card]
+    [Some(language_card), Some(stay_card), life_card, Some(custom_card), Some(reset_card)].into_iter().flatten().collect()
 }
 
 /// A card that shows the theme, the accent and the fonts at work.

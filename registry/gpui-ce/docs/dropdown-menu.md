@@ -25,7 +25,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 202:
+From `src/pages/components.rs`, line 209:
 
 ```rust
 let toggle_wrap: MenuRun = Rc::new(act(cx, |this, _| this.demo.wrap = !this.demo.wrap));

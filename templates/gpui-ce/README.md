@@ -292,6 +292,8 @@ colours are in **Theme**, folded under **Fine settings**.
 | Providers' colours | `provider_colors` | `true` (each mark in its colour), `false` (in the text's ink); Providers page | `true` |
 | Frost on the prompt input | `prompt_frost` | `true` (ice grows from the corners of the composer, behind its text), `false`; Appearance page | `false` |
 | Public libraries for artifacts | `artifact_cdns` | `true`, `false`; the gallery's settings | `true` |
+| Display time of notifications | `toast_seconds` | 1 to 30 (seconds); an error, or a text too long to be shown whole, stays until it is closed, and one with a button at least 10 s | 5 |
+| Keep notifications on screen | `toasts_stay` | `true` (each stays until it is closed), `false` | `false` |
 <!-- @bodyshell:end -->
 
 Good to know:
@@ -384,7 +386,7 @@ The app has the 24 base components every Bodyshell desktop template offers (`doc
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
 with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
-a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow), `keys.rs` (the keys that
+a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `keys.rs` (the keys that
 move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
 menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
 they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
@@ -423,7 +425,7 @@ The **Components** page shows each one, with its states.
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
 | `progress-bar`: a value, or unknown | `progress_bar` |
 | `spinner` | `spinner` |
-| `toast` | `toast`, with `toast_layer` once at the window's root |
+| `toast`: four at once, two lines of each until a click opens it | `toast`, with `toast_layer` once at the window's root |
 | `alert`: info, success, warning, danger | `alert` with `Tone`, and `info_bar`, `banner` |
 | `badge`: neutral, accent, success, warning, danger | `badge_of` with `Tone`, `badge`, `chip` |
 | `empty-state` | `empty_state` |
@@ -461,12 +463,12 @@ declares `mod ai;`. They read no setting: the app hands the providers' colours o
 
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
-the slider's keys and the toast's clock. On the Components page, in English and in French, these were checked by
-hand: every control drawn with its states; the arrows in the tabs, the list, the radio group, the drop-down list and
-the menu; the focus put on a dialog's safe answer, kept among its buttons by Tab, and given back on Escape; a toast
-and its action; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen reader says,
-the less-motion look, a toast held by the pointer, the table's keys. gpui-ce can drive a window in a test
-(`TestApp`, behind its `test-support` feature), which this template does not use yet.
+the slider's keys, the toasts' clock and the places they share. On the Components page, in English and in French,
+these were checked by hand: every control drawn with its states; the arrows in the tabs, the list, the radio group,
+the drop-down list and the menu; the focus put on a dialog's safe answer, kept among its buttons by Tab, and given
+back on Escape; a toast, its action, its opening and the pointer that holds it; the expander; the tooltip on keyboard
+focus and Escape. Not checked yet: what a screen reader says, the less-motion look, the table's keys. gpui-ce can
+drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not use yet.
 
 Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 
