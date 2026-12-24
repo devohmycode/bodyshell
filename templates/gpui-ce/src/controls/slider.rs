@@ -108,7 +108,7 @@ fn slider_impl(id: &'static str, p: &Palette, value: u8, max: u8, on_release: bo
                 .top(px(10.))
                 .h(px(4.))
                 .rounded_full()
-                .bg(p.switch_track)
+                .bg(p.border)
                 .child(div().h_full().rounded_full().bg(p.accent).w(relative(frac))),
         )
         .child(

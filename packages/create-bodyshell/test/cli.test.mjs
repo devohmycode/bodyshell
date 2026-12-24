@@ -611,15 +611,15 @@ test('colours as the themes write them, and their contrast', () => {
   assert.equal(Math.round(contrast(parseColor('#000'), parseColor('#fff'))), 21);
 });
 
-/** The contract of a theme file written in a new folder: its tokens by name, with their light and dark hex, and its pairs. */
+/** The contract of a theme file written in a new folder: its tokens by name, with their light and dark hex, its pairs and its page. */
 function contractOf(file, text, tokens) {
   const dir = tmp();
   writeFileSync(join(dir, file), text);
-  const { json, report } = buildContract({ stack: 'demo', tokens: { file, ...tokens } }, dir);
+  const { json, report, page } = buildContract({ stack: 'demo', tokens: { file, ...tokens } }, dir);
   rmSync(dir, { recursive: true, force: true });
   const contract = JSON.parse(json);
   const colors = Object.values(contract.color).map((c) => [c.$extensions['dev.bodyshell'].name, c.$value.hex, c.$extensions['dev.bodyshell'].dark.value?.hex]);
-  return { colors, report, contract };
+  return { colors, report, contract, page };
 }
 
 test('contrast just below either threshold cannot round up to a better grade', () => {
@@ -632,6 +632,35 @@ test('contrast just below either threshold cannot round up to a better grade', (
   assert.match(failures[0], /light/);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /dark/);
+});
+
+test('contrast of the edges of the controls and of the badges, beside the pairs', () => {
+  const css = [
+    ':root {', '  --bg: #ffffff;', '  --field: #f0f0f0;', '  --edge: #8a8a8a;', '  --faint: #00000024;', '  --danger: #b9412f;', '}',
+    '.dark {', '  --bg: #000000;', '  --field: #181818;', '  --edge: #6a6a6a;', '  --faint: #ffffff24;', '  --danger: #ff8f7a;', '}',
+  ].join('\n');
+  const pairs = [['--danger', '--bg']];
+  const theme = { format: 'css', light: ':root', dark: '.dark', pairs };
+  const more = { edges: [['--edge', '--bg'], ['--faint', '--bg'], ['--faint', '--bg', '--field']], badges: [['--danger', '--bg']], wash: 0.16 };
+  const { report, page, contract } = contractOf('theme.css', css, { ...theme, ...more });
+  assert.deepEqual(report, [
+    { text: '--danger', on: '--bg', light: 5.44, dark: 9.46 },
+    { text: '--edge', on: '--bg', kind: 'edge', light: 3.45, dark: 3.88 },
+    { text: '--faint', on: '--bg', kind: 'edge', light: 1.38, dark: 1.35 },
+    // (the same edge over the fill of its control)
+    { text: '--faint', on: '--bg', kind: 'edge', light: 1.57, dark: 1.81 },
+    // (the same ink as the pair's, over a wash of itself)
+    { text: '--danger', on: '--bg', kind: 'badge', light: 4.31, dark: 7.73 },
+  ]);
+  // An edge has to reach 3:1 and is not held to a text's 4.5:1; a badge is.
+  const { failures, warnings } = judge(report);
+  assert.deepEqual(failures, ['1.38', '1.35', '1.57', '1.81'].map((r, i) => `--faint (edge) on --bg (${i % 2 ? 'dark' : 'light'}): ${r}:1, below 3:1`));
+  assert.deepEqual(warnings, ['--danger (badge) on --bg (light): 4.31:1, below 4.5:1']);
+  assert.match(page, /## Edges of the controls[\s\S]*\| `--edge` \| `--bg` \|/);
+  assert.match(page, /## Badges[\s\S]*over 16 % of the same colour[\s\S]*\| `--danger` \| `--bg` \|/);
+  assert.deepEqual(contract.$extensions['dev.bodyshell'].theme.edges, more.edges, 'a project carries them for verify');
+  assert.doesNotMatch(contractOf('theme.css', css, theme).page, /Edges of the controls|Badges/);
+  assert.throws(() => contractOf('theme.css', css, { ...theme, badges: more.badges }), /"badges" needs "wash"/);
 });
 
 test('tokens: Dart constants, as a Flutter theme writes them', () => {

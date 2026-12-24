@@ -3,6 +3,24 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Added
+
+- **A theme's faint colours are raised** when it is worn (`src/legible.rs`): the texts to 4.5:1 on the window and on the
+  cards, the edges of the fields and the track of a switch that is off to 3:1, the tones to 4.5:1 as the ink of a badge.
+  The colours that already have their contrast stay as they are written. A test measures every theme of the library in
+  the light, the dark and the black.
+
+### Changed
+
+- **Graphite's quiet colours are stronger**: secondary and tertiary texts, the four tones in the light, the edges of the
+  fields and the track of a switch that is off, which was hard to see (1.2 to 1.5:1). A check box and a round option take
+  the edge of the fields; the groove of a slider, a progress bar and a gauge takes the edges' colour.
+- **The window's tint is 60 % at least**, so that a bright or a dark desktop does not drown the text. A lower
+  `window_tint` in a theme, a token or `settings.toml` counts as 60; `settings_set` refuses it.
+- `tokens.json` and `docs/tokens.md` also hold the edges of the controls and the badges, which `verify` checks.
+
 ## 0.6.1 — 2026-12-24
 
 ### Fixed

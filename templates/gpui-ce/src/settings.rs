@@ -100,7 +100,7 @@ pub struct Settings {
     pub glass: Option<bool>,
     /// Whether the cards on the page blur what is under them, inside the window; `None` follows the theme.
     pub card_glass: Option<bool>,
-    /// How much the window's tint hides its material, in percent (0 lets the most through); `None` for the theme's own
+    /// How much the window's tint hides its material, in percent (60 to 100; less counts as 60); `None` for the theme's own
     /// (`[style].window_tint`, or `window_bg`'s alpha: 78 % in Graphite dark, 72 % in Graphite light).
     pub window_tint: Option<u8>,
     /// Whether providers and agents wear their colours (marks, dots, chips, bars); `None` follows the theme.
@@ -431,7 +431,7 @@ mod tests {
             accent_color: "#8764B8".into(),
             backdrop: Some(BackdropPref::MicaAlt),
             glass: Some(false),
-            window_tint: Some(35),
+            window_tint: Some(65),
             font_scale: Some(138),
             ..Default::default()
         };
@@ -462,7 +462,7 @@ mod tests {
     fn restoring_the_look_leaves_what_is_not_the_look() {
         let window = SavedWindow { maximized: false, x: Some(120.), y: Some(80.), width: Some(1240.), height: Some(800.) };
         let kept = Settings { language: crate::i18n::Lang::Fr, sidebar_collapsed: true, artifact_cdns: false, window, ..Default::default() };
-        let mut s = Settings { theme: Some(ThemePref::Black), theme_folder: "Nord".into(), window_tint: Some(35), ..kept.clone() };
+        let mut s = Settings { theme: Some(ThemePref::Black), theme_folder: "Nord".into(), window_tint: Some(65), ..kept.clone() };
         s.style.radius = Some(12.);
         assert_eq!(s.with_default_look(), kept);
     }

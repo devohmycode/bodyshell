@@ -20,6 +20,7 @@ mod controls;
 mod custom;
 mod fonts;
 mod i18n;
+mod legible;
 mod mica;
 mod pages;
 mod platform;

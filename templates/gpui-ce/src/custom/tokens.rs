@@ -23,6 +23,7 @@ use gpui_kit::Hsla;
 use serde_json::Value;
 
 use super::Issue;
+use crate::legible::{contrast, over};
 use crate::theme::{AccentButton, AnimPref, BackdropPref, Depth, NavSelected, Palette, StyleOverrides, ThemePref, bounds};
 use crate::themes;
 
@@ -73,7 +74,7 @@ const fn dim(range: RangeInclusive<f32>) -> Kind {
 pub const STYLE_TOKENS: &[Spec] = &[
     Spec { name: "appearance.theme", kind: Kind::Choice(&["system", "light", "dark", "black"]), key: "theme", about: "Light, dark, pure black (OLED), or follow the system" },
     Spec { name: "window.backdrop", kind: Kind::Choice(&["mica", "micaalt", "acrylic", "solid"]), key: "backdrop", about: "The material behind the window (Windows 11): mica, micaalt, acrylic or solid" },
-    Spec { name: "window.tint", kind: Kind::Number(0.0, 100.0), key: "window_tint", about: "How much the window's tint hides its material, in percent (0 to 100)" },
+    Spec { name: "window.tint", kind: Kind::Number(0.0, 100.0), key: "window_tint", about: "How much the window's tint hides its material, in percent (60 to 100; less counts as 60)" },
     Spec { name: "glass.enabled", kind: Kind::Boolean, key: "glass", about: "Whether menus, dialogs and islands blur what is under them" },
     Spec { name: "glass.cards", kind: Kind::Boolean, key: "card_glass", about: "Whether cards on the page blur what is under them" },
     Spec { name: "motion.animations", kind: Kind::Choice(&["system", "on", "off"]), key: "animations", about: "Whether animations run: system, on or off" },
@@ -609,26 +610,6 @@ pub fn parse_files(shared: Option<&str>, dark: Option<&str>, light: Option<&str>
 fn opaque(mut c: Hsla) -> Hsla {
     c.alpha = 1.0;
     c
-}
-
-/// WCAG's contrast ratio between two opaque colours, from 1 to 21.
-pub fn contrast(a: Hsla, b: Hsla) -> f32 {
-    fn luminance(c: Hsla) -> f32 {
-        let rgb = gpui_kit::hsla_to_rgba(c);
-        let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
-        0.2126 * ch(rgb.red) + 0.7152 * ch(rgb.green) + 0.0722 * ch(rgb.blue)
-    }
-    let (la, lb) = (luminance(a), luminance(b));
-    let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
-    (hi + 0.05) / (lo + 0.05)
-}
-
-/// A colour laid over an opaque one, by its alpha.
-fn over(top: Hsla, under: Hsla) -> Hsla {
-    let (t, u) = (gpui_kit::hsla_to_rgba(top), gpui_kit::hsla_to_rgba(under));
-    let a = top.alpha;
-    let mix = |x: f32, y: f32| x * a + y * (1. - a);
-    gpui_kit::rgb_to_hsla(gpui_kit::Rgba::new(mix(t.red, u.red), mix(t.green, u.green), mix(t.blue, u.blue), 1.0))
 }
 
 /// Whether the text stays readable with the layer's colours, in each mode the layer changes: the text on the window

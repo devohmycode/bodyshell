@@ -331,9 +331,31 @@ pub fn parse_hex(s: &str) -> Option<Hsla> {
 }
 
 /// Puts the theme's colours over a palette: its dark or light set, as the palette is, and for the pure black theme
-/// its black set over the dark one. An accent the user chose keeps its place ([`ACCENT_KEYS`]).
+/// its black set over the dark one. An accent the user chose keeps its place ([`ACCENT_KEYS`]). The colours too faint to
+/// be read, or seen, are raised (`legible.rs`); the others are the theme's author's.
 pub fn apply(p: &mut Palette, black: bool) {
     let Some(t) = current() else { return };
+    lay(p, &t, black);
+    p.make_legible(black);
+}
+
+/// The palettes of every theme of the library in the light, the dark and the black, as their authors wrote them, by
+/// name, and whether each is the black one.
+#[cfg(test)]
+pub fn library_palettes() -> Vec<(String, Palette, bool)> {
+    let mut all = Vec::new();
+    for (name, text) in BUILT_IN {
+        let t = from_text(text, name);
+        for (mode, mut p, black) in [("light", Palette::light(), false), ("dark", Palette::dark(), false), ("black", Palette::black(), true)] {
+            lay(&mut p, &t, black);
+            all.push((format!("{name}, {mode}"), p, black));
+        }
+    }
+    all
+}
+
+/// Lays a theme's colours over a palette.
+fn lay(p: &mut Palette, t: &Theme, black: bool) {
     let sets: Vec<&Vec<(String, Hsla)>> = match (p.dark, black) {
         (false, _) => vec![&t.light],
         (true, false) => vec![&t.dark],

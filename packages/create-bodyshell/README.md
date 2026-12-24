@@ -324,7 +324,8 @@ fails when one does. CI runs the same ones on every profile.
 
 A project that carries a `tokens.json` (see below) also has its colours checked: `verify` reads its theme files again
 and works out the contrast of each text on what it stands on, in light and in dark. Below 3:1 fails; below 4.5:1 is
-reported only.
+reported only. Where the template describes them, the edges of the controls are checked too (below 3:1 fails), and so
+are the badges, as texts.
 
 ## Seeing a component
 
@@ -537,7 +538,14 @@ The manifest's `tokens` says where the theme's colours are (`format`: CSS custom
 themes, Rust palette functions or Dart constants; the file; the light and dark rule, dictionary, function or
 constant), what each colour is for
 (`roles`), which of them are the names every template shares (`common`: background, surface, text, text-muted, accent,
-success, warning, danger, border) and which text stands on which background (`pairs`).
+success, warning, danger, border) and which text stands on which background (`pairs`). Three optional keys add what is
+not a text on a background:
+
+- `edges`: the edge of a control, what the control stands on, and the control's fill when the edge is drawn over one:
+  `["field_edge", "window_bg", "field_bg"]`. An edge fails below 3:1.
+- `badges`: the ink of a badge and what the badge stands on, `["danger", "card_bg"]`, for badges written in a colour
+  over a wash of the same colour. A badge is judged as a text.
+- `wash`: how much of its ink a badge has behind its text (0.16). `badges` needs it.
 
 ```bash
 npx create-bodyshell tokens --source <repository>            # writes each template's tokens.json and docs/tokens.md
@@ -546,7 +554,7 @@ npx create-bodyshell tokens --source <repository> --check    # fails when they n
 
 `tokens.json` follows the Design Tokens Community Group format: each colour's light value in `$value`, its dark value
 and the lines where both are written under `$extensions`. `docs/tokens.md` shows the same with the contrast of each
-pair. A pair below 3:1 in the template itself fails the command. Both files ship with every project.
+pair, edge and badge. One below 3:1 in the template itself fails the command. Both files ship with every project.
 
 ## Licence
 

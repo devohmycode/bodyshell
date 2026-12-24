@@ -609,10 +609,12 @@ pub fn settings_edit(base: &Path, values: &Map<String, Value>) -> Result<Edit, S
     {
         return Err(format!("font_scale is between {} and {}", crate::settings::FONT_SCALE_MIN, crate::settings::FONT_SCALE_MAX));
     }
-    if let Some(tint) = new.window_tint
-        && tint > 100
+    // (only a tint asked for: a file from before the least one may hold a lower tint, which counts as the least)
+    if values.contains_key("window_tint")
+        && let Some(tint) = new.window_tint
+        && !(crate::theme::MIN_TINT..=100).contains(&tint)
     {
-        return Err("window_tint is between 0 and 100".into());
+        return Err(format!("window_tint is between {} and 100", crate::theme::MIN_TINT));
     }
     if !new.accent_color.is_empty() && crate::accent::parse_hex(&new.accent_color).is_none() {
         return Err("accent_color is #RRGGBB, or empty for the theme's own".into());
@@ -715,7 +717,7 @@ fn tool_list() -> Vec<Value> {
                 "bindings": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "action": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10 }] } }, "required": ["key", "action"] } },
                 "summary": summary.clone() }, "required": ["bindings", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "settings_set", "title": "Change settings",
-            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, card_glass, window_tint (0-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (75-175, percent of 13 px), sidebar_collapsed. null puts a setting back to its default.",
+            "description": "Changes the person's settings that an agent may change: language (en, fr), theme (system, light, dark, black), accent_color (#RRGGBB or empty), backdrop (mica, micaalt, acrylic, solid), glass, card_glass, window_tint (60-100 or null), provider_colors, prompt_frost, animations (system, on, off), font (a family or null), font_scale (75-175, percent of 13 px), sidebar_collapsed. null puts a setting back to its default.",
             "inputSchema": { "type": "object", "properties": { "values": { "type": "object" }, "summary": summary.clone() }, "required": ["values", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "history_list", "title": "List the changes",
             "description": "The journal of changes, newest first: who, what, when, which files, and whether each is pending (waiting for the person), kept or undone.",
@@ -804,6 +806,17 @@ mod tests {
         let back: Settings = toml::from_str(&super::super::read_text(&dir.0, super::super::SETTINGS).unwrap()).unwrap();
         assert_eq!((back.style.radius, back.backdrop, back.window_tint), (Some(4.), Some(crate::settings::BackdropPref::Solid), Some(90)), "the person's choices come back with the undo");
         assert_eq!(super::super::read_text(&dir.0, super::super::TOKENS), None);
+    }
+
+    #[test]
+    fn a_tint_from_before_the_least_one_does_not_stop_the_other_changes() {
+        let dir = TempDir::new("mcp-tint");
+        std::fs::write(dir.0.join("settings.toml"), "window_tint = 35\n").unwrap();
+        let refused = |values: Value| settings_edit(&dir.0, values.as_object().unwrap()).err();
+        assert_eq!(refused(json!({ "language": "fr" })), None);
+        assert_eq!(refused(json!({ "window_tint": 35 })).as_deref(), Some("window_tint is between 60 and 100"));
+        assert_eq!(refused(json!({ "window_tint": 60 })), None);
+        assert_eq!(refused(json!({ "window_tint": null })), None);
     }
 
     #[test]

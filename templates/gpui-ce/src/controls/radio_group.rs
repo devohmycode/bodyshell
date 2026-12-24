@@ -14,8 +14,8 @@ use crate::theme::{self, Palette};
 /// The look of one radio choice: its round box and its label.
 fn radio_face(p: &Palette, selected: bool, label: SharedString) -> Div {
     let (accent, secondary) = (p.accent, p.text_secondary);
-    // (the box of a choice not taken: cut into the glass, its rim the text's ink at 22 %)
-    let (field, edge) = (p.field_bg, p.text.opacity(0.22));
+    // (the box of a choice not taken: cut into the glass, its rim that of the fields)
+    let (field, edge) = (p.field_bg, p.field_edge);
     h_flex()
         .gap_2()
         .px_1()

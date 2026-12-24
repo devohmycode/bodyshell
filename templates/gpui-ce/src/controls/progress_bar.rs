@@ -10,7 +10,7 @@ use crate::theme::Palette;
 /// A progress bar named `name` for assistive technology: filled to `value` (0 to 1), or, with None, a stretch that
 /// runs along it while the total is unknown (where the system asks for less motion, the bar breathes in place).
 pub fn progress_bar(id: impl Into<ElementId>, p: &Palette, value: Option<f32>, name: impl Into<SharedString>) -> AnyElement {
-    let track = div().id(id).role(Role::ProgressIndicator).aria_label(name).relative().w_full().h(px(4.)).rounded_full().overflow_hidden().bg(p.switch_track);
+    let track = div().id(id).role(Role::ProgressIndicator).aria_label(name).relative().w_full().h(px(4.)).rounded_full().overflow_hidden().bg(p.border);
     let accent = p.accent;
     match value {
         Some(v) => {

@@ -100,7 +100,7 @@ pub fn tint_card(id: &'static str, p: &Palette, cx: &mut App) -> AnyElement {
         .gap_3()
         .items_center()
         .child(div().min_w(px(84.)).text_sm().text_color(p.text_secondary).child(value))
-        .child(controls::slider(id, p, percent, 100, |v, cx| settings::update(cx, |s| s.window_tint = Some(v)), cx))
+        .child(controls::slider(id, p, percent.saturating_sub(theme::MIN_TINT), 100 - theme::MIN_TINT, |v, cx| settings::update(cx, |s| s.window_tint = Some(theme::MIN_TINT + v)), cx))
         .when(!own, |d| {
             d.child(controls::icon_button(SharedString::from(format!("{id}-reset")), p, L::RotateCcw, tr("Back to the theme's tint"), |_, cx| {
                 settings::update(cx, |s| s.window_tint = None)

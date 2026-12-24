@@ -141,6 +141,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Title bar (drawn under Windows, GPUI Kit's elsewhere) and the window's menu | `src/chrome.rs` |
 | Pages Home, Appearance, About | `src/pages/` |
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
+| Contrasts a palette must have, a theme's faint colours raised to them | `src/legible.rs` |
 | Base controls, the 24 base components | `src/controls.rs`, `src/controls/` |
 | Agent components' hues and states (also used by the base pages) | `src/ai/look.rs` |
 | Built-in fonts (Instrument Sans, JetBrains Mono, Geist, Barlow, Barlow Condensed) | `src/fonts.rs`, `assets/fonts/` |
@@ -203,9 +204,10 @@ The `agents` module adds:
 
 ## Theme
 
-`docs/tokens.md` lists every colour of the light and dark palettes with its line and the texts that must stay readable
-on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change. The
-accent and the colours of a theme folder or of the user layer are set at run time, so they are not among them.
+`docs/tokens.md` lists every colour of the light and dark palettes with its line, the texts that must stay readable on
+it, the edges that must be seen and the inks of the badges; `tokens.json` holds the same for tools, and
+`npx create-bodyshell verify` checks those contrasts after a change. The accent and the colours of a theme folder or of
+the user layer are set at run time, so they are not among them.
 
 The built-in look is called **Graphite**. The palette is a `Palette` structure (`src/theme.rs`) worked out at each
 frame by `Palette::for_window`: the chosen theme (or the system's), the colours of the look chosen in **Appearance ›
@@ -220,18 +222,18 @@ Look** over it, the window made opaque (`window_opaque`) when nothing shows thro
 | `card_bg` | `#1E1E21` | `#FAFAFB` | Opaque background of menus and the dialog, frosted glass off |
 | `menu_tint` / `island_tint` | `#1C1C1F` at 25 % / `#1E1E21` at 75 % | `#F7F7F8` at 55 % / 60 % | The two glasses' tints |
 | `scrim` / `shadow` / `island_shadow` | black at 40 % / 40 % / 40 % | black at 20 % / 16 % / 12 % | The veil under the dialog, the panels' and islands' shadows |
-| `border` / `divider` | white at 12 % / 7 % | black at 12 % / 8 % | Edges and separators |
+| `border` / `divider` | white at 12 % / 7 % | black at 12 % / 8 % | Edges and separators; the groove of a slider or a gauge |
 | `text` | `#EDEDEF` | `#1B1B1F` | Main text |
-| `text_secondary` / `text_tertiary` | text at 64 % / 44 % | text at 68 % / 48 % | Secondary texts |
+| `text_secondary` / `text_tertiary` | text at 68 % / 54 % | text at 74 % / 62 % | Secondary texts |
 | `accent` | `#6EA8FE` (blue) | `#2563EB` (deeper blue) | Selection, switches, the open page's row |
 | `accent_text` | dark ink or white, by the accent (`theme::ink_on`) | | Text on the accent |
 | `primary_bg` / `primary_text` | the accent and its ink | the accent and its ink | Main button |
 | `secondary_bg` / `secondary_hover` | white at 8 % / 13 % | black at 6 % / 10 % | Standard button |
-| `field_bg` / `field_edge` | black at 32 % / white at 10 % | white at 60 % / black at 14 % | Fields and lists |
-| `switch_track` | white at 14 % | black at 12 % | An off switch's track, a slider's rail |
+| `field_bg` / `field_edge` | black at 32 % / white at 45 % | white at 60 % / black at 53 % | Fields, lists, check boxes and round options |
+| `switch_track` | white at 38 % | black at 43 % | The track of a switch that is off |
 | `hover` / `pressed` / `selection` | white at 6 % / 10 %, accent at 15 % | black at 5 % / 9 %, accent at 12 % | Hover, press, chosen row |
-| `danger` / `info` | `#FF8F7A` / `#6CC3F0` | `#B9412F` / `#1C6FB8` | Tones of alerts, toasts and badges |
-| `success` / `warning` | `#6FD39B` / `#F2C14E` | `#1F7A4D` / `#8F5B00` | The same, for what went well and what needs care |
+| `danger` / `info` | `#FF8F7A` / `#6CC3F0` | `#A63A2A` / `#1A619F` | Tones of alerts, toasts and badges |
+| `success` / `warning` | `#6FD39B` / `#F2C14E` | `#1B6B45` / `#825300` | The same, for what went well and what needs care |
 
 The black (OLED) theme starts from the dark one with a solid `#000000` window and stronger edges. An accent chosen in
 Appearance replaces the blue everywhere, main button included, with the ink that reads on it, and a theme of the
@@ -245,10 +247,13 @@ listed in `themes::BUILT_IN`: **Verre teinté** (the petrol and amber glass, the
 Pine** (main and Dawn), **Dracula** (and Alucard), **Gruvbox**, **Solarized**, **Tokyo Night** (Night and Day),
 **Everforest**, **Kanagawa** (Wave and Lotus), **One** (One Dark and One Light), **Ayu**, **GitHub**, **Night
 Owl** (and Light Owl), **Nightfox** (and Dayfox) and **Oxocarbon**. Each keeps its palette, but a colour whose contrast fell short of
-4.5:1 for text, or 3:1 for the accent, is moved in lightness until it reaches it. A theme lays its colours over Graphite's and may change its style; the user's theme folders
-follow them in the list, and a folder named as a theme of the library takes its place, to change it without building
-the app again. To add a theme to the library, put its `theme.toml` in `assets/themes/` and its line in
-`themes::BUILT_IN`; the test `every_theme_of_the_library_is_read_whole` checks every key and colour.
+4.5:1 for text, or 3:1 for the accent, is moved in lightness until it reaches it. When a theme is worn, its texts,
+edges and tones that are still too faint on the window or on a card are raised (`src/legible.rs`,
+[`docs/themes.md`](docs/themes.md#faint-colours-are-raised)). A theme lays its colours over Graphite's and may change
+its style; the user's theme folders follow them in the list, and a folder named as a theme of the library takes its
+place, to change it without building the app again. To add a theme to the library, put its `theme.toml` in
+`assets/themes/` and its line in `themes::BUILT_IN`; the test `every_theme_of_the_library_is_read_whole` checks every
+key and colour.
 
 The shapes, fonts and details are the **style** (`theme::Style`, read through `theme::style()`): corners (16, 10 and
 22 px, smoothing 0.6), sheen, page on the glass or in a card, the blurs (20 and 24 px) and shadows of the two glasses,
@@ -271,7 +276,7 @@ Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Suppo
 | App theme | `theme` | `system`, `light`, `dark`, `black` (pure black, OLED) | `system` |
 | Accent colour | `accent_color` | empty (the look's own: Graphite's blue, or the theme's) or `#RRGGBB`; 7 suggested colours and a free field | empty |
 | Window material | `backdrop` | `acrylic`, `mica`, `micaalt`, `solid` | `acrylic` |
-| Window tint | `window_tint` | absent (the theme's: 78 % in the dark, 72 % in the light) or 0 to 100 (percent) | absent |
+| Window tint | `window_tint` | absent (the theme's: 78 % in the dark, 72 % in the light) or 60 to 100 (percent; less counts as 60) | absent |
 | Frosted glass | `glass` | `true`, `false` | `true` |
 | Glass cards | `card_glass` | `true` (the cards on the page blur what is under them, with the islands' blur), `false` | `false` |
 | Animations | `animations` | `system` (follows Windows' setting), `on`, `off` | `system` |
@@ -296,9 +301,9 @@ Good to know:
   theme's tint veil, working around `gpui_ce_windows`'s `WS_EX_NOREDIRECTIONBITMAP` limitation with
   `DWMWA_SYSTEMBACKDROP_TYPE`. Under an 80 % tint the difference is subtle: lower the tint to compare them.
 - The window tint is the opacity of the veil laid on the material: the lower, the more the desktop (Acrylic) or the
-  wallpaper (Mica) shows through, and the less the text contrasts. Only the opacity changes: the colour stays the
-  theme's or the theme folder's. The slider is greyed out when nothing shows through (black theme, Solid material,
-  a system without materials); the button beside it gives back the theme's tint.
+  wallpaper (Mica) shows through, and the less the text contrasts: 60 % is the least. Only the opacity changes: the
+  colour stays the theme's or the theme folder's. The slider is greyed out when nothing shows through (black theme,
+  Solid material, a system without materials); the button beside it gives back the theme's tint.
 - Each style control (corners, blurs, sizes, titles, fonts…) has a button back to the theme's value; "Restore the
   default appearance" clears them all and keeps the language and the folded pane.
 - The sun or moon button of the title bar switches between the dark and light themes.

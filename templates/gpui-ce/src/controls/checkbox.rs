@@ -25,8 +25,8 @@ pub fn checkbox(id: impl Into<ElementId>, p: &Palette, checked: bool, label: imp
 pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     let (accent, secondary, ring) = (p.accent, p.text_secondary, focus_ring(p));
     let label: SharedString = label.into();
-    // (the box of a choice not taken: cut into the glass, its rim the text's ink at 22 %)
-    let (field, edge) = (p.field_bg, p.text.opacity(0.22));
+    // (the box of a choice not taken: cut into the glass, its rim that of the fields)
+    let (field, edge) = (p.field_bg, p.field_edge);
     let filled = state != Check::Off;
     let mark = match state {
         Check::On => Some(L::Check),
