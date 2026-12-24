@@ -6,6 +6,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::tab_stop;
 use crate::theme::{self, Palette};
 
 /// A check box's state: on, off, or mixed (some of what it stands for is on).
@@ -33,7 +34,7 @@ pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: i
         Check::Mixed => Some(L::Minus),
         Check::Off => None,
     };
-    h_flex()
+    let face = h_flex()
         .id(id)
         .role(Role::CheckBox)
         .aria_toggled(match state {
@@ -46,7 +47,6 @@ pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: i
         .px_1()
         .items_center()
         .cursor_pointer()
-        .tab_index(0)
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .border_1()
         .border_color(transparent_black())
@@ -65,6 +65,6 @@ pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: i
                 .children(mark.map(|m| Icon::new(m).size(px(12.)).text_color(p.accent_text))),
         )
         .child(div().text_sm().child(label))
-        .on_click(move |_, window, cx| toggle(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| toggle(window, cx));
+    tab_stop(face).into_any_element()
 }

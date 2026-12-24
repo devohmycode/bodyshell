@@ -2,6 +2,9 @@
 # A text missing here shows in English; `cargo test` lists the texts of the code that have no French.
 
 # The texts of the base components, each in its component's block (installed with it).
+# @bodyshell:if component:button
+"Stop" = "Arrêter"
+# @bodyshell:end
 # @bodyshell:if component:toast || component:composer
 "Close" = "Fermer"
 # @bodyshell:end
@@ -222,7 +225,6 @@
 "Stopped" = "Arrêté"
 "Loading" = "Chargement"
 "For minutes: it turns in steps, which draws less" = "Pour des minutes : il tourne par pas, ce qui dessine moins"
-"Stop" = "Arrêter"
 "Start" = "Démarrer"
 "It goes away by itself, or stays while the pointer rests on it." = "Elle s'en va d'elle-même, ou reste tant que le pointeur est posé dessus."
 "An error stays until you close it. Click a text too long for two lines: it opens whole, with a button that copies it." = "Une erreur reste jusqu'à ce que vous la fermiez. Cliquez sur un texte trop long pour deux lignes : il s'ouvre en entier, avec un bouton qui le copie."

@@ -6,38 +6,39 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
+use super::focus::Reached;
 use crate::theme::{self, Palette};
 
-/// The colour a control's border takes while the keyboard's focus is on it (Tab reaches it; a click does not show it):
-/// the accent at 60 %.
+/// The colour a control's border takes while the keyboard's focus is on it (Tab reaches it; a click does not show it).
 pub fn focus_ring(p: &Palette) -> Hsla {
-    p.selection_border
+    p.focus_ring()
 }
 
 /// The `face` of a field with its edge: the danger colour on an error (`invalid`), else the accent while what is typed
 /// in it, `state`, has the focus, however it came there.
 pub fn with_field_edge<S: Focusable>(p: &Palette, face: Div, state: &Entity<S>, invalid: bool) -> AnyElement {
     let state = state.clone();
-    FieldEdge { face, focus: Box::new(move |cx| state.read(cx).focus_handle(cx)), invalid, p: *p }.into_any_element()
+    FieldEdge { face, id: ElementId::View(state.entity_id()), focus: Rc::new(move |cx| state.read(cx).focus_handle(cx)), invalid, p: *p }.into_any_element()
 }
 
 /// See [`with_field_edge`]: where the focus is, is known once the field is drawn.
 #[derive(IntoElement)]
 struct FieldEdge {
     face: Div,
-    focus: Box<dyn Fn(&App) -> FocusHandle>,
+    id: ElementId,
+    focus: Rc<dyn Fn(&App) -> FocusHandle>,
     invalid: bool,
     p: Palette,
 }
 
 impl RenderOnce for FieldEdge {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let focused = (self.focus)(cx).is_focused(window);
+        let (focus, focused) = (self.focus.clone(), (self.focus)(cx).is_focused(window));
         self.face.border_1().border_color(match (self.invalid, focused) {
             (true, _) => self.p.danger,
             (false, true) => focus_ring(&self.p),
             (false, false) => self.p.field_edge,
-        })
+        }).reached(self.id, move |cx| focus(cx))
     }
 }
 

@@ -5,7 +5,8 @@ use gpui_kit::component::h_flex;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::common::{knob_lift, toggled};
+use super::common::{focus_ring, knob_lift, toggled};
+use super::focus::tab_stop;
 use crate::theme::{self, Palette};
 
 /// A switch's flat track (the accent's when on) and its white knob.
@@ -27,8 +28,8 @@ fn switch_track(p: &Palette, on: bool) -> Div {
 /// An on / off switch, applied at once. Tab reaches it, Enter / Space flips it; assistive technology reads it as a
 /// switch, on or off.
 pub fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
-    let ring = p.switch_ring();
-    div()
+    let ring = focus_ring(p);
+    let face = div()
         .id(id)
         .role(Role::Switch)
         .aria_toggled(toggled(on))
@@ -43,17 +44,16 @@ pub fn switch(id: impl Into<ElementId>, p: &Palette, on: bool, toggle: impl Fn(&
         .border_2()
         .border_color(transparent_black())
         .cursor_pointer()
-        .tab_index(0)
         .focus_visible(move |s| s.border_color(ring))
         .child(switch_track(p, on))
-        .on_click(move |_, window, cx| toggle(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| toggle(window, cx));
+    tab_stop(face).into_any_element()
 }
 
 /// A switch with its label before it: the label names it, and a press on the label flips it too.
 pub fn switch_labeled(id: impl Into<ElementId>, p: &Palette, on: bool, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
-    let (label, ring): (SharedString, Hsla) = (label.into(), p.switch_ring());
-    h_flex()
+    let (label, ring): (SharedString, Hsla) = (label.into(), focus_ring(p));
+    let face = h_flex()
         .id(id)
         .role(Role::Switch)
         .aria_toggled(toggled(on))
@@ -62,13 +62,12 @@ pub fn switch_labeled(id: impl Into<ElementId>, p: &Palette, on: bool, label: im
         .px_1()
         .items_center()
         .cursor_pointer()
-        .tab_index(0)
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .border_1()
         .border_color(transparent_black())
         .focus_visible(move |s| s.border_color(ring))
         .child(div().text_sm().child(label))
         .child(switch_track(p, on))
-        .on_click(move |_, window, cx| toggle(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| toggle(window, cx));
+    tab_stop(face).into_any_element()
 }

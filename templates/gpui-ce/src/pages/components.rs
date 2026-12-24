@@ -256,7 +256,16 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
                 .items_center()
                 .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
                 .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
-                .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
+                .child(controls::run_button(
+                    "demo-work",
+                    p,
+                    ButtonKind::Standard,
+                    L::Play,
+                    tr("Start"),
+                    working,
+                    act(cx, |this, _| this.demo.working = true),
+                    act(cx, |this, _| this.demo.working = false),
+                )),
         )
         .children(working.then(|| {
             h_flex()
@@ -427,6 +436,7 @@ pub fn confirm_dialog(p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         tr("The controls of this page go back to how they started. Your appearance settings do not change."),
         tr("Cancel"),
         tr("Reset"),
+        ButtonKind::Danger,
         close,
         confirm,
         cx,

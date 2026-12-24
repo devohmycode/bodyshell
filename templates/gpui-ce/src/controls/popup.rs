@@ -9,6 +9,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::Reached;
 use super::keys::{move_in, step, typed_row};
 use super::{focus_of, scroll_of, ui};
 use crate::theme::{self, Glass, Palette};
@@ -119,7 +120,7 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
     };
     let face = face
         .id(id)
-        .track_focus(&focus)
+        .stop(id, &focus)
         .role(if kind == PopKind::List { Role::ComboBox } else { Role::Button })
         .aria_expanded(open)
         .aria_label(name)

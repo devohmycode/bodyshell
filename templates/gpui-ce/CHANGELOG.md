@@ -12,6 +12,9 @@ from the default branch.
   scrolls inside its card.
 - **How long notifications stay is a setting**: 1 to 30 seconds (`toast_seconds`, 5 by default), or until they are
   closed (`toasts_stay`), in Appearance > General. One with a button stays 10 seconds at least.
+- **A button that starts something, then stops it**: `controls::run_button` is one button at one place, as wide in both
+  states. The second press of a double click does not stop what the first one started; the Stop button of the `live-agent`
+  module's composer leaves it aside too.
 
 ### Changed
 
@@ -32,6 +35,14 @@ from the default branch.
   1.2:1 on a switch that is on. It is now inside the edge of a filled button, in the ink of its words, and round a
   switch, 2 px away from its track: 3:1 at least in every theme of the library, which a test measures. On an accent the
   person chooses, the words of a filled button are held to 3:1 too: white on Lavender (2.7:1) gives way to the dark ink.
+- **It shows on the page and on a quiet control too.** It was a thinned accent, 1.9:1 round a grey button in the light. It
+  is now the accent itself, or the ink of the text in the themes whose accent is too close to the page: 3:1 at least on
+  the page, a card, a grey button, a chosen row and an alert, in every theme of the library and with every accent offered.
+- **Red is kept for what cannot be undone.** Moving an artifact to the trash, from where the person can take it back, wears
+  the accent; resetting the examples, which loses the versions added to them, wears red. `controls::confirm_dialog` takes
+  the `ButtonKind` of its answer after its label: `ButtonKind::Danger` for one that cannot be undone.
+- **The settings are saved four times a second at most**, with the newest values. Pulling a slider or the edge of the window
+  wrote `settings.toml` at nearly every step. What still waits is saved when the app closes.
 - `controls::toast_layer` takes the window: `controls::toast_layer(&p, window, cx)`. The look has one more field,
   `theme::Appearance::toast_life`, in place of the constant of `toast.rs`: an app with settings of its own fills it.
 - A toast's text is named for assistive technology, all of it, even when it is cut on screen.
@@ -44,8 +55,12 @@ from the default branch.
   the `tab_index` of an element does not reach a focus handle it is given.
 - **A drop-down list or a menu opened with a click takes the keys**: the arrows, Home, End, Enter and Escape. Tab closes
   it, choosing nothing, and goes on. A list longer than its panel follows the row the keys are on.
-- **The shortcuts go on answering when the control that has the focus leaves the screen**, with a change of page for
-  instance: the window takes the focus back.
+- **The keyboard goes on from its place when the control that has the focus leaves the screen.** A row removed from its
+  list gives the focus to the row next to it. After anything else, a change of page for instance, the page holds it: the
+  shortcuts go on answering, and Tab goes to the control that followed.
+- **The control the Tab key reaches comes into view**, in whatever scrolls round it; in the conversation, between the header
+  and the composer, which float over it.
+- The tiles of the Home page wear the keyboard's ring.
 
 ## 0.7.0 — 2026-12-24
 

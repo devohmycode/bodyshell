@@ -83,6 +83,7 @@ fn raised(color: Hsla, ink: Hsla, enough: impl Fn(Hsla) -> bool) -> Hsla {
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
     use super::{EDGE, Ground, Hsla, Palette, TEXT, WASH, contrast, hsla_to_rgba, over, white};
+    use crate::pages::appearance::ACCENT_CHOICES;
     use crate::{theme, themes};
 
     const TONES: [&str; 4] = ["danger", "info", "success", "warning"];
@@ -141,17 +142,26 @@ mod tests {
     }
 
     #[test]
-    fn the_keyboard_s_ring_shows_on_what_the_accent_fills() {
+    fn the_keyboard_s_ring_shows_wherever_it_is_drawn() {
         for (name, mut p, black) in own_palettes().into_iter().chain(themes::library_palettes()) {
             p.make_legible(black);
-            // inside a button, in the ink of its words
+            // inside a button that a colour fills, in the ink of its words
             for (kind, fill, ink) in [("primary", p.primary_bg, p.primary_text), ("accent", p.accent, p.accent_text), ("danger", p.destructive_bg, white())] {
                 assert!(contrast(ink, fill) >= EDGE, "{name}: {:.2} in the {kind} button", contrast(ink, fill));
             }
-            // round a switch, on the page
-            for g in p.grounds(black).iter().filter(|g| g.edge == EDGE) {
-                let seen = contrast(p.switch_ring(), g.color);
-                assert!(seen >= EDGE, "{name}: {seen:.2} round a switch, on #{:06X}", theme::hex_of(g.color));
+            // round the others, on the page, on an alert and on their own face, with the theme's accent and with each one offered
+            for accent in [theme::hex_of(p.accent)].into_iter().chain(ACCENT_CHOICES.iter().map(|(color, _)| *color)) {
+                let p = Palette { accent: theme::hex(accent), selection: theme::hexa(accent, p.selection.alpha), ..p };
+                let wash = |alpha: f32, color: Hsla| Hsla { alpha, ..color };
+                let faces = [("a switch", wash(0., p.accent)), ("a grey button", p.secondary_bg), ("a list", p.field_bg), ("the page open", p.selection), ("a chosen row", wash(theme::CHOSEN, p.accent))];
+                for g in p.grounds(black).iter().filter(|g| g.edge == EDGE) {
+                    let alerts = [p.info, p.success, p.warning, p.danger].map(|tone| over(wash(theme::ALERT, tone), g.color));
+                    let on_alerts = alerts.iter().flat_map(|alert| [("a button of an alert", *alert), ("a grey button of an alert", over(p.secondary_bg, *alert))]);
+                    for (what, ground) in faces.iter().map(|(what, face)| (*what, over(*face, g.color))).chain(on_alerts) {
+                        let seen = contrast(p.focus_ring(), ground);
+                        assert!(seen >= EDGE, "{name}: {seen:.2} round {what} on #{:06X}, with the accent #{accent:06X}", theme::hex_of(g.color));
+                    }
+                }
             }
         }
     }

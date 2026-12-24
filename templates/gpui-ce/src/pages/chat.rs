@@ -72,6 +72,9 @@ const ACCESS: [(&str, L); 3] = [(tr_key("Ask"), L::Hand), (tr_key("Plan"), L::Li
 
 /// The height under the transcript kept for the composer's footer (its chips and the context ring).
 const FOOT: f32 = 44.;
+/// The room over the first message for the header, and under the last one for the composer, which float over them.
+const HEAD: f32 = 68.;
+const DOCK: f32 = 200.;
 
 /// Keep the recording separate from the independent benchmark and orchestration demos.
 pub(super) fn recording_summary(shell: &Shell, p: &Palette, cx: &Context<Shell>, page: Page) -> Option<AnyElement> {
@@ -204,11 +207,12 @@ fn replay_view(shell: &Shell, p: &Palette, cx: &Context<Shell>) -> AnyElement {
         }
         body = body.child(panel);
     }
-    let ring = p.accent;
-    div().id("recorded-session").track_focus(&shell.replay_focus)
+    let ring = controls::focus_ring(p);
+    let session = div().id("recorded-session").track_focus(&shell.replay_focus)
         .border_1().border_color(transparent_black()).focus_visible(move |s| s.border_color(ring))
         .size_full().overflow_y_scroll().text_color(p.text)
-        .child(div().flex().justify_center().p_4().child(body)).into_any_element()
+        .child(div().flex().justify_center().p_4().child(body));
+    controls::scroll_area(session).into_any_element()
 }
 
 pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
@@ -222,17 +226,17 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         .child(
             // the transcript stops above the composer's footer and fades out at both ends, under the header and
             // under the composer that float over it
-            div().id("chat-scroll").track_scroll(&shell.ai.chat_scroll).absolute().top_0().left_0().right_0().bottom(px(FOOT)).overflow_y_scroll().overflow_fade_y(px(20.)).child(
+            controls::scroll_area_of(&shell.ai.chat_scroll, div().id("chat-scroll").absolute().top_0().left_0().right_0().bottom(px(FOOT)).overflow_y_scroll().overflow_fade_y(px(20.)).child(
                 div()
                     .w_full()
                     .flex()
                     .justify_center()
                     .px_6()
-                    .pt(px(68.))
-                    // (room under the last message for the composer floating over it)
-                    .pb(px(200.))
+                    .pt(px(HEAD))
+                    .pb(px(DOCK))
                     .child(v_flex().w_full().max_w(px(chat::MEASURE)).gap_4().children(transcript)),
-            ),
+            ))
+            .under(px(HEAD), px(DOCK)),
         )
         .child(header(shell, p, colored, cx))
         .child(dock)
@@ -554,8 +558,11 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
             .cursor_pointer()
             .tooltip(|w, cx| Tooltip::new(tr("Stop (Escape)")).build(w, cx))
             .child(Icon::new(L::Square).size(px(12.)).text_color(p.primary_text))
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.ai.stop();
+            .on_click(cx.listener(|this, click: &ClickEvent, _, cx| {
+                // (the second press of a double click does not stop what the first one sent)
+                if click.click_count() < 2 {
+                    this.ai.stop();
+                }
                 cx.notify();
             }))
     } else {
@@ -594,7 +601,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
         // (first, so that it lies behind the draft and the buttons)
         .when(crate::settings::get(cx).effective_prompt_frost(), |d| d.child(crate::ai::frost::layer(p.dark)))
         .when(!ai.attachments.is_empty(), |d| d.child(attachments))
-        .child(div().w_full().text_sm().child(Textarea::new(&ai.draft).appearance(false).context_menu(crate::field_menu!(ai.draft))))
+        .child(controls::text_stop(&ai.draft, |draft| Textarea::new(draft).appearance(false).context_menu(crate::field_menu!(ai.draft))).text_sm())
         .child(h_flex().w_full().gap_1().items_center().child(attach).child(div().flex_1()).child(model_chip).child(round("mic", L::Mic, tr("Dictate"))).child(send));
 
     // the frame holds the deck and the pill as one surface of glass, a rule between them

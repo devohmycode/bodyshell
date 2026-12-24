@@ -12,6 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::{Reached, tab_stop};
 use super::keys::step;
 use super::{focus_of, scroll_of};
 use crate::theme::{self, Palette};
@@ -109,7 +110,7 @@ pub fn table(
     let focused = focus.is_focused(window);
     let order = sorted_order(rows, sort);
     let (sort_by, select) = (Rc::new(sort_by), Rc::new(select));
-    let (wash, hover, ring, head) = (p.accent.opacity(0.18), p.hover, focus_ring(p), p.secondary_bg);
+    let (wash, hover, ring, head) = (p.accent.opacity(theme::CHOSEN), p.hover, focus_ring(p), p.secondary_bg);
     let header = h_flex()
         .id((id, usize::MAX))
         .role(Role::Row)
@@ -137,13 +138,12 @@ pub fn table(
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(if on.is_some() { p.text } else { p.text_secondary })
                 .cursor_pointer()
-                .tab_index(0)
                 .hover(move |s| s.bg(hover))
                 .focus_visible(move |s| s.border_color(ring))
                 .child(div().truncate().child(col.title.clone()))
                 .children(on.map(|s| Icon::new(if s.ascending { L::ArrowUp } else { L::ArrowDown }).size(px(12.)).flex_shrink_0()))
                 .on_click(move |_, window, cx| sort_by(Sort::pressed(sort, c), window, cx));
-            sized(col, face)
+            tab_stop(sized(col, face))
         }));
     let len = order.len();
     let keys = {
@@ -163,7 +163,7 @@ pub fn table(
     };
     let body = v_flex()
         .id((id, usize::MAX - 1))
-        .track_focus(&focus)
+        .stop(id, &focus)
         .w_full()
         .max_h(px(200.))
         .overflow_y_scroll()

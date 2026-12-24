@@ -12,6 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::tab_stop;
 use super::keys::step;
 use crate::theme::{self, Palette};
 
@@ -36,9 +37,8 @@ fn row(id: &'static str, p: &Palette, faces: Vec<Face>, chosen: usize, pick: imp
     let len = faces.len();
     let (thumb, lift, hover, ring) = (p.tile_hover, p.shadow, p.text, focus_ring(p));
     let key_pick = pick.clone();
-    h_flex()
+    let row = h_flex()
         .id(id)
-        .tab_index(0)
         .role(Role::TabList)
         .h(px(30.))
         .p(px(3.))
@@ -100,6 +100,6 @@ fn row(id: &'static str, p: &Palette, faces: Vec<Face>, chosen: usize, pick: imp
                     .child(Icon::new(icon).size(px(14.)).text_color(ink))
                     .into_any_element(),
             }
-        }))
-        .into_any_element()
+        }));
+    tab_stop(row).into_any_element()
 }

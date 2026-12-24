@@ -1,6 +1,6 @@
-//! The buttons: standard, primary, accent, subtle and danger, with an optional icon; a disabled one; a square one
-//! with only an icon, named by its tooltip; a small one for an island or a title bar. Tab reaches them, Enter or Space
-//! presses them.
+//! The buttons: standard, primary, accent, subtle and danger, with an optional icon; one that starts something, then
+//! stops it; a disabled one; a square one with only an icon, named by its tooltip; a small one for an island or a title
+//! bar. Tab reaches them, Enter or Space presses them.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::Icon;
@@ -8,6 +8,8 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::tab_stop;
+use crate::i18n::tr;
 use crate::theme::{self, AccentButton, Palette};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -38,11 +40,17 @@ fn inner_ring(fill: Hsla, ink: Hsla) -> Vec<BoxShadow> {
 
 /// A button's face, named by its label, without what it does.
 pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: SharedString) -> Stateful<Div> {
+    let (face, icon_color) = bare_face(id, p, kind, label.clone());
+    face.children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color))).child(label)
+}
+
+/// The face of a button before its icon and its words are put on it, and the colour of the icon.
+fn bare_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, name: SharedString) -> (Stateful<Div>, Hsla) {
     let (secondary, secondary_hover, text, ring) = (p.secondary_bg, p.secondary_hover, p.text, focus_ring(p));
     let base = div()
         .id(id)
         .role(Role::Button)
-        .aria_label(label.clone())
+        .aria_label(name)
         .h(px(32.))
         .px_3()
         .flex()
@@ -57,7 +65,6 @@ pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKin
         .font_weight(FontWeight::MEDIUM)
         .whitespace_nowrap()
         .cursor_pointer()
-        .tab_index(0)
         .active(|s| s.opacity(0.8));
     let styled = match kind {
         ButtonKind::Standard => base.bg(secondary).hover(move |s| s.bg(secondary_hover)),
@@ -92,12 +99,44 @@ pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKin
         Some(ring) => styled.focus_visible(move |s| s.shadow(ring)),
         None => styled.focus_visible(move |s| s.border_color(ring)),
     };
-    ringed.children(icon.map(|i| Icon::new(i).size(px(14.)).text_color(icon_color))).child(label)
+    (ringed, icon_color)
 }
 
 /// A button of a kind, with an optional icon before its label. Tab reaches it, Enter / Space presses it.
 pub fn button_of(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
-    button_face(id, p, kind, icon, label.into()).on_click(move |_, window, cx| run(window, cx)).into_any_element()
+    tab_stop(button_face(id, p, kind, icon, label.into()).on_click(move |_, window, cx| run(window, cx))).into_any_element()
+}
+
+/// The button that starts something and, while it is `busy`, stops it: one button at one place, as wide in both states.
+#[allow(clippy::too_many_arguments)]
+pub fn run_button(
+    id: impl Into<ElementId>,
+    p: &Palette,
+    kind: ButtonKind,
+    icon: L,
+    label: impl Into<SharedString>,
+    busy: bool,
+    run: impl Fn(&mut Window, &mut App) + 'static,
+    stop: impl Fn(&mut Window, &mut App) + 'static,
+) -> AnyElement {
+    let (label, stop_label) = (label.into(), SharedString::from(tr("Stop")));
+    let kind = if busy { ButtonKind::Standard } else { kind };
+    let (face, icon_color) = bare_face(id, p, kind, if busy { stop_label.clone() } else { label.clone() });
+    let words = |icon: L, label: SharedString| div().flex().items_center().gap_2().child(Icon::new(icon).size(px(14.)).text_color(icon_color)).child(label);
+    let (mut start, mut end) = (words(icon, label), words(L::Square, stop_label));
+    // (the words of the other state are laid out too, without height: the wider ones give the width)
+    let other = if busy { &mut start } else { &mut end };
+    *other = std::mem::replace(other, div()).h(px(0.)).overflow_hidden().invisible();
+    let face = face.child(div().flex().flex_col().items_center().child(start).child(end));
+    tab_stop(face.on_click(move |click, window, cx| {
+        if !busy {
+            run(window, cx);
+        } else if click.click_count() < 2 {
+            // (the second press of a double click does not stop what the first one started)
+            stop(window, cx);
+        }
+    }))
+    .into_any_element()
 }
 
 /// A button that cannot be pressed.
@@ -122,7 +161,7 @@ pub fn disabled_button(p: &Palette, label: impl Into<SharedString>) -> AnyElemen
 pub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     let tip: SharedString = tip.into();
     let (hover, ring) = (p.secondary_hover, focus_ring(p));
-    div()
+    let face = div()
         .id(id)
         .role(Role::Button)
         .aria_label(tip.clone())
@@ -132,7 +171,6 @@ pub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Int
         .items_center()
         .justify_center()
         .cursor_pointer()
-        .tab_index(0)
         .active(|s| s.opacity(0.8))
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .bg(p.secondary_bg)
@@ -142,15 +180,15 @@ pub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Int
         .focus_visible(move |s| s.border_color(ring))
         .tooltip(move |w, cx| Tooltip::new(tip.clone()).build(w, cx))
         .child(Icon::new(icon).size(px(16.)).text_color(p.text_secondary))
-        .on_click(move |_, window, cx| run(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| run(window, cx));
+    tab_stop(face).into_any_element()
 }
 
 /// A small button with only an icon and no fill of its own, for an island or a title bar.
 pub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     let tip: SharedString = tip.into();
     let (hover, ring) = (p.secondary_hover, focus_ring(p));
-    div()
+    let face = div()
         .id(id)
         .role(Role::Button)
         .aria_label(tip.clone())
@@ -160,7 +198,6 @@ pub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into
         .items_center()
         .justify_center()
         .cursor_pointer()
-        .tab_index(0)
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .border_1()
         .border_color(transparent_black())
@@ -170,6 +207,6 @@ pub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into
         .child(Icon::new(icon).size(px(15.)).text_color(p.text_secondary))
         // (a bar under it may drag the window: the press stays here)
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .on_click(move |_, window, cx| run(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| run(window, cx));
+    tab_stop(face).into_any_element()
 }

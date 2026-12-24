@@ -64,14 +64,14 @@ fn labels<T>(choices: &[(T, &'static str)]) -> Vec<SharedString> {
 
 /// The round swatches of the accent colours; the one in use wears a ring.
 fn swatches(p: &Palette, current: Option<u32>) -> AnyElement {
-    let (ring, accent) = (p.text, p.accent);
+    let (chosen, ring) = (p.text, controls::focus_ring(p));
     h_flex()
         .flex_wrap()
         .gap_2()
         .children(ACCENT_CHOICES.iter().enumerate().map(|(i, (color, name))| {
             let (color, name) = (*color, tr(name));
             let selected = current == Some(color);
-            div()
+            let swatch = div()
                 .id(("accent-swatch", i))
                 .size(px(28.))
                 .flex()
@@ -79,13 +79,13 @@ fn swatches(p: &Palette, current: Option<u32>) -> AnyElement {
                 .justify_center()
                 .rounded_full()
                 .border_2()
-                .border_color(if selected { ring } else { transparent_black() })
+                .border_color(if selected { chosen } else { transparent_black() })
                 .cursor_pointer()
-                .tab_index(0)
-                .focus_visible(move |s| s.border_color(accent))
+                .focus_visible(move |s| s.border_color(ring))
                 .tooltip(move |w, cx| Tooltip::new(name).build(w, cx))
                 .child(div().size(px(20.)).rounded_full().bg(theme::hex(color)))
-                .on_click(move |_, _, cx| settings::update(cx, |s| s.accent_color = accent::to_hex(color)))
+                .on_click(move |_, _, cx| settings::update(cx, |s| s.accent_color = accent::to_hex(color)));
+            controls::tab_stop(swatch)
         }))
         .into_any_element()
 }

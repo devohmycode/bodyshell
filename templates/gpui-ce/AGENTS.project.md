@@ -28,7 +28,7 @@ it passes; `--json` gives its result to a program.
 - Pages and navigation: `src/pages/`, `Page` and `Shell::page_body` in `src/app.rs`.
 - Controls: `src/controls/`, one file per base component, declared in `src/controls.rs`. They stand on a base that
   reads no setting: `theme.rs`, `accent.rs`, `i18n.rs`, the `Ui` state of `controls.rs` and the helpers `common.rs`,
-  `keys.rs`, `tone.rs`, `heading.rs` and `island.rs` (the settings reach the look through `theme::set_source`). Settings: `src/settings.rs`. Window and title bar: `src/app.rs`, `src/chrome.rs`.
+  `focus.rs`, `keys.rs`, `tone.rs`, `heading.rs` and `island.rs` (the settings reach the look through `theme::set_source`). Settings: `src/settings.rs`. Window and title bar: `src/app.rs`, `src/chrome.rs`.
 - The user layer and its MCP server: `src/custom/`, `docs/customization.md`, the skill `skills/bodyshell-customize/`.
 <!-- @bodyshell:if agents -->
 - AI agents pages: `src/pages/agents.rs` (their demonstration state), `chat.rs`, `orchestration.rs`, `compare.rs`,

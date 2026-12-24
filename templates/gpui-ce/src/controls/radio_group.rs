@@ -8,6 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::{focus_ring, toggled};
+use super::focus::tab_stop;
 use super::keys::step;
 use crate::theme::{self, Palette};
 
@@ -46,9 +47,8 @@ pub fn radio_group(id: &'static str, p: &Palette, labels: &[impl Into<SharedStri
     let pick = Rc::new(pick);
     let (len, ring) = (labels.len(), focus_ring(p));
     let key_pick = pick.clone();
-    h_flex()
+    let group = h_flex()
         .id(id)
-        .tab_index(0)
         .role(Role::RadioGroup)
         .flex_wrap()
         .gap_4()
@@ -80,6 +80,6 @@ pub fn radio_group(id: &'static str, p: &Palette, labels: &[impl Into<SharedStri
                 .aria_size_of_set(len)
                 .when(on, |d| d.aria_active_descendant())
                 .on_click(move |_, window, cx| pick(i, window, cx))
-        }))
-        .into_any_element()
+        }));
+    tab_stop(group).into_any_element()
 }

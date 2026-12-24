@@ -14,9 +14,9 @@ use crate::i18n::{tr, tr_with};
 
 /// A tile that leads to a page: its icon in the accent, its name and a line under it.
 fn tile(p: &Palette, page: Page, text: &str, cx: &Context<Shell>) -> AnyElement {
-    let hover = p.tile_hover;
+    let (hover, ring) = (p.tile_hover, controls::focus_ring(p));
     let go = act(cx, move |this, cx| this.go(page, cx));
-    v_flex()
+    let tile = v_flex()
         .id(("home-tile", Page::ALL.iter().position(|q| *q == page).unwrap_or(usize::MAX)))
         .relative()
         .flex_1()
@@ -29,14 +29,14 @@ fn tile(p: &Palette, page: Page, text: &str, cx: &Context<Shell>) -> AnyElement 
         .border_1()
         .border_color(p.divider)
         .cursor_pointer()
-        .tab_index(0)
         .hover(move |s| s.bg(hover))
+        .focus_visible(move |s| s.border_color(ring))
         .child(Icon::new(page.icon()).size(px(20.)).text_color(p.accent))
         .child(div().pt_2().text_size(rems(15. / 13. * 0.875)).font_weight(FontWeight::SEMIBOLD).child(page.title()))
         .child(div().text_sm().text_color(p.text_secondary).child(text.to_string()))
         .children(theme::sheen(p))
-        .on_click(move |_, window, cx| go(window, cx))
-        .into_any_element()
+        .on_click(move |_, window, cx| go(window, cx));
+    controls::tab_stop(tile).into_any_element()
 }
 
 /// One numbered step of "getting started".

@@ -29,7 +29,16 @@ let spinner = controls::panel(p)
             .items_center()
             .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
             .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
-            .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
+            .child(controls::run_button(
+                "demo-work",
+                p,
+                ButtonKind::Standard,
+                L::Play,
+                tr("Start"),
+                working,
+                act(cx, |this, _| this.demo.working = true),
+                act(cx, |this, _| this.demo.working = false),
+            )),
     )
     .children(working.then(|| {
         h_flex()

@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/chat.rs`, line 307:
+From `src/pages/chat.rs`, line 311:
 
 ```rust
 chat::approval(p, pr, "git push origin migration-api", tr("Pushing the branch publishes it to the shared repository: the agent asks first."), ai.leave, colored, {

@@ -564,11 +564,11 @@ fn attachments(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>
         )
         .child(look::rule(p))
         .child(
-            div().id("attachments-list").flex_1().min_h_0().overflow_y_scroll().p_2().child(if a.assets.is_empty() {
+            controls::scroll_area(div().id("attachments-list").flex_1().min_h_0().overflow_y_scroll().p_2().child(if a.assets.is_empty() {
                 div().p_3().text_xs().text_color(p.text_tertiary).child(tr("No attachment.")).into_any_element()
             } else {
                 v_flex().gap(px(2.)).children(rows).into_any_element()
-            }),
+            })),
         )
         .into_any_element()
 }
@@ -613,7 +613,7 @@ fn island(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         .rounded_full()
         .text_color(p.text)
         .child(provider::mark(p, claude, 16., colored))
-        .child(div().flex_1().min_w_0().child(Input::new(&st.ask).appearance(false).context_menu(crate::field_menu!(st.ask))))
+        .child(div().flex_1().min_w_0().child(controls::text_stop(&st.ask, |ask| Input::new(ask).appearance(false).context_menu(crate::field_menu!(st.ask)))))
         .when(edited, |d| {
             d.child(controls::button_of("doc-revert", p, ButtonKind::Subtle, Some(L::Undo2), tr("Revert"), act_window(cx, |this, window, cx| this.artifacts.revert(window, cx))))
                 .child(controls::button_of("doc-save", p, ButtonKind::Primary, Some(L::Save), tr("Save"), act(cx, |this, cx| this.artifacts.save(cx))))
@@ -664,7 +664,7 @@ fn confirm_dialog(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<She
         Confirm::Delete => (
             tr_with("Move “{title}” to the trash?", &[("title", &a.meta.title)]),
             tr("Its folder goes into the artifacts' .corbeille folder, where you can take it back by hand.").to_string(),
-            controls::button_of("artifact-delete-ok", p, ButtonKind::Danger, Some(L::Trash), tr("Move to the trash"), act(cx, |this, cx| this.artifacts.delete(cx))),
+            controls::button_of("artifact-delete-ok", p, ButtonKind::Primary, Some(L::Trash), tr("Move to the trash"), act(cx, |this, cx| this.artifacts.delete(cx))),
         ),
         Confirm::RemoveAsset(name) => {
             let n = name.clone();

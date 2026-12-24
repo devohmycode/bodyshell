@@ -1,6 +1,6 @@
 # Button
 
-Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).
+Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip, one that starts something then stops it; Enter and Space press it (`button`, `button_of`, `run_button`, `icon_button`, `disabled_button`).
 
 ## Installing
 
@@ -14,8 +14,9 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 ## What it brings
 
 - `src/controls/button.rs`
+- 1 text in `locales/fr.toml`
 - `mod button;` in `src/controls.rs`
-- `pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button};` in `src/controls.rs`
+- `pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, run_button};` in `src/controls.rs`
 
 ## Example
 

@@ -390,7 +390,8 @@ The app has the 24 base components every Bodyshell desktop template offers (`doc
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
 with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
-a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `keys.rs` (the keys that
+a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `focus.rs` (what
+the Tab key reaches, and where the focus goes when its control is gone), `keys.rs` (the keys that
 move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
 menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
 they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
@@ -400,7 +401,7 @@ shared files it uses and the components it needs.
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
 pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
 `src/i18n.rs` with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers
-of `src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
+of `src/controls/` that any component may use (`common.rs`, `focus.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
 fonts are not part of it: `src/fonts.rs` builds Instrument Sans and JetBrains Mono into the app, and where they are not,
 the system's fonts stand in. It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
 `theme::set_source`, which `settings::init` calls with the saved settings and the colours of the theme folder and the
@@ -413,7 +414,7 @@ The **Components** page shows each one, with its states.
 
 | Component | Function |
 |---|---|
-| `button`: main, standard, accent, subtle, danger, disabled, icon and text, icon alone | `button`, `button_of` with `ButtonKind`, `disabled_button`, `icon_button`, `bar_button` |
+| `button`: main, standard, accent, subtle, danger, disabled, icon and text, icon alone, start then stop | `button`, `button_of` with `ButtonKind`, `run_button`, `disabled_button`, `icon_button`, `bar_button` |
 | `text-field`: label, placeholder, hint or error, disabled | `field` with `Note`, `text_input` (round a GPUI Kit `InputState`), `text_field` |
 | `textarea`: grows with its text, then scrolls | `textarea` (round a GPUI Kit `TextareaState` made with `auto_grow`), in `field` |
 | `checkbox`: on, off, mixed | `checkbox`, `checkbox_of` with `Check` |
@@ -441,15 +442,20 @@ The **Components** page shows each one, with its states.
 | Page title, section title, island | `page_header`, `section`, `island` |
 
 Every control has a role and a name for assistive technology (gpui-ce's AccessKit tree: `role`, `aria_label`,
-`aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of
-tabs, a list and a table's body are one stop each, moved through with the arrows. A drop-down list or menu that is open,
-from the keys or with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab
-closes it and goes on. A control that leaves the screen gives the focus back to the window (`on_focus_lost`, in
-`app.rs`), so the shortcuts go on answering. The control the keys go to wears a ring; on what the accent fills, it is
-drawn apart, inside the edge of a filled button, in the ink of its words, and round a switch: it stands out 3 to 1 at
-least in every theme of the library (a test checks it). The window's root calls `controls::begin_frame` and
-`controls::end_frame` around its draw: they read the Animations setting (the spinner and the progress bar only breathe
-when the system asks for less motion) and move the focus into a dialog that opens and back out of it when it closes.
+`aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of tabs,
+a list and a table's body are one stop each, moved through with the arrows. A drop-down list or menu that is open, from
+the keys or with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab
+closes it and goes on. The control Tab reaches comes into view in whatever scrolls round it. When the control that has
+the focus leaves the screen, the keyboard goes on from its place: a row that left its list gives the focus to the row
+next to it; after anything else the page holds it, so the shortcuts go on answering, and Tab goes to the control that
+followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes part with `tab_stop` round its own rows and
+buttons, `text_stop` round a text area and `scroll_area` round what scrolls. The control the keys go to wears a ring, in
+the accent, or in the ink of the text where the accent would not show; on what a colour fills, it is drawn apart, inside
+the edge of a filled button, in the ink of its words, and round a switch. It stands out 3 to 1 at least from the page
+and from the control, in every theme of the library and with every accent offered (a test checks it). The window's root
+calls `controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner
+and the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
+back out of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
 root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates

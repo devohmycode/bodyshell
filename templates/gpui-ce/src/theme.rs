@@ -12,6 +12,7 @@
 //! app's settings call at start-up; without it, it takes [`Appearance::default`]. So this file, with `accent.rs`,
 //! `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
 
+use std::cell::Cell;
 use std::sync::RwLock;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -921,11 +922,31 @@ impl Palette {
         shadow_of(self.island_shadow, read_style(|s| s.island_depth))
     }
 
-    /// The keyboard's ring round a switch, which the accent fills when it is on: the accent itself, or the text's ink where
-    /// the page is too close to the accent for the ring to be seen (a soft one, in the light).
-    pub fn switch_ring(&self) -> Hsla {
-        let page = [self.window_opaque, over(self.tile_bg, self.window_opaque)];
-        if page.iter().all(|ground| contrast(self.accent, *ground) >= 3.0) { self.accent } else { self.text }
+    /// The keyboard's ring: the accent, or the text's ink where the accent is too close to the page, to an alert or to the
+    /// face of the control the ring goes round, to be seen (a soft one, in the light).
+    pub fn focus_ring(&self) -> Hsla {
+        thread_local! {
+            /// The last one worked out, and what from: every control asks for it at each draw.
+            static LAST: Cell<Option<([Hsla; 14], Hsla)>> = const { Cell::new(None) };
+        }
+        let [start, mid, end] = self.bg_gradient.map_or([self.window_bg; 3], |g| [g.start, g.mid, g.end]).map(opaque);
+        let tones = [self.info, self.success, self.warning, self.danger];
+        let from = [
+            self.accent, self.text, self.window_opaque, start, mid, end, self.tile_bg, self.secondary_bg, self.field_bg, self.selection, tones[0], tones[1], tones[2], tones[3],
+        ];
+        if let Some((_, ring)) = LAST.get().filter(|(last, _)| *last == from) {
+            return ring;
+        }
+        let seen = |ground: Hsla| contrast(self.accent, ground) >= 3.0;
+        let faces = [transparent_black(), self.secondary_bg, self.field_bg, self.selection, self.accent.opacity(CHOSEN)];
+        let on = |ground: Hsla| {
+            let mut alerts = tones.iter().map(|tone| over(tone.opacity(ALERT), ground));
+            faces.iter().all(|face| seen(over(*face, ground))) && alerts.all(|alert| seen(alert) && seen(over(self.secondary_bg, alert)))
+        };
+        let shows = [self.window_opaque, start, mid, end].iter().all(|window| on(*window) && on(over(self.tile_bg, *window)));
+        let ring = if shows { self.accent } else { self.text };
+        LAST.set(Some((from, ring)));
+        ring
     }
 }
 
@@ -947,6 +968,12 @@ pub const MIN_TINT: u8 = 60;
 
 /// How much of its tone a badge has behind its text.
 pub const WASH: f32 = 0.16;
+
+/// How much of its tone an alert has behind its text.
+pub const ALERT: f32 = 0.14;
+
+/// How much of the accent a chosen row of a list or a table has behind its text.
+pub const CHOSEN: f32 = 0.18;
 
 /// The window's tint at the opacity chosen (in percent), or as the theme has it when none is; never less than
 /// [`MIN_TINT`]. Pure.

@@ -752,12 +752,12 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `agent-look` | core | What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`). |
 | `alert` | core | A message inside the page in an info, success, warning or danger tone, each with its icon: a title, a text and an optional action (`alert`). |
 | `badge` | core | A small label or count, neutral, accent, success, warning or danger (`badge_of`, `badge`, `chip`). |
-| `button` | core | Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`). |
+| `button` | core | Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip, one that starts something then stops it; Enter and Space press it (`button`, `button_of`, `run_button`, `icon_button`, `disabled_button`). |
 | `card` | core | A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`). |
 | `checkbox` | core | On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`). |
 | `collapsible` | core | A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`). |
 | `composer` | agents | Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`). |
-| `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`). |
+| `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the other in the danger colour when it cannot be undone, Escape cancels (`confirm_dialog`). |
 | `conversation` | agents | A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`). |
 | `dialog` | core | A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`). |
 | `dropdown-menu` | core | A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`). |
