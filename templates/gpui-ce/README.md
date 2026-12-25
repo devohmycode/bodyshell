@@ -43,7 +43,7 @@ npm create bodyshell@latest my-app -- --stack gpui-ce --profile agent
 
 | Module | What it brings |
 | --- | --- |
-| `core` | window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
+| `core` | window and title bar, foldable navigation pane, command palette, keyboard shortcuts to change, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
 | `agents` | the AI agents pages: conversation and composer, orchestration, comparison, driven browser, HTML artifacts (web view preview, sheets, whiteboards), providers and plugins |
 | `gallery` | the Components and Frosted glass pages, which show the controls and the glass |
 
@@ -56,7 +56,15 @@ npx create-bodyshell add agents
 
 ## Getting started
 
-Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer: they are the keys of the row of digits, whatever the keyboard types with them. The user layer's own shortcuts take precedence. On macOS you can also use Command.
+Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the
+footer: they are the keys of the row of digits, whatever the keyboard types with them. On macOS you can also use Command.
+**Appearance › Shortcuts** shows every shortcut and changes it: press the new keys, and a key that already does something
+is said before it is taken. It also gives a key to a page or to any other action of the app.
+
+Ctrl+K, or the magnifier of the title bar, opens the **command palette**: type a few letters to find a page, a tab of
+Appearance or an action, then Enter. It understands English and French whatever the language of the interface, does
+without accents, knows usual words ("dark mode", "police") and forgives a wrong letter. Before anything is typed, the
+pages shown last come first.
 
 You need stable Rust (gpui-ce 0.3 asks for 1.95 at least) and, under Windows, Visual
 Studio's C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with
@@ -149,6 +157,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Window: foldable pane, page resting on the glass | `src/app.rs` |
 | Title bar (drawn under Windows, GPUI Kit's elsewhere) and the window's menu | `src/chrome.rs` |
 | Pages Home, Appearance, About | `src/pages/` |
+| The command palette: what it finds, and the words that lead to it | `src/command_palette.rs` |
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Contrasts a palette must have, a theme's faint colours raised to them | `src/legible.rs` |
 | Base controls: the 24 base components and the tree | `src/controls.rs`, `src/controls/` |
@@ -279,8 +288,9 @@ The fonts are built into the executable (`src/fonts.rs`). Body text is 13 px (`t
 All are on the **Appearance** page, apply at once and are kept in `settings.toml` (`%APPDATA%\bodyshell-gpui-ce` under
 Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Support/bodyshell-gpui-ce` under macOS).
 
-The page has four tabs: **Theme**, **Window**, **Text** and **General**. The shapes, the layout and the palette's
-colours are in **Theme**, folded under **Fine settings**.
+The page has five tabs: **Theme**, **Window**, **Text**, **Shortcuts** and **General**. The shapes, the layout and the
+palette's colours are in **Theme**, folded under **Fine settings**. The shortcuts are kept in the
+[user layer](#customizations-by-an-ai-agent), not in `settings.toml`.
 
 | Setting | Key | Values | Default |
 |---|---|---|---|
@@ -681,7 +691,8 @@ artifacts/
    top of the pane, under a heading) or `Page::FOOTER` (the bottom of the pane).
 2. Create `src/pages/my_page.rs` with a function `render(shell, p, cx) -> Vec<AnyElement>` that returns the page's
    cards, and declare the module in `src/pages/mod.rs`.
-3. Add the matching line in `Shell::page_body` (`src/app.rs`).
+3. Add the matching line in `Shell::page_body` (`src/app.rs`), and other words for the page in `words_of`
+   (`src/command_palette.rs`): the command palette finds it by its title and by them.
 4. Write its texts in English through `tr(…)`, and their French in `locales/fr.toml` (`cargo test` lists what is
    missing).
 

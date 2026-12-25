@@ -80,9 +80,11 @@ name starting with a dot. Text only: draw images as SVG or CSS, or as `data:` UR
 - **Panels** (8 at most) are pages in the navigation pane, in the `plugins` group, as `plugin:<plugin>/<panel>`
   (`layout_patch` can move or hide them like any page). `entry` is an `.html` file of the plugin.
 - **Commands** (32 at most) either `run` 1 to 10 of the app's actions (`page.<id>`, `page.plugin:<this plugin>/<panel>`,
-  `pane.toggle`, `theme.toggle`, `history.undo`, `layer.reload`) or, without `run`, show the plugin's first panel and go
-  to its code (`bodyshell.onCommand`).
-  `key` binds a key (as `keybindings.json` writes keys, not a reserved one); a binding of the layer on the same key wins.
+  `pane.toggle`, `pane.entry-<n>`, `theme.toggle`, `history.undo`, `layer.reload`) or, without `run`, show the plugin's
+  first panel and go to its code (`bodyshell.onCommand`).
+  `key` binds a key (as `keybindings.json` writes keys, not a reserved one); a binding of the layer on the same key wins,
+  and the person can choose another key in Appearance > Shortcuts. Leave the app's own shortcuts alone (`defaultBindings`
+  in `ui_describe`): the command would take the key from them, which is said as a warning.
   Each command is also an action, `plugin:<plugin>/<command>`, for `keybindings_set`.
 - **Tools** (16 at most) are yours to call through this server as `<plugin>__<name>` once the plugin is installed and
   on. `name` is lower case letters, digits and `_`; `description` (in English, 1 to 300 characters) says what it does;

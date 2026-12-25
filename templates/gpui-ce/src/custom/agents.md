@@ -32,7 +32,7 @@ If you have no MCP server and must edit the files by hand:
 | `theme/tokens.json` | Shapes, fonts and colours of both modes, as design tokens (DTCG 2025.10) |
 | `theme/tokens.dark.json`, `theme/tokens.light.json` | Colours of one mode, over the shared ones |
 | `layout.json` | The navigation pane: groups, order, hidden pages, the start page |
-| `keybindings.json` | Keyboard shortcuts for the app's actions |
+| `keybindings.json` | Keyboard shortcuts for the app's actions, over its own and those the plugins ask for |
 | `locales/en.json`, `locales/fr.json` | The interface's words, renamed, in English and in French |
 | `bodyshell.lock.json` | The app, the version of these formats (and each plugin's version, files and permissions) |
 <!-- @bodyshell:if agents -->

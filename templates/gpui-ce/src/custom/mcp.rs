@@ -353,8 +353,10 @@ impl Server {
             "groups": groups,
             "layout": layout,
             "actions": super::keys::ACTIONS.iter().map(|(n, a)| json!({ "action": n, "about": a })).collect::<Vec<_>>(),
-            "reservedKeys": super::keys::RESERVED,
-            "bindings": layer.keys.bindings.iter().map(|b| json!({ "key": b.chord.0, "actions": b.actions.len() })).collect::<Vec<_>>(),
+            "defaultBindings": super::keys::DEFAULTS.iter().map(|(key, action)| super::keys::written(&super::keys::Chord((*key).into()), &[*action])).collect::<Vec<_>>(),
+            "bindings": layer.keys.bindings.iter().map(|b| super::keys::written(&b.chord, &b.actions)).collect::<Vec<_>>(),
+            "reservedKeys": keys_with_use(&super::keys::RESERVED),
+            "keysTakenFirst": keys_with_use(super::keys::TAKEN),
             "labels": { "texts": crate::i18n::known_texts().len(), "renamed": layer.labels.en.len(), "find": "labels_find" },
             "settings": settable,
             "issues": layer.issues.iter().map(|i| i.to_string()).collect::<Vec<_>>(),
@@ -646,6 +648,11 @@ fn pretty(v: &Value) -> String {
     serde_json::to_string_pretty(v).unwrap_or_default() + "\n"
 }
 
+/// Keys that are not free, each with what it does already.
+fn keys_with_use(keys: &[(&str, &str)]) -> Vec<Value> {
+    keys.iter().map(|(key, does)| json!({ "key": key, "does": does })).collect()
+}
+
 /// `#rrggbb`, or `#rrggbbaa` for a colour that lets some through.
 fn to_hex(c: gpui_kit::Hsla) -> String {
     let rgb = gpui_kit::hsla_to_rgba(c);
@@ -712,7 +719,7 @@ fn tool_list() -> Vec<Value> {
             "description": "Renames texts, in English and in French together: merge patches of locales/en.json and locales/fr.json, each mapping a text's English key (see labels_find) to its new words; null puts a text back. A text renamed in one language must be renamed in the other.",
             "inputSchema": { "type": "object", "properties": { "en": { "type": "object", "additionalProperties": { "type": ["string", "null"] } }, "fr": { "type": "object", "additionalProperties": { "type": ["string", "null"] } }, "summary": summary.clone() }, "required": ["en", "fr", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
         json!({ "name": "keybindings_set", "title": "Set the keyboard shortcuts",
-            "description": "Replaces the whole list of shortcuts in keybindings.json. Each is {\"key\": \"ctrl+1\", \"action\": \"page.chat\"} (or a list of actions). A key needs ctrl, alt or cmd (or is a function key); reserved keys are refused.",
+            "description": "Replaces the whole list of shortcuts in keybindings.json: start from ui_describe's bindings to keep the others. Each is {\"key\": \"ctrl+1\", \"action\": \"page.appearance\"} (or a list of actions). A key needs ctrl, alt or cmd (or is a function key); reserved keys are refused. The app's own shortcuts (defaultBindings) work without being listed: give their key another action to replace one, or the action none to free the key.",
             "inputSchema": { "type": "object", "properties": {
                 "bindings": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "action": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10 }] } }, "required": ["key", "action"] } },
                 "summary": summary.clone() }, "required": ["bindings", "summary"], "additionalProperties": false }, "annotations": writes.clone() }),
@@ -839,6 +846,12 @@ mod tests {
         let desc = &d["structuredContent"];
         assert_eq!(desc["layout"]["startPage"], "about");
         assert_eq!(desc["settings"]["theme"], "dark");
+        // the shortcuts: the layer's, the app's own, and the keys that are not free, each with what it does
+        assert_eq!(desc["bindings"], json!([{ "key": "ctrl+1", "action": "page.about" }]));
+        let own = |key: &str, action: &str| desc["defaultBindings"].as_array().unwrap().contains(&json!({ "key": key, "action": action }));
+        assert!(own("ctrl+b", "pane.toggle") && own("ctrl+2", "pane.entry-2"), "{desc}");
+        assert!(desc["reservedKeys"].as_array().unwrap().contains(&json!({ "key": "ctrl+c", "does": "Copy" })));
+        assert!(desc["keysTakenFirst"].as_array().unwrap().iter().any(|k| k["key"] == "ctrl+left"));
         assert!(desc["colorTokens"].as_array().unwrap().iter().any(|c| c["token"] == "color.window.bg" && c["dark"].as_str().unwrap().starts_with('#')));
         let found = tool(&mut s, "labels_find", json!({ "query": "about" }));
         assert!(found["structuredContent"]["texts"].as_array().unwrap().iter().any(|t| t["renamedEn"] == "Info"), "{found}");

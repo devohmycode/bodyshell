@@ -16,6 +16,7 @@ mod app;
 mod artifacts;
 // @bodyshell:end
 mod chrome;
+mod command_palette;
 mod controls;
 mod custom;
 mod fonts;

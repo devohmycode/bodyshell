@@ -37,7 +37,11 @@ How the app uses it:
 - `theme::theme_style` puts the layer's tokens over the theme folder's style; `Palette::for_window` puts its colours over
   the theme folder's (an accent brings the colours made from it, unless the person chose their own accent).
 - `Shell::nav` draws the groups of `layout.json`; `Shell::new` opens its start page.
-- The window's `on_key_down` runs the layer's shortcuts before its own keys (it never gets a reserved one).
+- The window's `on_key_down` runs what `keys::Keymap::find` gives for a key: the layer's shortcut, else the app's own
+  (`keys::DEFAULTS`). None passes an open dialog, list or menu, nor a key that types a sign with AltGr; only the command
+  palette's own passes the palette, and closes it. **Appearance › Shortcuts** (`src/pages/shortcuts.rs`) changes them by
+  pressing the new key: `keys::rebind` writes `keybindings.json` through the change engine, so that the change is in the
+  history.
 - `i18n::tr` gives the layer's words for a text before the catalogue's.
 - `Shell::start_layer_watch` follows the files every half second, off the interface's thread (`custom::stamp`; every
   three seconds while the window is minimized): when one changes, the layer, the settings (`settings::reload_from_disk`)
@@ -130,7 +134,8 @@ What it adds:
 - **Panels** (8 at most) are pages of the navigation pane, `plugin:<plugin>/<panel>`, in the `plugins` group;
   `layout.json` moves or hides them like the app's own pages.
 - **Commands** (32 at most) run 1 to 10 of the app's actions, or the plugin's code (`bodyshell.onCommand`). Each one is
-  also an action, `plugin:<plugin>/<command>`, that `keybindings.json` can bind; `key` gives it a default key.
+  also an action, `plugin:<plugin>/<command>`, that `keybindings.json` can bind; `key` gives it a default key, which the
+  person changes in **Appearance › Shortcuts** as any other.
 - **Tools** (16 at most) are offered by the MCP server as `<plugin>__<tool>`, run in the plugin's page (loaded hidden
   when it is not shown), with 25 seconds to answer. A tool marked `destructive` asks the person before each call.
 

@@ -7,6 +7,12 @@ from the default branch.
 
 ### Added
 
+- **A command palette**, with Ctrl+K or the magnifier of the title bar: it finds a page, a tab of Appearance or an action
+  by its name, in English and in French, by a word that means the same, without accents, and forgives one wrong letter
+  (`src/command_palette.rs`). `controls::dialog_field` is its frame: a field over what it finds.
+- **The keyboard shortcuts can be changed**, in Appearance › Shortcuts, by pressing the new keys. A key that already does
+  something is said before it is taken, a key that types a sign (AltGr) or that a text field takes is refused, and each
+  action goes back to its first key. The changes are in the history of the customizations.
 - **A tree**: `controls::tree` draws rows that hold others (`TreeRow`), as one stop of the Tab key. The arrows, Home,
   End and the first letters move in it, Right and Left open and close a row, Enter chooses it, the Menu key opens its
   menu. `controls::by_folder` makes the rows of a list of files. The Components page shows one, and it installs alone.
@@ -19,6 +25,9 @@ from the default branch.
 
 ### Changed
 
+- **The shortcuts stay behind what is open**: none runs over a dialog, a list or a menu, again while the key is held, nor
+  for a sign typed with AltGr. In `keybindings.json`, the action `none` frees a key of the app, `pane.entry-<n>` shows an
+  entry of the pane, and F11, which nothing used, is no longer reserved.
 - **The app starts in the system's language**, English or French, until the person chooses one: `Lang::of_the_system`.
   Settings already saved keep the language they hold.
 - **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:

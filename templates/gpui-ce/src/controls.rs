@@ -66,6 +66,9 @@ pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_men
 mod dialog;
 pub use dialog::{dialog, dialog_button, dialog_with};
 // @bodyshell:end
+// @bodyshell:if component:dialog && component:text-field
+pub use dialog::dialog_field;
+// @bodyshell:end
 // @bodyshell:if component:dropdown-menu
 mod dropdown_menu;
 pub use dropdown_menu::{Choice, dropdown_menu, menu_button};
@@ -202,6 +205,17 @@ impl Global for Ui {}
 
 pub fn ui(cx: &mut App) -> &mut Ui {
     cx.default_global::<Ui>()
+}
+
+/// Whether a dialog, a list or a menu is open over the page: the keys are for it.
+pub fn covered(cx: &mut App) -> bool {
+    let u = ui(cx);
+    u.dialog_shown || u.popup.is_some() || u.context
+}
+
+/// Whether a dialog is already in the frame being built: a second one would share its place and its keys.
+pub fn dialog_drawn() -> bool {
+    DIALOG_DRAWN.get()
 }
 
 /// The focus of the control `id`, a stop of the Tab key. (The handle says so itself: an element's `tab_index` does not

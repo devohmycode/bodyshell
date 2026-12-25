@@ -131,6 +131,11 @@ pub fn is_known(en: &str) -> bool {
     table(Lang::Fr).is_some_and(|t| t.contains_key(en))
 }
 
+/// The French of a text of the interface, whichever language is on.
+pub fn french(en: &str) -> Option<&'static str> {
+    table(Lang::Fr)?.get(en).copied()
+}
+
 /// Every text of the interface, in English and in French.
 pub fn known_texts() -> Vec<(&'static str, &'static str)> {
     table(Lang::Fr).map(|t| t.iter().map(|(k, v)| (*k, *v)).collect()).unwrap_or_default()

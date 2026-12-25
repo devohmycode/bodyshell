@@ -26,6 +26,7 @@ pub mod orchestration;
 pub mod plugins;
 pub mod providers;
 // @bodyshell:end
+pub mod shortcuts;
 
 /// Opens a folder in the system's file manager, creating it first when it is not there yet.
 pub fn open_folder(dir: Option<PathBuf>, cx: &mut App) {

@@ -1,8 +1,9 @@
-//! Settings > Appearance, in four tabs: **Theme** (light or dark, the accent colour, the look, and under "Fine settings",
+//! Settings > Appearance, in five tabs: **Theme** (light or dark, the accent colour, the look, and under "Fine settings",
 //! folded at first, its shapes and details, its layout and the names of its colours), **Window** (its material and tint,
-//! the frosted glass inside it and its blur, animations), **Text** (the fonts, the text size, page titles) and
-//! **General** (the language, how long notifications stay, the user layer, the way back to the default appearance).
-//! Every control writes to the settings (`settings::update`), which applies and saves them.
+//! the frosted glass inside it and its blur, animations), **Text** (the fonts, the text size, page titles),
+//! **Shortcuts** (the keys of the app's actions: `shortcuts.rs`) and **General** (the language, how long notifications
+//! stay, the user layer, the way back to the default appearance). Every control writes to the settings
+//! (`settings::update`), which applies and saves them; the shortcuts are in the user layer.
 //!
 //! A shape or a detail the user has not changed follows the theme (the built-in look, or the theme folder's `[style]`);
 //! once changed, a button beside it goes back to the theme's value.
@@ -47,16 +48,25 @@ const ACCENT_FILLS: [(AccentButton, &str); 2] = [(AccentButton::Wash, tr_key("A 
 const WEIGHTS: [(f32, &str); 5] = [(400., tr_key("Regular")), (500., tr_key("Medium weight")), (600., tr_key("Semibold")), (700., tr_key("Bold")), (800., tr_key("Extra bold"))];
 
 /// A tab of the page.
-#[derive(Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
     #[default]
     Theme,
     Window,
     Text,
+    Shortcuts,
     General,
 }
 
-const TABS: [(Tab, &str); 4] = [(Tab::Theme, tr_key("Theme")), (Tab::Window, tr_key("Window")), (Tab::Text, tr_key("Text")), (Tab::General, tr_key("General"))];
+const TABS: [(Tab, &str); 5] =
+    [(Tab::Theme, tr_key("Theme")), (Tab::Window, tr_key("Window")), (Tab::Text, tr_key("Text")), (Tab::Shortcuts, tr_key("Shortcuts")), (Tab::General, tr_key("General"))];
+
+impl Tab {
+    /// Its name in English, as the code writes it.
+    pub fn title_en(self) -> &'static str {
+        TABS.iter().find(|(tab, _)| *tab == self).map_or("", |(_, name)| name)
+    }
+}
 
 fn labels<T>(choices: &[(T, &'static str)]) -> Vec<SharedString> {
     choices.iter().map(|(_, label)| SharedString::from(tr(label))).collect()
@@ -229,6 +239,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
     let tabs = controls::tabs("appearance-tabs", p, &labels(&TABS), at, move |i, _, cx| {
         let _ = shell_ref.update(cx, |this, cx| {
             this.look_tab = TABS[i].0;
+            this.shortcuts.stop();
             cx.notify();
         });
     });
@@ -241,6 +252,7 @@ pub fn render(shell: &mut Shell, p: &Palette, _window: &mut Window, cx: &mut Con
         Tab::Theme => theme_tab(shell, p, cx),
         Tab::Window => window_tab(p, cx),
         Tab::Text => text_tab(shell, p, cx),
+        Tab::Shortcuts => super::shortcuts::tab(shell, p, cx),
         Tab::General => general_tab(shell, p, cx),
     });
     page
