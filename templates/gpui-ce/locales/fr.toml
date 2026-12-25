@@ -13,13 +13,13 @@
 "Show all" = "Tout afficher"
 "Show less" = "Réduire"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 "Cut" = "Couper"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:conversation || component:toast
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree || component:conversation || component:toast
 "Copy" = "Copier"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 "Paste" = "Coller"
 "Select all" = "Tout sélectionner"
 # @bodyshell:end
@@ -167,7 +167,7 @@
 # @bodyshell:if gallery
 "Slider" = "Curseur"
 "Reset the demo" = "Réinitialiser la démonstration"
-"The 24 base controls, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
+"The 24 base controls and the tree, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base et l'arbre, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
 "Acting and typing" = "Agir et saisir"
 "Choosing" = "Choisir"
 "On top of the page" = "Par-dessus la page"
@@ -210,6 +210,7 @@
 "Name" = "Nom"
 "Kind" = "Type"
 "Size (KB)" = "Taille (Ko)"
+"Up and Down move, Right and Left open and close, the Menu key opens the menu of a row." = "Haut et Bas déplacent, Droite et Gauche ouvrent et ferment, la touche Menu ouvre le menu d'une ligne."
 "Actions" = "Actions"
 "Wrap lines" = "Renvoyer à la ligne"
 "Open a dialog" = "Ouvrir un dialogue"

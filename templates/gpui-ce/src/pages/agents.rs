@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::*;
 
-use crate::ai::chat::{Leave, Review};
+use crate::ai::chat::{Changed, Leave, Review};
 use crate::ai::composer::{self, Mention};
 use crate::app::{Page, Shell};
 use crate::i18n::{tr, tr_key};
@@ -41,6 +41,8 @@ pub struct AiDemo {
     pub activity_open: bool,
     pub output_open: bool,
     pub deck_open: bool,
+    /// The folders closed and the file chosen among those the agent changed.
+    pub changed: Changed,
     pub review: Review,
     pub leave: Leave,
     pub liked: Option<bool>,
@@ -150,6 +152,7 @@ impl AiDemo {
             activity_open: true,
             output_open: false,
             deck_open: false,
+            changed: Changed::default(),
             review: Review::Pending,
             leave: Leave::Asked,
             liked: None,

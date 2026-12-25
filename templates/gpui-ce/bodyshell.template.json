@@ -533,6 +533,17 @@
           "expander"
         ]
       },
+      "tree": {
+        "title": "Tree",
+        "description": "Rows that hold others, opened and closed: one stop of the Tab key, where the arrows, Home, End and the first letters move, Enter chooses and the Menu key opens a row's menu; a list of files is put by folder (`tree`, `TreeRow`, `by_folder`).",
+        "files": [
+          "src/controls/tree.rs",
+          "src/controls/context_menu.rs"
+        ],
+        "aliases": [
+          "file-tree"
+        ]
+      },
       "agent-look": {
         "title": "Agent look",
         "description": "What the agent components share: Zeron's palette of hues, an agent's states with their icon, dot and pill, the code's wash and face, key hints and figures (`look::hue`, `look::status_pill`, `look::mono`).",
@@ -607,7 +618,8 @@
           "agent-look",
           "provider-identity",
           "button",
-          "spinner"
+          "spinner",
+          "tree"
         ],
         "aliases": [
           "chat",

@@ -23,7 +23,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 97:
+From `src/pages/components.rs`, line 100:
 
 ```rust
 let name_error = typed.chars().any(|c| c.is_ascii_digit());

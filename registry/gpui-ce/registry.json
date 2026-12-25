@@ -140,7 +140,8 @@
         "agent-look",
         "button",
         "provider-identity",
-        "spinner"
+        "spinner",
+        "tree"
       ]
     },
     {
@@ -369,6 +370,18 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
+      "categories": [
+        "core"
+      ],
+      "registryDependencies": [
+        "base"
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Rows that hold others, opened and closed: one stop of the Tab key, where the arrows, Home, End and the first letters move, Enter chooses and the Menu key opens a row's menu; a list of files is put by folder (`tree`, `TreeRow`, `by_folder`).",
       "categories": [
         "core"
       ],

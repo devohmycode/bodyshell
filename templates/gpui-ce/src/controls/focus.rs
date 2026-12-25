@@ -83,11 +83,14 @@ fn show(areas: &[Area], mut at: Bounds<Pixels>, window: &mut Window, cx: &mut Ap
     }
 }
 
+/// Brings into view the row at `at` of the control being laid out, which moves the keyboard among its rows by itself.
+pub(super) fn into_view(at: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+    let areas = ui(cx).kept.areas.clone();
+    show(&areas, at, window, cx);
+}
+
 /// `area`, an element with an id that scrolls (`overflow_y_scroll`, `overflow_x_scroll`): a control in it that the
 /// keyboard reaches comes into view.
-// @bodyshell:if !agents
-#[allow(dead_code)]
-// @bodyshell:end
 pub fn scroll_area(area: Stateful<Div>) -> ScrollArea {
     ScrollArea { area, scroll: None, hidden: (px(0.), px(0.)) }
 }
@@ -105,9 +108,6 @@ pub struct ScrollArea {
     hidden: (Pixels, Pixels),
 }
 
-// @bodyshell:if !agents
-#[allow(dead_code)]
-// @bodyshell:end
 impl ScrollArea {
     /// What floats over the area hides `top` and `bottom` of its height: a control comes into view between them.
     pub fn under(mut self, top: Pixels, bottom: Pixels) -> Self {
@@ -187,9 +187,6 @@ impl RenderOnce for TabStop {
 }
 
 /// The `field` in which the text of `state` is typed (`Textarea::new`), as a stop of the Tab key.
-// @bodyshell:if !agents
-#[allow(dead_code)]
-// @bodyshell:end
 pub fn text_stop<S: Focusable, E: IntoElement>(state: &Entity<S>, field: impl FnOnce(&Entity<S>) -> E) -> Div {
     let of = state.clone();
     div().w_full().child(field(state)).reached(ElementId::View(state.entity_id()), move |cx| of.read(cx).focus_handle(cx))
@@ -197,8 +194,24 @@ pub fn text_stop<S: Focusable, E: IntoElement>(state: &Entity<S>, field: impl Fn
 
 /// For a control that tracks a focus of its own, a stop of the Tab key: `focus` tells it, `id` names the control.
 pub(super) trait Reached: InteractiveElement + Sized {
-    fn reached(mut self, id: impl Into<ElementId>, focus: impl Fn(&App) -> FocusHandle + 'static) -> Self {
-        let id = id.into();
+    fn reached(self, id: impl Into<ElementId>, focus: impl Fn(&App) -> FocusHandle + 'static) -> Self {
+        self.noted(id.into(), focus, true)
+    }
+
+    /// The same for a control that does not track its `focus` yet.
+    fn stop(self, id: impl Into<ElementId>, focus: &FocusHandle) -> Self {
+        let held = focus.clone();
+        self.track_focus(focus).reached(id, move |_| held.clone())
+    }
+
+    /// The same for a control that may be longer than the view: it brings the keyboard's row there itself ([`into_view`]).
+    fn stop_of_rows(self, id: impl Into<ElementId>, focus: &FocusHandle) -> Self {
+        let held = focus.clone();
+        self.track_focus(focus).noted(id.into(), move |_| held.clone(), false)
+    }
+
+    /// Notes the control at each draw; `whole` when it comes into view as one.
+    fn noted(mut self, id: ElementId, focus: impl Fn(&App) -> FocusHandle + 'static, whole: bool) -> Self {
         self.interactivity().on_prepaint(move |drawn, window, cx| {
             let focus = focus(cx);
             let focused = focus.is_focused(window);
@@ -210,18 +223,11 @@ pub(super) trait Reached: InteractiveElement + Sized {
             }
             // (once: the wheel may then take it out of view)
             let just = kept.at.replace(stop.clone()).is_none_or(|at| at.focus != stop.focus);
-            if just && window.last_input_was_keyboard() {
-                let areas = ui(cx).kept.areas.clone();
-                show(&areas, drawn.bounds, window, cx);
+            if just && whole && window.last_input_was_keyboard() {
+                into_view(drawn.bounds, window, cx);
             }
         });
         self
-    }
-
-    /// The same for a control that does not track its `focus` yet.
-    fn stop(self, id: impl Into<ElementId>, focus: &FocusHandle) -> Self {
-        let held = focus.clone();
-        self.track_focus(focus).reached(id, move |_| held.clone())
     }
 }
 

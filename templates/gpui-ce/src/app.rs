@@ -254,6 +254,9 @@ pub struct Demo {
     pub list: controls::Selection,
     pub sort: Option<controls::Sort>,
     pub row: Option<usize>,
+    /// The folders of the tree that are closed, and the file chosen in it.
+    pub closed: std::collections::HashSet<String>,
+    pub file: Option<String>,
     /// Whether the pretend task of the spinner and the progress bar runs.
     pub working: bool,
     /// The setting the menu ticks.
@@ -278,9 +281,20 @@ impl Default for Demo {
             list: controls::Selection::single(0),
             sort: None,
             row: None,
+            closed: ["src/pages/".to_string()].into(),
+            file: Some("src/app.rs".into()),
             working: true,
             wrap: true,
             notice_open: false,
+        }
+    }
+}
+
+impl Demo {
+    /// Opens or closes a folder of the tree.
+    pub fn fold(&mut self, folder: &str) {
+        if !self.closed.remove(folder) {
+            self.closed.insert(folder.to_string());
         }
     }
 }

@@ -1,14 +1,14 @@
 //! The base controls, drawn by hand on the palette with the look's shapes (smoothed corners, a sheen on glass). Each of
-//! the 24 base components of `docs/gui-components.md` has a file of its own in `src/controls/` (the gallery's
-//! Components page shows each one), and a few files hold what several of them share: `common.rs` (the focus ring, the
-//! knob's shadow), `focus.rs` (what the Tab key reaches, and where the focus goes when its control is gone), `keys.rs`
-//! (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and
-//! `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu takes too). This file declares them,
-//! re-exports what they offer (`controls::button`, `controls::dialog`, …) and keeps the state they share. Each control
-//! is a plain function that returns an element; state lives with the caller (or in [`Ui`] for what only matters to the
-//! interface: open popups, open expanders, toasts). Menus, lists, the dialog and islands are glass (`theme::glass`):
-//! they blur what is under them. Each control has a role and a name for assistive technology (gpui-ce's AccessKit
-//! tree), and the keys the base asks.
+//! the 24 base components of `docs/gui-components.md`, and the tree besides, has a file of its own in `src/controls/`
+//! (the gallery's Components page shows each one), and a few files hold what several of them share: `common.rs` (the
+//! focus ring, the knob's shadow), `focus.rs` (what the Tab key reaches, and where the focus goes when its control is
+//! gone), `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's
+//! popup) and `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu takes too). This file
+//! declares them, re-exports what they offer (`controls::button`, `controls::dialog`, …) and keeps the state they share.
+//! Each control is a plain function that returns an element; state lives with the caller (or in [`Ui`] for what only
+//! matters to the interface: open popups, open expanders, toasts). Menus, lists, the dialog and islands are glass
+//! (`theme::glass`): they blur what is under them. Each control has a role and a name for assistive technology
+//! (gpui-ce's AccessKit tree), and the keys the base asks.
 //!
 //! Each component's two lines below (its `mod` and its `pub use`) sit in a block of its own, so that the component
 //! can be installed alone (`create-bodyshell add`); `popup.rs` and `context_menu.rs` come with the components that use
@@ -17,8 +17,8 @@
 //!
 //! The functions themselves, the expander and the slider's handling come from rustyfiles
 //! (`rf-app/src/settings_view.rs`, MIT).
-// @bodyshell:if !gallery
-// (the controls this app does not use yet stay ready: the gallery's Components page shows them all)
+// @bodyshell:if !gallery || !agents
+// (the controls this app does not use yet stay ready: the gallery's Components page and the AI agents pages use them all)
 #![allow(dead_code, unused_imports)]
 // @bodyshell:end
 
@@ -58,7 +58,7 @@ pub use common::{MenuRun, focus_ring, with_field_edge};
 mod confirm_dialog;
 pub use confirm_dialog::confirm_dialog;
 // @bodyshell:end
-// @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+// @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 mod context_menu;
 pub use context_menu::{ContextMenuExt, MenuItem, close_context_menu, context_menu_layer, edit_menu, open_context_menu};
 // @bodyshell:end
@@ -75,9 +75,6 @@ mod empty_state;
 pub use empty_state::empty_state;
 // @bodyshell:end
 mod focus;
-// @bodyshell:if !agents
-#[allow(unused_imports)]
-// @bodyshell:end
 pub use focus::{focus_lost, scroll_area, scroll_area_of, tab_stop, text_stop};
 mod heading;
 pub use heading::{page_header, section};
@@ -144,6 +141,10 @@ pub use tone::Tone;
 // @bodyshell:if component:tooltip
 mod tooltip;
 pub use tooltip::tooltip_button;
+// @bodyshell:end
+// @bodyshell:if component:tree
+mod tree;
+pub use tree::{Filed, TreeRow, by_folder, tree};
 // @bodyshell:end
 
 // ---------------------------------------------------------------- interface state

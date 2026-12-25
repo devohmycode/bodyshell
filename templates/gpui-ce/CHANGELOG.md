@@ -5,6 +5,20 @@ from the default branch.
 
 ## Unreleased
 
+### Added
+
+- **A tree**: `controls::tree` draws rows that hold others (`TreeRow`), as one stop of the Tab key. The arrows, Home,
+  End and the first letters move in it, Right and Left open and close a row, Enter chooses it, the Menu key opens its
+  menu. `controls::by_folder` makes the rows of a list of files. The Components page shows one, and it installs alone.
+- **The keyboard opens the context menus**, with the Menu key or Shift+F10, under what has the focus. The arrows, Home,
+  End and the first letters move in a context menu, opened with the mouse too; Enter and Space choose, Escape and Tab
+  close it. `context_menu` now asks for an element that takes children.
+
+### Changed
+
+- **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:
+  what the person closed and chose (`chat::Changed`), and what choosing a row does.
+
 ### Fixed
 
 - **Two texts had no French in a project with the gallery and without the AI agents pages** (`--profile minimal --with

@@ -146,7 +146,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Pages Home, Appearance, About | `src/pages/` |
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Contrasts a palette must have, a theme's faint colours raised to them | `src/legible.rs` |
-| Base controls, the 24 base components | `src/controls.rs`, `src/controls/` |
+| Base controls: the 24 base components and the tree | `src/controls.rs`, `src/controls/` |
 | Agent components' hues and states (also used by the base pages) | `src/ai/look.rs` |
 | Built-in fonts (Instrument Sans, JetBrains Mono, Geist, Barlow, Barlow Condensed) | `src/fonts.rs`, `assets/fonts/` |
 | Languages: English texts in the code, their French | `src/i18n.rs`, `locales/fr.toml` |
@@ -387,16 +387,16 @@ again within a second of a change.
 ## Components
 
 The app has the 24 base components every Bodyshell desktop template offers (`docs/gui-components.md` in the Bodyshell
-repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
-each one with its files. Each control is a function that takes the palette and returns an element; the state stays
-with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
-a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `focus.rs` (what
-the Tab key reaches, and where the focus goes when its control is gone), `keys.rs` (the keys that
-move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
-menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
-they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
-(`Ui`: open popups, open expanders, toasts, focus). The manifest lists, for each component, its file first, then the
-shared files it uses and the components it needs.
+repository), under the same names, and a tree besides, for rows that hold others: `npx create-bodyshell list
+--components` lists them, and the manifest declares each one with its files. Each control is a function that takes the
+palette and returns an element; the state stays with the caller. Each component has a file of its own in `src/controls/`
+(`button.rs`, `dialog.rs`, `select.rs` …), and a few files hold what several of them share: `common.rs` (the focus ring,
+the edge of a field, the knob's shadow, the breaks of a long path), `focus.rs` (what the Tab key reaches, and where the
+focus goes when its control is gone), `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the
+drop-down list's and menu's popup) and `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu
+takes too). `src/controls.rs` declares them, re-exports what they offer, so a page calls `controls::button` or
+`controls::dialog`, and keeps the interface state they share (`Ui`: open popups, open expanders, toasts, focus). The
+manifest lists, for each component, its file first, then the shared files it uses and the components it needs.
 
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
 pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
@@ -425,6 +425,7 @@ The **Components** page shows each one, with its states.
 | `tabs` | `tabs`, `tabs_icons` |
 | `list`: one or several selected | `list` with `ListRow` and `Selection` |
 | `table`: sorted by a column | `table` with `Column` and `Sort` |
+| `tree`: rows that hold others, open or closed; files by folder | `tree` with `TreeRow`s, `by_folder` |
 | `dialog`, `confirm-dialog` (glass card) | `dialog`, `dialog_with`, `dialog_button`, `confirm_dialog` |
 | `dropdown-menu` (glass panel) | `dropdown_menu` with `MenuItem`s, `menu_button` with `Choice`s |
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
@@ -437,25 +438,26 @@ The **Components** page shows each one, with its states.
 | `card`: a title, content, actions; a setting row | `card_with`, `card`, `panel` |
 | `separator`: across, down | `separator`, `separator_vertical` |
 | `collapsible` | `expander` and its rows `sub` |
-| Context menu on right click (glass panel) | `.context_menu(…)` (trait `ContextMenuExt`) with `MenuItem`s, `context_menu_layer` at the root |
+| Context menu on a right click or the Menu key (glass panel) | `.context_menu(…)` (trait `ContextMenuExt`) with `MenuItem`s, `context_menu_layer` at the root |
 | A text field's edit menu, in the interface's language | `field_menu!(state)` passed to the field's `context_menu`, `edit_menu` |
 | Page title, section title, island | `page_header`, `section`, `island` |
 
 Every control has a role and a name for assistive technology (gpui-ce's AccessKit tree: `role`, `aria_label`,
 `aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of tabs,
-a list and a table's body are one stop each, moved through with the arrows. A drop-down list or menu that is open, from
-the keys or with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab
-closes it and goes on. The control Tab reaches comes into view in whatever scrolls round it. When the control that has
-the focus leaves the screen, the keyboard goes on from its place: a row that left its list gives the focus to the row
-next to it; after anything else the page holds it, so the shortcuts go on answering, and Tab goes to the control that
-followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes part with `tab_stop` round its own rows and
-buttons, `text_stop` round a text area and `scroll_area` round what scrolls. The control the keys go to wears a ring, in
-the accent, or in the ink of the text where the accent would not show; on what a colour fills, it is drawn apart, inside
-the edge of a filled button, in the ink of its words, and round a switch. It stands out 3 to 1 at least from the page
-and from the control, in every theme of the library and with every accent offered (a test checks it). The window's root
-calls `controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner
-and the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
-back out of it when it closes.
+a list, a table's body and a tree are one stop each, moved through with the arrows. In a tree, Right opens a row, then
+goes to the first one it holds; Left closes it, then goes to the one it is in; the first letters of a row go to it, and
+the Menu key opens its menu. A drop-down list or menu that is open, from the keys or with a click, keeps them: the
+arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab closes it and goes on. The control Tab reaches
+comes into view in whatever scrolls round it. When the control that has the focus leaves the screen, the keyboard goes
+on from its place: a row that left its list gives the focus to the row next to it; after anything else the page holds
+it, so the shortcuts go on answering, and Tab goes to the control that followed (`focus_lost`, called by `on_focus_lost`
+in `app.rs`). A page takes part with `tab_stop` round its own rows and buttons, `text_stop` round a text area and
+`scroll_area` round what scrolls. The control the keys go to wears a ring, in the accent, or in the ink of the text
+where the accent would not show; on what a colour fills, it is drawn apart, inside the edge of a filled button, in the
+ink of its words, and round a switch. It stands out 3 to 1 at least from the page and from the control, in every theme
+of the library and with every accent offered (a test checks it). The window's root calls `controls::begin_frame` and
+`controls::end_frame` around its draw: they read the Animations setting (the spinner and the progress bar only breathe
+when the system asks for less motion) and move the focus into a dialog that opens and back out of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
 root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
@@ -476,21 +478,24 @@ declares `mod ai;`. They read no setting: the app hands the providers' colours o
 `settings::init` calls; without it, the providers wear their colours.
 
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
-keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
-the slider's keys, the toasts' clock and the places they share. On the Components page, in English and in French,
-these were checked by hand: every control drawn with its states; Tab from one control to the next; the arrows in the
-tabs, the list, the table, the radio group, the drop-down list and the menu; the focus put on a dialog's safe answer,
-kept among its buttons by Tab, and given back on Escape; a toast, its action, its opening and the pointer that holds
-it; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen reader says, the less-motion
-look. gpui-ce can drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not
-use yet.
+tree's keys, the place of its keyboard row and the files put by folder, the keys shared by the tabs, the radio group and
+the menus (arrows, Home, End, Page Up and Page Down, the first letters), the slider's keys, the toasts' clock and the
+places they share. On the Components page, in English and in French, these were checked by hand: every control drawn
+with its states; Tab from one control to the next; the arrows in the tabs, the list, the table, the tree, the radio
+group, the drop-down list and the menu; a tree's row opened, closed, and its menu opened with the Menu key; the focus
+put on a dialog's safe answer, kept among its buttons by Tab, and given back on Escape; a toast, its action, its opening
+and the pointer that holds it; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen
+reader says, the less-motion look. gpui-ce can drive a window in a test (`TestApp`, behind its `test-support` feature),
+which this template does not use yet.
 
 Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 
 A context menu goes on any element: `.context_menu(|window, cx| vec![MenuItem::new(tr("Copy"), …).icon(L::Copy)
-.keys("Ctrl+C"), MenuItem::separator(), MenuItem::new(tr("Delete"), …).danger()])`. It opens where the pointer is,
-over everything, and closes on Escape, a choice or a click beside it. GPUI Kit's text fields have their own menu (in
-English, and native under Windows): `field_menu!` replaces it with the glass menu in the interface's language.
+.keys("Ctrl+C"), MenuItem::separator(), MenuItem::new(tr("Delete"), …).danger()])`. A right click opens it where the
+pointer is; the Menu key or Shift+F10 opens it under the element, while the focus is on it or on a control inside it.
+The arrows, Home, End and the first letters move in it, Enter and Space choose; Escape, Tab, a choice or a click beside
+it closes it. GPUI Kit's text fields have their own menu (in English, and native under Windows): `field_menu!` replaces
+it with the glass menu in the interface's language.
 
 <!-- @bodyshell:if agents -->
 ## AI agents
@@ -516,7 +521,7 @@ to show the views. The state is in `src/pages/agents.rs` (`AiDemo`), to be repla
 
 | Page | What it shows | Components |
 |---|---|---|
-| Conversation | A session: a message with attached files, a foldable thought, an activity tree (reads, searches, commands and their output folded in a fade), a reply in Markdown, delegated sub-agents, changed files to accept or reject, a request for leave to run a command, an artifact card, feedback. Header and composer on glass, over the thread that scrolls under them | `ai/chat.rs`, `ai/markdown.rs`, `pages/chat.rs` |
+| Conversation | A session: a message with attached files, a foldable thought, an activity tree (reads, searches, commands and their output folded in a fade), a reply in Markdown, delegated sub-agents, changed files by folder to accept or reject, a request for leave to run a command, an artifact card, feedback. Header and composer on glass, over the thread that scrolls under them | `ai/chat.rs`, `ai/markdown.rs`, `pages/chat.rs` |
 | Composer (in Conversation) | A glass pill: foldable to-do list, attachments, a field that grows, `@` file or folder, `/` command, `$` skill (↑ ↓, Enter or Tab, Escape), model and effort picker, access mode, folder, branch, context ring (amber at 75 %, red at 90 %). Enter sends, Shift+Enter goes to the next line, ↑ ↓ bring back the messages sent (while the draft is empty or holds one of them), `/clear` empties | `ai/composer.rs`, `ai/usage.rs` |
 | Orchestration | An agent that splits the task for four others: a graph of glass nodes on a field of dots, links that move during the work, a timeline with the present moment and a rate limit, messages between agents; pause, resume, restart | `pages/orchestration.rs` |
 | Comparison | The same task given to three agents, side by side (time, tokens, cost, tests, lines, the best marked, "Prefer"); solo, multi-agent or both benchmarks, in grouped bars with tooltips; cost against score | `pages/compare.rs` |

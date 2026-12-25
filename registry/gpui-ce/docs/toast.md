@@ -21,7 +21,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 280:
+From `src/pages/components.rs`, line 310:
 
 ```rust
 let undo: MenuRun = Rc::new(act(cx, |this, _| this.demo.last_action = tr("Undone").into()));

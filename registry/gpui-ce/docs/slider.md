@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 174:
+From `src/pages/components.rs`, line 177:
 
 ```rust
 let level_to = {

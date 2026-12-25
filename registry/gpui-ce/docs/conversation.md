@@ -14,13 +14,13 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 ## What it brings
 
 - `src/ai/chat.rs`
-- the components it uses: [agent-look](agent-look.md), [button](button.md), [provider-identity](provider-identity.md), [spinner](spinner.md)
-- 29 texts in `locales/fr.toml`
+- the components it uses: [agent-look](agent-look.md), [button](button.md), [provider-identity](provider-identity.md), [spinner](spinner.md), [tree](tree.md)
+- 28 texts in `locales/fr.toml`
 - `pub mod chat;` in `src/ai/mod.rs`
 
 ## Example
 
-From `src/pages/chat.rs`, line 311:
+From `src/pages/chat.rs`, line 321:
 
 ```rust
 chat::approval(p, pr, "git push origin migration-api", tr("Pushing the branch publishes it to the shared repository: the agent asks first."), ai.leave, colored, {
