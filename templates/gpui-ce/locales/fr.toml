@@ -260,6 +260,8 @@
 # @bodyshell:if agents || gallery
 "List" = "Liste"
 "Grid" = "Grille"
+"Document" = "Document"
+"Spreadsheet" = "Feuille de calcul"
 # @bodyshell:end
 # @bodyshell:if gallery
 "Columns" = "Colonnes"
@@ -720,7 +722,6 @@
 "Read 2 files · ran 2 commands · edited 2 files" = "Lu 2 fichiers · lancé 2 commandes · modifié 2 fichiers"
 "Pushing the branch publishes it to the shared repository: the agent asks first." = "Pousser la branche la publie sur le dépôt partagé : l'agent demande avant."
 "Migration plan" = "Plan de migration"
-"Document" = "Document"
 "Copy the message" = "Copier le message"
 "Send (Enter)" = "Envoyer (Entrée)"
 "Attach a file" = "Joindre un fichier"
@@ -813,7 +814,6 @@
 "Spreadsheets" = "Feuilles de calcul"
 "Data" = "Données"
 "Whiteboard" = "Tableau blanc"
-"Spreadsheet" = "Feuille de calcul"
 "Dashboard" = "Tableau de bord"
 "Markdown document" = "Document Markdown"
 "New document" = "Nouveau document"

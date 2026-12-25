@@ -3,6 +3,13 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Fixed
+
+- **Two texts had no French in a project with the gallery and without the AI agents pages** (`--profile minimal --with
+  gallery`): its tests failed.
+
 ## 0.8.0 — 2026-12-25
 
 ### Added
