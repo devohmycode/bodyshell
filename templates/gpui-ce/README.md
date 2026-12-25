@@ -84,11 +84,16 @@ Under Linux you need `libxkbcommon-dev`, `libxkbcommon-x11-dev` and a Vulkan dri
 | `BODYSHELL_SAFE_MODE=1` | Starts without the user layer (as `--safe-mode` or Shift held) |
 | `BODYSHELL_NO_BACKDROP=1` | A solid window for this run, as on a system without materials |
 | `RUST_LOG=debug` | A detailed log in the console (`warn` by default) |
+| `GPUI_SOFTWARE_RENDERER=1` | Under Windows, draws with the processor from the start, as the app does by itself when the graphics card cannot open the window |
 
 Good to know:
 
 - Under Windows 11, the blur goes through gpui-ce's DirectX 11 renderer. Under Linux, gpui-ce draws with wgpu: the blur
   of menus, the dialog, islands and text works the same, but the window itself is solid.
+- Under Windows, when the graphics card refuses to draw the window (in a virtual machine, or with a failing driver), the
+  processor draws it: the app looks the same and costs more to move. When that fails too, a message says why before the
+  app closes. A card lost while the window is open does not close the app: the window is drawn again with it, or with
+  the processor when it refuses.
 - The window is transparent where nothing is painted, but the dark glass (`window_bg`, 78 % in the dark) lets little
   of the desktop show, above all a dark one. The **Window tint** setting (Appearance › Window) lightens it.
 - On closing, gpui-ce writes a few window handle errors to the console (`window not found`, `0x80070578`); when a
@@ -124,9 +129,9 @@ window once for each glass, which `vendor/gpui_ce_windows` changes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
-- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with two changes (`THIRD_PARTY_NOTICES.md` says
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with three changes (`THIRD_PARTY_NOTICES.md` says
   which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
-  version, make the two changes again in its `gpui_ce_windows`, or take out the folder and the patch.
+  version, make the three changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -158,7 +163,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
 | Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
-| gpui-ce's Windows platform with two changes: the blur worked out where it shows, a web view above the scene | `vendor/gpui_ce_windows` |
+| gpui-ce's Windows platform with three changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:

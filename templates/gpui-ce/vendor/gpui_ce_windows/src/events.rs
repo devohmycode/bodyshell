@@ -1,3 +1,4 @@
+// Changed by Bodyshell: a graphics card that is lost does not close the app (see `THIRD_PARTY_NOTICES.md`).
 use std::{cell::Cell, rc::Rc, sync::atomic::Ordering};
 
 use anyhow::Context as _;
@@ -1328,7 +1329,13 @@ impl WindowsWindowInner {
             .borrow_mut()
             .handle_device_lost(&devices)
         {
-            panic!("Device lost: {err}");
+            // Bodyshell: a graphics card may give a device, then refuse what a window draws with (see
+            // `WindowsPlatform::open_window`). The window stays as it is until the processor draws it, from the next
+            // vsync on.
+            log::error!("the graphics card is lost, the processor will draw: {err:#}");
+            draw_in_software();
+            self.state.invalidate_devices.store(true, Ordering::Release);
+            return Some(0);
         }
         // Make sure the first `draw_window` after recovery (whether it comes
         // from the forced WM_GPUI_FORCE_UPDATE_WINDOW or a stray WM_PAINT in

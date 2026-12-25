@@ -1,3 +1,7 @@
+// Changed by Bodyshell: Windows' software adapter may draw in the place of a graphics card (see
+// `THIRD_PARTY_NOTICES.md`).
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use anyhow::{Context, Result};
 use gpui_util::ResultExt;
 use itertools::Itertools;
@@ -13,12 +17,40 @@ use windows::Win32::{
             D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext,
         },
         Dxgi::{
-            CreateDXGIFactory2, DXGI_CREATE_FACTORY_DEBUG, DXGI_CREATE_FACTORY_FLAGS,
-            DXGI_ERROR_NOT_FOUND, IDXGIAdapter1, IDXGIFactory6,
+            CreateDXGIFactory2, DXGI_ADAPTER_FLAG_SOFTWARE, DXGI_CREATE_FACTORY_DEBUG,
+            DXGI_CREATE_FACTORY_FLAGS, DXGI_ERROR_NOT_FOUND, IDXGIAdapter1, IDXGIFactory6,
         },
     },
 };
 use windows::core::Interface;
+
+/// Bodyshell: set to `1`, draws with the processor (Windows' own software adapter) instead of a graphics card.
+pub const SOFTWARE_RENDERER_ENV: &str = "GPUI_SOFTWARE_RENDERER";
+
+/// Bodyshell: set when the graphics card has refused a window (see [`draw_in_software`]).
+static SOFTWARE_RENDERER: AtomicBool = AtomicBool::new(false);
+
+/// Bodyshell: whether the devices made from now on draw with the processor.
+pub(crate) fn draws_in_software() -> bool {
+    SOFTWARE_RENDERER.load(Ordering::Relaxed)
+        || std::env::var_os(SOFTWARE_RENDERER_ENV).is_some_and(|value| value == "1")
+}
+
+/// Bodyshell: leaves the graphics cards alone for the rest of the run: the devices made from now on draw with the
+/// processor, those that replace lost ones too.
+pub(crate) fn draw_in_software() {
+    SOFTWARE_RENDERER.store(true, Ordering::Relaxed);
+}
+
+/// Bodyshell: what a window that could not make its renderer says, for `WindowsPlatform::open_window` to know it by.
+#[derive(Debug)]
+pub(crate) struct RendererRefused;
+
+impl std::fmt::Display for RendererRefused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Creating DirectX renderer")
+    }
+}
 
 pub(crate) fn try_to_recover_from_device_lost<T>(mut f: impl FnMut() -> Result<T>) -> Result<T> {
     (0..5)
@@ -108,6 +140,7 @@ fn get_adapter(
     ID3D11DeviceContext,
     D3D_FEATURE_LEVEL,
 )> {
+    let software_only = draws_in_software();
     for adapter_index in 0.. {
         let adapter: IDXGIAdapter1 = match unsafe { dxgi_factory.EnumAdapters(adapter_index) } {
             Ok(adapter) => adapter.cast()?,
@@ -115,6 +148,9 @@ fn get_adapter(
             Err(error) => return Err(error.into()),
         };
         if let Ok(desc) = unsafe { adapter.GetDesc1() } {
+            if software_only && desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32 == 0 {
+                continue;
+            }
             let gpu_name = String::from_utf16_lossy(&desc.Description)
                 .trim_matches(char::from(0))
                 .to_string();

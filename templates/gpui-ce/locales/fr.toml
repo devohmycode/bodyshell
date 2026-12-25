@@ -341,6 +341,9 @@
 "Theme's" = "Du thème"
 "Theme's ({value})" = "Du thème ({value})"
 "Language" = "Langue"
+# (the message of a start that fails: src/platform.rs)
+"{app} cannot open its window." = "{app} ne peut pas ouvrir sa fenêtre."
+"Update Windows and the graphics card's driver, then start the app again." = "Mettez à jour Windows et le pilote de la carte graphique, puis relancez l'application."
 "The language of the interface. The system's until you choose another." = "La langue de l'interface. Celle du système, tant que vous n'en choisissez pas une autre."
 "Keep notifications on screen" = "Garder les notifications à l'écran"
 "They stay until you click their close button." = "Elles restent jusqu'à ce que vous cliquiez sur leur bouton de fermeture."

@@ -53,6 +53,9 @@ fn main() {
         std::process::exit(custom::mcp::run());
     }
     let safe_mode = args.iter().any(|a| a == "--safe-mode");
+    // (what is said before the settings are read)
+    i18n::set(i18n::Lang::of_the_system());
+    platform::say_why_the_start_fails();
     // (`AllAssets`: the Lucide icons that `Icon` draws)
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
@@ -79,7 +82,9 @@ fn main() {
         };
         // asked for at creation, so the first frame already has its material
         let options = theme::with_window_material(options, theme::window_material(app::material_of(settings::get(cx).effective_backdrop()), cx));
-        gpui_kit::open_window(options, cx, move |window, cx| cx.new(|cx| app::Shell::new(window, cx, safe))).expect("the main window opens");
+        gpui_kit::open_window(options, cx, move |window, cx| cx.new(|cx| app::Shell::new(window, cx, safe)))
+            .unwrap_or_else(|error| panic!("{error:#}"));
+        platform::window_opened();
         cx.activate(true);
     });
 }

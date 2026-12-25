@@ -29,6 +29,11 @@ from the default branch.
 
 ### Fixed
 
+- **An app whose graphics card refuses to draw opens all the same**, under Windows. A card may give a device, then refuse
+  what the window draws with, as in a virtual machine: the app closed at once and said nothing. The processor now draws
+  (Windows' own software adapter), as `GPUI_SOFTWARE_RENDERER=1` asks for from the start. A start that fails all the same
+  says why in a message of the system's. And a card lost while the window is open, when its driver is updated or stops,
+  no longer closes the app: the window is drawn again with it, or with the processor.
 - **Two texts had no French in a project with the gallery and without the AI agents pages** (`--profile minimal --with
   gallery`): its tests failed.
 
