@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 366:
+From `src/pages/components.rs`, line 396:
 
 ```rust
 let group = controls::expander(

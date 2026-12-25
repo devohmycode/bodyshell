@@ -17,7 +17,7 @@ use crate::ai::{look, markdown, provider};
 use crate::app::{Shell, act, act_window};
 use crate::artifacts::state::{Confirm, View};
 use crate::artifacts::{Artifact, Attachment, author_name, now, store, when};
-use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem};
+use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem, TreeRow};
 use crate::settings;
 use crate::theme::{self, Glass, Palette};
 use crate::i18n::{self, tr, tr_with};
@@ -105,21 +105,13 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
 /// The artifacts, the one open lit, under a way back to the gallery.
 fn list(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
     let st = &shell.artifacts;
-    let (lit, hover) = (p.secondary_bg, p.secondary_hover);
-    let open = st.open.clone().unwrap_or_default();
     let now = now();
-    let rows = st.items.iter().enumerate().map(|(i, a)| {
-        let on = a.id == open;
+    let rows = st.items.iter().map(|a| {
         let id = a.id.clone();
-        h_flex()
-            .id(("artifact-side-row", i))
-            .p_2()
+        let face = h_flex()
+            .py(px(4.))
             .gap_2()
             .items_center()
-            .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
-            .cursor_pointer()
-            .when(on, |d| d.bg(lit))
-            .when(!on, |d| d.hover(move |s| s.bg(hover)))
             .child(kind_mark(p, a.meta.kind, 28.))
             .child(
                 v_flex()
@@ -128,9 +120,11 @@ fn list(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> A
                     .child(div().text_sm().font_weight(FontWeight::MEDIUM).truncate().child(a.meta.title.clone()))
                     .child(look::meta(p, format!("{} · {}", a.meta.kind.one(), when(a.updated(), now))).truncate()),
             )
-            .child(author(p, a.last_author(), 16., colored))
-            .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.open(&id, window, cx))))
+            .child(author(p, a.last_author(), 16., colored));
+        let open = act_window(cx, move |this, window, cx| this.artifacts.open(&id, window, cx));
+        TreeRow::new(a.id.clone(), a.meta.title.clone(), face, open).chosen(st.open.as_deref() == Some(a.id.as_str()))
     });
+    let rows = rows.collect();
     v_flex()
         .w(px(250.))
         .h_full()
@@ -140,7 +134,7 @@ fn list(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>) -> A
         .child(
             h_flex().p_2().child(controls::button_of("artifact-back", p, ButtonKind::Subtle, Some(L::ArrowLeft), tr("Artifacts"), act(cx, |this, cx| this.artifacts.close(cx)))),
         )
-        .child(div().id("artifact-side-list").flex_1().min_h_0().overflow_y_scroll().px_2().pb_2().child(v_flex().gap_1().children(rows)))
+        .child(controls::scroll_area(div().id("artifact-side-list").flex_1().min_h_0().overflow_y_scroll().px_2().pb_2().child(controls::tree("artifact-side", p, tr("Artifacts"), rows))))
         .into_any_element()
 }
 
@@ -153,12 +147,19 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
     let version = st.version.min(a.meta.versions.len().saturating_sub(1));
     let who = a.meta.versions.get(version).map_or(a.meta.by.as_str(), |v| v.author.as_str());
     let newest = version + 1 >= a.meta.versions.len();
-    let hover = p.secondary_hover;
+    let (hover, focus) = (p.secondary_hover, controls::focus_ring(p));
+    let version_name = tr_with("Version {n} of {total}", &[("n", &(version + 1)), ("total", &a.meta.versions.len())]);
     let version_button = h_flex()
         .id("version-button")
+        .role(Role::Button)
+        .aria_label(version_name.clone())
+        .aria_expanded(st.version_menu)
         .h(px(28.))
-        .pl_1()
-        .pr_2()
+        .pl(px(3.))
+        .pr(px(7.))
+        .border_1()
+        .border_color(transparent_black())
+        .focus_visible(move |s| s.border_color(focus))
         .gap_2()
         .items_center()
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
@@ -166,7 +167,7 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .child(author(p, who, 20., colored))
-        .child(div().text_xs().font_weight(FontWeight::MEDIUM).whitespace_nowrap().child(tr_with("Version {n} of {total}", &[("n", &(version + 1)), ("total", &a.meta.versions.len())])))
+        .child(div().text_xs().font_weight(FontWeight::MEDIUM).whitespace_nowrap().child(version_name))
         .child(Icon::new(L::ChevronDown).size(px(12.)).text_color(p.text_secondary))
         .on_click(handler(act(cx, |this, _| this.artifacts.version_menu = !this.artifacts.version_menu)));
     let menu = st.version_menu.then(|| version_menu(p, a, version, colored, cx));
@@ -179,12 +180,23 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
             .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
             .bg(p.field_bg)
             .child(Input::new(&st.title_input).appearance(false).context_menu(crate::field_menu!(st.title_input)));
-        controls::with_field_edge(p, face, &st.title_input, false)
+        // (the title takes the keyboard back once it is written)
+        controls::opened_by("artifact-title", ElementId::View(st.title_input.entity_id()), controls::with_field_edge(p, face, &st.title_input, false))
     } else {
-        v_flex()
+        let title = v_flex()
             .id("artifact-title")
+            .role(Role::Button)
+            .aria_label(a.meta.title.clone())
+            .aria_description(tr("Rename"))
             .min_w_0()
-            .max_w(px(320.))
+            .max_w(px(330.))
+            // (room for the ring round the words, which keep their place)
+            .mx(px(-5.))
+            .px(px(4.))
+            .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
+            .border_1()
+            .border_color(transparent_black())
+            .focus_visible(move |s| s.border_color(focus))
             .cursor_pointer()
             .child(
                 h_flex()
@@ -195,8 +207,8 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
             )
             .child(look::meta(p, if a.meta.kind == crate::artifacts::Kind::Markdown { a.meta.kind.one().to_string() } else { format!("{} · {}", a.meta.kind.one(), a.lang_name()) }))
             .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new(tr("Rename")).build(w, cx))
-            .on_click(handler(act_window(cx, |this, window, cx| this.artifacts.start_rename(window, cx))))
-            .into_any_element()
+            .on_click(handler(act_window(cx, |this, window, cx| this.artifacts.start_rename(window, cx))));
+        controls::tab_stop(title).into_any_element()
     };
     let views: &[(L, &'static str)] = if html { &[(L::Eye, tr("Preview")), (L::Code, tr("Code")), (L::Columns2, tr("Side by side"))] } else { &[(L::Eye, tr("Preview")), (L::Code, tr("Code"))] };
     let chosen = match st.view {
@@ -214,16 +226,22 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
     // typing in the page: for a page whose blocks are marked data-edit
     let typing_on = st.preview.typing();
     let typing = (html && st.view != View::Code && st.preview.live() && (typing_on || crate::artifacts::source::editables(&st.text(cx)) > 0)).then(|| {
-        let (lit, ring, hover) = (p.selection, p.selection_border, p.secondary_hover);
-        h_flex()
+        let (lit, edge, hover) = (p.selection, if typing_on { p.selection_border } else { transparent_black() }, p.secondary_hover);
+        let typing = h_flex()
             .id("artifact-typing")
+            .role(Role::Button)
+            .aria_label(tr("Type in the preview"))
+            .aria_toggled(if typing_on { Toggled::True } else { Toggled::False })
             .h(px(28.))
-            .px_2()
+            .px(px(7.))
+            .border_1()
+            .border_color(edge)
+            .focus_visible(move |s| s.border_color(focus))
             .gap_1()
             .items_center()
             .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
             .cursor_pointer()
-            .when(typing_on, |d| d.bg(lit).border_1().border_color(ring))
+            .when(typing_on, |d| d.bg(lit))
             .when(!typing_on, |d| d.hover(move |s| s.bg(hover)))
             .child(Icon::new(L::PenLine).size(px(14.)).text_color(if typing_on { p.accent } else { p.text_secondary }))
             .child(div().text_xs().text_color(if typing_on { p.text } else { p.text_secondary }).child(tr("Type in the preview")))
@@ -231,20 +249,27 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
                 let text = if typing_on { tr("Back to reading") } else { tr("Type the text of the blocks marked data-edit right in the page; it goes back into the code") };
                 gpui_kit::component::tooltip::Tooltip::new(text).build(w, cx)
             })
-            .on_click(handler(act(cx, move |this, _| this.artifacts.set_typing(!typing_on))))
+            .on_click(handler(act(cx, move |this, _| this.artifacts.set_typing(!typing_on))));
+        controls::tab_stop(typing)
     });
     let count = a.assets.len();
     let attachments_on = st.attachments_open;
-    let (lit, ring) = (p.selection, p.selection_border);
+    let (lit, edge) = (p.selection, if attachments_on { p.selection_border } else { transparent_black() });
     let clip = h_flex()
         .id("artifact-attachments")
+        .role(Role::Button)
+        .aria_label(tr("Attachments"))
+        .aria_expanded(attachments_on)
         .h(px(28.))
-        .px_2()
+        .px(px(7.))
+        .border_1()
+        .border_color(edge)
+        .focus_visible(move |s| s.border_color(focus))
         .gap_1()
         .items_center()
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .cursor_pointer()
-        .when(attachments_on, |d| d.bg(lit).border_1().border_color(ring))
+        .when(attachments_on, |d| d.bg(lit))
         .when(!attachments_on, |d| d.hover(move |s| s.bg(hover)))
         .child(Icon::new(L::Paperclip).size(px(14.)).text_color(p.text_secondary))
         .when(count > 0, |d| d.child(div().text_xs().text_color(p.text_secondary).child(count.to_string())))
@@ -260,7 +285,7 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
         .border_b_1()
         .border_color(p.divider)
         .child(title)
-        .child(div().relative().child(version_button).children(menu))
+        .child(div().relative().child(controls::tab_stop(version_button)).children(menu))
         .when(edited, |d| d.child(controls::badge(p, tr("Edited by you"))))
         .when(!newest && !edited, |d| d.child(look::meta(p, tr("Older version"))))
         .when(html, |d| {
@@ -275,7 +300,7 @@ fn header(shell: &Shell, p: &Palette, a: &Artifact, colored: bool, cx: &mut Cont
         .children(notice_line(st, p))
         .children(typing)
         .child(view_picker)
-        .child(clip)
+        .child(controls::tab_stop(clip))
         .child(h_flex().gap(px(2.)).items_center().when(html, |d| {
             d.child(controls::bar_button("artifact-browser", p, L::ArrowUpRight, tr("Open in the browser"), act(cx, |this, cx| this.artifacts.open_in_browser(cx))))
         })
@@ -309,7 +334,7 @@ fn notice_line(st: &crate::artifacts::state::ArtifactsState, p: &Palette) -> Opt
 
 /// The menu of the versions, the newest first.
 fn version_menu(p: &Palette, a: &Artifact, shown: usize, colored: bool, cx: &mut Context<Shell>) -> impl IntoElement + use<> {
-    let hover = p.secondary_hover;
+    let (hover, ring) = (p.secondary_hover, controls::focus_ring(p));
     let now = now();
     let last = a.meta.versions.len().saturating_sub(1);
     let rows: Vec<AnyElement> = a
@@ -320,46 +345,55 @@ fn version_menu(p: &Palette, a: &Artifact, shown: usize, colored: bool, cx: &mut
         .rev()
         .map(|(v, version)| {
             let on = v == shown;
-            h_flex()
+            let name = tr_with("Version {n} · {author}", &[("n", &(v + 1)), ("author", &author_name(&version.author))]);
+            let row = h_flex()
                 .id(("version-row", v))
-                .px_2()
-                .py(px(6.))
+                .role(Role::ListBoxOption)
+                .aria_label(name.clone())
+                .aria_selected(on)
+                .px(px(7.))
+                .py(px(5.))
                 .gap_2()
                 .items_center()
                 .rounded(px(6.))
+                .border_1()
+                .border_color(transparent_black())
                 .cursor_pointer()
                 .when(on, |d| d.bg(p.secondary_bg))
                 .hover(move |s| s.bg(hover))
+                .focus_visible(move |s| s.border_color(ring))
                 .child(author(p, &version.author, 22., colored))
                 .child(
                     v_flex()
                         .flex_1()
-                        .child(div().text_sm().child(tr_with("Version {n} · {author}", &[("n", &(v + 1)), ("author", &author_name(&version.author))])))
+                        .child(div().text_sm().child(name))
                         .child(look::meta(p, format!("{}{}", when(version.at, now), if v == last { tr(" · the newest") } else { "" }))),
                 )
                 .when(on, |d| d.child(Icon::new(L::Check).size(px(14.)).text_color(p.accent)))
-                .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.show_version(v, window, cx))))
-                .into_any_element()
+                .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.show_version(v, window, cx))));
+            controls::tab_stop(row).into_any_element()
         })
         .collect();
-    deferred(
-        theme::glass(v_flex(), p, Glass::Menu)
-            .id("version-menu")
-            .occlude()
-            .absolute()
-            .top(px(34.))
-            .left_0()
-            .w(px(270.))
-            .max_h(px(360.))
-            .overflow_y_scroll()
-            .p_1()
-            .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
-            .text_color(p.text)
-            .child(div().px_2().pt_1().pb_1().text_xs().text_color(p.text_tertiary).child(tr("Versions")))
-            .children(rows)
-            .on_mouse_down_out(handler(act(cx, |this, _| this.artifacts.version_menu = false))),
-    )
-    .priority(1)
+    let menu = theme::glass(v_flex(), p, Glass::Menu)
+        .id("version-menu")
+        .role(Role::ListBox)
+        .aria_label(tr("Versions"))
+        .occlude()
+        .absolute()
+        .top(px(34.))
+        .left_0()
+        .w(px(270.))
+        .max_h(px(360.))
+        .overflow_y_scroll()
+        .p_1()
+        .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
+        .text_color(p.text)
+        .child(div().px_2().pt_1().pb_1().text_xs().text_color(p.text_tertiary).child(tr("Versions")))
+        .children(rows)
+        .on_key_down(controls::row_keys("version-row"))
+        .on_mouse_down_out(handler(act(cx, |this, _| this.artifacts.version_menu = false)));
+    // (within what is drawn later: the panel's controls are then known to be in it)
+    deferred(controls::opened_by("version-button", ("version-row", shown), controls::scroll_area(menu).into_any_element())).priority(1)
 }
 
 /// The body: the page as it reads, its code, or both.
@@ -411,9 +445,10 @@ fn body(shell: &mut Shell, p: &Palette, a: &Artifact, window: &mut Window, cx: &
     }
 }
 
-/// The code, to edit. A paste of an image or of files joins them to the artifact and puts them at the caret.
+/// The code, to edit. A paste of an image or of files joins them to the artifact and puts them at the caret. Tab indents
+/// the code: Escape takes the keyboard out of it (the window's root), and Tab then goes on.
 fn code_pane(doc: Entity<gpui_kit::component::input::EditorState>, shell: WeakEntity<Shell>) -> AnyElement {
-    Editor::new(&doc)
+    let code = Editor::new(&doc)
         .h_full()
         .context_menu(crate::field_menu!(doc))
         .on_paste(move |item, window, cx| {
@@ -452,8 +487,8 @@ fn code_pane(doc: Entity<gpui_kit::component::input::EditorState>, shell: WeakEn
                 }
                 _ => false,
             }
-        })
-        .into_any_element()
+        });
+    controls::text_stop(&doc, |_| code).h_full().into_any_element()
 }
 
 /// The text as it reads: an HTML page in the web view, Markdown drawn by the app, code in a block.
@@ -536,7 +571,7 @@ fn attachments(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>
             )
             .context_menu(menu)
     });
-    v_flex()
+    let panel = v_flex()
         .w(px(300.))
         .h_full()
         .flex_shrink_0()
@@ -569,8 +604,8 @@ fn attachments(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>
             } else {
                 v_flex().gap(px(2.)).children(rows).into_any_element()
             })),
-        )
-        .into_any_element()
+        );
+    controls::opened_by("artifact-attachments", "attachments-pick", panel.into_any_element())
 }
 
 /// A small picture of an attachment: the image itself, or an icon.
@@ -619,20 +654,23 @@ fn island(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
                 .child(controls::button_of("doc-save", p, ButtonKind::Primary, Some(L::Save), tr("Save"), act(cx, |this, cx| this.artifacts.save(cx))))
         })
         .when(!edited, |d| {
-            d.child(
-                div()
-                    .id("ask-send")
-                    .size(px(36.))
-                    .flex_shrink_0()
-                    .rounded_full()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .cursor_pointer()
-                    .bg(if send_on { p.primary_bg } else { p.secondary_bg })
-                    .child(Icon::new(L::ArrowUp).size(px(16.)).text_color(if send_on { p.primary_text } else { p.text_tertiary }))
-                    .on_click(handler(act_window(cx, |this, window, cx| this.artifacts.ask_agent(window, cx)))),
-            )
+            let send = div()
+                .id("ask-send")
+                .role(Role::Button)
+                .aria_label(tr("Send"))
+                .size(px(36.))
+                .flex_shrink_0()
+                .rounded_full()
+                .border_1()
+                .border_color(transparent_black())
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .bg(if send_on { p.primary_bg } else { p.secondary_bg })
+                .child(Icon::new(L::ArrowUp).size(px(16.)).text_color(if send_on { p.primary_text } else { p.text_tertiary }))
+                .on_click(handler(act_window(cx, |this, window, cx| this.artifacts.ask_agent(window, cx))));
+            d.child(controls::tab_stop(controls::ringed(send, p, send_on.then_some((p.primary_bg, p.primary_text)))))
         })
         .into_any_element()
 }
@@ -659,24 +697,27 @@ fn asset_menu(cx: &Context<Shell>, name: &str) -> impl Fn(&mut Window, &mut App)
 /// The dialog of the moment: putting the artifact in the trash, or taking off an attachment the page still names.
 fn confirm_dialog(shell: &Shell, p: &Palette, a: &Artifact, cx: &mut Context<Shell>) -> Option<AnyElement> {
     let confirm = shell.artifacts.confirm.clone()?;
-    let cancel = || act(cx, |this, _| this.artifacts.confirm = None);
-    let (title, text, ok): (String, String, AnyElement) = match confirm {
+    let (title, text, label, kind) = match &confirm {
         Confirm::Delete => (
             tr_with("Move “{title}” to the trash?", &[("title", &a.meta.title)]),
-            tr("Its folder goes into the artifacts' .corbeille folder, where you can take it back by hand.").to_string(),
-            controls::button_of("artifact-delete-ok", p, ButtonKind::Primary, Some(L::Trash), tr("Move to the trash"), act(cx, |this, cx| this.artifacts.delete(cx))),
+            tr("Its folder goes into the artifacts' .corbeille folder, where you can take it back by hand."),
+            tr("Move to the trash"),
+            ButtonKind::Primary,
         ),
-        Confirm::RemoveAsset(name) => {
-            let n = name.clone();
-            (
-                tr_with("Remove “{name}”?", &[("name", &name)]),
-                tr("A version or the text being edited still names it: the page will no longer show it.").to_string(),
-                controls::button_of("asset-remove-ok", p, ButtonKind::Danger, None, tr("Remove"), act(cx, move |this, cx| this.artifacts.remove_asset(&n, true, cx))),
-            )
-        }
+        Confirm::RemoveAsset(name) => (
+            tr_with("Remove “{name}”?", &[("name", name)]),
+            tr("A version or the text being edited still names it: the page will no longer show it."),
+            tr("Remove"),
+            ButtonKind::Danger,
+        ),
         Confirm::Reset | Confirm::Trash(_) => return None,
     };
-    Some(controls::dialog(p, &title, &text, vec![controls::button("confirm-cancel", p, tr("Cancel"), cancel()), ok], cancel()))
+    let cancel = act(cx, |this, _| this.artifacts.confirm = None);
+    let done = act(cx, move |this, cx| match &confirm {
+        Confirm::RemoveAsset(name) => this.artifacts.remove_asset(name, true, cx),
+        _ => this.artifacts.delete(cx),
+    });
+    Some(controls::confirm_dialog(p, &title, text, tr("Cancel"), label, kind, cancel, done, cx))
 }
 
 #[cfg(test)]

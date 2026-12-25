@@ -254,6 +254,9 @@ pub struct Demo {
     pub list: controls::Selection,
     pub sort: Option<controls::Sort>,
     pub row: Option<usize>,
+    /// The folders of the tree that are closed, and the file chosen in it.
+    pub closed: std::collections::HashSet<String>,
+    pub file: Option<String>,
     /// Whether the pretend task of the spinner and the progress bar runs.
     pub working: bool,
     /// The setting the menu ticks.
@@ -278,9 +281,20 @@ impl Default for Demo {
             list: controls::Selection::single(0),
             sort: None,
             row: None,
+            closed: ["src/pages/".to_string()].into(),
+            file: Some("src/app.rs".into()),
             working: true,
             wrap: true,
             notice_open: false,
+        }
+    }
+}
+
+impl Demo {
+    /// Opens or closes a folder of the tree.
+    pub fn fold(&mut self, folder: &str) {
+        if !self.closed.remove(folder) {
+            self.closed.insert(folder.to_string());
         }
     }
 }
@@ -1154,7 +1168,7 @@ impl Render for Shell {
                 let blocked = blocked || this.demo.notice_open;
                 // @bodyshell:end
                 // @bodyshell:if agents
-                let blocked = blocked || this.ai.consent.is_some();
+                let blocked = blocked || this.ai.consent.is_some() || this.artifacts.confirm.is_some();
                 if !blocked && this.page == Page::Chat && !event.is_held && !event.prefer_character_input
                     && (k.modifiers.control || k.modifiers.platform) && k.modifiers.shift && !k.modifiers.alt && k.key == "y" {
                     use crate::replay::Command;
@@ -1185,7 +1199,10 @@ impl Render for Shell {
                         // @bodyshell:end
                         // @bodyshell:if agents
                         this.ai.consent = None;
-                        this.artifacts.escape();
+                        // (the code of an artifact keeps the Tab key to indent: Escape takes the keyboard out of it)
+                        if !this.artifacts.escape() && this.artifacts.doc.focus_handle(cx).is_focused(window) {
+                            controls::leave(&this.page_focus, window, cx);
+                        }
                         // @bodyshell:end
                     }
                     cx.notify();

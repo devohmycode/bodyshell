@@ -757,11 +757,13 @@ impl ArtifactsState {
         }
     }
 
-    /// Escape: closes what is open over the page. Whether something was.
+    /// Escape: closes what is open over the page, a question before the rest. Whether something was.
     pub fn escape(&mut self) -> bool {
-        let open = self.version_menu || self.confirm.is_some() || self.renaming || self.renaming_asset.is_some() || self.attachments_open || self.settings_open;
+        if self.confirm.take().is_some() {
+            return true;
+        }
+        let open = self.version_menu || self.renaming || self.renaming_asset.is_some() || self.attachments_open || self.settings_open;
         self.version_menu = false;
-        self.confirm = None;
         self.renaming = false;
         self.renaming_asset = None;
         self.attachments_open = false;

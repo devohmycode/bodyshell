@@ -168,9 +168,9 @@ declared with the specifier as its `version` and the extras as its `features`. F
 item's, for a component), with as `version` the range `package.json`'s `dependencies` give them; `check` fails on a
 package declared and not imported, imported and not declared, or declared with another range.
 
-The React, Vue and Svelte templates find their components by reading `src/components/ui`; gpui-ce lists its 30
-(`components.items`: the 24 base components, the five agent components and the look they share), gpui, pyside, slint
-and winui their 24 base components, flutter its 24 and the keyboard selection three of them share, and zgx and
+The React, Vue and Svelte templates find their components by reading `src/components/ui`; gpui-ce lists its 31
+(`components.items`: the 24 base components, a tree, the five agent components and the look they share), gpui, pyside,
+slint and winui their 24 base components, flutter its 24 and the keyboard selection three of them share, and zgx and
 avalonia their 24 (with `messageKeys`, the keys of their JSON translation files that hold a component's texts, since
 a JSON file holds no marker: `add` brings those texts alone). dioxus lists its 24 base components and its 23 glass
 components, and ratatui, the first terminal template to come one by one, its 12 base components, its 11 agent

@@ -303,7 +303,17 @@ fn transcript(shell: &Shell, p: &Palette, colored: bool, cx: &mut Context<Shell>
         chat::changes(
             p,
             &[("src/payments/client.rs", 38, 12), ("src/payments/webhook.rs", 16, 0)],
+            &ai.changed,
             ai.review,
+            {
+                let shell = cx.entity().downgrade();
+                move |row, _, cx| {
+                    let _ = shell.update(cx, |this, cx| {
+                        this.ai.changed.pick(row);
+                        cx.notify();
+                    });
+                }
+            },
             Box::new(act(cx, |this, _| this.ai.review = Review::Accepted)),
             Box::new(act(cx, |this, _| this.ai.review = Review::Rejected)),
         ),

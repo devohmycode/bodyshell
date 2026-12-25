@@ -38,6 +38,16 @@ fn inner_ring(fill: Hsla, ink: Hsla) -> Vec<BoxShadow> {
     vec![band(ink, 4.), band(fill, 2.)]
 }
 
+/// `face`, whose border of 1 px has no colour, with the keyboard's ring: on its edge, or inside a face that is `filled`
+/// with a colour, of which the ink is given too.
+pub fn ringed(face: Stateful<Div>, p: &Palette, filled: Option<(Hsla, Hsla)>) -> Stateful<Div> {
+    let edge = focus_ring(p);
+    match filled.map(|(fill, ink)| inner_ring(fill, ink)) {
+        Some(ring) => face.focus_visible(move |s| s.shadow(ring)),
+        None => face.focus_visible(move |s| s.border_color(edge)),
+    }
+}
+
 /// A button's face, named by its label, without what it does.
 pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, icon: Option<L>, label: SharedString) -> Stateful<Div> {
     let (face, icon_color) = bare_face(id, p, kind, label.clone());
@@ -46,7 +56,7 @@ pub(super) fn button_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKin
 
 /// The face of a button before its icon and its words are put on it, and the colour of the icon.
 fn bare_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, name: SharedString) -> (Stateful<Div>, Hsla) {
-    let (secondary, secondary_hover, text, ring) = (p.secondary_bg, p.secondary_hover, p.text, focus_ring(p));
+    let (secondary, secondary_hover, text) = (p.secondary_bg, p.secondary_hover, p.text);
     let base = div()
         .id(id)
         .role(Role::Button)
@@ -95,11 +105,7 @@ fn bare_face(id: impl Into<ElementId>, p: &Palette, kind: ButtonKind, name: Shar
         ButtonKind::Danger => Some((p.destructive_bg, white())),
         _ => None,
     };
-    let ringed = match filled.map(|(fill, ink)| inner_ring(fill, ink)) {
-        Some(ring) => styled.focus_visible(move |s| s.shadow(ring)),
-        None => styled.focus_visible(move |s| s.border_color(ring)),
-    };
-    (ringed, icon_color)
+    (ringed(styled, p, filled), icon_color)
 }
 
 /// A button of a kind, with an optional icon before its label. Tab reaches it, Enter / Space presses it.

@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 450:
+From `src/pages/components.rs`, line 481:
 
 ```rust
 let ok = controls::dialog_button("notice-ok", p, ButtonKind::Primary, tr("Got it"), act(cx, |this, _| this.demo.notice_open = false), cx);

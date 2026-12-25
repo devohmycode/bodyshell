@@ -778,6 +778,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `textarea` | core | Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`). |
 | `toast` | core | A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it never takes the focus and is read out (`toast`, `toast_layer`). |
 | `tooltip` | core | A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button). |
+| `tree` | core | Rows that hold others, opened and closed: one stop of the Tab key, where the arrows, Home, End and the first letters move, Enter chooses and the Menu key opens a row's menu; a list of files is put by folder (`tree`, `TreeRow`, `by_folder`). |
 | `usage` | agents | How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`). |
 
 ### pyside

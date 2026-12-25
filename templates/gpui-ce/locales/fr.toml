@@ -13,13 +13,13 @@
 "Show all" = "Tout afficher"
 "Show less" = "Réduire"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 "Cut" = "Couper"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:conversation || component:toast
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree || component:conversation || component:toast
 "Copy" = "Copier"
 # @bodyshell:end
-# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea
+# @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 "Paste" = "Coller"
 "Select all" = "Tout sélectionner"
 # @bodyshell:end
@@ -167,7 +167,7 @@
 # @bodyshell:if gallery
 "Slider" = "Curseur"
 "Reset the demo" = "Réinitialiser la démonstration"
-"The 24 base controls, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
+"The 24 base controls and the tree, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base et l'arbre, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
 "Acting and typing" = "Agir et saisir"
 "Choosing" = "Choisir"
 "On top of the page" = "Par-dessus la page"
@@ -210,6 +210,7 @@
 "Name" = "Nom"
 "Kind" = "Type"
 "Size (KB)" = "Taille (Ko)"
+"Up and Down move, Right and Left open and close, the Menu key opens the menu of a row." = "Haut et Bas déplacent, Droite et Gauche ouvrent et ferment, la touche Menu ouvre le menu d'une ligne."
 "Actions" = "Actions"
 "Wrap lines" = "Renvoyer à la ligne"
 "Open a dialog" = "Ouvrir un dialogue"
@@ -260,6 +261,8 @@
 # @bodyshell:if agents || gallery
 "List" = "Liste"
 "Grid" = "Grille"
+"Document" = "Document"
+"Spreadsheet" = "Feuille de calcul"
 # @bodyshell:end
 # @bodyshell:if gallery
 "Columns" = "Colonnes"
@@ -720,9 +723,9 @@
 "Read 2 files · ran 2 commands · edited 2 files" = "Lu 2 fichiers · lancé 2 commandes · modifié 2 fichiers"
 "Pushing the branch publishes it to the shared repository: the agent asks first." = "Pousser la branche la publie sur le dépôt partagé : l'agent demande avant."
 "Migration plan" = "Plan de migration"
-"Document" = "Document"
 "Copy the message" = "Copier le message"
 "Send (Enter)" = "Envoyer (Entrée)"
+"Send" = "Envoyer"
 "Attach a file" = "Joindre un fichier"
 "Dictate" = "Dicter"
 "Context: 124k of 200k tokens. /compact summarizes it." = "Contexte : 124 k sur 200 k jetons. /compact le résume."
@@ -813,7 +816,6 @@
 "Spreadsheets" = "Feuilles de calcul"
 "Data" = "Données"
 "Whiteboard" = "Tableau blanc"
-"Spreadsheet" = "Feuille de calcul"
 "Dashboard" = "Tableau de bord"
 "Markdown document" = "Document Markdown"
 "New document" = "Nouveau document"

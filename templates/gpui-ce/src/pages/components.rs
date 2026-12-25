@@ -5,11 +5,11 @@
 use std::rc::Rc;
 
 use gpui_kit::assets::IconName as L;
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::app::{Shell, act};
-use crate::controls::{self, ButtonKind, Check, Choice, Column, ListRow, MenuItem, MenuRun, Note, Selection, Sort, Tone};
+use crate::controls::{self, ButtonKind, Check, Choice, Column, ListRow, MenuItem, MenuRun, Note, Selection, Sort, Tone, TreeRow};
 use crate::i18n::{tr, tr_key, tr_with};
 use crate::theme::Palette;
 
@@ -31,6 +31,8 @@ const FILES: [(&str, L, &str, u32); 6] = [
     (tr_key("Interview"), L::Music, tr_key("Audio"), 8210),
     (tr_key("Notes"), L::FileText, tr_key("Document"), 12),
 ];
+/// The files the tree shows, by folder.
+const TREE_FILES: [&str; 7] = ["README.md", "locales/fr.toml", "src/app.rs", "src/controls/keys.rs", "src/controls/tree.rs", "src/main.rs", "src/pages/home.rs"];
 const NOTES_MAX: usize = 200;
 
 /// A button's handler that counts the press and says which button it was.
@@ -71,6 +73,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let demo = &shell.demo;
     let (switch_on, checked, parts, radio, choice, level) = (demo.switch_on, demo.checked, demo.parts, demo.radio, demo.choice, demo.level);
     let (tab, list, sort, row, working, wrap) = (demo.tab, demo.list.clone(), demo.sort, demo.row, demo.working, demo.wrap);
+    let (closed, file) = (demo.closed.clone(), demo.file.clone());
     let last_action = demo.last_action.clone();
     let typed = shell.name_input.read(cx).value().to_string();
     let notes_len = shell.notes_input.read(cx).value().chars().count();
@@ -203,6 +206,33 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let columns = [Column::new(tr("Name")), Column::new(tr("Kind")).width(140.), Column::new(tr("Size (KB)")).width(110.).numeric()];
     let cells: Vec<Vec<SharedString>> = FILES.iter().map(|(name, _, kind, size)| vec![tr(name).into(), tr(kind).into(), size.to_string().into()]).collect();
     let table = controls::table("demo-table", p, &columns, &cells, sort, row, pick(cx, |this, s: Sort| this.demo.sort = Some(s)), pick(cx, |this, r: usize| this.demo.row = Some(r)), window, cx);
+    // @bodyshell-example-end
+
+    // @bodyshell-example tree
+    let rename: MenuRun = Rc::new(press(cx, tr_key("Rename")));
+    let rows = controls::by_folder(&TREE_FILES, &closed).into_iter().map(|row| {
+        let icon = Icon::new(if row.file.is_some() { L::FileText } else { L::Folder }).size(px(14.)).text_color(p.text_secondary);
+        let face = h_flex().gap_2().items_center().child(icon).child(div().flex_1().min_w_0().truncate().text_sm().child(row.name.clone()));
+        let (path, folder, rename) = (row.path.clone(), row.path.clone(), rename.clone());
+        let menu = move |_: &mut Window, _: &mut App| {
+            let rename = rename.clone();
+            vec![MenuItem::new(tr("Rename"), move |window, cx| rename(window, cx)).icon(L::Pencil)]
+        };
+        let (open, chosen, fold) = (!closed.contains(&row.path), file.as_ref() == Some(&row.path), move |this: &mut Shell, _: &mut Context<Shell>| this.demo.fold(&folder));
+        let twig = if row.file.is_some() {
+            let twig = TreeRow::new(row.path, row.name, face, act(cx, move |this, _| this.demo.file = Some(path.clone()))).chosen(chosen);
+            // (the one chosen has a button of its own under it, which Tab reaches after the tree)
+            let under = || h_flex().justify_end().px_2().child(controls::button("tree-rename", p, tr("Rename"), press(cx, tr_key("Rename"))));
+            if chosen { twig.under(under()) } else { twig }
+        } else {
+            TreeRow::new(row.path, row.name, face, act(cx, fold.clone())).opens(open, act(cx, fold))
+        };
+        twig.depth(row.depth).menu(menu)
+    });
+    let rows = rows.collect();
+    let tree = controls::panel(p)
+        .child(controls::tree("demo-tree", p, tr("Files"), rows))
+        .child(div().text_xs().text_color(p.text_secondary).child(tr("Up and Down move, Right and Left open and close, the Menu key opens the menu of a row.")));
     // @bodyshell-example-end
 
     // @bodyshell-example dropdown-menu
@@ -389,7 +419,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     );
 
     vec![
-        controls::page_header(p, tr("Components"), tr("The 24 base controls, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/.")),
+        controls::page_header(p, tr("Components"), tr("The 24 base controls and the tree, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/.")),
         controls::section(p, tr("Acting and typing")),
         buttons.into_any_element(),
         text_fields.into_any_element(),
@@ -403,6 +433,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         tabs.into_any_element(),
         list.into_any_element(),
         table,
+        tree.into_any_element(),
         controls::section(p, tr("On top of the page")),
         dialogs.into_any_element(),
         menus.into_any_element(),

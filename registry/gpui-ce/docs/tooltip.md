@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 239:
+From `src/pages/components.rs`, line 269:
 
 ```rust
 let tip = controls::tooltip_button("demo-tip", p, L::Info, tr("A tooltip: on hover, and on keyboard focus"), press(cx, tr_key("Tooltip")), window, cx);

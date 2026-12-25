@@ -6,10 +6,13 @@
 //! - the thought, folded to "Thought · 8 s";
 //! - what the agent did: a summary ("Read 3 files · ran 2 commands"), opening to a tree of its tools;
 //! - a command's output, folded to its first lines with a fade;
-//! - the files it changed, to accept or reject;
+//! - the files it changed, by folder in a tree, to accept or reject;
 //! - an action it asks your leave for;
 //! - the work it handed to sub-agents;
 //! - that it is working, and for how long.
+
+use std::collections::HashSet;
+use std::rc::Rc;
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::Icon;
@@ -19,7 +22,7 @@ use gpui_kit::*;
 
 use super::look::{self, Hue, Status};
 use super::provider::{self, Provider};
-use crate::controls::{self, ButtonKind};
+use crate::controls::{self, ButtonKind, Filed, TreeRow};
 use crate::theme::{self, Palette};
 use crate::i18n::{tr, tr_key, tr_with};
 
@@ -230,19 +233,42 @@ pub enum Review {
     Rejected,
 }
 
-/// The files an agent changed, as Zed lists them over its composer: a header with the count and the lines, and a row a
-/// file; accept or reject them all.
-pub fn changes(p: &Palette, files: &[(&str, u32, u32)], review: Review, accept: Handler, reject: Handler) -> AnyElement {
+/// What the person closed and chose among the files an agent changed.
+#[derive(Default)]
+pub struct Changed {
+    closed: HashSet<String>,
+    /// The path of the file last chosen.
+    file: Option<String>,
+}
+
+impl Changed {
+    /// What choosing a row does: a folder opens or closes, a file is the one chosen.
+    pub fn pick(&mut self, row: &Filed) {
+        if row.file.is_some() {
+            self.file = Some(row.path.clone());
+        } else if !self.closed.remove(&row.path) {
+            self.closed.insert(row.path.clone());
+        }
+    }
+}
+
+/// The files an agent changed (their path, the lines added and removed), as Zed lists them over its composer: a header
+/// with the count and the lines, and the files by folder, in a tree; accept or reject them all. `pick` is told the row
+/// chosen: [`Changed::pick`] keeps it, and an app that shows a file's diff does it there.
+pub fn changes(p: &Palette, files: &[(&str, u32, u32)], changed: &Changed, review: Review, pick: impl Fn(&Filed, &mut Window, &mut App) + 'static, accept: Handler, reject: Handler) -> AnyElement {
     let (added, removed) = files.iter().fold((0, 0), |(a, r), f| (a + f.1, r + f.2));
+    let name = tr_with("{count} files changed", &[("count", &files.len())]);
+    let lines = |added: u32, removed: u32| {
+        [(Hue::Green, format!("+{added}")), (Hue::Red, format!("−{removed}"))].map(|(hue, count)| div().flex_shrink_0().text_xs().font_family(look::mono()).text_color(look::hue(p, hue)).child(count))
+    };
     let header = look::h_flex_row()
         .w_full()
         .px_3()
         .h(px(40.))
         .gap_2()
         .child(Icon::new(L::GitCompare).size(px(14.)).text_color(p.text_secondary))
-        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr_with("{count} files changed", &[("count", &files.len())])))
-        .child(div().text_xs().font_family(look::mono()).text_color(look::hue(p, Hue::Green)).child(format!("+{added}")))
-        .child(div().text_xs().font_family(look::mono()).text_color(look::hue(p, Hue::Red)).child(format!("−{removed}")))
+        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(name.clone()))
+        .children(lines(added, removed))
         .child(div().flex_1())
         .child(match review {
             Review::Pending => look::h_flex_row()
@@ -253,18 +279,28 @@ pub fn changes(p: &Palette, files: &[(&str, u32, u32)], review: Review, accept: 
             Review::Accepted => look::status_pill("changes-state", p, Status::Done),
             Review::Rejected => look::h_flex_row().gap_1().text_xs().text_color(p.text_secondary).child(Icon::new(L::Undo2).size(px(12.))).child(tr("Rejected")).into_any_element(),
         });
-    let rows = files.iter().map(|(path, add, del)| {
-        look::h_flex_row()
-            .w_full()
-            .h(px(28.))
-            .px_3()
+    let paths: Vec<&str> = files.iter().map(|file| file.0).collect();
+    let pick = Rc::new(pick);
+    let rows = controls::by_folder(&paths, &changed.closed).into_iter().map(|row| {
+        let of = row.file.map(|at| (files[at].1, files[at].2));
+        let face = div()
+            .flex()
+            .items_center()
             .gap_2()
-            .child(Icon::new(L::FileCode).size(px(13.)).text_color(p.text_tertiary))
-            .child(div().text_xs().font_family(look::mono()).child(path.to_string()))
-            .child(div().flex_1())
-            .child(div().text_xs().font_family(look::mono()).text_color(look::hue(p, Hue::Green)).child(format!("+{add}")))
-            .child(div().text_xs().font_family(look::mono()).text_color(look::hue(p, Hue::Red)).child(format!("−{del}")))
+            .child(Icon::new(if of.is_some() { L::FileCode } else { L::Folder }).size(px(13.)).flex_shrink_0().text_color(p.text_tertiary))
+            .child(div().flex_1().min_w_0().truncate().text_xs().font_family(look::mono()).child(row.name.clone()))
+            .when_some(of, |d, (added, removed)| d.children(lines(added, removed)));
+        let label = of.map_or_else(|| row.name.clone(), |(added, removed)| format!("{}, +{added} −{removed}", row.name));
+        let (open, chosen) = (!changed.closed.contains(&row.path), changed.file.as_ref() == Some(&row.path));
+        let (key, depth) = (row.path.clone(), row.depth);
+        let act = {
+            let (pick, row) = (pick.clone(), Rc::new(row));
+            move |window: &mut Window, cx: &mut App| pick(&row, window, cx)
+        };
+        let twig = TreeRow::new(key, label, face, act.clone()).depth(depth);
+        if of.is_some() { twig.chosen(chosen) } else { twig.opens(open, act) }
     });
+    let rows = rows.collect();
     div()
         .flex()
         .flex_col()
@@ -275,7 +311,7 @@ pub fn changes(p: &Palette, files: &[(&str, u32, u32)], review: Review, accept: 
         .border_color(p.divider)
         .child(header)
         .child(look::rule(p))
-        .child(div().py_1().flex().flex_col().children(rows))
+        .child(div().p_1().child(controls::tree("changes-files", p, name, rows)))
         .when(review == Review::Rejected, |d| d.opacity(0.6))
         .into_any_element()
 }

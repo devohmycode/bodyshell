@@ -19,7 +19,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 252:
+From `src/pages/components.rs`, line 282:
 
 ```rust
 let spinner = controls::panel(p)

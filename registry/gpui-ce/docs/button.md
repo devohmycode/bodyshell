@@ -16,11 +16,11 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - `src/controls/button.rs`
 - 1 text in `locales/fr.toml`
 - `mod button;` in `src/controls.rs`
-- `pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, run_button};` in `src/controls.rs`
+- `pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, ringed, run_button};` in `src/controls.rs`
 
 ## Example
 
-From `src/pages/components.rs`, line 79:
+From `src/pages/components.rs`, line 82:
 
 ```rust
 let buttons = controls::panel(p)
