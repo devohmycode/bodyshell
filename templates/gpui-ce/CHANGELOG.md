@@ -3,7 +3,7 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
-## Unreleased
+## 0.9.0 — 2026-12-25
 
 ### Added
 
