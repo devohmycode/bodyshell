@@ -19,6 +19,8 @@ from the default branch.
 
 ### Changed
 
+- **The app starts in the system's language**, English or French, until the person chooses one: `Lang::of_the_system`.
+  Settings already saved keep the language they hold.
 - **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:
   what the person closed and chose (`chat::Changed`), and what choosing a row does.
 - **The Tab key reaches the whole Artifacts page**: the tiles, cards and rows of the gallery, the header of the editor,

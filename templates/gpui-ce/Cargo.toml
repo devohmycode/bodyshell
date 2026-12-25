@@ -42,8 +42,8 @@ base64 = "0.22"
 
 [target.'cfg(windows)'.dependencies]
 # The window's dark frame (DWM) and the system's animation setting.
-# (and Shift held at launch, for the safe mode)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
+# (and Shift held at launch, for the safe mode; and the language of its interface)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
 # The system's accent colour and build number.
 windows-registry = "0.6"
 # The window's HWND, from GPUI's window.

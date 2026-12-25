@@ -98,6 +98,32 @@ pub fn clear_system_backdrop(window: &Window) {
 #[cfg(not(windows))]
 pub fn clear_system_backdrop(_window: &Window) {}
 
+/// The languages the person reads, the preferred one first: those of Windows' own interface (`fr-FR`).
+#[cfg(windows)]
+pub fn languages() -> Vec<String> {
+    use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
+    use windows::core::PWSTR;
+    let (mut count, mut size) = (0, 0);
+    let mut names = Vec::new();
+    unsafe {
+        // (asked first how long the list is)
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, None, &mut size).is_ok() {
+            names.resize(size as usize, 0u16);
+            if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, Some(PWSTR(names.as_mut_ptr())), &mut size).is_err() {
+                names.clear();
+            }
+        }
+    }
+    // (a zero ends each name)
+    String::from_utf16_lossy(&names).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect()
+}
+
+/// Elsewhere, the environment's (`fr_FR.UTF-8`).
+#[cfg(not(windows))]
+pub fn languages() -> Vec<String> {
+    ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|name| std::env::var(name).ok()).find(|v| !v.is_empty()).into_iter().collect()
+}
+
 /// Whether the window is folded into the taskbar, where nothing it draws is seen.
 #[cfg(windows)]
 pub fn is_minimized(window: &Window) -> bool {

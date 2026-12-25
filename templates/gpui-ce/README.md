@@ -10,10 +10,10 @@ City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Ev
 Night Owl, Nightfox and Oxocarbon.
 
 Nearly everything in the look can be set: in a theme (colours, shapes, fonts, blurs, shadows, titles, sizes,
-see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English, with French to
-choose in **Appearance › General › Language** (see [Languages](#languages)). The person who uses the app, or an AI
-agent working for them, can change its look, its navigation pane, its shortcuts and its words without touching the code
-(see [Customizations by an AI agent](#customizations-by-an-ai-agent)).
+see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English or French, as the
+system is or as chosen in **Appearance › General › Language** (see [Languages](#languages)). The person who uses the
+app, or an AI agent working for them, can change its look, its navigation pane, its shortcuts and its words without
+touching the code (see [Customizations by an AI agent](#customizations-by-an-ai-agent)).
 <!-- @bodyshell:if agents -->
 
 A group of **AI agents** pages shows components for driving agents, set on that glass: conversation and composer
@@ -279,7 +279,7 @@ colours are in **Theme**, folded under **Fine settings**.
 
 | Setting | Key | Values | Default |
 |---|---|---|---|
-| Language | `language` | `en`, `fr` | `en` |
+| Language | `language` | `en`, `fr` | the system's when it is one of them, else `en` |
 | App theme | `theme` | `system`, `light`, `dark`, `black` (pure black, OLED) | `system` |
 | Accent colour | `accent_color` | empty (the look's own: Graphite's blue, or the theme's) or `#RRGGBB`; 7 suggested colours and a free field | empty |
 | Window material | `backdrop` | `acrylic`, `mica`, `micaalt`, `solid` | `acrylic` |
@@ -320,8 +320,10 @@ Good to know:
 
 ## Languages
 
-The interface is written in English in the code and shows in the language chosen in **Appearance › General › Language**
-(English by default, or French). `src/i18n.rs` holds it all:
+The interface is written in English in the code and shows in the language chosen in **Appearance › General › Language**.
+Until one is chosen, it is the first of the system's languages that the app has, English or French, else English: those
+of Windows' own interface, or `LC_ALL`, `LC_MESSAGES` or `LANG` elsewhere (macOS gives none of them to an app opened
+from the Finder: it starts in English). `src/i18n.rs` holds it all:
 
 - A text shown goes through `tr("Open the folder")`, or `tr_with("Version {n} of {total}", &[("n", &n), ("total",
   &total)])` when it holds values. A text kept in a `const` is marked `tr_key("…")` where it is written and translated

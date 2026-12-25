@@ -671,7 +671,7 @@ fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyEl
         p,
         L::Languages,
         tr("Language"),
-        Some(tr("The language of the interface. English unless you choose another.")),
+        Some(tr("The language of the interface. The system's until you choose another.")),
         controls::dropdown("set-language", p, lang_at, Lang::ALL.iter().map(|(_, name)| SharedString::from(*name)).collect(), |i, _, cx| {
             settings::update(cx, |s| s.language = Lang::ALL[i].0)
         }, cx),

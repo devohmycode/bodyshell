@@ -114,7 +114,7 @@ pub fn run() -> i32 {
 /// The settings file's text, if there is one, and the settings it holds.
 fn read_settings(base: &Path) -> (Option<String>, Settings) {
     let text = super::read_text(base, super::SETTINGS);
-    let s = text.as_deref().and_then(|t| toml::from_str(t).ok()).unwrap_or_default();
+    let s = text.as_deref().and_then(|t| toml::from_str(t).ok()).unwrap_or_else(crate::settings::untouched);
     (text, s)
 }
 
@@ -598,7 +598,7 @@ pub fn settings_edit(base: &Path, values: &Map<String, Value>) -> Result<Edit, S
         return Err(format!("these settings cannot be changed here: {refused:?}. The settable ones are {SETTABLE:?}; the look's shapes go through theme_patch"));
     }
     let (text, settings) = read_settings(base);
-    let defaults = serde_json::to_value(Settings::default()).unwrap_or_default();
+    let defaults = serde_json::to_value(crate::settings::untouched()).unwrap_or_default();
     let mut doc = serde_json::to_value(&settings).unwrap_or_default();
     for (k, v) in values {
         doc[k] = if v.is_null() { defaults[k].clone() } else { v.clone() };

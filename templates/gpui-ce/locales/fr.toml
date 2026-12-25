@@ -341,7 +341,7 @@
 "Theme's" = "Du thème"
 "Theme's ({value})" = "Du thème ({value})"
 "Language" = "Langue"
-"The language of the interface. English unless you choose another." = "La langue de l'interface. L'anglais, sauf si vous en choisissez une autre."
+"The language of the interface. The system's until you choose another." = "La langue de l'interface. Celle du système, tant que vous n'en choisissez pas une autre."
 "Keep notifications on screen" = "Garder les notifications à l'écran"
 "They stay until you click their close button." = "Elles restent jusqu'à ce que vous cliquiez sur leur bouton de fermeture."
 "Display time of notifications" = "Durée d'affichage des notifications"
