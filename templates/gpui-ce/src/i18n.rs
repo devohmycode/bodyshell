@@ -1,4 +1,4 @@
-//! The interface's languages: English and French. It starts in the system's when it is one of them, else in English.
+//! The interface's languages: English and French. [`Lang::first_of`] finds the one to start in among the system's.
 //!
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
 //! holds values (`"{count} files"`, each `{name}` given beside it). A text kept in a `const` is marked with
@@ -38,13 +38,8 @@ impl Lang {
         }
     }
 
-    /// The language to start in, until the person chooses one: the first of the system's that the interface has.
-    pub fn of_the_system() -> Self {
-        Self::first_of(&crate::platform::languages())
-    }
-
     /// The first of these languages (`fr-FR`, `fr_FR.UTF-8`) that the interface has, else English. Pure.
-    fn first_of(tags: &[String]) -> Self {
+    pub fn first_of(tags: &[String]) -> Self {
         let ours = |tag: &String| {
             let base = tag.split(['-', '_', '.']).next().unwrap_or_default().to_lowercase();
             Self::ALL.iter().map(|(lang, _)| *lang).find(|lang| lang.code() == base)

@@ -55,7 +55,7 @@ fn main() {
     }
     let safe_mode = args.iter().any(|a| a == "--safe-mode");
     // (what is said before the settings are read)
-    i18n::set(i18n::Lang::of_the_system());
+    i18n::set(platform::language());
     platform::say_why_the_start_fails();
     // (`AllAssets`: the Lucide icons that `Icon` draws)
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {

@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use gpui_kit::Window;
 
-use crate::i18n::{tr, tr_with};
+use crate::i18n::{Lang, tr, tr_with};
 
 /// The first Windows build with Mica, Mica Alt and Acrylic as window materials (Windows 11 22H2).
 pub const SYSTEM_BACKDROP_BUILD: u32 = 22621;
@@ -102,9 +102,14 @@ pub fn clear_system_backdrop(window: &Window) {
 #[cfg(not(windows))]
 pub fn clear_system_backdrop(_window: &Window) {}
 
+/// The language the interface starts in, until the person chooses one: the first of the system's that it has.
+pub fn language() -> Lang {
+    Lang::first_of(&languages())
+}
+
 /// The languages the person reads, the preferred one first: those of Windows' own interface (`fr-FR`).
 #[cfg(windows)]
-pub fn languages() -> Vec<String> {
+fn languages() -> Vec<String> {
     use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
     use windows::core::PWSTR;
     let (mut count, mut size) = (0, 0);
@@ -124,7 +129,7 @@ pub fn languages() -> Vec<String> {
 
 /// Elsewhere, the environment's (`fr_FR.UTF-8`).
 #[cfg(not(windows))]
-pub fn languages() -> Vec<String> {
+fn languages() -> Vec<String> {
     ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|name| std::env::var(name).ok()).find(|v| !v.is_empty()).into_iter().collect()
 }
 

@@ -28,7 +28,7 @@ from the default branch.
 - **The shortcuts stay behind what is open**: none runs over a dialog, a list or a menu, again while the key is held, nor
   for a sign typed with AltGr. In `keybindings.json`, the action `none` frees a key of the app, `pane.entry-<n>` shows an
   entry of the pane, and F11, which nothing used, is no longer reserved.
-- **The app starts in the system's language**, English or French, until the person chooses one: `Lang::of_the_system`.
+- **The app starts in the system's language**, English or French, until the person chooses one: `platform::language`.
   Settings already saved keep the language they hold.
 - **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:
   what the person closed and chose (`chat::Changed`), and what choosing a row does.

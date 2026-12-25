@@ -96,7 +96,7 @@ impl SavedWindow {
 #[serde(default)]
 pub struct Settings {
     /// The language of the interface: the system's until the user chooses one.
-    #[serde(default = "Lang::of_the_system")]
+    #[serde(default = "crate::platform::language")]
     pub language: Lang,
     /// Light, dark, pure black (OLED), or follow the system; `None` follows the theme's `[style]`.
     pub theme: Option<ThemePref>,
@@ -282,7 +282,7 @@ fn file() -> Option<PathBuf> {
 
 /// The settings of someone who has not changed any yet: the defaults, in the system's language.
 pub fn untouched() -> Settings {
-    Settings { language: Lang::of_the_system(), ..Settings::default() }
+    Settings { language: crate::platform::language(), ..Settings::default() }
 }
 
 /// Reads the settings file; a missing or unreadable one gives the defaults (and says why in the log).
