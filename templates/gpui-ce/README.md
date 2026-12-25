@@ -449,15 +449,18 @@ goes to the first one it holds; Left closes it, then goes to the one it is in; t
 the Menu key opens its menu. A drop-down list or menu that is open, from the keys or with a click, keeps them: the
 arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab closes it and goes on. The control Tab reaches
 comes into view in whatever scrolls round it. When the control that has the focus leaves the screen, the keyboard goes
-on from its place: a row that left its list gives the focus to the row next to it; after anything else the page holds
-it, so the shortcuts go on answering, and Tab goes to the control that followed (`focus_lost`, called by `on_focus_lost`
-in `app.rs`). A page takes part with `tab_stop` round its own rows and buttons, `text_stop` round a text area and
-`scroll_area` round what scrolls. The control the keys go to wears a ring, in the accent, or in the ink of the text
-where the accent would not show; on what a colour fills, it is drawn apart, inside the edge of a filled button, in the
-ink of its words, and round a switch. It stands out 3 to 1 at least from the page and from the control, in every theme
-of the library and with every accent offered (a test checks it). The window's root calls `controls::begin_frame` and
-`controls::end_frame` around its draw: they read the Animations setting (the spinner and the progress bar only breathe
-when the system asks for less motion) and move the focus into a dialog that opens and back out of it when it closes.
+on from its place: a row that left its list gives the focus to the row next to it, a panel that closed to the button
+that opened it; after anything else the page holds it, so the shortcuts go on answering, and Tab goes to the control
+that followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes part with `tab_stop` round its own
+rows and buttons (`ringed` draws the ring of a round one), `row_keys` on a column of rows for the arrows to go from one
+to the next, `text_stop` round a text area, `scroll_area` round what scrolls, and `opened_by` round a panel a button
+opens in the page. An editor that keeps Tab to indent is left with Escape: `leave` hands the focus to the page, and Tab
+goes on from there. The control the keys go to wears a ring, in the accent, or in the ink of the text where the accent
+would not show; on what a colour fills, it is drawn apart, inside the edge of a filled button, in the ink of its words,
+and round a switch. It stands out 3 to 1 at least from the page and from the control, in every theme of the library and
+with every accent offered (a test checks it). The window's root calls `controls::begin_frame` and `controls::end_frame`
+around its draw: they read the Animations setting (the spinner and the progress bar only breathe when the system asks
+for less motion) and move the focus into a dialog that opens and back out of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
 root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
@@ -617,6 +620,9 @@ artifacts/
 - **Type in the preview**: for a page whose blocks carry the `data-edit` attribute (the Document starter has six:
   header, sections, quote, tip), the header's button reloads the page in typing mode (`?edition`): those blocks are
   typed in directly, outlined with dashes. The rest of the page (pictures, scripts) does not move.
+- **With the keyboard**: Tab reaches the gallery's tiles and its cards; in the list, the arrows go from one row to the
+  next. Enter opens an artifact, the Menu key its menu. In the editor, the artifacts beside the page are one stop, the
+  arrows go through the versions, and Tab indents the code: Escape leaves the code, and Tab goes on to what follows.
 - **Attachments**: the editor's paper clip, "Attach files…", or drop files on the editor or the page, or paste a
   picture (a screenshot) in the code, where it goes in at the caret. A page names them by a relative path
   (`<img src="assets/photo.png">`). 25 MB at most per file. Renaming an attachment updates the code being edited.

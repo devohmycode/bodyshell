@@ -1168,7 +1168,7 @@ impl Render for Shell {
                 let blocked = blocked || this.demo.notice_open;
                 // @bodyshell:end
                 // @bodyshell:if agents
-                let blocked = blocked || this.ai.consent.is_some();
+                let blocked = blocked || this.ai.consent.is_some() || this.artifacts.confirm.is_some();
                 if !blocked && this.page == Page::Chat && !event.is_held && !event.prefer_character_input
                     && (k.modifiers.control || k.modifiers.platform) && k.modifiers.shift && !k.modifiers.alt && k.key == "y" {
                     use crate::replay::Command;
@@ -1199,7 +1199,10 @@ impl Render for Shell {
                         // @bodyshell:end
                         // @bodyshell:if agents
                         this.ai.consent = None;
-                        this.artifacts.escape();
+                        // (the code of an artifact keeps the Tab key to indent: Escape takes the keyboard out of it)
+                        if !this.artifacts.escape() && this.artifacts.doc.focus_handle(cx).is_focused(window) {
+                            controls::leave(&this.page_focus, window, cx);
+                        }
                         // @bodyshell:end
                     }
                     cx.notify();

@@ -30,7 +30,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let now = now();
     let searching = !st.search.read(cx).value().trim().is_empty() || st.filter.is_some() || st.tab != 0;
     let cards: Vec<AnyElement> = if st.list_mode {
-        visible.iter().enumerate().map(|(i, a)| row(p, a, i, now, colored, cx)).collect()
+        visible.iter().enumerate().map(|(i, a)| row(p, a, i, i + 1 == visible.len(), now, colored, cx)).collect()
     } else {
         visible.iter().enumerate().map(|(i, a)| card(p, a, i, now, colored, st.thumbs.get(&a.id).cloned(), cx)).collect()
     };
@@ -43,7 +43,8 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let list = if cards.is_empty() {
         empty(p, searching, cx)
     } else if st.list_mode {
-        controls::shell(p).overflow_hidden().children(cards).into_any_element()
+        let rows = cards.into_iter().enumerate().flat_map(|(i, row)| [(i > 0).then(|| look::rule(p).into_any_element()), Some(row)]).flatten();
+        controls::shell(p).overflow_hidden().on_key_down(controls::row_keys("artifact-row")).children(rows).into_any_element()
     } else {
         div().w_full().grid().grid_cols(cols).gap_4().children(cards).into_any_element()
     };
@@ -181,9 +182,11 @@ fn act_pick(cx: &Context<Shell>, change: impl Fn(&mut Shell, usize) + 'static) -
 
 /// A tile of tr("Create something new").
 fn tile(p: &Palette, kind: Kind, cx: &mut Context<Shell>) -> AnyElement {
-    let hover = p.tile_hover;
-    v_flex()
+    let (hover, ring) = (p.tile_hover, controls::focus_ring(p));
+    let tile = v_flex()
         .id(("artifact-kind", kind as usize))
+        .role(Role::Button)
+        .aria_label(kind.plural())
         .min_w_0()
         .h(px(104.))
         .p_3()
@@ -196,10 +199,11 @@ fn tile(p: &Palette, kind: Kind, cx: &mut Context<Shell>) -> AnyElement {
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
         .active(|s| s.opacity(0.85))
+        .focus_visible(move |s| s.border_color(ring))
         .child(h_flex().justify_between().items_start().child(kind_mark(p, kind, 34.)).when(kind.beta(), |d| d.child(beta(p))))
         .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(kind.plural()))
-        .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.create(kind, window, cx))))
-        .into_any_element()
+        .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.create(kind, window, cx))));
+    controls::tab_stop(tile).into_any_element()
 }
 
 /// The picture at the top of a card: the kind's hue in a soft wash, its icon, and a few lines that suggest the page.
@@ -228,13 +232,20 @@ fn thumbnail(p: &Palette, kind: Kind, h: f32) -> Div {
         .child(div().absolute().bottom(px(10.)).right(px(12.)).child(Icon::new(kind.icon()).size(px(30.)).text_color(look::alpha(tone.ink, 0.7))))
 }
 
+/// What a card and a row are called: the artifact's title, and its kind.
+fn named(a: &Artifact) -> String {
+    format!("{}, {}", a.meta.title, a.meta.kind.one())
+}
+
 /// A card of the grid: its picture (the top of its page, taken by the preview, or a drawing of its kind), its title,
 /// its kind and when it changed, who made it.
 fn card(p: &Palette, a: &Artifact, i: usize, now: u64, colored: bool, thumb: Option<std::sync::Arc<RenderImage>>, cx: &mut Context<Shell>) -> AnyElement {
     let id = a.id.clone();
-    let (hover, edge) = (p.selection_border, p.divider);
-    v_flex()
+    let (hover, edge, ring) = (p.selection_border, p.divider, controls::focus_ring(p));
+    let card = v_flex()
         .id(("artifact-card", i))
+        .role(Role::Button)
+        .aria_label(named(a))
         .min_w_0()
         .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
         .bg(p.tile_bg)
@@ -244,6 +255,7 @@ fn card(p: &Palette, a: &Artifact, i: usize, now: u64, colored: bool, thumb: Opt
         .cursor_pointer()
         .hover(move |s| s.border_color(hover))
         .active(|s| s.opacity(0.9))
+        .focus_visible(move |s| s.border_color(ring))
         .child(match thumb {
             Some(image) => div()
                 .w_full()
@@ -272,24 +284,32 @@ fn card(p: &Palette, a: &Artifact, i: usize, now: u64, colored: bool, thumb: Opt
                 .child(author(p, a.last_author(), 20., colored)),
         )
         .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.open(&id, window, cx))))
-        .context_menu(card_menu(cx, &a.id))
-        .into_any_element()
+        .context_menu(card_menu(cx, &a.id));
+    controls::tab_stop(card).into_any_element()
 }
 
-/// A row of the list.
-fn row(p: &Palette, a: &Artifact, i: usize, now: u64, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
+/// A row of the list, `last` when none follows.
+fn row(p: &Palette, a: &Artifact, i: usize, last: bool, now: u64, colored: bool, cx: &mut Context<Shell>) -> AnyElement {
     let id = a.id.clone();
-    let hover = p.hover;
+    let (hover, ring) = (p.hover, controls::focus_ring(p));
     let n = a.texts.len();
-    h_flex()
+    let row = h_flex()
         .id(("artifact-row", i))
+        .role(Role::Button)
+        .aria_label(named(a))
         .h(px(52.))
         .px_3()
         .gap_3()
         .items_center()
-        .when(i > 0, |d| d.border_t_1().border_color(p.divider))
+        // (the card cuts what it holds square: the rows at its ends follow its corners)
+        .when(i == 0, |d| d.rounded_t(theme::radius()))
+        .when(last, |d| d.rounded_b(theme::radius()))
+        .rounded_smoothing(theme::smoothing())
+        .border_1()
+        .border_color(transparent_black())
         .cursor_pointer()
         .hover(move |s| s.bg(hover))
+        .focus_visible(move |s| s.border_color(ring))
         .child(kind_mark(p, a.meta.kind, 30.))
         .child(div().flex_1().min_w_0().text_sm().font_weight(FontWeight::MEDIUM).truncate().child(a.meta.title.clone()))
         .child(div().w(px(150.)).child(look::meta(p, a.meta.kind.one())))
@@ -297,8 +317,8 @@ fn row(p: &Palette, a: &Artifact, i: usize, now: u64, colored: bool, cx: &mut Co
         .child(div().w(px(110.)).child(look::meta(p, when(a.updated(), now))))
         .child(h_flex().w(px(90.)).gap_2().items_center().child(author(p, a.last_author(), 18., colored)).child(look::meta(p, author_name(a.last_author()).to_string())))
         .on_click(handler(act_window(cx, move |this, window, cx| this.artifacts.open(&id, window, cx))))
-        .context_menu(card_menu(cx, &a.id))
-        .into_any_element()
+        .context_menu(card_menu(cx, &a.id));
+    controls::tab_stop(row).into_any_element()
 }
 
 /// What the gallery says when nothing is to show.
@@ -327,7 +347,7 @@ fn empty(p: &Palette, searching: bool, cx: &mut Context<Shell>) -> AnyElement {
 /// The settings of the artifacts: the CDNs, the folder, the examples.
 fn settings_panel(p: &Palette, root: String, cx: &mut Context<Shell>) -> AnyElement {
     let cdns = settings::get(cx).artifact_cdns;
-    controls::shell(p)
+    let panel = controls::shell(p)
         .child(controls::card_body(
             p,
             L::Globe,
@@ -350,8 +370,8 @@ fn settings_panel(p: &Palette, root: String, cx: &mut Context<Shell>) -> AnyElem
             tr("Examples").into(),
             Some(tr("Writes the example artifacts again as on the first launch. Yours do not change.").into()),
             Some(controls::button("artifact-reset", p, tr("Reset"), act(cx, |this, _| this.artifacts.confirm = Some(Confirm::Reset)))),
-        ))
-        .into_any_element()
+        ));
+    controls::opened_by("artifact-settings", "artifact-cdns", panel.into_any_element())
 }
 
 /// The menu of a card or a row: open the artifact, open its folder, put it in the trash (after a question).
@@ -380,31 +400,31 @@ fn card_menu(cx: &Context<Shell>, id: &str) -> impl Fn(&mut Window, &mut App) ->
 }
 
 fn trash_dialog(p: &Palette, id: String, title: &str, cx: &mut Context<Shell>) -> AnyElement {
-    let close = act(cx, |this, _| this.artifacts.confirm = None);
-    let dismiss = act(cx, |this, _| this.artifacts.confirm = None);
-    controls::dialog(
+    let (cancel, trash) = (act(cx, |this, _| this.artifacts.confirm = None), act(cx, move |this, _| this.artifacts.trash(&id)));
+    controls::confirm_dialog(
         p,
         &tr_with("Move “{title}” to the trash?", &[("title", &title)]),
         tr("Its folder goes into the artifacts' .corbeille folder, where you can take it back by hand."),
-        vec![
-            controls::button("artifact-trash-cancel", p, tr("Cancel"), close),
-            controls::button_of("artifact-trash-ok", p, ButtonKind::Primary, Some(L::Trash), tr("Move to the trash"), act(cx, move |this, _| this.artifacts.trash(&id))),
-        ],
-        dismiss,
+        tr("Cancel"),
+        tr("Move to the trash"),
+        ButtonKind::Primary,
+        cancel,
+        trash,
+        cx,
     )
 }
 
 fn reset_dialog(p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
-    let close = act(cx, |this, _| this.artifacts.confirm = None);
-    let dismiss = act(cx, |this, _| this.artifacts.confirm = None);
-    controls::dialog(
+    let (cancel, reset) = (act(cx, |this, _| this.artifacts.confirm = None), act(cx, |this, _| this.artifacts.reset_demo()));
+    controls::confirm_dialog(
         p,
         tr("Reset the examples?"),
         tr("The example artifacts go back to how they started: their added versions and attachments are lost. Your own artifacts do not change."),
-        vec![
-            controls::button("artifact-reset-cancel", p, tr("Cancel"), close),
-            controls::button_of("artifact-reset-ok", p, ButtonKind::Danger, None, tr("Reset"), act(cx, |this, _| this.artifacts.reset_demo())),
-        ],
-        dismiss,
+        tr("Cancel"),
+        tr("Reset"),
+        ButtonKind::Danger,
+        cancel,
+        reset,
+        cx,
     )
 }

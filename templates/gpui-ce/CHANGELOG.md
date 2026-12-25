@@ -13,11 +13,17 @@ from the default branch.
 - **The keyboard opens the context menus**, with the Menu key or Shift+F10, under what has the focus. The arrows, Home,
   End and the first letters move in a context menu, opened with the mouse too; Enter and Space choose, Escape and Tab
   close it. `context_menu` now asks for an element that takes children.
+- **For the pages of an app**: `controls::opened_by` gives the keyboard to a panel that a button opens, and back to the
+  button when it closes; `controls::row_keys` takes the arrows through a column of rows; `controls::leave` takes the
+  focus out of an editor that keeps the Tab key; `controls::ringed` draws the keyboard's ring on a face of your own.
 
 ### Changed
 
 - **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:
   what the person closed and chose (`chat::Changed`), and what choosing a row does.
+- **The Tab key reaches the whole Artifacts page**: the tiles, cards and rows of the gallery, the header of the editor,
+  its versions and its Send button. The artifacts beside the editor are a tree. Tab indents the code: Escape leaves it,
+  and Tab goes on. A question of this page puts the focus on its safe answer, and Escape closes the question alone.
 
 ### Fixed
 

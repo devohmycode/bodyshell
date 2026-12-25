@@ -1,10 +1,11 @@
 //! Where the keyboard's focus is. A control the Tab key reaches comes into view in whatever scrolls round it. When the
 //! control that has the focus is gone, the keyboard goes on from its place, not from the top of the window: a row that
-//! left its list gives the focus to the row next to it; after anything else the page holds it, and Tab goes to the
-//! control that followed.
+//! left its list gives the focus to the row next to it, a panel that closed to the button that opened it; after
+//! anything else the page holds it, and Tab goes to the control that followed.
 
 use gpui_kit::*;
 
+use super::keys::move_in;
 use super::ui;
 
 /// The room kept between a control brought into view and the edge of what scrolls.
@@ -20,25 +21,36 @@ pub(super) struct Kept {
     before: Vec<Stop>,
     /// The control that has the focus, or had it before a dialog opened.
     at: Option<Stop>,
-    /// While `page` holds the focus of a control that is gone: the controls that came before that one.
-    left: Option<(FocusHandle, Vec<ElementId>)>,
+    /// Where the keyboard goes on from, while the page holds the focus.
+    left: Option<Left>,
 }
 
-/// Something that scrolls, across, down or both, and how much of its height is hidden at the top and at the bottom.
-#[derive(Clone)]
-struct Area {
+/// The place of a control that is gone, or that was left ([`leave`]): `page` holds its focus.
+struct Left {
+    page: FocusHandle,
+    /// The control, and whether it is still there: Tab then goes past it.
     id: ElementId,
-    scroll: ScrollHandle,
-    across: bool,
-    down: bool,
-    hidden: (Pixels, Pixels),
+    there: bool,
+    /// The controls that came before it.
+    before: Vec<ElementId>,
 }
 
-/// A control Tab reaches, and the area it is in.
+/// What is round a control.
+#[derive(Clone)]
+enum Area {
+    /// Something that scrolls, across, down or both, and how much of its height is hidden at the top and at the bottom.
+    Of { id: ElementId, scroll: ScrollHandle, across: bool, down: bool, hidden: (Pixels, Pixels) },
+    /// What a button opens in the page, and the control the keyboard starts from: see [`opened_by`].
+    Panel { opener: ElementId, start: ElementId },
+}
+
+/// A control Tab reaches; the area it is in; the button that opened the panel it is in, and whether the keyboard starts
+/// there.
 #[derive(Clone)]
 struct Stop {
     id: ElementId,
     area: Option<ElementId>,
+    panel: Option<(ElementId, bool)>,
     focus: FocusHandle,
 }
 
@@ -61,7 +73,8 @@ fn nudge(view: (f32, f32), item: (f32, f32)) -> f32 {
 /// Brings the control at `at` into view in each of the `areas` round it.
 fn show(areas: &[Area], mut at: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
     let mut moved = false;
-    for Area { scroll, across, down, hidden, .. } in areas.iter().rev() {
+    for area in areas.iter().rev() {
+        let Area::Of { scroll, across, down, hidden, .. } = area else { continue };
         let (view, now, most) = (scroll.bounds(), scroll.offset(), scroll.max_offset());
         let to = |on: bool, now: Pixels, most: Pixels, view: (Pixels, Pixels), item: (Pixels, Pixels)| {
             let by = nudge((view.0.into(), view.1.into()), (item.0.into(), item.1.into()));
@@ -100,6 +113,13 @@ pub fn scroll_area_of(scroll: &ScrollHandle, area: Stateful<Div>) -> ScrollArea 
     ScrollArea { area, scroll: Some(scroll.clone()), hidden: (px(0.), px(0.)) }
 }
 
+/// `panel`, which the button `opener` opens in the page. The focus goes in when the keyboard opens it, to the control
+/// `start` (else to the first one), and there again when what it holds changes under the focus. When the panel closes,
+/// the focus goes back to the button.
+pub fn opened_by(opener: impl Into<ElementId>, start: impl Into<ElementId>, panel: AnyElement) -> AnyElement {
+    Inside { area: Area::Panel { opener: opener.into(), start: start.into() }, child: panel }.into_any_element()
+}
+
 /// See [`scroll_area`].
 #[derive(IntoElement)]
 pub struct ScrollArea {
@@ -122,11 +142,11 @@ impl RenderOnce for ScrollArea {
         let scroll = self.scroll.unwrap_or_else(|| window.use_keyed_state(id.clone(), cx, |_, _| ScrollHandle::new()).read(cx).clone());
         let overflow = &self.area.style().overflow;
         let (across, down) = (overflow.x == Some(Overflow::Scroll), overflow.y == Some(Overflow::Scroll));
-        Inside { child: self.area.track_scroll(&scroll).into_any_element(), area: Area { id, scroll, across, down, hidden: self.hidden } }
+        Inside { child: self.area.track_scroll(&scroll).into_any_element(), area: Area::Of { id, scroll, across, down, hidden: self.hidden } }
     }
 }
 
-/// `child`, laid out and drawn as it is; its controls know the `area` they are in.
+/// `child`, laid out and drawn as it is; its controls know the `area` or the panel they are in.
 struct Inside {
     area: Area,
     child: AnyElement,
@@ -159,7 +179,14 @@ impl Element for Inside {
     fn prepaint(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, _: Bounds<Pixels>, _: &mut (), window: &mut Window, cx: &mut App) {
         ui(cx).kept.areas.push(self.area.clone());
         self.child.prepaint(window, cx);
-        ui(cx).kept.areas.pop();
+        let kept = &mut ui(cx).kept;
+        kept.areas.pop();
+        if let Area::Panel { opener, .. } = &self.area
+            && let Some(start) = kept.opened(opener, window)
+            && window.last_input_was_keyboard()
+        {
+            window.defer(cx, move |window, cx| window.focus(&start, cx));
+        }
     }
 
     fn paint(&mut self, _: Option<&GlobalElementId>, _: Option<&InspectorElementId>, _: Bounds<Pixels>, _: &mut (), _: &mut (), window: &mut Window, cx: &mut App) {
@@ -216,7 +243,15 @@ pub(super) trait Reached: InteractiveElement + Sized {
             let focus = focus(cx);
             let focused = focus.is_focused(window);
             let kept = &mut ui(cx).kept;
-            let stop = Stop { id: id.clone(), area: kept.areas.last().map(|area| area.id.clone()), focus };
+            let area = kept.areas.iter().rev().find_map(|area| match area {
+                Area::Of { id, .. } => Some(id.clone()),
+                Area::Panel { .. } => None,
+            });
+            let panel = kept.areas.iter().rev().find_map(|area| match area {
+                Area::Panel { opener, start } => Some((opener.clone(), *start == id)),
+                Area::Of { .. } => None,
+            });
+            let stop = Stop { id: id.clone(), area, panel, focus };
             kept.stops.push(stop.clone());
             if !focused {
                 return;
@@ -232,6 +267,20 @@ pub(super) trait Reached: InteractiveElement + Sized {
 }
 
 impl<E: InteractiveElement> Reached for E {}
+
+/// For the `on_key_down` of a column of rows, each a stop of the Tab key numbered `(name, row)`: Up and Down go to the next
+/// one, coming round, Home and End to the ends.
+pub fn row_keys(name: &'static str) -> impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static {
+    move |ev, window, cx| {
+        let key = &ev.keystroke;
+        let rows: Vec<FocusHandle> = ui(cx).kept.stops.iter().filter(|stop| row_of(&stop.id).is_some_and(|(n, _)| n == name)).map(|stop| stop.focus.clone()).collect();
+        let Some(at) = rows.iter().position(|row| row.is_focused(window)) else { return };
+        if let Some(to) = move_in(&vec![true; rows.len()], at, key.key.as_str()).filter(|_| !key.modifiers.modified()) {
+            window.focus(&rows[to], cx);
+            cx.stop_propagation();
+        }
+    }
+}
 
 // ---------------------------------------------------------------- a control that is gone
 
@@ -285,29 +334,58 @@ pub fn focus_lost(page: &FocusHandle, window: &mut Window, cx: &mut App) {
     window.defer(cx, |window, _| window.refresh());
 }
 
+/// Takes the focus from the control that has it and keeps the Tab key for itself, as a code editor does: `page` holds
+/// it, and Tab goes on to the control that follows.
+pub fn leave(page: &FocusHandle, window: &mut Window, cx: &mut App) {
+    let kept = &mut ui(cx).kept;
+    let Some(at) = kept.at.take() else { return };
+    let before = kept.stops.iter().take_while(|stop| stop.id != at.id).map(|stop| stop.id.clone()).collect();
+    kept.left = Some(Left { page: page.clone(), id: at.id, there: true, before });
+    window.focus(page, cx);
+}
+
 impl Kept {
+    /// The control the keyboard starts from in the panel of the button `opener`, while that panel is open.
+    fn start_in(&self, opener: &ElementId) -> Option<FocusHandle> {
+        let mut inside = self.stops.iter().filter_map(|stop| stop.panel.as_ref().filter(|panel| panel.0 == *opener).map(|panel| (panel.1, &stop.focus)));
+        let first = inside.clone().next()?;
+        Some(inside.find(|stop| stop.0).unwrap_or(first).1.clone())
+    }
+
+    /// The same when the panel has just opened, and its button has the focus, or had it and left the screen meanwhile.
+    fn opened(&self, opener: &ElementId, window: &Window) -> Option<FocusHandle> {
+        let new = self.before.iter().all(|stop| stop.panel.as_ref().is_none_or(|panel| panel.0 != *opener));
+        let left = self.left.as_ref().filter(|left| left.page.is_focused(window)).map(|left| &left.id);
+        let from = self.at.as_ref().map(|at| &at.id).or(left);
+        if new && from == Some(opener) { self.start_in(opener) } else { None }
+    }
+
     /// Where the focus of the control that is gone goes; when nowhere, what came before it is kept for the Tab key.
-    /// (After a click it goes nowhere: the row next to it would take the Enter key without a ring that says so.)
+    /// (After a click it goes nowhere: another control would take the Enter key without a ring that says so.)
     fn gone(&mut self, page: &FocusHandle, keyboard: bool) -> Option<FocusHandle> {
         let ids = |stops: &[Stop]| stops.iter().map(|stop| (stop.id.clone(), stop.area.clone())).collect::<Vec<_>>();
         let (at, before) = (self.at.take()?, ids(&self.before));
+        if let Some((opener, _)) = at.panel.filter(|_| keyboard) {
+            let button = || self.stops.iter().find(|stop| stop.id == opener).map(|stop| stop.focus.clone());
+            if let Some(to) = self.start_in(&opener).or_else(button) {
+                return Some(to);
+            }
+        }
         let at = (at.id, at.area);
         let lost = before.iter().position(|stop| *stop == at)?;
         if let Some(next) = neighbour(&before, lost, &ids(&self.stops)).filter(|_| keyboard) {
             return self.stops.get(next).map(|stop| stop.focus.clone());
         }
-        self.left = Some((page.clone(), before.into_iter().take(lost).map(|(id, _)| id).collect()));
+        self.left = Some(Left { page: page.clone(), id: at.0, there: false, before: before.into_iter().take(lost).map(|(id, _)| id).collect() });
         None
     }
 
-    /// The control Tab goes to, or Shift+Tab (`back`), while the page holds the focus of one that is gone.
+    /// The control Tab goes to, or Shift+Tab (`back`), while the page holds the focus of one that is gone or was left.
     pub(super) fn tab(&mut self, back: bool, window: &Window) -> Option<FocusHandle> {
-        let (page, left) = self.left.take()?;
-        if !page.is_focused(window) {
-            return None;
-        }
-        let now: Vec<ElementId> = self.stops.iter().map(|stop| stop.id.clone()).collect();
-        onwards(&left, back, &now).map(|at| self.stops[at].focus.clone())
+        let left = self.left.take().filter(|left| left.page.is_focused(window))?;
+        let stops: Vec<&Stop> = self.stops.iter().filter(|stop| !left.there || stop.id != left.id).collect();
+        let now: Vec<ElementId> = stops.iter().map(|stop| stop.id.clone()).collect();
+        onwards(&left.before, back, &now).map(|at| stops[at].focus.clone())
     }
 
     pub(super) fn begin_frame(&mut self) {

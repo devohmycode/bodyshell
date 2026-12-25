@@ -38,7 +38,7 @@ pub use badge::{badge, badge_of, chip};
 // @bodyshell:end
 // @bodyshell:if component:button
 mod button;
-pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, run_button};
+pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, ringed, run_button};
 // @bodyshell:end
 // @bodyshell:if component:card
 mod card;
@@ -75,7 +75,7 @@ mod empty_state;
 pub use empty_state::empty_state;
 // @bodyshell:end
 mod focus;
-pub use focus::{focus_lost, scroll_area, scroll_area_of, tab_stop, text_stop};
+pub use focus::{focus_lost, leave, opened_by, row_keys, scroll_area, scroll_area_of, tab_stop, text_stop};
 mod heading;
 pub use heading::{page_header, section};
 mod island;
