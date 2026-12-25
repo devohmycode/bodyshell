@@ -8,6 +8,7 @@ use gpui_kit::*;
 
 use super::card::{WORDS_MIN, beside, card_body, shell};
 use super::common::focus_ring;
+use super::focus::tab_stop;
 use super::ui;
 use crate::theme::{self, Palette};
 
@@ -31,7 +32,6 @@ pub fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Opti
         .role(Role::Button)
         .aria_expanded(open)
         .aria_label(title.to_string())
-        .tab_index(0)
         .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
         .border_1()
         .border_color(transparent_black())
@@ -47,7 +47,7 @@ pub fn expander(key: &'static str, p: &Palette, icon: L, title: &str, desc: Opti
         })
         .child(card_body(p, icon, title.to_string().into(), desc.map(|d| d.to_string().into()), Some(header_control)));
     let kids = open.then(|| children(cx));
-    shell(p).child(body).when_some(kids, |d, kids| d.child(div().h(px(1.)).bg(p.divider)).child(v_flex().py_1().children(kids))).into_any_element()
+    shell(p).child(tab_stop(body)).when_some(kids, |d, kids| d.child(div().h(px(1.)).bg(p.divider)).child(v_flex().py_1().children(kids))).into_any_element()
 }
 
 /// A child row inside an expander (no icon, indented under the title).

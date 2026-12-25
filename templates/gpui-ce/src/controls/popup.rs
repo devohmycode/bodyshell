@@ -9,8 +9,9 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::Reached;
 use super::keys::{move_in, step, typed_row};
-use super::{focus_of, ui};
+use super::{focus_of, scroll_of, ui};
 use crate::theme::{self, Glass, Palette};
 
 /// A row of a popup, as drawn: a value of a list, an action of a menu, or a line between two groups of actions.
@@ -46,20 +47,24 @@ pub(super) type Pick = Rc<dyn Fn(usize, &mut Window, &mut App)>;
 pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedString, kind: PopKind, rows: Vec<PopRow>, current: Option<usize>, pick: Pick, cx: &mut App) -> AnyElement {
     let key: SharedString = id.into();
     let (open, at) = (ui(cx).popup.as_ref() == Some(&key), ui(cx).popup_at);
-    let focus = focus_of(id, cx);
+    let (focus, scroll) = (focus_of(id, cx), scroll_of(id, cx));
     let (hover, ring) = (p.secondary_hover, focus_ring(p));
     let enabled: Rc<Vec<bool>> = Rc::new(rows.iter().map(|r| !r.line && !r.disabled).collect());
     let labels: Rc<Vec<SharedString>> = Rc::new(rows.iter().map(|r| r.label.clone()).collect());
     let start = current.filter(|c| enabled.get(*c) == Some(&true)).or_else(|| enabled.iter().position(|e| *e)).unwrap_or(0);
-    let show = move |key: &SharedString, cx: &mut App| {
-        let u = ui(cx);
-        u.context = false;
-        u.popup = Some(key.clone());
-        u.popup_at = start;
+    let show = {
+        let scroll = scroll.clone();
+        move |key: &SharedString, cx: &mut App| {
+            let u = ui(cx);
+            u.context = false;
+            u.popup = Some(key.clone());
+            u.popup_at = start;
+            scroll.scroll_to_item(start);
+        }
     };
-    let (click_key, press_key) = (key.clone(), key.clone());
+    let (click_key, press_key, click_focus, click_show) = (key.clone(), key.clone(), focus.clone(), show.clone());
     let keys = {
-        let (pick, enabled, labels) = (pick.clone(), enabled.clone(), labels.clone());
+        let (pick, enabled, labels, scroll) = (pick.clone(), enabled.clone(), labels.clone(), scroll.clone());
         move |ev: &KeyDownEvent, window: &mut Window, cx: &mut App| {
             let k = &ev.keystroke;
             let open = ui(cx).popup.as_ref() == Some(&key);
@@ -84,11 +89,6 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
                         ui(cx).popup = None;
                         true
                     }
-                    "tab" => {
-                        ui(cx).popup = None;
-                        window.refresh();
-                        false
-                    }
                     "enter" | "space" => {
                         let u = ui(cx);
                         let i = u.popup_at;
@@ -103,6 +103,7 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
                         match move_in(&enabled, at, other).or_else(|| typed_row(k, &labels, at, cx).filter(|i| enabled[*i])) {
                             Some(i) => {
                                 ui(cx).popup_at = i;
+                                scroll.scroll_to_item(i);
                                 true
                             }
                             None => false,
@@ -119,12 +120,11 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
     };
     let face = face
         .id(id)
-        .track_focus(&focus)
+        .stop(id, &focus)
         .role(if kind == PopKind::List { Role::ComboBox } else { Role::Button })
         .aria_expanded(open)
         .aria_label(name)
         .cursor_pointer()
-        .tab_index(0)
         .hover(move |s| s.bg(hover))
         .focus_visible(move |s| s.border_color(ring))
         .capture_key_down(keys)
@@ -143,20 +143,23 @@ pub(super) fn with_popup(id: &'static str, p: &Palette, face: Div, name: SharedS
             if ui(cx).popup.as_ref() == Some(&click_key) {
                 ui(cx).popup = None;
             } else {
-                show(&click_key, cx);
+                // (the press, stopped above, gives no focus: without it the keys would go elsewhere)
+                window.focus(&click_focus, cx);
+                click_show(&click_key, cx);
             }
             window.refresh();
         });
     let mut root = div().relative().child(face);
     if open {
-        root = root.child(div().absolute().top(px(36.)).left_0().child(deferred(anchored().snap_to_window_with_margin(px(8.)).child(menu_panel(id, p, kind, rows, at, pick))).priority(1)));
+        root = root.child(div().absolute().top(px(36.)).left_0().child(deferred(anchored().snap_to_window_with_margin(px(8.)).child(menu_panel(id, p, kind, rows, at, &scroll, pick))).priority(1)));
     }
     root.into_any_element()
 }
 
 /// The glass panel of a menu or a list, with its rows: a wash under the pointer and under the keyboard's row, a tick
 /// at the end of the chosen value, at the start of a ticked action; a disabled action greyed, a destructive one red.
-fn menu_panel(id: &'static str, p: &Palette, kind: PopKind, rows: Vec<PopRow>, at: usize, pick: Pick) -> Stateful<Div> {
+#[allow(clippy::too_many_arguments)]
+fn menu_panel(id: &'static str, p: &Palette, kind: PopKind, rows: Vec<PopRow>, at: usize, scroll: &ScrollHandle, pick: Pick) -> Div {
     let (hover, chosen, danger, muted) = (p.hover, p.pressed, p.danger, p.text_tertiary);
     let items = rows.into_iter().enumerate().map(|(i, r)| {
         if r.line {
@@ -213,19 +216,23 @@ fn menu_panel(id: &'static str, p: &Palette, kind: PopKind, rows: Vec<PopRow>, a
             })
             .into_any_element()
     });
-    theme::glass(v_flex(), p, Glass::Menu)
+    // (in a box of their own: the glass has a sheen, which the scroll would count as the first of the rows)
+    let rows = v_flex()
         .id((id, usize::MAX))
         .role(if kind == PopKind::List { Role::ListBox } else { Role::Menu })
-        .occlude()
-        .min_w(px(180.))
-        // (a long list, such as the installed fonts, scrolls)
-        .max_h(px(320.))
+        // (a long list, such as the installed fonts, scrolls, and keeps the keyboard's row in sight)
+        .max_h(px(318.))
         .overflow_y_scroll()
+        .track_scroll(scroll)
         .p_1()
         .gap(px(2.))
+        .children(items);
+    theme::glass(v_flex(), p, Glass::Menu)
+        .occlude()
+        .min_w(px(180.))
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .text_color(p.text)
-        .children(items)
+        .child(rows)
         .on_mouse_down_out(|_, window, cx| {
             ui(cx).popup = None;
             window.refresh();

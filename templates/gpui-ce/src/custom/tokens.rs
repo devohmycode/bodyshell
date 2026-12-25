@@ -23,8 +23,7 @@ use gpui_kit::Hsla;
 use serde_json::Value;
 
 use super::Issue;
-use crate::legible::{contrast, over};
-use crate::theme::{AccentButton, AnimPref, BackdropPref, Depth, NavSelected, Palette, StyleOverrides, ThemePref, bounds};
+use crate::theme::{AccentButton, AnimPref, BackdropPref, Depth, NavSelected, Palette, StyleOverrides, ThemePref, bounds, contrast, over};
 use crate::themes;
 
 /// What a token holds, with its bounds in px (or units) where it has some.

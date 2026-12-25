@@ -205,7 +205,7 @@ fn graph(p: &Palette, t: f32, statuses: &[Status], colored: bool) -> AnyElement 
         .size_full(),
     );
     // the links and their pulses, drawn again as the pulse moves
-    let link_layer = div().absolute().top_0().left_0().size_full().with_animation("orch-pulse", Animation::new(Duration::from_millis(1600)).repeat(), {
+    let link_layer = div().absolute().top_0().left_0().size_full().with_animation("orch-pulse", Animation::new(Duration::from_millis(1600)).repeat().with_max_fps(controls::WAITING_FPS), {
         let links = links.clone();
         let link_colors = link_colors.clone();
         move |d, pulse| {

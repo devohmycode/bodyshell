@@ -249,14 +249,31 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     // @bodyshell-example-end
 
     // @bodyshell-example spinner
-    let spinner = controls::panel(p).child(
-        h_flex()
-            .gap_3()
-            .items_center()
-            .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
-            .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
-            .child(controls::button("demo-work", p, if working { tr("Stop") } else { tr("Start") }, act(cx, |this, _| this.demo.working = !this.demo.working))),
-    );
+    let spinner = controls::panel(p)
+        .child(
+            h_flex()
+                .gap_3()
+                .items_center()
+                .children(working.then(|| controls::spinner("demo-spinner", p, 16., tr("Loading"))))
+                .child(div().flex_1().text_sm().child(if working { tr("Loading") } else { tr("Done") }))
+                .child(controls::run_button(
+                    "demo-work",
+                    p,
+                    ButtonKind::Standard,
+                    L::Play,
+                    tr("Start"),
+                    working,
+                    act(cx, |this, _| this.demo.working = true),
+                    act(cx, |this, _| this.demo.working = false),
+                )),
+        )
+        .children(working.then(|| {
+            h_flex()
+                .gap_3()
+                .items_center()
+                .child(controls::slow_spinner("demo-slow-spinner", p, 16., tr("Loading")))
+                .child(div().text_xs().text_color(p.text_secondary).child(tr("For minutes: it turns in steps, which draws less")))
+        }));
     // @bodyshell-example-end
 
     // @bodyshell-example toast
@@ -419,6 +436,7 @@ pub fn confirm_dialog(p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         tr("The controls of this page go back to how they started. Your appearance settings do not change."),
         tr("Cancel"),
         tr("Reset"),
+        ButtonKind::Danger,
         close,
         confirm,
         cx,

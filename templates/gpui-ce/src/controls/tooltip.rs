@@ -8,6 +8,7 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::Reached;
 use super::{focus_of, ui};
 use crate::theme::{self, Glass, Palette};
 
@@ -26,7 +27,7 @@ pub fn tooltip_button(id: &'static str, p: &Palette, icon: L, tip: impl Into<Sha
     let hover_tip = tip.clone();
     let button = div()
         .id(id)
-        .track_focus(&focus)
+        .stop(id, &focus)
         .role(Role::Button)
         .aria_label(tip.clone())
         .size(px(32.))
@@ -35,7 +36,6 @@ pub fn tooltip_button(id: &'static str, p: &Palette, icon: L, tip: impl Into<Sha
         .items_center()
         .justify_center()
         .cursor_pointer()
-        .tab_index(0)
         .active(|s| s.opacity(0.8))
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .bg(p.secondary_bg)

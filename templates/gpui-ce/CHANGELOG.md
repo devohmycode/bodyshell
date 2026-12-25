@@ -3,7 +3,7 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
-## Unreleased
+## 0.8.0 — 2026-12-25
 
 ### Added
 
@@ -12,15 +12,55 @@ from the default branch.
   scrolls inside its card.
 - **How long notifications stay is a setting**: 1 to 30 seconds (`toast_seconds`, 5 by default), or until they are
   closed (`toasts_stay`), in Appearance > General. One with a button stays 10 seconds at least.
+- **A button that starts something, then stops it**: `controls::run_button` is one button at one place, as wide in both
+  states. The second press of a double click does not stop what the first one started; the Stop button of the `live-agent`
+  module's composer leaves it aside too.
 
 ### Changed
 
 - **An error stays until it is closed**, and so does a toast that two lines do not hold. Four toasts show at once:
   beyond, the oldest that goes by itself leaves, and one that stays waits for a place and comes back. The same error
   twice is one toast.
+- **The blur of a glass is worked out only where it shows**, under Windows. gpui-ce blurs the whole window once for each
+  menu, island or card of glass. The changed copy of its Windows platform (`vendor/gpui_ce_windows`), so far in the
+  projects with the `agents` module, is now in every project.
+- **What moves while a task lasts draws less**: the spinner, the progress bar without a total, and the dots, the sweep of
+  light and the pulses of the AI agents pages draw the window at most 30 times a second. `controls::slow_spinner` turns
+  in steps, ten a second, for a mark that may stay for minutes.
+- **The files of the user layer are followed off the interface's thread**, and every three seconds instead of twice a
+  second while the window is minimized.
+- **The libraries come from Windows' own folder**: one left beside the app, in Downloads for instance, is never loaded in
+  the place of the system's.
+- **The keyboard's ring shows on what the accent fills.** It was the accent on the accent: 1.0:1 on the main button,
+  1.2:1 on a switch that is on. It is now inside the edge of a filled button, in the ink of its words, and round a
+  switch, 2 px away from its track: 3:1 at least in every theme of the library, which a test measures. On an accent the
+  person chooses, the words of a filled button are held to 3:1 too: white on Lavender (2.7:1) gives way to the dark ink.
+- **It shows on the page and on a quiet control too.** It was a thinned accent, 1.9:1 round a grey button in the light. It
+  is now the accent itself, or the ink of the text in the themes whose accent is too close to the page: 3:1 at least on
+  the page, a card, a grey button, a chosen row and an alert, in every theme of the library and with every accent offered.
+- **Red is kept for what cannot be undone.** Moving an artifact to the trash, from where the person can take it back, wears
+  the accent; resetting the examples, which loses the versions added to them, wears red. `controls::confirm_dialog` takes
+  the `ButtonKind` of its answer after its label: `ButtonKind::Danger` for one that cannot be undone.
+- **The settings are saved four times a second at most**, with the newest values. Pulling a slider or the edge of the window
+  wrote `settings.toml` at nearly every step. What still waits is saved when the app closes.
 - `controls::toast_layer` takes the window: `controls::toast_layer(&p, window, cx)`. The look has one more field,
   `theme::Appearance::toast_life`, in place of the constant of `toast.rs`: an app with settings of its own fills it.
 - A toast's text is named for assistive technology, all of it, even when it is cut on screen.
+
+### Fixed
+
+- **A shortcut with a digit answers on every keyboard.** The row of digits of a French keyboard types signs, and GPUI
+  names its keys by them: neither Ctrl+1 to Ctrl+9, for the pages, nor a digit in `keybindings.json` did anything.
+- **The Tab key stops on the drop-down lists, the menus, the sliders, the lists and the tables.** It passed over them:
+  the `tab_index` of an element does not reach a focus handle it is given.
+- **A drop-down list or a menu opened with a click takes the keys**: the arrows, Home, End, Enter and Escape. Tab closes
+  it, choosing nothing, and goes on. A list longer than its panel follows the row the keys are on.
+- **The keyboard goes on from its place when the control that has the focus leaves the screen.** A row removed from its
+  list gives the focus to the row next to it. After anything else, a change of page for instance, the page holds it: the
+  shortcuts go on answering, and Tab goes to the control that followed.
+- **The control the Tab key reaches comes into view**, in whatever scrolls round it; in the conversation, between the header
+  and the composer, which float over it.
+- The tiles of the Home page wear the keyboard's ring.
 
 ## 0.7.0 — 2026-12-24
 

@@ -327,6 +327,8 @@ pub struct Shell {
     pub fonts: Vec<SharedString>,
     /// The window's own focus, taken when nothing else has it (see `render`).
     focus: FocusHandle,
+    /// The page's: it holds the focus of a control that is gone, and Tab goes on from there.
+    page_focus: FocusHandle,
     scroll: ScrollHandle,
     /// Independent animation IDs keep a page change from replaying a completed fold and vice versa.
     generation: usize,
@@ -395,6 +397,9 @@ impl Shell {
                 }
             }),
             cx.observe_global::<Settings>(|_, cx| cx.notify()),
+            // A control that leaves the screen with the focus gives it to the row next to its own, or to the page: its keys,
+            // the shortcuts among them, would go nowhere.
+            cx.on_focus_lost(window, |this: &mut Self, window, cx| controls::focus_lost(&this.page_focus, window, cx)),
         ];
         // Flush final window placement synchronously when the window closes cleanly.
         window.on_window_should_close(cx, |window, cx| {
@@ -436,6 +441,7 @@ impl Shell {
             // @bodyshell:end
             fonts: installed_fonts(cx),
             focus: cx.focus_handle(),
+            page_focus: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             generation: 0,
             fold_generation: 0,
@@ -466,15 +472,19 @@ impl Shell {
         cx.spawn(async move |this, cx| {
             let started = std::time::Instant::now();
             let mut marked_started = false;
+            let (mut minimized, mut counting) = (false, false);
             loop {
-                cx.background_executor().timer(Duration::from_millis(500)).await;
+                let every = if minimized && !counting { Duration::from_secs(3) } else { Duration::from_millis(500) };
+                cx.background_executor().timer(every).await;
                 // the window has drawn for a while: the start finished (see `custom::start`)
                 if !marked_started && started.elapsed() > Duration::from_secs(2) {
                     marked_started = true;
                     custom::started();
                 }
-                let stamp = custom::base().map(|b| custom::stamp(&b)).unwrap_or_default();
-                let alive = cx.update_window(window, |_, _, cx| {
+                // (a dozen files looked at, and the plugins': not on the interface's thread)
+                let stamp = cx.background_executor().spawn(async { custom::base().map(|b| custom::stamp(&b)).unwrap_or_default() }).await;
+                let alive = cx.update_window(window, |_, window, cx| {
+                    minimized = crate::platform::is_minimized(window);
                     let _ = this.update(cx, |this, cx| {
                         if stamp != this.layer_stamp {
                             this.read_layer(false, cx);
@@ -490,6 +500,7 @@ impl Shell {
                                 None => {}
                             }
                         }
+                        counting = this.review.as_ref().is_some_and(|r| r.deadline.is_some());
                     });
                 });
                 if alive.is_err() {
@@ -505,7 +516,7 @@ impl Shell {
         self.read_layer(true, cx);
     }
 
-    /// The same; the journal only when it changed, unless `all` (a slider in Appearance saves the settings many times a
+    /// The same; the journal only when it changed, unless `all` (a slider in Appearance saves the settings several times a
     /// second: the journal's 200 entries are not read each time).
     fn read_layer(&mut self, all: bool, cx: &mut Context<Self>) {
         let base = custom::base();
@@ -570,6 +581,8 @@ impl Shell {
     /// Undoes a change of the journal, for the person; says why when it cannot be done.
     pub fn undo_entry(&mut self, id: u32, cx: &mut Context<Self>) {
         let Some(base) = custom::base() else { return };
+        // (a setting that waits to be saved goes in the file first: saved after the undo, it would put the change back)
+        settings::flush();
         match changes::undo(&base, Some(id), changes::Author::Person) {
             Ok(_) => self.undo_note = None,
             Err(issues) => self.undo_note = Some(issues.iter().map(|i| i.message.clone()).collect::<Vec<_>>().join(" ")),
@@ -711,7 +724,7 @@ impl Shell {
         // the page open: in the accent, a little heavier, or in the text's ink (the style's `nav_selected`)
         let in_accent = theme::style().nav_selected == theme::NavSelected::Accent;
         let mark = if in_accent { p.accent } else { p.text };
-        div()
+        let row = div()
             .id(page.title())
             .h(theme::row_h())
             .flex()
@@ -721,7 +734,6 @@ impl Shell {
             .border_1()
             .border_color(transparent_black())
             .cursor_pointer()
-            .tab_index(0)
             .focus_visible(move |s| s.border_color(ring))
             // folded, a row is its icon, named by its tooltip; open, its name alone
             .when(folded, |d| {
@@ -734,8 +746,8 @@ impl Shell {
             .when(selected, |d| d.bg(selection).text_color(mark).when(in_accent, |d| d.font_weight(FontWeight::MEDIUM)))
             .when(!selected, |d| d.hover(move |s| s.bg(hover)))
             .on_click(cx.listener(move |this, _, _, cx| this.go(page, cx)))
-            .context_menu(nav_menu(cx, Some(page), folded))
-            .into_any_element()
+            .context_menu(nav_menu(cx, Some(page), folded));
+        controls::tab_stop(row).into_any_element()
     }
 
     fn nav(&self, p: &Palette, folded: bool, animate: bool, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -823,6 +835,7 @@ impl Shell {
         // the page rests on the glass; a theme folder's style may set it in a card instead (its fill over the glass, a
         // hairline, a corner), with the window showing round it
         let card = div()
+            .track_focus(&self.page_focus)
             .relative()
             .flex_1()
             .min_w_0()
@@ -864,7 +877,7 @@ impl Shell {
         // The Glass page keeps an island over its foot: the page scrolls under it, and the island blurs what passes.
         let island = (self.page == Page::Glass).then(|| div().absolute().bottom(px(16.)).left_0().right_0().flex().justify_center().child(pages::glass::island(self, p, cx)));
         // @bodyshell:end
-        card.child(div().id("page").size_full().overflow_y_scroll().track_scroll(&self.scroll).child(column))
+        card.child(controls::scroll_area_of(&self.scroll, div().id("page").size_full().overflow_y_scroll().child(column)))
             .child(Scrollbar::vertical(&self.scroll).id("page-scrollbar"))
             // @bodyshell:if gallery
             .children(island)
@@ -1125,7 +1138,7 @@ impl Render for Shell {
             // Escape closes what is open over the page: a menu or a list, then the dialog; Ctrl+S keeps the artifact
             // being edited as a new version
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
-                let k = &event.keystroke;
+                let k = &custom::keys::pressed(event);
                 // the user layer's shortcuts (never a key the app or text fields keep: see `custom::keys`)
                 let layer = custom::current();
                 if let Some(actions) = layer.keys.find(&Chord::of_keystroke(k)) {

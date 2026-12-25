@@ -12,6 +12,7 @@
 //! app's settings call at start-up; without it, it takes [`Appearance::default`]. So this file, with `accent.rs`,
 //! `i18n.rs` and `controls.rs`, works in a project that has none of the template's settings.
 
+use std::cell::Cell;
 use std::sync::RwLock;
 
 use gpui_kit::prelude::FluentBuilder as _;
@@ -122,14 +123,42 @@ pub fn hex8(c: u32) -> Hsla {
     rgb_to_hsla(rgba(c))
 }
 
-/// The ink that reads on a fill (`0xRRGGBB`): a deep amber-black on a light fill, white on a deep one. Pure.
+/// The ink that reads on a fill (`0xRRGGBB`): white where it stands out 3 to 1, a deep amber-black elsewhere. Pure.
 pub fn ink_on(fill: u32) -> Hsla {
     let channel = |shift: u32| {
         let v = ((fill >> shift) & 0xFF) as f32 / 255.0;
         if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
     };
     let luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
-    if luminance > 0.36 { hex(0x1C1206) } else { hex(0xFFFFFF) }
+    if luminance > 0.3 { hex(0x1C1206) } else { hex(0xFFFFFF) }
+}
+
+/// WCAG's contrast ratio between two opaque colours, from 1 to 21.
+pub fn contrast(a: Hsla, b: Hsla) -> f32 {
+    fn luminance(c: Hsla) -> f32 {
+        let rgb = hsla_to_rgba(c);
+        let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+        0.2126 * ch(rgb.red) + 0.7152 * ch(rgb.green) + 0.0722 * ch(rgb.blue)
+    }
+    let (la, lb) = (luminance(a), luminance(b));
+    let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
+    (hi + 0.05) / (lo + 0.05)
+}
+
+/// A colour laid over an opaque one, by its alpha.
+pub fn over(top: Hsla, under: Hsla) -> Hsla {
+    mix(under, opaque(top), top.alpha)
+}
+
+pub fn opaque(c: Hsla) -> Hsla {
+    Hsla { alpha: 1.0, ..c }
+}
+
+/// The opaque colour `share` of the way from `a` to `b`.
+pub fn mix(a: Hsla, b: Hsla, share: f32) -> Hsla {
+    let (a, b) = (hsla_to_rgba(a), hsla_to_rgba(b));
+    let part = |x: f32, y: f32| x + (y - x) * share;
+    rgb_to_hsla(Rgba::new(part(a.red, b.red), part(a.green, b.green), part(a.blue, b.blue), 1.0))
 }
 
 /// The accent of Graphite: a soft blue in the dark (with a dark ink on it), a deeper one in the light (white on it).
@@ -892,6 +921,33 @@ impl Palette {
     pub fn island_shadow(&self) -> Vec<BoxShadow> {
         shadow_of(self.island_shadow, read_style(|s| s.island_depth))
     }
+
+    /// The keyboard's ring: the accent, or the text's ink where the accent is too close to the page, to an alert or to the
+    /// face of the control the ring goes round, to be seen (a soft one, in the light).
+    pub fn focus_ring(&self) -> Hsla {
+        thread_local! {
+            /// The last one worked out, and what from: every control asks for it at each draw.
+            static LAST: Cell<Option<([Hsla; 14], Hsla)>> = const { Cell::new(None) };
+        }
+        let [start, mid, end] = self.bg_gradient.map_or([self.window_bg; 3], |g| [g.start, g.mid, g.end]).map(opaque);
+        let tones = [self.info, self.success, self.warning, self.danger];
+        let from = [
+            self.accent, self.text, self.window_opaque, start, mid, end, self.tile_bg, self.secondary_bg, self.field_bg, self.selection, tones[0], tones[1], tones[2], tones[3],
+        ];
+        if let Some((_, ring)) = LAST.get().filter(|(last, _)| *last == from) {
+            return ring;
+        }
+        let seen = |ground: Hsla| contrast(self.accent, ground) >= 3.0;
+        let faces = [transparent_black(), self.secondary_bg, self.field_bg, self.selection, self.accent.opacity(CHOSEN)];
+        let on = |ground: Hsla| {
+            let mut alerts = tones.iter().map(|tone| over(tone.opacity(ALERT), ground));
+            faces.iter().all(|face| seen(over(*face, ground))) && alerts.all(|alert| seen(alert) && seen(over(self.secondary_bg, alert)))
+        };
+        let shows = [self.window_opaque, start, mid, end].iter().all(|window| on(*window) && on(over(self.tile_bg, *window)));
+        let ring = if shows { self.accent } else { self.text };
+        LAST.set(Some((from, ring)));
+        ring
+    }
 }
 
 fn shadow_of(color: Hsla, Depth(drop, blur, spread): Depth) -> Vec<BoxShadow> {
@@ -912,6 +968,12 @@ pub const MIN_TINT: u8 = 60;
 
 /// How much of its tone a badge has behind its text.
 pub const WASH: f32 = 0.16;
+
+/// How much of its tone an alert has behind its text.
+pub const ALERT: f32 = 0.14;
+
+/// How much of the accent a chosen row of a list or a table has behind its text.
+pub const CHOSEN: f32 = 0.18;
 
 /// The window's tint at the opacity chosen (in percent), or as the theme has it when none is; never less than
 /// [`MIN_TINT`]. Pure.
@@ -989,7 +1051,7 @@ pub fn with_window_material(mut options: WindowOptions, wanted: WindowBackground
 #[cfg(test)]
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
-    use super::{Appearance, MIN_TINT, Palette, ThemePref, hex, hexa, ink_on, tint_percent, window_shows_through, with_tint};
+    use super::{Appearance, MIN_TINT, Palette, ThemePref, contrast, hex, hexa, ink_on, tint_percent, window_shows_through, with_tint};
 
     #[test]
     fn the_accent_wears_the_ink_that_reads_on_it() {
@@ -997,6 +1059,11 @@ mod tests {
         assert_eq!(ink_on(0xA3540E), hex(0xFFFFFF), "white on the light theme's deeper amber");
         assert_eq!(ink_on(0x2346D8), hex(0xFFFFFF));
         assert_eq!(ink_on(0xE3F2F1), hex(0x1C1206));
+        // (the colours a person may choose, one in 4,096)
+        for fill in (0..0x1000).map(|c: u32| (c >> 8) * 0x11_0000 + (c >> 4 & 0xF) * 0x1100 + (c & 0xF) * 0x11) {
+            let seen = contrast(ink_on(fill), hex(fill));
+            assert!(seen >= 3.0, "{seen:.2} on #{fill:06X}");
+        }
     }
 
     #[test]

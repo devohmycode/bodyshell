@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/chat.rs`, line 661:
+From `src/pages/chat.rs`, line 668:
 
 ```rust
 Some(composer::model_picker(

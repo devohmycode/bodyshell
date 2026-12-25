@@ -44,6 +44,7 @@ pub const APP_NAME: &str = "Bodyshell";
 pub const APP_ID: &str = "bodyshell-gpui-ce";
 
 fn main() {
+    platform::restrict_library_search();
     // (the log goes to stderr: with --mcp, stdout carries the protocol)
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn")).init();
     let args: Vec<String> = std::env::args().skip(1).collect();

@@ -12,6 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::common::focus_ring;
+use super::focus::Reached;
 use super::keys::{step, type_ahead, typed};
 use super::{focus_of, scroll_of};
 use crate::theme::{self, Palette};
@@ -138,7 +139,7 @@ pub fn list(
     let (change, open) = (Rc::new(change), Rc::new(open));
     let labels: Rc<Vec<SharedString>> = Rc::new(rows.iter().map(|r| r.label.clone()).collect());
     let len = rows.len();
-    let (wash, hover, ring, cursor_ring) = (p.accent.opacity(0.18), p.hover, focus_ring(p), p.selection_border);
+    let (wash, hover, ring) = (p.accent.opacity(theme::CHOSEN), p.hover, focus_ring(p));
     let keys = {
         let (selection, change, open, labels, scroll) = (selection.clone(), change.clone(), open.clone(), labels.clone(), scroll.clone());
         move |ev: &KeyDownEvent, window: &mut Window, cx: &mut App| {
@@ -175,8 +176,7 @@ pub fn list(
     };
     v_flex()
         .id(id)
-        .track_focus(&focus)
-        .tab_index(0)
+        .stop(id, &focus)
         .role(Role::ListBox)
         .w_full()
         .max_h(px(220.))
@@ -210,7 +210,7 @@ pub fn list(
                 .text_sm()
                 .cursor_pointer()
                 .border_1()
-                .border_color(if here { cursor_ring } else { transparent_black() })
+                .border_color(if here { ring } else { transparent_black() })
                 .when(on, |d| d.bg(wash))
                 .when(!on, |d| d.hover(move |s| s.bg(hover)))
                 .when(here, |d| d.aria_active_descendant())

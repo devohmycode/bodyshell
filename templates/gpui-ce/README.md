@@ -56,7 +56,7 @@ npx create-bodyshell add agents
 
 ## Getting started
 
-Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer. The user layer's own shortcuts take precedence. On macOS you can also use Command.
+Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer: they are the keys of the row of digits, whatever the keyboard types with them. The user layer's own shortcuts take precedence. On macOS you can also use Command.
 
 You need stable Rust (gpui-ce 0.3 asks for 1.95 at least) and, under Windows, Visual
 Studio's C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with
@@ -113,7 +113,8 @@ island the page scrolls under.
 <!-- @bodyshell:end -->
 
 The blur is worked out at each frame from what is already drawn under the panel: nothing is frozen, what scrolls under
-an island is blurred as it goes.
+an island is blurred as it goes. Under Windows it is worked out only where the glass shows: gpui-ce blurs the whole
+window once for each glass, which `vendor/gpui_ce_windows` changes.
 
 ## gpui-ce: what to know
 
@@ -123,6 +124,9 @@ an island is blurred as it goes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with two changes (`THIRD_PARTY_NOTICES.md` says
+  which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
+  version, make the two changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -152,8 +156,9 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | The skill that teaches an agent to change the app | `skills/bodyshell-customize/` |
 | The chosen accent colour | `src/accent.rs` |
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
-| Icon and name in the Windows executable | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
+| gpui-ce's Windows platform with two changes: the blur worked out where it shows, a web view above the scene | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:
@@ -164,7 +169,6 @@ The `agents` module adds:
 | AI agents pages and their demonstration state | `src/pages/agents.rs` (state), `chat.rs`, `orchestration.rs`, `compare.rs`, `browser.rs`, `providers.rs`, `plugins.rs` |
 | Artifacts: gallery, editor, web preview, storage on disk | `src/artifacts/` (model, storage, preview, state), `src/pages/artifacts.rs` and `src/pages/artifacts/` (gallery, editor) |
 | Providers' marks (Lobe Icons) | `assets/providers/` |
-| gpui-ce's Windows platform with one line changed, for the web view | `vendor/gpui_ce_windows` |
 | Plugins an agent writes: format, permissions, policy, lock (`custom/plugins.rs`), the MCP tools (`custom/mcp/plugin_tools.rs`), the requests to the running app (`custom/rpc.rs`) | `src/custom/` |
 | Plugins running in the app: their web views, their bridge, the consent dialog, the App plugins tab | `src/plugins/` (`mod.rs`, `webpane.rs`, `bridge.js`, `page.rs`) |
 | Three sample plugins and a hostile one that tries to leave its box | `examples/plugins/` |
@@ -386,7 +390,8 @@ The app has the 24 base components every Bodyshell desktop template offers (`doc
 repository), under the same names: `npx create-bodyshell list --components` lists them, and the manifest declares
 each one with its files. Each control is a function that takes the palette and returns an element; the state stays
 with the caller. Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and
-a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `keys.rs` (the keys that
+a few files hold what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long path), `focus.rs` (what
+the Tab key reaches, and where the focus goes when its control is gone), `keys.rs` (the keys that
 move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the
 menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports what
 they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
@@ -396,7 +401,7 @@ shared files it uses and the components it needs.
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
 pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
 `src/i18n.rs` with `locales/fr.toml`, `src/controls.rs` with the `Ui` state and none of the components, and the helpers
-of `src/controls/` that any component may use (`common.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
+of `src/controls/` that any component may use (`common.rs`, `focus.rs`, `keys.rs`, `tone.rs`, `heading.rs`, `island.rs`). The
 fonts are not part of it: `src/fonts.rs` builds Instrument Sans and JetBrains Mono into the app, and where they are not,
 the system's fonts stand in. It needs `gpui_ce_kit`, `serde`, `toml` and `log`. The base reads the appearance chosen through
 `theme::set_source`, which `settings::init` calls with the saved settings and the colours of the theme folder and the
@@ -409,7 +414,7 @@ The **Components** page shows each one, with its states.
 
 | Component | Function |
 |---|---|
-| `button`: main, standard, accent, subtle, danger, disabled, icon and text, icon alone | `button`, `button_of` with `ButtonKind`, `disabled_button`, `icon_button`, `bar_button` |
+| `button`: main, standard, accent, subtle, danger, disabled, icon and text, icon alone, start then stop | `button`, `button_of` with `ButtonKind`, `run_button`, `disabled_button`, `icon_button`, `bar_button` |
 | `text-field`: label, placeholder, hint or error, disabled | `field` with `Note`, `text_input` (round a GPUI Kit `InputState`), `text_field` |
 | `textarea`: grows with its text, then scrolls | `textarea` (round a GPUI Kit `TextareaState` made with `auto_grow`), in `field` |
 | `checkbox`: on, off, mixed | `checkbox`, `checkbox_of` with `Check` |
@@ -424,7 +429,7 @@ The **Components** page shows each one, with its states.
 | `dropdown-menu` (glass panel) | `dropdown_menu` with `MenuItem`s, `menu_button` with `Choice`s |
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
 | `progress-bar`: a value, or unknown | `progress_bar` |
-| `spinner` | `spinner` |
+| `spinner` | `spinner`, and `slow_spinner` for a mark that may stay for minutes |
 | `toast`: four at once, two lines of each until a click opens it | `toast`, with `toast_layer` once at the window's root |
 | `alert`: info, success, warning, danger | `alert` with `Tone`, and `info_bar`, `banner` |
 | `badge`: neutral, accent, success, warning, danger | `badge_of` with `Tone`, `badge`, `chip` |
@@ -437,10 +442,19 @@ The **Components** page shows each one, with its states.
 | Page title, section title, island | `page_header`, `section`, `island` |
 
 Every control has a role and a name for assistive technology (gpui-ce's AccessKit tree: `role`, `aria_label`,
-`aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of
-tabs, a list and a table's body are one stop each, moved through with the arrows. The window's root calls
-`controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner and
-the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
+`aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of tabs,
+a list and a table's body are one stop each, moved through with the arrows. A drop-down list or menu that is open, from
+the keys or with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab
+closes it and goes on. The control Tab reaches comes into view in whatever scrolls round it. When the control that has
+the focus leaves the screen, the keyboard goes on from its place: a row that left its list gives the focus to the row
+next to it; after anything else the page holds it, so the shortcuts go on answering, and Tab goes to the control that
+followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes part with `tab_stop` round its own rows and
+buttons, `text_stop` round a text area and `scroll_area` round what scrolls. The control the keys go to wears a ring, in
+the accent, or in the ink of the text where the accent would not show; on what a colour fills, it is drawn apart, inside
+the edge of a filled button, in the ink of its words, and round a switch. It stands out 3 to 1 at least from the page
+and from the control, in every theme of the library and with every accent offered (a test checks it). The window's root
+calls `controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner
+and the progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and
 back out of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
@@ -464,11 +478,12 @@ declares `mod ai;`. They read no setting: the app hands the providers' colours o
 What the tests cover, and what was checked by hand: `cargo test` covers the keys of the list, the table's sort, the
 keys shared by the tabs, the radio group and the menus (arrows, Home, End, Page Up and Page Down, the first letters),
 the slider's keys, the toasts' clock and the places they share. On the Components page, in English and in French,
-these were checked by hand: every control drawn with its states; the arrows in the tabs, the list, the radio group,
-the drop-down list and the menu; the focus put on a dialog's safe answer, kept among its buttons by Tab, and given
-back on Escape; a toast, its action, its opening and the pointer that holds it; the expander; the tooltip on keyboard
-focus and Escape. Not checked yet: what a screen reader says, the less-motion look, the table's keys. gpui-ce can
-drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not use yet.
+these were checked by hand: every control drawn with its states; Tab from one control to the next; the arrows in the
+tabs, the list, the table, the radio group, the drop-down list and the menu; the focus put on a dialog's safe answer,
+kept among its buttons by Tab, and given back on Escape; a toast, its action, its opening and the pointer that holds
+it; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen reader says, the less-motion
+look. gpui-ce can drive a window in a test (`TestApp`, behind its `test-support` feature), which this template does not
+use yet.
 
 Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 
@@ -581,7 +596,7 @@ artifacts/
   in, and "Open in the browser" shows the real page.
 - **Nothing goes over the web view**: it is native and draws over the window. Its island sits in a band under the
   preview, and the view hides while a menu, a dialog or the splitter's drag is on. Under Windows,
-  `vendor/gpui_ce_windows` (one line changed, see `THIRD_PARTY_NOTICES.md`) puts the GPUI scene under the web view,
+  `vendor/gpui_ce_windows` (see `THIRD_PARTY_NOTICES.md`) puts the GPUI scene under the web view,
   without which it darkens it.
 - **Frozen picture and tiles** (Windows): the view takes a picture of the page (WebView2's `CapturePreview`) 1.2 s
   after each load, 250 ms after a scroll, a click or a key, and every 5 s. When the view hides, GPUI draws that

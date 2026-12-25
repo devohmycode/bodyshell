@@ -6,7 +6,8 @@ use std::rc::Rc;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::common::knob_lift;
+use super::common::{focus_ring, knob_lift};
+use super::focus::Reached;
 use super::{Ui, focus_of, ui};
 use crate::theme::{self, Palette};
 
@@ -79,7 +80,7 @@ fn slider_impl(id: &'static str, p: &Palette, value: u8, max: u8, on_release: bo
     let (b_down, b_drag, b_up, b_move, b_probe) =
         (bounds.clone(), bounds.clone(), bounds.clone(), bounds.clone(), bounds);
     let f_down = focus.clone();
-    let accent = p.accent;
+    let ring = focus_ring(p);
     div()
         .id(id)
         .role(Role::Slider)
@@ -95,8 +96,8 @@ fn slider_impl(id: &'static str, p: &Palette, value: u8, max: u8, on_release: bo
         .rounded(px(12.))
         .border_1()
         .border_color(transparent_black())
-        .track_focus(&focus)
-        .focus(move |s| s.border_color(accent))
+        .stop(id, &focus)
+        .focus(move |s| s.border_color(ring))
         // (the probe records where the slider is; the mouse events do not carry the element's box)
         .child(canvas(move |b, _, _| b_probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(

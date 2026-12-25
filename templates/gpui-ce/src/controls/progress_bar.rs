@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use gpui_kit::*;
 
-use super::animate;
+use super::{WAITING_FPS, animate};
 use crate::theme::Palette;
 
 /// A progress bar named `name` for assistive technology: filled to `value` (0 to 1), or, with None, a stretch that
@@ -29,14 +29,14 @@ pub fn progress_bar(id: impl Into<ElementId>, p: &Palette, value: Option<f32>, n
                 .w(relative(0.3))
                 .rounded_full()
                 .bg(accent)
-                .with_animation("run", Animation::new(Duration::from_millis(1400)).repeat().with_easing(ease_in_out), |d, t| d.left(relative(-0.3 + 1.3 * t))),
+                .with_animation("run", Animation::new(Duration::from_millis(1400)).repeat().with_max_fps(WAITING_FPS).with_easing(ease_in_out), |d, t| d.left(relative(-0.3 + 1.3 * t))),
         ),
         None => track.child(
             div()
                 .size_full()
                 .rounded_full()
                 .bg(accent)
-                .with_animation("breathe", Animation::new(Duration::from_millis(1800)).repeat().with_easing(pulsating_between(0.25, 0.7)), |d, t| d.opacity(t)),
+                .with_animation("breathe", Animation::new(Duration::from_millis(1800)).repeat().with_max_fps(WAITING_FPS).with_easing(pulsating_between(0.25, 0.7)), |d, t| d.opacity(t)),
         ),
     }
     .into_any_element()

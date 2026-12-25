@@ -1,17 +1,19 @@
 //! The base controls, drawn by hand on the palette with the look's shapes (smoothed corners, a sheen on glass). Each of
 //! the 24 base components of `docs/gui-components.md` has a file of its own in `src/controls/` (the gallery's
 //! Components page shows each one), and a few files hold what several of them share: `common.rs` (the focus ring, the
-//! knob's shadow), `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and
-//! menu's popup) and `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu takes too). This
-//! file declares them, re-exports what they offer (`controls::button`, `controls::dialog`, …) and keeps the state they
-//! share. Each control is a plain function that returns an element; state lives with the caller (or in [`Ui`] for
-//! what only matters to the interface: open popups, open expanders, toasts). Menus, lists, the dialog and islands are
-//! glass (`theme::glass`): they blur what is under them. Each control has a role and a name for assistive technology
-//! (gpui-ce's AccessKit tree), and the keys the base asks.
+//! knob's shadow), `focus.rs` (what the Tab key reaches, and where the focus goes when its control is gone), `keys.rs`
+//! (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and
+//! `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu takes too). This file declares them,
+//! re-exports what they offer (`controls::button`, `controls::dialog`, …) and keeps the state they share. Each control
+//! is a plain function that returns an element; state lives with the caller (or in [`Ui`] for what only matters to the
+//! interface: open popups, open expanders, toasts). Menus, lists, the dialog and islands are glass (`theme::glass`):
+//! they blur what is under them. Each control has a role and a name for assistive technology (gpui-ce's AccessKit
+//! tree), and the keys the base asks.
 //!
 //! Each component's two lines below (its `mod` and its `pub use`) sit in a block of its own, so that the component
 //! can be installed alone (`create-bodyshell add`); `popup.rs` and `context_menu.rs` come with the components that use
-//! them. `common.rs`, `keys.rs`, `tone.rs`, `heading.rs` and `island.rs` belong to the base, with this file's state.
+//! them. `common.rs`, `focus.rs`, `keys.rs`, `tone.rs`, `heading.rs` and `island.rs` belong to the base, with this
+//! file's state.
 //!
 //! The functions themselves, the expander and the slider's handling come from rustyfiles
 //! (`rf-app/src/settings_view.rs`, MIT).
@@ -36,7 +38,7 @@ pub use badge::{badge, badge_of, chip};
 // @bodyshell:end
 // @bodyshell:if component:button
 mod button;
-pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button};
+pub use button::{ButtonKind, bar_button, button, button_of, disabled_button, icon_button, run_button};
 // @bodyshell:end
 // @bodyshell:if component:card
 mod card;
@@ -72,6 +74,11 @@ pub use dropdown_menu::{Choice, dropdown_menu, menu_button};
 mod empty_state;
 pub use empty_state::empty_state;
 // @bodyshell:end
+mod focus;
+// @bodyshell:if !agents
+#[allow(unused_imports)]
+// @bodyshell:end
+pub use focus::{focus_lost, scroll_area, scroll_area_of, tab_stop, text_stop};
 mod heading;
 pub use heading::{page_header, section};
 mod island;
@@ -106,7 +113,7 @@ pub use slider::{slider, slider_draft, slider_on_release};
 // @bodyshell:end
 // @bodyshell:if component:spinner
 mod spinner;
-pub use spinner::spinner;
+pub use spinner::{slow_spinner, spinner};
 // @bodyshell:end
 // @bodyshell:if component:switch
 mod switch;
@@ -154,6 +161,8 @@ pub struct Ui {
     pub context: bool,
     /// The focus of each control that keeps one, by its id (a focus handle must outlive the draw that made it).
     focus: HashMap<&'static str, FocusHandle>,
+    /// What the keyboard can reach, and where its focus is (see `focus.rs`).
+    kept: focus::Kept,
     /// The scroll of each list and table, by its id (the keyboard's row is kept in sight).
     scrolls: HashMap<&'static str, ScrollHandle>,
     /// What was typed to find an item by its first letters, and when (it starts again after a pause).
@@ -180,6 +189,9 @@ thread_local! {
     static ANIMATE: Cell<bool> = const { Cell::new(true) };
 }
 
+/// The frames a second of an animation that runs for as long as its task does. Each one draws the whole window again.
+pub(crate) const WAITING_FPS: f32 = 30.;
+
 /// Whether the spinner turns and the progress bar runs, or only breathe (the system asks for less motion).
 fn animate() -> bool {
     ANIMATE.get()
@@ -191,11 +203,13 @@ pub fn ui(cx: &mut App) -> &mut Ui {
     cx.default_global::<Ui>()
 }
 
+/// The focus of the control `id`, a stop of the Tab key. (The handle says so itself: an element's `tab_index` does not
+/// reach a handle it is given.)
 fn focus_of(id: &'static str, cx: &mut App) -> FocusHandle {
     if let Some(f) = ui(cx).focus.get(id) {
         return f.clone();
     }
-    let f = cx.focus_handle();
+    let f = cx.focus_handle().tab_index(0).tab_stop(true);
     ui(cx).focus.insert(id, f.clone());
     f
 }
@@ -211,15 +225,23 @@ pub fn begin_frame(cx: &mut App) {
     ANIMATE.set(crate::theme::appearance(cx).animations);
     if !ui(cx).tab_held {
         ui(cx).tab_held = true;
-        // While a dialog is open, Tab and Shift+Tab go round its buttons. (GPUI Kit binds Tab to an action of its root,
-        // which runs before any element's keys: the keystroke is taken before that.)
+        // Tab closes the list or the menu that is open, choosing nothing, and goes on. While a dialog is open, Tab and
+        // Shift+Tab go round its buttons. After a control that is gone, they go on from its place. (GPUI Kit binds Tab to
+        // an action of its root, which runs before any element's keys: the keystroke is taken before that.)
         cx.intercept_keystrokes(|ev, window, cx| {
             let k = &ev.keystroke;
             if k.key != "tab" || k.modifiers.control || k.modifiers.alt || k.modifiers.platform {
                 return;
             }
             let u = ui(cx);
+            if u.popup.take().is_some() {
+                window.refresh();
+            }
             if !u.dialog_shown || u.dialog_stops.is_empty() {
+                if let Some(next) = u.kept.tab(k.modifiers.shift, window) {
+                    window.focus(&next, cx);
+                    cx.stop_propagation();
+                }
                 return;
             }
             let stops = u.dialog_stops.clone();
@@ -234,6 +256,7 @@ pub fn begin_frame(cx: &mut App) {
         .detach();
     }
     ui(cx).dialog_stops.clear();
+    ui(cx).kept.begin_frame();
     DIALOG_DRAWN.set(false);
 }
 
@@ -255,4 +278,5 @@ pub fn end_frame(window: &mut Window, cx: &mut App) {
             window.focus(&back, cx);
         }
     }
+    ui(cx).kept.end_frame(drawn, window);
 }

@@ -90,7 +90,7 @@ fn chrome(shell: &Shell, p: &Palette, step: usize, colored: bool, cx: &mut Conte
             .when(!active, |d| d.text_color(p.text_secondary))
             .child(div().size(px(16.)).flex_shrink_0().rounded(px(4.)).bg(hex(color)).flex().items_center().justify_center().text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(white()).child(letter))
             .child(div().flex_1().min_w_0().text_sm().truncate().child(title))
-            .when(active && working, |d| d.child(controls::spinner("tab-agent", p, 13., Status::Working.label())))
+            .when(active && working, |d| d.child(controls::slow_spinner("tab-agent", p, 13., Status::Working.label())))
             .when(active && !working && !ai.human, |d| d.child(provider::mark(p, claude, 13., colored)))
             .child(Icon::new(L::X).size(px(12.)).text_color(p.text_tertiary))
     };

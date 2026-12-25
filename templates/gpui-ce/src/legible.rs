@@ -4,7 +4,7 @@
 
 use gpui_kit::*;
 
-use crate::theme::{Palette, WASH, with_tint};
+use crate::theme::{Palette, WASH, contrast, mix, opaque, over, with_tint};
 
 /// The least contrast of a text on the window and on the cards.
 pub const TEXT: f32 = 4.5;
@@ -16,34 +16,6 @@ pub const EDGE_THROUGH: f32 = 2.5;
 /// The opacity of the window those two are for: the theme's own (`window_bg`), this at most. A lighter tint, chosen in
 /// Appearance or in the theme's `[style]`, lets more of the desktop through than the colours are made for.
 const TINT: f32 = 0.8;
-
-/// WCAG's contrast ratio between two opaque colours, from 1 to 21.
-pub fn contrast(a: Hsla, b: Hsla) -> f32 {
-    fn luminance(c: Hsla) -> f32 {
-        let rgb = hsla_to_rgba(c);
-        let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
-        0.2126 * ch(rgb.red) + 0.7152 * ch(rgb.green) + 0.0722 * ch(rgb.blue)
-    }
-    let (la, lb) = (luminance(a), luminance(b));
-    let (hi, lo) = if la > lb { (la, lb) } else { (lb, la) };
-    (hi + 0.05) / (lo + 0.05)
-}
-
-/// A colour laid over an opaque one, by its alpha.
-pub fn over(top: Hsla, under: Hsla) -> Hsla {
-    mix(under, opaque(top), top.alpha)
-}
-
-fn opaque(c: Hsla) -> Hsla {
-    Hsla { alpha: 1.0, ..c }
-}
-
-/// The opaque colour `share` of the way from `a` to `b`.
-fn mix(a: Hsla, b: Hsla, share: f32) -> Hsla {
-    let (a, b) = (hsla_to_rgba(a), hsla_to_rgba(b));
-    let part = |x: f32, y: f32| x + (y - x) * share;
-    rgb_to_hsla(Rgba::new(part(a.red, b.red), part(a.green, b.green), part(a.blue, b.blue), 1.0))
-}
 
 /// A ground, and what a text and an edge need there.
 #[derive(Clone, Copy)]
@@ -110,7 +82,8 @@ fn raised(color: Hsla, ink: Hsla, enough: impl Fn(Hsla) -> bool) -> Hsla {
 #[cfg(test)]
 mod tests {
     // (named, not `super::*`: GPUI's prelude brings a `test` attribute of its own)
-    use super::{Ground, Hsla, Palette, TEXT, WASH, contrast, hsla_to_rgba, over};
+    use super::{EDGE, Ground, Hsla, Palette, TEXT, WASH, contrast, hsla_to_rgba, over, white};
+    use crate::pages::appearance::ACCENT_CHOICES;
     use crate::{theme, themes};
 
     const TONES: [&str; 4] = ["danger", "info", "success", "warning"];
@@ -165,6 +138,31 @@ mod tests {
             p.make_legible(black);
             assert_eq!(too_faint(&p, black), Vec::<String>::new(), "{name}");
             assert_eq!(raised_in(p, black), Vec::<String>::new(), "{name}: raising twice changes nothing more");
+        }
+    }
+
+    #[test]
+    fn the_keyboard_s_ring_shows_wherever_it_is_drawn() {
+        for (name, mut p, black) in own_palettes().into_iter().chain(themes::library_palettes()) {
+            p.make_legible(black);
+            // inside a button that a colour fills, in the ink of its words
+            for (kind, fill, ink) in [("primary", p.primary_bg, p.primary_text), ("accent", p.accent, p.accent_text), ("danger", p.destructive_bg, white())] {
+                assert!(contrast(ink, fill) >= EDGE, "{name}: {:.2} in the {kind} button", contrast(ink, fill));
+            }
+            // round the others, on the page, on an alert and on their own face, with the theme's accent and with each one offered
+            for accent in [theme::hex_of(p.accent)].into_iter().chain(ACCENT_CHOICES.iter().map(|(color, _)| *color)) {
+                let p = Palette { accent: theme::hex(accent), selection: theme::hexa(accent, p.selection.alpha), ..p };
+                let wash = |alpha: f32, color: Hsla| Hsla { alpha, ..color };
+                let faces = [("a switch", wash(0., p.accent)), ("a grey button", p.secondary_bg), ("a list", p.field_bg), ("the page open", p.selection), ("a chosen row", wash(theme::CHOSEN, p.accent))];
+                for g in p.grounds(black).iter().filter(|g| g.edge == EDGE) {
+                    let alerts = [p.info, p.success, p.warning, p.danger].map(|tone| over(wash(theme::ALERT, tone), g.color));
+                    let on_alerts = alerts.iter().flat_map(|alert| [("a button of an alert", *alert), ("a grey button of an alert", over(p.secondary_bg, *alert))]);
+                    for (what, ground) in faces.iter().map(|(what, face)| (*what, over(*face, g.color))).chain(on_alerts) {
+                        let seen = contrast(p.focus_ring(), ground);
+                        assert!(seen >= EDGE, "{name}: {seen:.2} round {what} on #{:06X}, with the accent #{accent:06X}", theme::hex_of(g.color));
+                    }
+                }
+            }
         }
     }
 

@@ -10,7 +10,7 @@
       "name": "base",
       "type": "registry:style",
       "title": "gpui-ce base",
-      "description": "What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings, islands). It reads no setting of the template."
+      "description": "What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, what the Tab key reaches, cursor keys, tones, page headings, islands). It reads no setting of the template."
     },
     {
       "name": "agent-look",
@@ -53,7 +53,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip; Enter and Space press it (`button`, `button_of`, `icon_button`, `disabled_button`).",
+      "description": "Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip, one that starts something then stops it; Enter and Space press it (`button`, `button_of`, `run_button`, `icon_button`, `disabled_button`).",
       "categories": [
         "core"
       ],
@@ -117,7 +117,7 @@
       "name": "confirm-dialog",
       "type": "registry:ui",
       "title": "Confirm dialog",
-      "description": "A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).",
+      "description": "A dialog that asks before an action: the focus on the safe answer, the other in the danger colour when it cannot be undone, Escape cancels (`confirm_dialog`).",
       "categories": [
         "core"
       ],

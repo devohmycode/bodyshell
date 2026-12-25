@@ -5,7 +5,7 @@
 //! The appearance settings and their meaning come from rustyfiles (`rf-app/src/settings.rs`, MIT).
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, MutexGuard};
 
 use gpui_kit::{App, BorrowAppContext as _, Bounds, Global, WindowBounds, point, px, size};
 use serde::{Deserialize, Serialize};
@@ -289,6 +289,61 @@ pub fn load() -> Settings {
     }
 }
 
+/// The settings waiting to be saved, and whether a task is there to save them.
+struct Waiting {
+    latest: Option<Settings>,
+    task: bool,
+}
+
+static WAITING: Mutex<Waiting> = Mutex::new(Waiting { latest: None, task: false });
+/// Held while the file is written: one save at a time, so the newest settings are the ones that stay.
+static WRITING: Mutex<()> = Mutex::new(());
+/// The least time between two saves: a slider being pulled or a window being moved changes the settings at each frame,
+/// and only a few of these are worth a write.
+const SAVE_EVERY: std::time::Duration = std::time::Duration::from_millis(250);
+
+fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Saves the settings off the UI thread (a slow disk must not hold a click): at once after a calm, else when
+/// [`SAVE_EVERY`] has passed since the last save, with the newest of those that came meanwhile.
+fn save_soon(s: Settings, cx: &App) {
+    let mut waiting = locked(&WAITING);
+    waiting.latest = Some(s);
+    if std::mem::replace(&mut waiting.task, true) {
+        return;
+    }
+    let executor = cx.background_executor().clone();
+    cx.background_executor()
+        .spawn(async move {
+            loop {
+                flush();
+                executor.timer(SAVE_EVERY).await;
+                let mut waiting = locked(&WAITING);
+                if waiting.latest.is_none() {
+                    waiting.task = false;
+                    break;
+                }
+            }
+        })
+        .detach();
+}
+
+/// Saves now the settings that wait to be, if any do: before the app closes, or before something else reads the file.
+pub fn flush() {
+    let _writing = locked(&WRITING);
+    let latest = locked(&WAITING).latest.take();
+    if let Some(s) = latest {
+        save(&s);
+    }
+}
+
+/// Whether the file is older than the settings in use, or being written.
+fn save_pending() -> bool {
+    locked(&WAITING).latest.is_some() || WRITING.try_lock().is_err()
+}
+
 fn save(s: &Settings) {
     let Some(path) = file() else { return };
     let write = || -> std::io::Result<()> {
@@ -316,6 +371,12 @@ pub fn init(cx: &mut App) {
     crate::ai::provider::set_colored(cx, |cx| get(cx).effective_provider_colors());
     // @bodyshell:end
     apply_component_theme(cx);
+    // (a setting changed just before the app closes is saved too)
+    cx.on_app_quit(|_| {
+        flush();
+        async {}
+    })
+    .detach();
 }
 
 /// The colours that come over the theme's: the theme folder's, then the user layer's (`custom::tokens`).
@@ -344,44 +405,25 @@ pub fn update(cx: &mut App, f: impl FnOnce(&mut Settings)) {
     s.apply_side_effects();
     apply_component_theme(cx);
     cx.refresh_windows();
-    // saved off the UI thread: a slow disk must not hold a click
-    SAVING.fetch_add(1, Ordering::SeqCst);
-    cx.background_executor()
-        .spawn(async move {
-            save(&s);
-            SAVING.fetch_sub(1, Ordering::SeqCst);
-        })
-        .detach();
+    save_soon(s, cx);
 }
 
 /// Saves updated window placement without triggering a full theme refresh or redraw.
 /// Set `sync = true` when the window is closing so the final state flushes before exit.
 pub fn update_window(cx: &mut App, saved: SavedWindow, sync: bool) {
-    if cx.global::<Settings>().window == saved {
-        return;
+    if cx.global::<Settings>().window != saved {
+        cx.update_global::<Settings, _>(|s, _| s.window = saved);
+        save_soon(cx.global::<Settings>().clone(), cx);
     }
-    cx.update_global::<Settings, _>(|s, _| s.window = saved);
-    let s = cx.global::<Settings>().clone();
     if sync {
-        save(&s);
-    } else {
-        SAVING.fetch_add(1, Ordering::SeqCst);
-        cx.background_executor()
-            .spawn(async move {
-                save(&s);
-                SAVING.fetch_sub(1, Ordering::SeqCst);
-            })
-            .detach();
+        flush();
     }
 }
-
-/// The saves under way: while one is, the file is older than the settings in use.
-static SAVING: AtomicUsize = AtomicUsize::new(0);
 
 /// Takes the settings file as it is on the disk when something else changed it (an agent, through the user layer's
 /// change engine, or an undo): applied and redrawn, not saved again. Returns whether the settings changed.
 pub fn reload_from_disk(cx: &mut App) -> bool {
-    if SAVING.load(Ordering::SeqCst) > 0 {
+    if save_pending() {
         return false;
     }
     let s = load();

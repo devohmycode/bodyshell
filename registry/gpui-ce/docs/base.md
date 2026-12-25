@@ -1,6 +1,6 @@
 # gpui-ce base
 
-What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, cursor keys, tones, page headings, islands). It reads no setting of the template.
+What every gpui-ce component stands on: the palette, the style and the glasses, the accent, the translation code, and the controls' shared state and helpers (focus ring, what the Tab key reaches, cursor keys, tones, page headings, islands). It reads no setting of the template.
 
 ## Installing
 
@@ -16,6 +16,7 @@ npx create-bodyshell add https://raw.githubusercontent.com/devohmycode/bodyshell
 - `src/i18n.rs`
 - `src/controls.rs`
 - `src/controls/common.rs`
+- `src/controls/focus.rs`
 - `src/controls/keys.rs`
 - `src/controls/tone.rs`
 - `src/controls/heading.rs`

@@ -39,8 +39,9 @@ How the app uses it:
 - `Shell::nav` draws the groups of `layout.json`; `Shell::new` opens its start page.
 - The window's `on_key_down` runs the layer's shortcuts before its own keys (it never gets a reserved one).
 - `i18n::tr` gives the layer's words for a text before the catalogue's.
-- `Shell::start_layer_watch` follows the files every half second (`custom::stamp`): when one changes, the layer, the
-  settings (`settings::reload_from_disk`) and the journal are read again.
+- `Shell::start_layer_watch` follows the files every half second, off the interface's thread (`custom::stamp`; every
+  three seconds while the window is minimized): when one changes, the layer, the settings (`settings::reload_from_disk`)
+  and the journal are read again.
 
 A file the person edits by hand is read the same way: what it gets wrong is left out (a wrong token, a wrong binding, a
 whole layout with an error) and listed in **Appearance › General › Customizations**.

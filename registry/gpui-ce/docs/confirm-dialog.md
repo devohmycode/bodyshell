@@ -1,6 +1,6 @@
 # Confirm dialog
 
-A dialog that asks before an action: the focus on the safe answer, the destructive one in the danger colour, Escape cancels (`confirm_dialog`).
+A dialog that asks before an action: the focus on the safe answer, the other in the danger colour when it cannot be undone, Escape cancels (`confirm_dialog`).
 
 ## Installing
 
@@ -20,7 +20,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 416:
+From `src/pages/components.rs`, line 433:
 
 ```rust
 controls::confirm_dialog(
@@ -29,6 +29,7 @@ controls::confirm_dialog(
     tr("The controls of this page go back to how they started. Your appearance settings do not change."),
     tr("Cancel"),
     tr("Reset"),
+    ButtonKind::Danger,
     close,
     confirm,
     cx,

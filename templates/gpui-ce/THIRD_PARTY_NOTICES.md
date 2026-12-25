@@ -50,11 +50,13 @@ The AI agents' pages (the HTML artifacts and the chat's code blocks) add:
 | webview2-com (Windows: the preview's picture through WebView2's `CapturePreview`) | MIT | https://github.com/wravery/webview2-rs |
 | tree-sitter and its HTML, CSS, JavaScript, Markdown and Rust grammars (the code editor's colours, through gpui_ce_kit's features) | MIT | https://github.com/tree-sitter |
 
-`vendor/gpui_ce_windows` is gpui_ce_windows 0.3.0 (Apache-2.0, its licence in `vendor/gpui_ce_windows/LICENSE-APACHE`)
-with one change, marked "Bodyshell:" in `src/directx_renderer.rs`: `CreateTargetForHwnd(hwnd, false)` instead of `true`,
-so GPUI's DirectComposition tree sits below the window's child windows and the WebView2 preview is not drawn under it.
-
 <!-- @bodyshell:end -->
+
+`vendor/gpui_ce_windows` is gpui_ce_windows 0.3.0 (Apache-2.0, its licence in `vendor/gpui_ce_windows/LICENSE-APACHE`)
+with two changes in `src/directx_renderer.rs`. A backdrop blur is only worked out where it shows, with the pixels
+around it that it reads (`src/blur_region.rs`, new, declared in `src/gpui_windows.rs`), instead of on the whole window
+for each glass. And `CreateTargetForHwnd(hwnd, false)` instead of `true` puts GPUI's DirectComposition tree below the
+window's child windows, so that a web view set in the window is not drawn under it.
 
 gpui-ce is a community fork of GPUI, Zed's UI framework (Apache-2.0, https://github.com/zed-industries/zed), and
 gpui_ce_kit a port of GPUI Kit (Apache-2.0, https://github.com/longbridge/gpui-kit). The full list of crates in a

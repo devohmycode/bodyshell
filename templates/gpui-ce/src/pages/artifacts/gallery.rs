@@ -86,7 +86,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         .relative()
         .size_full()
         // (items_start: the column keeps its own height and scrolls, rather than squeezing the cards)
-        .child(div().id("artifact-gallery").size_full().overflow_y_scroll().flex().justify_center().items_start().child(column))
+        .child(controls::scroll_area(div().id("artifact-gallery").size_full().overflow_y_scroll().flex().justify_center().items_start().child(column)))
         .children(notice.map(|n| div().absolute().bottom(px(16.)).left_0().right_0().flex().justify_center().child(n)))
         .children(confirm)
         .into_any_element()
@@ -374,7 +374,7 @@ fn card_menu(cx: &Context<Shell>, id: &str) -> impl Fn(&mut Window, &mut App) ->
             MenuItem::new(tr("Open"), move |window, cx| open(window, cx)).icon(L::SquareArrowOutUpRight),
             MenuItem::new(tr("Open the folder"), move |window, cx| folder(window, cx)).icon(L::FolderOpen),
             MenuItem::separator(),
-            MenuItem::new(tr("Move to the trash…"), move |window, cx| trash(window, cx)).icon(L::Trash).danger(),
+            MenuItem::new(tr("Move to the trash…"), move |window, cx| trash(window, cx)).icon(L::Trash),
         ]
     }
 }
@@ -388,7 +388,7 @@ fn trash_dialog(p: &Palette, id: String, title: &str, cx: &mut Context<Shell>) -
         tr("Its folder goes into the artifacts' .corbeille folder, where you can take it back by hand."),
         vec![
             controls::button("artifact-trash-cancel", p, tr("Cancel"), close),
-            controls::button_of("artifact-trash-ok", p, ButtonKind::Danger, Some(L::Trash), tr("Move to the trash"), act(cx, move |this, _| this.artifacts.trash(&id))),
+            controls::button_of("artifact-trash-ok", p, ButtonKind::Primary, Some(L::Trash), tr("Move to the trash"), act(cx, move |this, _| this.artifacts.trash(&id))),
         ],
         dismiss,
     )
@@ -403,7 +403,7 @@ fn reset_dialog(p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         tr("The example artifacts go back to how they started: their added versions and attachments are lost. Your own artifacts do not change."),
         vec![
             controls::button("artifact-reset-cancel", p, tr("Cancel"), close),
-            controls::button_of("artifact-reset-ok", p, ButtonKind::Primary, None, tr("Reset"), act(cx, |this, _| this.artifacts.reset_demo())),
+            controls::button_of("artifact-reset-ok", p, ButtonKind::Danger, None, tr("Reset"), act(cx, |this, _| this.artifacts.reset_demo())),
         ],
         dismiss,
     )

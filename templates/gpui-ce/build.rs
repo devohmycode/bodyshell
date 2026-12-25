@@ -1,4 +1,5 @@
-//! Windows: puts the app's icon and its name (`bodyshell.rc`) in the executable. Nothing to do on other systems.
+//! Windows: puts the app's icon and its name (`bodyshell.rc`) in the executable, and has it load Windows'
+//! libraries from Windows' own folder. Nothing to do on other systems.
 
 fn main() {
     println!("cargo:rerun-if-changed=bodyshell.rc");
@@ -20,6 +21,11 @@ fn main() {
             .replace("\"assets/", &format!("\"{}/assets/", dir.display().to_string().replace('\\', "/")));
         let copy = out.join("bodyshell.rc");
         std::fs::write(&copy, text).expect("write bodyshell.rc");
+        // The libraries the app is linked to are looked for in System32 only (LOAD_LIBRARY_SEARCH_SYSTEM32), not
+        // beside the executable. See also `platform::restrict_library_search`.
+        if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+            println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
+        }
         // (GPUI brings the application manifest itself: DPI awareness, common controls)
         embed_resource::compile(&copy, embed_resource::NONE).manifest_optional().expect("embed resources");
     }
