@@ -1,3 +1,4 @@
+// Changed by Bodyshell: a window says when its renderer could not be made (see `THIRD_PARTY_NOTICES.md`).
 #![deny(unsafe_op_in_unsafe_fn)]
 
 use std::{
@@ -141,7 +142,7 @@ impl WindowsWindowState {
         let border_offset = WindowBorderOffset::default();
         let restore_from_minimized = None;
         let renderer = DirectXRenderer::new(hwnd, directx_devices, disable_direct_composition)
-            .context("Creating DirectX renderer")?;
+            .context(RendererRefused)?;
         let callbacks = Callbacks::default();
         let input_handler = None;
         let pending_surrogate = None;
@@ -436,7 +437,7 @@ struct WindowCreateContext {
 impl WindowsWindow {
     pub(crate) fn new(
         handle: AnyWindowHandle,
-        params: WindowParams,
+        params: &WindowParams,
         creation_info: WindowCreationInfo,
     ) -> Result<Self> {
         // Native popups are not implemented on Windows yet. Rejecting lets callers fall back to

@@ -50,7 +50,7 @@ pub fn info_bar(p: &Palette, icon: L, text: impl Into<SharedString>, danger: boo
         .border_1()
         .border_color(tint.opacity(0.30))
         .child(Icon::new(icon).size(px(16.)).flex_shrink_0().text_color(tint))
-        .child(div().text_sm().child(text.into()))
+        .child(div().flex_1().min_w_0().text_sm().child(text.into()))
         .into_any_element()
 }
 

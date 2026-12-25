@@ -3,10 +3,16 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
-## Unreleased
+## 0.9.0 — 2026-12-25
 
 ### Added
 
+- **A command palette**, with Ctrl+K or the magnifier of the title bar: it finds a page, a tab of Appearance or an action
+  by its name, in English and in French, by a word that means the same, without accents, and forgives one wrong letter
+  (`src/command_palette.rs`). `controls::dialog_field` is its frame: a field over what it finds.
+- **The keyboard shortcuts can be changed**, in Appearance › Shortcuts, by pressing the new keys. A key that already does
+  something is said before it is taken, a key that types a sign (AltGr) or that a text field takes is refused, and each
+  action goes back to its first key. The changes are in the history of the customizations.
 - **A tree**: `controls::tree` draws rows that hold others (`TreeRow`), as one stop of the Tab key. The arrows, Home,
   End and the first letters move in it, Right and Left open and close a row, Enter chooses it, the Menu key opens its
   menu. `controls::by_folder` makes the rows of a list of files. The Components page shows one, and it installs alone.
@@ -19,6 +25,11 @@ from the default branch.
 
 ### Changed
 
+- **The shortcuts stay behind what is open**: none runs over a dialog, a list or a menu, again while the key is held, nor
+  for a sign typed with AltGr. In `keybindings.json`, the action `none` frees a key of the app, `pane.entry-<n>` shows an
+  entry of the pane, and F11, which nothing used, is no longer reserved.
+- **The app starts in the system's language**, English or French, until the person chooses one: `platform::language`.
+  Settings already saved keep the language they hold.
 - **The files an agent changed are put by folder**, in a tree, in Conversation. `chat::changes` takes two more values:
   what the person closed and chose (`chat::Changed`), and what choosing a row does.
 - **The Tab key reaches the whole Artifacts page**: the tiles, cards and rows of the gallery, the header of the editor,
@@ -27,6 +38,11 @@ from the default branch.
 
 ### Fixed
 
+- **An app whose graphics card refuses to draw opens all the same**, under Windows. A card may give a device, then refuse
+  what the window draws with, as in a virtual machine: the app closed at once and said nothing. The processor now draws
+  (Windows' own software adapter), as `GPUI_SOFTWARE_RENDERER=1` asks for from the start. A start that fails all the same
+  says why in a message of the system's. And a card lost while the window is open, when its driver is updated or stops,
+  no longer closes the app: the window is drawn again with it, or with the processor.
 - **Two texts had no French in a project with the gallery and without the AI agents pages** (`--profile minimal --with
   gallery`): its tests failed.
 

@@ -1,4 +1,4 @@
-//! The interface's languages: English, the default, and French.
+//! The interface's languages: English and French. [`Lang::first_of`] finds the one to start in among the system's.
 //!
 //! Every text the interface shows is written in English in the code and goes through [`tr`], or [`tr_with`] when it
 //! holds values (`"{count} files"`, each `{name}` given beside it). A text kept in a `const` is marked with
@@ -38,10 +38,16 @@ impl Lang {
         }
     }
 
+    /// The first of these languages (`fr-FR`, `fr_FR.UTF-8`) that the interface has, else English. Pure.
+    pub fn first_of(tags: &[String]) -> Self {
+        let ours = |tag: &String| {
+            let base = tag.split(['-', '_', '.']).next().unwrap_or_default().to_lowercase();
+            Self::ALL.iter().map(|(lang, _)| *lang).find(|lang| lang.code() == base)
+        };
+        tags.iter().find_map(ours).unwrap_or_default()
+    }
+
     /// The language's code (BCP 47), as web pages name it.
-    // @bodyshell:if !agents
-    #[allow(dead_code)]
-    // @bodyshell:end
     pub fn code(self) -> &'static str {
         match self {
             Lang::En => "en",
@@ -118,6 +124,11 @@ pub fn tr(en: &'static str) -> &'static str {
 /// Whether a text is one the interface shows (every one has its French: see the tests).
 pub fn is_known(en: &str) -> bool {
     table(Lang::Fr).is_some_and(|t| t.contains_key(en))
+}
+
+/// The French of a text of the interface, whichever language is on.
+pub fn french(en: &str) -> Option<&'static str> {
+    table(Lang::Fr)?.get(en).copied()
 }
 
 /// Every text of the interface, in English and in French.
@@ -272,6 +283,17 @@ mod tests {
         for (en, translation) in &fr {
             assert_eq!(names_in(en), names_in(translation), "the values of {en:?} and of its French differ");
         }
+    }
+
+    #[test]
+    fn the_app_starts_in_the_first_of_the_systems_languages_that_it_has() {
+        let start = |tags: &[&str]| Lang::first_of(&tags.iter().map(|t| t.to_string()).collect::<Vec<_>>());
+        assert_eq!(start(&["fr-FR", "en-US"]), Lang::Fr);
+        assert_eq!(start(&["en-GB", "fr-FR"]), Lang::En);
+        assert_eq!(start(&["de-DE", "fr-CA"]), Lang::Fr, "the next one, when the first is not ours");
+        assert_eq!(start(&["fr_FR.UTF-8"]), Lang::Fr, "as Linux writes it");
+        assert_eq!(start(&["fy-NL", "C"]), Lang::En);
+        assert_eq!(start(&[]), Lang::En);
     }
 
     #[test]

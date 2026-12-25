@@ -94,8 +94,8 @@
 "Reset the demo?" = "Réinitialiser la démonstration ?"
 "The controls of this page go back to how they started. Your appearance settings do not change." = "Les contrôles de cette page reprennent leur état de départ. Vos réglages d'apparence ne changent pas."
 # @bodyshell:end
-# @bodyshell:if agents || gallery
 "Cancel" = "Annuler"
+# @bodyshell:if agents || gallery
 "Reset" = "Réinitialiser"
 # @bodyshell:end
 "Open “{page}”" = "Ouvrir « {page} »"
@@ -124,11 +124,6 @@
 "Hello, {name}!" = "Bonjour, {name} !"
 "Menu: {item}" = "Menu : {item}"
 "More actions" = "Plus d'actions"
-# @bodyshell:end
-# @bodyshell:if agents || gallery
-"Save" = "Enregistrer"
-# @bodyshell:end
-# @bodyshell:if gallery
 "Standard" = "Standard"
 # @bodyshell:end
 "Accent" = "Accent"
@@ -341,7 +336,10 @@
 "Theme's" = "Du thème"
 "Theme's ({value})" = "Du thème ({value})"
 "Language" = "Langue"
-"The language of the interface. English unless you choose another." = "La langue de l'interface. L'anglais, sauf si vous en choisissez une autre."
+# (the message of a start that fails: src/platform.rs)
+"{app} cannot open its window." = "{app} ne peut pas ouvrir sa fenêtre."
+"Update Windows and the graphics card's driver, then start the app again." = "Mettez à jour Windows et le pilote de la carte graphique, puis relancez l'application."
+"The language of the interface. The system's until you choose another." = "La langue de l'interface. Celle du système, tant que vous n'en choisissez pas une autre."
 "Keep notifications on screen" = "Garder les notifications à l'écran"
 "They stay until you click their close button." = "Elles restent jusqu'à ce que vous cliquiez sur leur bouton de fermeture."
 "Display time of notifications" = "Durée d'affichage des notifications"
@@ -606,7 +604,6 @@
 "{on} on, of {count}" = "{on} actifs sur {count}"
 "The project's servers (.mcp.json)" = "Serveurs du projet (.mcp.json)"
 "After / a command, after $ a skill" = "Après / une commande, après $ une compétence"
-"Nothing matches this search." = "Rien ne correspond à cette recherche."
 "Review and turn on" = "Vérifier et activer"
 "Installed, not yet allowed: it starts only once you agree." = "Installé, pas encore autorisé : il ne démarre qu'après votre accord."
 "Connected · {count} tools" = "Connecté · {count} outils"
@@ -985,6 +982,81 @@
 "Undo: {summary}" = "Annulation : {summary}"
 "Undone" = "Annulé"
 "The look, the pane, the shortcuts and the words, as you or an AI agent changed them, with their history" = "L'apparence, le volet, les raccourcis et les textes, tels que vous ou un agent IA les avez changés, avec leur historique"
+
+# The keyboard shortcuts (Appearance > Shortcuts)
+"Shortcuts" = "Raccourcis"
+"Press the new keys…" = "Appuyez sur les nouvelles touches…"
+"Change" = "Modifier"
+"Replace" = "Remplacer"
+"None" = "Aucun"
+"Back to the default shortcut" = "Revenir au raccourci par défaut"
+"Remove the shortcut" = "Retirer le raccourci"
+"{keys} is already assigned" = "{keys} est déjà attribué"
+"It is the shortcut of “{action}”, which will lose it if you replace it." = "C'est le raccourci de « {action} », qui le perdra si vous le remplacez."
+"{keys} cannot be used" = "{keys} ne peut pas être utilisé"
+"It always does this: “{action}”." = "Cette combinaison est toujours réservée à « {action} »."
+"It types “{character}” on this keyboard." = "Cette combinaison écrit « {character} » sur ce clavier."
+"Add Ctrl or Alt, or choose a function key." = "Ajoutez Ctrl ou Alt, ou choisissez une touche de fonction."
+"This key is not one a shortcut can have." = "Cette touche ne peut pas servir de raccourci."
+"The shortcut could not be changed" = "Le raccourci n'a pas pu être modifié"
+"The settings folder cannot be found." = "Le dossier des réglages est introuvable."
+"Shortcut of “{action}”: {keys}" = "Raccourci de « {action} » : {keys}"
+"The safe mode is on: your own shortcuts are off, and cannot be changed here until you turn the customizations back on." = "Le mode sans échec est actif : vos raccourcis sont désactivés, et ne peuvent pas être modifiés ici tant que les personnalisations ne sont pas réactivées."
+"Navigation pane" = "Volet de navigation"
+"Open a page" = "Ouvrir une page"
+# @bodyshell:if agents
+"Commands of the plugins" = "Commandes des plugins"
+# @bodyshell:end
+"Several actions at once" = "Plusieurs actions à la fois"
+"Entry {n} of the navigation pane" = "Entrée {n} du volet de navigation"
+"Now: {page}" = "Actuellement : {page}"
+"The pane has no such entry now" = "Le volet n'a pas cette entrée actuellement"
+"Fold or open the navigation pane" = "Replier ou déplier le volet de navigation"
+"Switch between the light and the dark theme" = "Basculer entre le thème clair et le thème sombre"
+"Undo the last customization" = "Annuler la dernière personnalisation"
+"Read the customizations again" = "Relire les personnalisations"
+"Close what is open" = "Fermer ce qui est ouvert"
+"Confirm" = "Valider"
+"Go to the next control" = "Aller au contrôle suivant"
+"Go to the previous control" = "Aller au contrôle précédent"
+"Save" = "Enregistrer"
+"Close the window" = "Fermer la fenêtre"
+"Open the context menu" = "Ouvrir le menu contextuel"
+"Open the window's menu" = "Ouvrir le menu de la fenêtre"
+"Move by a word in a text" = "Se déplacer d'un mot dans un texte"
+"Select a word in a text" = "Sélectionner un mot dans un texte"
+"Delete a word of a text" = "Effacer un mot d'un texte"
+"Go to one end of a text" = "Aller à une extrémité d'un texte"
+"Select up to one end of a text" = "Sélectionner jusqu'à une extrémité d'un texte"
+"Write on several lines of a text at once" = "Écrire sur plusieurs lignes d'un texte à la fois"
+"Move the lines of a text sideways" = "Décaler les lignes d'un texte"
+"Open or close the command palette" = "Ouvrir ou fermer la palette de commandes"
+"Shift" = "Maj"
+"Space" = "Espace"
+"Enter" = "Entrée"
+"Escape" = "Échap"
+"Backspace" = "Retour arrière"
+"Del" = "Suppr"
+"Ins" = "Inser"
+"Home key" = "Début"
+"End" = "Fin"
+"Page Up" = "Page préc."
+"Page Down" = "Page suiv."
+
+# The command palette (src/command_palette.rs)
+"Command palette" = "Palette de commandes"
+"Command palette ({keys})" = "Palette de commandes ({keys})"
+"Find a page or an action…" = "Chercher une page ou une action…"
+"Nothing matches this search." = "Rien ne correspond à cette recherche."
+"↑/↓ to choose · Enter to open or run · Esc to close" = "↑/↓ pour choisir · Entrée pour ouvrir ou lancer · Échap pour fermer"
+"{name}, {n} of {total}" = "{name}, {n} sur {total}"
+"Recent page" = "Page récente"
+"Light or dark, colours, shapes" = "Clair ou sombre, couleurs, formes"
+"Material, transparency, animations" = "Matériau, transparence, animations"
+"Font and text size" = "Police et taille du texte"
+"The keys of each action" = "Les touches de chaque action"
+"Language, notifications, customizations" = "Langue, notifications, personnalisations"
+"Action" = "Action"
 
 # Plugins written by an agent (src/plugins, src/custom/plugins.rs)
 # @bodyshell:if agents

@@ -9,6 +9,8 @@ use std::sync::{Mutex, MutexGuard};
 
 use gpui_kit::{App, BorrowAppContext as _, Bounds, Global, WindowBounds, point, px, size};
 use serde::{Deserialize, Serialize};
+
+use crate::i18n::Lang;
 // (the theme reads them through `Settings::appearance`, and works without the settings)
 pub use crate::theme::{AnimPref, BackdropPref, ThemePref};
 
@@ -93,8 +95,9 @@ impl SavedWindow {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    /// The language of the interface: English unless the user chose another.
-    pub language: crate::i18n::Lang,
+    /// The language of the interface: the system's until the user chooses one.
+    #[serde(default = "crate::platform::language")]
+    pub language: Lang,
     /// Light, dark, pure black (OLED), or follow the system; `None` follows the theme's `[style]`.
     pub theme: Option<ThemePref>,
     /// `#RRGGBB`, or empty for the theme's own accent.
@@ -139,7 +142,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            language: crate::i18n::Lang::En,
+            language: Lang::En,
             theme: None,
             accent_color: String::new(),
             backdrop: None,
@@ -277,15 +280,20 @@ fn file() -> Option<PathBuf> {
     app_dir().map(|d| d.join("settings.toml"))
 }
 
+/// The settings of someone who has not changed any yet: the defaults, in the system's language.
+pub fn untouched() -> Settings {
+    Settings { language: crate::platform::language(), ..Settings::default() }
+}
+
 /// Reads the settings file; a missing or unreadable one gives the defaults (and says why in the log).
 pub fn load() -> Settings {
-    let Some(path) = file() else { return Settings::default() };
+    let Some(path) = file() else { return untouched() };
     match std::fs::read_to_string(&path) {
         Ok(text) => toml::from_str(&text).unwrap_or_else(|e| {
             log::warn!("settings: {}: {e}", path.display());
-            Settings::default()
+            untouched()
         }),
-        Err(_) => Settings::default(),
+        Err(_) => untouched(),
     }
 }
 

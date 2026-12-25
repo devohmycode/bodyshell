@@ -328,6 +328,19 @@ mod tests {
     // @bodyshell:end
 
     #[test]
+    fn the_pages_come_in_the_panes_order_without_the_hidden_ones() {
+        let (l, issues) = parse(r#"{ "groups": [{ "id": "application", "pages": ["about", "home"] }] }"#);
+        assert!(issues.is_empty(), "{issues:?}");
+        let pages = l.pages();
+        assert_eq!(pages[..2], [Page::About, Page::Home]);
+        assert_eq!(pages.last(), Some(&Page::Appearance), "the foot of the pane");
+        let (l, issues) = parse(r#"{ "hidden": ["about"] }"#);
+        assert!(issues.is_empty(), "{issues:?}");
+        assert!(!l.pages().contains(&Page::About));
+        assert_eq!(l.pages().len(), Page::ALL.len() - 1);
+    }
+
+    #[test]
     fn a_layout_with_an_error_is_not_used() {
         for (src, says) in [
             (r#"{ "hidden": ["appearance"] }"#, "appearance cannot be hidden"),

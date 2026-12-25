@@ -120,13 +120,18 @@ pub fn path_in(base: &Path, rel: &str) -> PathBuf {
 
 /// A file's text, or none when it is missing (or unreadable, which is logged).
 pub fn read_text(base: &Path, rel: &str) -> Option<String> {
+    try_read_text(base, rel).unwrap_or_else(|e| {
+        log::warn!("custom: {rel}: {e}");
+        None
+    })
+}
+
+/// A file's text, none when it is missing, or why it cannot be read.
+pub fn try_read_text(base: &Path, rel: &str) -> std::io::Result<Option<String>> {
     match std::fs::read_to_string(path_in(base, rel)) {
-        Ok(t) => Some(t),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => {
-            log::warn!("custom: {rel}: {e}");
-            None
-        }
+        Ok(t) => Ok(Some(t)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
     }
 }
 
@@ -167,7 +172,7 @@ pub fn read(base: &Path) -> Layer {
         layer.issues.extend(issues);
     }
     // @bodyshell:if agents
-    let issues = layer.keys.add_plugin_keys(&plugins::commands());
+    let issues = layer.keys.add_asked(&keys::asked());
     layer.issues.extend(issues);
     // @bodyshell:end
     let (en, fr) = (text(LABELS_EN), text(LABELS_FR));
@@ -441,12 +446,20 @@ mod tests {
         assert!(plugin_page.starts_with("^plugin:"));
         let keys = schema!("keybindings.schema.json");
         let mut actions: Vec<String> = ids.iter().map(|i| format!("page.{i}")).collect();
-        actions.extend(["pane.toggle", "theme.toggle", "history.undo", "layer.reload"].map(String::from));
-        let schema_actions = strings(&keys["properties"]["bindings"]["items"]["properties"]["action"]["oneOf"][0]["enum"]);
-        assert_eq!(schema_actions, actions);
+        actions.extend(["palette.toggle", "pane.toggle"].map(String::from));
+        actions.extend((1..=9).map(|n| format!("pane.entry-{n}")));
+        actions.extend(["theme.toggle", "history.undo", "layer.reload"].map(String::from));
         assert!(actions.iter().all(|a| keys::Action::parse(a).is_some()));
-        assert_eq!(keys["properties"]["bindings"]["items"]["properties"]["action"]["oneOf"][1]["pattern"].as_str(), Some(plugin_page.as_str()));
-        assert_eq!(keys::ACTIONS.iter().filter(|(n, _)| !n.starts_with("plugin:")).count(), 5, "the five above (and plugin:<plugin>/<command>)");
+        // (one action, a plugin's, a list of them, or none at all)
+        let action = &keys["properties"]["bindings"]["items"]["properties"]["action"]["oneOf"];
+        assert_eq!(strings(&action[0]["enum"]), actions);
+        assert_eq!(strings(&action[2]["items"]["anyOf"][0]["enum"]), actions);
+        assert_eq!(action[3]["const"], "none");
+        // (a plugin's command, or one of its panels as a page)
+        let plugin_action = plugin_page.replacen("^", "^(page\\.)?", 1);
+        assert_eq!(action[1]["pattern"].as_str(), Some(plugin_action.as_str()));
+        assert_eq!(action[2]["items"]["anyOf"][1]["pattern"].as_str(), Some(plugin_action.as_str()));
+        assert_eq!(keys::ACTIONS.iter().filter(|(n, _)| !n.starts_with("plugin:")).count(), 8, "page.<id>, palette.toggle, pane.toggle, pane.entry-<n>, the three others above and none (and plugin:<plugin>/<command>)");
         let tokens_schema = schema!("tokens.schema.json");
         let style = tokens_schema["x-bodyshell-styleTokens"].as_object().unwrap();
         assert_eq!(style.len(), tokens::STYLE_TOKENS.len());

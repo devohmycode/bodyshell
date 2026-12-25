@@ -2,7 +2,11 @@
 //! the dark title-bar attribute that makes Mica follow the app's own light/dark choice. Windows has the real answers;
 //! other systems get neutral ones, so the template also runs there.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use gpui_kit::Window;
+
+use crate::i18n::{Lang, tr, tr_with};
 
 /// The first Windows build with Mica, Mica Alt and Acrylic as window materials (Windows 11 22H2).
 pub const SYSTEM_BACKDROP_BUILD: u32 = 22621;
@@ -98,6 +102,37 @@ pub fn clear_system_backdrop(window: &Window) {
 #[cfg(not(windows))]
 pub fn clear_system_backdrop(_window: &Window) {}
 
+/// The language the interface starts in, until the person chooses one: the first of the system's that it has.
+pub fn language() -> Lang {
+    Lang::first_of(&languages())
+}
+
+/// The languages the person reads, the preferred one first: those of Windows' own interface (`fr-FR`).
+#[cfg(windows)]
+fn languages() -> Vec<String> {
+    use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
+    use windows::core::PWSTR;
+    let (mut count, mut size) = (0, 0);
+    let mut names = Vec::new();
+    unsafe {
+        // (asked first how long the list is)
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, None, &mut size).is_ok() {
+            names.resize(size as usize, 0u16);
+            if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, Some(PWSTR(names.as_mut_ptr())), &mut size).is_err() {
+                names.clear();
+            }
+        }
+    }
+    // (a zero ends each name)
+    String::from_utf16_lossy(&names).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect()
+}
+
+/// Elsewhere, the environment's (`fr_FR.UTF-8`).
+#[cfg(not(windows))]
+fn languages() -> Vec<String> {
+    ["LC_ALL", "LC_MESSAGES", "LANG"].iter().filter_map(|name| std::env::var(name).ok()).find(|v| !v.is_empty()).into_iter().collect()
+}
+
 /// Whether the window is folded into the taskbar, where nothing it draws is seen.
 #[cfg(windows)]
 pub fn is_minimized(window: &Window) -> bool {
@@ -112,6 +147,43 @@ pub fn is_minimized(window: &Window) -> bool {
 pub fn is_minimized(_window: &Window) -> bool {
     false
 }
+
+/// Until the first window is open, an app that stops says why to nobody: a release build has no console. From now until
+/// [`window_opened`], a panic of the main thread shows its reason in a message of the system's.
+pub fn say_why_the_start_fails() {
+    let report = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |panic| {
+        report(panic);
+        if STARTED.load(Ordering::Relaxed) || std::thread::current().name() != Some("main") {
+            return;
+        }
+        let cannot = tr_with("{app} cannot open its window.", &[("app", &crate::APP_NAME)]);
+        let advice = tr("Update Windows and the graphics card's driver, then start the app again.");
+        alert(&format!("{cannot}\n\n{advice}\n\n{}", panic.payload_as_str().unwrap_or_default()));
+    }));
+}
+
+/// The app has its window: what goes wrong from now on is told there, or in the log.
+pub fn window_opened() {
+    STARTED.store(true, Ordering::Relaxed);
+}
+
+static STARTED: AtomicBool = AtomicBool::new(false);
+
+/// Shows a message without a window of the app's, and waits for the person to close it.
+#[cfg(windows)]
+fn alert(text: &str) {
+    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_SETFOREGROUND, MessageBoxW};
+    use windows::core::HSTRING;
+    let (text, title) = (HSTRING::from(text), HSTRING::from(crate::APP_NAME));
+    // (from a thread of its own: this one's would go on giving GPUI its messages, in the middle of what failed)
+    let shown = std::thread::spawn(move || unsafe { MessageBoxW(None, &text, &title, MB_ICONERROR | MB_SETFOREGROUND) });
+    let _ = shown.join();
+}
+
+/// Elsewhere the console has the reason.
+#[cfg(not(windows))]
+fn alert(_text: &str) {}
 
 /// Keeps the libraries loaded while the app runs to Windows' own folder: one left beside the app (in Downloads, for a
 /// copy run from there) is never loaded in the place of the system's. Those the app starts with are held to the same

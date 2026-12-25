@@ -18,6 +18,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::chrome;
+use crate::command_palette::{self, CommandPalette};
 use crate::controls::{self, ButtonKind, ContextMenuExt as _, MenuItem};
 use crate::custom::{self, SafeReason, changes};
 use crate::custom::keys::{Action, Chord};
@@ -326,6 +327,10 @@ pub struct Shell {
     /// The tab of the Appearance page on show, and whether its "Fine settings" are unfolded.
     pub look_tab: pages::appearance::Tab,
     pub fine_look: bool,
+    /// The shortcut being chosen on its Shortcuts tab.
+    pub shortcuts: pages::shortcuts::ShortcutsState,
+    /// The command palette, over the page while it is open.
+    pub commands: CommandPalette,
     /// The `#RRGGBB` field of the Appearance page.
     pub hex_input: Entity<InputState>,
     pub dialog_open: bool,
@@ -380,7 +385,7 @@ impl Shell {
         let notes_input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(2, 6).placeholder(tr("A few lines about you")));
         // @bodyshell:end
         let hex_input = cx.new(|cx| InputState::new(window, cx).placeholder("#RRGGBB"));
-        let subscriptions = vec![
+        let mut subscriptions = vec![
             // Enter in the colour field applies it
             cx.subscribe_in(&hex_input, window, |this: &mut Self, _, event: &InputEvent, _, cx| {
                 if matches!(event, InputEvent::PressEnter { .. }) {
@@ -427,11 +432,19 @@ impl Shell {
         // @bodyshell:if agents
         let (ai, ai_subscriptions) = pages::agents::AiDemo::new(window, cx);
         let (artifacts, artifact_subscriptions) = crate::artifacts::state::ArtifactsState::new(window, cx);
-        let mut subscriptions = subscriptions;
         subscriptions.extend(ai_subscriptions);
         subscriptions.extend(artifact_subscriptions);
         pages::agents::AiDemo::start_ticker(Window::window_handle(window), cx);
         // @bodyshell:end
+        let (commands, commands_subscription) = CommandPalette::new(window, cx);
+        subscriptions.push(commands_subscription);
+        // (before the keys of the components and of the text fields: a shortcut being chosen takes any of them)
+        let shell = cx.entity().downgrade();
+        subscriptions.push(cx.intercept_keystrokes(move |ev, _, cx| {
+            if shell.update(cx, |this, cx| pages::shortcuts::capture(this, &ev.keystroke, cx)).unwrap_or(false) {
+                cx.stop_propagation();
+            }
+        }));
         Self::start_layer_watch(Window::window_handle(window), cx);
         let nav_from = if settings::get(cx).sidebar_collapsed { NAV_W_FOLDED } else { theme::nav_width() };
         let history = custom::base().map(|b| changes::list(&b)).unwrap_or_default();
@@ -445,6 +458,8 @@ impl Shell {
             // @bodyshell:end
             look_tab: Default::default(),
             fine_look: false,
+            shortcuts: Default::default(),
+            commands,
             hex_input,
             dialog_open: false,
             // @bodyshell:if agents
@@ -622,12 +637,25 @@ impl Shell {
         self.sync_layer(cx);
     }
 
-    /// Runs the actions of a shortcut of the user layer.
+    /// Runs the actions of a shortcut.
     pub fn run_actions(&mut self, actions: &[Action], dark: bool, cx: &mut Context<Self>) {
         let mut dark = dark;
         for action in actions {
             match *action {
                 Action::Page(page) => self.go(page, cx),
+                Action::Entry(n) => {
+                    // (as the pane shows them: its groups, without the hidden pages, then its foot)
+                    if let Some(page) = custom::current().layout.pages().get(usize::from(n).wrapping_sub(1)) {
+                        self.go(*page, cx);
+                    }
+                }
+                Action::Palette => {
+                    self.commands.toggle();
+                    self.shortcuts.stop();
+                    controls::ui(cx).popup = None;
+                    controls::close_context_menu(cx);
+                    cx.notify();
+                }
                 Action::TogglePane => self.fold(cx),
                 Action::ToggleTheme => {
                     settings::update(cx, |s| s.theme = Some(if dark { ThemePref::Light } else { ThemePref::Dark }));
@@ -645,13 +673,24 @@ impl Shell {
     /// Shows a page, from its top.
     pub fn go(&mut self, page: Page, cx: &mut Context<Self>) {
         if self.page != page {
+            self.commands.left(self.page, page);
             self.page = page;
+            self.shortcuts.stop();
             self.generation += 1;
             self.scroll.set_offset(point(px(0.), px(0.)));
             controls::ui(cx).popup = None;
             controls::close_context_menu(cx);
             cx.notify();
         }
+    }
+
+    /// Shows a tab of the Appearance page, from its top.
+    pub fn show_look(&mut self, tab: pages::appearance::Tab, cx: &mut Context<Self>) {
+        self.look_tab = tab;
+        self.shortcuts.stop();
+        self.scroll.set_offset(point(px(0.), px(0.)));
+        self.go(Page::Appearance, cx);
+        cx.notify();
     }
 
     fn fold(&mut self, cx: &mut Context<Self>) {
@@ -709,13 +748,21 @@ impl Shell {
         let theme_toggle = controls::bar_button(if dark { "theme-to-light" } else { "theme-to-dark" }, p, if dark { L::Sun } else { L::Moon }, if dark { tr("Switch to the light theme") } else { tr("Switch to the dark theme") }, move |_, cx| {
             settings::update(cx, |s| s.theme = Some(if dark { ThemePref::Light } else { ThemePref::Dark }))
         });
+        let keys = custom::current().keys.keys_of(&[Action::Palette]).first().map(pages::shortcuts::label);
+        let find = keys.map_or_else(|| tr("Command palette").to_string(), |keys| tr_with("Command palette ({keys})", &[("keys", &keys)]));
+        let palette = controls::bar_button("to-palette", p, L::Search, find, act(cx, move |this, cx| this.run_actions(&[Action::Palette], dark, cx)));
         let appearance = controls::bar_button("to-appearance", p, L::Palette, tr("Appearance"), act(cx, |this, cx| this.go(Page::Appearance, cx)));
         let left = h_flex().h_full().items_center().child(toggle).child(title).into_any_element();
-        let right = h_flex().h_full().pr_2().gap(px(2.)).items_center().child(theme_toggle).child(appearance).into_any_element();
+        let right = h_flex().h_full().pr_2().gap(px(2.)).items_center().child(palette).child(theme_toggle).child(appearance).into_any_element();
         let weak = cx.entity().downgrade();
         let menu = move |window: &mut Window, _: &mut App| {
             let weak = weak.clone();
             let extra = vec![
+                MenuItem::new(tr("Command palette"), {
+                    let weak = weak.clone();
+                    move |_, cx| { let _ = weak.update(cx, |this, cx| this.run_actions(&[Action::Palette], dark, cx)); }
+                })
+                .icon(L::Search),
                 MenuItem::new(if folded { tr("Open the pane") } else { tr("Fold the pane") }, {
                     let weak = weak.clone();
                     move |_, cx| { let _ = weak.update(cx, |this, cx| this.fold(cx)); }
@@ -1012,8 +1059,6 @@ impl Shell {
             return;
         }
         self.applied_lang = lang;
-        // (an app without the demo pages has no field to rewrite)
-        let _ = (&window, &cx);
         // @bodyshell:if gallery
         self.name_input.update(cx, |s, cx| s.set_placeholder(tr("Your first name"), window, cx));
         self.locked_input.update(cx, |s, cx| s.set_placeholder(tr("Set by your organisation"), window, cx));
@@ -1025,6 +1070,7 @@ impl Shell {
         self.ai.draft.update(cx, |s, cx| s.set_placeholder(tr("Ask anything… @ a file, / a command, $ a skill"), window, cx));
         self.ai.plugin_search.update(cx, |s, cx| s.set_placeholder(tr("Search a plugin, a server, a command"), window, cx));
         // @bodyshell:end
+        self.commands.input.update(cx, |s, cx| s.set_placeholder(command_palette::hint(), window, cx));
     }
 }
 
@@ -1036,29 +1082,8 @@ fn page_animation() -> Animation {
     Animation::new(Duration::from_millis(180)).with_easing(ease_out_quint())
 }
 
-/// Window commands stay independent of the order of the navigation commands.
-#[derive(Debug, PartialEq)]
-enum Command {
-    Fold,
-    Navigate(Page),
-}
-
-fn command(key: &str, mut pages: impl Iterator<Item = Page>) -> Option<Command> {
-    match key {
-        "b" => Some(Command::Fold),
-        "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" => {
-            pages.nth((key.as_bytes()[0] - b'1') as usize).map(Command::Navigate)
-        }
-        _ => None,
-    }
-}
-
 #[::core::prelude::v1::test]
-fn navigation_commands_follow_visible_pages_even_without_materials() {
-    let pages = [Page::About, Page::Home];
-    assert_eq!(command("1", pages.into_iter()), Some(Command::Navigate(Page::About)));
-    assert_eq!(command("3", pages.into_iter()), None);
-    assert_eq!(command("b", [].into_iter()), Some(Command::Fold));
+fn a_solid_window_is_opaque() {
     assert!(matches!(material_of(BackdropPref::Solid), WindowBackgroundAppearance::Opaque));
 }
 
@@ -1097,6 +1122,7 @@ impl Render for Shell {
         self.artifacts.preview.end_frame(cx);
         self.plugins.end_frame(cx);
         // @bodyshell:end
+        let palette = command_palette::overlay(self, &p, window, cx);
         let toasts = controls::toast_layer(&p, window, cx);
         let context_menu = controls::context_menu_layer(&p, cx);
         // (the dialog just opened takes the focus, the one just closed gives it back)
@@ -1152,24 +1178,15 @@ impl Render for Shell {
             // Escape closes what is open over the page: a menu or a list, then the dialog; Ctrl+S keeps the artifact
             // being edited as a new version
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
-                let k = &custom::keys::pressed(event);
-                // the user layer's shortcuts (never a key the app or text fields keep: see `custom::keys`)
-                let layer = custom::current();
-                if let Some(actions) = layer.keys.find(&Chord::of_keystroke(k)) {
-                    let dark = Palette::for_window(window, cx).dark;
-                    this.run_actions(actions, dark, cx);
+                let k = &event.keystroke;
+                // (the command palette keeps the focus in its field: the keys that move its choice come here)
+                if command_palette::key(this, k, cx) {
                     cx.stop_propagation();
-                    cx.notify();
                     return;
                 }
-                // Respect the current groups, hidden pages and footer.
-                let blocked = controls::ui(cx).popup.is_some() || controls::ui(cx).context || this.dialog_open;
-                // @bodyshell:if gallery
-                let blocked = blocked || this.demo.notice_open;
-                // @bodyshell:end
                 // @bodyshell:if agents
-                let blocked = blocked || this.ai.consent.is_some() || this.artifacts.confirm.is_some();
-                if !blocked && this.page == Page::Chat && !event.is_held && !event.prefer_character_input
+                // (the recording of the Conversation page has a key of its own there: see `custom::keys::TAKEN`)
+                if this.page == Page::Chat && !event.is_held && !controls::covered(cx)
                     && (k.modifiers.control || k.modifiers.platform) && k.modifiers.shift && !k.modifiers.alt && k.key == "y" {
                     use crate::replay::Command;
                     let command = if this.replay.visible { Command::Close } else { Command::Open };
@@ -1179,20 +1196,22 @@ impl Render for Shell {
                     return;
                 }
                 // @bodyshell:end
-                let shortcut = (k.modifiers.control || k.modifiers.platform) && !k.modifiers.alt && !k.modifiers.shift;
-                if shortcut && !blocked && !event.is_held && !event.prefer_character_input {
-                    let pages = layer.layout.groups.iter().flat_map(|group| group.pages.iter()).chain(&layer.layout.footer);
-                    if let Some(action) = command(&k.key, pages.copied()) {
-                        match action {
-                            Command::Fold => this.fold(cx),
-                            Command::Navigate(page) => this.go(page, cx),
-                        }
+                // the shortcuts: the user layer's, else the app's own (see `custom::keys`). None passes what is open over
+                // the page, but the palette's own, which closes it, nor a key that types a sign
+                if !event.is_held && !custom::keys::types_a_sign(k) {
+                    let layer = custom::current();
+                    let palette = this.commands.is_open();
+                    let passes = |actions: &&[Action]| if palette { *actions == [Action::Palette] } else { !controls::covered(cx) };
+                    if let Some(actions) = layer.keys.find(&Chord::of_keystroke(&custom::keys::pressed(k))).filter(passes) {
+                        let dark = Palette::for_window(window, cx).dark;
+                        this.run_actions(actions, dark, cx);
                         cx.stop_propagation();
+                        cx.notify();
                         return;
                     }
                 }
                 if k.key == "escape" {
-                    if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() {
+                    if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() && !this.commands.close() {
                         this.dialog_open = false;
                         // @bodyshell:if gallery
                         this.demo.notice_open = false;
@@ -1249,6 +1268,7 @@ impl Render for Shell {
             .children(consent)
             .children(plugin_overlays)
             // @bodyshell:end
+            .children(palette)
             .child(toasts)
             .children(context_menu)
     }

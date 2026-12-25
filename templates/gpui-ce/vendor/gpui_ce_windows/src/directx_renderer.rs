@@ -1,5 +1,5 @@
-// Changed by Bodyshell: a backdrop blur is limited to where it shows, and the visual tree goes below the window's child
-// windows (see `THIRD_PARTY_NOTICES.md`).
+// Changed by Bodyshell: a backdrop blur is limited to where it shows, the visual tree goes below the window's child
+// windows, and a lost graphics card is recovered from (see `THIRD_PARTY_NOTICES.md`).
 use std::{
     slice,
     sync::{Arc, OnceLock},
@@ -74,6 +74,9 @@ pub(crate) struct DirectXRenderer {
     globals: DirectXGlobalElements,
     pipelines: DirectXRenderPipelines,
     direct_composition: Option<DirectComposition>,
+    /// Bodyshell: how the window was opened. (An attempt to recover takes `direct_composition` away: the next one could
+    /// not tell from it, and gave the window a swap chain that ignores transparency.)
+    disable_direct_composition: bool,
     font_info: &'static FontInfo,
 
     width: u32,
@@ -312,6 +315,7 @@ impl DirectXRenderer {
             globals,
             pipelines,
             direct_composition,
+            disable_direct_composition,
             font_info: Self::get_font_info(),
             width: 1,
             height: 1,
@@ -395,7 +399,7 @@ impl DirectXRenderer {
     }
 
     fn handle_device_lost_impl(&mut self, directx_devices: &DirectXDevices) -> Result<()> {
-        let disable_direct_composition = self.direct_composition.is_none();
+        let disable_direct_composition = self.disable_direct_composition;
 
         unsafe {
             #[cfg(debug_assertions)]
@@ -466,9 +470,10 @@ impl DirectXRenderer {
         scene: &Scene,
         background_appearance: WindowBackgroundAppearance,
     ) -> Result<()> {
-        if self.skip_draws {
+        if self.skip_draws || self.resources.is_none() {
             // skip drawing this frame, we just recovered from a device lost event
             // and so likely do not have the textures anymore that are required for drawing
+            // (Bodyshell: or did not recover yet)
             return Ok(());
         }
         self.render(scene, background_appearance)?;

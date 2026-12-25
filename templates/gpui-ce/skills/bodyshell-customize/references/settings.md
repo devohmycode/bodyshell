@@ -5,7 +5,7 @@ setting back to its default.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| `language` | `en`, `fr` | `en` |
+| `language` | `en`, `fr` | the system's when it is one of them, else `en` |
 | `theme` | `system`, `light`, `dark`, `black`, or `null` for the theme's own | `null` |
 | `accent_color` | `#RRGGBB`, or `""` for the theme's own | `""` |
 | `backdrop` | `mica`, `micaalt`, `acrylic`, `solid`, or `null` for the theme's own | `null` |

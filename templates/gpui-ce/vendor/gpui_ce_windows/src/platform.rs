@@ -1,3 +1,5 @@
+// Changed by Bodyshell: the processor draws when the graphics card refuses the first window (see
+// `THIRD_PARTY_NOTICES.md`).
 use std::{
     cell::{Cell, RefCell},
     ffi::{OsStr, OsString},
@@ -467,7 +469,9 @@ impl WindowsPlatform {
                             &all_windows,
                             &text_system,
                         ) {
-                            panic!("Device lost: {err}");
+                            // Bodyshell: the windows stay as they are, and the next vsync tries again.
+                            log::error!("Device lost: {err:#}");
+                            invalidate_devices.store(true, Ordering::Release);
                         }
                     }
                     let Some(all_windows) = all_windows.upgrade() else {
@@ -750,7 +754,22 @@ impl Platform for WindowsPlatform {
         if !self.is_windowed() {
             return Err(anyhow!("cannot open windows while headless"));
         }
-        let window = WindowsWindow::new(handle, options, self.generate_creation_info())?;
+        let window = match WindowsWindow::new(handle, &options, self.generate_creation_info()) {
+            // Bodyshell: a graphics card may give a device, then refuse what a window draws with, as in a virtual
+            // machine. The first window then opens with the processor drawing, and so do the next ones.
+            Err(error)
+                if error.is::<RendererRefused>()
+                    && !draws_in_software()
+                    && self.raw_window_handles.read().is_empty() =>
+            {
+                log::warn!("the graphics card cannot draw the window, the processor will: {error:#}");
+                draw_in_software();
+                self.detach_gpu();
+                self.attach_gpu()?;
+                WindowsWindow::new(handle, &options, self.generate_creation_info())?
+            }
+            window => window?,
+        };
         let handle = window.get_raw_handle();
         self.raw_window_handles.write().push(TrackedWindow {
             handle: handle.into(),

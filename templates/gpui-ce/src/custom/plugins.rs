@@ -592,7 +592,7 @@ pub fn check(files: &Files, id: &str, place: &str) -> Checked {
         let title = words(cmd.get("title").and_then(Value::as_str).map(str::to_string), format!("{w}.title"), true, &mut issues);
         let key = match cmd.get("key").map(|k| k.as_str().map(super::keys::parse_chord)) {
             None => None,
-            Some(Some(Ok(chord))) if super::keys::reserved(&chord) => {
+            Some(Some(Ok(chord))) if super::keys::reserved(&chord).is_some() => {
                 issues.push(Issue::error(format!("{w}.key"), "this key is kept for the app or for text fields"));
                 None
             }
@@ -623,7 +623,7 @@ pub fn check(files: &Files, id: &str, place: &str) -> Checked {
                 let own = |n: &str| n.strip_prefix("page.plugin:").and_then(|r| r.split_once('/')).is_some_and(|(of, panel)| of == id && panels.iter().any(|p: &Panel| p.id == panel));
                 let bad: Vec<&String> = names.iter().filter(|n| super::keys::Action::parse_builtin(n).is_none() && !own(n)).collect();
                 if names.is_empty() || names.len() > 10 || !bad.is_empty() {
-                    issues.push(Issue::error(format!("{w}.run"), "1 to 10 of the app's actions (page.<id>, page.plugin:<this plugin>/<panel>, pane.toggle, theme.toggle, history.undo, layer.reload)"));
+                    issues.push(Issue::error(format!("{w}.run"), "1 to 10 of the app's actions (page.<id>, page.plugin:<this plugin>/<panel>, pane.toggle, pane.entry-<n>, theme.toggle, history.undo, layer.reload)"));
                 }
                 Some(names)
             }

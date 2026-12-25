@@ -34,8 +34,8 @@ it is, it shows each change within a second.
 ## How to work
 
 1. **Look first.** Call `ui_describe`: the tokens you can set with their bounds, every colour with its current value in
-   each mode, the pages and groups with their ids, the current layout, the actions for shortcuts, the settings you may
-   change, and what is wrong with the layer now. Read the guide of the part you change with `ui_guide`
+   each mode, the pages and groups with their ids, the current layout, the actions for shortcuts and the keys in use, the
+   settings you may change, and what is wrong with the layer now. Read the guide of the part you change with `ui_guide`
    (`tokens`, `layout`, `keybindings`, `labels`, `settings`; `ui_describe` lists them all).
 2. **Make the smallest change that does what the person asked.** One tool call per idea, each with a `summary`: one
    short line, in the person's language, that they will read beside Keep and Undo and in the history ("Rounder
@@ -78,7 +78,7 @@ it is, it shows each change within a second.
 | `theme_patch` | Design tokens: shapes, fonts, colours (JSON merge patch of a token file) |
 | `layout_patch` | The navigation pane: groups, order, hidden pages, start page |
 | `labels_patch` | Renames texts, in English and French |
-| `keybindings_set` | The whole list of shortcuts |
+| `keybindings_set` | The whole list of shortcuts, over the app's own |
 | `settings_set` | Theme, language, accent, material, glass, text size ... |
 | `history_list`, `history_undo` | The journal; undo a change (an undo can itself be undone) |
 <!-- @bodyshell:if agents -->

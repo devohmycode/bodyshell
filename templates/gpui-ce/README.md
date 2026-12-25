@@ -10,10 +10,10 @@ City, Nord, Catppuccin, Rosé Pine, Dracula, Gruvbox, Solarized, Tokyo Night, Ev
 Night Owl, Nightfox and Oxocarbon.
 
 Nearly everything in the look can be set: in a theme (colours, shapes, fonts, blurs, shadows, titles, sizes,
-see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English, with French to
-choose in **Appearance › General › Language** (see [Languages](#languages)). The person who uses the app, or an AI
-agent working for them, can change its look, its navigation pane, its shortcuts and its words without touching the code
-(see [Customizations by an AI agent](#customizations-by-an-ai-agent)).
+see [`docs/themes.md`](docs/themes.md)), and over it in **Appearance**. The interface is in English or French, as the
+system is or as chosen in **Appearance › General › Language** (see [Languages](#languages)). The person who uses the
+app, or an AI agent working for them, can change its look, its navigation pane, its shortcuts and its words without
+touching the code (see [Customizations by an AI agent](#customizations-by-an-ai-agent)).
 <!-- @bodyshell:if agents -->
 
 A group of **AI agents** pages shows components for driving agents, set on that glass: conversation and composer
@@ -43,7 +43,7 @@ npm create bodyshell@latest my-app -- --stack gpui-ce --profile agent
 
 | Module | What it brings |
 | --- | --- |
-| `core` | window and title bar, foldable navigation pane, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
+| `core` | window and title bar, foldable navigation pane, command palette, keyboard shortcuts to change, Home, Appearance and About pages, base controls, a library of themes and theme folders, the user layer an AI agent can change with its MCP server and skill, English and French (always there) |
 | `agents` | the AI agents pages: conversation and composer, orchestration, comparison, driven browser, HTML artifacts (web view preview, sheets, whiteboards), providers and plugins |
 | `gallery` | the Components and Frosted glass pages, which show the controls and the glass |
 
@@ -56,7 +56,15 @@ npx create-bodyshell add agents
 
 ## Getting started
 
-Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the footer: they are the keys of the row of digits, whatever the keyboard types with them. The user layer's own shortcuts take precedence. On macOS you can also use Command.
+Ctrl+B folds or opens the pane. Ctrl+1 through Ctrl+9 follow the visible pages in the current layout, including the
+footer: they are the keys of the row of digits, whatever the keyboard types with them. On macOS you can also use Command.
+**Appearance › Shortcuts** shows every shortcut and changes it: press the new keys, and a key that already does something
+is said before it is taken. It also gives a key to a page or to any other action of the app.
+
+Ctrl+K, or the magnifier of the title bar, opens the **command palette**: type a few letters to find a page, a tab of
+Appearance or an action, then Enter. It understands English and French whatever the language of the interface, does
+without accents, knows usual words ("dark mode", "police") and forgives a wrong letter. Before anything is typed, the
+pages shown last come first.
 
 You need stable Rust (gpui-ce 0.3 asks for 1.95 at least) and, under Windows, Visual
 Studio's C++ build tools (`winget install Microsoft.VisualStudio.2022.BuildTools`, workload "Desktop development with
@@ -84,11 +92,16 @@ Under Linux you need `libxkbcommon-dev`, `libxkbcommon-x11-dev` and a Vulkan dri
 | `BODYSHELL_SAFE_MODE=1` | Starts without the user layer (as `--safe-mode` or Shift held) |
 | `BODYSHELL_NO_BACKDROP=1` | A solid window for this run, as on a system without materials |
 | `RUST_LOG=debug` | A detailed log in the console (`warn` by default) |
+| `GPUI_SOFTWARE_RENDERER=1` | Under Windows, draws with the processor from the start, as the app does by itself when the graphics card cannot open the window |
 
 Good to know:
 
 - Under Windows 11, the blur goes through gpui-ce's DirectX 11 renderer. Under Linux, gpui-ce draws with wgpu: the blur
   of menus, the dialog, islands and text works the same, but the window itself is solid.
+- Under Windows, when the graphics card refuses to draw the window (in a virtual machine, or with a failing driver), the
+  processor draws it: the app looks the same and costs more to move. When that fails too, a message says why before the
+  app closes. A card lost while the window is open does not close the app: the window is drawn again with it, or with
+  the processor when it refuses.
 - The window is transparent where nothing is painted, but the dark glass (`window_bg`, 78 % in the dark) lets little
   of the desktop show, above all a dark one. The **Window tint** setting (Appearance › Window) lightens it.
 - On closing, gpui-ce writes a few window handle errors to the console (`window not found`, `0x80070578`); when a
@@ -124,9 +137,9 @@ window once for each glass, which `vendor/gpui_ce_windows` changes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
-- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with two changes (`THIRD_PARTY_NOTICES.md` says
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with three changes (`THIRD_PARTY_NOTICES.md` says
   which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
-  version, make the two changes again in its `gpui_ce_windows`, or take out the folder and the patch.
+  version, make the three changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -144,6 +157,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | Window: foldable pane, page resting on the glass | `src/app.rs` |
 | Title bar (drawn under Windows, GPUI Kit's elsewhere) and the window's menu | `src/chrome.rs` |
 | Pages Home, Appearance, About | `src/pages/` |
+| The command palette: what it finds, and the words that lead to it | `src/command_palette.rs` |
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Contrasts a palette must have, a theme's faint colours raised to them | `src/legible.rs` |
 | Base controls: the 24 base components and the tree | `src/controls.rs`, `src/controls/` |
@@ -158,7 +172,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
 | Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
-| gpui-ce's Windows platform with two changes: the blur worked out where it shows, a web view above the scene | `vendor/gpui_ce_windows` |
+| gpui-ce's Windows platform with three changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:
@@ -274,12 +288,13 @@ The fonts are built into the executable (`src/fonts.rs`). Body text is 13 px (`t
 All are on the **Appearance** page, apply at once and are kept in `settings.toml` (`%APPDATA%\bodyshell-gpui-ce` under
 Windows, `~/.config/bodyshell-gpui-ce` under Linux, `~/Library/Application Support/bodyshell-gpui-ce` under macOS).
 
-The page has four tabs: **Theme**, **Window**, **Text** and **General**. The shapes, the layout and the palette's
-colours are in **Theme**, folded under **Fine settings**.
+The page has five tabs: **Theme**, **Window**, **Text**, **Shortcuts** and **General**. The shapes, the layout and the
+palette's colours are in **Theme**, folded under **Fine settings**. The shortcuts are kept in the
+[user layer](#customizations-by-an-ai-agent), not in `settings.toml`.
 
 | Setting | Key | Values | Default |
 |---|---|---|---|
-| Language | `language` | `en`, `fr` | `en` |
+| Language | `language` | `en`, `fr` | the system's when it is one of them, else `en` |
 | App theme | `theme` | `system`, `light`, `dark`, `black` (pure black, OLED) | `system` |
 | Accent colour | `accent_color` | empty (the look's own: Graphite's blue, or the theme's) or `#RRGGBB`; 7 suggested colours and a free field | empty |
 | Window material | `backdrop` | `acrylic`, `mica`, `micaalt`, `solid` | `acrylic` |
@@ -320,8 +335,10 @@ Good to know:
 
 ## Languages
 
-The interface is written in English in the code and shows in the language chosen in **Appearance › General › Language**
-(English by default, or French). `src/i18n.rs` holds it all:
+The interface is written in English in the code and shows in the language chosen in **Appearance › General › Language**.
+Until one is chosen, it is the first of the system's languages that the app has, English or French, else English: those
+of Windows' own interface, or `LC_ALL`, `LC_MESSAGES` or `LANG` elsewhere (macOS gives none of them to an app opened
+from the Finder: it starts in English). `src/i18n.rs` holds it all:
 
 - A text shown goes through `tr("Open the folder")`, or `tr_with("Version {n} of {total}", &[("n", &n), ("total",
   &total)])` when it holds values. A text kept in a `const` is marked `tr_key("…")` where it is written and translated
@@ -674,7 +691,8 @@ artifacts/
    top of the pane, under a heading) or `Page::FOOTER` (the bottom of the pane).
 2. Create `src/pages/my_page.rs` with a function `render(shell, p, cx) -> Vec<AnyElement>` that returns the page's
    cards, and declare the module in `src/pages/mod.rs`.
-3. Add the matching line in `Shell::page_body` (`src/app.rs`).
+3. Add the matching line in `Shell::page_body` (`src/app.rs`), and other words for the page in `words_of`
+   (`src/command_palette.rs`): the command palette finds it by its title and by them.
 4. Write its texts in English through `tr(…)`, and their French in `locales/fr.toml` (`cargo test` lists what is
    missing).
 
