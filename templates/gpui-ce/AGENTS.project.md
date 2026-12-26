@@ -9,6 +9,7 @@ create-bodyshell. [README.md](README.md) says everything at length; this file is
 cargo fetch                    # once, to download the crates (the first build takes a few minutes)
 cargo run                      # the app
 npx create-bodyshell verify    # after every change: cargo test, then colour contrast
+powershell -ExecutionPolicy Bypass -File installer/build.ps1    # the installer for Windows; needs NSIS
 bodyshell --mcp                # the app's MCP server (stdio, no window); for Claude Code:
 claude mcp add bodyshell -- "C:\path\to\bodyshell.exe" --mcp
 ```
@@ -79,6 +80,7 @@ live in plain files in `<settings folder>/custom/`.
 - A language: [Languages](README.md#languages).
 - What an AI agent can change: [Customizations by an AI agent](README.md#customizations-by-an-ai-agent).
 - The app's name: [Renaming the application](README.md#renaming-the-application).
+- The installer: [Windows installer](README.md#windows-installer), `installer/`.
 <!-- @bodyshell:if agents -->
 - The AI agents pages: [AI agents](README.md#ai-agents).
 - Artifacts: [HTML artifacts](README.md#html-artifacts).

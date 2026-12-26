@@ -48,6 +48,6 @@ pub fn render(_shell: &mut Shell, p: &Palette, _cx: &mut Context<Shell>) -> Vec<
             controls::button("about-open-settings", p, tr("Open"), move |_, cx| super::open_folder(settings_dir.clone(), cx)),
         ),
         controls::section(p, tr("Licences")),
-        controls::info_bar(p, L::Info, tr("The licence texts are in LICENSE and THIRD_PARTY_NOTICES.md, at the root of the project."), false),
+        controls::info_bar(p, L::Info, tr("The licence texts are in LICENSE and THIRD_PARTY_NOTICES, beside the installed app and at the root of its project."), false),
     ]
 }

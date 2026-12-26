@@ -16,12 +16,17 @@ from the default branch.
   - `controls::confirm_option`, a confirm dialog with a check box for what goes with the action.
 - **A tooltip for a control of your own**: `controls::explained` makes it a stop of the Tab key, with a text that hover
   and the keyboard both show, and `controls::tip` puts a long text on several lines.
+- **A Windows installer**: `installer/build.ps1` builds the app, then a setup with its name, its icon, its version and
+  its publisher, in English and in French, for the current user. It needs NSIS; the README says how.
+- **The app's publisher**, the first of the `authors` of `Cargo.toml`, is in the properties of the executable.
 
 ### Fixed
 
 - **The page of a plugin or of an artifact opens in a minimized window too**, under Windows. It stayed empty when the app
   started minimized, and an agent that called a plugin's tool then got no answer. With two screens of different scales,
   it no longer comes back too large either.
+- **An accent is right in Windows**: a project in a folder such as `C:\Users\Zoé` did not build, and an app named "Idées"
+  was "IdÃ©es" in the properties of its executable.
 - **A page that opens no longer takes the keyboard from another window**, under Windows: it waits until you come back to
   the app. A plugin's tool that an agent calls leaves the keyboard where you type.
 

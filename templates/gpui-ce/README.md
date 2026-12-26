@@ -176,7 +176,8 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | The skill that teaches an agent to change the app | `skills/bodyshell-customize/` |
 | The chosen accent colour | `src/accent.rs` |
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
-| Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| Icon, name and publisher in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| The installer for Windows: the script that makes it, its pages and what it installs | `installer/build.ps1`, `installer/setup.nsi` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
 | gpui-ce's Windows platform with four changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw, the keys pressed while a web view is made | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
@@ -722,18 +723,49 @@ For a control to change the window's state, pass it `act(cx, |shell, cx| …)`; 
 
 | What | Where |
 |---|---|
-| Package and executable name | `Cargo.toml`: `name`, `[[bin]] name`, `description` |
+| Package and executable name | `Cargo.toml`: `name`, `[[bin]] name`, `description`; `installer/build.ps1`: `$name` |
 | Displayed name and desktop id | `src/main.rs`: `APP_NAME`, `APP_ID` |
 | Settings folder | `src/settings.rs`: `APP_DIR`, and the `BODYSHELL_CONFIG_DIR` variable |
 | Materials test variable | `src/platform.rs`: `BODYSHELL_NO_BACKDROP` |
 | Name shown by Windows (Task Manager, Open with) | `bodyshell.rc`: `FileDescription`, `ProductName`, `OriginalFilename`, `InternalName` |
+| Publisher shown by Windows | `Cargo.toml`: the first of `authors` |
 | Resource file | rename `bodyshell.rc` and update its name in `build.rs` |
-| Icon | replace `assets/bodyshell.ico` (and its path in the `.rc` file if you rename it) |
+| Icon | replace `assets/bodyshell.ico` (and its path in the `.rc` file, `build.rs` and `installer/build.ps1` if you rename it) |
 | The About page's emblem | `L::Shapes` in `src/pages/about.rs` |
 | Version | `Cargo.toml`: `version` (shown on the About page and in the `.exe`) |
 | Copyright holder | `LICENSE`: add your copyright line, keeping rustyfiles' and Zeron's |
 
 A search for the app's name (ignoring case) in the project finds all these places.
+
+## Windows installer
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+This builds the app, then its installer, `target\installer\<app>-<version>-setup.exe`. It needs two things, and says
+which one is missing:
+
+- **NSIS 3**, the free tool that makes the installer: `winget install NSIS.NSIS`. The script looks for it on the `PATH`,
+  in its usual folder and in the one where Tauri keeps its own; `-MakeNsis <path>` gives it another `makensis.exe`.
+- **A publisher**: `authors = ["Your name"]` in `Cargo.toml`. Windows shows the first one, without its e-mail address, in
+  the properties of the app and in the list of installed apps.
+
+The installer has the name, the icon and the version of the app, and speaks French on a French Windows, English
+elsewhere. It installs for the current user, without administrator rights, in `%LOCALAPPDATA%\Programs`, and puts the app
+in the Start menu; the desktop shortcut is a box of its last page, not ticked. It never stops an app that is open: it
+asks to close it. `/S` installs without a window, and `/D=<folder>`, last, chooses the folder. Uninstalling removes what
+was installed and leaves what the person made: the settings in `%APPDATA%\bodyshell-gpui-ce`, and all that is in
+`%LOCALAPPDATA%\bodyshell-gpui-ce`.
+
+Good to know:
+
+- The app starts on a PC that lacks Visual C++'s library, because `.cargo/config.toml` links it into the app. A
+  `RUSTFLAGS` variable takes the place of that file's flags: the script then refuses to make the installer.
+- `LICENSE`, `THIRD_PARTY_NOTICES.md` and the licences of the fonts and of gpui-ce are installed beside the app. Whatever
+  else your app needs there goes in the two sections of `installer/setup.nsi`, `App` and `Uninstall`.
+- Nothing is signed: on another PC, Windows says that it does not know the publisher, and Smart App Control can refuse
+  the installer. Signing asks for a certificate of your own.
 
 ## Third-party licences
 

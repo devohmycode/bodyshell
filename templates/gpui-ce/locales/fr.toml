@@ -69,7 +69,7 @@
 "Settings folder" = "Dossier des réglages"
 "Open" = "Ouvrir"
 "Licences" = "Licences"
-"The licence texts are in LICENSE and THIRD_PARTY_NOTICES.md, at the root of the project." = "Le texte des licences est dans LICENSE et THIRD_PARTY_NOTICES.md, à la racine du projet."
+"The licence texts are in LICENSE and THIRD_PARTY_NOTICES, beside the installed app and at the root of its project." = "Le texte des licences est dans LICENSE et THIRD_PARTY_NOTICES, à côté de l'application installée et à la racine de son projet."
 "Application" = "Application"
 # @bodyshell:if gallery
 "Components" = "Composants"

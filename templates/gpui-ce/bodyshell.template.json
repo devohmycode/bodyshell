@@ -203,6 +203,7 @@
       "Cargo.lock",
       "build.rs",
       "bodyshell.rc",
+      "installer/**",
       "src/**",
       "docs/**",
       "skills/**",
