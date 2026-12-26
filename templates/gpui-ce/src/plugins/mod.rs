@@ -1083,7 +1083,7 @@ pub fn overlays(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyE
             .p_2()
             .into_any_element()
         });
-        out.push(v_flex().absolute().right(px(16.)).bottom(px(16.)).gap_2().items_end().children(toasts.collect::<Vec<_>>()).into_any_element());
+        out.push(controls::in_the_corner(v_flex().gap_2().items_end().children(toasts.collect::<Vec<_>>())));
     }
     out
 }

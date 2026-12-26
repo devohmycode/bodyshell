@@ -971,7 +971,7 @@ impl Shell {
         let keep = controls::button_of("review-keep", p, ButtonKind::Primary, Some(L::Check), tr("Keep"), act(cx, |this, cx| this.keep_pending(None, cx)));
         let undo = controls::button_of("review-undo", p, ButtonKind::Standard, Some(L::Undo2), tr("Undo"), act(cx, move |this, cx| this.undo_entry(id, cx)));
         let mark = Icon::new(L::Sparkles).size(px(16.)).ml_2().flex_shrink_0().text_color(p.accent).into_any_element();
-        let island = controls::island(p, vec![mark, words.into_any_element(), keep, undo]).p_2().gap_2().max_w(px(720.));
+        let island = controls::island(p, vec![mark, words.into_any_element(), keep, undo]).p_2().gap_2().max_w(px(720.)).child(controls::toasts_above());
         let lift = 16.;
         // @bodyshell:if gallery
         // (above the Glass page's own island)

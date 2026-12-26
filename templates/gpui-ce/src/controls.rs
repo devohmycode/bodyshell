@@ -137,7 +137,7 @@ pub use textarea::textarea;
 // @bodyshell:end
 // @bodyshell:if component:toast
 mod toast;
-pub use toast::{toast, toast_layer};
+pub use toast::{in_the_corner, toast, toast_layer, toasts_above, toasts_reach};
 // @bodyshell:end
 mod tone;
 pub use tone::Tone;

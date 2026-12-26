@@ -10,6 +10,12 @@ from the default branch.
 - **"Restore the default appearance" asks first**: one click no longer loses the theme, the colours, the shapes, the
   fonts and the text size that were chosen.
 
+### Fixed
+
+- **A notification no longer covers the button that sends a message**: it stands above the bar at the foot of the page,
+  in Conversation, Artifacts, Browser and Frosted glass. In a bar of your own, `controls::toasts_above` says where it
+  is.
+
 ## 0.9.0 — 2026-12-25
 
 ### Added

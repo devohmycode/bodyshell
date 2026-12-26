@@ -448,7 +448,7 @@ The **Components** page shows each one, with its states.
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
 | `progress-bar`: a value, or unknown | `progress_bar` |
 | `spinner` | `spinner`, and `slow_spinner` for a mark that may stay for minutes |
-| `toast`: four at once, two lines of each until a click opens it | `toast`, with `toast_layer` once at the window's root |
+| `toast`: four at once, two lines of each until a click opens it, above the bars at the foot of a page | `toast`, with `toast_layer` once at the window's root and `toasts_above` in such a bar |
 | `alert`: info, success, warning, danger | `alert` with `Tone`, and `info_bar`, `banner` |
 | `badge`: neutral, accent, success, warning, danger | `badge_of` with `Tone`, `badge`, `chip` |
 | `empty-state` | `empty_state` |

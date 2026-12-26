@@ -710,6 +710,7 @@ fn composer_dock(shell: &mut Shell, p: &Palette, colored: bool, _window: &mut Wi
                 .relative()
                 .w_full()
                 .max_w(px(chat::MEASURE))
+                .child(controls::toasts_above())
                 // (the composer's keys are taken in `AiDemo::key`, before the draft's own bindings)
                 .children(popover.map(|panel| div().absolute().bottom(relative(1.)).left(px(8.)).pb_2().child(panel)))
                 .child(frame)

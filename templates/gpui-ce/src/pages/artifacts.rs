@@ -98,6 +98,7 @@ fn notice(shell: &Shell, p: &Palette) -> Option<AnyElement> {
             .items_center()
             .rounded(theme::radius()).rounded_smoothing(theme::smoothing())
             .text_color(p.text)
+            .child(crate::controls::toasts_above())
             .child(Icon::new(if failure { L::CircleAlert } else { L::Info }).size(px(15.)).text_color(tint))
             .child(div().text_sm().min_w_0().child(text))
             .into_any_element(),

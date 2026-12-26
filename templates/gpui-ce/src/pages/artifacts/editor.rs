@@ -3,8 +3,8 @@
 //! the island where you ask the agent for a change, or keep or undo yours.
 //!
 //! An HTML page reads in the system's web view (`crate::artifacts::preview`). That view is native and draws over the
-//! window: nothing GPUI draws may lie over it, so its island sits in a band under it, and it hides while a menu, a
-//! dialog or the divider's drag is under way.
+//! window: nothing GPUI draws may lie over it, so its island sits in a band under it, which grows for the toasts, and it
+//! hides while a menu, a dialog or the divider's drag is under way.
 
 use gpui_kit::assets::IconName as L;
 use gpui_kit::component::input::{Editor, Input};
@@ -35,7 +35,8 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let banded = html && st.view != View::Code;
     let island = island(shell, p, cx);
     let island = if banded {
-        div().flex_shrink_0().w_full().px_4().pt_1().pb_3().flex().justify_center().child(island)
+        let band = div().flex_shrink_0().w_full().min_h(controls::toasts_reach(cx) + px(6.)).px_4().pt_1().pb_3();
+        band.flex().items_end().justify_center().child(island)
     } else {
         div().absolute().bottom(px(16.)).left_0().right_0().px_4().flex().justify_center().child(island)
     };
@@ -647,6 +648,7 @@ fn island(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         .items_center()
         .rounded_full()
         .text_color(p.text)
+        .child(controls::toasts_above())
         .child(provider::mark(p, claude, 16., colored))
         .child(div().flex_1().min_w_0().child(controls::text_stop(&st.ask, |ask| Input::new(ask).appearance(false).context_menu(crate::field_menu!(st.ask)))))
         .when(edited, |d| {
