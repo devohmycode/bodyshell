@@ -17,6 +17,9 @@ from the default branch.
   is.
 - **A key pressed while an artifact or a plugin opens is no longer lost**, under Windows: while a web view was made, no
   key reached the app.
+- **The shortcuts work in the page of an artifact or a plugin too**, under Windows. Such a page takes the keyboard as
+  soon as it opens, and Ctrl+K did nothing there. Ctrl+B, Ctrl+I and Ctrl+U stay the page's
+  (`src/artifacts/web_keys.rs`).
 
 ## 0.9.0 — 2026-12-25
 

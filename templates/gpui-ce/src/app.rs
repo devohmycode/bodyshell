@@ -640,6 +640,19 @@ impl Shell {
         self.sync_layer(cx);
     }
 
+    /// Runs the shortcut of a key: the user layer's, else the app's own (see `custom::keys`). None passes what is open over
+    /// the page, but the palette's own, which closes it. Whether one ran.
+    pub fn run_shortcut(&mut self, key: &Chord, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let layer = custom::current();
+        let palette = self.commands.is_open();
+        let passes = |actions: &&[Action]| if palette { *actions == [Action::Palette] } else { !controls::covered(cx) };
+        let Some(actions) = layer.keys.find(key).filter(passes) else { return false };
+        let dark = Palette::for_window(window, cx).dark;
+        self.run_actions(actions, dark, cx);
+        cx.notify();
+        true
+    }
+
     /// Runs the actions of a shortcut.
     pub fn run_actions(&mut self, actions: &[Action], dark: bool, cx: &mut Context<Self>) {
         let mut dark = dark;
@@ -1200,19 +1213,10 @@ impl Render for Shell {
                     return;
                 }
                 // @bodyshell:end
-                // the shortcuts: the user layer's, else the app's own (see `custom::keys`). None passes what is open over
-                // the page, but the palette's own, which closes it, nor a key that types a sign
-                if !event.is_held && !custom::keys::types_a_sign(k) {
-                    let layer = custom::current();
-                    let palette = this.commands.is_open();
-                    let passes = |actions: &&[Action]| if palette { *actions == [Action::Palette] } else { !controls::covered(cx) };
-                    if let Some(actions) = layer.keys.find(&Chord::of_keystroke(&custom::keys::pressed(k))).filter(passes) {
-                        let dark = Palette::for_window(window, cx).dark;
-                        this.run_actions(actions, dark, cx);
-                        cx.stop_propagation();
-                        cx.notify();
-                        return;
-                    }
+                // (a key that types a sign is no shortcut)
+                if !event.is_held && !custom::keys::types_a_sign(k) && this.run_shortcut(&Chord::of_keystroke(&custom::keys::pressed(k)), window, cx) {
+                    cx.stop_propagation();
+                    return;
                 }
                 if k.key == "escape" {
                     if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() && !this.commands.close() {

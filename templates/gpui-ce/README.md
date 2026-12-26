@@ -61,6 +61,12 @@ footer: they are the keys of the row of digits, whatever the keyboard types with
 **Appearance › Shortcuts** shows every shortcut and changes it: press the new keys, and a key that already does something
 is said before it is taken. It also gives a key to a page or to any other action of the app.
 
+<!-- @bodyshell:if agents -->
+Under Windows, the shortcuts also work while the keyboard is in a web page, an artifact's or a plugin's. Ctrl+B, Ctrl+I,
+Ctrl+U and the keys that write in a text stay the page's.
+
+<!-- @bodyshell:end -->
+
 Ctrl+K, or the magnifier of the title bar, opens the **command palette**: type a few letters to find a page, a tab of
 Appearance or an action, then Enter. It understands English and French whatever the language of the interface, does
 without accents, knows usual words ("dark mode", "police") and forgives a wrong letter. Before anything is typed, the
